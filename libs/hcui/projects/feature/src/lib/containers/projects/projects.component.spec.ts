@@ -9,7 +9,6 @@ import { ManageProjectComponent, ProjectsComponent } from '@hcworkspace/shared/p
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import {
   MEPToolbarItem,
-  defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -61,7 +60,7 @@ describe('ProjectsComponent', () => {
       clearSelectedEstimate() {},
       userId$: EMPTY,
       featureDuplicateEstimate$: EMPTY,
-      disconnectCreatestimateHub() {},
+      disconnectCreateEstimateHub() {},
       createEstimateHubConnection() {},
     };
 
