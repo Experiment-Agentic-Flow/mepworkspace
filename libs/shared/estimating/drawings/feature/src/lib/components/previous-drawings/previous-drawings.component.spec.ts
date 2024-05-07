@@ -1,20 +1,25 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
+import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { data } from 'jquery';
+import { TranslocoService } from '@ngneat/transloco';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 describe('PreviousDrawingsComponent', () => {
   let component: PreviousDrawingsComponent;
   let fixture: ComponentFixture<PreviousDrawingsComponent>;
   let drawingsFacade: DrawingsFacade;
+  let toastService: MepToastService;
+  let stateService: StateService;
 
   const previousDrawingsGridConfigMock = {
     getGridOptions() {
@@ -35,7 +40,7 @@ describe('PreviousDrawingsComponent', () => {
         selectedRowKeys: [],
         onContentReady: undefined,
         selection: {
-          mode: 'multiple',
+          mode: 'single',
           showRowSelector: true,
           showCheckBoxesMode: 'always',
           selectAllMode: 'allPages',
@@ -69,8 +74,36 @@ describe('PreviousDrawingsComponent', () => {
     showBorders: false,
   };
 
+
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade);
+    component = undefined;
+    fixture = undefined;
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      activeSort$: EMPTY,
+      busy$: of(false),
+      convertingDrawings$: EMPTY,
+      currentActiveAndInactiveDrawings$: EMPTY,
+    });
+
+    stateService = MockService(StateService, {
+      userId$: EMPTY,
+      selectedEstimate$: EMPTY,
+      accessToken$: EMPTY,
+      selectedProject$: EMPTY,
+      enableTrimbleConnectProjects$: EMPTY,
+      updateAnnotationsScale() {},
+      updateEstimateItemsScale() {},
+      clearSession() {},
+      exportDrawings() {
+        return Promise.resolve();
+      },
+    });
+    spyOnAllFunctions(stateService);
+    (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
+
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -92,6 +125,9 @@ describe('PreviousDrawingsComponent', () => {
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: PreviousDrawingsGridConfig, useFactory: () => previousDrawingsGridConfigMock },
+        { provide: TranslocoService },
+        { provide: MepToastService, useValue: toastService },
+        { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
   });
@@ -101,6 +137,7 @@ describe('PreviousDrawingsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
 
   it('should create', () => {
     createComponent();
@@ -276,7 +313,7 @@ describe('PreviousDrawingsComponent', () => {
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
-      expect(drawingsFacade.editDrawingName).not.toHaveBeenCalled();     
+      expect(drawingsFacade.editDrawingName).not.toHaveBeenCalled();
     });
 
     it('should save with the updated version text if the version text has changed ', () => {
@@ -304,7 +341,7 @@ describe('PreviousDrawingsComponent', () => {
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
-      expect(drawingsFacade.editDrawingVersionText).not.toHaveBeenCalled();     
+      expect(drawingsFacade.editDrawingVersionText).not.toHaveBeenCalled();
     });
   });
 
@@ -318,7 +355,7 @@ describe('PreviousDrawingsComponent', () => {
         },
         row: { data: { isConverting: true } },
       };
-      
+
      component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.disabled).toBe(true);
@@ -333,7 +370,7 @@ describe('PreviousDrawingsComponent', () => {
         },
         row: { data: { isConverting: true } },
       };
-      
+
      component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.disabled).toBe(false);
@@ -350,7 +387,7 @@ describe('PreviousDrawingsComponent', () => {
         dataField: 'name',
         row: { data: { isConverting: false } },
       };
-      
+
       component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.maxLength).toBe(250);
@@ -367,10 +404,140 @@ describe('PreviousDrawingsComponent', () => {
         dataField: 'name',
         row: { data: { isConverting: true } },
       };
-      
+
       component.onEditorPreparing(editingEvent);
 
       expect(editingEvent.editorOptions.maxlength).toBe(10);
+    });
+  });
+
+  describe('onCellClick', () => {
+    it('should call onCellClick event when click on downloadPreviousVersion dataField ', () => {
+      createComponent();
+      const downloadPreviousVersionSpy = spyOn(component, 'downloadPreviousVersion');
+
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123', name: 'name123'},
+        column: { dataField: 'downloadPreviousVersion' },
+        row: { data: {} },
+      };
+
+      const cellData = {
+        id: 'test123' ,
+        name: 'name123',
+      };
+
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('downloadPreviousVersion');
+      expect(downloadPreviousVersionSpy).toHaveBeenCalledWith(cellData);
+    });
+
+    it('should call onCellClick event when dataField is other than downloadPreviousVersion', () => {
+      createComponent();
+
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123' },
+        column: { dataField: 'createdDate' },
+        row: { data: {} },
+      };
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('createdDate');
+    });
+
+    it('should not redirect when click on downloadPreviousVersion dataField while converting the drawing', () => {
+      createComponent();
+
+      const event = <any>{
+        rowType: 'data',
+        data: { id: 'test123' },
+        column: { dataField: 'downloadPreviousVersion' },
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } },
+      };
+      component.onCellClick(event);
+
+      expect(event.column.dataField).toBe('downloadPreviousVersion');
+    });
+  });
+
+  describe('downloadPreviousVersion', () => {
+    it('should export selected drawings', fakeAsync(() => {
+      createComponent();
+
+      const cellData = {
+        id: 'drawing-1' ,
+        name: 'drawing name',
+      };
+
+      fixture.detectChanges();
+
+      component.downloadPreviousVersion(cellData);
+      fixture.detectChanges();
+      tick(100);
+      expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], 'drawing name');
+    }));
+
+    it('should keep track of export in progress', fakeAsync(() => {
+      let resolvePromise;
+      const promise = new Promise<void>((resolve) => {
+        resolvePromise = resolve;
+      });
+      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => promise);
+      drawingsFacade.busy$ = of(false);
+
+      createComponent();
+
+      const cellData = {
+        id: 'drawing-1' ,
+        name: 'drawing name',
+      };
+
+      component.ngOnInit();
+      let isBusy = false;
+      const sub = component.isBusy$.subscribe((busy) => {
+        isBusy = busy;
+      });
+
+      try {
+        tick();
+        expect(isBusy).toBe(false);
+
+        component.downloadPreviousVersion(cellData);
+        expect(isBusy).toBe(true);
+
+        tick();
+        expect(isBusy).toBe(true);
+
+        resolvePromise();
+        tick();
+        expect(isBusy).toBe(false);
+      } finally {
+        sub.unsubscribe();
+      }
+    }));
+
+    it('should log error and reset progress', (done) => {
+      (stateService.exportDrawings as jasmine.Spy).and.callFake(() => Promise.reject());
+      createComponent();
+
+      const cellData = {
+        data: { id: 'drawing-1' },
+        name: 'drawing name',
+      };
+
+      component.downloadPreviousVersion(cellData);
+
+      // asserting after timeout to let the promise reject
+      setTimeout(() => {
+        expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
+        component.isBusy$.pipe(take(1)).subscribe((isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        });
+      });
     });
   });
 });

@@ -12,6 +12,7 @@ export class FileListComponent {
   @Input() projectIsEmpty: boolean;
   @Input() activeFiles: ConnectFileOrFolderItem[];
   @Input() documentManagerRouteLink: string;
+  @Input() multiSelectionEnabled: boolean = true;
 
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
