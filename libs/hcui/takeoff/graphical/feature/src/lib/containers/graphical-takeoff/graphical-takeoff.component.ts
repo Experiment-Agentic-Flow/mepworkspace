@@ -255,6 +255,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         canDraw: false,
       });
     });
+
+    this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
   }
 
   private splitPrimaryDrawingWindow() {

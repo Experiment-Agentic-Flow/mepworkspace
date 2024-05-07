@@ -103,7 +103,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   setInitialActiveToolbarItem() {
     this.activeToolbarItem = ToolbarOptions.AuditTrail;
-    this.onActiveToolbarItemChange(this.activeToolbarItem);
   }
 
   onActiveToolbarItemChange(toolbarItem: ToolbarOptions) {

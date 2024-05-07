@@ -89,11 +89,9 @@ describe('TakeoffContainerComponent', () => {
   describe('ngOnInit', () => {
     it('should set AuditTrail as active panel', () => {
       createComponent();
-      const onTakeoffToolbarMenuClickedSpy = spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
       component.ngOnInit();
 
       expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
-      expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(TakeoffBottomPanelType.AuditTrail);
     });
 
     describe('showHvacTakeoff$', () => {
@@ -417,8 +415,13 @@ describe('TakeoffContainerComponent', () => {
       expect(component.duplicateItemPanelOpenChangeFromAuditTrail.emit).toHaveBeenCalled();
     });
 
-    it('should set has graphical takeoff on audit trail grid', () => {
-      expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
+    [true, false].forEach((testCase) => {
+      it('should set has graphical takeoff on audit trail grid with received value', () => {
+        component.hasGraphicalTakeoff = testCase;
+        fixture.detectChanges();
+
+        expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBe(testCase);
+      });
     });
 
     it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
