@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, takeWhile } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyLibrarySearchServiceNew } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
@@ -20,27 +21,39 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
+  featureDevTrimbleCreatorReplacement: boolean = false;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private toastService: MepToastService
+    private toastService: MepToastService,
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
+    this.stateService.featureDevTrimbleCreatorReplacement$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
+      this.featureDevTrimbleCreatorReplacement = featureFlag;
+    });
   }
 
   getContentDetails(assemblyId: string) {
-    return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId).pipe(
+    let assemblyDetails;
+    // New Workbench Endpoint
+    if (this.featureDevTrimbleCreatorReplacement) {
+      assemblyDetails = this.assemblyLibrarySearchServiceNew.getAssemblyDetails(assemblyId);
+    } else {
+      assemblyDetails = this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
+    }
+    return assemblyDetails.pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
-          itemId: assembly.assemblyId,
+          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -54,15 +67,27 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
-        const assemblyType =
-          (item.assemblyType as string) === 'Count'
-            ? AssemblyType.Count
-            : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
-        item.assemblyType = assemblyType;
+        // New Workbench Endpoint - determine assembly type based on items children
+        if (this.featureDevTrimbleCreatorReplacement) {
+          let itemMeasureTypes: ItemMeasureType[] = [];
+          item.children.forEach((child) => {
+            itemMeasureTypes.push(child.measureType);
+          });
+          item.assemblyType =
+            itemMeasureTypes.includes(ItemMeasureType.Count) ?
+              (itemMeasureTypes.includes(ItemMeasureType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
+              : AssemblyType.Length;
+        } else {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
 
         switch (item.assemblyType) {
           case undefined:

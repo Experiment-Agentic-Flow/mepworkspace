@@ -106,7 +106,7 @@ describe('ContentListItemFacade', () => {
       const subject = TestBed.inject(ContentListItemFacade);
       const emits = [];
 
-      subject.addItemSuccess$.subscribe((emit) => emits.push(emit));
+      subject.itemAddedSuccess$.subscribe((emit) => emits.push(emit));
 
       // Act
       actions$.next(ListItemActions.itemAddedToListSuccess({ item: {} as any }));
@@ -121,7 +121,7 @@ describe('ContentListItemFacade', () => {
       const subject = TestBed.inject(ContentListItemFacade);
       const emits = [];
 
-      subject.addItemFailure$.subscribe((emit) => emits.push(emit));
+      subject.itemAddedFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
       actions$.next(ListItemActions.itemAddedToListFailure());

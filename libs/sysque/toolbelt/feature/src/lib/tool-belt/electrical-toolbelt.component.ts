@@ -110,12 +110,14 @@ export class ElectricalToolbeltComponent implements OnInit {
       const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
     }
-    else if(item.itemName === GlobalConstants.FIELDFAB_MARKS_DIALOG || item.itemName === GlobalConstants.CONDUITRUN_EDIT_DIALOG
-      || item.itemName === GlobalConstants.ALIGN_COUPLINGS_DIALOG || item.itemName === GlobalConstants.OBJECT_UNITE_DIALOG)
+    else if (item.itemName === GlobalConstants.FIELDFAB_MARKS_DIALOG || item.itemName === GlobalConstants.CONDUITRUN_EDIT_DIALOG
+      || item.itemName === GlobalConstants.ALIGN_COUPLINGS_DIALOG || item.itemName === GlobalConstants.OBJECT_UNITE_DIALOG
+      || item.itemName === GlobalConstants.CONFIGURATION_EXPORT_DIALOG)
     {
-        this.facade.sendPopupRoutingAction(item.itemName, 0, 0);
-        return;
+      this.facade.sendPopupRoutingAction(item.itemName, 0, 0);
+      return;
     }
+
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);

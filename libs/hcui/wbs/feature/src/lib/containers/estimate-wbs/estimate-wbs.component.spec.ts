@@ -12,6 +12,7 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('EstimateWbsComponent', () => {
   @Component({
@@ -38,15 +39,9 @@ describe('EstimateWbsComponent', () => {
     };
 
     const wbsStateService: WbsStateService = <any>{
-      get companySettings$() {
-        return of([]);
-      },
-      get estimateWbsTreeList$() {
-        return of([]);
-      },
-      get estimateIndustry$() {
-        return of({});
-      },
+      companySettings$: of({ }),
+      estimateWbsTreeList$: of([]),
+      estimateIndustry$: of({ })
     };
 
     const routerStub: Router = <any>{
@@ -143,6 +138,11 @@ describe('EstimateWbsComponent', () => {
       dataSource: <any>{},
     });
 
+    const stateServiceStub: WbsStateService = TestBed.inject(WbsStateService);
+    stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: IndustryType.Electrical });
+    stateServiceStub.estimateWbsTreeList$ = of(<any>[
+      { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' },
+    ]);
     const fixture = TestBed.createComponent(EstimateWbsComponent);
     const component = fixture.componentInstance;
 
