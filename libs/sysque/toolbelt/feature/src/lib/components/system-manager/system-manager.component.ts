@@ -247,6 +247,23 @@ export class SystemManagerComponent implements OnInit {
 
   //#endregion
 
+  public renameSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    state.selectedSystem = system;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
   /**
    * This method is used to handle the click event of the import button
    * Get the file path and check if is valid
@@ -387,6 +404,15 @@ export class SystemManagerComponent implements OnInit {
           (system) => system.label !== this.deletedSystem
         );
         this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystem);
+        break;
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        this.getVisibleInvisibleSystems();
+        this.specificMenuSystems.forEach(specificSystem => {
+          const matchingSystem = this.visibleInvisibleSystems.find(visibleSystem => visibleSystem.order === specificSystem.order);
+          if (matchingSystem) {
+            specificSystem.label = matchingSystem.label;
+          }
+        });
         break;
     }
   }

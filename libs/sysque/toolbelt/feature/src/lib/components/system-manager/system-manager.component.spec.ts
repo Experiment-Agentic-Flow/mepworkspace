@@ -16,6 +16,7 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -440,5 +441,34 @@ describe('SystemManagerComponent', () => {
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
+  });
+
+  it('should update specificMenuSystems when storageEventListener is called with SYSTEM_RENAMED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_RENAMED_SUCCESS } as StorageEvent;
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '1',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false
+      }
+    ];
+    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: '',
+      }
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.specificMenuSystems[0].label).toEqual(systems[0].name);
   });
 });
