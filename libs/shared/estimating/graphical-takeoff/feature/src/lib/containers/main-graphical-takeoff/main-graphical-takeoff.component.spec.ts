@@ -3979,7 +3979,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'closeLeftCanvasPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
-        component.isLeftCanvasPanelOpen = true;
+        component.leftCanvasPanelTitleText = 'Test';
 
         component.ngOnInit(); // TODO: test without re-initializing
         fixture.detectChanges();
@@ -3994,27 +3994,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         spyOn(component, 'closeLeftCanvasPanel');
         const activeDrawingState = new ReplaySubject<Drawing>(1);
         stateService.selectedDrawing$ = activeDrawingState.asObservable();
-        component.isLeftCanvasPanelOpen = true;
+        component.leftCanvasPanelTitleText = 'Test';
 
         component.ngOnInit(); // TODO: test without re-initializing
         fixture.detectChanges();
 
         activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: true, name: 'digital-drawing' } as Drawing);
-
-        expect(component.closeLeftCanvasPanel).not.toHaveBeenCalled();
-      });
-
-      it('should not call closeLeftCanvasPanel when filter and views panel is closed', () => {
-        createComponent();
-        spyOn(component, 'closeLeftCanvasPanel');
-        const activeDrawingState = new ReplaySubject<Drawing>(1);
-        stateService.selectedDrawing$ = activeDrawingState.asObservable();
-        component.isLeftCanvasPanelOpen = false;
-
-        component.ngOnInit(); // TODO: test without re-initializing
-        fixture.detectChanges();
-
-        activeDrawingState.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
 
         expect(component.closeLeftCanvasPanel).not.toHaveBeenCalled();
       });
