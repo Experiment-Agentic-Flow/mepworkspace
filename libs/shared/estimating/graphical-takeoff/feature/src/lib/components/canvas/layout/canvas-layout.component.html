@@ -1,5 +1,5 @@
-<as-split unit="percent" direction="horizontal" class="canvas-layout-split" style="background-color: white">
-  <as-split-area *ngIf="leftPanelTitle" [order]="0" [size]="13" [maxSize]="50">
+<as-split unit="percent" direction="horizontal" (dragEnd)="onDragEnd($event)">
+  <as-split-area *ngIf="leftPanelTitle" [order]="0" [size]="sizes[0]" [maxSize]="50">
     <aside>
       <header>
         <h3>{{ leftPanelTitle }}</h3>
@@ -17,7 +17,7 @@
     </aside>
   </as-split-area>
 
-  <as-split-area [order]="1" [size]="87">
+  <as-split-area [order]="1" [size]="sizes[1]">
     <div id="mep-canvas-layout">
       <ng-content>
         <!-- it is expected that the content includes mep-canvas and other floating elements on top of it -->

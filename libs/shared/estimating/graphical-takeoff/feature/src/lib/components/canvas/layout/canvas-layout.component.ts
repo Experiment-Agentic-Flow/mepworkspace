@@ -1,7 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { IOutputAreaSizes, IOutputData } from 'angular-split';
+
+export const SIZES_STORAGE_KEY = 'canvasLayoutSizes';
 
 /**
- * Container component to responsible for the layout of `mep-canvas` component and its side panels.
+ * This container component is responsible for the layout of the `mep-canvas` component and its side panels.
  *
  * Include the attribute `leftCanvasPanel` for elements to be displayed in side panel. Side panel is displayed when the
  * `leftPanelTitle` is set.
@@ -23,7 +27,16 @@ export class CanvasLayoutComponent {
   @Input() leftPanelTitle: string;
   @Output() leftPanelClose = new EventEmitter<void>();
 
+  sizes: IOutputAreaSizes = this.localStorageService.get(SIZES_STORAGE_KEY) || [14, 86];
+
+  constructor(private localStorageService: LocalStorageService) {}
+
   onLeftPanelCloseClick() {
     this.leftPanelClose.emit();
+  }
+
+  onDragEnd(dragEndData: IOutputData) {
+    this.sizes = dragEndData.sizes;
+    this.localStorageService.set(SIZES_STORAGE_KEY, this.sizes);
   }
 }
