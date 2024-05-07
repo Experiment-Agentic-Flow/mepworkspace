@@ -56,20 +56,20 @@ describe('PerformanceSettingsComponent', () => {
   describe('ngOnChanges()', () => {
     it('should call createFormObject when form have data', () => {
       component.performanceSettingsViewModel = perfData;
-      spyOn(component, 'createFormObject').and.callThrough();
+      jest.spyOn(component, 'createFormObject');
       component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
       expect(component.createFormObject).toHaveBeenCalled();
     });
 
     it('should call createFormObject when form have no data', () => {
       component.performanceSettingsViewModel = perfData;
-      spyOn(component, 'createFormObject').and.callThrough();
+      jest.spyOn(component, 'createFormObject');
       component.ngOnChanges({ performanceSettingsViewModel1: new SimpleChange(true, '', undefined) });
       expect(component.createFormObject).not.toHaveBeenCalled();
     });
 
     it('should call formValuesChanges when form is not valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
+      jest.spyOn(component, 'formValuesChanges');
       component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
       fixture.detectChanges();
       component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
@@ -78,7 +78,7 @@ describe('PerformanceSettingsComponent', () => {
     }));
 
     it('should call formValuesChanges when form is valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
+      jest.spyOn(component, 'formValuesChanges');
       component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
       fixture.detectChanges();
       component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
@@ -90,7 +90,7 @@ describe('PerformanceSettingsComponent', () => {
 
   describe('formValuesChanges()', () => {
     it('should not save form value including disabled fields if performanceSettingsForm is invalid', fakeAsync(() => {
-      spyOn(component.performanceSettingsChanged, 'emit');
+      jest.spyOn(component.performanceSettingsChanged, 'emit');
       component.performanceSettingsForm = <any>{
         valueChanges: of({}),
         invalid: true,
@@ -101,7 +101,7 @@ describe('PerformanceSettingsComponent', () => {
       expect(component.performanceSettingsChanged.emit).not.toHaveBeenCalled();
     }));
     it('should save form value including disabled fields', fakeAsync(() => {
-      spyOn(component.performanceSettingsChanged, 'emit');
+      jest.spyOn(component.performanceSettingsChanged, 'emit');
       component.performanceSettingsForm = component.formBuilder.group({
         performanceLevel: ['Faster'],
         isSkip: [true],
