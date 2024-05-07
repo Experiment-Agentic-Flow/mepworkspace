@@ -97,11 +97,6 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
 );
 
-export const updateAssemblyItems = createAction(
-  '[Assemblies_new] Update Assembly Items',
-  props<{ assemblyItems: AssemblyItemUi[] }>()
-);
-
 export const searchForItems = createAction('[Assemblies_new] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 export const searchForItemsSuccess = createAction('[Assemblies_new] Search Items Success');
 export const searchForItemsFailure = createAction(

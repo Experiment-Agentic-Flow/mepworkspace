@@ -8,8 +8,10 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
   AssemblyItemUi,
+  AssemblyItemUpdate,
   CalculationBaseType,
-  ItemSourceType
+  ItemSourceType,
+  MeasureType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
@@ -333,10 +335,12 @@ describe('AssemblyDetailsGridComponent', () => {
 
   describe('onRowUpdated', () => {
     it('should update the assembly item quantity', () => {
-      const updateAssemblyItem = {
+      const updateAssemblyItem : AssemblyItemUpdate = {
         id: '1',
         quantity: 5,
-      } as AssemblyItemUi;
+        frequency: 10,
+        calculationBase: CalculationBaseType.Count,
+      };
       const event = {
         data: updateAssemblyItem,
       };
@@ -347,10 +351,7 @@ describe('AssemblyDetailsGridComponent', () => {
 
       component.onRowUpdated(event);
 
-      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(
-        updateAssemblyItem.id,
-        updateAssemblyItem.quantity
-      );
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(updateAssemblyItem);
     });
   });
 
