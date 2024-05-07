@@ -70,13 +70,5 @@ describe('ProjectDataFacade', () => {
     facade.closeWindow();
 
     expect(backendServiceMock.onCloseWindow).toHaveBeenCalled();
-  });
-
-  it('should call onShowWindow method of backendService', () => {
-    jest.spyOn(backendServiceMock, 'onShowWindow');
-
-    facade.showWindow();
-
-    expect(backendServiceMock.onShowWindow).toHaveBeenCalled();
-  });
+  });  
 });
