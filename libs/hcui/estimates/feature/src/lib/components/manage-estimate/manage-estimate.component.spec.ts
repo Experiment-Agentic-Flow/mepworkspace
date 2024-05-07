@@ -773,7 +773,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.get('projectSelector').value).toBeNull();
       });
 
-      it('should set estimateSelector to last created estimate Id when exist on local storage lastCreatedEstimateId and is copyFromEstimate and featureDuplicateEstimate are enabled ', () => {
+      it('should set estimateSelector to last created estimate Id when exist on local storage lastCreatedEstimateId and is copyFromEstimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
