@@ -378,12 +378,6 @@ const assembliesReducer = createReducer(
       assemblyItems: updatedItems,
     };
   }),
-  on(AssembliesActions.updateAssemblyItems, (state, action) => {
-    return {
-      ...state,
-      assemblyItems: action.assemblyItems,
-    };
-  }),
   on(
     AssembliesActions.saveAssemblyEditAssemblySucces,
     AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure,

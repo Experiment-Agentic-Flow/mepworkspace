@@ -18,6 +18,9 @@ describe('AssemblyDetailsGridConfig', () => {
       quantity: {
         dataField: 'quantity',
       },
+      frequency: {
+        dataField: 'frequency',
+      },
     })
 
     TestBed.configureTestingModule({
@@ -30,7 +33,7 @@ describe('AssemblyDetailsGridConfig', () => {
   });
 
   it('should provide the right columns to the grid', () => {
-    const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
+    const dataFields = ['itemDescription', 'size', 'base', 'quantity', 'frequency'];
     const config = TestBed.inject(AssemblyDetailsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

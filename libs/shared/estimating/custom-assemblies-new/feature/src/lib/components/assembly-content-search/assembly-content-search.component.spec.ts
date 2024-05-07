@@ -223,7 +223,7 @@ describe('AssemblyContentSearchComponent', () => {
       sourceId: 'component ID',
       quantity: 1,
       frequency: 1,
-      calculationBase: CalculationBaseType.Count,
+      calculationBase: CalculationBaseType.Length,
       measureType: MeasureType.Length,
       itemDescription: 'description',
       size: '1/2',
