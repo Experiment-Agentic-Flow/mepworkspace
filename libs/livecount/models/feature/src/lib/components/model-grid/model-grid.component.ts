@@ -11,6 +11,7 @@ import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-model-grid',
@@ -30,6 +31,17 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);
+  selectedModelDetails: {
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  };
+  selectedItemTypes: string[] = [];
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
@@ -128,11 +140,55 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
     this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
   }
 
-  onContinue(){
+  continueToAddItemTypes(selectedModelDetails: {
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  }) {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
+    this.selectedModelDetails = selectedModelDetails;
   }
-  
+
+  addModel(selectedItemTypes: string[]) {
+    this.toggleSelectItemTypesModal();
+    this.selectedItemTypes = selectedItemTypes;
+    Promise.all(this.selectedModelDetails.allFilesPromises)
+      .then((files) => {
+        if (files.length > 0) {
+          files.forEach((file) => {
+            let base64data: string;
+            const fileReader = new FileReader();
+            fileReader.readAsDataURL(file.blob);
+            fileReader.onloadend = () => {
+              base64data = fileReader.result as string;
+              const model: Model3D = {
+                id: Guid.create().toString(),
+                connectFileId: file.connectFileId,
+                name: file.fileName,
+                thumbnailPath: base64data,
+                status: '0',
+                createdDate: new Date().toUTCString(),
+                estimateId: this.selectedModelDetails.selectedEstimateId,
+                projectId: this.selectedModelDetails.selectedProjectId,
+                customerId: this.selectedModelDetails.selectedCustomerId,
+                itemTypes: this.selectedItemTypes,
+              };
+              this.modelsFacade.addModel(model);
+            };
+          });
+        }
+      })
+      .catch((error) => {
+        console.log(error);
+      });
+  }
+
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
     let updatedModel = event.oldData;

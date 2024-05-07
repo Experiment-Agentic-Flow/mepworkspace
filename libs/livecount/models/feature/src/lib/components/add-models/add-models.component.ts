@@ -21,7 +21,16 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter();
+  @Output() continue = new EventEmitter<{
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  }>();
 
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
@@ -97,13 +106,8 @@ export class AddModelsComponent {
     this.close.emit();
   }
 
-  onContinueToAddItemTypes(){
-    this.continue.emit();
-  }
-
-  addModels() {
-    this.close.emit();
-
+  onContinueToAddItemTypes() {
+    let allFilesPromises;
     this.modelsFilesOrFolders$
       .pipe(
         withLatestFrom(this.selectedFileIds$),
@@ -114,41 +118,18 @@ export class AddModelsComponent {
         filter((files) => files.length > 0)
       )
       .subscribe((selectedFiles) => {
-        const allFilesPromises = selectedFiles.map((file) => {
+        allFilesPromises = selectedFiles.map((file) => {
           const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
             return { blob, fileName: file.name, connectFileId: file.id };
           });
           return filePromise;
         });
-
-        Promise.all(allFilesPromises)
-          .then((files) => {
-            if (files.length > 0) {
-              files.forEach((file) => {
-                let base64data: string;
-                const fileReader = new FileReader();
-                fileReader.readAsDataURL(file.blob);
-                fileReader.onloadend = () => {
-                  base64data = fileReader.result as string;
-                  const model: Model3D = {
-                    id: Guid.create().toString(),
-                    connectFileId: file.connectFileId,
-                    name: file.fileName,
-                    thumbnailPath: base64data,
-                    status: '0',
-                    createdDate: new Date().toUTCString(),
-                    estimateId: this.selectedEstimateId,
-                    projectId: this.selectedProjectId,
-                    customerId: this.selectedCustomerId,
-                  };
-                  this.modelsFacade.addModel(model);
-                };
-              });
-            }
-          })
-          .catch((error) => {
-            console.log(error);
-          });
       });
+    this.continue.emit({
+      allFilesPromises: allFilesPromises,
+      selectedCustomerId: this.selectedCustomerId,
+      selectedEstimateId: this.selectedEstimateId,
+      selectedProjectId: this.selectedProjectId,
+    });
   }
 }

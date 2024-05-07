@@ -9,10 +9,21 @@ import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 })
 export class SelectModelItemTypesComponent {
   @Output() close = new EventEmitter();
+  @Output() continue = new EventEmitter<string[]>();
   itemTypes: ItemType[] = [];
+  selectedItemTypes: ItemType[] = [];
 
   constructor(private quantityTakeoffService: QuantityTakeoffService) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
+    this.selectedItemTypes = this.itemTypes;
+  }
+
+  itemTypeSelectionChanged(itemType, event){
+    if(event.target.checked && !this.selectedItemTypes.includes(itemType)){
+      this.selectedItemTypes.push(itemType);
+    } else {
+      this.selectedItemTypes = this.selectedItemTypes.filter((type) => type.id !== itemType.id);
+    }
   }
 
   cancelAddModelsModal() {
@@ -20,10 +31,6 @@ export class SelectModelItemTypesComponent {
   }
 
   onContinueToAddItemTypes() {
-    this.close.emit();
-  }
-
-  addModels() {
-    this.close.emit();
+    this.continue.emit(this.selectedItemTypes.map((type) => type.id));
   }
 }
