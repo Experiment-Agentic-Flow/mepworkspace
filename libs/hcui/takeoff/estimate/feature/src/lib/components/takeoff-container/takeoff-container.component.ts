@@ -19,6 +19,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
+  @Input() hasGraphicalTakeoff = false;
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
@@ -102,7 +103,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   setInitialActiveToolbarItem() {
     this.activeToolbarItem = ToolbarOptions.AuditTrail;
-    this.onActiveToolbarItemChange(this.activeToolbarItem);
   }
 
   onActiveToolbarItemChange(toolbarItem: ToolbarOptions) {

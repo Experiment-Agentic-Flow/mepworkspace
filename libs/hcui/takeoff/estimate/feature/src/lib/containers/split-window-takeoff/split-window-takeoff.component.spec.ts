@@ -83,6 +83,15 @@ describe('SplitWindowTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('Initial values', () => {
+    it('should set hasGraphicalTakeoff on true for takeoff container', () => {
+      let takeoffContainerComponent = fixture.debugElement
+        .query(By.directive(TakeoffContainerComponent))
+        .injector.get(TakeoffContainerComponent);
+      expect(takeoffContainerComponent.hasGraphicalTakeoff).toBeTruthy();
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should set estimate id and user id', () => {
       stateService.selectedEstimateId$ = of('test_id');
