@@ -12,6 +12,10 @@ import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { QueryList } from '@angular/core';
+import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -21,10 +25,12 @@ describe('SystemManagerComponent', () => {
 
   beforeEach(() => {
     systemManagerFacade = {
-      showWindow: jest.fn(),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
-      onWindowResize: jest.fn()
+      onWindowResize: jest.fn(),
+      browseFile: jest.fn().mockReturnValue(of('')),
+      updateLocalStorage: jest.fn(),
+      openImportSystemDialog: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -48,19 +54,11 @@ describe('SystemManagerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call systemManagerFacade.showWindow when ngOnInit is called', () => {
-    const spy = jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     const response = [
       { id: 1, name: 'System 1', systemShape: 'test' },
       { id: 2, name: 'System 2', systemShape: 'test' },
     ];
-    jest.spyOn(systemManagerFacade, 'showWindow');
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -187,7 +185,9 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should call onExportClick on the facade when exportButtonClicked is true', () => {
-    const spy = jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.Success));
+    const spy = jest
+      .spyOn(systemManagerFacade, 'onExportClick')
+      .mockReturnValue(of(SystemManagerExportReturnCodes.Success));
     component.exportButtonClicked = true;
     component.onExportClick();
     expect(spy).toHaveBeenCalled();
@@ -202,7 +202,9 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should call showAlert with warning message when export is not successful', () => {
-    jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.NotSysQueSystem));
+    jest
+      .spyOn(systemManagerFacade, 'onExportClick')
+      .mockReturnValue(of(SystemManagerExportReturnCodes.NotSysQueSystem));
     component.exportButtonClicked = true;
     component.showAlert = jest.fn();
     component.onExportClick();
@@ -245,7 +247,7 @@ describe('SystemManagerComponent', () => {
     expect(component.alertType).toBe(alertType);
   });
 
-  it('should return a button object with the correct properties', () => {
+  it('should return add button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
     component.data.addButton = 'Add Button';
     const button = component.addButtonValues;
@@ -255,5 +257,117 @@ describe('SystemManagerComponent', () => {
     expect(button.isBordered).toBeTruthy();
     expect(button.imageSrc).toBe('assets/img/slide_add.png');
     expect(typeof button.click).toBe('function');
+  });
+
+  it('should return export systems button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.exportButton = 'Export Systems';
+    const button = component.exportSystemsButtonValues;
+
+    expect(button.name).toBe(component.data.exportButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/export_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('should return cancel request button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.cancelRequestButton = 'Cancel Request';
+    const button = component.cancelRequestButtonValues;
+
+    expect(button.name).toBe(component.data.cancelRequestButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/export_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('should return import systems button object with the correct properties', () => {
+    component.data = new SystemManagerInfo();
+    component.data.importButton = 'Import systems';
+    const button = component.importSystemsButtonValues;
+
+    expect(button.name).toBe(component.data.importButton);
+    expect(button.width).toBe('100%');
+    expect(button.imageSrc).toBe('assets/img/import_system_icon.png');
+    expect(typeof button.click).toBe('function');
+  });
+
+  it('`should get a valid file name and create the dialog for import systems on onImportClick click`', () => {
+    const filePath = 'a\bc\test-file.SYSELECTRICAL';
+    const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
+    const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    const sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+
+    component.onImportClick();
+
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
+    expect(systemManagerFacade.openImportSystemDialog).toHaveBeenCalledWith(
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should return early if event is null or undefined', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    spy.mockClear();
+
+    component.storageEventListener(null);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should call getVisibleInvisibleSystems if event.key is IMPORT_SYSTEMS_SUCCESS', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    const event = { key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS } as StorageEvent;
+
+    component.storageEventListener(event);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should not call getVisibleInvisibleSystems if event.key is not IMPORT_SYSTEMS_SUCCESS', () => {
+    const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
+    spy.mockClear();
+    const event = { key: 'someOtherKey' } as StorageEvent;
+
+    component.storageEventListener(event);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should hide context menus of all row templates except the one with the given label', () => {
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.rowVm = { order: '1', switchValue: false, label: 'label1', index: '1', shape: 'Shape1' };
+    rowTemplate2.rowVm = { order: '1', switchValue: false, label: 'label2', index: '1', shape: 'Shape1' };
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
+
+    component.handleContextMenuVisibility('label1');
+
+    expect(rowTemplate1.contextMenu.hideContextMenu).not.toHaveBeenCalled();
+    expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
   });
 });

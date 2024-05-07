@@ -19,12 +19,11 @@ import { GlobalConstants } from '../../../constants/global-constants';
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
 })
-
 export class ProjectDataComponent implements OnInit {
   @Input() componentTitle: string;
   public showCloseButton = true;
   public warningMessage = 'This is a warning message.';
-  public shouldShowAlert = true;
+  public shouldShowAlert = false;
   public alertType = AlertType.Warning;
   public dockedState = new SysqueElectricalState();
   public parameters1: Parameters = {
@@ -38,7 +37,7 @@ export class ProjectDataComponent implements OnInit {
   public isInitialized = false;
   public isOpened = false;
   public item: Item;
-  
+
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {
@@ -50,20 +49,18 @@ export class ProjectDataComponent implements OnInit {
     this.item = this.facade.getFamilyInformationResponse();
     this.params = [];
     this.paramsList = [];
-
     this.fillParams();
     this.isInitialized = true;
     this.facade.showWindow();
   }
 
   public fillParams(): void {
-    //this.parameters = this.item.parameters;
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element) => {
         this.paramsList.push(element);
       });
     }
-    this.onPanelOpened(null);
+    this.onParameterOpened(null);
   }
 
   public getSelected(item: Param): string {
@@ -71,13 +68,12 @@ export class ProjectDataComponent implements OnInit {
     if (result !== -1) return result.toString();
   }
 
-  public onPanelOpened(e: any): void {
+  public onParameterOpened(e: any): void {
     this.item.itemType !== 'AddDefaultItem'
-    ? (this.currentCategory = 'Cable Trays')
-    : (this.currentCategory = 'Cable Tray Fittings');
-   
-      this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
-    
+      ? (this.currentCategory = 'Cable Trays')
+      : (this.currentCategory = 'Cable Tray Fittings');
+
+    this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
       this.params = data;
@@ -135,24 +131,14 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
-  public onProjectValueChanged(event: any, item: Param): void {
+  public onProjectValueChanged(event: any, item: Param, rowIndex: number): void {
     if (this.isInitialized && event.event != undefined) {
-      const index = this.paramsList.findIndex((x) => x.name === item.name);
-      this.pushUpdatedValue(item, index, event);
+      this.pushUpdatedValue(item, rowIndex, event);
       this.isOpened = false;
     }
   }
 
-  private pushUpdatedValue(item: Param, ind: number, event: any): void {
-    if (item.value !== '' && item.value !== undefined && item.name) {
-      this.updateParamValue(ind, event, item);
-    } else {
-      const paramList = this.paramsList.filter((x) => x.name === event.value.name);
-      this.paramsList.push(paramList[0]);
-    }
-  }
-
-  private updateParamValue(index: number, event: any, item: Param): void {
+  private pushUpdatedValue(item: Param, index: number, event: any): void {
     if (index >= 0) {
       this.paramsList.splice(index, 1, {
         name: event.value.name,
@@ -166,10 +152,7 @@ export class ProjectDataComponent implements OnInit {
         lstSizes: event.value.lstSizes,
         isPushOption: this.checkCategory(),
       });
-    } else {
-      if (item.value === '-') {
-        this.paramsList[index].value = '';
-      }
+      if (item.name == '') this.paramsList[index].value = this.isCheckedPushValue(this.paramsList[index]) ? '-' : '';
     }
   }
 

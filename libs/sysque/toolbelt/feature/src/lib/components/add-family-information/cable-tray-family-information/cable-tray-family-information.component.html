@@ -19,21 +19,24 @@
                                 <img [src]="image" alt="item image" class="image" />
                             </div>
                             <sysque-properties-list class="properties-list-container"
-                                [propertiesListItems]="propertiesListItems">
+                                [propertiesListItems]="propertiesListItems"
+                                (valueChanged)="onPropertiesValueChanged($event)">
                             </sysque-properties-list>
                         </div>
                         <div class="service-type-container">
                             <div *ngIf="isLengthVisible">
                                 <sysque-number-box-options-line
                                     [numberBoxItems]="lengthItems" 
-                                    [showSpinButtons]="lengthSpinButtons">
+                                    [showSpinButtons]="lengthSpinButtons"
+                                    (valueChanged)="onLengthValueChanged($event)">
                                 </sysque-number-box-options-line>
                             </div>
                             <div *ngIf="isServiceTypeVisible">
                                  <sysque-dropdown-service-type 
                                     [data]="serviceTypeData" 
                                     [serviceTypeName]="serviceTypeName"
-                                    [placeholder]="serviceTypePlaceholder">
+                                    [placeholder]="serviceTypePlaceholder"
+                                    (valueChanged)="onServiceTypeValueChanges($event)">
                                  </sysque-dropdown-service-type>
                             </div>
                         </div>
@@ -41,7 +44,8 @@
                             <div *ngIf="isAngleVisible">
                                 <sysque-number-box-options-line
                                     [numberBoxItems]="angleItems" 
-                                    [showSpinButtons]="angleSpinButtons">
+                                    [showSpinButtons]="angleSpinButtons"
+                                    (valueChanged)="onAngleValueChanged($event)">
                                 </sysque-number-box-options-line>
                             </div>
                         </div>
@@ -49,12 +53,14 @@
                             <div *ngIf="areConnectorsVisible">
                                 <sysque-dropdown-connectors 
                                     [title]="connectorsTitle" 
-                                    [connectors]="connectorsItems">
+                                    [connectors]="connectorsItems"
+                                    (valueChanged)="onConnectorValueChanged($event)">
                                 </sysque-dropdown-connectors>
                             </div>
                             <div *ngIf="isWallTypeVisible">
                                 <sysque-switch-button 
-                                    [buttonInfo]="wallTypeButtonInfo">
+                                    [buttonInfo]="wallTypeButtonInfo"
+                                    (switchClicked)="onWallTypeClicked($event)">
                                  </sysque-switch-button>
                             </div>
                             <div *ngIf="isHangerVisible">
@@ -66,20 +72,26 @@
                         </div>
                         <div class="support-discipline-container">
                             <div *ngIf="isSupportDisciplineVisible">
-                                <sysque-text-area-description [label]="supportDisciplineLabel"
+                                <sysque-text-area-description 
+                                    [label]="supportDisciplineLabel"
                                     [description]="supportDiscipline"
-                                    [height]="30">
+                                    [height]="30"
+                                    (valueChanged)="onSupportDisciplineValueChanged($event)">
                                 </sysque-text-area-description>
                             </div>
                         </div>
                         <div class="instance-description-container">
-                            <sysque-text-area-description [label]="instanceDescriptionLabel"
-                                [description]="instanceDescription">
+                            <sysque-text-area-description 
+                                [label]="instanceDescriptionLabel"
+                                [description]="instanceDescription"
+                                (valueChanged)="onInstanceDescriptionValueChanged($event)">
                             </sysque-text-area-description>
                         </div>
                         <div class="type-description-container">
-                            <sysque-text-area-description [label]="typeDescriptionLabel"
-                                [description]="typeDescription">
+                            <sysque-text-area-description 
+                                [label]="typeDescriptionLabel"
+                                [description]="typeDescription"
+                                (valueChanged)="onTypeDescriptionValueChanged($event)">
                             </sysque-text-area-description>
                         </div>
                         <div class="project-data-container">
@@ -95,8 +107,9 @@
                         <div class="panel-l4"></div>
                     </div>
                     <div class="right-container">
-                        <sysque-datagrid-size-range #sizeGrid [dataGrid]="dataGrid"
-                            (selectedSizeRangeItems)="selectedSizeRangeData">
+                        <sysque-datagrid-size-range #sizeGrid 
+                            [dataGrid]="dataGrid"
+                            (selectedItems)="onSizeRangeSelectedItems($event)">
                         </sysque-datagrid-size-range>
                     </div>
                 </div>
@@ -105,8 +118,13 @@
     </div>
 
     <div class="sysque-alert">
-        <sysque-alert [showAlertName]="true" [alertType]="alertType" [message]="warningMessage" [isDissmisible]="true"
-            *ngIf="warningMessage"></sysque-alert>
+        <sysque-alert 
+            [showAlertName]="true" 
+            [alertType]="alertType" 
+            [message]="warningMessage" 
+            [isDissmisible]="true"
+            *ngIf="warningMessage"
+            (closeButtonClicked)="onAlertCloseButtonClick()"></sysque-alert>
     </div>
     <div class="action-container">
         <dx-button id="apply-button" class="done" (onClick)="doneClick()" text="Done">

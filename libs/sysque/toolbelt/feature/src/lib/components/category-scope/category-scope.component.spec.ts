@@ -107,8 +107,9 @@ describe('CategoryScopeComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   const fittingItem2: Item = {
@@ -171,8 +172,9 @@ describe('CategoryScopeComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -233,8 +235,9 @@ describe('CategoryScopeComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   beforeEach(() => {
@@ -346,8 +349,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     }; 
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -416,8 +420,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     }; 
     const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
@@ -497,8 +502,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -567,8 +573,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -637,8 +644,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -707,8 +715,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -811,8 +820,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -949,8 +959,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     component.updateMenuItems(item);
 
@@ -1024,8 +1035,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     component.updateMenuItems(item);
 
@@ -1094,8 +1106,9 @@ describe('CategoryScopeComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     component.updateMenuItems(item);
 

@@ -38,7 +38,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
     private store: Store
-  ) {}
+  ) { }
 
   registerControllers(): void {
     if (this.windowKey.value === 'adf' || this.windowKey.value === 'src') {
@@ -112,6 +112,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     const selectedSystem =
       this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
     item.systemName = selectedSystem;
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);
     this.store.dispatch(GetAddFamilyInformationDialogType({ data: inputData }));
@@ -129,9 +130,11 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
             height: sysquePopupConfig.height
           })
         );
+        break;
       case AddFamilyInformationTypeDialog.ConduitDialog:
-      // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
-      // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
+        // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        break;
       default:
         break;
     }

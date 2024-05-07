@@ -193,8 +193,9 @@ describe('SystemPanelFrameFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
 
     const result = facade.getTooltipItemInfo(item, "Conduit");
@@ -440,8 +441,9 @@ describe('SystemPanelFrameFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

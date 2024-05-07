@@ -15,6 +15,7 @@ import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworks
 import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
+  AssemblyLibrarySearchServiceNew,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
@@ -43,9 +44,21 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       },
     });
 
+    const assemblyLibrarySearchServiceNew = MockService(AssemblyLibrarySearchServiceNew, {
+      getAssemblyDetails(assemblyId) {
+        return of({
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [],
+          assemblyType: AssemblyType.Count,
+        });
+      },
+    });
+
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      featureDevTrimbleCreatorReplacement$: of(false),
     });
 
     const workbenchAssembliesSearchConfigFactory = MockService(WorkbenchAssembliesSearchConfigFactory, {
@@ -73,6 +86,7 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
         WorkbenchAssembliesElectricalContentProvider,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
+        { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNew },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -125,6 +139,119 @@ describe('WorkbenchAssembliesElectricalContentProvider', () => {
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.getAssemblyDetails).toHaveBeenCalled();
+    });
+
+    it('should call getAssemblyDetails using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
+      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const assemblyDetails: LengthCountAssemblyDetail = {
+        assemblyId: '42336',
+        name: '100A 480V SERVICE',
+        items: [
+          <any>{
+            itemDescription: 'Test1',
+            itemId: '99',
+            calculationType: 'count',
+          },
+        ],
+      };
+      searchServiceNew.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
+      const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+      subject.featureDevTrimbleCreatorReplacement = true;
+
+      const emits = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+      expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
+    });
+
+    it('should call loadAssemblyComponentDetails using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
+        const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+        const lenghtCountAssemblyDetails: LengthCountAssemblyDetail = {
+          assemblyType: 'default',
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [
+            <any>{
+              productName: 'Test1',
+              componentId: '99',
+              calculationType: 'default',
+              frequency: '1',
+            },
+          ],
+        };
+
+        spyOn(searchServiceNew, 'getAssemblyDetails');
+        spyOn(searchServiceNew, 'loadAssemblyComponentDetails');
+        const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+        subject.featureDevTrimbleCreatorReplacement = true;
+        searchServiceNew.loadAssemblyComponentDetails = jasmine
+          .createSpy('loadAssemblyComponentDetails')
+          .and.returnValue(of(lenghtCountAssemblyDetails));
+        (subject.contentSearchConfig.searchAdapter as AssemblyLibrarySearchAdapter).cachedLengthCountSearchResults = [
+          lenghtCountAssemblyDetails,
+        ];
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(searchServiceNew.loadAssemblyComponentDetails).toHaveBeenCalled();
+        expect(searchServiceNew.getAssemblyDetails).not.toHaveBeenCalled();
+      }
+    );
+
+    it('should determine assemblyType based on items children when featureDevTrimbleCreatorReplacement is true', () => {
+      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      [
+        {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          items: [
+            <any>{
+              itemDescription: 'Test1',
+              itemId: '99',
+              calculationType: 'count',
+            },
+          ],
+        },
+        {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          items: [
+            <any>{
+              itemDescription: 'Test1',
+              itemId: '99',
+              calculationType: 'length',
+            },
+          ],
+        },
+        {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          items: [
+            <any>{
+              itemDescription: 'Test1',
+              itemId: '99',
+              calculationType: 'count',
+            },
+            <any>{
+              itemDescription: 'Test2',
+              itemId: '99',
+              calculationType: 'length',
+            },
+          ],
+        }
+      ].forEach((testCase: any) => {
+
+        let assemblyDetails = testCase;
+        searchServiceNew.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesElectricalContentProvider);
+        subject.featureDevTrimbleCreatorReplacement = true;
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
+      });
     });
 
     it('should call getAssemblyDetails if cached assembly has no components', () => {

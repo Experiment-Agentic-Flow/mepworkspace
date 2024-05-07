@@ -32,6 +32,21 @@ export interface GetFilteredResponse {
   items: Array<DeviceData>;
 }
 
+// Device data used in the selection of the devices.
+export interface SelectionDevice {
+  // Data about a device.
+  deviceData: DeviceData;
+
+  // Specifies if the device has auto rating or not.
+  isAutoRating: boolean;
+
+  // The rating.  
+  rating: number;
+
+  // The ratings that are available for this device.  
+  ratings: Array<number>;
+}
+
 // Data about a device.
 export interface DeviceData {
   // Id.
