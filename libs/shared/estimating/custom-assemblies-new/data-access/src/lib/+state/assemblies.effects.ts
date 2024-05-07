@@ -2,15 +2,14 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType,
-  MeasureType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, combineLatest, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import {CustomAssembliesApi} from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
+import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
@@ -32,7 +31,7 @@ export class AssembliesEffects {
     private contentListManagerService: ContentListManagerService,
     private assembliesFacade: AssembliesFacade,
     private router: Router,
-    private customAssembliesService: CustomAssembliesApi, 
+    private customAssembliesService: CustomAssembliesApi,
   ) { }
 
   loadLists$ = createEffect(() =>
@@ -269,8 +268,8 @@ export class AssembliesEffects {
           topazComponentsRequests.push(this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
           index += this.Topaz_Query_Limit;
         }
-        
-        let contentItemResponse  = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
+
+        let contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
           map((contentItems) => {
             contentItems = [].concat(...contentItems);
             const modifiedItems = contentListManagerItems.map((item) => {
@@ -294,11 +293,11 @@ export class AssembliesEffects {
         return forkJoin([topazResponse, contentItemResponse]).pipe(map(result => {
 
           return AssembliesActions.addAssemblyItems({ assemblyItems: [...result[0], ...result[1]] })
-        },
+        }),
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.searchForItemsFailure({ error }));
-          })));
+          }));
       })
     )
   );

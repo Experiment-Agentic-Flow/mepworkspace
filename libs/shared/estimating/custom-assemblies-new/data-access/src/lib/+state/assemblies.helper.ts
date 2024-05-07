@@ -31,10 +31,10 @@ export class AssembliesHelper {
       calculationBase: CalculationBaseType.Count,
       measureType: MeasureType.Count,
       size: contentListItem.itemProps.size,
-      price: contentListItem.itemProps.priceQuantity,
-      labor: contentListItem.itemProps.laborQuantity,
-      priceUnit: contentListItem.itemProps.unitPrice,
-      laborUnit: contentListItem.itemProps.laborHours,
+      price: contentListItem.itemProps.unitPrice, 
+      labor: contentListItem.itemProps.laborHours, 
+      priceUnit:contentListItem.itemProps.priceQuantity,
+      laborUnit: contentListItem.itemProps.laborQuantity,
     };
   }
 
