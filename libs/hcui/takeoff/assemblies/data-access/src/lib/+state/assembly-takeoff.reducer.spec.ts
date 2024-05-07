@@ -29,7 +29,7 @@ describe('AssemblyTakeoffReducer', () => {
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should set the catalog the current content being taken off originates from', () => {
         const contentCatalog = 'catalog';
-        const result = assemblyTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '' }));
+        const result = assemblyTakeoffReducer(state, testCaseAction({ catalog: contentCatalog, itemId: '', assemblyName: '' }));
 
         expect(result.contentCatalog).toEqual(contentCatalog);
       });
@@ -41,11 +41,11 @@ describe('AssemblyTakeoffReducer', () => {
       const result = assemblyTakeoffReducer(
         state,
         AssemblyAction.assemblyLoaded({
-          assembly: { 
-            assemblyType: AssemblyType.LengthAndCount, 
+          assembly: {
+            assemblyType: AssemblyType.LengthAndCount,
             items: <any>[],
             annotationGroupId: '123456',
-            
+
           } as Assembly,
         })
       );
@@ -88,7 +88,7 @@ describe('AssemblyTakeoffReducer', () => {
         jasmine.objectContaining({ totalQuantity: 0, priceQuantity: 100, laborQuantity: 1 })
       );
     });
-    
+
     it('should fill the assembly items with values for totalQuantity and default totalQuantity to 0 otherwise', () => {
       const items = <any>[
         { totalQuantity: 42 },
@@ -115,14 +115,14 @@ describe('AssemblyTakeoffReducer', () => {
       { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: 0, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: NaN, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: undefined, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
-      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: null, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0}, 
+      { frequency: 5, measureType: ItemMeasureType.Count, quantity: 10, assemblyCount: null, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 10},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: 0, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: NaN, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: undefined, startingTotalQuantity: 25, expectedResult: 0},
-      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: null, startingTotalQuantity: 25, expectedResult: 0}, 
+      { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: null, startingTotalQuantity: 25, expectedResult: 0},
     ].forEach((testCase) => {
-      it(`should calulate the total quantity to ${testCase.expectedResult} if the measuretype is ${testCase.measureType} 
+      it(`should calulate the total quantity to ${testCase.expectedResult} if the measuretype is ${testCase.measureType}
       and the ${testCase.measureType} is ${testCase.measureType === ItemMeasureType.Count ? testCase.assemblyCount : testCase.assemblyLength }`, () => {
         const items = <any>[
           { totalQuantity: testCase.startingTotalQuantity, measureType: testCase.measureType, quantity: testCase.quantity, frequency: testCase.frequency },
@@ -137,7 +137,7 @@ describe('AssemblyTakeoffReducer', () => {
         expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
         expect(result.assemblyItems[0]).toEqual(
           jasmine.objectContaining({ totalQuantity: testCase.expectedResult })
-        );      
+        );
       });
     });
   });
@@ -408,7 +408,7 @@ describe('AssemblyTakeoffReducer', () => {
       );
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
           quantity: 8,
           itemId: '1',
@@ -420,24 +420,24 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
-  
+
   [SharedAssemblyTakeoffAction.takeoffAssembly, AssemblyAction.assemblySelected ].forEach(testAction => {
     describe(testAction.type, () => {
       it('should set isExistingAssembly to false', () => {
         const result = assemblyTakeoffReducer(state, testAction({ } as any));
-  
+
         expect(result.isExistingAssembly).toBeFalse();
       })
-  
+
       it('should set isRecommendedAssembly to false', () => {
         state.isRecommendedAssembly = true;
         const result = assemblyTakeoffReducer(state, testAction({ } as any));
-  
+
         expect(result.isRecommendedAssembly).toBeFalse();
       })
     })
   });
-  
+
   describe('assemblySelectedForEdit', () => {
     it('should set isExistingAssembly to true', () => {
       const result = assemblyTakeoffReducer(state, SharedAssemblyTakeoffAction.assemblySelectedForEdit({ } as any));
@@ -562,7 +562,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Length,
           frequency: 5,
           itemId: '1',
@@ -590,7 +590,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Length,
           frequency: 5,
           itemId: '1',
@@ -621,7 +621,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
           frequency: 1,
           itemId: '1',
@@ -648,7 +648,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Length,
           frequency: 1,
           itemId: '1',
@@ -673,7 +673,7 @@ describe('AssemblyTakeoffReducer', () => {
       );
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Length,
           frequency: 1,
           itemId: '1',
@@ -699,7 +699,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1', 
+          assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
           frequency: 1,
           itemId: '1',
@@ -716,7 +716,7 @@ describe('AssemblyTakeoffReducer', () => {
         assemblyCount: 1,
         assemblyItems: [
           <any>{
-            assemblyItemId: 'id1234', 
+            assemblyItemId: 'id1234',
             measureType: ItemMeasureType.Count,
             quantity: 1,
             frequency: 1,
@@ -724,7 +724,7 @@ describe('AssemblyTakeoffReducer', () => {
             totalQuantity: 1,
           },
           <any>{
-            assemblyItemId: 'id9101112', 
+            assemblyItemId: 'id9101112',
             measureType: ItemMeasureType.Length,
             quantity: 3,
             frequency: 1,
@@ -768,7 +768,7 @@ describe('AssemblyTakeoffReducer', () => {
         assemblyCount: 1,
         assemblyItems: [
           <any>{
-            assemblyItemId: 'id1234',            
+            assemblyItemId: 'id1234',
             measureType: ItemMeasureType.Length,
             quantity: 1,
             frequency: 1,
@@ -794,7 +794,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1234', 
+          assemblyItemId: 'id1234',
           measureType: ItemMeasureType.Count,
           quantity: 1,
           frequency: 1,
@@ -820,7 +820,7 @@ describe('AssemblyTakeoffReducer', () => {
         assemblyCount: 1,
         assemblyItems: [
           <any>{
-            assemblyItemId: 'id1234', 
+            assemblyItemId: 'id1234',
             measureType: ItemMeasureType.Count,
             quantity: 1,
             frequency: 1,
@@ -846,7 +846,7 @@ describe('AssemblyTakeoffReducer', () => {
 
       expect(result.assemblyItems).toEqual([
         <any>{
-          assemblyItemId: 'id1234', 
+          assemblyItemId: 'id1234',
           measureType: ItemMeasureType.Count,
           quantity: 1,
           frequency: 1,
@@ -1086,25 +1086,25 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count
       },
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length, itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
       },
     ].forEach((test) => {
       it(`should add a custom item and change the item's measure type from '${test.itemMeasureType}' to '${test.assemblyType}'
         so that it matches the assembly type when performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },
@@ -1158,25 +1158,25 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Count 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Count
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Length  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.LengthAndCount, isEditing: true, expectedMeasureType: ItemMeasureType.Length
       },
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Count 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Length  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.LengthAndCount, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
       },
     ].forEach((test) => {
-      it(`should add an assembly item and keep the measure type as is when the assembly type is 'length and count' 
+      it(`should add an assembly item and keep the measure type as is when the assembly type is 'length and count'
           and performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },
@@ -1230,19 +1230,19 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
         assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Count,
-        expectedAssemblyType: AssemblyType.LengthAndCount 
+        expectedAssemblyType: AssemblyType.LengthAndCount
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Length,
-        expectedAssemblyType: AssemblyType.LengthAndCount   
+        expectedAssemblyType: AssemblyType.LengthAndCount
       },
     ].forEach((test) => {
       it(`should add an assembly item and keep its measure type as is, if the assembly is in edit mode and the assembly is not linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },
@@ -1350,7 +1350,7 @@ describe('AssemblyTakeoffReducer', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it(`should add an assembly item and update the assemblyType if added item changes the assembly list type and update 
+    it(`should add an assembly item and update the assemblyType if added item changes the assembly list type and update
         the totalQuantity if a length item`, () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1404,25 +1404,25 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isEditing: true, expectedMeasureType: ItemMeasureType.Length
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isEditing: true, expectedMeasureType: ItemMeasureType.Count
       },
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedMeasureType: ItemMeasureType.Length
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedMeasureType: ItemMeasureType.Count
       },
     ].forEach((test) => {
-      it(`should add an assembly item and change the items measure type from ${test.itemMeasureType} to ${test.assemblyType} 
+      it(`should add an assembly item and change the items measure type from ${test.itemMeasureType} to ${test.assemblyType}
         to match the assembly type when performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },
@@ -1476,17 +1476,17 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
-        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Count 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
+        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Count
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
-        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length  
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length
       },
     ].forEach((test) => {
       it(`should add an assembly item and keep the measure type as is, if the assembly type is length and count if in edit mode and the assembly is linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },
@@ -1539,19 +1539,19 @@ describe('AssemblyTakeoffReducer', () => {
     });
 
     [
-      { 
-        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count, 
+      {
+        currentItemsMeasureType: ItemMeasureType.Length,  itemMeasureType: ItemMeasureType.Count,
         assemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Count,
-        expectedAssemblyType: AssemblyType.LengthAndCount 
+        expectedAssemblyType: AssemblyType.LengthAndCount
       },
-      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length, 
+      { currentItemsMeasureType: ItemMeasureType.Count, itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Length,
-        expectedAssemblyType: AssemblyType.LengthAndCount   
+        expectedAssemblyType: AssemblyType.LengthAndCount
       },
     ].forEach((test) => {
       it(`should add an assembly item and keep its measure type as is, if the assembly is in edit mode and the assembly is not linked`, () => {
         const testState: AssemblyTakeoffState = {
-          ...state,          
+          ...state,
           assemblyItems: [
             <any>{ measureType: test.currentItemsMeasureType, quantity: 1, itemId: '1234' },
             <any>{ measureType: test.currentItemsMeasureType, quantity: 3, frequency: 1, itemId: '9101112' },

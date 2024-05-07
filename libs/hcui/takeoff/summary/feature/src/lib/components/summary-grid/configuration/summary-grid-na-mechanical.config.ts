@@ -14,14 +14,19 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$, this.stateService.currencySymbol$, this.stateService.isTopazExtendedAttributesEnabled$, this.stateService.isTopazDiscoveryNaMechEnabled$])
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+      this.stateService.currencySymbol$,
+      this.stateService.isTopazDiscoveryNaMechEnabled$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe(([selectedEstimateId, userId, currencySymbol, isTopazExtendedAttributesEnabled, isTopazDiscoveryNaMechEnabled]) => {
+      .subscribe(([selectedEstimateId, userId, currencySymbol, isTopazDiscoveryNaMechEnabled]) => {
         this.options = createGridOptions({
-          columns: this.getGridColumns(isTopazExtendedAttributesEnabled, isTopazDiscoveryNaMechEnabled),
+          columns: this.getGridColumns(isTopazDiscoveryNaMechEnabled),
         });
 
         this.options.currencySymbol = currencySymbol;
@@ -31,7 +36,7 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       });
   }
 
-  private getGridColumns(isTopazExtendedAttributesEnabled: boolean, isTopazDiscoveryNaMechEnabled: boolean) {
+  private getGridColumns(isTopazDiscoveryNaMechEnabled: boolean) {
     const columns = [
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
@@ -54,8 +59,14 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
 
-    if(isTopazExtendedAttributesEnabled && isTopazDiscoveryNaMechEnabled) {
-      columns.splice(7, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
+    if (isTopazDiscoveryNaMechEnabled) {
+      columns.splice(
+        7,
+        0,
+        this.columnDefinitions.material,
+        this.columnDefinitions.color,
+        this.columnDefinitions.finish
+      );
     }
 
     return columns;
