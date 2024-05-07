@@ -25,6 +25,7 @@ import {
   SystemManagerDialogCreator,
   AddNewProjectDialogCreator,
   ProjectDataDialogCreator,
+  AssignProjectDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -77,6 +78,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new AddNewProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.PROJECT_DATA_DIALOG:
       return create(new ProjectDataDialogCreator(), sysquePopupConfig);
+      case GlobalConstants.ASSIGN_PROJECT_DIALOG:
+        return create(new AssignProjectDialogCreator(), sysquePopupConfig);
 
     default:
       return null;

@@ -33,6 +33,7 @@ export class GlobalConstants {
     public static CONDUITRUN_EDIT_DIALOG: string = "Conduit Run Edit";
     public static ALIGN_COUPLINGS_DIALOG: string = "Align Couplings";
     public static OBJECT_UNITE_DIALOG: string = "Object Unite";
+    public static ASSIGN_PROJECT_DIALOG: string = "Assign Project";
     
     //local storage keys
     public static SYSTEM_STATE: string = "systemState";
@@ -207,6 +208,7 @@ export class GlobalConstants {
     public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
     public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
     public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
+    public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';
     public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
     public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
     public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
@@ -217,6 +219,7 @@ export class GlobalConstants {
     public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
     public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
     public static METRIC: string = 'Metric';
+    public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
 
     //family information messages
     public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = "Please use updated families and try again.";
@@ -341,6 +344,7 @@ export class GlobalConstants {
     public static OnExportButtonClicked: string = 'OnExportButtonClicked'
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
     public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+    public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
 
     //general Keys 
     public static ConduitId: string = 'ConduitId';
@@ -543,5 +547,6 @@ export const dialogMap = new Map<string, string>([
     ["field-fab-marks",GlobalConstants.FIELDFAB_MARKS_DIALOG],
     ["conduit-run-edit",GlobalConstants.CONDUITRUN_EDIT_DIALOG],
     ["align-couplings",GlobalConstants.ALIGN_COUPLINGS_DIALOG],
-    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG]
+    ["object-unite", GlobalConstants.OBJECT_UNITE_DIALOG],
+    ["assign-project-data", GlobalConstants.ASSIGN_PROJECT_DIALOG],
 ])

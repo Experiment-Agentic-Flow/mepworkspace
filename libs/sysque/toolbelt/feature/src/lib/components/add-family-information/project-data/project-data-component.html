@@ -83,7 +83,7 @@
     </div>
   </div>
 
-  <div class="window-alert">
+  <div class="window-alert" *ngIf="shouldShowAlert">
     <sysque-alert
       [alertType]="alertType"
       [message]="warningMessage"
