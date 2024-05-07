@@ -5,6 +5,7 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -19,7 +20,7 @@ import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimati
 import { DrawingCanvasSnackbarService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
-import { BehaviorSubject, distinctUntilChanged, filter, from, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -28,7 +29,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
 })
-export class SplitPrimaryDrawingComponent implements AfterViewInit{
+export class SplitPrimaryDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
@@ -230,7 +231,7 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit{
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff && !this.isPrimaryDrawingDisabled)
+        filter((activeTakeoff) => !!activeTakeoff && activeTakeoff?.mode === TakeoffMode.Add)
       )
       .subscribe((activeTakeoff) => {
         this.estimateLineItemId = activeTakeoff.estimateLineItemId;
