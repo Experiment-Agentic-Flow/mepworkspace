@@ -64,6 +64,10 @@ aside {
   > div {
     flex: 1 1 0;
     overflow: auto;
+
+    padding-top: 8px;
+    padding-left: 16px;
+    padding-right: calc(20px - var(--canvas-container-split-gutter-width));
   }
 }
 
