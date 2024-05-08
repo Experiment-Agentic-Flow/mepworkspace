@@ -53,8 +53,8 @@ export class BackendService {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
   }
 
-  public openImportSystemDialog(width: number, height: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnImportSystemsClick, [width, height]);
+  onSystemManagerItemClick(route: string, width: number, height: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.OnSystemManagerItemClick, [route, width, height]);
   }
 
   public getDisplayUnits(): Observable<DisplayUnit> {

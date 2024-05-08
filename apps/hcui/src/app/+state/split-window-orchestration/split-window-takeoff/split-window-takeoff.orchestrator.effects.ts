@@ -37,6 +37,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
               estimateLineItemId: takeoffStarted.id,
               measureType: action.details.measureType,
               isAssembly: action.details.isAssembly,
+              mode: takeoffStarted.mode
             })
           );
         })

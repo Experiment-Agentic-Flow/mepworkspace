@@ -411,13 +411,13 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('duplicateEstimate', () => {
-    it('should make a httpClient POST request with correct URL to duplicate estimate endpoint', () => {
+  describe('createEstimateJob', () => {
+    it('should make a httpClient POST request with correct URL to create estimate endpoint', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(EstimateDataService);
       const copyJobOrchestratorUri = TestBed.inject(COPYJOB_ORCHESTRATOR_URI_BASE);
 
-      const estimateIdToCopyFrom = '112';
+      const templateEstimateId = '112';
       const estimate: Estimate = <any>{
         id: 'estimateId',
         name: 'estimateName',
@@ -429,14 +429,14 @@ describe('EstimateDataService', () => {
         trimbleConnectLicenseId: 'id1',
       };
 
-      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, isNewEstimate, projectInfo).subscribe();
+      subject.createEstimateJob(templateEstimateId, estimate, isNewEstimate, projectInfo).subscribe();
 
-      const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/duplicate');
+      const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/estimate');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
-      expect(requestResult.request.body.estimateId).toEqual(estimateIdToCopyFrom);
+      expect(requestResult.request.body.templateEstimateId).toEqual(templateEstimateId);
       expect(requestResult.request.body.newEstimate).toEqual(estimate);
-      expect(requestResult.request.body.createNewProject).toEqual(isNewEstimate);
+      expect(requestResult.request.body.isNewProject).toEqual(isNewEstimate);
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);

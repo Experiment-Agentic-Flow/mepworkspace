@@ -67,23 +67,23 @@ export class EstimateDataService {
     return this.httpClient.put<Estimate>(this.estimateDataURI + '/estimate', estimate, this.requestOptions);
   }
 
-  duplicateEstimate(
-    estimateIdToCopyFrom: string,
+  createEstimateJob(
+    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string }
   ): Observable<any> {
     const request = {
-      createNewProject: isNewProject,
+      isNewProject: isNewProject,
       correlationId: Guid.create().toString(),
-      estimateId: estimateIdToCopyFrom,
+      templateEstimateId: templateEstimateId,
       newEstimate: estimate,
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
     };
 
-    return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/duplicate`, request);
+    return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/estimate`, request);
   }
 
   loadCustomerEstimates(): Observable<EstimateInfo[]> {
