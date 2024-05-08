@@ -76,17 +76,24 @@ describe('AddModelsComponent', () => {
   describe('addModels()', () => {
     it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
       createComponent();
+      component.isSelectItemTypesModalVisible = true;
       component.selectedModelDetails = {
-        allFilesPromises: [Promise.resolve({ blob: {} as Blob, fileName: 'file_name', connectFileId: 'file_Id' })],
+        allFilesPromises: [
+          Promise.resolve({
+            blob: new Blob(['hello world'], { type: 'text/plain' }),
+            fileName: 'file_name',
+            connectFileId: 'file_Id',
+          }),
+        ],
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-
       component.addModel(['slab']);
 
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
       flush();
+      expect(component.isSelectItemTypesModalVisible).toBeFalsy();
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
     }));
 
     it('should not add model if load file thumbnail from Trimble Connect fails', fakeAsync(() => {
@@ -97,12 +104,10 @@ describe('AddModelsComponent', () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-
       component.addModel([]);
 
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
       flush();
-
+      expect(component.close.emit).toHaveBeenCalledTimes(1);
       expect(modelsFacade.addModel).not.toHaveBeenCalled();
     }));
   });
