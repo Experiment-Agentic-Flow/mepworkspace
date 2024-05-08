@@ -19,6 +19,8 @@ export class SystemManagerRowTemplateComponent {
   @Output() checkedChange = new EventEmitter<any>();
   @Output() contextMenuVisibility = new EventEmitter<any>();
   @Output() deleteSystem = new EventEmitter<any>();
+  @Output() renameSystem = new EventEmitter<any>();
+  @Output() duplicateSystem = new EventEmitter<any>();
   @ViewChild(SysQueContextMenuComponent) contextMenu: SysQueContextMenuComponent;
 
   public menuItems = [
@@ -51,8 +53,12 @@ export class SystemManagerRowTemplateComponent {
   public handleContextMenuItem(item: string, system: string): void {
     switch (item) {
       case GlobalConstants.DuplicateMenuItem:
+        //Emit event to duplicate the system
+        this.duplicateSystem.emit(system);
         break;
       case GlobalConstants.RenameMenuItem:
+        //Emit event to rename the system
+        this.renameSystem.emit(system);
         break;
       case GlobalConstants.SetComponentPriorityMenuItem:
         break;
