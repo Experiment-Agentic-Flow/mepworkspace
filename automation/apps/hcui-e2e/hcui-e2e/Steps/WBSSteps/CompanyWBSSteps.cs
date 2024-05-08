@@ -2,10 +2,8 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,23 +18,19 @@ namespace hcui_e2e.Steps.WBSSteps
   public class CompanyWBSSteps
   {
     private CommonHelper _commonHelper;
-    private NavigationMenuPage _navigationMenuPage;
     private CompanyWBSHelper _companyWBSHelper;
     private CompanyWBSPage _companyWBSPage;
-    private ProjectHelper _projectHelper;
     private AuditTrailPage _auditTrailPage;
     private EstimateItemsHelper _estimateItemsHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
 
-    public CompanyWBSSteps(CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, CompanyWBSHelper companyWBSHelper, CompanyWBSPage companyWBSPage, ProjectHelper projectHelper, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext)
+    public CompanyWBSSteps(CommonHelper commonHelper, CompanyWBSHelper companyWBSHelper, CompanyWBSPage companyWBSPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext)
     {
       _commonHelper = commonHelper;
-      _navigationMenuPage = navigationMenuPage;
       _companyWBSHelper = companyWBSHelper;
       _companyWBSPage = companyWBSPage;
-      _projectHelper = projectHelper;
       _auditTrailPage = auditTrailPage;
       _estimateItemsHelper = estimateItemsHelper;
       _scenarioContext = scenarioContext;
@@ -76,8 +70,8 @@ namespace hcui_e2e.Steps.WBSSteps
     [Then(@"tag should be deleted from the grid")]
     public void ThenTagShouldBeDeletedFromTheGrid()
     {
-      bool value = _companyWBSPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
-      Assert.False(value);
+      bool value = _companyWBSPage.IsNoTagsFoundPlaceholderDisplayed();
+      Assert.True(value);
     }
 
     [When(@"the estimator takeoff a count based custom item with wbs")]
