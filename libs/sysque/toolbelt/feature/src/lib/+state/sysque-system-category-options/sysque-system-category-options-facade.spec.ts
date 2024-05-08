@@ -83,9 +83,9 @@ describe('SystemCategoryOptionsFacade', () => {
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
 
-    facade.requestCategoryOptions(GlobalConstants.CreateCategoryReuqestName, newCategoryName, systemName);
+    facade.requestCategoryOptions(GlobalConstants.CreateCategoryRequestName, newCategoryName, systemName);
 
-    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateCategoryReuqestName, [newCategoryName, systemName]);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateCategoryRequestName, [newCategoryName, systemName]);
   });
 
   it('should request category options Rename', () => {

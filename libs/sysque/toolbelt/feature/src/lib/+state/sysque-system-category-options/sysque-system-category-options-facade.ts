@@ -54,7 +54,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     systemName: string,
     oldCategoryName?: string
   ): CategoryOptionsReturnCodes {
-    return requestName === GlobalConstants.CreateCategoryReuqestName
+    return requestName === GlobalConstants.CreateCategoryRequestName
       ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }

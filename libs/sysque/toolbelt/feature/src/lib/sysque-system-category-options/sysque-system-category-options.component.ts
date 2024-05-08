@@ -300,12 +300,12 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
       ? CategoryOptionsReturnCodes.GenericTab
       : this.data.buttonLabel == GlobalConstants.CreateButton
       ? this.systemCategoryOptionsFacade.requestCategoryOptions(
-          GlobalConstants.CreateCategoryReuqestName,
+          GlobalConstants.CreateCategoryRequestName,
           this.systemOrCategoryName,
           this.systemName
         )
       : this.systemCategoryOptionsFacade.requestCategoryOptions(
-          GlobalConstants.RenameCategoryReuqestName,
+          GlobalConstants.RenameCategoryRequestName,
           this.systemOrCategoryName,
           this.systemName,
           this.selectedCategory
