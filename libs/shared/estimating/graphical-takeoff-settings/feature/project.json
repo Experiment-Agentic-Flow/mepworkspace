@@ -15,13 +15,23 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-settings-feature"],
       "options": {
-        "main": "libs/shared/estimating/graphical-takeoff-settings/feature/src/test.ts",
+        "jestConfig": "libs/shared/estimating/graphical-takeoff-settings/feature/jest.config.ts",
         "tsConfig": "libs/shared/estimating/graphical-takeoff-settings/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/graphical-takeoff-settings/feature/karma.conf.js"
+        "passWithNoTests": true,
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-settings-feature"]
+      
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

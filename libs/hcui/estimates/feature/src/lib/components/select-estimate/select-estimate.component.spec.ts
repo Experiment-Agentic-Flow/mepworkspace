@@ -154,25 +154,25 @@ describe('SelectEstimateComponent', () => {
       expect(component.allEstimates).toEqual(expectedEstimates);
     });
 
-    it('should put name from all estimates for selectedEstimateForCopy', () => {
+    it('should put name from all estimates for selectedTemplateEstimate', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const userId = 'userId1';
       stateServiceStub.userId$ = of(userId);
       const _localStorage = Object.getPrototypeOf(localStorage);
-      (_localStorage.getItem as jasmine.Spy).withArgs('lastDuplicateEstimateId-userId1').and.returnValue('id-1');
+      (_localStorage.getItem as jasmine.Spy).withArgs('lastCreatedEstimateId-userId1').and.returnValue('id-1');
 
-      component.selectedEstimateForCopy = { id: 'id-1', name: undefined };
+      component.selectedTemplateEstimate = { id: 'id-1', name: undefined };
 
       component.ngOnChanges();
 
-      expect(component.selectedEstimateForCopy.name).toEqual('First Estimate');
+      expect(component.selectedTemplateEstimate.name).toEqual('First Estimate');
     });
 
     [
       undefined,
       null,
     ].forEach((selectedEstimateName) => {
-      it('should remove last duplicate estimate id from localstorage if is not on all estimates', () => {
+      it('should remove last created estimate id from localstorage if is not on all estimates', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
           .withArgs('mepEstimates.estimates.doNotCopy' as any)
@@ -182,20 +182,20 @@ describe('SelectEstimateComponent', () => {
         stateServiceStub.userId$ = of(userId);
         const _localStorage = Object.getPrototypeOf(localStorage);
         (_localStorage.getItem as jasmine.Spy)
-          .withArgs('lastDuplicateEstimateId-userId1')
+          .withArgs('lastCreatedEstimateId-userId1')
           .and.returnValue('id-not-in-all-estimates');
 
         component.userId = userId;
-        component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: selectedEstimateName };
+        component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: selectedEstimateName };
 
         component.ngOnChanges();
 
-        expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastDuplicateEstimateId-userId1');
+        expect(window.localStorage.removeItem).toHaveBeenCalledWith('lastCreatedEstimateId-userId1');
         expect(translateSpy).toHaveBeenCalledTimes(1);
       });
     });
 
-    it('emit a estimateSelectionChanged event if the last duplicate estimate id from localstorage is not on all estimates', () => {
+    it('emit a estimateSelectionChanged event if the last created estimate id from localstorage is not on all estimates', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translateObject')
         .withArgs('mepEstimates.estimates.doNotCopy' as any)
@@ -206,7 +206,7 @@ describe('SelectEstimateComponent', () => {
       stateServiceStub.userId$ = of(userId);
 
       component.userId = userId;
-      component.selectedEstimateForCopy = { id: 'id-not-in-all-estimates', name: undefined };
+      component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: undefined };
 
       component.ngOnChanges();
 
