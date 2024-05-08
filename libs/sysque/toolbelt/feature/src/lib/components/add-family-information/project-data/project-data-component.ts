@@ -46,7 +46,7 @@ export class ProjectDataComponent implements OnInit {
     this.fillParams();
   }
 
-  fillParams(): void {
+  public fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element) => {
         this.projectParameterList.push(element);
