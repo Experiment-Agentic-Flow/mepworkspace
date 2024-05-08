@@ -71,7 +71,7 @@ describe('ProjectDataComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    oldMaterial: '',
+    pushParameters: '',
     parameters: undefined,
     csvName: '',
   };
@@ -198,7 +198,7 @@ describe('ProjectDataComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-      oldMaterial: '',
+      pushParameters: '',
       parameters: paramList,
       csvName: '',
     };
@@ -570,8 +570,7 @@ describe('ProjectDataComponent', () => {
     expect(component.isOpened).toBe(false);
   });
 
-
-  it('should return true if the item name is found in the oldMaterial list', () => {
+  it('should return true if the item name is found in the pushParameter list', () => {
     // Arrange
     const item: Param = {
       name: 'param1',
@@ -585,13 +584,36 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.item.oldMaterial = 'param1';
+    component.item.pushParameters = 'param1';
 
     // Act
     const result = component.isPushValueChecked(item);
 
     // Assert
     expect(result).toBe(true);
+  });
+
+  it('should return true if the item name is not found in the pushParameter list', () => {
+    // Arrange
+    const item: Param = {
+      name: 'param1',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    component.item.pushParameters = '';
+
+    // Act
+    const result = component.isPushValueChecked(item);
+
+    // Assert
+    expect(result).toBe(false);
   });
 
   it('should update the value of the parameter to an empty string', () => {

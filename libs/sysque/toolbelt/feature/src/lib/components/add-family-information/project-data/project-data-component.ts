@@ -173,9 +173,12 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public isPushValueChecked(projectParameter: Param): boolean {
-    const result = this.item.oldMaterial?.split(',').filter((x) => x == projectParameter.name);
-    if (this.item.oldMaterial != '' && result.length > 0) {
+    const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
+    if (this.item.pushParameters != '' && result!= undefined && result.length > 0) {
       return true;
+    }
+    else {
+      return false;
     }
   }
 
