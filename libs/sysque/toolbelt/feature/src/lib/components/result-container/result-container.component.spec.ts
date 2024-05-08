@@ -288,7 +288,7 @@ describe('ResultContainerComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
 

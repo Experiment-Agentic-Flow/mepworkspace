@@ -317,7 +317,7 @@ describe('ManageModePanelFrameComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     component.selectedItems = [];
@@ -391,7 +391,7 @@ describe('ManageModePanelFrameComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     component.selectedItems = [];
