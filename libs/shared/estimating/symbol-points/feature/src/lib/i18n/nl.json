@@ -1,7 +1,6 @@
 {
   "applyChanges": "Wijzigingen toepassen",
   "search": "Zoeken",
-  "noDataFound": "Geen data gevonden",
   "symbolPointsUpdated": "Symbolen bijgewerkt",
   "symbolPointsCouldNotBeUpdated": "Symbolen konden niet worden bijgewerkt",
   "customSymbolPointCreated": "Aangepaste symbool is succesvol aangemaakt",
@@ -24,5 +23,6 @@
     "cancelButton": "Annuleren"
   },
   "noCompanySymbolsAddedMessage": "Er zijn geen bedrijfssymbolen toegevoegd",
-  "createCustomSymbolsFromTakeoffPageMessage": "U kunt aangepaste symbolen aanmaken vanaf de Kwantificeren-pagina."
+  "createCustomSymbolsFromTakeoffPageMessage": "U kunt aangepaste symbolen aanmaken vanaf de Kwantificeren-pagina.",
+  "noDataFound": "Geen symbolen gevonden"
 }
