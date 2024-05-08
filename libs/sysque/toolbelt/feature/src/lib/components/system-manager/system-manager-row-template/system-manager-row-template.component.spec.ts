@@ -44,10 +44,12 @@ describe('SystemManagerRowComponent', () => {
   });
 
   it('should handle "Duplicate" category context menu item', () => {
-    //TODO: implement test
-    const system = '';
+    const system = 'test';
+    const spy = jest.spyOn(component.duplicateSystem, 'emit');
 
     component.handleContextMenuItem(GlobalConstants.DuplicateMenuItem, system);
+
+    expect(spy).toHaveBeenCalledWith(system);
   });
 
   it('should handle "Rename" category context menu item', () => {

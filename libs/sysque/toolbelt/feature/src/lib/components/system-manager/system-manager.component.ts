@@ -2,16 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Component,
-  EventEmitter,
-  Inject,
-  Input,
-  OnInit,
-  Output,
-  QueryList,
-  ViewChildren,
-} from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -54,7 +45,8 @@ export class SystemManagerComponent implements OnInit {
   public menuItems: SystemManagerSystemsType[] = [];
   public alertHeight = 800;
   public nonAlertHeight = 750;
-  public deletedSystem = '';
+  public deletedSystemName = '';
+  public duplicateSystemShape = '';
 
   //#endregion
 
@@ -231,7 +223,7 @@ export class SystemManagerComponent implements OnInit {
     // Get the state, update selected system and update the local storage
     const state = this.systemManagerFacade.getState();
     state.selectedSystem = item;
-    this.deletedSystem = item;
+    this.deletedSystemName = item;
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
@@ -245,12 +237,16 @@ export class SystemManagerComponent implements OnInit {
     );
   }
 
-  //#endregion
-
+  /**
+   * Renames a system
+   * @param system - The system to be renamed
+   */
   public renameSystem(system: string): void {
     // Get the state, update selected system and update the local storage
     const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
     state.selectedSystem = system;
+    state.selectedCategory = systemRow?.shape;
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
     let sysquePopupConfig = new SysquePopupConfig();
@@ -263,6 +259,31 @@ export class SystemManagerComponent implements OnInit {
       sysquePopupConfig.height
     );
   }
+
+  /**
+   * Duplicates a system
+   * @param system - The system to be duplicated
+   */
+  public duplicateSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  //#endregion
 
   /**
    * This method is used to handle the click event of the import button
@@ -400,19 +421,28 @@ export class SystemManagerComponent implements OnInit {
         this.getVisibleInvisibleSystems();
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        // If the system was deleted, the all systems list and the specific menu systems will be updated
         this.visibleInvisibleSystems = this.visibleInvisibleSystems.filter(
-          (system) => system.label !== this.deletedSystem
+          (system) => system.label !== this.deletedSystemName
         );
-        this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystem);
+        this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystemName);
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        // If the system was renamed, the all systems list and the specific menu systems will be updated
         this.getVisibleInvisibleSystems();
-        this.specificMenuSystems.forEach(specificSystem => {
-          const matchingSystem = this.visibleInvisibleSystems.find(visibleSystem => visibleSystem.order === specificSystem.order);
+        this.specificMenuSystems.forEach((specificSystem) => {
+          const matchingSystem = this.visibleInvisibleSystems.find((system) => system.order === specificSystem.order);
           if (matchingSystem) {
             specificSystem.label = matchingSystem.label;
           }
         });
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+        // If the system was duplicated, the all systems list and the specific menu systems will be updated
+        this.getVisibleInvisibleSystems();
+        if (this.specificMenuSystems[0]?.shape === this.duplicateSystemShape) {
+          this.specificMenuSystems = this.visibleInvisibleSystems.filter((system) => system.shape === this.duplicateSystemShape);
+        }
         break;
     }
   }
