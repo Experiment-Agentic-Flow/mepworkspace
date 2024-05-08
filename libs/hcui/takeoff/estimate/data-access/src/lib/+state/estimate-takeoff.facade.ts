@@ -31,14 +31,21 @@ export class EstimateTakeoffFacade {
     lineItemType: AnnotationGroupType;
   }>;
   broadcastRefreshAuditTrailGrid$: Observable<void>;
-
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(ofType(EstimateTakeoffActions.toggleTakeoff));
+  broadcastedSetIsPrimaryDrawingLoaded$: Observable<{
+    payload: {
+      isPrimaryDrawingLoaded: boolean;
+    };
+  }>;
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
       ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
+    );
+    this.broadcastedSetIsPrimaryDrawingLoaded$ = this.actions$.pipe(
+      ofType(EstimateTakeoffActions.setIsPrimaryDrawingLoaded)
     );
   }
 
@@ -118,5 +125,9 @@ export class EstimateTakeoffFacade {
         lineItemType,
       })
     );
+  }
+
+  setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled }));
   }
 }

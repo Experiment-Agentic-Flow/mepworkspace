@@ -1,6 +1,9 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
+import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsFilter } from '../models/wbsFilter';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
@@ -148,5 +151,44 @@ describe('Wbs Actions', () => {
 
   it('should return noDefaultNodeToUpdate action', () => {
     expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
+  });
+
+  it('should return saveWbsForEstimate  action', () => {
+    expect(
+      fromWbs.saveWbsForEstimate({
+        wbsFilter: <WbsFilter>{
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
+          customerForestId: 'customer_test',
+          estimateId: 'test1'
+        },
+        estimate: <any>{
+          id: 'test1',
+          name: 'test estimate'
+        }
+      }).type
+    ).toBe('[Wbs] Create Wbs for Estimate');
+  });
+
+  it('should return saveWbsForEstimateSuccess action', () => {
+    expect(
+      fromWbs.saveWbsForEstimateSuccess({
+        wbsEstimateTrees: [
+          <WorkBreakdownTree>{
+            id: 'tree1',
+            name: 'workbreakdown1'
+          }
+        ],
+        estimate: <any>{
+          id: 'test1',
+          name: 'test estimate'
+        }
+      }).type
+    ).toBe('[Wbs] Create Wbs for Estimate Success');
+  });
+
+  it('should return saveWbsForEstimateError action', () => {
+    expect(
+      fromWbs.saveWbsForEstimateError().type).toBe('[Wbs] Create Wbs for Estimate Error');
   });
 });

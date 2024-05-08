@@ -8,7 +8,10 @@
     "itemType": "Item Type",
     "size": "Size",
     "manufacturer": "Manufacturer",
-    "price": "Price",
+    "price": {
+      "caption": "Price",
+      "maxRangeError": "Price must be between 0.00 and 99999.00"
+    },
     "laborHours": "Labor",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {

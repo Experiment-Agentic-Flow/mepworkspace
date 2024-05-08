@@ -11,7 +11,6 @@ describe('SummaryGridNaElectricalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   let selectedEstimateIdSubject: ReplaySubject<string>;
-
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
@@ -47,7 +46,6 @@ describe('SummaryGridNaElectricalConfig', () => {
 
   it('should provide currency to summary grid for NA Electrical', () => {
     currencySymbolSubject.next('$e');
-
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.userId$ = of('user-id-1');
@@ -66,6 +64,9 @@ describe('SummaryGridNaElectricalConfig', () => {
       'itemDescription',
       'sizeString',
       'manufacturer',
+      'componentProperties.material',
+      'componentProperties.color',
+      'componentProperties.finish',
       'supplier',
       'quotes',
       'quantity',
@@ -100,6 +101,8 @@ describe('SummaryGridNaElectricalConfig', () => {
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.userId$ = of('user-id-1');
 
+    currencySymbolSubject.next('$e');
+
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -112,6 +115,8 @@ describe('SummaryGridNaElectricalConfig', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.userId$ = of('user-id-1');
+
+    currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
     expect(config.options.stateStoring.storageKey).toEqual(

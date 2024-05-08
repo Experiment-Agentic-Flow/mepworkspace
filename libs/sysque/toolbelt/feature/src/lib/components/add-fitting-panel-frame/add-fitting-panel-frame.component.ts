@@ -58,7 +58,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   public tooltipItems: TooltipItem[] = [];
-  public defaultCategory: string;
+  public selectedCategory: string;
   public addFittingState = new SysqueElectricalState();
   public systemInfo$: Observable<SystemInfo[]>;
   public fittingsList: Item[] = [];
@@ -84,7 +84,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   public ngAfterViewInit(): void {
     this.addFittingState = this.facade.getAddFittingState();
     this.system = this.addFittingState.selectedSystem;
-    this.defaultCategory = this.addFittingState.selectedCategory;
+    this.selectedCategory = this.addFittingState.selectedCategory;
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
@@ -96,12 +96,12 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
         label: GlobalConstants.RenameCategory,
         disabled: this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase()),
       },
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
+      { label: GlobalConstants.RemoveCategory, disabled: this.selectedCategory === '' },
     ];
     this.systemInfo$ = of(this.addFittingState.systemList);
     this.fittingsList$ = of(this.addFittingState.fittingList);
     this.categoryList$ = of(this.addFittingState.categoryList);
-    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList = this.facade.getFittings(this.system, this.selectedCategory);
     this.fittingsList$ = of(this.fittingsList);
     this.cdr.detectChanges();
   }
@@ -115,7 +115,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryList$ = undefined;
     this.fittingsList = undefined;
     this.system = undefined;
-    this.defaultCategory = undefined;
+    this.selectedCategory = undefined;
     this.selectedItems = [];
     this.updateLocalStorageCopy();
   }
@@ -175,8 +175,8 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
   setDefaultCategoryAndFittingList(): void {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
-        this.defaultCategory = categories[0].tabName;
-        this.addFittingState.selectedCategory = this.defaultCategory;
+        this.selectedCategory = categories[0].tabName;
+        this.addFittingState.selectedCategory = this.selectedCategory;
       }
     });
     this.fittingsList$ = of(
@@ -185,7 +185,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
     this.addFittingState.fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         this.addFittingState.fittingList.push(item);
       });
       this.fittingsList = this.addFittingState.fittingList;
@@ -462,6 +462,7 @@ export class AddFittingPanelFrameComponent implements OnInit, AfterViewInit {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
     ];
 
     const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];

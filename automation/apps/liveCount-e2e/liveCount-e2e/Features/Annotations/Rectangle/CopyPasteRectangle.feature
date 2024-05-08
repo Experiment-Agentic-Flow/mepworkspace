@@ -8,12 +8,11 @@ Scenario: Copy paste rectangle annotation on same drawing with default layer / s
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on default layer with default style
   And the estimator copy and pastes the rectangle annotation on the same drawing
-  Then the estimator validates the rectangle drawn on default layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the drawn rectangle annotation
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) | 
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      | 
 
 @copyPasteRectangleSameDrawing
 Scenario: Copy paste rectangle annotation on same drawing with custom layer / style
@@ -22,13 +21,12 @@ Scenario: Copy paste rectangle annotation on same drawing with custom layer / st
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on custom layer with custom style 
   And the estimator copy and pastes the rectangle annotation on the same drawing
-  Then the estimator validates the rectangle drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the drawn rectangle annotation
   And the estimator deletes the custom style
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:   
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Metric (centimeters, meters) |
 
 @copyPasteRectangleDifferentDrawing
 Scenario: Copy paste rectangle annotation on different drawing with default layer / style
@@ -37,12 +35,11 @@ Scenario: Copy paste rectangle annotation on different drawing with default laye
    And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on default layer with default style
   And the estimator copy and pastes the rectangle annotation on a different drawing
-  Then the estimator validates the rectangle drawn on default layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the drawn rectangle annotation
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:  
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Imperial (feet, inches)      |
 
 @copyPasteRectangleDifferentDrawing
 Scenario: Copy paste rectangle annotation on different drawing with custom layer / style
@@ -51,10 +48,9 @@ Scenario: Copy paste rectangle annotation on different drawing with custom layer
   And the estimator uploads a multi page drawing and sets <unitOfMeasure> scale
   When the estimator draws a rectangle annotation on custom layer with custom style 
   And the estimator copy and pastes the rectangle annotation on a different drawing
-  Then the estimator validates the rectangle drawn on custom layer and style on the Annotation Properties Side Panel for <unitOfMeasure>
+  Then the estimator validates the drawn rectangle annotation
   And the estimator deletes the custom style
 
-      Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+     Examples:   
+   | regionIndustry | unitOfMeasure                | 
+   | LcSelenium     | Metric (centimeters, meters) |

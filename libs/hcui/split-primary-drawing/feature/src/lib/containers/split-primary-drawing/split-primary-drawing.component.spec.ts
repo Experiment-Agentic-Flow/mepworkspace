@@ -4,7 +4,8 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -59,12 +60,16 @@ describe('SplitPrimaryDrawingComponent', () => {
       measureType: ItemMeasureType;
       itemDescription: string;
       isAssembly: boolean;
+      mode: TakeoffMode;
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
     splitPrimaryDrawingFacade.finishTakeoffFromSplitTakeoff$ = new Subject<void>();
     splitPrimaryDrawingFacade.broadcastedSelectAnnotationByEstimateLineItemId$ = new Subject<{
       payload: { selectedLineItemId: string };
+    }>();
+    splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$ = new Subject<{
+      payload: { isPrimaryDrawingDisabled: boolean };
     }>();
     splitPrimaryDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
 
@@ -287,6 +292,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -305,6 +311,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -321,6 +328,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -339,6 +347,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -355,6 +364,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -368,6 +378,38 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
+      });
+
+      it('should NOT call canvas manager setTakeoffTool when starting takeoff and takeoff mode is edit', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Length,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Edit,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitPrimaryDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -386,6 +428,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: testCase.measureType,
             itemDescription: 'test',
             isAssembly: testCase.isAssembly,
+            mode: TakeoffMode.Add,
           };
 
           (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -399,6 +442,7 @@ describe('SplitPrimaryDrawingComponent', () => {
               measureType: ItemMeasureType;
               itemDescription: string;
               isAssembly: boolean;
+              mode: TakeoffMode;
             }>
           ).next(activeTakeOff);
 
@@ -437,6 +481,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -453,6 +498,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -470,6 +516,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
@@ -486,6 +533,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -503,6 +551,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -519,6 +568,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -535,6 +585,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -547,6 +598,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -563,6 +615,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -575,6 +628,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -694,6 +748,115 @@ describe('SplitPrimaryDrawingComponent', () => {
 
       expect(splitPrimaryDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
     });
+    describe('on saveLinkedAnnotationGroupsCallBack', () => {
+      it('should call primaryDrawingFacade.saveAnnotationGroups when callback is saveLinkedAnnotationGroupsCallBack', () => {
+        // ARRANGE
+        const linkedGroupToSave1 = {
+          id: 'linked-group-to-save-id-1',
+          estimateLineItemId: 'takeoff-to-save-id-1',
+        } as AnnotationGroup;
+        const linkedGroupToDelete1 = {
+          id: 'linked-group-to-delete-id-1',
+          estimateLineItemId: 'takeoff-to-delete-id-1',
+        } as AnnotationGroup;
+        const linkedGroupToSave2 = {
+          id: 'linked-group-to-save-id-2',
+          estimateLineItemId: 'takeoff-to-save-id-2',
+        } as AnnotationGroup;
+        const linkedGroupToDelete2 = {
+          id: 'linked-group-to-delete-id-2',
+          estimateLineItemId: 'takeoff-to-delete-id-2',
+        } as AnnotationGroup;
+        const unlinkedGroupToSave = {
+          id: 'unlinked-group-to-save-id-1',
+          estimateLineItemId: undefined,
+        } as AnnotationGroup;
+        const unlinkedGroupToDelete = {
+          id: 'unlinked-group-to-delete-id-1',
+          estimateLineItemId: undefined,
+        } as AnnotationGroup;
+
+        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.callFake(
+          (group: AnnotationGroup): Quantities => {
+            switch (group) {
+              case linkedGroupToSave1: {
+                return {
+                  countedCount: 1001,
+                  countedLength: 1002,
+                } as Quantities;
+              }
+              case linkedGroupToSave2: {
+                return {
+                  countedCount: 2001,
+                  countedLength: 2002,
+                } as Quantities;
+              }
+            }
+          }
+        );
+        const data = [
+          {
+            annotationGroup: linkedGroupToSave1,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: unlinkedGroupToSave,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: linkedGroupToDelete1,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            annotationGroup: unlinkedGroupToDelete,
+            crudOperation: CrudOperation.delete,
+          },
+          {
+            annotationGroup: linkedGroupToSave2,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: linkedGroupToDelete2,
+            crudOperation: CrudOperation.delete,
+          },
+        ] as AnnotationGroupSaveObject[];
+
+        // ACT
+        (primaryDrawingStateService.selectedEstimateId$ as BehaviorSubject<string>).next('estimate-id');
+        initComponent();
+
+        component.onCanvasCallback({
+          name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
+          data,
+        });
+
+        // ASSERT
+        expect(splitPrimaryDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(splitPrimaryDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave1,
+          countedCount: 1001,
+          countedLength: 1002,
+        });
+        expect(splitPrimaryDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledWith([], {
+          annotationGroup: linkedGroupToSave2,
+          countedCount: 2001,
+          countedLength: 2002,
+        });
+
+        expect(splitPrimaryDrawingFacade.startDeleteTakeoff).toHaveBeenCalledTimes(2);
+        expect(splitPrimaryDrawingFacade.saveAnnotationGroups).toHaveBeenCalledWith([
+          {
+            annotationGroup: unlinkedGroupToSave,
+            crudOperation: CrudOperation.save,
+          },
+          {
+            annotationGroup: unlinkedGroupToDelete,
+            crudOperation: CrudOperation.delete,
+          },
+        ] as AnnotationGroupSaveObject[]);
+      });
+    });
+
   });
 
   describe('onActivateDrawingCompareMode', () => {
@@ -896,6 +1059,42 @@ describe('SplitPrimaryDrawingComponent', () => {
         [expectedItemId],
         annotationDetails
       );
+    });
+  });
+
+  describe('broadcastedSetIsPrimaryDrawingDisabled$', () => {
+    [true, false].forEach((testCase) => {
+      it('should set isPrimaryDrawingVisible based on the action payload', () => {
+        initComponent();
+        component.isPrimaryDrawingDisabled = !testCase;
+
+        (
+          splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$ as Subject<{
+            payload: { isPrimaryDrawingDisabled: boolean };
+          }>
+        ).next({ payload: { isPrimaryDrawingDisabled: testCase } });
+
+        expect(component.isPrimaryDrawingDisabled).toEqual(testCase);
+      });
+    })
+  });
+
+  it('should call cancelTakeoff from primaryDrawingFacade when change drawing', () => {
+    initComponent();
+
+    (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+      id: '2',
+      isDigitalDrawing: true,
+    } as Drawing);
+
+    expect(splitPrimaryDrawingFacade.cancelTakeoff).toHaveBeenCalledOnceWith();
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should dispach SplitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded with true', () => {
+      initComponent();
+
+      expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded).toHaveBeenCalledOnceWith(true);
     });
   });
 });

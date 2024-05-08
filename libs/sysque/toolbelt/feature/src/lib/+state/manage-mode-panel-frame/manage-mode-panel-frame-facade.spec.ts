@@ -78,7 +78,24 @@ describe('ManageModePanelFrameFacade', () => {
     defaultFor: '',
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: '',
+    parameters: undefined,
+    oldMaterial: '',
+    csvName: ''
   };
 
   beforeEach(() => {
@@ -113,10 +130,13 @@ describe('ManageModePanelFrameFacade', () => {
             resetFittingMode: jest.fn(),
             resetManageMode: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            CheckIfClearanceTypeMatchForBothSystems: jest.fn(),
+            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
+            getLocalStorageForHangerSetUpStatus: jest.fn(),
+            checkForDuplicateItemsInDestForCopyCategory: jest.fn(),
+            logicToExecuteForCopyCategory: jest.fn(),
           },
         },
       ],
@@ -386,7 +406,24 @@ describe('ManageModePanelFrameFacade', () => {
       offSetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -424,7 +461,7 @@ describe('ManageModePanelFrameFacade', () => {
   it('should check clearance type', () => {
     const srcSystem = 'sourceSystem';
     const destSystem = 'destinationSystem';
-    const result = facade.CheckIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
+    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
       [srcSystem, destSystem]
@@ -443,6 +480,8 @@ describe('ManageModePanelFrameFacade', () => {
         isReplace: false,
         isReplaceAll: false,
         isCancel: false,
+        destCategory: 'DestCategory',
+        isDestCustomContent: 'false'
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
@@ -451,7 +490,7 @@ describe('ManageModePanelFrameFacade', () => {
     const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-      pastedItemInfo,
+      pastedItemInfo
     ]);
     expect(result).toEqual(fittingStatus);
   });
@@ -522,11 +561,61 @@ describe('ManageModePanelFrameFacade', () => {
       defaultFor: '',
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
 
     expect(result.length).toBeGreaterThan(0);
+  });
+
+  it('should get local storage for hanger set up status', () => {
+    const expectedValue = true;
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedValue);
+
+    const result = facade.getLocalStorageForHangerSetUpStatus();
+
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.CopyCategoryIsHangerSetUp);
+    expect(result).toEqual(expectedValue);
+  });
+
+  it('should execute logic for copying category', () => {
+    const isReplace = true;
+    jest.spyOn(backendService.messageHandler, 'sendRequest');
+    
+    facade.logicToExecuteForCopyCategory(isReplace);
+    
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+  });
+
+  it('should check for duplicate items in destination for copy category', () => {
+    const items: PastedItemsInfo[] = [];
+    const expectedResult = true;
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
+  
+    const result = facade.checkForDuplicateItemsInDestForCopyCategory(items);
+  
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory,
+      [items]
+    );
+    expect(result).toEqual(expectedResult);
   });
 });

@@ -25,3 +25,19 @@ export const GetReturnCodeAfterExportSuccess = createAction(
   SystemManagerActionNames.GetVisibleInvisibleSystemsSuccess(),
   props<{ returnCodeExport: SystemManagerExportReturnCodes }>()
 );
+
+export const BrowseClick = createAction(
+  SystemManagerActionNames.BrowseClick()
+);
+
+export const BrowseClickSuccess = createAction(
+  SystemManagerActionNames.BrowseClickSuccess(),
+  props<{ response: string }>()
+);
+
+export const onSystemManagerItemClickAction = createAction(
+  SystemManagerActionNames.onSystemManagerItemClickAction(),
+  props<{ route: string, width: number; height: number }>()
+);
+
+export const onSystemManagerItemClickActionSuccess = createAction( SystemManagerActionNames.onSystemManagerItemClickActionSuccess() );

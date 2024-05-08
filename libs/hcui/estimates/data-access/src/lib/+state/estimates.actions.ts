@@ -2,7 +2,13 @@ import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEst
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
-export const checkEstimatesWithoutProject = createAction('[Estimates] Check Estimates Without Project Id');
+export const createEstimateWithWbs = createAction(
+  '[Estimate] Create Wbs For Estimate',
+  props<{ estimate: HcuiEstimateViewModel }>()
+);
+
+export const failedEstimateWithWbsCreation = createAction(
+  '[Estimate] Create Wbs For Estimate Failed');
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
@@ -19,8 +25,6 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const hasEstimatesWithoutProjectError = createAction('[Estimates] Check Estimates Without Project Id Failure', props<{ error: any }>());
-
 export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
 
 export const manageEstimateWithNewProject = createAction(
@@ -28,29 +32,27 @@ export const manageEstimateWithNewProject = createAction(
   props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode, managedEstimatePageFrom: ManageEstimatePageFrom }>()
 );
 
-export const setHasEstimatesWithoutProject = createAction('[Estimates] Set Has Estimates Without Project Id', props<{ hasEstimatesWithoutProject: boolean }>());
-
 export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 )
 
-export const duplicateEstimate = createAction(
-  '[Estimates] Duplicate Estimate',
+export const createEstimateJob = createAction(
+  '[Estimates] Create Estimate Job',
   props<{
-    estimateIdToCopyFrom: string,
+    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
   }>()
 );
-export const duplicateEstimateSuccess = createAction(
-  '[Estimates] Duplicate Estimate Success',
-  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
+export const createEstimateJobSuccess = createAction(
+  '[Estimates] Create Estimate Job Success',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
-export const duplicateEstimateFailed = createAction(
-  '[Estimates] Duplicate Estimate Failed',
-  props<{ duplicateEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
+export const createEstimateJobFailed = createAction(
+  '[Estimates] Create Estimate Job Failed',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');

@@ -47,8 +47,7 @@ export class LicenseFacade {
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
   featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
-  featureDevEstimatesLandingPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimatesLandingPage));
-  featureTruEstDevTopazPriceUpdate$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate));
+  featureDevTrimbleCreatorReplacement$ = this.featureFlagData$.pipe(map((data) => data.CT_TrimbleCreatorReplacement));
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock));
   featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(
     map((data) => data.CX_Distributor_Management_NAMech)
@@ -56,8 +55,9 @@ export class LicenseFacade {
 
   featureItemLibraryNew$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ItemLibraryNew));
   featureNewCompanyWBSPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NewCompanyWBSPage));
-  featureTopazExtendedAttributes$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazExtendedAttributes));
   featureEstimateLevelWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimateLevelWBS));
+  featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems));
+  featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

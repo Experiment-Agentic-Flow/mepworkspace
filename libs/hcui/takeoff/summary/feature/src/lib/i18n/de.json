@@ -11,9 +11,20 @@
       "catalogNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "manufacturer": "Hersteller"
+      "manufacturer": "Hersteller",
+      "material": "Material",
+      "color": "Color",
+      "finish": "Finish"
     },
-    "alternateItemTooltip": "Dies ist ein alternativer Artikel"
+    "alternateItemTooltip": "Dies ist ein alternativer Artikel",
+    "supplierPrices": {
+      "unsupportedItemsWarning": {
+        "title": "Confirmation",
+        "message": "You have included some items in your pricing request that cannot currently be priced (i.e. estimate items, item library items, older takeoffs, or model based estimating takeoffs). These will be omitted from the pricing requests.",
+        "continue": "Continue",
+        "cancel": "Cancel"
+      }
+    }
   },
   "CheckingPrices": "Checking for updated prices",
   "ApplyingPrices": "Applying updated prices",

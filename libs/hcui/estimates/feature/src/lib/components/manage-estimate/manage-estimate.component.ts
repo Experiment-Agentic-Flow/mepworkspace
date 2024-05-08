@@ -1,11 +1,10 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimatesFacade, manageEstimate } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -22,6 +21,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -68,11 +68,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   private selectedIndustries = [];
-  selectedEstimateForCopy: EstimateInfo;
+  selectedTemplateEstimateInfo: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
   trimbleConnectLicenseId: string;
-  lastDuplicateEstimateId: string;
+  lastCreatedEstimateId: string;
   userId: string;
 
   constructor(
@@ -252,17 +252,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
+    this.lastCreatedEstimateId = localStorage.getItem('lastCreatedEstimateId-' + this.userId);
 
-    this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
-
-    if (this.lastDuplicateEstimateId) {
-      this.selectedEstimateForCopy = <any>{
-        id: this.lastDuplicateEstimateId,
+    if (this.lastCreatedEstimateId) {
+      this.selectedTemplateEstimateInfo = <any>{
+        id: this.lastCreatedEstimateId,
       };
     } else {
-      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
     }
-
   }
 
   onShowing() {
@@ -403,11 +401,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
+    let isTemplateEstimateSelected = this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
+      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+        this.handleCreateEstimateFromTemplate();
+        return;
+      }
+
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
@@ -521,11 +524,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onEstimateSelectionChanged(event) {
-    this.selectedEstimateForCopy = event;
+    this.selectedTemplateEstimateInfo = event;
   }
 
   onDoNotCopyFromEstimateOptionClicked() {
-    this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+    this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
   }
 
   private getTreeListForCurrentIndustry() {
@@ -551,8 +554,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy.id,
+    this.estimateFacade.createEstimateJob(
+      this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,

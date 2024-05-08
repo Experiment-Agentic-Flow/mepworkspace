@@ -89,7 +89,7 @@ export class WbsOrganizerService {
     const treeRequest: CreateTreeRequest = {
       id: treeToCreate.id,
       type: 'MEP Estimation WBS',
-      name: treeToCreate.treeName,
+      name: treeToCreate.name,
       policy: {
         statements: [
           {

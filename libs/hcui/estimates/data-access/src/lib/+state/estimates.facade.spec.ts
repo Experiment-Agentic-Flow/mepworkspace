@@ -16,7 +16,7 @@ describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
     copyJobSagaHubConfig: {
       url: 'test_url',
-      hubName: 'duplicateEstimateTest',
+      hubName: 'createEstimateTest',
     },
   };
 
@@ -54,7 +54,6 @@ describe('HcuiEstimatesFacade', () => {
       estimatesNavigationList: {},
       isSpinnerVisible: false,
       isActionResultSuccessfull: false,
-      hasEstimatesWithoutProject: false,
       managedEstimate: null,
     };
     TestBed.configureTestingModule({
@@ -66,46 +65,6 @@ describe('HcuiEstimatesFacade', () => {
         }),
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
       ],
-    });
-  });
-
-  describe('hasEstimatesWithoutAProject$', () => {
-    it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(true);
-    });
-
-    it('hasEstimatesWithoutAProject$ should return false if there are not estimates without a project', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(false);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual(false);
     });
   });
 
@@ -262,16 +221,6 @@ describe('HcuiEstimatesFacade', () => {
       );
     });
 
-    it('should dispatch a checkEstimatesWithoutProject action when checkEstimatesWithoutProject is called', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.checkEstimatesWithoutProject();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.checkEstimatesWithoutProject());
-    });
-
     it('should dispatch a getEstimateData action when getEstimateData is called', () => {
       const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
@@ -310,21 +259,21 @@ describe('HcuiEstimatesFacade', () => {
       projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
     },
   ].forEach((data) => {
-    it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject, userId and projectInfo', () => {
+    it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId and projectInfo', () => {
       const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(HcuiEstimatesFacade);
-      const estimateIdToCopyFrom = '112';
+      const templateEstimateId = '112';
       const estimate: Estimate = <any>{
         id: 'estimateId',
         name: 'estimateName',
       };
 
-      subject.duplicateEstimate(estimateIdToCopyFrom, estimate, data.isNewProject, data.userId, data.projectInfo);
+      subject.createEstimateJob(templateEstimateId, estimate, data.isNewProject, data.userId, data.projectInfo);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        HcuiEstimateActions.duplicateEstimate({
-          estimateIdToCopyFrom: estimateIdToCopyFrom,
+        HcuiEstimateActions.createEstimateJob({
+          templateEstimateId: templateEstimateId,
           estimate: estimate,
           isNewProject: data.isNewProject,
           userId: data.userId,
@@ -334,12 +283,12 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  it('should provide the duplicateEstimateInformation from state', () => {
-    const duplicateEstimateInformation = { success: true };
+  it('should provide the createEstimateInformation from state', () => {
+    const createEstimateInformation = { success: true };
     const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
     spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === hcuiEstimatesQuery.getDuplicateEstimateInformation) {
-        return of(duplicateEstimateInformation);
+      if (selector === hcuiEstimatesQuery.getCreateEstimateInformation) {
+        return of(createEstimateInformation);
       }
 
       return EMPTY;
@@ -348,14 +297,14 @@ describe('HcuiEstimatesFacade', () => {
     const subject = TestBed.inject(HcuiEstimatesFacade);
 
     const emits = [];
-    subject.duplicateEstimateInformation$.subscribe((result) => {
+    subject.createEstimateInformation$.subscribe((result) => {
       emits.push(result);
     });
 
-    expect(emits[0]).toEqual(duplicateEstimateInformation);
+    expect(emits[0]).toEqual(createEstimateInformation);
   });
 
-  it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+  it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
     const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
     const storeMock = TestBed.inject(Store);
@@ -363,7 +312,7 @@ describe('HcuiEstimatesFacade', () => {
     const subject = TestBed.inject(HcuiEstimatesFacade);
 
     const userId = 'userId112';
-    subject.duplicateEstimateHubConnection(userId);
+    subject.createEstimateHubConnection(userId);
 
     const expectedHubConnection = {
       hubName: copyJobOrchestratorConfig.hubName,
@@ -373,7 +322,7 @@ describe('HcuiEstimatesFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
   });
 
-  it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+  it('disconnectCreateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
     const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
     spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
 
@@ -382,7 +331,7 @@ describe('HcuiEstimatesFacade', () => {
     const subject = TestBed.inject(HcuiEstimatesFacade);
 
     const userId = 'userId112';
-    subject.disconnectDuplicateEstimateHub(userId);
+    subject.disconnectCreateEstimateHub(userId);
 
     const expectedHubConnection = {
       hubName: copyJobOrchestratorConfig.hubName,
@@ -473,4 +422,20 @@ describe('HcuiEstimatesFacade', () => {
     expect(emits[0]).toEqual(managedEstimatePageFrom);
   });
 
+  it('should dispatch a createEstimateWithWbs action when createEstimateWithWbs is called', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+    const subject = TestBed.inject(HcuiEstimatesFacade);
+    const estimate = <any>{
+      id: 'test1',
+      name: 'Test estimate',
+      isDeleted: false
+    };
+
+    subject.createEstimateWithWbs(estimate);
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.createEstimateWithWbs({ estimate })
+    );
+  });
 });

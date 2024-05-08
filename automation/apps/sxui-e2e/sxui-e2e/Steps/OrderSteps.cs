@@ -99,7 +99,7 @@ namespace sxui_e2e.Steps
         _bomHelper.WaitForToast();
       }
 
-      _orderHelper.FillOutOrder(type);
+      _orderHelper.StartOrderAndFillOutOrder(type);
     }
 
     [Then(@"BOM greater quantities are accurate")]
@@ -110,11 +110,7 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bomCreation.ItemGreaterQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal("0", _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
-
-      _bomListPage.ClickProjectNameBreadCrumb();
-      _myQuotesOrdersPage.ClickOrderNumber();
-      _setUpTearDownHelper.DeleteOrderBOMAndProject();
-      _projectHelper.DeleteAllProjects();
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"BOM lesser quantities are accurate")]
@@ -124,18 +120,14 @@ namespace sxui_e2e.Steps
       Assert.Equal(_bomCreation.ItemLesserQuantity, _bomdetailPage.ReturnOrderedQuantity(0));
       Assert.Equal(_bOMResults.ItemLesserExpectedOutstandingQuantity, _bomdetailPage.ReturnOutstandingQuantity(0));
       Assert.Equal(_bOMResults.ItemExpectedNumberOfOrders, _bomdetailPage.ReturnNumberOfOrders());
-
-      _bomListPage.ClickProjectNameBreadCrumb();
-      _myQuotesOrdersPage.ClickOrderNumber();
-      _setUpTearDownHelper.DeleteOrderBOMAndProject();
-      _projectHelper.DeleteAllProjects();
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the digital order is submitted")]
     public void ThenTheDigitalOrderIsSubmitted()
     {
-      Assert.Equal("Submitted", _orderDetailPage.ReturnDigitalOrderStatus());
-      //_orderHelper.DeleteAllOrders();
+      _orderHelper.AssertOrderDetailsSubmitted("Digital");
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the error message is displayed")]
@@ -199,15 +191,16 @@ namespace sxui_e2e.Steps
     [Then(@"the order is submitted")]
     public void ThenTheOrderIsSubmitted()
     {
-      Assert.Equal("Submitted", _orderDetailPage.ReturnOrderStatus());
-      //_orderHelper.DeleteAllOrders();
+      _orderHelper.AssertOrderDetailsSubmitted("Manual");
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [Then(@"the order is submitted for ERP Sync")]
     public void ThenTheOrderIsSubmittedForERPSync()
     {
-      Assert.Equal("Ordered", _orderDetailPage.ReturnOrderStatus());
-      Assert.Equal("ERP Sync Submitted", _orderDetailPage.ReturnErpSyncText());
+      _orderHelper.AssertSyncToErpOrder();
+      _waitHelper.PowerNap("large");
+      _setUpTearDownHelper.DeleteCurrentProject();
     }
 
     [When(@"the item quantity is negative")]
@@ -318,7 +311,7 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSendsAnOrderToERP()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "erpsync", _bomCreationErp);
-      _orderHelper.SendOrder();
+      _orderHelper.SendOrderWithConfirmation();
       _orderHelper.OrderSyncToErp();
     }
 
@@ -326,14 +319,16 @@ namespace sxui_e2e.Steps
     public void WhenTheUserSubmitsADigitalOrder()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "digital");
-      _orderHelper.SendOrder();
+      _orderHelper.SaveOrder();
+      _orderHelper.SendOrderNoConfirmation();
     }
 
     [When(@"the user submits an order")]
     public void WhenTheUserSubmitsAnOrder()
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
-      _orderHelper.SendOrder();
+      _orderHelper.SaveOrder();
+      _orderHelper.SendOrderNoConfirmation();
     }
 
     private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)
@@ -357,7 +352,7 @@ namespace sxui_e2e.Steps
       _pricingHelper.GetPrices("manual");
       _pricingHelper.WaitForBOMUpdate();
       _toast.WaitForToastSuccessToBeVisible();
-      _orderHelper.FillOutOrder("manual");
+      _orderHelper.StartOrderAndFillOutOrder("manual");
       expectedOrder = _orderDetailPage.ReturnOrderNumber();
     }
   }

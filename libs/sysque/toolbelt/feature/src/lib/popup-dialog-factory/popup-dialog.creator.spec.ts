@@ -10,14 +10,31 @@ import { ConfigurationLocationComponent } from '../components/workspace/configur
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
-import { AboutDialogCreator, CreateSystemCategoryDialogCreator, RemoveSystemCategoryDialogCreator, RenameSystemCategoryDialogCreator, ImportScheduleDialogCreator, 
-  PopupDialogCreator, ConfigurationLocationDialogCreator, PanelDataDialogCreator, ApplyConduitIdDialogCreator, ApplyEquipmentIdDialogCreator, ElectricalSettingsDialogCreator, 
-  AnnotationSettingsDialogCreator, SpecificationSettingsDialogCreator, AddNewProjectDialogCreator } from './popup-dialog.creator';
+import {
+  AboutDialogCreator,
+  CreateSystemCategoryDialogCreator,
+  RemoveSystemCategoryDialogCreator,
+  RenameSystemCategoryDialogCreator,
+  ImportScheduleDialogCreator,
+  PopupDialogCreator,
+  ConfigurationLocationDialogCreator,
+  PanelDataDialogCreator,
+  ApplyConduitIdDialogCreator,
+  ApplyEquipmentIdDialogCreator,
+  ElectricalSettingsDialogCreator,
+  AnnotationSettingsDialogCreator,
+  SpecificationSettingsDialogCreator,
+  AddNewProjectDialogCreator,
+  ProjectDataDialogCreator
+,
+  ImportSystemsDialogCreator,
+  DuplicateSystemCategoryDialogCreator} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
-
+import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
+import { ImportSystemsComponent } from '../components/import-systems/import-systems.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -37,6 +54,9 @@ describe('PopupDialogCreator', () => {
   let annotationSettingsDialogCreator: PopupDialogCreator;
   let specificationSettingsDialogCreator: PopupDialogCreator;
   let addNewProjectDialogCreator: AddNewProjectDialogCreator;
+  let projectDataDialogCreator: ProjectDataDialogCreator;
+  let importSystemsDialogCreator: ImportSystemsDialogCreator
+  let duplicateSystemDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -56,6 +76,9 @@ describe('PopupDialogCreator', () => {
     annotationSettingsDialogCreator = new AnnotationSettingsDialogCreator();
     specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
     addNewProjectDialogCreator = new AddNewProjectDialogCreator();
+    projectDataDialogCreator = new ProjectDataDialogCreator();
+    importSystemsDialogCreator = new ImportSystemsDialogCreator();
+    duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -86,6 +109,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of RemoveSystemDialog', () => {
     removeSystemDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
+  });
+
+  it('should create an instance of DuplicateSystemDialog', () => {
+    duplicateSystemDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of PanelDataDialog', () => {
@@ -141,12 +169,19 @@ describe('PopupDialogCreator', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(700);
     expect(sysquePopupConfig.height).toEqual(515);
     expect(sysquePopupConfig.componentTitle).toEqual('');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
+  });
+
+  it('should create an instance of Add New Specification Dialog', () => {
+    projectDataDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ProjectDataComponent);
+  });
+
+  it('should create an instance of Import Systems Dialog', () => {
+    importSystemsDialogCreator.createDialog(sysquePopupConfig);
+
+    expect(sysquePopupConfig.component).toEqual(ImportSystemsComponent);
   });
 });

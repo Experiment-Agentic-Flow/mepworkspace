@@ -52,6 +52,10 @@ export class BackendService {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
   }
 
+  onSystemManagerItemClick(route: string, width: number, height: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.OnSystemManagerItemClick, [route, width, height]);
+  }
+
   getDisplayUnits(): Observable<DisplayUnit> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
     return of(result);
@@ -163,6 +167,10 @@ export class BackendService {
   changeDialogHeight(height: number) {
     this.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
     return of('OK');
+  }
+
+  public changeHeightAndWidth(height: number, width: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.ChangeHeightAndWidth, [height, width]);
   }
 
   browseClick(): Observable<any> {

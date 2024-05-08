@@ -1,7 +1,7 @@
 <dx-drop-down-box
   *transloco="let t; read: 'drawingsFeature'"
   width="auto"
-  [disabled]="!((drawingsFilesOrFolders$ | async)?.length > 0)"
+  [disabled]="!((activeDrawingsFilesAndFolders$ | async)?.length > 0)"
   [acceptCustomValue]="true"
   [value]="
     (currentDrawingsSelection$ | async).name ??

@@ -13,15 +13,12 @@ import { BooleanObject } from '../../models/boolean-object';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
   let store: MockStore<ToolBeltState>;
   let backendService: BackendService;
-  let messageService: ReceiveMessageHandler;
   let actions$: Observable<any>;
   let localStorageService: LocalStorageService;
   let state: ToolBeltState;
@@ -51,23 +48,17 @@ describe('ToolbeltFacade', () => {
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
     updatedIsOnlyFitting: { value: false } as BooleanObject,
-    updated: { value: false } as BooleanObject,
+    updated: { value: false } as BooleanObject
   };
+
   beforeEach(() => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        
         ToolbeltFacade,
         provideMockActions(() => actions$),
-                {
-                    provide: ReceiveMessageHandler,
-                    useValue: {
-                        registerController: jest.fn(() => new ApplyIdReceiveController(localStorageService)),
-                    }
-                },
         {
           provide: LocalStorageService,
           useValue: localStorage,
@@ -76,8 +67,7 @@ describe('ToolbeltFacade', () => {
       ],
     });
     store = TestBed.inject(MockStore);
-    messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new ToolbeltFacade(store, backendService, localStorageService,messageService);
+    facade = new ToolbeltFacade(store, backendService, localStorageService);
 
     state = {
       accordionGroups: [],
@@ -101,14 +91,13 @@ describe('ToolbeltFacade', () => {
       isCableTaryType: { value: false } as BooleanObject,
       dockablePanelList: [],
       circuitList: [],
-      dockVariables: [false, false],
       isHangerUpdated: { value: false } as BooleanObject,
       isClearanceUpdated: { value: false } as BooleanObject,
       updatedIsOnlyFitting: { value: false } as BooleanObject,
       updated: { value: false } as BooleanObject,
       invalidShortcut: ElectricalSettingsReturnCodes.Success,
       configurationLocation: '',
-      projects: [],
+      projects: []
     };
     store.setState(state);
   });
@@ -117,7 +106,7 @@ describe('ToolbeltFacade', () => {
       messageHandler: { sendRequest: jest.fn() },
       onShowWindow: jest.fn(() => of(true)),
     } as unknown as BackendService;
-    facade = new ToolbeltFacade(store, backendService, localStorageService,messageService);
+    facade = new ToolbeltFacade(store, backendService, localStorageService);
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
