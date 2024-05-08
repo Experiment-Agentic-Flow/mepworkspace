@@ -17,11 +17,11 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 export class ProjectDataFacade implements IProjectDataFacade {
   constructor(public backendService: BackendService, private localStorageService: LocalStorageService) {}
 
-  readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
+  public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
     return this.backendService.readParametersFromDocument(selectedCategory);
   }
 
-  getStorage(key: string): SysqueElectricalState {
+  public getStorage(key: string): SysqueElectricalState {
     return this.localStorageService.getStorage(key);
   }
 
@@ -29,7 +29,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
   }
 
-  closeWindow(): void {
+  public closeWindow(): void {
     this.backendService.onCloseWindow();
   }  
 }
