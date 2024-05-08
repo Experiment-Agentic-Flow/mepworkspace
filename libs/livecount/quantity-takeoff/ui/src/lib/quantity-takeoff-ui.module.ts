@@ -8,7 +8,6 @@ import { AngularSplitModule } from 'angular-split';
 import { ColumnOptionsButtonComponent } from './components/column-options-button/column-options-button.component';
 import { DxPopupModule, DxScrollViewModule, DxListModule } from 'devextreme-angular';
 import { ColumnOptionsRowComponent } from './components/coulmn-options-row/column-options-row.component';
-import {} from 'devextreme-angular';
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule],

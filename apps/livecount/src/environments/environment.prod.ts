@@ -11,7 +11,7 @@ export const environment: IEnvironment = {
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
   tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep_workspace_livecount_prod&response_type=code&redirect_uri=',
-  redirectUrl: 'https://livecount-next-na.trimbleplatform.com/login',
+  redirectUrl: 'https://livecount.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'dc84e429-f2f4-4be9-9cae-93a0d6ace9bc',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
@@ -54,7 +54,7 @@ export const environment: IEnvironment = {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,
     organizeDrawings: false,
-    isProjectAddressVisible: false
+    isProjectAddressVisible: false,
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
@@ -67,5 +67,5 @@ export const environment: IEnvironment = {
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   extendedProjectsURI: 'https://services.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
-  psetsURI:'https://pset-api.us-east-1.connect.trimble.com/v1/',
+  psetsURI: 'https://pset-api.us-east-1.connect.trimble.com/v1/',
 };

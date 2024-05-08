@@ -7,6 +7,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as systemManagerReducer from './system-manager-reducer';
 import { selectExportReturnCodes, selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
+import { selectFileName } from '../import-schedule/import-schedule-selector';
 
 describe('SystemManagerSelectors', () => {
   let store: MockStore<systemManagerReducer.SystemManagerState>;
@@ -30,8 +31,9 @@ describe('SystemManagerSelectors', () => {
     store = TestBed.inject(MockStore);
     state = {
       visibleInvisibleSystems: [
-        { unitType: 'test', name: 'System 1', id: '1', inVisibility: 'false', systemShape: 'test' },
-        { unitType: 'test', name: 'System 2', id: '2', inVisibility: 'true', systemShape: 'test' },
+        { unitType: 'test', name: 'System 1', id: '1', inVisibility: 'false', systemShape: 'test' , isHangerEnabled: false, isClearance: false},
+        { unitType: 'test', name: 'System 2', id: '2', inVisibility: 'true', systemShape: 'test', isHangerEnabled: false, isClearance: false
+        },
       ],
       returnCodeExport: SystemManagerExportReturnCodes.Success
     };
@@ -46,5 +48,10 @@ describe('SystemManagerSelectors', () => {
   it('should select the return code for export', () => {
     const result = selectExportReturnCodes.projector(state);
     expect(result).toEqual(state.returnCodeExport);
+  });
+
+  it('should select the file name', () => {
+    const result = selectFileName.projector(state);
+    expect(result).toEqual(state.fileName);
   });
 });

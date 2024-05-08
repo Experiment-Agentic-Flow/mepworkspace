@@ -38,6 +38,12 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of DuplicateSystemDialog', () => {
+    const dialogName = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should create an instance of RemoveSystemDialog', () => {
     const dialogName = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
@@ -114,5 +120,18 @@ describe('createDialog', () => {
     const dialogName = 'Unknown Dialog Name';
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).toBeNull();
+  });
+
+  it('should return null for an project dialog name', () => {
+    const dialogName = GlobalConstants.PROJECT_DATA_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of ImportSystemsDialog', () => {
+    const dialogName = GlobalConstants.IMPORT_SYSTEMS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    
+    expect(popupDialog).not.toBeNull();
   });
 });

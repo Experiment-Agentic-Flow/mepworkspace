@@ -41,7 +41,7 @@ describe('SymbolPointsComponent', () => {
     const mockSymbolPoints = [<any>{ id: '1' }];
     stateService.allSymbolPoints$ = of(mockSymbolPoints);
     stateService.selectedSymbolPointIds$ = of(['1', '2']);
-    spyOn(stateService, 'loadSelectedSymbolPointIds');
+    jest.spyOn(stateService, 'loadSelectedSymbolPointIds');
     component.ngOnInit();
     flush();
     fixture.detectChanges();
@@ -51,7 +51,7 @@ describe('SymbolPointsComponent', () => {
   it('should call onUpdateSymbolPoints', () => {
     const stateService = TestBed.inject(StateService);
     const IDs = ['1', '2'];
-    spyOn(stateService, 'updateSelectedSymbolPointIds').and.callThrough();
+    jest.spyOn(stateService, 'updateSelectedSymbolPointIds');
     component.onUpdateSymbolPoints(IDs);
     expect(stateService.updateSelectedSymbolPointIds).toHaveBeenCalledWith(IDs);
   });

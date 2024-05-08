@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
@@ -14,9 +13,10 @@ using System.IO;
 using System.Threading;
 using TechTalk.SpecFlow;
 using Xunit;
-using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.RectangleData;
+using liveCount_e2e.TestData.DefaultDrawingScales;
+using liveCount_e2e.TestData.DrawingData;
 
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
@@ -30,24 +30,25 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
+    
     #endregion Canvas Coordinates
 
     #region Common Annotation Data
 
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private CommonAnnotationData type = common[11];
-    private CommonAnnotationData user = common[0];
 
     #endregion Common Annotation Data
 
     #region Rectangle Data
 
+    private static RectangleData _expectedRectangleData;
+    private static RectangleData _imperialRectangleData;
+    private static RectangleData _metricRectangleData;
     private static List<RectangleData> data = JsonConvert.DeserializeObject<List<RectangleData>>(File.ReadAllText(@"TestData/RectangleData/RectangleData.json"));
-    private RectangleData imperial = data[0];
-    private RectangleData metric = data[1];
 
     #endregion Rectangle Data
 
@@ -68,6 +69,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLayerHelper _canvasLayerHelper;
@@ -77,9 +79,9 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasToasterPage _canvasToasterPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -96,9 +98,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         CanvasStyleHelper canvasStyleHelper,
         DrawingsHelper drawingsHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-        GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
-        WaitHelper waitHelper
+        WaitHelper waitHelper,
+        LC_AssertHelper assertHelper,
+        ScenarioContext scenarioContext
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -110,9 +113,15 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasToasterPage = canvasToasterPage;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
+      _assertHelper = assertHelper;
+      _isMetric = scenarioContext.IsMetric();
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _imperialRectangleData = data[0];
+      _metricRectangleData = data[1];
+      _expectedAnnotationType = common[11];
     }
 
     #endregion Constructor
@@ -138,92 +147,12 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       }
     }
 
-    [Then(@"the estimator validates the rectangle drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangleDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the drawn rectangle annotation")]
+    public void ThenTheEstimatorValidatesTheDrawnRectangleAnnotation()
     {
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(customStyleLayer.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(customStyleLayer.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(customStyleLayer.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(customStyleLayer.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(customStyleLayer.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(imperial.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(imperial.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metric.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(metric.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the rectangle drawn on default layer and style on the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheRectangleDrawnOnDefaultLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      // commented out assert below until defect is fixed HON-24314 is fixed
-      //Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(defaultStyleLayer.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(defaultStyleLayer.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(defaultStyleLayer.lineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(defaultStyleLayer.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(defaultStyleLayer.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(imperial.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(imperial.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        case "Metric (centimeters, meters)":
-
-          Assert.Equal(metric.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(metric.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the rectangle updated to default layer and style on the Annotation Properties Side Panel for '([^']*)'")]
-    [Then(@"the estimator validates the circle updated to default layer and style on the Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheRectangleUpdatedToDefaultLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdownValue());
-          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdownValue());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdownValue());
-          Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdownValue());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
+      _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.RectangleAssertHelper(_expectedRectangleData);
     }
 
     [Then(@"the estimator validates the toaster")]
@@ -236,17 +165,15 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on default layer with default style")]
     public void WhenIDrawARectangleAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+      DrawBasicRectangleAnnotation();
     }
 
     [When(@"the estimator selects the annotation")]
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, 88 };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -274,20 +201,16 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsARectangleAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+      DrawBasicRectangleAnnotation();
     }
 
     [When(@"the estimator locks the rectangular annotation via the context menu")]
     public void WhenTheEstimatorLocksTheRectangularAnnotationViaTheContextMenu()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+      DrawBasicRectangleAnnotation();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
@@ -320,6 +243,23 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
       _canvasSetupHelper.LaunchCanvasSetActualSize();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+    }
+
+    private void DrawBasicRectangleAnnotation()
+    {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+                         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+
+        _expectedRectangleData = _imperialRectangleData;
+        _expectedStyleData = _defaultStyleData;
+
+      if (_isMetric)
+      {
+        _expectedRectangleData = _metricRectangleData;
+        _expectedStyleData = _customStyleData;
+      }
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
   }
 }

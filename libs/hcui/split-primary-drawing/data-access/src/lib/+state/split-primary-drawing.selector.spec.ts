@@ -1,4 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { PrimaryDrawingState } from './split-primary-drawing.reducer';
 import { primaryDrawingQuery } from './split-primary-drawing.selector';
 
@@ -21,6 +22,7 @@ describe('PrimaryDrawing Selectors', () => {
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
         isAssembly: false,
+        mode: TakeoffMode.Add,
       },
     });
     expect(result).toEqual({
@@ -28,6 +30,7 @@ describe('PrimaryDrawing Selectors', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       isAssembly: false,
+      mode: TakeoffMode.Add
     });
   });
 });

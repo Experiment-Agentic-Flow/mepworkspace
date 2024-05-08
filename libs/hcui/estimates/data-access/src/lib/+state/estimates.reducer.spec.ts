@@ -159,51 +159,31 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.allEstimatesInfo).toEqual(allEstimateInfoExpected);
   });
 
-  [
-    { initialState: false, currentState: true },
-    { initialState: true, currentState: false },
-  ].forEach((testCase) => {
-    it('should set hasEstimatesWithoutProject on setHasEstimatesWithoutProject', () => {
-      const state = {
-        hasEstimatesWithoutProject: testCase.initialState,
-      };
-
-      const result = reducer(
-        <any>state,
-        HcuiEstimateActions.setHasEstimatesWithoutProject({
-          hasEstimatesWithoutProject: testCase.currentState,
-        })
-      );
-
-      expect(result.hasEstimatesWithoutProject).toEqual(testCase.currentState);
-    });
-  });
-
-  it('should set duplicateEstimateInformation to undefined and start the spinner on duplicateEstimate', () => {
+  it('should set createEstimateInformation to undefined and start the spinner on createEstimateJob', () => {
     const initialState = {
-      duplicateEstimateInformation: { success: true },
+      createEstimateInformation: { success: true },
       isSpinnerVisible: false,
     };
 
     const result = reducer(
       <any>initialState,
-      HcuiEstimateActions.duplicateEstimate({
-        estimateIdToCopyFrom: '',
+      HcuiEstimateActions.createEstimateJob({
+        templateEstimateId: '',
         estimate: <any>{ id: 'test' },
         isNewProject: false,
       })
     );
 
-    expect(result.duplicateEstimateInformation).toBeUndefined();
+    expect(result.createEstimateInformation).toBeUndefined();
     expect(result.isSpinnerVisible).toEqual(true);
   });
 
-  it('should set duplicateEstimateInformation with success on true and the estimate, set selectedId and stop the spinner on duplicateEstimateSuccess', () => {
+  it('should set createEstimateInformation with success on true and the estimate, set selectedId and stop the spinner on createEstimateJobSuccess', () => {
     const initialState = {
       loadedEstimates: [{ id: 'test', projectId: 'project-id' }],
       selectedId: '',
       isSpinnerVisible: true,
-      duplicateEstimateInformation: null,
+      createEstimateInformation: null,
       allEstimatesInfo: [],
     };
 
@@ -213,31 +193,31 @@ describe('HcuiEstimatesReducer', () => {
 
     const result = reducer(
       <any>initialState,
-      HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: estimate },
+      HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: { success: true, estimate: estimate },
       })
     );
 
-    expect(result.duplicateEstimateInformation).toEqual({ success: true, estimate: estimate });
+    expect(result.createEstimateInformation).toEqual({ success: true, estimate: estimate });
     expect(result.loadedEstimates).toContain(estimate);
     expect(result.selectedId).toEqual(estimate.id);
     expect(result.isSpinnerVisible).toEqual(false);
   });
 
-  it('should stop the spinner and set duplicateEstimateInformation with success on false and the error message on duplicateEstimateFailed', () => {
+  it('should stop the spinner and set createEstimateInformation with success on false and the error message on createEstimateJobFailed', () => {
     const initialState = {
-      duplicateEstimateInformation: null,
+      createEstimateInformation: null,
       isSpinnerVisible: true,
     };
 
     const result = reducer(
       <any>initialState,
-      HcuiEstimateActions.duplicateEstimateFailed({
-        duplicateEstimateInformation: { success: false, errorMessage: 'unknown' },
+      HcuiEstimateActions.createEstimateJobFailed({
+        createEstimateInformation: { success: false, errorMessage: 'unknown' },
       })
     );
 
-    expect(result.duplicateEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
+    expect(result.createEstimateInformation).toEqual({ success: false, errorMessage: 'unknown' });
     expect(result.isSpinnerVisible).toEqual(false);
   });
 
@@ -325,7 +305,7 @@ describe('HcuiEstimatesReducer', () => {
     expect(result.allEstimatesInfo).toContain(estimate);
   });
 
-  it('should add new EstimateInfo to allEstimatesInfo on duplicateEstimateSuccess', () => {
+  it('should add new EstimateInfo to allEstimatesInfo on createEstimateJobSuccess', () => {
     const state = {
       loadedEstimates: [],
       pendingEstimate: {},
@@ -338,8 +318,8 @@ describe('HcuiEstimatesReducer', () => {
 
     const result = reducer(
       <any>state,
-      HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: { success: true, estimate: <any>estimate },
+      HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: { success: true, estimate: <any>estimate },
       })
     );
 
@@ -530,7 +510,7 @@ describe('HcuiEstimatesReducer', () => {
       } as HcuiEstimatesState;
 
       const result = reducer(state, HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure({ error: 'error' }));
-      
+
       expect(result.isSpinnerVisible).toBeFalsy();
       expect(result.isActionResultSuccessfull).toBeFalsy();
       expect(result.estimateLaborChangeSaving).toBeFalsy();
@@ -538,5 +518,31 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
+  it('should set isSpinnerVisible to true on createEstimateWithWbs', () => {
+    const state = {
+      isSpinnerVisible: false,
+    };
 
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.createEstimateWithWbs({
+        estimate: <any>{ id: 'test' },
+      })
+    );
+
+    expect(result.isSpinnerVisible).toEqual(true);
+  });
+
+  it('should set isSpinnerVisible to false on createEstimateWithWbs', () => {
+    const state = {
+      isSpinnerVisible: true,
+    };
+
+    const result = reducer(
+      <any>state,
+      HcuiEstimateActions.failedEstimateWithWbsCreation()
+    );
+
+    expect(result.isSpinnerVisible).toEqual(false);
+  });
 });

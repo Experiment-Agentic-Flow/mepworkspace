@@ -66,6 +66,9 @@ describe('SummaryGridUkConfig', () => {
       'itemDescription',
       'sizeString',
       'manufacturer',
+      'componentProperties.material',
+      'componentProperties.color',
+      'componentProperties.finish',
       'supplier',
       'quotes',
       'quantity',
@@ -100,6 +103,9 @@ describe('SummaryGridUkConfig', () => {
 
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.userId$ = of('user-id-1');
+
+    currencySymbolSubject.next('£');
+
     const config = TestBed.inject(SummaryGridUkConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -112,6 +118,8 @@ describe('SummaryGridUkConfig', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.userId$ = of('user-id-1');
+
+    currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(SummaryGridUkConfig);
     expect(config.options.stateStoring.storageKey).toEqual(

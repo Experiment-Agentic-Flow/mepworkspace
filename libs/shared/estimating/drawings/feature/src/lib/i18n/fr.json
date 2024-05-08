@@ -63,11 +63,15 @@
     "messageUploadDrawings": "Cliquez sur «Télécharger les dessins» pour ajouter votre premier dessin à cette liste."
   },
   "newDrawingList": {
+    "versionTextFormat": "v{{versionNumber}}",
     "download": "Télécharger",
     "name": "Nom",
+    "versionText": "Version",
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
+    "showPreviousVersions": "Afficher les versions précédentes",    
+    "hidePreviousVersions": "Masquer les versions précédentes",     
     "uploadDrawing": "Télécharger un dessin",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",

@@ -1,6 +1,3 @@
-import { from } from 'rxjs';
-
-export * from './lib/sxui-procurement-projects-model.module';
 export * from './lib/models/bom-model';
 export * from './lib/models/bom-line-response-model';
 export * from './lib/models/procurement-project';
@@ -25,6 +22,7 @@ export * from './lib/models/original-item-model';
 export * from './lib/models/bom-line.interface';
 export * from './lib/models/paginated.model';
 export * from './lib/models/batch-response-model';
+export * from './lib/models/batch-delete-request';
 export * from './lib/models/get-bom-lines-request-model';
 export * from './lib/models/refresh-item-prices-request';
 export * from './lib/models/refresh-item-price-view-model';

@@ -119,5 +119,18 @@
     "ExpectedRequiredQuantity": "678",
     "ExpectedOrderedQuantity": "0",
     "ExpectedOutstandingQuantity": "678"
+  },
+  {
+    "ItemExpectedNumberOfOrders": "",
+    "ItemLesserExpectedOutstandingQuantity": "",
+    "ExpectedNumberOfItems": "",
+    "ExpectedManufacturer": "SELECTA ACORN FASTENERS",
+    "ExpectedCatalogNumber": "SCW812",
+    "ExpectedDescription": "SELF-DRILLING SCREW",
+    "ExpectedRequiredQuantity": "65",
+    "ExpectedOrderedQuantity": "0",
+    "ExpectedOutstandingQuantity": "65",
+    "ExpectedSupplierName": "SX - Test Distributor - Manual",
+    "ExpectedSupplierPrice": "2.12"
   }
 ]

@@ -35,6 +35,7 @@ import { ProcurementProjectResponse, UpdateBomLineRequest } from '@hcworkspace/s
 import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/content/distributor/management/model";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
+import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({
   selector: 'mep-orders',
@@ -125,7 +126,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.orderIds = orderIds;
     });
 
-    this.stateService.selectedCustomer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
+    this.stateService.customer$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedCustomer) => {
       this.contractorName = selectedCustomer.accountName;
     });
 
@@ -657,6 +658,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.ordersFacade.isSendOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
       this.isBusy = false;
       this.hasUnsavedChanges$.next(false);
+      this.order.lastModified = new Date();
+      this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken: SessionToken) => {
+        this.order.modifiedBy = sessionToken?.name;
+      });
+      this.ordersFacade.orderDetailsChanged(this.order);
       this.toastService.success(
         this.translocoService.translateObject(`orders.${this.isQuote ? 'sendQuote': 'sendOrder'}.sendSuccess`),
         this.isQuote ? 'sendQuoteToastSuccess' : 'sendOrderToastSuccess'
@@ -674,7 +680,14 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   async saveOrder(isConvertedToOrder = false, sendAfterSave = false) {
     const number = this.order.number;
+    const minOrderDate = new Date('0001-01-01T00:00:00Z').toISOString()
+    const isNullDate = this.order?.requiredByDate && new Date(this.order?.requiredByDate)?.toISOString() === minOrderDate;
     this.isBusy = true;
+
+    if(isNullDate) {
+      this.order.requiredByDate = null;
+      this.ordersFacade.orderDetailsChanged(this.order);
+    }
 
     if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
@@ -689,6 +702,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.isBusy = false;
       this.isOrderSaved = true;
       this.hasUnsavedChanges$.next(false);
+      this.order.lastModified = new Date();
+      this.stateService.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken: SessionToken) => {
+        this.order.modifiedBy = sessionToken?.name;
+      });
+      this.ordersFacade.orderDetailsChanged(this.order);
       if(isConvertedToOrder) {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
