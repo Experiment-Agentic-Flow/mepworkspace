@@ -81,7 +81,6 @@ describe('DrawingGridConfig', () => {
     licenseFacade.featureFlagData$ = of(<any>{TruEst_LC_DrawingVersioning: false})
     const config = TestBed.inject(DrawingGridConfig);
 
-    console.log(config.options.columns);
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);

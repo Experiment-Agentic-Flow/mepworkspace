@@ -1,4 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import * as PrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import * as PrimaryDrawingActions from './split-primary-drawing.actions';
 import { initialState, primaryDrawingReducer } from './split-primary-drawing.reducer';
@@ -40,6 +41,7 @@ describe('PrimaryDrawingReducer', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
           isAssembly: false,
+          mode: TakeoffMode.Edit
         },
       },
       PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
@@ -47,6 +49,7 @@ describe('PrimaryDrawingReducer', () => {
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
         isAssembly: true,
+        mode: TakeoffMode.Add
       })
     );
 
@@ -55,6 +58,7 @@ describe('PrimaryDrawingReducer', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       isAssembly: true,
+      mode: TakeoffMode.Add
     });
   });
 
@@ -67,6 +71,7 @@ describe('PrimaryDrawingReducer', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'description1',
           isAssembly: false,
+          mode: TakeoffMode.Edit
         },
       },
       PrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
@@ -79,6 +84,7 @@ describe('PrimaryDrawingReducer', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description1',
       isAssembly: false,
+      mode: TakeoffMode.Edit
     });
   });
 });
