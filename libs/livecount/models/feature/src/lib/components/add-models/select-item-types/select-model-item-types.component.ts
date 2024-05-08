@@ -12,7 +12,7 @@ import { featureScopeName } from '../../../transloco.scope';
 export class SelectModelItemTypesComponent {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter<string[]>();
-  description: string
+  description: string;
   itemTypes: ItemType[] = [];
   selectedItemTypes: ItemType[] = [];
 
@@ -22,15 +22,15 @@ export class SelectModelItemTypesComponent {
     this.selectedItemTypes = this.itemTypes;
   }
 
-  itemTypeSelectionChanged(itemType, event){
-    if(event.target.checked && !this.selectedItemTypes.includes(itemType)){
+  itemTypeSelectionChanged(itemType: ItemType, event) {
+    if (event.target.checked && this.selectedItemTypes.findIndex(item => item.id == itemType.id) === -1) {
       this.selectedItemTypes.push(itemType);
-    } else {
+    } else if (!event.target.checked) {
       this.selectedItemTypes = this.selectedItemTypes.filter((type) => type.id !== itemType.id);
     }
   }
 
-  cancelAddModelsModal() {
+  cancelSelectModelModal() {
     this.close.emit();
   }
 

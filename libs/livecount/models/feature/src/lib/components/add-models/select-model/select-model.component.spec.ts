@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 import { SelectModelComponent } from './select-model.component';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -56,10 +56,10 @@ describe('SelectModelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxPopupModule
+        DxPopupModule,
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
@@ -75,6 +75,7 @@ describe('SelectModelComponent', () => {
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
+    spyOn(component.continue, 'emit');
   }
 
   it('should create', () => {
@@ -317,7 +318,7 @@ describe('SelectModelComponent', () => {
     });
   });
 
-  describe('addModels()', () => {
+  describe('onContinueToAddItemTypes', () => {
     it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
@@ -341,68 +342,27 @@ describe('SelectModelComponent', () => {
       ];
 
       stateService.filesAndFolders$ = of(filesAndFolders);
-
       createComponent();
 
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
-      //component.addModel();
-
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
+      component.onContinueToAddItemTypes();
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         expect(selFileIds).toEqual(['file_Id']);
       });
 
-      flush();
-
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledTimes(1);
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
+      expect(component.continue.emit).toHaveBeenCalled();
     }));
+  });
 
-    it('should not add model if load file thumbnail from Trimble Connect fails', fakeAsync(() => {
-      const modelsService = TestBed.inject(ModelsService);
-      (modelsService.loadConnectFileThumbnail as jasmine.Spy).and.callFake(() => Promise.reject('error'));
-
-      const filesAndFolders: FSObject[] = [
-        {
-          id: 'folder_root_Id',
-          nm: 'folder_root_name',
-          pid: project_root_Id,
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'folder_Id',
-          nm: 'folder_name',
-          pid: 'folder_root_Id',
-          tp: FOLDER_TYPE,
-        },
-        {
-          id: 'file_Id',
-          nm: 'file_name.skp',
-          pid: 'folder_Id',
-          tp: FILE_TYPE,
-        },
-      ];
-
-      stateService.filesAndFolders$ = of(filesAndFolders);
-
+  describe('cancelAddModelsModal', () => {
+    it('should close the Add Models modal', () => {
       createComponent();
-      component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
+      component.cancelAddModelsModal();
 
-      //component.addModel();
-
-      expect(component.close.emit).toHaveBeenCalledTimes(1);
-
-      component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
-        expect(selFileIds).toEqual(['file_Id']);
-      });
-
-      flush();
-
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledTimes(1);
-      expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
-
-      expect(modelsFacade.addModel).not.toHaveBeenCalled();
-    }));
+      expect(component.close.emit).toHaveBeenCalled();
+    });
   });
 });
