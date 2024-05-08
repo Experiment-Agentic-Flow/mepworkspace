@@ -230,9 +230,23 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
+    public void CommonStepsToSelectContentSourceFromLibraryInGraphical(string contentSource)
+    {
+      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickContentSourcesDropdownArrow();
+      _contentSearchPage.SelectContentSource(contentSource);
+    }
+
     public void SearchForItemLibrary(string contentSource)
     {
       CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      _contentSearchPage.ClickFirstItemListName();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void SearchForItemLibraryInGraphical(string contentSource)
+    {
+      CommonStepsToSelectContentSourceFromLibraryInGraphical(contentSource);
       _contentSearchPage.ClickFirstItemListName();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

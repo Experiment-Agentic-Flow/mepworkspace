@@ -286,7 +286,10 @@ describe('ResultContainerComponent', () => {
       linePattern: '',
       length: '',
       serviceTypes: [],
-      supportDiscipline: ''
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
 
     const item = component.setItemProperties();

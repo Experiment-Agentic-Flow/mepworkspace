@@ -67,6 +67,7 @@ describe('CompareDrawingsComponent', () => {
       swapDrawings() {},
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
+      featureDrawingVersioningEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
     };
@@ -1159,6 +1160,19 @@ describe('CompareDrawingsComponent', () => {
         expect(swapDrawingsSpy).not.toHaveBeenCalled();
         expect(cloneUnlinkSpy).not.toHaveBeenCalled();
       });
+    });
+
+    it('should return the new originalDrawing Name', () => {
+      const fixture = TestBed.createComponent(CompareDrawingsComponent);
+      const component = fixture.componentInstance;
+
+      component.featureDrawingVersioningEnabled = false;
+      const test_old = component.getOldOriginalDrawingNewName('test');
+      expect(test_old.toUpperCase().substring(test_old.length-3)).toBe('OLD');
+
+      component.featureDrawingVersioningEnabled = true;
+      const test = component.getOldOriginalDrawingNewName('test');
+      expect(test).toBe('');
     });
 
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {

@@ -17,11 +17,11 @@ export class SysqueLocationOptionsLineComponent {
   @Output() getPath = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  onClick() {
+  public onClick(): void {
     this.getPath.emit();
   }
 
-  onValueChanged($event: string) {
+  public onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 }

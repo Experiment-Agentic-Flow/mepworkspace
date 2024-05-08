@@ -22,8 +22,8 @@ describe('AllEstimatesComponent', () => {
 
   beforeEach(() => {
     estimateFacadeStub = {
-      disconnectDuplicateEstimateHub() {},
-      duplicateEstimateHubConnection: () => {},
+      disconnectCreateEstimateHub() {},
+      createEstimateHubConnection: () => {},
     };
 
     stateServiceStub = {

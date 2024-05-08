@@ -232,7 +232,10 @@ describe('ToolBelt Reducer', () => {
         linePattern: '',
         length: '',
         serviceTypes: [],
-        supportDiscipline: ''
+        supportDiscipline: '',
+        parameters: undefined,
+        oldMaterial: '',
+        csvName: ''
       },
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
