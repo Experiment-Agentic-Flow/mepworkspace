@@ -14,7 +14,6 @@ export interface ISystemCategoryOptionsFacade {
     windowResize(height: number): void;    
     updateSystemInfo(systemName: string): void;
     getSystemState(): SysqueElectricalState;
-    showWindow(): void;
 }
 
 export const SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN = new InjectionToken<ISystemCategoryOptionsFacade>('SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN');

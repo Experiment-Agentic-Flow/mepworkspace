@@ -59,15 +59,15 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
-  public closeWindow() {
+  public closeWindow(): void{
     this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  public windowResize(height: number) {
+  public windowResize(height: number): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
-  public updateSystemInfo(sytemName: string) {
+  public updateSystemInfo(sytemName: string): void {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
@@ -80,9 +80,5 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   public getSystemState(): SysqueElectricalState {
     const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
     return this.localStorageService.getStorage(scope) as SysqueElectricalState;
-  }
-
-  public showWindow() {
-    this.backendService.onShowWindow();
   }
 }

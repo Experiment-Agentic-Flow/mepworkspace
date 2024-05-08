@@ -53,7 +53,7 @@ export class SystemManagerRowTemplateComponent {
   public handleContextMenuItem(item: string, system: string): void {
     switch (item) {
       case GlobalConstants.DuplicateMenuItem:
-        //Emit event to rename the system
+        //Emit event to duplicate the system
         this.duplicateSystem.emit(system);
         break;
       case GlobalConstants.RenameMenuItem:

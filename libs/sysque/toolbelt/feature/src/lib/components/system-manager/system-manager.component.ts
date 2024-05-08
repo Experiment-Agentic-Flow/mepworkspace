@@ -441,7 +441,9 @@ export class SystemManagerComponent implements OnInit {
         // If the system was duplicated, the all systems list and the specific menu systems will be updated
         this.getVisibleInvisibleSystems();
         if (this.specificMenuSystems[0]?.shape === this.duplicateSystemShape) {
-          this.specificMenuSystems = this.visibleInvisibleSystems.filter((system) => system.shape === this.duplicateSystemShape);
+          this.specificMenuSystems = this.visibleInvisibleSystems.filter(
+            (system) => system.shape === this.duplicateSystemShape
+          );
         }
         break;
     }

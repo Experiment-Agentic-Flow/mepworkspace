@@ -477,8 +477,8 @@ describe('SystemManagerComponent', () => {
         inVisibility: 'true',
         systemShape: 'Conduit',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
     component.specificMenuSystems = [
@@ -488,7 +488,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '',
         shape: '',
-      }
+      },
     ];
 
     component.storageEventListener(event);
@@ -530,7 +530,7 @@ describe('SystemManagerComponent', () => {
         inVisibility: 'true',
         systemShape: 'Conduit',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'system 2',
@@ -539,7 +539,7 @@ describe('SystemManagerComponent', () => {
         inVisibility: 'true',
         systemShape: 'Conduit',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'system 2',
@@ -548,8 +548,8 @@ describe('SystemManagerComponent', () => {
         inVisibility: 'true',
         systemShape: 'FieldFabConduit',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
     component.duplicateSystemShape = 'Conduit';
