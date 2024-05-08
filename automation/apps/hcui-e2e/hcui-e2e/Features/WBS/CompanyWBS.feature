@@ -10,7 +10,7 @@ Scenario:Add Tag to Company WBS
 
 Examples:
   | regionIndustry |
-  | USMech         |
+  | USElec         |
 
 Scenario:Delete Tag from Company WBS
   Given the estimator for <regionIndustry> has logged in

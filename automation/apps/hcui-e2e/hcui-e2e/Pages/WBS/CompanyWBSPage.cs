@@ -17,7 +17,7 @@ namespace hcui_e2e.Pages.WBS
     private By _byCreateTagButton = By.Id("createWbsTag");
     private By _byDeleteTagIcon = By.Id("deleteWbsTag");
     private By _byYesDeleteTagButton = By.Id("modalSubmit");
-    private By _byNewRow = By.CssSelector(".dx-row.dx-data-row.dx-column-lines.dx-row-inserted [data-test-field=\"rowSelector\"]");
+    private By _byNewRow = By.CssSelector("input[role = 'textbox']");
     public void ClickCategory() => ActionsHelper.DoubleClick(_byCategories, index: 0);
     public void ClickCreateTagButton() => ActionsHelper.Click(_byCreateTagButton);
     public void ClickDeleteTagIcon() => ActionsHelper.Click(_byDeleteTagIcon);
@@ -28,6 +28,7 @@ namespace hcui_e2e.Pages.WBS
       ActionsHelper.SendKeys(_byNewRow, tagName + Keys.Enter);
     }
     public bool IsTagDisplayedInGrid(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + tagName + "']"));
+    public bool IsNoTagsFoundPlaceholderDisplayed() => ActionsHelper.IsElementDisplayed(By.CssSelector(".infographic-container"));
     public void ClickOnWBSTagName(string tagName) => ActionsHelper.Click(By.CssSelector("div[title='" + tagName + "']"));
   }
 }
