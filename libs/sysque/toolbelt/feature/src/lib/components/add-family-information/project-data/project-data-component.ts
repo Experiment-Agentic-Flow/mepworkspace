@@ -25,7 +25,6 @@ export class ProjectDataComponent implements OnInit {
   public warningMessage = 'This is a warning message.';
   public shouldShowAlert = false;
   public alertType = AlertType.Warning;
-  public dockedState = new SysqueElectricalState();
   public revitDocParameterList: Param[] = [];
   public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
@@ -37,8 +36,6 @@ export class ProjectDataComponent implements OnInit {
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {
-    debugger;
-    this.dockedState = this.facade.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
     this.item = this.facade.getFamilyInformationResponse();
     this.isPushCheckBoxVisible= this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
     this.revitDocParameterList = [];
