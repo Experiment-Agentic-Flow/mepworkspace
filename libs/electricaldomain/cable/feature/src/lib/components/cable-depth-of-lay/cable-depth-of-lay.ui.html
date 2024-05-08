@@ -32,7 +32,7 @@
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{'error' : checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd) === false }">
                             <input inputmode="numeric" maxlength="10" type="number" name="cd" id="cd" #cd
-                                [(ngModel)]="inGroudProperties.settings.shouldOverrideCd === true ? inGroudProperties.settings.overrideCd : inGroudProperties.calcValue"
+                                [ngModel]="inGroudProperties.settings.shouldOverrideCd === true ? inGroudProperties.settings.overrideCd : inGroudProperties.calcValue" (ngModelChange)="inGroudProperties.settings.shouldOverrideCd === true ? inGroudProperties.settings.overrideCd : inGroudProperties.calcValue = $event"
                                 (change)="onUpdateOverrideCd(cd.value)" (keyup)="checkApplyBtnStatus()" />
                         </div>
                         <label *ngIf="!checkIfCdValid(cd.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"

@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/custom-assemblies/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,23 +24,10 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/estimating/custom-assemblies/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies/data-access/tsconfig.spec.json"
+        "tsConfig": "libs/shared/estimating/custom-assemblies/data-access/tsconfig.spec.json",
+        "passWithNoTests": false
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-estimating-custom-assemblies-data-access"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-data-access"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:data-access"]
+  }
 }
