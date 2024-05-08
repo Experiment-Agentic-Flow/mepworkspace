@@ -25,27 +25,27 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
 
-  exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
+  public exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
     this.projectDataService.exportExcelClick(paramSizes, fileName);
   }
 
-  importExcelClick(paramSizes: ParamSize[]): void {
+  public importExcelClick(paramSizes: ParamSize[]): void {
     this.projectDataService.importExcelClick(paramSizes);
   }
 
-  changeDialogDimensions(height: number): Observable<string> {
+  public changeDialogDimensions(height: number): Observable<string> {
     return this.projectDataService.changeDialogDimensions(height);
   }
 
-  updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
+  public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
     return this.projectDataService.readParametersFromDocument(selectedCategory);
   }
 
-  getStorage(key: string): SysqueElectricalState | Param {
+  public getStorage(key: string): SysqueElectricalState | Param {
     return this.localStorageService.getStorage(key);
   }
 
@@ -53,11 +53,11 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
   }
 
-  closeWindow(): void {
-    this.projectDataService.onCloseWindow();
+  public onModifyMenuItemClick(height: number, width: number): void {
+    this.projectDataService.onModifyMenuItemClick(height, width);
   }
 
-  onModifyMenuItemClick(height: number, width: number): void {
-    this.projectDataService.onModifyMenuItemClick(height, width);
+  public closeWindow(): void {
+    this.projectDataService.onCloseWindow();
   }
 }

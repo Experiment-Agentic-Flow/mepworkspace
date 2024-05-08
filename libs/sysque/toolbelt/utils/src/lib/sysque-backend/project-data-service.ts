@@ -14,29 +14,29 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 export class ProjectDataService {
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-  readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
+  public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument, [selectedCategory]);
     return of(result);
   }
 
-  onModifyMenuItemClick(height: number, width: number) {
+  public onModifyMenuItemClick(height: number, width: number) {
     this.messageHandler.sendRequest(GlobalConstants.OnModifyMenuItemClick, [height, width]);
   }
 
-  changeDialogDimensions(height: number) {
+  public changeDialogDimensions(height: number) {
     this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [height]);
     return of('OK');
   }
 
-  importExcelClick(paramSizes: ParamSize[]): void {
-    this.messageHandler.sendRequest('ImportExcelClick', [paramSizes]);
+  public importExcelClick(paramSizes: ParamSize[]): void {
+    this.messageHandler.sendRequest(GlobalConstants.ImportExcelClick, [paramSizes]);
   }
 
-  exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
-    this.messageHandler.sendRequest('ExportExcelClick', [paramSizes, fileName]);
+  public exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
+    this.messageHandler.sendRequest(GlobalConstants.ExportExcelClick, [paramSizes, fileName]);
   }
 
-  onCloseWindow() {
+  public onCloseWindow() {
     this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 }

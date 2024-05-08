@@ -194,7 +194,7 @@ describe('SystemPanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
 
@@ -442,7 +442,7 @@ describe('SystemPanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const mockResult: Item[] = [result];
