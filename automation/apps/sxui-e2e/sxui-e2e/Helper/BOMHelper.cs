@@ -64,8 +64,8 @@ namespace sxui_e2e.Helper
       _bomListPage.UploadFile(bOMFields.Folder, bOMFields.FileName);
       _bomListPage.ClickCreateBOMButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible(Times.TWO_MINUTES);
-      _spinner.WaitForSmallBlueSpinnerToBeVisible();
-      _spinner.WaitForSmallBlueSpinnerToBeInvisible();
+      _spinner.WaitForMiniBlueSpinnerToBeVisible();
+      _spinner.WaitForMiniBlueSpinnerToBeInvisible();
       WaitForToast();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
@@ -80,6 +80,7 @@ namespace sxui_e2e.Helper
     public void DeleteBomFromBomList()
     {
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -144,7 +145,7 @@ namespace sxui_e2e.Helper
       _toast.WaitForToastSuccessToBeInvisible();
     }
 
-    private void CheckboxWaitThenClick(int index = 0)
+    internal void CheckboxWaitThenClick(int index = 0)
     {
       _bomDetailPage.WaitUntilCheckBoxClickable();
       _bomDetailPage.ClickCheckbox(index);

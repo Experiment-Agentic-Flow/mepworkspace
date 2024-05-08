@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagsGridComponent } from './wbs-tags-grid.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -8,11 +8,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('WbsTagsGridComponent', () => {
   let fixture: ComponentFixture<WbsTagsGridComponent>;
   let component: WbsTagsGridComponent;
+  let dialogServiceStub: MepDialogService;
+  
   @Component({
     selector: 'mep-grid',
     standalone: true,
@@ -38,9 +41,18 @@ describe('WbsTagsGridComponent', () => {
       langChanges$: of(),
     };
 
+    dialogServiceStub = MockService(MepDialogService, {
+      customDialog: () => ({
+        afterClosed$: EMPTY,
+      }),
+    });
+
     await TestBed.configureTestingModule({
       imports: [WbsTagsGridComponent],
-      providers: [{ provide: TranslocoService, useFactory: () => translocoServiceStub }],
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
+      ],
       declarations: [MockComponent(MEPGridComponent), MockComponent(MepToolbarComponent)],
     }).compileComponents();
     TestBed.overrideComponent(WbsTagsGridComponent, {
@@ -75,6 +87,16 @@ describe('WbsTagsGridComponent', () => {
       dataSource: <any>{},
     }) as MEPGridOptions as MEPGridOptions;
     if (withDetectChanges) fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: <any>{
+        instance: MockService(dxDataGrid, {
+          getRowIndexByKey: jest.fn(),
+          deleteRow: jest.fn(),
+          cancelEditData: jest.fn(),
+        }),
+      },
+    };
   }
 
   function getMockDxDataGrid() {
@@ -83,6 +105,7 @@ describe('WbsTagsGridComponent', () => {
         addRow: jest.fn(),
         cancelEditData: jest.fn(),
         refresh: jest.fn(),
+        deselectAll: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -102,7 +125,7 @@ describe('WbsTagsGridComponent', () => {
 
     expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
       expect.objectContaining({
-        id: 'deleteEstimate',
+        id: 'deleteWbsTag',
         location: 'after',
         showPopupOnClick: false,
         template: 'deleteAction',
@@ -123,12 +146,13 @@ describe('WbsTagsGridComponent', () => {
     );
   });
 
-  it('should add a new row when the create tag button is clicked', () => {
+  it('should deselect all rows and add a new row when the create tag button is clicked', () => {
     initializeComponent();
     component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
     component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createWbsTag').itemClicked({});
 
     expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+    expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
   });
 
   describe('Disable create tag', () => {
@@ -199,7 +223,15 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
-      component.onSelectionChanged([]);
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
+      component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disable) => {
         expect(disable).toEqual(true);
         done();
@@ -243,6 +275,14 @@ describe('WbsTagsGridComponent', () => {
 
       fixture.detectChanges();
 
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
       component.onSelectionChanged({
         selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
       });
@@ -272,9 +312,18 @@ describe('WbsTagsGridComponent', () => {
         },
       } as MEPGridOptions;
 
+
       fixture.detectChanges();
 
-      component.onSelectionChanged([]);
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getRowIndexByKey: jest.fn(),
+          },
+        },
+      };
+
+      component.onSelectionChanged(null);
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         expect(tooltipText).toEqual("wbs.selectTagToDelete");
         done();
@@ -308,12 +357,12 @@ describe('WbsTagsGridComponent', () => {
     { data: { isCellEditing: false, event: <any>{ selectedRowsData: [] } }, expected: true },
     { data: { isCellEditing: false, event: null }, expected: true },
   ].forEach((testData) => {
-    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {
+    it(`should set disableDeleteTag$ to true when isCellEditing is ${testData.data.isCellEditing} and a row is not selected on onSelectionChanged`, () => {    
       initializeComponent();
 
       fixture.detectChanges();
       component.isCellEditing = testData.data.isCellEditing;
-
+ 
       jest.spyOn(component, 'onSelectionChanged');
       jest.spyOn(component.disableDeleteTag$, 'next');
 
@@ -340,7 +389,7 @@ describe('WbsTagsGridComponent', () => {
       expect(component.isCellEditing).toBeFalsy();
     });
 
-    it('should disable the toolbar buttons and set isCellEditing to true when a new row is edited', () => {
+    it('should disable the create toolbar button, enable the delete tag button and set isCellEditing to true when a new row is edited', () => {
       initializeComponent(true);
 
       jest.spyOn(component, 'onEditingStart');
@@ -350,23 +399,25 @@ describe('WbsTagsGridComponent', () => {
       component.gridOptions.onEditingStart(<any>{ data: {} });
 
       expect(component.onEditingStart).toHaveBeenCalled();
-      expect(component.disableDeleteTag$.next).toHaveBeenCalledWith(true);
+      expect(component.disableDeleteTag$.next).toHaveBeenCalledWith(false);
       expect(component.createTagDisabled$.next).toHaveBeenCalledWith(true);
       expect(component.isCellEditing).toEqual(true);
     });
   });
 
-  it('should enable the create button and set isCellEditing to false when editing is cancelled', () => {
+  it('should enable the create button, disable the delete button and set isCellEditing to false when editing is cancelled', () => {
     initializeComponent(true);
     component.isCellEditing = true;
 
     jest.spyOn(component, 'onEditCanceled');
     jest.spyOn(component.createTagDisabled$, 'next');
+    jest.spyOn(component.disableDeleteTag$, 'next');
 
     component.gridOptions.onEditCanceled(<any>{});
 
     expect(component.onEditCanceled).toHaveBeenCalled();
     expect(component.createTagDisabled$.next).toHaveBeenCalledWith(false);
+    expect(component.disableDeleteTag$.next).toHaveBeenCalledWith(true);
     expect(component.isCellEditing).toEqual(false);
   });
 
@@ -382,5 +433,69 @@ describe('WbsTagsGridComponent', () => {
     expect(component.onSaved).toHaveBeenCalled();
     expect(component.createTagDisabled$.next).toHaveBeenCalledWith(false);
     expect(component.isCellEditing).toEqual(false);
+  });
+
+  it('should call customDialog() and deleteRow() when delete button is clicked and there is no active row', () => {
+    jest.spyOn(dialogServiceStub, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+    initializeComponent();
+    const isNewRowActive = signal(false);
+    component.onGridApiReady({ isNewRowActive });
+
+    component.onSelectionChanged({
+      selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
+    });
+    component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
+
+    expect(dialogServiceStub.customDialog).toHaveBeenCalledWith(
+      {
+        dialogHeight: "auto", 
+        dialogMinHeight: "120px",
+        dialogWidth: "445px", 
+        isCloseDisabled: false, 
+        message: "wbs.deleteTagDialogDescription",
+        primaryButtonText: "wbs.yesDeleteTag", 
+        secondaryButtonText: "wbs.noCancel",
+        title: "wbs.deleteTag", 
+        useInnerHTML: true
+      } as MEPDialogOptions
+    );
+    expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalled();
+  });
+
+  it('should call cancelEditData() when delete button is clicked and there is an active row', () => {
+    initializeComponent();
+    const isNewRowActive = signal(true);
+    component.onGridApiReady({ isNewRowActive });
+
+    component.onSelectionChanged({
+      selectedRowsData: [{ id: '1', name: 'test', forestId: '1', treeId: '1' }] as any,
+    });
+    component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteWbsTag').itemClicked({});
+
+    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+  });
+
+  it('should save data when there is an active row', () => {
+    initializeComponent();
+    const isNewRowActive = signal(true);
+    component.onGridApiReady({ isNewRowActive });
+
+    const event = {
+      event: {
+        stopImmediatePropagation: jest.fn()
+      },
+      component: {
+        hasEditData: () => {
+          return true;
+        },
+        saveEditData: jest.fn(),
+      },
+    };
+
+    fixture.detectChanges();
+
+    component.gridOptions.onCellClick(event as any);
+    expect(event.event.stopImmediatePropagation).toHaveBeenCalled();
+    expect(event.component.saveEditData).toHaveBeenCalled();
   });
 });

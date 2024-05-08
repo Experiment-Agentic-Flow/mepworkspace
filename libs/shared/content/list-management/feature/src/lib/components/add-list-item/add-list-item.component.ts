@@ -1,10 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { featureScopeName } from '../../transloco.scope';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OperationToastService } from '../../services/operation-toast.service';
 
 @Component({
   selector: 'mep-add-list-item',
@@ -22,19 +19,15 @@ export class AddListItemComponent implements OnChanges {
 
   constructor(
     private contentListItemFacade: ContentListItemFacade,
-    private translocoService: TranslocoService,
-    private toastService: MepToastService
+    private operationToastService: OperationToastService
   ) {
-    this.contentListItemFacade.addItemSuccess$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() =>
-        this.toastService.success(this.translocoService.translate(`${featureScopeName}.addListItem.addItemSuccess`))
-      );
-    this.contentListItemFacade.addItemFailure$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() =>
-        this.toastService.error(this.translocoService.translate(`${featureScopeName}.addListItem.addItemFailure`))
-      );
+    this.operationToastService.toastOnOperationSuccess({
+      created: { stream$: this.contentListItemFacade.itemAddedSuccess$, translationKey: 'addListItem.addItemSuccess' },
+    });
+
+    this.operationToastService.toastOnOperationFailure({
+      created: { stream$: this.contentListItemFacade.itemAddedFailure$, translationKey: 'addListItem.addItemFailure' },
+    });
   }
 
   ngOnChanges() {

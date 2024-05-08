@@ -8,7 +8,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  EstimatesWithoutProjectResolverService,
   ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
@@ -27,7 +26,11 @@ import { TopBarElements } from '@hcworkspace/shared/application/navigation/model
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
 import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import {
+  AssembliesComponent,
+  AssemblyBuilderComponent,
+  AssemblyBuilderGuard,
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import {
   AssembliesComponent as AssembliesComponentOld,
   AssembliesGuard as AssembliesGuardOld,
@@ -245,7 +248,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: {
       ProjectsResolverService,
-      EstimatesWithoutProjectResolverService,
       user: UserResolverService,
     },
     data: {
@@ -322,7 +324,11 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, FeatureGuard, AntiFeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
-      antiFeatureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW, useDefaultRedirect: false },
+      antiFeatureFlagGuard: {
+        name: 'CT_TrimbleCreatorReplacement',
+        redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW,
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
@@ -339,7 +345,11 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
-      featureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES, useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CT_TrimbleCreatorReplacement',
+        redirectTo: ROUTE_PATHS.ASSEMBLIES,
+        useDefaultRedirect: false,
+      },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
     },
   },
@@ -557,7 +567,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuContacts'],
-      shouldChangeExpanded: true,
     },
   },
   {
@@ -597,23 +606,28 @@ const appRoutes: Routes = [
   {
     path: 'all-estimates',
     component: AllEstimatesComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_DEV_EstimatesLandingPage', redirectTo: 'projects', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAllEstimates'],
     },
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.wbsFeatureRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.companyWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
   },
   {
     path: 'estimatewbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.estimateWbsRoutes),
-  }
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
+  },
 ];
 
 @NgModule({
@@ -622,4 +636,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

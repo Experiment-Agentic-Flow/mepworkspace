@@ -14,26 +14,30 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
-    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
-    });
-
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([
+      this.stateService.selectedEstimateId$,
+      this.stateService.userId$,
+      this.stateService.currencySymbol$,
+      this.stateService.isTopazDiscoveryNaMechEnabled$,
+    ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe(([selectedEstimateId, userId]) => {
+      .subscribe(([selectedEstimateId, userId, currencySymbol, isTopazDiscoveryNaMechEnabled]) => {
+        this.options = createGridOptions({
+          columns: this.getGridColumns(isTopazDiscoveryNaMechEnabled),
+        });
+
+        this.options.currencySymbol = currencySymbol;
+
         const gridStorageKey = `summary-grid-user-state-${userId}-estimateId-${selectedEstimateId}`;
         this.options.stateStoring.storageKey = gridStorageKey;
       });
   }
 
-  private getGridColumns() {
-    return [
+  private getGridColumns(isTopazDiscoveryNaMechEnabled: boolean) {
+    const columns = [
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
@@ -54,6 +58,18 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.laborTotal,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
+
+    if (isTopazDiscoveryNaMechEnabled) {
+      columns.splice(
+        7,
+        0,
+        this.columnDefinitions.material,
+        this.columnDefinitions.color,
+        this.columnDefinitions.finish
+      );
+    }
+
+    return columns;
   }
 
   ngOnDestroy() {

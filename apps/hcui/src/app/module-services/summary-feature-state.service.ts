@@ -24,7 +24,7 @@ import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
-  allDrawings$: Observable<Drawing[]>;
+  allActiveDrawings$: Observable<Drawing[]>;
   alterActionContactStatus$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
   contentViewType$: Observable<ContentViewType>;
@@ -36,7 +36,7 @@ export class SummaryFeatureStateService extends StateService {
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
-  selectedCustomer$: Observable<Customer>;
+  customer$: Observable<Customer>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
@@ -46,6 +46,7 @@ export class SummaryFeatureStateService extends StateService {
   isSupplierPricingEnabled$: Observable<boolean>;
   isSupplierPricingUKEnabled$: Observable<boolean>;
   isSupplierPricingNAMechEnabled$: Observable<boolean>;
+  isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
@@ -75,11 +76,12 @@ export class SummaryFeatureStateService extends StateService {
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
     this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
+    this.isTopazDiscoveryNaMechEnabled$ = licenseFacade.featureDevTopazDiscoveryNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
     this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.allDrawings$ = this.drawingFacade.allDrawings$;
+    this.allActiveDrawings$ = this.drawingFacade.allActiveDrawings$;
     this.datePriceUpdateAvailable$ = hcuiEstimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
@@ -92,7 +94,7 @@ export class SummaryFeatureStateService extends StateService {
 
     this.contentViewType$ = contentViewTypeService.viewType$;
 
-    this.selectedCustomer$ = customerFacade.selectedCustomer$;
+    this.customer$ = customerFacade.customer$;
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
   }

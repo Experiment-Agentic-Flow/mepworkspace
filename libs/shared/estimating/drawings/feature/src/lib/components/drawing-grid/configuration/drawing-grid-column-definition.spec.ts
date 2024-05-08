@@ -6,6 +6,7 @@ import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { de } from 'date-fns/locale';
 
 describe('DrawingGridColumnDefinition', () => {
   beforeEach(() => {
@@ -16,7 +17,7 @@ describe('DrawingGridColumnDefinition', () => {
       drawingNameExists() {},
     };
     const drawingsFacadeStub = {
-      allDrawings$: of(),
+      allActiveDrawings$: of(),
     };
 
     TestBed.configureTestingModule({
@@ -41,6 +42,10 @@ describe('DrawingGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       {
+        propertyName: 'highlighter',
+        expected: { dataField: 'highlighter', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
+      },
+      {
         propertyName: 'selection',
         expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
       },
@@ -59,8 +64,18 @@ describe('DrawingGridColumnDefinition', () => {
         },
       },
       {
+        propertyName: 'versionText',
+        expected: {
+          dataField: 'versionText',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '10%',
+        },
+      },
+      {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '10%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '5%' },
       },
       {
         propertyName: 'status',
@@ -69,7 +84,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '10%',
         },
       },
       {
@@ -79,7 +94,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           showEditorAlways: false,
           cssClass: 'editable-dropdown-cell',
-          width: '15%',
+          width: '10%',
         },
       },
       {
@@ -89,8 +104,20 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '10%',
+          width: '8%',
         },
+      },
+      {
+        propertyName: 'showHidePreviousVersions',
+        expected: {
+          dataField: 'previousVersions',
+          cssClass: 'read-only-cell',
+          width: '16%',
+        },
+      },
+      {
+        propertyName: 'blank1',
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '1%'},
       },
     ];
     cases.forEach((testData) => {
@@ -105,6 +132,17 @@ describe('DrawingGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+  });
+
+  it(`should set drawings to allActiveDrawings`, () => {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);
+   
+    const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+    drawingsFacade.allActiveDrawings$.subscribe((drawings) => {
+      expect(definitions.drawings).toEqual(drawings);
     });
   });
 
@@ -127,6 +165,27 @@ describe('DrawingGridColumnDefinition', () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
+    });
+  });
+
+  describe('versionText calculateCellValue', () => {
+    it(`should show V1 if no version properties `, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+      expect(definitions.versionText.calculateCellValue({ })).toEqual('V1');
+    });
+
+    it(`should use versionNumber if no versionText`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+
+      expect(definitions.versionText.calculateCellValue({ versionNumber: 3 })).toEqual('V3');
+    });
+
+    it(`should use versionText if present`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual('Version 3');
     });
   });
 

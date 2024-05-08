@@ -1,30 +1,33 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Subject, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
-import { take } from 'rxjs/operators';
+import { takeUntil, take } from 'rxjs/operators';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 
 @Injectable()
-export class TakeoffAuditTrailGridNaElectricalConfig {
+export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
   options: MEPGridOptions;
   isEditAssemblyAfterTOEnabled = false;
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private stateService: StateService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
-    this.stateService.currencySymbol$.subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
+    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
+      this.options = createGridOptions({
+        columns: this.getGridColumns(),
+      });
+
+      this.options.currencySymbol = currencySymbol;
     });
 
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
@@ -33,7 +36,7 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
   }
 
   private getGridColumns() {
-    return [
+    const columns = [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
@@ -57,6 +60,8 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
     ];
+
+    return columns;
   }
 
   getSourceFilterValues() {
@@ -104,5 +109,9 @@ export class TakeoffAuditTrailGridNaElectricalConfig {
     ];
 
     return sourceFilterValues;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

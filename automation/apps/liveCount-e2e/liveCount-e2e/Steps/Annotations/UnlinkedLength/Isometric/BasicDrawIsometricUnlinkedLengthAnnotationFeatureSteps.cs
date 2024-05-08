@@ -2,8 +2,6 @@ using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.DrawingData;
 using liveCount_e2e.TestData.LengthData;
-using MEP.automation.drawingUpload.Helper;
-using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -11,7 +9,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 {
@@ -36,31 +33,32 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 
     #region Common Annotation Data
 
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedLinkState;
+    private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private CommonAnnotationData type = common[17];
-    private CommonAnnotationData unLinked = common[14];
-    private CommonAnnotationData user = common[0];
 
     #endregion Common Annotation Data
 
     #region Length Data
 
+    private static LengthData _expectedImperialData;
+    private static LengthData _expectedIsometricData;
+    private static LengthData _expectedMetricData;
     private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
-    private LengthData annotationPropertiesImperial3Segment = data[10];
-    private LengthData annotationPropertiesMetric3Segment = data[11];
 
     #endregion Length Data
 
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffIsometricHelper _graphicalTakeoffIsometricHelper;
+    private JobsHelper _jobsHelper;
 
     #endregion Private Variables
 
@@ -70,101 +68,61 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
      (
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
-     DrawingsHelper drawingsHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffIsometricHelper graphicalTakeoffIsometricHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     JobsHelper jobsHelper,
+     LC_AssertHelper assertHelper
      )
     {
+      _assertHelper = assertHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffIsometricHelper = graphicalTakeoffIsometricHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _jobsHelper = jobsHelper;
+      _expectedLinkState = common[14];
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _expectedAnnotationType = common[17];
+      _expectedImperialData = data[10];
+      _expectedMetricData = data[11];
     }
 
     #endregion Constructor
 
-    [Given(@"the estimator uploads the drawing and sets isometric scale")]
-    public void GivenTheEstimatorUploadsTheDrawingAndSetsIsometricScale()
+    [Then(@"the estimator validates the isometric unlinked three segment length via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheIsometricUnlinkedThreeSegmentLengthViaTheAnnotationPropertiesSidePanel()
     {
-      _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
-      _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
-      _drawingsHelper.ClickScaleDropdownSelectScale(0, "Not To Scale / Isometric");
-    }
-
-    [Then(@"the estimator validates the isometric unlinked three segment length drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheIsometricUnlinkedThreeSegmentLengthDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperial3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetric3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(unLinked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(annotationPropertiesImperial3Segment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(annotationPropertiesImperial3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-    }
-
-    [Then(@"the estimator validates the isometric unlinked three segment length via the Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheIsometricUnlinkedThreeSegmentLengthViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(annotationPropertiesImperial3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(annotationPropertiesMetric3Segment.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(unLinked.linkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(annotationPropertiesImperial3Segment.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(annotationPropertiesImperial3Segment.totalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
+      _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedIsometricData);
     }
 
     [When(@"the estimator draws isometric three segment unlinked length annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsIsometricThreeSegmentUnlinkedLengthAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-        //start xy
-        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
-      };
+      _expectedStyleData = _customStyleData;
+      _expectedIsometricData = _expectedMetricData;
+
+      _jobsHelper.CreateIsometricJob();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
+      DrawBasicUnlinkedIsometricLength();
     }
 
     [When(@"the estimator draws isometric three segment unlinked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsIsometricThreeSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
+    {
+      _expectedStyleData = _defaultStyleData;
+      _expectedIsometricData = _expectedImperialData;
+
+      _jobsHelper.CreateIsometricJob();
+      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      DrawBasicUnlinkedIsometricLength();
+    }
+
+    private void DrawBasicUnlinkedIsometricLength()
     {
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
@@ -172,7 +130,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
         xy200CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");

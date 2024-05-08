@@ -13,15 +13,6 @@
           "libs/shared/platform/mep-license/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/platform/mep-license/model/src/test.ts",
-        "tsConfig": "libs/shared/platform/mep-license/model/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-license/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-license-model"]
     }
   },
   "generators": {

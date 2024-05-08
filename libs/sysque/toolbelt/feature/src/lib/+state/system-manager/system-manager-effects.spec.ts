@@ -9,10 +9,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import {
+  BrowseClick,
+  BrowseClickSuccess,
   GetReturnCodeAfterExport,
   GetReturnCodeAfterExportSuccess,
   GetVisibleInvisibleSystems,
   GetVisibleInvisibleSystemsSuccess,
+  onSystemManagerItemClickAction,
+  onSystemManagerItemClickActionSuccess,
 } from './system-manager-actions';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
@@ -23,7 +27,9 @@ describe('SystemManagerEffects', () => {
   const backendService = <BackendService>{};
   backendService.getVisibleInvisibleSystems = jest.fn();
   backendService.onExportButtonClicked = jest.fn();
-
+  backendService.browseClick = jest.fn();
+  backendService.onSystemManagerItemClick = jest.fn();
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
@@ -58,6 +64,25 @@ describe('SystemManagerEffects', () => {
       .mockReturnValue(of(SystemManagerExportReturnCodes.Success));
     effects.onExportButtonClicked$.subscribe((result) => {
       expect(result).toEqual(GetReturnCodeAfterExportSuccess({ returnCodeExport: result.returnCodeExport }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch BrowseClickSucces action on successful BrowseClick action', () => {
+    actions$ = of(BrowseClick());
+    const spy = jest.spyOn(backendService, 'browseClick');
+    effects.browseClick$.subscribe((res) => {
+      expect(res).toEqual(BrowseClickSuccess({ response: 'fileName.xlsx' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch onSystemManagerItemClickActionSuccess after the dialog is opened', () => {
+    actions$ = of(onSystemManagerItemClickAction({ route: 'abc', width: 100, height: 100 }));
+    const spy = jest.spyOn(backendService, 'onSystemManagerItemClick');
+
+    effects.onSystemManagerItemClickAction$.subscribe((res) => {
+      expect(res).toEqual(of(onSystemManagerItemClickActionSuccess()));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

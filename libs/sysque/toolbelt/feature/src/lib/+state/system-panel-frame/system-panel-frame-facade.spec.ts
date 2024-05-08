@@ -6,11 +6,11 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { SystemPanelFrameFacade } from './system-panel-frame-facade';
 import {  getFittingsListAction,  getCategoryListAction,  sendPopupRoutingAction,  initializeWireFillList,  initializeProjectList,
-  InitializePanelList,  checkPanelSystem,  getDockableCircuitList,  GetHangerAndClearanceValues,  updateIsHangerNeeded,  updateIsClearance, GetConfigurationLocation
+  InitializePanelList,  checkPanelSystem,  getDockableCircuitList, updateIsHangerNeeded,  updateIsClearance, GetConfigurationLocation
 } from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {  selectCategories,  selectDockableCircuitList,  selectDockablePanelList,  selectDockableProjectList,  selectDockableWireSpecList,
-  selectFittings,  selectSystemType,  selectDockableVariables,  selectHangerNeeded,  selectIsClearance
+  selectFittings,  selectSystemType, selectHangerNeeded,  selectIsClearance
 } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -178,7 +178,24 @@ describe('SystemPanelFrameFacade', () => {
       position: '5',
       isDisabled: false,
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
 
     const result = facade.getTooltipItemInfo(item, "Conduit");
@@ -300,27 +317,7 @@ describe('SystemPanelFrameFacade', () => {
       expect(result).toEqual(circuitList);
       done();
     });
-  });
-
-  it('should dispatch GetHangerAndClearanceValues action when getDockableVars is called', () => {
-    const systemName = 'testSystem';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.getHangerAndClearanceValues(systemName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(GetHangerAndClearanceValues({ systemName }));
-  });
-
-  it('should select dockable variables when selectDockableVars is called', (done) => {
-    const dockableVars = [true, false];
-    store.select = jest.fn().mockReturnValue(of(dockableVars));
-
-    facade.selectHangerAndClearanceValues().subscribe((result) => {
-      expect(store.select).toHaveBeenCalledWith(selectDockableVariables);
-      expect(result).toEqual(dockableVars);
-      done();
-    });
-  });
+  });   
 
   it('should dispatch updateIsHangerNeeded action when updateHangerNeeded is called', () => {
     const systemName = 'testSystem';
@@ -429,7 +426,24 @@ describe('SystemPanelFrameFacade', () => {
       offSetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      oldMaterial: '',
+      csvName: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

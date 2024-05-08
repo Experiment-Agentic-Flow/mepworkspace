@@ -184,9 +184,26 @@ describe('ElectricalSettingsFacade', () => {
       isHanger: '',
       isSysQueConnectOn: false,
       offSetType: '',
-      bendType: '', 
+      bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: ''
+      itemPath: '',
+      systemName: "",
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: "",
+      isClearence: false,
+      partType: "",
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: "",
+      lineWeight: "",
+      linePattern: "",
+      length: "",
+      serviceTypes: [],
+      supportDiscipline: "",
+      parameters: undefined,
+      oldMaterial: "",
+      csvName: ""
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

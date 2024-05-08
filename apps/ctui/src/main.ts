@@ -21,8 +21,6 @@ import { ApplicationSettingsDataAccessStateService } from './app/module-services
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateServiceOld } from './app/module-services/ctui-assemblies-state.service';
 import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
-import { AssembliesDataAccessStateServiceOld } from './app/module-services/assemblies-data-access-state.service';
-import { AssembliesDataAccessStateService } from './app/module-services/assemblies-data-access-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { CtuiDiscoveryNAStateService } from './app/module-services/ctui-discovery-na-state.service';
 import {
@@ -53,11 +51,6 @@ import {
   AssetManagerConfig as AssetManagerConfigOld,
   SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld, 
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  AssembliesConfigService,
-  SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -72,14 +65,15 @@ import { applicationSettingsConfig } from './app/module-configs/application-sett
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
-import { assembliesConfig, assembliesConfigOld } from './app/module-configs/assemblies.config';
+import { assembliesConfigOld } from './app/module-configs/assemblies.config';
 import { discoveryDataAccessConfig } from './app/module-configs/discovery-data-access.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { CustomAssembliesApiService, SharedAssembliesDataAccessModule  } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+
 import {
   AssembliesGuard as AssembliesGuardOld,
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
@@ -99,11 +93,13 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+import {AssembliesDataAccessStateServiceOld } from "./app/module-services/assemblies-data-access-state.service";
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 if (environment.production) {
   enableProdMode();
@@ -158,8 +154,7 @@ bootstrapApplication(AppComponent, {
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
-      SharedAssembliesDataAccessModule.forRoot(assembliesConfig),
-      EstimateModelsModule,
+      SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
@@ -203,17 +198,13 @@ bootstrapApplication(AppComponent, {
       useValue: assembliesConfigOld,
     },
     {
-      provide: AssembliesConfigService,
-      useValue: assembliesConfig,
-    },
-    {
       provide: AssetManagerConfigOld,
       useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
-    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },

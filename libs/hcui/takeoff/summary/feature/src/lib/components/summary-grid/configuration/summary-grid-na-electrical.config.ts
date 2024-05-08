@@ -14,26 +14,25 @@ export class SummaryGridNaElectricalConfig implements OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-    this.options = createGridOptions({
-      columns: this.getGridColumns(),
-    });
-    this.stateService.currencySymbol$.pipe(take(1)).subscribe((symbol) => {
-      this.options.currencySymbol = symbol;
-    });
-
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$, this.stateService.currencySymbol$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe(([selectedEstimateId, userId]) => {
+      .subscribe(([selectedEstimateId, userId, currencySymbol]) => {
+        this.options = createGridOptions({
+          columns: this.getGridColumns(),
+        });
+
+        this.options.currencySymbol = currencySymbol;
+
         const gridStorageKey = `summary-grid-user-state-${userId}-estimateId-${selectedEstimateId}`;
         this.options.stateStoring.storageKey = gridStorageKey;
       });
   }
 
   private getGridColumns() {
-    return [
+    const columns = [
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
@@ -41,6 +40,9 @@ export class SummaryGridNaElectricalConfig implements OnDestroy {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       this.columnDefinitions.supplier,
       this.columnDefinitions.quotes,
       this.columnDefinitions.quantity,
@@ -54,6 +56,8 @@ export class SummaryGridNaElectricalConfig implements OnDestroy {
       this.columnDefinitions.laborTotal,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
+
+    return columns;
   }
 
   ngOnDestroy() {

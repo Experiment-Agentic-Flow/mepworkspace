@@ -3,7 +3,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
 import { selectCategories, selectAddFittingMode, selectElectricalToolBeltState, selectHangerSpecifications, selectHideGetMoreCurateSearchResult, selectManageMode,
   selectSysquePopup, selectSystemInfo, selectToolBeltItems, selectFittings, selectDockableProjectList, selectDockableWireSpecList, selectProcessFittStatus,
-  selectDockablePanelList, selectSystemType, selectDockableCircuitList, selectDockableVariables, selectHangerNeeded, selectIsClearance, selectOnlyFitting,
+  selectDockablePanelList, selectSystemType, selectDockableCircuitList, selectHangerNeeded, selectIsClearance, selectOnlyFitting,
   selectInvalidShortcut, selectConfigurationLocation, getProjectList,
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
@@ -44,7 +44,6 @@ describe('toolbelt Selectors', () => {
             isCableTaryType: { value: false } as BooleanObject,
             dockablePanelList: [],
             circuitList: [],
-            dockVariables: [false, false],
             isHangerUpdated: { value: false } as BooleanObject,
             isClearanceUpdated: { value: false } as BooleanObject,
             updatedIsOnlyFitting: { value: false } as BooleanObject,
@@ -154,12 +153,7 @@ describe('toolbelt Selectors', () => {
   it('should select the dockableCircuitList', () => {
     const result = selectDockableCircuitList.projector(state);
     expect(result).toEqual(state.circuitList);
-  });
-
-  it('should select the dockableVariables', () => {
-    const result = selectDockableVariables.projector(state);
-    expect(result).toEqual(state.dockVariables);
-  });
+  }); 
 
   it('should select the hangerNeeded', () => {
     const result = selectHangerNeeded.projector(state);

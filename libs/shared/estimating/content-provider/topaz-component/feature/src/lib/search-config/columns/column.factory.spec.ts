@@ -43,6 +43,9 @@ describe('ColumnFactory', () => {
       dataField: 'manufacturerName',
       caption: 'e',
     },
+    { dataField: 'material', caption: 'material' },
+    { dataField: 'color', caption: 'color' },
+    { dataField: 'finish', caption: 'finish' },
     {
       dataField: 'unitPrice',
       alignment: 'right',
@@ -75,30 +78,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(false).subscribe((result) => (columns = result));
-
-      expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
-    });
-  });
-
-  [
-    { dataField: 'material', caption: 'material' },
-    { dataField: 'color', caption: 'color' },
-    { dataField: 'finish', caption: 'finish' },
-  ].forEach((expectedColumn) => {
-    it(`should provide the extended component column ${expectedColumn.dataField} definition including a translated caption`, () => {
-      const validTranslationKey = `columns.${expectedColumn.dataField}`;
-      const transloco = TestBed.inject(TranslocoService);
-
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), undefined)
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), undefined)
-        .and.returnValue(of(expectedColumn.caption));
-
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-      subject.getColumns(true).subscribe((result) => (columns = result));
+      subject.getColumns().subscribe((result) => (columns = result));
 
       expect(columns).toEqual(jasmine.arrayContaining([jasmine.objectContaining(expectedColumn)]));
     });
@@ -110,7 +90,7 @@ describe('ColumnFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(false).subscribe();
+    subject.getColumns().subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -124,7 +104,7 @@ describe('ColumnFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns(false).subscribe();
+    subject.getColumns().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

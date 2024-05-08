@@ -1028,6 +1028,64 @@ describe('ManageProjectComponent', () => {
     });
   });
 
+  describe('getAddressFromForm()', () => {
+    it('should get address from form when form values present', () => {
+      createComponent();
+      component.isProjectAddressVisible = true;
+      component.civicAddressComponent = {
+        civicAddressForm: <any>{
+          valid: true,
+          value: {
+            address1: 'address1',
+            address2: 'address2',
+            city: 'city',
+            country: 'country',
+            stateProvince: 'state',
+            postalCode: 'postalCode',
+          },
+        },
+      } as any;
+
+      const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
+
+      expect(civicAddressFormValue.address).toEqual('address1');
+      expect(civicAddressFormValue.addressLine2).toEqual('address2');
+      expect(civicAddressFormValue.city).toEqual('city');
+      expect(civicAddressFormValue.state).toEqual('state');
+      expect(civicAddressFormValue.country).toEqual('country');
+      expect(civicAddressFormValue.postalCode).toEqual('postalCode');
+    });
+
+    [null, undefined].forEach(value => {
+      it('should get empty string from address form when form values are null or undefined', () => {
+        createComponent();
+        component.isProjectAddressVisible = true;
+        component.civicAddressComponent = {
+          civicAddressForm: <any>{
+            valid: true,
+            value: {
+              address1: value,
+              address2: value,
+              city: value,
+              country: value,
+              stateProvince: value,
+              postalCode: value,
+            },
+          },
+        } as any;
+
+        const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
+
+        expect(civicAddressFormValue.address).toEqual('');
+        expect(civicAddressFormValue.addressLine2).toEqual('');
+        expect(civicAddressFormValue.city).toEqual('');
+        expect(civicAddressFormValue.state).toEqual('');
+        expect(civicAddressFormValue.country).toEqual('');
+        expect(civicAddressFormValue.postalCode).toEqual('');
+      });
+    });
+  });
+
   describe('closePopUp()', () => {
     it('closePopup should emit and reset form', () => {
       createComponent();

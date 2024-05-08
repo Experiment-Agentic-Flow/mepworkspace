@@ -20,10 +20,10 @@ export class AssemblyFacade {
     this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
   }
 
-  assemblySelectedForTakeoff(catalog: string, itemId: string) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId }));
+  assemblySelectedForTakeoff(catalog: string, itemId: string, assemblyName: string) {
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName }));
   }
-  
+
   countChanged(count: number) {
     this.store.dispatch(AssemblyAction.assemblyCountChanged({ count: count }));
   }

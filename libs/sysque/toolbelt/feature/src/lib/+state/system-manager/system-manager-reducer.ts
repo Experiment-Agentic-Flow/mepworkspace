@@ -3,7 +3,7 @@
  */
 
 import { createReducer, on } from '@ngrx/store';
-import { GetReturnCodeAfterExportSuccess, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
+import { BrowseClickSuccess, GetReturnCodeAfterExportSuccess, GetVisibleInvisibleSystemsSuccess } from './system-manager-actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 
@@ -12,11 +12,13 @@ export const SystemManagerKey = 'SystemManager';
 export interface SystemManagerState {
   visibleInvisibleSystems?: SystemInfo[];
   returnCodeExport?: SystemManagerExportReturnCodes;
+  fileName?: string;
 }
 
 export const initialSystemManagerState: SystemManagerState = {
   visibleInvisibleSystems: [],
-  returnCodeExport: SystemManagerExportReturnCodes.Success
+  returnCodeExport: SystemManagerExportReturnCodes.Success,
+  fileName: 'initial file name'
 };
 
 export const SystemManagerReducer = createReducer(
@@ -34,5 +36,10 @@ export const SystemManagerReducer = createReducer(
       ...state,
       returnCodeExport: action.returnCodeExport
     };
-  })
+  }),
+
+  on(BrowseClickSuccess, (state, action) => ({
+    ...state,
+    fileName: action.response,
+  })),
 );
