@@ -54,6 +54,7 @@ import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-op
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
+import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -114,6 +115,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
+    PreviousDrawingsComponent,
   ],
   exports: [
     DrawingRotationComponent,

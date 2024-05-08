@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
 
@@ -15,6 +16,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byCost = By.CssSelector("[data-test-field=\"cost\"]");
     private By _byBurden = By.CssSelector("[data-test-field=\"burden\"]");
     private By _byFringe = By.CssSelector("[data-test-field=\"fringe\"]");
+    private By _byFringe2 = By.CssSelector("[aria-label=\"Column Fringe\"]");
     private By _byTextbox = By.CssSelector(".dx-texteditor-input-container .dx-texteditor-input");
     private By _byCostTxtBox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
     private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
@@ -41,15 +43,24 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.IsElementEnabled(_byBurden);
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byBurden);
-      ActionsHelper.SendKeys(_byTextbox, burden + Keys.Tab);
+      ActionsHelper.SendKeys(_byTextbox, burden);
     }
 
     public void EnterFringe(string fringe)
     {
-      ActionsHelper.IsElementEnabled(_byFringe);
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byFringe);
-      ActionsHelper.SendKeys(_byTextbox, fringe + Keys.Tab);
+      if (ActionsHelper.IsElementEnabled(_byFringe, Times.FIVE_SECONDS))
+      {
+        ActionsHelper.Click(_byFringe);
+      }
+      else if (ActionsHelper.IsElementEnabled(_byFringe2, Times.FIVE_SECONDS))
+      {
+        ActionsHelper.Click(_byFringe2);
+        WaitHelper.PowerNap("large");
+        ActionsHelper.Click(_byFringe);
+      }
+      ActionsHelper.SendKeys(_byFringeTxtBox, fringe + Keys.Tab);
       WaitHelper.PowerNap("large");
     }
 

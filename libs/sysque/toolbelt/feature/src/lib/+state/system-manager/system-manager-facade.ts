@@ -10,7 +10,7 @@ import {
   BrowseClick,
   GetReturnCodeAfterExport,
   GetVisibleInvisibleSystems,
-  openImportSystemDialogAction,
+  onSystemManagerItemClickAction,
 } from './system-manager-actions';
 import { Observable } from 'rxjs';
 import { selectExportReturnCodes, selectFileName, selectVisibleInvisibleSystems } from './system-manager-selector';
@@ -18,6 +18,8 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { ISystemManagerFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({ providedIn: 'root' })
 export class SystemManagerFacade implements ISystemManagerFacade {
@@ -26,10 +28,6 @@ export class SystemManagerFacade implements ISystemManagerFacade {
     private store: Store<SystemManagerState>,
     private localStorageService: LocalStorageService
   ) {}
-
-  public showWindow(): void {
-    this.backendService.onShowWindow();
-  }
 
   public onWindowResize(height: number): void {
     this.backendService.changeDialogHeight(height);
@@ -45,9 +43,9 @@ export class SystemManagerFacade implements ISystemManagerFacade {
     return this.store.select(selectExportReturnCodes);
   }
 
-  public openImportSystemDialog(width: number, height: number): void {
+  public onSystemManagerItemClick(route: string, width: number, height: number): void {
     if (!!height && !!width) {
-      this.store.dispatch(openImportSystemDialogAction({ width: width, height: height }));
+      this.store.dispatch(onSystemManagerItemClickAction({ route: route, width: width, height: height }));
     }
   }
 
@@ -58,5 +56,9 @@ export class SystemManagerFacade implements ISystemManagerFacade {
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
+  }
+
+  public getState(): SysqueElectricalState {
+    return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
   }
 }

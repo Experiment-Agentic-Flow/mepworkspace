@@ -11,13 +11,14 @@ import { TestBed } from '@angular/core/testing';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemManagerFacade', () => {
   let facade: SystemManagerFacade;
   let backendService: any;
   let store: MockStore<SystemManagerState>;
   let state: SystemManagerState;
-  let localStorageService: LocalStorageService
+  let localStorageService: LocalStorageService;
   const initialState = {
     visibleInvisibleSystems: [],
     returnCodeExport: SystemManagerExportReturnCodes.Success,
@@ -25,6 +26,7 @@ describe('SystemManagerFacade', () => {
 
   localStorageService = {} as LocalStorageService;
   localStorageService.updateDispatchLocalStorage = jest.fn();
+  localStorageService.getStorage = jest.fn();
 
   beforeEach(() => {
     backendService = { onShowWindow: jest.fn(), changeDialogHeight: jest.fn() };
@@ -45,11 +47,6 @@ describe('SystemManagerFacade', () => {
       returnCodeExport: SystemManagerExportReturnCodes.Success,
     };
     store.setState(state);
-  });
-
-  it('should call backendService.onShowWindow when showWindow is called', () => {
-    facade.showWindow();
-    expect(backendService.onShowWindow).toHaveBeenCalled();
   });
 
   it('should call backendService.changeDialogHeight when window is resizing', () => {
@@ -75,12 +72,13 @@ describe('SystemManagerFacade', () => {
     expect(selectSpy).toHaveBeenCalledWith(selectExportReturnCodes);
   });
 
-  it('should dispatch openImportSystemDialog action and select return code for export', () => {
+  it('should dispatch onSystemManagerItemClick action and select return code for export', () => {
     const width = 20;
     const height = 20;
+    const route = 'route';
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.openImportSystemDialog(width, height);
+    facade.onSystemManagerItemClick(route, width, height);
 
     expect(dispatchSpy).toHaveBeenCalled();
   });
@@ -94,7 +92,7 @@ describe('SystemManagerFacade', () => {
     expect(dispatchSpy).toHaveBeenCalled();
     expect(selectSpy).toHaveBeenCalled();
   });
-  
+
   it('should update local storage', () => {
     const key = 'key';
     const value = 'value';
@@ -103,5 +101,13 @@ describe('SystemManagerFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(spy).toHaveBeenCalledWith(key, value);
-});
+  });
+
+  it('should get state from local storage', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getState();
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+  });
 });

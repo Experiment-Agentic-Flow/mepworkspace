@@ -7,7 +7,6 @@ import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
   IImportSystemsFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
-import { SystemDef } from '../../../../../data-access/src/lib/domain/system-def';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
@@ -23,8 +22,6 @@ export class ImportSystemsComponent implements OnInit {
 
   //#region Public members
 
-  public systemsList: SystemDef[];
-  public duplicateSystemsList: SystemDef[];
   public alertMessage = GlobalConstants.CheckSystemName;
   public alertType = AlertType.WarningError;
   public alertName = GlobalConstants.ErrorSystems;
@@ -33,13 +30,18 @@ export class ImportSystemsComponent implements OnInit {
   public cancelButtonName = GlobalConstants.CancelButton;
   public areDuplicates = false;
   public showAlert = false;
+  public systemsDictionary: { [key: string]: string } = {};
+  public systemsErrors: { [key: string]: string } = {};
+  public duplicateSystemsDictionary: { [key: string]: string } = {};
+  public keys = Object.keys;
 
   //#endregion
 
   //#region Private members
 
   private filePath: string;
-  private configurationSystems: SystemDef[];
+  private systemsList: string[];
+  private configurationSystems: string[];
   private duplicateDialogHeight = 700;
   private duplicateDialogWidth = 780;
   private nonDuplicateDialogHeight = 560;
@@ -63,10 +65,19 @@ export class ImportSystemsComponent implements OnInit {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
     this.systemsList = this.facade.getAllImportSystems(this.filePath);
     this.configurationSystems = this.facade.getSystemsFromConfiguration();
-    this.duplicateSystemsList = this.systemsList.filter((system) =>
-      this.configurationSystems.map((systemDef) => systemDef.name).includes(system.name)
-    );
-    this.areDuplicates = this.duplicateSystemsList.length > 0;
+
+    //Initialize the systems dictionaries and errors
+    this.systemsList.forEach((system) => {
+      this.systemsDictionary[system] = '';
+      this.systemsErrors[system] = '';
+    });
+    this.systemsList
+      .filter((system) => this.configurationSystems.map((s) => s).includes(system))
+      .forEach((system) => {
+        this.duplicateSystemsDictionary[system] = '';
+      });
+
+    this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
     this.showAlert = this.areDuplicates;
 
     //Resize window depending on if existing duplicate systems
@@ -78,35 +89,41 @@ export class ImportSystemsComponent implements OnInit {
 
     //Enable Import button if no duplicate systems
     this.inputCompleted = !this.areDuplicates;
-
-    this.facade.showWindow();
   }
 
   /**
    * Handle the user input change for the new system names
    */
-  public onUserInputChanged(system: SystemDef): void {
-    if (!/^[a-zA-Z]/.test(system.newName)) {
+  public onUserInputChanged(systemName: string): void {
+    const systemNewName = this.systemsDictionary[systemName];
+    if (!/^[a-zA-Z]/.test(systemNewName)) {
       //Check if the new system name not start with alphabet
       //If it is, show error message
-      system.errorMessage = this.getMessageError(GlobalConstants.Alphabet);
-    } else if (system.newName === system.name) {
+      this.systemsErrors[systemName] = this.getMessageError(GlobalConstants.Alphabet);
+    } else if (systemNewName === systemName) {
       //Check if the new system name is same as the old system name
       //If it is, show error message
-      system.errorMessage = this.getMessageError(GlobalConstants.Same);
-    } else if (this.systemsList.filter((s) => s.newName === system.newName || s.name === system.newName).length > 1) {
+      this.systemsErrors[systemName] = this.getMessageError(GlobalConstants.Same);
+    } else if (
+      Object.entries(
+        this.keys(this.systemsDictionary).filter(
+          (key) => key === systemNewName || this.systemsDictionary[key] === systemNewName
+        )
+      ).length > 1
+    ) {
       //Check if the new system name is a duplicate
       //If it is, show error message
-      system.errorMessage = this.getMessageError(GlobalConstants.Duplicate);
+      this.systemsErrors[systemName] = this.getMessageError(GlobalConstants.Duplicate);
     } else {
       //If the new system name is valid, clear the error message
-      system.errorMessage = '';
-      this.duplicateSystemsList.find((s) => s.name === system.name).newName = system.newName;
+      this.systemsErrors[systemName] = '';
+      this.duplicateSystemsDictionary[systemName] = systemNewName;
     }
 
     //Enable Import button when all the new system names are valid
     this.inputCompleted =
-      !this.systemsList.find((s) => !!s.errorMessage) && !this.duplicateSystemsList.find((s) => !s.newName);
+      !Object.values(this.systemsErrors).some((value) => value) &&
+      !Object.values(this.duplicateSystemsDictionary).some((value) => !value);
   }
 
   /**
@@ -115,8 +132,8 @@ export class ImportSystemsComponent implements OnInit {
    * @returns - True if the system name is a duplicate, false otherwise
    */
   public isDuplicate(systemName: string): boolean {
-    //Check if the system name is in the list of duplicate systems
-    return !!this.duplicateSystemsList.find((s) => s.name === systemName);
+    //Check if the system name is a duplicate systems
+    return systemName in this.duplicateSystemsDictionary;
   }
 
   /**
@@ -139,16 +156,16 @@ export class ImportSystemsComponent implements OnInit {
    */
   public import(): void {
     //Check if the new system names exists in the configuration
-    this.systemsList.forEach((system) => {
-      if (!!system.newName) {
-        if (this.configurationSystems.find((s) => s.name === system.newName)) {
-          system.errorMessage = this.getMessageError(GlobalConstants.Exist);
+    Object.entries(this.systemsDictionary).forEach(([key, value]) => {
+      if (value) {
+        if (this.configurationSystems.find((system) => system === value)) {
+          this.systemsErrors[key] = this.getMessageError(GlobalConstants.Exist);
         }
       }
     });
 
     //Enable Import button when all the new system names are valid
-    this.inputCompleted = !this.systemsList.find((s) => !!s.errorMessage);
+    this.inputCompleted = !Object.values(this.systemsErrors).some((value) => value);
 
     //If there are no duplicate systems name, import the systems
     if (this.inputCompleted) {
@@ -160,6 +177,15 @@ export class ImportSystemsComponent implements OnInit {
     } else {
       this.showGeneralErrorAlert();
     }
+  }
+
+  /**
+   * Remove spaces from the string
+   * @param str - The string to remove spaces from
+   * @returns - The string without spaces
+   */
+  public removeSpaces(str: string): string {
+    return str.replace(/\s+/g, '');
   }
 
   //#endregion
@@ -208,9 +234,12 @@ export class ImportSystemsComponent implements OnInit {
     this.alertMessage = '';
   }
 
+  /**
+   * Import the systems to the configuration
+   */
   private importSystemsLogic(): void {
     //Import the systems to the configuration
-    const result = this.facade.importSystemsLogic(this.systemsList, this.filePath);
+    const result = this.facade.importSystemsLogic(this.systemsDictionary, this.filePath);
 
     if (result === SystemManagerExportReturnCodes.ImportSuccess) {
       //If the import is successful, close the window

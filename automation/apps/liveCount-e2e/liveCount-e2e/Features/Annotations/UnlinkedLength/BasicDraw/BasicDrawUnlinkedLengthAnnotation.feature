@@ -1,7 +1,6 @@
 @BasicDrawUnlinkedLengthAnnotation 
 Feature: Basic Draw Unlinked Length Annotation
 
-
 @basicUnlinkedLengthDraw
 Scenario: Draw a 3 segment unlinked length annotation using default layer and style
   Given the estimator for <regionIndustry> has logged in
@@ -13,7 +12,6 @@ Scenario: Draw a 3 segment unlinked length annotation using default layer and st
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 
-    #| LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) |
 
 @basicUnlinkedLengthDraw
@@ -29,5 +27,4 @@ Scenario: Draw a 3 segment unlinked length annotation using custom layer and sty
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
-    #| LcSelenium     | Metric (centimeters, meters) |
 

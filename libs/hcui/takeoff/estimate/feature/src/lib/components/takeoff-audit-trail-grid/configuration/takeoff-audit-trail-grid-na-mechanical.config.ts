@@ -23,11 +23,11 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
     private translocoService: TranslocoService
   ) {
 
-    combineLatest([this.stateService.currencySymbol$, this.stateService.isTopazExtendedAttributesEnabled$, this.stateService.isTopazDiscoveryNaMechEnabled$])
+    combineLatest([this.stateService.currencySymbol$, this.stateService.isTopazDiscoveryNaMechEnabled$])
     .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([currencySymbol, isTopazExtendedAttributesEnabled, isTopazDiscoveryNaMechEnabled]) => {
+    .subscribe(([currencySymbol, isTopazDiscoveryNaMechEnabled]) => {
       this.options = createGridOptions({
-        columns: this.getGridColumns(isTopazExtendedAttributesEnabled, isTopazDiscoveryNaMechEnabled),
+        columns: this.getGridColumns(isTopazDiscoveryNaMechEnabled),
       });
 
       this.options.currencySymbol = currencySymbol;
@@ -38,7 +38,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
     });
   }
 
-  private getGridColumns(isTopazExtendedAttributesEnabled: boolean, isTopazDiscoveryNaMechEnabled: boolean) {
+  private getGridColumns(isTopazDiscoveryNaMechEnabled: boolean) {
     const columns = [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
@@ -61,7 +61,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.source,
     ];
 
-    if(isTopazExtendedAttributesEnabled && isTopazDiscoveryNaMechEnabled) {
+    if(isTopazDiscoveryNaMechEnabled) {
       columns.splice(5, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
     }
 

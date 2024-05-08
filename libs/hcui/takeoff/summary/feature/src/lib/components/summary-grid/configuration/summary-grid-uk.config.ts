@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { Subject, combineLatest } from 'rxjs';
@@ -14,14 +14,14 @@ export class SummaryGridUkConfig implements OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$, this.stateService.currencySymbol$, this.stateService.isTopazExtendedAttributesEnabled$])
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$, this.stateService.currencySymbol$])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe(([selectedEstimateId, userId, currencySymbol, isTopazExtendedAttributesEnabled]) => {
+      .subscribe(([selectedEstimateId, userId, currencySymbol]) => {
         this.options = createGridOptions({
-          columns: this.getGridColumns(isTopazExtendedAttributesEnabled),
+          columns: this.getGridColumns(),
         });
 
         this.options.currencySymbol = currencySymbol;
@@ -31,7 +31,7 @@ export class SummaryGridUkConfig implements OnDestroy {
       });
   }
 
-  private getGridColumns(isTopazExtendedAttributesEnabled: boolean) {
+  private getGridColumns() {
     const columns = [
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
@@ -40,6 +40,9 @@ export class SummaryGridUkConfig implements OnDestroy {
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       this.columnDefinitions.supplier,
       this.columnDefinitions.quotes,
       this.columnDefinitions.quantity,
@@ -54,10 +57,6 @@ export class SummaryGridUkConfig implements OnDestroy {
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
 
-    if(isTopazExtendedAttributesEnabled) {
-      columns.splice(7, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
-    }
-    
     return columns;
   }
 
