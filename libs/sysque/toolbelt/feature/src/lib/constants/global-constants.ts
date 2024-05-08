@@ -281,8 +281,8 @@ export class GlobalConstants {
   public static SystemName = 'System Name';
   public static System = 'System';
   public static Category = 'Category';
-  public static CreateCategoryReuqestName = 'CreateCategory';
-  public static RenameCategoryReuqestName = 'RenameCategory';
+  public static CreateCategoryRequestName = 'CreateCategory';
+  public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
