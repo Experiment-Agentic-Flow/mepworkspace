@@ -27,10 +27,11 @@
   
   .mat-header-cell, .mat-cell {
     display: table-cell;
-    padding: 8px;
+    padding: 5px;
     border-bottom: 1px solid #ccc;
     border-right: 1px solid #ccc; 
-    text-align: center;
+    text-align: left;
+    padding: 14px;
   }
   
   .mat-header-cell:last-child, .mat-cell:last-child {
