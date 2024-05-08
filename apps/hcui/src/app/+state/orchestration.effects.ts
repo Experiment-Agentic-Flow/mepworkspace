@@ -316,16 +316,16 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  duplicateEstimateSuccess$ = createEffect(() =>
+  createEstimateJobSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.duplicateEstimateSuccess),
+      ofType(HcuiEstimateActions.createEstimateJobSuccess),
       mergeMap((action) => {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
         return [
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
-          ProjectsActions.selectProject(action.duplicateEstimateInformation.estimate.projectId)
+          ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId)
         ];
       })
     )

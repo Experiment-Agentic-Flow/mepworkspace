@@ -12,6 +12,7 @@ import { HasAnnotationsCellTemplateComponent } from './components/templates/has-
 import { ScalesWithoutDropdownCellTemplateComponent } from './components/templates/scales-without-dropdown-cell-template/scales-without-dropdown-cell-template.component';
 import { ThumbnailCellTemplateComponent } from './components/templates/thumbnail-cell-template/thumbnail-cell-template.component';
 import { ShowHidePreviousVersionsCellTemplateComponent } from './components/templates/show-hide-previous-versions-cell-template/show-hide-previous-versions-cell-template.component';
+import { DownloadPreviousVersionCellTemplateComponent } from './components/templates/download-previous-version-cell-template/download-previous-version-cell-template.component';
 
 @NgModule({
   imports: [
@@ -33,13 +34,15 @@ import { ShowHidePreviousVersionsCellTemplateComponent } from './components/temp
     ThumbnailCellTemplateComponent,
     HasAnnotationsCellTemplateComponent,
     ScalesWithoutDropdownCellTemplateComponent,
-    ShowHidePreviousVersionsCellTemplateComponent
+    ShowHidePreviousVersionsCellTemplateComponent,
+    DownloadPreviousVersionCellTemplateComponent
   ],
   exports: [
     ThumbnailCellTemplateComponent,
     HasAnnotationsCellTemplateComponent,
     ScalesWithoutDropdownCellTemplateComponent,
-    ShowHidePreviousVersionsCellTemplateComponent  
+    ShowHidePreviousVersionsCellTemplateComponent,
+    DownloadPreviousVersionCellTemplateComponent
   ],
 })
 export class SharedDrawingsUiModule {}
