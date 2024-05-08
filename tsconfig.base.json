@@ -308,6 +308,9 @@
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
+        "libs/shared/content/provider/assembly-library/assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
@@ -605,6 +608,7 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [ "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],

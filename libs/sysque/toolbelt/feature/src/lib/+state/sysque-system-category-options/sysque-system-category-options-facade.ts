@@ -29,13 +29,22 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   public requestSystemOptions(
     nameOfRequest: string,
     systemName: string,
-    selectedCategory: string,
+    selectedSystemOrCategory: string,
     oldSystemName?: string
   ): Observable<SystemOptionsReturnCodes> {
-    const result =
-      nameOfRequest === 'OnCreateSystemDialogClick'
-        ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
-        : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
+    let result: SystemOptionsReturnCodes;
+    switch (nameOfRequest) {
+      case GlobalConstants.OnCreateSystemDialogClick:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
+        break;
+      case GlobalConstants.OnRenameSystemDialogClick:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedSystemOrCategory]);
+        break;
+      case GlobalConstants.DuplicateSystemRequestName:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
+        break;
+    }
+
     return of(result) as Observable<SystemOptionsReturnCodes>;
   }
 
@@ -45,20 +54,20 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     systemName: string,
     oldCategoryName?: string
   ): CategoryOptionsReturnCodes {
-    return requestName === GlobalConstants.CreateCategoryReuqestName
+    return requestName === GlobalConstants.CreateCategoryRequestName
       ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
-  public closeWindow() {
+  public closeWindow(): void{
     this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  public windowResize(height: number) {
+  public windowResize(height: number): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
-  public updateSystemInfo(sytemName: string) {
+  public updateSystemInfo(sytemName: string): void {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
@@ -71,9 +80,5 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   public getSystemState(): SysqueElectricalState {
     const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
     return this.localStorageService.getStorage(scope) as SysqueElectricalState;
-  }
-
-  public showWindow() {
-    this.backendService.onShowWindow();
   }
 }

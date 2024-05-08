@@ -1,4 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -44,6 +45,7 @@ export const broadcastSetActiveTakeoff = createAction(
     measureType: ItemMeasureType;
     itemDescription: string;
     isAssembly: boolean;
+    mode: TakeoffMode;
   }) => ({ payload })
 );
 

@@ -16,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class SelectEstimateComponent implements OnInit {
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;
 
-  @Input() selectedEstimateForCopy: EstimateInfo;
+  @Input() selectedTemplateEstimate: EstimateInfo;
   @Output() notCopyFromEstimateOptionClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() estimateSelectionChanged: EventEmitter<EstimateInfo> = new EventEmitter();
   allEstimates: EstimateInfo[];
@@ -34,7 +34,7 @@ export class SelectEstimateComponent implements OnInit {
   ngOnChanges(){
     this.getAllEstimatesAndUserId();
 
-    this.setDataFromPreviousSelectedEstimateOnDuplicate();
+    this.setDataFromPreviousSelectedEstimateOnCreate();
   }
 
   private getAllEstimatesAndUserId() {
@@ -49,18 +49,18 @@ export class SelectEstimateComponent implements OnInit {
     }
   }
 
-  private setDataFromPreviousSelectedEstimateOnDuplicate() {
-    if (this.selectedEstimateForCopy?.id && this.selectedEstimateForCopy.name == null) {
-      const duplicatedEstimate = this.allEstimates.find((element) => element.id === this.selectedEstimateForCopy.id);
-      if (duplicatedEstimate) {
-        this.selectedEstimateForCopy.name = duplicatedEstimate.name;
+  private setDataFromPreviousSelectedEstimateOnCreate() {
+    if (this.selectedTemplateEstimate?.id && this.selectedTemplateEstimate.name == null) {
+      const templateEstimateInfo = this.allEstimates.find((element) => element.id === this.selectedTemplateEstimate.id);
+      if (templateEstimateInfo) {
+        this.selectedTemplateEstimate.name = templateEstimateInfo.name;
       } else {
-        //Remove last duplicate id if is deleted from all estimates and select do not copy option
-        localStorage.removeItem('lastDuplicateEstimateId-' + this.userId);
-        this.selectedEstimateForCopy = <any>{
+        //Remove last created id if is deleted from all estimates and select do not copy option
+        localStorage.removeItem('lastCreatedEstimateId-' + this.userId);
+        this.selectedTemplateEstimate = <any>{
           name: this.translocoService.translateObject('mepEstimates.estimates.doNotCopy'),
         };
-        this.estimateSelectionChanged.emit(this.selectedEstimateForCopy);
+        this.estimateSelectionChanged.emit(this.selectedTemplateEstimate);
       }
     }
   }

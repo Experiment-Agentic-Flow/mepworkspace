@@ -1,13 +1,13 @@
 @import 'trimbleThemes/theme.scss';
 
 :host #previousDrawingsContainer {
-  
+
   width: calc(100% - 1px); //needed to remove a scroolbar that appears when hovering over the edge of the table header
   ::ng-deep .dx-datagrid-header-panel {
     border: 1px solid $col_gray_half;
     border-bottom: none;
   }
-  
+
   ::ng-deep #createContainer {
     padding: 0 6px;
     margin: 0;
@@ -23,7 +23,7 @@
   ::ng-deep .dx-datagrid .dx-column-lines > td {
     border-left: none;
     border-right: none;
-  }  
+  }
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
     border: 1px solid $col_gray_half;
@@ -55,11 +55,45 @@
     padding-bottom: 20px;
   }
 
+  ::ng-deep .dx-datagrid-rowsview .dx-row {
+    & > td {
+      & div.dx-template-wrapper {
+        // hide download button by default
+        .download-button {
+          display: none;
+        }
+      }
+    }
+  }
+
   ::ng-deep .dx-datagrid-rowsview .dx-row:hover {
     & > td {
       background-color: $col_white;
       & div.dx-template-wrapper {
         background-color: $col_white;
+        padding: 7px 7px;
+
+        .download-button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: fit-content;
+          color: $col_trimble_gray;
+          background-color: #ffffff;
+          border: 1px solid $col_trimble_gray;
+          border-radius: 2px;
+          line-height: 20px;
+          font-size: 13px;
+
+          &:hover:enabled {
+            background-color: $col_gray_2;
+            color: $col_trimble_gray;
+          }
+
+          .ticons-file_download {
+            padding-top: 2px;
+          }
+        }
       }
     }
   }
@@ -97,7 +131,7 @@
         padding: 0px !important;
       }
     }
-   
+
     &[aria-colindex="2"] > div {
       border: 0px;
       background-color: $col_neutral_gray_light;
@@ -153,10 +187,13 @@
       padding-left: 22px !important;
     }
     &[aria-colindex="8"] > div {
+      padding-left: 22px !important;
+    }
+    &[aria-colindex="9"] > div {
       border-radius: 0 5px 5px 0;
       border-right: 1px solid $col_neutral_gray_2;
     }
-    &[aria-colindex="9"] > div {
+    &[aria-colindex="10"] > div {
       border: 0px;
       background-color: $col_neutral_gray_light;
     }
@@ -168,9 +205,9 @@
       font-size: 12px;
       &.text-truncate {
         padding: 0 20px;
-      }   
+      }
     }
-   
+
     &.editable-dropdown-cell .text-truncate {
       padding: 0 7px;
       border: 1px solid $col_gray_1;
