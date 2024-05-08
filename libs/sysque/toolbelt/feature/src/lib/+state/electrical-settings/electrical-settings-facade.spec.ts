@@ -201,8 +201,9 @@ describe('ElectricalSettingsFacade', () => {
       length: "",
       serviceTypes: [],
       supportDiscipline: "",
+      parameters: undefined,
       oldMaterial: "",
-      parameters: undefined
+      csvName: ""
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

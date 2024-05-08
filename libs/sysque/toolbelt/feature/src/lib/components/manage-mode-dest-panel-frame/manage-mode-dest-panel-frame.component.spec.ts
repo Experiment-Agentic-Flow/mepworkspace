@@ -82,8 +82,9 @@ describe('ManageModePanelFrameComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   const item2: Item = {
@@ -146,8 +147,9 @@ describe('ManageModePanelFrameComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',

@@ -178,7 +178,7 @@
   }
 
   .size-value {
-    width: 280px;
+    width: 220px;
     height: 32px;
     position: relative;
     border-radius: 4px;
@@ -283,11 +283,12 @@
     width: 100%;
     padding-left: 10px;
     margin-top: 20px;
-    margin-left: -44px;
+    margin-left: -60px;
+    color: rgba(0, 0, 0, 0.9);
   }
 
   ::ng-deep .alert-name {
-    margin-top: -16px !important;
+    margin-top: -40px !important;
   }
 
   ::ng-deep .msg-single {
@@ -295,7 +296,7 @@
   }
 
   ::ng-deep .ticons {
-    margin-top: -19px !important;
+    margin-top: -35px !important;
   }
 
   ::ng-deep .dx-button-content {

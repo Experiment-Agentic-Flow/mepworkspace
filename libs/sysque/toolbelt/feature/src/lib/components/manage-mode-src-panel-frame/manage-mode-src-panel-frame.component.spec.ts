@@ -316,8 +316,9 @@ describe('ManageModePanelFrameComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
@@ -389,8 +390,9 @@ describe('ManageModePanelFrameComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     component.selectedItems = [];
     jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);

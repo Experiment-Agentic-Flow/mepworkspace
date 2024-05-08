@@ -91,6 +91,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     serviceTypes: [],
     supportDiscipline: '',
     oldMaterial: '',
+    csvName: '',
     parameters: undefined
   };
   errorMap = new Map<number, string>([
@@ -303,8 +304,9 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     return itemAdedd;
   }

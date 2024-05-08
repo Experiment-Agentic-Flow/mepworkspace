@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
@@ -30,11 +34,6 @@ export class ProjectDataService {
 
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
     this.messageHandler.sendRequest('ExportExcelClick', [paramSizes, fileName]);
-  }
-
-  onShowWindow() {
-    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-    return of(true);
   }
 
   onCloseWindow() {

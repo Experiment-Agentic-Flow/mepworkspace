@@ -28,7 +28,7 @@ import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/mode
 import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
-import { Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+
 
 @Injectable({
   providedIn: 'root',
@@ -51,6 +51,10 @@ export class BackendService {
 
   onAddProjectClick(width: number, height: number): void {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
+  }
+
+  openImportSystemDialog(width: number, height: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.OnImportSystemsClick, [width, height]);
   }
 
   getDisplayUnits(): Observable<DisplayUnit> {
@@ -164,6 +168,10 @@ export class BackendService {
   changeDialogHeight(height: number) {
     this.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
     return of('OK');
+  }
+
+  public changeHeightAndWidth(height: number, width: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.ChangeHeightAndWidth, [height, width]);
   }
 
   browseClick(): Observable<any> {

@@ -27,82 +27,89 @@ export class ProjectDataComponent implements OnInit {
   public warningMessage = '';
   public shouldShowAlert = false;
   public alertType = AlertType.Warning;
-  public dockedState = new SysqueElectricalState();
-  public parameters1: Parameters = {
-    parameters: [],
-  };
-  public params: Param[] = [];
-  public paramsList: Param[] = [];
+  public revitDocParameterList: Param[] = [];
+  public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
-  public paramSubscription: Subscription;
   public currentCategory: string;
-  public isInitialized = false;
   public isOpened = false;
+  public isPushCheckBoxVisible = false;
   public item: Item;
-  public paramName = '';
+  public selectedParameter: string;
 
-  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade, private cd: ChangeDetectorRef) {}
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.initializeData();
+    this.item = this.facade.getFamilyInformationResponse();
+    this.isPushCheckBoxVisible = this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.revitDocParameterList = [];
+    this.projectParameterList = [];
+    this.fillParams();
   }
 
   public storageEventListener(event: StorageEvent) {
     if (event && event.key === GlobalConstants.FAMILY_INFORMATION_ITEM && event.newValue !== event.oldValue) {
-      this.initializeData();
+      this.ngOnInit();
     }
   }
 
-  public initializeData(): void {
-    this.dockedState = this.facade.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE) as SysqueElectricalState;
-    this.item = this.facade.getFamilyInformationResponse();
-    this.params = [];
-    this.paramsList = [];
-
-    this.fillParams();
-    this.isInitialized = true;
-    this.facade.showWindow();
-  }
-
-  public fillParams(): void {
-    //this.parameters = this.item.parameters;
+  fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element: Param) => {
-        if (element.name === this.paramName) {
+        if (element.name === this.selectedParameter) {
           element.value = 'Multiple values';
-          this.paramsList.push(element);
+          this.projectParameterList.push(element);
         } else {
-          this.paramsList.push(element);
+          this.projectParameterList.push(element);
         }
       });
     }
-    this.onPanelOpened(null);
+    this.onParameterDropDownOpened();
   }
 
-  public getSelected(item: Param): string {
-    const result = this.params.findIndex((x) => x.name == item.name);
+  public getSelectedParameter(projectParameter: Param): string {
+    const result = this.revitDocParameterList.findIndex((x) => x.name == projectParameter.name);
     if (result !== -1) return result.toString();
   }
 
-  public onPanelOpened(e: any): void {
-    this.item.itemType !== 'AddDefaultItem'
-      ? (this.currentCategory = 'Cable Trays')
-      : (this.currentCategory = 'Cable Tray Fittings');
-
+  public onParameterDropDownOpened(): void {
+    if (this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
+      this.getCategoryForElectricalTypeItems();
+    } else {
+      this.getCategoryForAddDefaultItems();
+    }
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
-      this.params = data;
+      this.revitDocParameterList = data;
       this.isOpened = false;
     });
   }
 
-  public checkCategory(): boolean {
-    this.item.itemType !== 'AddDefaultItem'
-      ? (this.currentCategory = 'Cable Trays')
-      : (this.currentCategory = 'Cable Tray Fittings');
-    return this.currentCategory === 'Conduits' || this.currentCategory === 'Cable Trays';
+  private getCategoryForElectricalTypeItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Trays';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduits';
+        break;
+    }
+  }
+
+  private getCategoryForAddDefaultItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Tray Fittings';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduit Fittings';
+        break;
+    }
   }
 
   public get addRowButtonValues(): ITextButton<void> {
@@ -118,7 +125,7 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public onAddRowClick(): void {
-    this.paramsList.push({
+    this.projectParameterList.push({
       name: '',
       value: '',
       type: '',
@@ -127,47 +134,39 @@ export class ProjectDataComponent implements OnInit {
       groupParameterUnder: '',
       isInstance: '',
       isShared: '',
-      lstSizes: this.paramsList[0]?.lstSizes,
-      isPushOption: this.checkCategory(),
+      lstSizes: this.projectParameterList[0]?.lstSizes,
+      isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
     });
   }
 
-  public isEnablePushValue(item: Param): boolean {
-    if (item.category) {
+  public isPushValueEnabled(projectParameter: Param): boolean {
+    if (projectParameter.category) {
       if (
-        item.category.split(',').length == 3 &&
-        ((item.category.includes('Conduits') &&
-          item.category.includes('Conduit Fittings') &&
-          item.category.includes('Conduit Runs')) ||
-          (item.category.includes('Cable Trays') &&
-            item.category.includes('Cable Tray Fittings') &&
-            item.category.includes('Cable Tray Runs')))
+        projectParameter.category.split(',').length === 3 &&
+        ((projectParameter.category.includes('Conduits') &&
+          projectParameter.category.includes('Conduit Fittings') &&
+          projectParameter.category.includes('Conduit Runs')) ||
+          (projectParameter.category.includes('Cable Trays') &&
+            projectParameter.category.includes('Cable Tray Fittings') &&
+            projectParameter.category.includes('Cable Tray Runs')))
       ) {
         return true;
+      } else {
+        return false;
       }
     }
   }
 
-  public onProjectValueChanged(event: any, item: Param): void {
-    if (this.isInitialized && event.event != undefined) {
-      const index = this.paramsList.findIndex((x) => x.name === item.name);
-      this.pushUpdatedValue(item, index, event);
+  public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
+    if (event.event != undefined) {
+      this.pushUpdatedProjectParameterValue(projectParameter, rowIndex, event);
       this.isOpened = false;
     }
   }
 
-  private pushUpdatedValue(item: Param, ind: number, event: any): void {
-    if (item.value !== '' && item.value !== undefined && item.name) {
-      this.updateParamValue(ind, event, item);
-    } else {
-      const paramList = this.paramsList.filter((x) => x.name === event.value.name);
-      this.paramsList.push(paramList[0]);
-    }
-  }
-
-  private updateParamValue(index: number, event: any, item: Param): void {
+  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
     if (index >= 0) {
-      this.paramsList.splice(index, 1, {
+      this.projectParameterList.splice(index, 1, {
         name: event.value.name,
         value: '',
         type: event.value.type,
@@ -177,44 +176,40 @@ export class ProjectDataComponent implements OnInit {
         isInstance: event.value.isInstance,
         isShared: event.value.isShared,
         lstSizes: event.value.lstSizes,
-        isPushOption: this.checkCategory(),
+        isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
       });
-    } else {
-      if (item.value === '-') {
-        this.paramsList[index].value = '';
-      }
+      if (projectParameter.name == '')
+        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
     }
   }
 
-  public isCheckedPushValue(param: Param): boolean {
-    if (this.isInitialized) {
-      const result = this.item.oldMaterial.split(',').filter((x) => x == param.name);
-      if (this.item.oldMaterial != '' && result.length > 0) {
-        return true;
-      }
+  public isPushValueChecked(projectParameter: Param): boolean {
+    const result = this.item.oldMaterial?.split(',').filter((x) => x == projectParameter.name);
+    if (this.item.oldMaterial != '' && result.length > 0) {
+      return true;
     }
   }
 
-  public onPushValueChanged(event: any, item: Param): void {
-    const ind = this.paramsList.findIndex((x) => x.name === item.name);
+  public onPushValueChanged(event: any, projectParameter: Param): void {
+    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
     if (event.detail) {
-      this.paramsList[ind].value = '';
+      this.projectParameterList[itemIndex].value = '';
     }
   }
 
-  public deleteProjectData(projectDataItem: Param): void {
-    this.paramsList = this.paramsList.filter((x) => x !== projectDataItem);
+  public deleteProjectParameter(projectParameter: Param): void {
+    this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
   }
 
   public modifyProjectData(projectDataItem: Param): void {
     // Create a new popup dialog configuration
-    if (projectDataItem.name === "") {
+    if (projectDataItem.name === '') {
       this.facade.changeDialogDimensions(590);
       this.warningMessage = 'Please enter the values for the selected parameter';
       this.shouldShowAlert = true;
     } else {
       let sysquePopupConfig = new SysquePopupConfig();
-      this.paramName = projectDataItem.name;
+      this.selectedParameter = projectDataItem.name;
       createDialog(sysquePopupConfig, GlobalConstants.ASSIGN_PROJECT_DIALOG);
       this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
       this.facade.onModifyMenuItemClick(sysquePopupConfig.width, sysquePopupConfig.height);
