@@ -32,10 +32,10 @@ describe('AssemblyTakeoffFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AssemblyTakeoffFacade);
-      subject.takeoffAssembly('catalog', 'item-id');
+      subject.takeoffAssembly('catalog', 'item-id', 'assembly-name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.takeoffAssembly({ catalog: 'catalog', itemId: 'item-id' })
+        AssemblyTakeoffAction.takeoffAssembly({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name' })
       );
     });
   });

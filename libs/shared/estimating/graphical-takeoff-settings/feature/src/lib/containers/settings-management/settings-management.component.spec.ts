@@ -81,7 +81,7 @@ describe('SettingsManagementComponent', () => {
     updateUserSettings(propertyKey: string, propertyData: any) {},
   };
   const locationStub = {
-    back: jasmine.createSpy('back'),
+    back: jest.fn(() => 'back'),
   };
 
   beforeEach(async () => {
@@ -135,14 +135,14 @@ describe('SettingsManagementComponent', () => {
       component.canvasSettingsData = settingsData.canvasSettings;
 
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'userSettings$').and.returnValue(of(settingsData));
+      jest.spyOn(stateService, 'userSettings$',"get").mockReturnValue(of(settingsData));
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
     });
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onCanvasSettingsChanged(event);
 
@@ -151,7 +151,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPolarSettingsChanged(event);
 
@@ -160,8 +160,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
-
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
       component.onCanvasSettingsChanged(event);
 
       expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
@@ -169,8 +168,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
-
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
       component.onPolarSettingsChanged(event);
 
       expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
@@ -178,7 +176,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPerformanceSettingsChanged(event);
 
@@ -187,7 +185,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPerformanceSettingsChanged(event);
 
@@ -195,7 +193,7 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
 
@@ -203,7 +201,7 @@ describe('SettingsManagementComponent', () => {
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      spyOn(stateServiceStub, 'updateUserSettings').and.callThrough();
+      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
 
@@ -235,7 +233,7 @@ describe('SettingsManagementComponent', () => {
     component = fixture.componentInstance;
 
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
+    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
 
     fixture.detectChanges();
     component.settingsToolbarSections = [];
@@ -247,7 +245,7 @@ describe('SettingsManagementComponent', () => {
     component = fixture.componentInstance;
 
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'enableAddersElevationFeature$').and.returnValue(of(false));
+    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
 
     fixture.detectChanges();
     component.settingsToolbarSections = <any>[{ name: 'userSettings' }];
@@ -295,7 +293,7 @@ describe('SettingsManagementComponent', () => {
   describe('Symbol Points feature', () => {
     it('should not enable symbol points features tab when enableSymbolPointsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableSymbolPointsFeature$').and.returnValue(of(false));
+      jest.spyOn(stateService, 'enableSymbolPointsFeature$', 'get').mockReturnValue(of(false));
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -306,7 +304,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableSymbolPointsFeature$').and.returnValue(of(true));
+      jest.spyOn(stateService, 'enableSymbolPointsFeature$', 'get').mockReturnValue(of(true));
 
       fixture.detectChanges();
       const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
@@ -318,7 +316,7 @@ describe('SettingsManagementComponent', () => {
   describe('Custom Symbol Points feature', () => {
     it('should add custom symbol points tab when enableCustomSymbolPointsFeature$ is true', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(true));
+      jest.spyOn(stateService, 'enableCustomSymbolPointsFeature$', 'get').mockReturnValue(of(true));
 
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
@@ -336,7 +334,7 @@ describe('SettingsManagementComponent', () => {
 
     it('should not add custom symbol points tab when enableCustomSymbolPointsFeature$ is false', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'enableCustomSymbolPointsFeature$').and.returnValue(of(false));
+      jest.spyOn(stateService, 'enableCustomSymbolPointsFeature$', 'get').mockReturnValue(of(false));
 
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
@@ -372,12 +370,12 @@ describe('SettingsManagementComponent', () => {
 
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
-      spyOn(stateServiceStub, 'updateUserSettings');
+      jest.spyOn(stateServiceStub, 'updateUserSettings').mockReturnValue(null);
       const zoomLevel = 12.34;
 
       component.onMaximumZoomLevelChanged(zoomLevel);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalledOnceWith('canvasSettings', {
+      expect(stateServiceStub.updateUserSettings).toHaveBeenCalledWith('canvasSettings', {
         ...settingsData.canvasSettings,
         maxZoomLevel: zoomLevel,
       });
