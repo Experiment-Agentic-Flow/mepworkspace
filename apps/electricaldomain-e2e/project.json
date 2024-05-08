@@ -2,6 +2,8 @@
   "name": "electricaldomain-e2e",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
+  "tags": [],
+  "implicitDependencies": ["electricaldomain"],
   "targets": {
     "e2e": {
       "configurations": {
@@ -20,7 +22,5 @@
         "lintFilePatterns": ["apps/electricaldomain-e2e//**/*.ts", "apps/electricaldomain-e2e//**/*.html"]
       }
     }
-  },
-  "implicitDependencies": ["electricaldomain"],
-  "tags": []
+  }
 }

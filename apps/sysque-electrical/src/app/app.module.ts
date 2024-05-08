@@ -179,7 +179,7 @@ import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
       SystemManagerEffects,
       FamilyInformationEffects,
     ]),
-    StoreDevtoolsModule.instrument({ maxAge: 25 }),
+    StoreDevtoolsModule.instrument({ maxAge: 25 , connectInZone: true}),
   ],
 
   providers: [
