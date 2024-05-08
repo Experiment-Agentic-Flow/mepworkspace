@@ -88,7 +88,7 @@ namespace sxui_e2e.Pages
 
     public void EnterCombinedBomDescription(string description) => ActionsHelper.SendKeys(_modalCombinedBomDescription, description);
 
-    public void EnterCombinedBomName(string name) => ActionsHelper.SendKeys(_modalCombinedBomName, name);
+    public void EnterCombinedBomName(string name) => ActionsHelper.SendKeys(_modalCombinedBomName, name + Keys.Tab);
 
     public void EnterCostCode(string costcode)
     {
