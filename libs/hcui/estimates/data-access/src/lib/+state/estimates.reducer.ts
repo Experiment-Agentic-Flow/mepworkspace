@@ -16,7 +16,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
-  duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
+  createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. This managedEstimate should be removed in this refactor HON-25732.
   managedEstimate?: Estimate;
   //TODO: this is a hack to edit estimate from the all estimates page. This managedEstimatePageFrom should be removed in this refactor HON-25732.
@@ -32,7 +32,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   estimatesForProjectStatus: null,
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
-  duplicateEstimateInformation: null,
+  createEstimateInformation: null,
   managedEstimate: null,
   managedEstimatePageFrom: null,
 };
@@ -93,32 +93,32 @@ const estimatesReducer = createReducer(
     allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-  on(HcuiEstimateActions.duplicateEstimate, (state) => ({
+  on(HcuiEstimateActions.createEstimateJob, (state) => ({
     ...state,
-    duplicateEstimateInformation: undefined,
+    createEstimateInformation: undefined,
     isSpinnerVisible: true,
   })),
-  on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateJobSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,
-    loadedEstimates: [...state.loadedEstimates, action.duplicateEstimateInformation.estimate],
+    createEstimateInformation: action.createEstimateInformation,
+    loadedEstimates: [...state.loadedEstimates, action.createEstimateInformation.estimate],
     allEstimatesInfo: [
       ...state.allEstimatesInfo,
       {
-        id: action.duplicateEstimateInformation.estimate.id,
-        name: action.duplicateEstimateInformation.estimate.name,
-        projectId: action.duplicateEstimateInformation.estimate.projectId,
+        id: action.createEstimateInformation.estimate.id,
+        name: action.createEstimateInformation.estimate.name,
+        projectId: action.createEstimateInformation.estimate.projectId,
       },
     ],
-    selectedId: action.duplicateEstimateInformation.estimate.id,
-    selectedProjectId: action.duplicateEstimateInformation.estimate.projectId,
+    selectedId: action.createEstimateInformation.estimate.id,
+    selectedProjectId: action.createEstimateInformation.estimate.projectId,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
-  on(HcuiEstimateActions.duplicateEstimateFailed, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateJobFailed, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,
+    createEstimateInformation: action.createEstimateInformation,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),

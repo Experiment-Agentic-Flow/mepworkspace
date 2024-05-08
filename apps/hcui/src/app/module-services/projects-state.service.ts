@@ -27,10 +27,11 @@ export class ProjectsFeatureStateService extends HcuiStateService {
     this.hcuiEstimatesFacade.clearSelectedEstimate();
   }
 
-  duplicateEstimateHubConnection(userId: string) {
-    this.hcuiEstimatesFacade.duplicateEstimateHubConnection(userId);
+  createEstimateHubConnection(userId: string) {
+    this.hcuiEstimatesFacade.createEstimateHubConnection(userId);
   }
-  disconnectDuplicateEstimateHub(userId: string) {
-    this.hcuiEstimatesFacade.disconnectDuplicateEstimateHub(userId);
+  
+  disconnectCreateEstimateHub(userId: string) {
+    this.hcuiEstimatesFacade.disconnectCreateEstimateHub(userId);
   }
 }
