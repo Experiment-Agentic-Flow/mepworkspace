@@ -261,7 +261,7 @@ export class AssembliesEffects {
         );
         const contentListManagerItemsIds = contentListManagerItems != null && contentListManagerItems.length > 0 ? contentListManagerItems.map((item) => item.sourceId) : [];
 
-        let topazComponentsRequests: Observable<any>[] = [];
+        const topazComponentsRequests: Observable<any>[] = [];
         let index = 0;
 
         while (index < topazItemIds.length) {
@@ -269,7 +269,7 @@ export class AssembliesEffects {
           index += this.Topaz_Query_Limit;
         }
 
-        let contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
+        const contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
           map((contentItems) => {
             contentItems = [].concat(...contentItems);
             const modifiedItems = contentListManagerItems.map((item) => {
@@ -279,7 +279,7 @@ export class AssembliesEffects {
             return modifiedItems;
           }));
 
-        let topazResponse = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
+        const topazResponse = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
           map((items) => {
             items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));

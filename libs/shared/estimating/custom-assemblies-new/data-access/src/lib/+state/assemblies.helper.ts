@@ -1,8 +1,7 @@
 import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { AssemblyItemUi, CalculationBaseType, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+import { AssemblyItemUi, CalculationBaseType, ContentListItem, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
-import { ContentListItem } from "libs/shared/content/list-management/model/src/lib/content-list-item.model";
 
 export class AssembliesHelper {
   static convertToTopazData(item: DiscoveryItemResponse): TopazItem {
@@ -27,6 +26,7 @@ export class AssembliesHelper {
   static convertContentListItemToAssemblyItemUi(contentListItem: ContentListItem, item: AssemblyItemUi): AssemblyItemUi {
     return {
       ...item,
+      id:item.id,
       itemDescription: contentListItem.description,
       calculationBase: CalculationBaseType.Count,
       measureType: MeasureType.Count,
