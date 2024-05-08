@@ -25,8 +25,8 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public item: Item;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
-  
-  ngOnInit(): void {
+
+  public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param;
     this.paramName = projectParam.name;
@@ -49,8 +49,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     }
   }
 
-  storageEventListener(event: StorageEvent): void {
-    debugger;
+  public storageEventListener(event: StorageEvent): void {
     if (
       event &&
       event.key === GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE &&
@@ -68,22 +67,22 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           break;
         case 1:
           this.facade.changeDialogDimensions(660);
-          this.warningMessage = 'Failed to import.';
+          this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
           break;
         case 2:
           this.facade.changeDialogDimensions(660);
           this.alertType = AlertType.Success;
-          this.warningMessage = 'Successfully exported ' + this.item.name + '.xls.';
+          this.warningMessage = GlobalConstants.EXPORTED_SUCCESSFULLY + this.item.name + '.xls.';
           break;
         case 3:
           this.facade.changeDialogDimensions(660);
-          this.warningMessage = 'Something went wrong. Please contact administrator.';
+          this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
           break;
       }
     }
   }
 
-  onDismissClick(): void {
+  public onDismissClick(): void {
     this.facade.changeDialogDimensions(625);
     this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     this.warningMessage = '';
@@ -122,7 +121,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     };
   }
 
-  saveData(): void {
+  public saveData(): void {
     this.item = this.facade.getFamilyInformationResponse();
     if (this.item.parameters instanceof Array) {
       const parameter = this.item.parameters.find((element: Param) => element.name === this.paramName);
