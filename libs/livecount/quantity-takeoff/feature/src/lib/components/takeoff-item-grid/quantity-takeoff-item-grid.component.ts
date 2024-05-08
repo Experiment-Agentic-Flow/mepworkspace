@@ -439,16 +439,17 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           );
         }
       });
+      const columnVisibilityMap = new Map();
+      (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
+        columnVisibilityMap.set(col, index);
+      });
       let currentVisibleColumns = [...this.quantityTakeoffItemDetailColumns, ...this.columnsToShow];
       //set the visible index of the columns only for the visible columns in order
       currentVisibleColumns.forEach((column) => {
-        this.mepGrid.dxGrid.instance.columnOption(
-          column,
-          'visibleIndex',
-          this.selectedView.gridConfig?.columns?.length > 0
-            ? this.selectedView.gridConfig.columns?.findIndex((col) => col === column)
-            : currentVisibleColumns.indexOf(column)
-        );
+        const visibleIndex = columnVisibilityMap.has(column)
+          ? columnVisibilityMap.get(column)
+          : currentVisibleColumns.indexOf(column);
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', visibleIndex);
       });
     }
     //before grid initialization, update the grid option
