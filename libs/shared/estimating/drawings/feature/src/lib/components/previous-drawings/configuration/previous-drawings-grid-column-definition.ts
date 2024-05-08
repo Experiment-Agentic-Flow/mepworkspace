@@ -61,9 +61,6 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'name',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.name'),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
-      allowSorting: true,
       allowEditing: true,
       allowSearch: true,
       validationRules: [
@@ -89,16 +86,25 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       dataField: 'versionText',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.versionText'),
       cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
+      sortOrder: 'desc',
       allowSorting: true,
+      sortIndex: 0,
       allowEditing: true,
       allowSearch: true,
       width: '10%',
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
-        if ( ! versionText) {
+        if (!versionText) {
+          versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
+        }
+
+        return versionText;
+      },
+      calculateSortValue: (rowData: Drawing) => {
+        // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
+        let versionText = rowData?.versionText;
+        if (!versionText) {
           versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
@@ -124,7 +130,6 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
-
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       customizeText: (cellInfo) => {
         return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
@@ -143,7 +148,7 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
       width: '8%',
-      allowSorting: true,
+      allowSorting: false,
     });
   }
 
@@ -177,14 +182,6 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
-
-  sortingMethod(value1, value2) {
-    if (!value1 && value2) return -1;
-    if (!value1 && !value2) return 0;
-    if (value1 && !value2) return 1;
-    // Determines whether two strings are equivalent in the current locale
-    return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
-  }
 
   validateUniqueName(event) {
     const drawingName = this.drawings.find((x) => x.id === event.data.id).name;
