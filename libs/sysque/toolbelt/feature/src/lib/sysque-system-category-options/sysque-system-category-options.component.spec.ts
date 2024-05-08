@@ -32,7 +32,6 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   systemFacade.updateSystemInfo = jest.fn();
   systemFacade.closeWindow = jest.fn().mockReturnValue(of(true));
   systemFacade.windowResize = jest.fn();
-  systemFacade.showWindow = jest.fn();
   systemFacade.requestCategoryOptions = jest.fn().mockReturnValue(of('test'));
 
   beforeEach(async () => {
