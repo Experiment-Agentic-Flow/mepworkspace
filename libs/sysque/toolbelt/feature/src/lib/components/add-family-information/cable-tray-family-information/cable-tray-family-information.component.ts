@@ -2,14 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit, ViewChild } from "@angular/core";
+import { Component, Inject, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
 import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
-import { SysqueDatagridSizeRangeComponent } from "libs/sysque/shared/ui/src/lib/components/sysque-datagrid-size-range/sysque-datagrid-size-range.component";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
@@ -21,7 +20,6 @@ import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-n
     styleUrls: ['./cable-tray-family-information.component.scss'],
 })
 export class CableTrayFamilyInformation implements OnInit {
-    @ViewChild('sizeGrid') sizeGrid: SysqueDatagridSizeRangeComponent;
     public alertType = AlertType.Warning;
     public warningMessage = '';
     public title: string = '';
@@ -37,7 +35,7 @@ export class CableTrayFamilyInformation implements OnInit {
     public angleSpinButtons: boolean = true;
     public isAngleVisible: boolean = false;
     public angleItems: SysqueNumberBoxVM[] = [];
-    public areConnectorsVisible: boolean = true;
+    public areConnectorsVisible: boolean = false;
     public connectorsTitle: string;
     public connectorsItems: SysqueDropdownConnectorsVM[] = [];
     public isSupportDisciplineVisible: boolean = false;
@@ -103,7 +101,7 @@ export class CableTrayFamilyInformation implements OnInit {
         this.propertiesListItems = [
             {
                 label: this.item.isFromDuplicate ? GlobalConstants.CABLE_TRAY_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
-                value: this.item.isFromDuplicate ? '' : this.item.partType,
+                value: this.item.isFromDuplicate ? '' : this.item.fittingType,
                 isEditable: !this.item.isFromEdit
             },
             {
@@ -155,8 +153,13 @@ export class CableTrayFamilyInformation implements OnInit {
     }
 
     private connectorsInit(): void {
+        const itemConnectors = this.item.connectors;
+        if (itemConnectors === undefined || itemConnectors === null || itemConnectors === '') {
+            return;
+        }
+        this.areConnectorsVisible = true;
         this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-        const selectedConnectors = this.item.connectors?.split(' x ');
+        const selectedConnectors = itemConnectors?.split(' x ');
         const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
         const connectorsCount = this.item.connectorCount;
         this.areConnectorsVisible = connectorsCount > 0;
@@ -217,6 +220,7 @@ export class CableTrayFamilyInformation implements OnInit {
             labelForDisabled: GlobalConstants.NO,
             hasOptionButton: false
         };
+        this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
     }
 
     private handleMessages(response: FamilyInformationItem): void {
@@ -250,7 +254,7 @@ export class CableTrayFamilyInformation implements OnInit {
         this.item.length = $event.value;
     }
 
-    public onServiceTypeValueChanges($event: string): void{
+    public onServiceTypeValueChanges($event: string): void {
         this.item.serviceType = $event.toString();
     }
 
@@ -270,7 +274,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
 
     public onHangerSwitchClicked(button: SysqueSwitchButtonVM): void {
-        this.item.isHanger = button.enabled ? GlobalConstants.TRUE : GlobalConstants.FALSE;
+        this.item.isHanger = button.enabled ? GlobalConstants.FALSE : GlobalConstants.TRUE;
         if (button.enabled) {
             this.isSupportDisciplineVisible = true;
         } else {
@@ -381,6 +385,15 @@ export class CableTrayFamilyInformation implements OnInit {
         item.lineWeight = data.LineWeight;
         item.linePattern = data.LinePattern;
         item.length = data.Length;
+        item.csvName = data.CsvName;
+        item.centerRadius = data.CenterRadius;
+        item.diameter = data.Diameter;
+        item.height = data.Height;
+        item.width = data.Width;
+        if (data.Material != null && data.Material != undefined) {
+            item.material = data.Material;
+        }
+        item.panelCircuitChecked = data.PanelCircuitChecked;
     }
 
 }

@@ -95,7 +95,14 @@ describe('AddFittingPanelFrameFacade', () => {
     supportDiscipline: '',
     parameters: undefined,
     oldMaterial: '',
-    csvName: ''
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   beforeEach(() => {
@@ -357,7 +364,14 @@ describe('AddFittingPanelFrameFacade', () => {
       serviceTypes: [],
       parameters: undefined,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -427,7 +441,14 @@ describe('AddFittingPanelFrameFacade', () => {
       serviceTypes: [],
       parameters: undefined,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

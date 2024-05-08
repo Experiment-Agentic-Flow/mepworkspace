@@ -13,9 +13,12 @@ export interface IAddFamilyInformationFacade {
     showWindow(): void;
     convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
     convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
+    convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
+    convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
     getFamilyInformationItem(): Item;
     getFamilyInformationResponse(): FamilyInformationItem;
     getCableTrayConnectors(): connectorDescription[];
+    getConduitConnectors(): connectorDescription[];
     saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes>;
     windowResize(height: number): void;
     sendClosePopupAction(): void;

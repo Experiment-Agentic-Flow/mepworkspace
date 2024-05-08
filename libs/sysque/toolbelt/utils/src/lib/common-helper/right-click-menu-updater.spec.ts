@@ -76,7 +76,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -146,7 +153,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -222,7 +236,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -298,7 +319,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -370,7 +398,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -447,7 +482,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -524,7 +566,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
 
@@ -600,7 +649,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -676,7 +732,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -748,7 +811,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -825,7 +895,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -904,7 +981,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -980,7 +1064,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1059,7 +1150,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -1136,7 +1234,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1208,7 +1313,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1284,7 +1396,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1362,7 +1481,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1440,7 +1566,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1515,7 +1648,14 @@ describe('MenuUpdater', () => {
        supportDiscipline: '',
        parameters: [] as any,
        oldMaterial: '',
-       csvName: ''
+       csvName: '',
+       centerRadius: '',
+       height: '',
+       material: '',
+       panelCircuitChecked: false,
+       totalBendRun: '',
+       addedWireLength: '',
+       IsEquipment: false
      };
     menuUpdater.createTakeOffItems(item);
   
@@ -1592,7 +1732,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1667,7 +1814,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       parameters: [] as any,
       oldMaterial: '',
-      csvName: ''
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1738,7 +1892,14 @@ describe('MenuUpdater', () => {
       supportDiscipline: '',
       oldMaterial: '',
       csvName: '',
-      parameters: [] as any
+      parameters: [] as any,
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
   
     menuUpdater.dockableTakeOffAndTakeOffCutIn(item);
