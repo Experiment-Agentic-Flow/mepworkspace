@@ -29,13 +29,22 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   public requestSystemOptions(
     nameOfRequest: string,
     systemName: string,
-    selectedCategory: string,
+    selectedSystemOrCategory: string,
     oldSystemName?: string
   ): Observable<SystemOptionsReturnCodes> {
-    const result =
-      nameOfRequest === 'OnCreateSystemDialogClick'
-        ? this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedCategory])
-        : this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedCategory]);
+    let result: SystemOptionsReturnCodes;
+    switch (nameOfRequest) {
+      case GlobalConstants.OnCreateSystemDialogClick:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
+        break;
+      case GlobalConstants.OnRenameSystemDialogClick:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedSystemOrCategory]);
+        break;
+      case GlobalConstants.DuplicateSystemRequestName:
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
+        break;
+    }
+
     return of(result) as Observable<SystemOptionsReturnCodes>;
   }
 
