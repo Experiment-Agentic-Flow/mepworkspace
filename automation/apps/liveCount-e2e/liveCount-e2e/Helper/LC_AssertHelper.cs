@@ -15,6 +15,7 @@ using MEP.automation.quantityTakeoff.Configs;
 using System.Collections.Generic;
 using Xunit;
 using liveCount_e2e.TestData.AutoCount;
+using MEP.automation.graphicalTakeoff.TestData;
 
 namespace liveCount_e2e.Helper
 {
@@ -24,6 +25,7 @@ namespace liveCount_e2e.Helper
 
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasToasterPage _canvasToasterPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
@@ -37,6 +39,7 @@ namespace liveCount_e2e.Helper
       (
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+      CanvasToasterPage canvasToasterPage,
       DrawingsHelper drawingsHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffAutoCountPage graphicalTakeoffAutoCountPage,
@@ -46,6 +49,7 @@ namespace liveCount_e2e.Helper
     {
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasToasterPage = canvasToasterPage;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAutoCountPage = graphicalTakeoffAutoCountPage;
@@ -120,6 +124,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
       Assert.Equal(commonAnnotationData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
       Assert.Equal(commonAnnotationData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+    }
+
+    public void CanvasToasterAssertHelper(CanvasToasterMessages canvasToasterMessages)
+    {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(canvasToasterMessages.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     public void CircleAssertHelper(CircleData circleData)
