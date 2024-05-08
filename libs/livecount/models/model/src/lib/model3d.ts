@@ -29,7 +29,7 @@ export interface add3DModelTakeoffItemsInput {
   estimateId: string;
   fileName: string;
   //After actual implementation of functionalities these fields should not be null
-  groupProperties?: string[];
-  itemTypes: string[];
-  modelProperties?: string[];
+  groupProperties?:string[];
+  itemTypes?:string[];
+  modelProperties?:string[];
 }
