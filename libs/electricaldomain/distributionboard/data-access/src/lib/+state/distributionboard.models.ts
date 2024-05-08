@@ -41,11 +41,11 @@ export interface Diversity {
 }
 
 export interface Circuit {
-  ways?: Number;
+  ways?: number;
   phase?: Phase;
-  circuitId?: String;
-  id?: String;
-  componentTypeDisplayName?: String;
+  circuitId?: string;
+  id?: string;
+  componentTypeDisplayName?: string;
 }
 
 export interface DiversityOptions {
