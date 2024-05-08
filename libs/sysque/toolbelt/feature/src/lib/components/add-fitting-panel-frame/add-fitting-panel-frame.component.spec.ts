@@ -118,8 +118,9 @@ describe('AddFittingPanelFrameComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   const item2: Item = {
@@ -182,8 +183,9 @@ describe('AddFittingPanelFrameComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   beforeEach(async () => {

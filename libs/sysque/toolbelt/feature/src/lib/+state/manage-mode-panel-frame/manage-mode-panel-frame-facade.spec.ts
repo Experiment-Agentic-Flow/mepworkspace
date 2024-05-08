@@ -93,8 +93,9 @@ describe('ManageModePanelFrameFacade', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    parameters: undefined,
     oldMaterial: '',
-    parameters: undefined
+    csvName: ''
   };
 
   beforeEach(() => {
@@ -420,8 +421,9 @@ describe('ManageModePanelFrameFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -574,8 +576,9 @@ describe('ManageModePanelFrameFacade', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
+      parameters: undefined,
       oldMaterial: '',
-      parameters: undefined
+      csvName: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');

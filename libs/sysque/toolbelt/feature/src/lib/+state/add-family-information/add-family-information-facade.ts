@@ -10,15 +10,21 @@ import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-ba
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
+import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
+import { Store } from "@ngrx/store";
+import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { Observable } from "rxjs";
+import { selectSaveResponse } from "./add-family-information-selector";
+import { AddFamilyInformationState } from "./add-family-information-reducer";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
     constructor(
         private localStorageService: LocalStorageService,
-        private familyInformationService: FamilyInformationService
-    ) {}
+        private familyInformationService: FamilyInformationService,
+        private store: Store<AddFamilyInformationState>
+    ) { }
 
     public showWindow(): void {
         this.familyInformationService.onShowWindow();
@@ -41,7 +47,20 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     }
 
     public getCableTrayConnectors(): connectorDescription[] {
-        return  getCableTrayConnectors();
+        return getCableTrayConnectors();
+    }
+
+    public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
+        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+        return this.store.select(selectSaveResponse);
+    }
+
+    public windowResize(height: number): void {
+        this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
+    }
+
+    public sendClosePopupAction(): void {
+        this.store.dispatch(SendClosePopupAction());
     }
 
 }

@@ -97,6 +97,7 @@ import { AssignProjectParameterValuesComponent } from './components/assign-proje
 import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-hanger-tab.component';
 import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
+import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
 
 @NgModule({
   imports: [
@@ -194,7 +195,8 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     AssignProjectParameterValuesComponent,
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
+    ImportSystemsComponent
   ],
   exports: [
     ShiftSegmentComponent,
@@ -256,7 +258,8 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     AssignProjectParameterValuesComponent,
     AddProjectParameterComponent,
     ConduitHangerTabComponent,
-    ConduitHangerAttributesComponent
+    ConduitHangerAttributesComponent,
+    ImportSystemsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

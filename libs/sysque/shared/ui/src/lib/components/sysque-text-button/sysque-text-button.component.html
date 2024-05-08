@@ -1,6 +1,6 @@
-<div [ngClass]="{ 'border-style': isBordered }">
+<div [ngClass]="{ 'border-style': isBordered, 'no-border-style': !isBordered }">
   <dx-button
-    [ngClass]="{ 'button-style': isBordered }"
+    class="button-style"
     [width]="width"
     [disabled]="isDisabled"
     [type]="isPrimary ? 'default' : 'normal'"

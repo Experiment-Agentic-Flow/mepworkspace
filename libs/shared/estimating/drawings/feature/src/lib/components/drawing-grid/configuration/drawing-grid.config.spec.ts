@@ -1,12 +1,14 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingGridConfig } from './drawing-grid.config';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('DrawingGridConfig', () => {
   const DrawingGridColumnDefinitionMock = {
+    highlighter: {
+      dataField: 'highlighter',
+    },
     selection: {
       dataField: '',
     },
@@ -32,6 +34,12 @@ describe('DrawingGridConfig', () => {
     uploaded: {
       dataField: 'createdDate',
     },
+    showHidePreviousVersions: {
+      dataField: 'previousVersions',
+    },
+    blank1: {
+      dataField: 'blank1',
+    }
   };
 
   const LicenseFacadeStub = {
@@ -55,10 +63,25 @@ describe('DrawingGridConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should provide the right columns ', () => {
-    const dataFields = ['', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+  it('should provide the right columns including drawing version if the feature flag is true ', () => {
+    const dataFields = ['highlighter','', 'thumbnailPath', 'originalFileName', 'V1', 'hasAnnotations', 'status', 'scale', 'createdDate', 'previousVersions', 'blank1'];
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{TruEst_LC_DrawingVersioning: true})
     const config = TestBed.inject(DrawingGridConfig);
 
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should provide the right columns not including drawing version if the feature flag is false ', () => {
+    const dataFields = ['','thumbnailPath', 'originalFileName', 'hasAnnotations', 'status', 'scale', 'createdDate'];
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of(<any>{TruEst_LC_DrawingVersioning: false})
+    const config = TestBed.inject(DrawingGridConfig);
+
+    console.log(config.options.columns);
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);

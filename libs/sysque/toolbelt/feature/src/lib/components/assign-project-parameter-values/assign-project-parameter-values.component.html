@@ -22,14 +22,14 @@
               </div>
 
               <dx-list
-                [dataSource]="projectParameterValues"
-                itemTemplate="listItem"
+                [dataSource]="projectParameters"
+                itemTemplate="parameterListItem"
                 height="256px"
                 selectionMode="none"
                 [activeStateEnabled]="false"
                 [focusStateEnabled]="false"
               >
-                <div *dxTemplate="let item of 'listItem'">
+                <div *dxTemplate="let item of 'parameterListItem'">
                   <div class="row-c">
                     <div class="size-lbl">
                       <div class="size-txt">Size "{{ item.id }}"</div>
