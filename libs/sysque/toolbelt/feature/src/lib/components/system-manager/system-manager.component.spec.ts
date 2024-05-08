@@ -14,6 +14,8 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { QueryList } from '@angular/core';
+import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -23,13 +25,13 @@ describe('SystemManagerComponent', () => {
 
   beforeEach(() => {
     systemManagerFacade = {
-      showWindow: jest.fn(),
       getVisibleInvisibleSystems: jest.fn().mockReturnValue(of([])),
       onExportClick: jest.fn(),
       onWindowResize: jest.fn(),
       browseFile: jest.fn().mockReturnValue(of('')),
       updateLocalStorage: jest.fn(),
-      openImportSystemDialog: jest.fn(),
+      onSystemManagerItemClick: jest.fn(),
+      getState: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -53,19 +55,11 @@ describe('SystemManagerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call systemManagerFacade.showWindow when ngOnInit is called', () => {
-    const spy = jest.spyOn(systemManagerFacade, 'showWindow');
-    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     const response = [
       { id: 1, name: 'System 1', systemShape: 'test' },
       { id: 2, name: 'System 2', systemShape: 'test' },
     ];
-    jest.spyOn(systemManagerFacade, 'showWindow');
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -192,7 +186,9 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should call onExportClick on the facade when exportButtonClicked is true', () => {
-    const spy = jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.Success));
+    const spy = jest
+      .spyOn(systemManagerFacade, 'onExportClick')
+      .mockReturnValue(of(SystemManagerExportReturnCodes.Success));
     component.exportButtonClicked = true;
     component.onExportClick();
     expect(spy).toHaveBeenCalled();
@@ -207,7 +203,9 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should call showAlert with warning message when export is not successful', () => {
-    jest.spyOn(systemManagerFacade, 'onExportClick').mockReturnValue(of(SystemManagerExportReturnCodes.NotSysQueSystem));
+    jest
+      .spyOn(systemManagerFacade, 'onExportClick')
+      .mockReturnValue(of(SystemManagerExportReturnCodes.NotSysQueSystem));
     component.exportButtonClicked = true;
     component.showAlert = jest.fn();
     component.onExportClick();
@@ -296,18 +294,19 @@ describe('SystemManagerComponent', () => {
   });
 
   it('`should get a valid file name and create the dialog for import systems on onImportClick click`', () => {
-    const filePath = "a\b\c\test-file.SYSELECTRICAL"
+    const filePath = 'a\bc\test-file.SYSELECTRICAL';
     const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
     const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
     const sysquePopupConfig = new SysquePopupConfig();
+    const dialogRoute = 'dialog/import-systems-dialog';
     createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
-
 
     component.onImportClick();
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
-    expect(systemManagerFacade.openImportSystemDialog).toHaveBeenCalledWith(
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -339,5 +338,107 @@ describe('SystemManagerComponent', () => {
     component.storageEventListener(event);
 
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should update visibleInvisibleSystems when storageEventListener is called with SYSTEM_DELETED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS } as StorageEvent;
+    component.deletedSystem = 'otherSystem';
+    component.visibleInvisibleSystems = [
+      {
+        label: 'testSystem1',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.visibleInvisibleSystems.length).toEqual(1);
+    expect(component.visibleInvisibleSystems[0].label).toEqual('testSystem1');
+    expect(component.specificMenuSystems.length).toEqual(1);
+    expect(component.specificMenuSystems[0].label).toEqual('testSystem2');
+  });
+
+  it('should hide context menus of all row templates except the one with the given label', () => {
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.rowVm = { order: '1', switchValue: false, label: 'label1', index: '1', shape: 'Shape1' };
+    rowTemplate2.rowVm = { order: '1', switchValue: false, label: 'label2', index: '1', shape: 'Shape1' };
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
+
+    component.handleContextMenuVisibility('label1');
+
+    expect(rowTemplate1.contextMenu.hideContextMenu).not.toHaveBeenCalled();
+    expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
+  });
+
+  it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/remove-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 220 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.deleteSystemLogic(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.DOCKED_SYSTEM_STATE
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
   });
 });

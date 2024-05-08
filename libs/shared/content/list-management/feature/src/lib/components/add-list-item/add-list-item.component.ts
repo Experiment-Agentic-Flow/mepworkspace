@@ -22,11 +22,11 @@ export class AddListItemComponent implements OnChanges {
     private operationToastService: OperationToastService
   ) {
     this.operationToastService.toastOnOperationSuccess({
-      created: { stream$: this.contentListItemFacade.addItemSuccess$, translationKey: 'addListItem.addItemSuccess' },
+      created: { stream$: this.contentListItemFacade.itemAddedSuccess$, translationKey: 'addListItem.addItemSuccess' },
     });
 
     this.operationToastService.toastOnOperationFailure({
-      created: { stream$: this.contentListItemFacade.addItemFailure$, translationKey: 'addListItem.addItemFailure' },
+      created: { stream$: this.contentListItemFacade.itemAddedFailure$, translationKey: 'addListItem.addItemFailure' },
     });
   }
 

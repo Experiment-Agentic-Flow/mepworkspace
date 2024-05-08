@@ -1,7 +1,6 @@
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
-using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -20,18 +19,15 @@ namespace hcui_e2e.Steps.WBSSteps
     private AuditTrailPage _auditTrailPage;
     private CustomItemPage _customItemPage;
     private ProjectHelper _projectHelper;
-    private WBSComboAndSliderPage _wbsComboAndSliderPage;
     private WBSHelper _wbsHelper;
     private string _wbsTag = wbsData[0].WorkBreakdown + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
-    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper,
-        WBSComboAndSliderPage wbsComboAndSliderPage, WBSHelper wbsHelper)
+    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper, WBSHelper wbsHelper)
     {
       _auditTrailPage = auditTrailPage;
       _customItemPage = customItemPage;
       _customItemPage = customItemPage;
       _projectHelper = projectHelper;
-      _wbsComboAndSliderPage = wbsComboAndSliderPage;
       _wbsHelper = wbsHelper;
     }
 
