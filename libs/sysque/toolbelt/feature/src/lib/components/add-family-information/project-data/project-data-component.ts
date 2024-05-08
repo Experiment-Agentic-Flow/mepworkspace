@@ -37,7 +37,7 @@ export class ProjectDataComponent implements OnInit {
 
   public ngOnInit(): void {
     this.item = this.facade.getFamilyInformationResponse();
-    this.isPushCheckBoxVisible= this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.isPushCheckBoxVisible = this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
     this.revitDocParameterList = [];
     this.projectParameterList = [];
     this.fillParams();
@@ -58,11 +58,10 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public onParameterDropDownOpened(): void {
-    if (this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
-      this.getCategoryForElectricalTypeItems();        
-    }
-    else {
-      this.getCategoryForAddDefaultItems();     
+    if (this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
+      this.getCategoryForElectricalTypeItems();
+    } else {
+      this.getCategoryForAddDefaultItems();
     }
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
@@ -94,11 +93,9 @@ export class ProjectDataComponent implements OnInit {
       case 'Conduits':
       case 'FieldFabConduit':
         this.currentCategory = 'Conduit Fittings';
-        break;      
+        break;
     }
   }
-
-  
 
   public get addRowButtonValues(): ITextButton<void> {
     return {
@@ -123,7 +120,7 @@ export class ProjectDataComponent implements OnInit {
       isInstance: '',
       isShared: '',
       lstSizes: this.projectParameterList[0]?.lstSizes,
-      isPushOption: this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS,
+      isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
     });
   }
 
@@ -131,16 +128,17 @@ export class ProjectDataComponent implements OnInit {
     if (projectParameter.category) {
       if (
         projectParameter.category.split(',').length === 3 &&
-        (
-          (projectParameter.category.includes('Conduits') && projectParameter.category.includes('Conduit Fittings') && projectParameter.category.includes('Conduit Runs')) ||
-          (projectParameter.category.includes('Cable Trays') && projectParameter.category.includes('Cable Tray Fittings') && projectParameter.category.includes('Cable Tray Runs'))
-        )
+        ((projectParameter.category.includes('Conduits') &&
+          projectParameter.category.includes('Conduit Fittings') &&
+          projectParameter.category.includes('Conduit Runs')) ||
+          (projectParameter.category.includes('Cable Trays') &&
+            projectParameter.category.includes('Cable Tray Fittings') &&
+            projectParameter.category.includes('Cable Tray Runs')))
       ) {
         return true;
-      } else {
-        return false;
       }
     }
+    return false;
   }
 
   public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
@@ -162,7 +160,7 @@ export class ProjectDataComponent implements OnInit {
         isInstance: event.value.isInstance,
         isShared: event.value.isShared,
         lstSizes: event.value.lstSizes,
-        isPushOption: this.item.itemType ===  GlobalConstants.ELECTRICAL_TYPE_ITEMS,
+        isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
       });
       if (projectParameter.name == '')
         this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
@@ -171,10 +169,9 @@ export class ProjectDataComponent implements OnInit {
 
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.item.pushParameters != '' && result!= undefined && result.length > 0) {
+    if (this.item.pushParameters != '' && result != undefined && result.length > 0) {
       return true;
-    }
-    else {
+    } else {
       return false;
     }
   }
