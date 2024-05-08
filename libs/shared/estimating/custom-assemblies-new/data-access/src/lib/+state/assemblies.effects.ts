@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
-import { StateService } from '../application-services/state.service';
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
@@ -31,7 +31,7 @@ export class AssembliesEffects {
     private contentListManagerService: ContentListManagerService,
     private assembliesFacade: AssembliesFacade,
     private router: Router,
-    private stateService: StateService
+    private customAssembliesService: CustomAssembliesApi,
   ) { }
 
   loadLists$ = createEffect(() =>
@@ -251,48 +251,53 @@ export class AssembliesEffects {
           return of(AssembliesActions.addAssemblyItems({ assemblyItems: [] }));
         }
 
-        const topazItemIds = action.assemblyItems
-          .filter((item) => item.source === ItemSourceType.Topaz)
-          .map((item) => item.sourceId);
+        const topazItems = action.assemblyItems
+          .filter((item) => item.source === ItemSourceType.Topaz);
 
-        //Use forkjoin to add support for retrieving the items from ContentListManager 
-        // const contentListItemIds = action.assemblyItems
-        // .filter((item) => item.source === ItemSourceType.ContentListManager)
-        // .map((item) => item.sourceId);
-        // combine queries 
-        let topazComponentsRequests: Observable<any>[] = [];
+        const topazItemIds = topazItems != null && topazItems.length > 0 ? topazItems.map((item) => item.sourceId) : [];
+
+        const contentListManagerItems = action.assemblyItems.filter(
+          (item) => item.source === ItemSourceType.ContentListManager
+        );
+        const contentListManagerItemsIds = contentListManagerItems != null && contentListManagerItems.length > 0 ? contentListManagerItems.map((item) => item.sourceId) : [];
+
+        const topazComponentsRequests: Observable<any>[] = [];
         let index = 0;
 
         while (index < topazItemIds.length) {
-          topazComponentsRequests.push(this.stateService.getItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
+          topazComponentsRequests.push(this.customAssembliesService.getTopazItemsDetails(topazItemIds.slice(index, index + this.Topaz_Query_Limit)));
           index += this.Topaz_Query_Limit;
         }
 
-        return forkJoin(topazComponentsRequests).pipe(
+        const contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
+          map((contentItems) => {
+            contentItems = [].concat(...contentItems);
+            const modifiedItems = contentListManagerItems.map((item) => {
+              const matchingContentItem = contentItems.find((topazItem) => topazItem.id === item.sourceId);
+              return AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
+            });
+            return modifiedItems;
+          }));
+
+        const topazResponse = topazComponentsRequests == null || topazComponentsRequests.length == 0 ? of([]) : forkJoin(topazComponentsRequests).pipe(
           map((items) => {
             items = [].concat(...items);
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
-            const modifiedItems = action.assemblyItems.map((item) => {
+            const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-              return {
-                ...item,
-                itemDescription: matchingTopazItem.itemDescription,
-                calculationBase: CalculationBaseType.Count,
-                measureType: matchingTopazItem.measureType,
-                size: matchingTopazItem.size,
-                price: matchingTopazItem.price,
-                labor: matchingTopazItem.labor,
-                priceUnit: matchingTopazItem.priceUnit,
-                laborUnit: matchingTopazItem.laborUnit,
-              };
+              return AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
             });
-            return AssembliesActions.addAssemblyItems({ assemblyItems: modifiedItems });
-          }),
+            return modifiedItems;
+          }));
+
+        return forkJoin([topazResponse, contentItemResponse]).pipe(map(result => {
+
+          return AssembliesActions.addAssemblyItems({ assemblyItems: [...result[0], ...result[1]] })
+        }),
           catchError((error) => {
             this.toastService.error(error.message);
             return of(AssembliesActions.searchForItemsFailure({ error }));
-          })
-        );
+          }));
       })
     )
   );
@@ -516,6 +521,26 @@ export class AssembliesEffects {
     )
   );
 
+  addAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.addAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
+  deleteAssemblyItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.deleteAssemblyItem),
+      tap(() => {
+        this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem'));
+      })
+    ),
+    { dispatch: false }
+  );
+
   duplicateAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.duplicateAssembly),
@@ -543,6 +568,5 @@ export class AssembliesEffects {
       })
     )
   );
-
 
 }

@@ -15,6 +15,4 @@ export interface SystemDef {
     fittings: Fitting[]
     InVisibility?: string
     IsHangerNeeded?: string
-    newName?: string
-    errorMessage?: string
   }

@@ -25,6 +25,7 @@ import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 import { ProjectDataDialog } from "./dialogs/project-data-dialog";
 import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
+import { DuplicateSystemCategoryDialog } from "./dialogs/duplicate-system-dialog";
 import { ConduitFamilyInformationDialog } from "./dialogs/conduit-family-information-dialog";
 
 export abstract class PopupDialogCreator {
@@ -64,6 +65,13 @@ export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
 export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
     public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
         return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+    }
+}
+
+//Create an instance for DuplicateSystemCategoryDialog
+export class DuplicateSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new DuplicateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 

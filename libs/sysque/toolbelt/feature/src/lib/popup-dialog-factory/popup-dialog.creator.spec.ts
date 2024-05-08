@@ -29,7 +29,8 @@ import {
   AddNewProjectDialogCreator,
   ProjectDataDialogCreator
 ,
-  ImportSystemsDialogCreator} from './popup-dialog.creator';
+  ImportSystemsDialogCreator,
+  DuplicateSystemCategoryDialogCreator} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
 import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
@@ -61,6 +62,7 @@ describe('PopupDialogCreator', () => {
   let addNewProjectDialogCreator: AddNewProjectDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator
+  let duplicateSystemDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -84,6 +86,7 @@ describe('PopupDialogCreator', () => {
     addNewProjectDialogCreator = new AddNewProjectDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
+    duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -114,6 +117,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of RemoveSystemDialog', () => {
     removeSystemDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
+  });
+
+  it('should create an instance of DuplicateSystemDialog', () => {
+    duplicateSystemDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of PanelDataDialog', () => {

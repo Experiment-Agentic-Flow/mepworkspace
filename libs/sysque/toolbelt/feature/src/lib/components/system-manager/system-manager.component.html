@@ -64,6 +64,10 @@
                   [isChecked]="isChecked"
                   [exportClicked]="exportButtonClicked"
                   (checkedChange)="onRowCheckedChange($event)"
+                  (contextMenuVisibility)="handleContextMenuVisibility($event)"
+                  (deleteSystem)="deleteSystemLogic($event)"
+                  (renameSystem)="renameSystem($event)"
+                  (duplicateSystem)="duplicateSystem($event)"
                 >
                 </system-manager-row-template>
               </div>

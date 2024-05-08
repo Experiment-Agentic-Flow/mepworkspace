@@ -16,7 +16,7 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -106,6 +106,10 @@ describe('DrawingGridComponent', () => {
   let toastService: ToastService;
 
   const partialExpectedGridOptions = {
+    masterDetail: {
+      enabled: false,
+      template: 'previousVersionsTemplate'
+    },
     keyExpr: 'id',
     sorting: {
       mode: 'multiple',
@@ -177,6 +181,7 @@ describe('DrawingGridComponent', () => {
         DxContextMenuDoubleComponent,
         DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
+        MockDirective(MEPTemplateDirective),
       ],
 
       providers: [
@@ -338,6 +343,47 @@ describe('DrawingGridComponent', () => {
       tick();
       expect(component.uploadButtonElement).toBe(btn);
     }));
+  });
+
+  describe('createGridRowDrawings', () => {
+    it('should return a list of drawings with extra properties for expanded and if has previous versions of the drawing', () => {
+      createComponent();
+      const drawings = <any>[
+        { id: '2', activeVersionId: '1' },
+        { id: '3', activeVersionId: '1' },
+        { id: '4', activeVersionId: '1' },
+        { id: '1', activeVersionId: null },
+        { id: '5', activeVersionId: null },
+      ];
+
+      const result = component.createGridRowDrawings(drawings);
+      
+      expect(result).toEqual(<any>[
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: false }},
+      ]);
+
+    });
+
+    it('should set expanded to true if the drawing row was already expanded', () => {
+      createComponent();
+      component.expandedRows = ['5'];
+      const drawings = <any>[
+        { id: '2', activeVersionId: '1' },
+        { id: '3', activeVersionId: '1' },
+        { id: '4', activeVersionId: '1' },
+        { id: '1', activeVersionId: null },
+        { id: '5', activeVersionId: null },
+      ];
+
+      const result = component.createGridRowDrawings(drawings);
+      
+      expect(result).toEqual(<any>[
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: true }},
+      ]);
+
+    });
   });
 
   describe('onMenuItemClick', () => {
@@ -1135,6 +1181,33 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('onCellPrepared ', () => {
+    it('should set the class row expanded when the row has previous version and expanded is true', () => {
+      createComponent();
+
+      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
+      const event = <any>{
+        component: {
+          getRowElement(index){}
+        },
+        row: { 
+          data: {
+            previousVersions: {
+              expanded: true,
+            }
+          },
+          rowIndex: 7 
+        },
+      };
+      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      component.onCellPrepared(event);
+
+      expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
+      expect(event.component.getRowElement).toHaveBeenCalledWith(7); 
+    });
+  });
+
+
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
       createComponent();
@@ -1176,6 +1249,60 @@ describe('DrawingGridComponent', () => {
       component.onCellClick(event);
 
       expect(event.column.dataField).toBe('thumbnailPath');
+    });
+
+    it('should collapse the previous drawings view for the drawing when the hide previous versions cell is clicked and remove from the expanded rows list', () => {
+      createComponent();
+      component.expandedRows = ['test123'];
+
+      const event = <any>{
+        component:{
+          collapseRow: jasmine.createSpy('collapseRow'),
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+        },
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: { 
+          data: { 
+            id: 'test123',
+            previousVersions: { expanded: true } 
+          },
+          rowIndex: 7
+        }
+      };
+
+      component.onCellClick(event);
+
+      expect(event.component.collapseRow).toHaveBeenCalledWith('test123');
+      expect(component.expandedRows).toEqual([]);
+    });
+    it(`should expand the previous drawings view for the drawing and add the class row-expanded to the class list when the show previous versions cell is clicked
+    and add the drawing id to the expanded rows list`, () => {
+      createComponent();
+      
+      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
+      const event = <any>{
+        component:{
+          getRowElement(index){},
+          expandRow: jasmine.createSpy('expandRow'),
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+        },
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: { 
+          data: { 
+            id: 'test123',
+            previousVersions: { expanded: false, hasPreviousDrawings: true } 
+          },
+          rowIndex: 7
+        }
+      };
+      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      component.onCellClick(event);
+      
+      expect(event.component.expandRow).toHaveBeenCalledWith('test123');
+      expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
+      expect(component.expandedRows).toEqual(['test123']);
     });
   });
 

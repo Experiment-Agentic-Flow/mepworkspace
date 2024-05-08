@@ -13,11 +13,12 @@ export class SysQueContextMenuComponent {
   @Input() menuItems: any[];
   @Output() contextMenuItemSelected = new EventEmitter<string>();
   @Output() contextMenuOpened = new EventEmitter<SysQueContextMenuComponent>();
-  isContextMenuVisible = false;
+
+  public isContextMenuVisible = false;
 
   constructor() {}
 
-  showContextMenu(event: MouseEvent) {
+  public contextMenuVisibility(event: MouseEvent): void {
     event.stopPropagation();
 
     if (this.isContextMenuVisible) {
@@ -29,13 +30,13 @@ export class SysQueContextMenuComponent {
     }
   }
 
-  hideContextMenu() {
+  public hideContextMenu(): void {
     this.isContextMenuVisible = false;
 
     document.removeEventListener('click', this.hideContextMenu.bind(this));
   }
 
-  emitEvent(event: string) {
+  public emitEvent(event: string): void {
     this.contextMenuItemSelected.emit(event);
     this.hideContextMenu();
   }
