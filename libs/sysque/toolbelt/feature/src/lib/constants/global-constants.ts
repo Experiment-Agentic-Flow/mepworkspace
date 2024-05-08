@@ -239,6 +239,9 @@ export class GlobalConstants {
     public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM :string = 'This family is already added in system.';
     public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
     public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
+    public static FAILED_TO_IMPORT: string = 'Failed to import.';
+    public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
+    public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
     
     //#endregion
 

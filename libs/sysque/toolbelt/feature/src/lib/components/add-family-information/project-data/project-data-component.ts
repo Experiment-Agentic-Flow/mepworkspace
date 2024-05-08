@@ -2,12 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
-import { Observable, Subscription } from 'rxjs';
+import { Item, Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Observable } from 'rxjs';
 import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,

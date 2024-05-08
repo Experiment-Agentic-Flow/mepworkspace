@@ -6,26 +6,27 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssignProjectParameterValuesComponent } from './assign-project-parameter-values.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { Item, Param, ParamSize,Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item, Param, ParamSize, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AssignProjectParameterValuesComponent', () => {
   let component: AssignProjectParameterValuesComponent;
   let fixture: ComponentFixture<AssignProjectParameterValuesComponent>;
 
- 
-const paramSizes : ParamSize[] =[ {
-    id: 'A',
-    value: 'Text1',
-},
-{
-  id: 'B',
-  value: 'Text2',
-},
-{
-  id: 'C',
-  value: 'Text3',
-}]
+  const paramSizes: ParamSize[] = [
+    {
+      id: 'A',
+      value: 'Text1',
+    },
+    {
+      id: 'B',
+      value: 'Text2',
+    },
+    {
+      id: 'C',
+      value: 'Text3',
+    },
+  ];
   const parameterList: Param[] = [
     {
       name: 'name',
@@ -116,7 +117,7 @@ const paramSizes : ParamSize[] =[ {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    oldMaterial: '',
+    pushParameters: '',
     parameters: undefined,
     csvName: '',
   };
@@ -128,9 +129,8 @@ const paramSizes : ParamSize[] =[ {
     importExcelClick: jest.fn(),
     closeWindow: jest.fn(),
     exportExcelClick: jest.fn(),
-
-  
   };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AssignProjectParameterValuesComponent],
@@ -148,13 +148,12 @@ const paramSizes : ParamSize[] =[ {
     expect(component).toBeTruthy();
   });
 
-
   it('should update value on onParameterNameValueChange call', () => {
     const newValue = 'New Value';
     const item = { id: 'C', value: 'Text' };
     component.projectParameters = paramSizes;
     component.onParameterNameValueChange(newValue, item);
-    expect( component.projectParameters[0].value).toBe('Text1');
+    expect(component.projectParameters[0].value).toBe('Text1');
   });
 
   it('should update single value on onParameterNameValueChange  call', () => {
@@ -162,9 +161,8 @@ const paramSizes : ParamSize[] =[ {
     const item = { id: 'C', value: 'Text11' };
     component.projectParameters = paramSizes;
     component.onParameterNameValueChange(newValue, item);
-    expect( component.projectParameters[2].value).toBe('New Value');
+    expect(component.projectParameters[2].value).toBe('New Value');
   });
-
 
   it('should have correct importButtonValues', () => {
     const buttonValues = component.importButtonValues;
@@ -186,121 +184,117 @@ const paramSizes : ParamSize[] =[ {
     expect(mockFacade.exportExcelClick).not.toHaveBeenCalled();
   });
 
- 
+  it('should update projectParameters when response is 0', () => {
+    const event = {
+      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
+      newValue: JSON.stringify({
+        response: 0,
+        paramSizes: [
+          { Id: 'A', Value: 'Value A' },
+          { Id: 'B', Value: 'Value B' },
+        ],
+      }),
+      oldValue: null,
+    };
+    component.storageEventListener(event as StorageEvent);
+    expect(component.projectParameters).toEqual([
+      { id: 'A', value: 'Value A' },
+      { id: 'B', value: 'Value B' },
+    ]);
+  });
 
-it('should update projectParameters when response is 0', () => {
-  const event = {
-    key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-    newValue: JSON.stringify({
-      response: 0,
-      paramSizes: [
-        { Id: 'A', Value: 'Value A' },
-        { Id: 'B', Value: 'Value B' },
-      ],
-    }),
-    oldValue: null,
-  };
-  component.storageEventListener(event as StorageEvent);
-  expect(component.projectParameters).toEqual([
-    { id: 'A', value: 'Value A' },
-    { id: 'B', value: 'Value B' },
-  ]);
-});
+  it('should change dialog dimensions and set warningMessage when response is 1', () => {
+    const event = {
+      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
+      newValue: JSON.stringify({ response: 1 }),
+      oldValue: null,
+    };
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+    component.storageEventListener(event as StorageEvent);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(component.warningMessage).toBe('Failed to import.');
+  });
 
-it('should change dialog dimensions and set warningMessage when response is 1', () => {
-  const event = {
-    key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-    newValue: JSON.stringify({ response: 1 }),
-    oldValue: null,
-  };
-  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
-  component.storageEventListener(event as StorageEvent);
-  expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
-  expect(component.warningMessage).toBe('Failed to import.');
-});
+  it('should change dialog dimensions and set warningMessage when response is 2', () => {
+    const event = {
+      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
+      newValue: JSON.stringify({ response: 2 }),
+      oldValue: null,
+    };
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+    component.storageEventListener(event as StorageEvent);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(component.warningMessage).toBe('Successfully exported dummyName.xls.');
+  });
 
-it('should change dialog dimensions and set warningMessage when response is 2', () => {
-  const event = {
-    key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-    newValue: JSON.stringify({ response: 2 }),
-    oldValue: null,
-  };
-  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
-  component.storageEventListener(event as StorageEvent);
-  expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
-  expect(component.warningMessage).toBe('Successfully exported dummyName.xls.');
-});
+  it('should change dialog dimensions and set warningMessage when response is 3', () => {
+    const event = {
+      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
+      newValue: JSON.stringify({ response: 3 }),
+      oldValue: null,
+    };
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+    component.storageEventListener(event as StorageEvent);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(component.warningMessage).toBe('Something went wrong. Please contact administrator.');
+  });
 
-it('should change dialog dimensions and set warningMessage when response is 3', () => {
-  const event = {
-    key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-    newValue: JSON.stringify({ response: 3 }),
-    oldValue: null,
-  };
-  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
-  component.storageEventListener(event as StorageEvent);
-  expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
-  expect(component.warningMessage).toBe('Something went wrong. Please contact administrator.');
-});
+  it('should not update projectParameters when response is not 0', () => {
+    const event = {
+      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
+      newValue: JSON.stringify({ response: 4 }),
+      oldValue: null,
+    };
+    component.projectParameters = [
+      { id: 'A', value: 'Value A' },
+      { id: 'B', value: 'Value B' },
+    ];
+    component.storageEventListener(event as StorageEvent);
+    expect(component.projectParameters).toEqual([
+      { id: 'A', value: 'Value A' },
+      { id: 'B', value: 'Value B' },
+    ]);
+  });
 
-it('should not update projectParameters when response is not 0', () => {
-  const event = {
-    key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-    newValue: JSON.stringify({ response: 4 }),
-    oldValue: null,
-  };
-  component.projectParameters = [
-    { id: 'A', value: 'Value A' },
-    { id: 'B', value: 'Value B' },
-  ];
-  component.storageEventListener(event as StorageEvent);
-  expect(component.projectParameters).toEqual([
-    { id: 'A', value: 'Value A' },
-    { id: 'B', value: 'Value B' },
-  ]);
-});
+  it('should update dialog dimensions, localStorage, and warningMessage on onDismissClick call', () => {
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    component.onDismissClick();
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(625);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
+    expect(component.warningMessage).toBe('');
+  });
+  it('should update localStorage and close window on saveData call', () => {
+    component.paramName = 'name';
+    component.projectParameters = paramSizes;
 
-it('should update dialog dimensions, localStorage, and warningMessage on onDismissClick call', () => {
-  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
-  const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  component.onDismissClick();
-  expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(625);
-  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
-  expect(component.warningMessage).toBe('');
-});
-it('should update localStorage and close window on saveData call', () => {
- 
-  
-  component.paramName = 'name';
-  component.projectParameters = paramSizes;
-  
- item.parameters = paramList;
-  component.item = item;
-  jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
-  const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
-  
-  component.saveData();
-  
-  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.item);
-  expect(closeWindowSpy).toHaveBeenCalled();
-});
-it('should initialize component properties correctly', () => {
-  // Arrange
-  const mockFacade = {
-    getStorage: jest.fn().mockReturnValue({ name: 'param', lstSizes: paramSizes }),
-    getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
-    updateLocalStorage: jest.fn(),
-    changeDialogDimensions: jest.fn(),
-  };
-  const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+    item.parameters = paramList;
+    component.item = item;
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
-  // Act
-  component.ngOnInit();
+    component.saveData();
 
-  // Assert
-  expect(component.paramName).toBe('param');
-  expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
-  expect(component.projectParameters).toEqual(paramSizes);
-});
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.item);
+    expect(closeWindowSpy).toHaveBeenCalled();
+  });
+  it('should initialize component properties correctly', () => {
+    // Arrange
+    const mockFacade = {
+      getStorage: jest.fn().mockReturnValue({ name: 'param', lstSizes: paramSizes }),
+      getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
+      updateLocalStorage: jest.fn(),
+      changeDialogDimensions: jest.fn(),
+    };
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.paramName).toBe('param');
+    expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
+    expect(component.projectParameters).toEqual(paramSizes);
+  });
 });
