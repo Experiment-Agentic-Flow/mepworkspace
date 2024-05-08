@@ -110,6 +110,15 @@
       "@hcworkspace/electricaldomain/load/data-access": ["libs/electricaldomain/load/data-access/src/index.ts"],
       "@hcworkspace/electricaldomain/load/feature": ["libs/electricaldomain/load/feature/src/index.ts"],
       "@hcworkspace/electricaldomain/load/model": ["libs/electricaldomain/load/model/src/index.ts"],
+      "@hcworkspace/electricaldomain/protectivedevice/data-access": [
+        "libs/electricaldomain/protectivedevice/data-access/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/protectivedevice/feature": [
+        "libs/electricaldomain/protectivedevice/feature/src/index.ts"
+      ],
+      "@hcworkspace/electricaldomain/protectivedevice/model": [
+        "libs/electricaldomain/protectivedevice/model/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/singlelinediagram/data-access": [
         "libs/electricaldomain/singlelinediagram/data-access/src/index.ts"
       ],
@@ -299,6 +308,9 @@
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
+        "libs/shared/content/provider/assembly-library/assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],
@@ -415,6 +427,16 @@
       ],
       "@hcworkspace/shared/estimating/custom-assemblies/model": [
         "libs/shared/estimating/custom-assemblies/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/drawing-compare/data-access": [
+        "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/feature": [
+        "libs/shared/estimating/drawing-compare/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/drawing-compare/model": [
+        "libs/shared/estimating/drawing-compare/model/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawing-scales/data-access": [
         "libs/shared/estimating/drawing-scales/data-access/src/index.ts"
@@ -560,6 +582,7 @@
       "@hcworkspace/shared/user-interface/mep-grid": ["libs/shared/user-interface/mep-grid/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-item-info": ["libs/shared/user-interface/mep-item-info/src/index.ts"],
+      "@hcworkspace/shared/user-interface/mep-last-edit": ["libs/shared/user-interface/mep-last-edit/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs": [
         "libs/shared/user-interface/mep-navigation-breadcrumbs/src/index.ts"
       ],
@@ -585,6 +608,7 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [ "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],

@@ -73,7 +73,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+    this.appSettingsStateService.customer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.applicationSettingsModel.tenant = customer.accountId;
       }

@@ -23,6 +23,9 @@ import { CableTrayFamilyInformationDialog } from "./dialogs/cable-tray-family-in
 import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-information";
 import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
 import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
+import { ProjectDataDialog } from "./dialogs/project-data-dialog";
+import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
+import { DuplicateSystemCategoryDialog } from "./dialogs/duplicate-system-dialog";
 
 export abstract class PopupDialogCreator {
     
@@ -61,6 +64,13 @@ export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
 export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
     public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
         return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+    }
+}
+
+//Create an instance for DuplicateSystemCategoryDialog
+export class DuplicateSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new DuplicateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
     }
 }
 
@@ -173,5 +183,21 @@ export class AddNewProjectDialogCreator extends PopupDialogCreator {
 
     public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
         return new AddNewProjectDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Add New Project data Dialog
+export class ProjectDataDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new ProjectDataDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
+//Create an instance for Import Systems Dialog
+export class ImportSystemsDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new ImportSystemsDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }

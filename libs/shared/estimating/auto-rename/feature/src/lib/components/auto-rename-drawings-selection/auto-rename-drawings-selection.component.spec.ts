@@ -20,7 +20,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
     });
 
     const drawingsApi = MockService(DrawingsApi, {
-      allDrawings$: EMPTY,
+      allActiveDrawings$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -79,7 +79,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
         imageUrl: 'image-url-1',
       }).asObservable();
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.allDrawings$ = new BehaviorSubject([
+      drawingsApi.allActiveDrawings$ = new BehaviorSubject([
         {
           id: 'id-1',
           name: 'name-1',
@@ -143,7 +143,7 @@ describe('AutoRenameDrawingsSelectionComponent', () => {
       autoRenameDrawingsSelectionFacade.activeDrawingImage$ = of({ id: 'id-1'} as any)
       spyOn(autoRenameDrawingsSelectionFacade, 'drawingImagesSelected');
       const drawingsApi = TestBed.inject(DrawingsApi);
-      drawingsApi.allDrawings$ = of([
+      drawingsApi.allActiveDrawings$ = of([
         {
           id: 'id-1',
           name: 'name-1',

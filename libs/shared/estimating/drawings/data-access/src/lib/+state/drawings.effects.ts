@@ -29,6 +29,7 @@ import {
   CalibratedScaleSaved,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawingOverlayError,
   DeleteDrawingOverlaySuccess,
@@ -43,6 +44,9 @@ import {
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
+  EditDrawingVersionTextSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -257,17 +261,13 @@ export class DrawingsEffects implements OnInitEffects {
 
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
-      concatMap((action) =>
-        this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))
+      ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
+      concatMap((action) => 
+        this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-        return this.stateService.selectedEstimateId$.pipe(
-          switchMap((selectedEstimateId) => {
-            return of(new LoadDrawings(selectedEstimateId));
-          })
-        );
+        return of(new DeleteDrawingsError());
       })
     )
   );
@@ -275,13 +275,25 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
-      concatMap((action) =>
-        this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
+      concatMap((action) => 
+        this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
         return of(new DeleteDrawingsError());
       })
+    )
+  );
+
+  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for 
+  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.  
+  loadAfterDeleteDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([action, selectedEstimateId]) => 
+        new LoadDrawings(selectedEstimateId)
+      )
     )
   );
 
@@ -294,6 +306,21 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
             return of(new EditDrawingNameError(action.drawingId, action.oldName));
+          })
+        );
+      })
+    )
+  );
+
+  editDrawingVersionText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<EditDrawingVersionText>(DrawingsActionTypes.EditDrawingVersionText),
+      concatMap((action) => {
+        return this.drawingService.updateDrawingVersionText(action.drawingId, action.newVersionText).pipe(
+          mapTo(new EditDrawingVersionTextSuccess()),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', { versionText: action.newVersionText }));
+            return of(new EditDrawingVersionTextError(action.drawingId, action.oldVersionText));
           })
         );
       })
@@ -481,7 +508,7 @@ export class DrawingsEffects implements OnInitEffects {
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -494,7 +521,7 @@ export class DrawingsEffects implements OnInitEffects {
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
-      withLatestFrom(this.drawingFacade.currentDrawings$, this.drawingFacade.selectedId$),
+      withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
@@ -652,7 +679,7 @@ export class DrawingsEffects implements OnInitEffects {
       withLatestFrom(
         this.drawingFacade.selectedDrawing$,
         this.drawingFacade.currentDrawingsSelection$,
-        this.drawingFacade.drawingsFilesAndFolders$
+        this.drawingFacade.activeDrawingsFilesAndFolders$
       ),
       switchMap(([, selectedDrawing, currentDrawingsSelection, drawingsFilesAndFolders]) => {
         if (currentDrawingsSelection.type === DrawingsSelectionOptions.all) {

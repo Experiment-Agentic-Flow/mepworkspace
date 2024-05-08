@@ -10,6 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import {
   ThumbnailCellTemplateComponent,
   HasAnnotationsCellTemplateComponent,
+  ShowHidePreviousVersionsCellTemplateComponent,
 } from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';
@@ -37,12 +38,23 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     private drawingsService: DrawingsService,
     private drawingsFacade: DrawingsFacade
   ) {
+
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
     });
 
-    this.drawingsFacade.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
+    this.drawingsFacade.allActiveDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
       this.drawings = drawings;
+    });
+  }
+
+
+  get highlighter(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'highlighter',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '1%',   
     });
   }
 
@@ -96,11 +108,34 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get versionText(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'versionText',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.versionText'),
+      cssClass: 'read-only-cell',
+      sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      width: '10%',
+      calculateCellValue: (rowData: Drawing) => {
+        // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
+        let versionText = rowData?.versionText;
+        if ( ! versionText) {
+          versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
+        }
+
+        return versionText;
+      },
+    });
+  }
+
   get hasAnnotations(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'hasAnnotations',
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '5%',
       customCellTemplate: {
         templateName: 'hasAnnotationsCelltemplate',
         component: HasAnnotationsCellTemplateComponent,
@@ -116,7 +151,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
-      width: '15%',
+      width: '10%',
       lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
       allowSorting: true,
     });
@@ -129,7 +164,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
-      width: '15%',
+      width: '10%',
       lookup: { dataSource: this.scalesData, displayExpr: 'name', valueExpr: 'id' },
       customizeText: (cellInfo) => {
         return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
@@ -145,8 +180,30 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '8%',
       allowSorting: true,
+    });
+  }
+
+  get showHidePreviousVersions(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'previousVersions',
+      caption: '',
+      cssClass: 'read-only-cell',     
+      width: '16%', 
+      customCellTemplate: {
+        templateName: 'showHidePreviousVersionsCelltemplate',
+        component: ShowHidePreviousVersionsCellTemplateComponent,
+      },      
+    });
+  }
+
+  get blank1(): MEPColumnOptions {
+    return createColumnOptions({  
+      dataField: 'blank1',      
+      dataType: 'string',      
+      cssClass: 'read-only-cell',
+      width: '1%',   
     });
   }
 
@@ -165,6 +222,10 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       .drawingNameExists(event.data.estimateId, event.value)
       .pipe(map((result) => !result))
       .toPromise();
+  }
+
+  formatVersionText(versionNumber: number): string { 
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
   }
 
   ngOnDestroy(): void {

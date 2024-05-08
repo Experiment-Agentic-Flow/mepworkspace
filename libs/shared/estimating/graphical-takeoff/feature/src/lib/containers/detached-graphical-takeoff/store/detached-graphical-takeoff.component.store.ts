@@ -16,7 +16,7 @@ export class DetachedGraphicalTakeoffStore extends ComponentStore<DetachedGraphi
 
   selectedDrawingId$: Observable<string> = this.select((state) => state.selectedDrawingId);
 
-  selectedDrawing$: Observable<Drawing> = combineLatest([this.stateService.allDrawings$, this.selectedDrawingId$]).pipe(
+  selectedDrawing$: Observable<Drawing> = combineLatest([this.stateService.allActiveDrawings$, this.selectedDrawingId$]).pipe(
     map(([allDrawings, selectedDrawingId]) => {
       return allDrawings.find((drawing) => drawing.id === selectedDrawingId);
     })

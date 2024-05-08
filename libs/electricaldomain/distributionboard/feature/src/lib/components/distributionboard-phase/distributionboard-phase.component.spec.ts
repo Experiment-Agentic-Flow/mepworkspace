@@ -3,6 +3,7 @@ import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+sta
 import { provideMockStore } from '@ngrx/store/testing';
 import { DistributionBoardPhaseComponent } from './distributionboard-phase.component';
 import { MockService } from 'ng-mocks';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 describe('DistributionboardPhaseComponent', () => {
   let component: DistributionBoardPhaseComponent;
@@ -25,5 +26,11 @@ describe('DistributionboardPhaseComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should update three phase', ()=>{
+    var spy = spyOn(dbFacadeStub, 'updatePhase');
+    component.onClickPhase(Phase.Three);
+    expect(spy).toHaveBeenCalled();
   });
 });

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -102,6 +101,8 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'origin',
       'catalog',
     ];
+
+    currencySymbolSubject.next('$e');
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
 

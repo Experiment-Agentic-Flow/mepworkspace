@@ -21,8 +21,6 @@ export class AutoRenameApiService implements AutoRenameApi {
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
   autoRenameCompleted$: Observable<void>;
-  snapshotSelectionStarted$: Observable<void>;
-  snapshotSelectionCancelled$: Observable<void>;
 
   startAutoRename(activeDrawingImage: DrawingImage): void {
     this.store.dispatch(AutoRenameActions.autoRenameStarted({ activeDrawingImage }));
@@ -49,17 +47,5 @@ export class AutoRenameApiService implements AutoRenameApi {
       ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
     );
     this.autoRenameCompleted$ = this.actions$.pipe(ofType(AutoRenameActions.renameDrawingsSuccess));
-    this.snapshotSelectionStarted$ = this.actions$.pipe(
-      ofType(
-        AutoRenameActions.autoRenameStarted,
-        AutoRenameActions.drawingNameSnapshotAreaSelected,
-        AutoRenameActions.drawingNameSnapshotEditSelectionClicked,
-        AutoRenameActions.sheetNumberSnapshotAreaSelected,
-        AutoRenameActions.sheetNumberSnapshotEditSelectionClicked
-      )
-    );
-    this.snapshotSelectionCancelled$ = this.actions$.pipe(
-      ofType(AutoRenameActions.snapshotSelectionSnackbarCancelClicked)
-    );
   }
 }

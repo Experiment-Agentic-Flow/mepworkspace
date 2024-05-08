@@ -191,6 +191,27 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.isAssemblyValid).toBeTruthy();
     });
 
+    it('should make isAssemblyValid false when assembly has more than 100 items', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'name',
+      } as Assembly;
+      const assemblyItem =
+        {
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi;
+
+      const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      initComponent();
+
+      expect(component.isAssemblyValid).toBeFalsy();
+    });
+
     it('should set assemblyName if an assembly is selected', () => {
       const expectedSelectedAssembly = {
         id: '123456',

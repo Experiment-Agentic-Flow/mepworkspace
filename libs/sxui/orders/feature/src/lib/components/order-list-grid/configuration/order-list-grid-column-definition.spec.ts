@@ -25,7 +25,7 @@ describe('OrderListGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'id',
-        expectec: {
+        expected: {
           dataField: 'number',
           name: 'number',
           allowResizing: true,
@@ -37,71 +37,75 @@ describe('OrderListGridColumnDefinition', () => {
       },
       {
         propertyName: 'supplier',
-        expectec: {
+        expected: {
           dataField: 'supplier',
           name: 'supplier',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       },
       {
         propertyName: 'type',
-        expectec: {
+        expected: {
           dataField: 'phaseType',
           name: 'type',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       },
       {
         propertyName: 'projectName',
-        expectec: {
+        expected: {
           dataField: 'projectName',
           name: 'projectName',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       },
       {
         propertyName: 'bomName',
-        expectec: {
+        expected: {
           dataField: 'bomName',
           name: 'bomName',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       },
       {
         propertyName: 'needByDate',
-        expectec: {
+        expected: {
           dataField: 'requiredByDate',
           name: 'needByDate',
           allowResizing: true,
           dataType: 'date',
-          allowSorting:true
+          allowSorting: true
         }
       },
       {
         propertyName: 'lastModified',
-        expectec: {
+        expected: {
           dataField: 'lastModifiedDate',
           name: 'lastModifiedDate',
           allowResizing: true,
           dataType: 'date',
-          allowSorting:true
+          allowSorting: true
         }
       },
       {
         propertyName: 'totalOrderAmount',
-        expectec: {
+        expected: {
           dataField: 'totalCost',
           name: 'totalOrderAmount',
           allowResizing: true,
@@ -110,7 +114,7 @@ describe('OrderListGridColumnDefinition', () => {
       },
       {
         propertyName: 'totalOfItems',
-        expectec: {
+        expected: {
           dataField: 'totalQuantity',
           name: 'totalOfItems',
           allowResizing: true,
@@ -119,24 +123,26 @@ describe('OrderListGridColumnDefinition', () => {
       },
       {
         propertyName: 'erpSyncStatus',
-        expectec: {
+        expected: {
           dataField: 'erpSyncStatus.value',
           name: 'erpSyncStatus',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       },
       {
         propertyName: 'status',
-        expectec: {
+        expected: {
           dataField: 'status.value',
           name: 'status',
           allowResizing: true,
           allowSearch: true,
-          allowSorting:true,
-          allowFiltering:true
+          allowSorting: true,
+          allowFiltering: true,
+          filterType: 'exclude',
         }
       }
     ];
@@ -148,8 +154,8 @@ describe('OrderListGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(OrderListGridColumnDefinition);
 
-        Object.keys(testData.expectec).forEach((key) => {
-          expect(definitions[testData.propertyName][key]).toEqual(testData.expectec[key]);
+        Object.keys(testData.expected).forEach((key) => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       })
     });

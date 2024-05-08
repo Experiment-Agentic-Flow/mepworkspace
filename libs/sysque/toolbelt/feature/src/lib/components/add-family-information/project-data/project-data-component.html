@@ -1,0 +1,95 @@
+<sysque-frame [componentTitle]="componentTitle">
+  <div class="content-wrapper">
+    <div class="content-wrapper-table">
+      <div class="content-wraper-inner">
+        <table class="table table-striped fixed_header">
+          <thead>
+            <tr>
+              <th style="width: 90px">Push</th>
+              <th style="width: 230px">Parameter</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item  of projectDataList">
+              <td class="icon-only">
+                <modus-checkbox
+                  class="modus-checkbox-r"
+                  style="padding-top: 3px"
+                  (checkboxClick)="onValueChanged($event, item)"
+                  [checked]="item.isPushed"
+                ></modus-checkbox>
+              </td>
+              <td>
+                <dx-select-box
+                  class="chevrondownmed1"
+                  [dataSource]="item.params"
+                  [value]="item.value"
+                  (onValueChanged)="onProjectValueChanged($event)"
+                  placeholder="Default"
+                >
+                  <div *dxTemplate="let data of 'dropDownButton'">
+                    <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
+                  </div>
+                </dx-select-box>
+              </td>
+
+              <td>
+                <div class="form-group">
+                  <input class="form-control" value="{{item.value}}" />
+                </div>
+              </td>
+
+              <td class="icon-only">
+                <div class="dropdown">
+                  <button
+                    style="border: none; background-color: transparent"
+                    type="button"
+                    data-toggle="dropdown"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                  >
+                    <img alt="Delete" src="assets/img/Circle.png" />
+                  </button>
+                  <div style="width: 100px" class="dropdown-menu dropdown-menu-right">
+                    <button class="dropdown-item context-menu" href="#">
+                      <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="modify" /> Modify
+                    </button>
+                    <button class="dropdown-item context-menu" href="#" (click)="deleteProjectData(item)">
+                      <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="delete" /> Delete
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="add-button-container">
+        <sysque-text-button [button]="addRowButtonValues"></sysque-text-button>
+        <div class="add-project-button-container">
+          <dx-button>
+            <img style="margin-right: 10px" src="assets/img/addCircle.png" alt="logo" />
+            Add project Parameter
+          </dx-button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="window-alert">
+    <sysque-alert
+      [alertType]="alertType"
+      [message]="warningMessage"
+      [isDissmisible]="true"
+      [alertName]="'Caution1'"
+      [showAlertName]="true"
+      *ngIf="shouldShowAlert"
+    ></sysque-alert>
+  </div>
+
+  <div class="bottom-container">
+    <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
+    <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
+  </div>
+</sysque-frame>

@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { filter, startWith, takeWhile } from 'rxjs/operators';
+import { filter, startWith, take, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -10,6 +10,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -27,6 +28,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
+  hasQuotationbyAreaReportEnabled: boolean;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -48,7 +50,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     private aptrinsic: AptrinsicService,
     private closeoutFacade: CloseoutFacade,
     private router: Router,
-    private stateService: CloseoutStateService
+    private stateService: CloseoutStateService,
+    private licenseFacade: LicenseFacade
   ) {
     this.router.events
       .pipe(
@@ -59,6 +62,9 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
+
+    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(
+      featureFlags => this.hasQuotationbyAreaReportEnabled = featureFlags.TruEst_DEV_QuotationbyAreaReport);
   }
 
   ngOnInit(): void {
@@ -69,8 +75,8 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([
-       this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
-       this.closeoutFacade.lineItemBreakdowns$
+      this.closeoutFacade.lineItemTotalLaborAndTotalPrice$,
+      this.closeoutFacade.lineItemBreakdowns$
     ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {

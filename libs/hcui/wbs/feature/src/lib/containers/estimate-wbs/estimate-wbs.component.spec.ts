@@ -3,22 +3,27 @@ import { EstimateWbsComponent } from './estimate-wbs.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
-import { EstimateWbsCategoryGridConfig } from './configuration/estimate-wbs-category-grid-config';
+import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject } from 'rxjs';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { BehaviorSubject, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 
 describe('EstimateWbsComponent', () => {
   @Component({
-    selector: 'mep-wbs-category-grid',
+    selector: 'mep-estimate-category-grid',
     standalone: true,
   })
 
   class WbsCategoryGridComponentStub { }
 
   beforeEach(() => {
-    const gridConfigStub = MockService(EstimateWbsCategoryGridConfig, {
+    const gridConfigStub = MockService(EstimateCategoryGridConfig, {
       getGridOptions: () =>
         (<any>{
           columns: [],
@@ -29,14 +34,40 @@ describe('EstimateWbsComponent', () => {
         }) as MEPGridOptions,
     });
 
+    const wbsFacadeStub: WbsFacade = <any>{
+      setSelectedCategory() {},
+    };
+
+    const wbsStateService: WbsStateService = <any>{
+      companySettings$: of({ }),
+      estimateWbsTreeList$: of([]),
+      estimateIndustry$: of({ })
+    };
+
+    const routerStub: Router = <any>{
+      navigate() {},
+    };
+    const routes: Routes = [{ path: 'estimatewbs/Area', component: <any>{} }];
+
     TestBed.configureTestingModule({
       imports: [
         EstimateWbsComponent,
-        WbsCategoryGridComponentStub
+        WbsCategoryGridComponentStub,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        RouterTestingModule.withRoutes(routes),
       ],
       providers: [
-        { provide: EstimateWbsCategoryGridConfig, useValue: gridConfigStub },
+        { provide: EstimateCategoryGridConfig, useValue: gridConfigStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: WbsStateService, useFactory: () => wbsStateService },
         { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
+        { provide: Router, useFactory: () => routerStub },
         {
           provide: TranslocoService,
           useValue: {
@@ -54,7 +85,7 @@ describe('EstimateWbsComponent', () => {
             scope: 'wbs',
           },
           multi: true,
-        },
+        }
       ],
     })
       .overrideComponent(EstimateWbsComponent, {
@@ -62,7 +93,7 @@ describe('EstimateWbsComponent', () => {
           imports: [WbsCategoryGridComponentStub, CommonModule],
           schemas: [CUSTOM_ELEMENTS_SCHEMA],
           providers: [
-            { provide: EstimateWbsCategoryGridConfig, useValue: gridConfigStub },
+            { provide: EstimateCategoryGridConfig, useValue: gridConfigStub },
             { provide: WbsGridColumnDefinition, useValue: MockService(WbsGridColumnDefinition) },
           ],
         },
@@ -98,8 +129,8 @@ describe('EstimateWbsComponent', () => {
         allowFiltering: false,
       },
     ];
-    const wbsCategoryGridConfig: EstimateWbsCategoryGridConfig = TestBed.inject(EstimateWbsCategoryGridConfig);
-    wbsCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+    const estimateCategoryGridConfig: EstimateCategoryGridConfig = TestBed.inject(EstimateCategoryGridConfig);
+    estimateCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
       columns: columns,
       editing: {
         mode: 'cell',
@@ -107,26 +138,110 @@ describe('EstimateWbsComponent', () => {
       dataSource: <any>{},
     });
 
+    const stateServiceStub: WbsStateService = TestBed.inject(WbsStateService);
+    stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: IndustryType.Electrical });
+    stateServiceStub.estimateWbsTreeList$ = of(<any>[
+      { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' },
+    ]);
     const fixture = TestBed.createComponent(EstimateWbsComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
 
-    expect(wbsCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
+    expect(estimateCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.columns.length).toEqual(columns.length);
     expect(component.gridOptions.columns).toEqual(columns);
   });
 
-  it('openSelectedCategory should ', () => {
-    const consoleLogSpy = spyOn(console, 'log');
+  describe('openSelectedCategory ', () => {
+    it('should call setSelectedCategory', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const setSelectedCategorySpy = spyOn(wbsFacade, 'setSelectedCategory');
 
-    const fixture = TestBed.createComponent(EstimateWbsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(EstimateWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1' };
-    component.openSelectedCategory(selectedCategory);
+      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      component.openSelectedCategory(selectedCategory);
 
-    expect(consoleLogSpy).toHaveBeenCalledWith('Opening category:', selectedCategory);
+      expect(setSelectedCategorySpy).toHaveBeenCalledWith(selectedCategory);
+    });
+
+    it('should navigate to the tags page when a category is selected', () => {
+      const routerStub = TestBed.inject(Router);
+      const routeSpy = spyOn(routerStub, 'navigate');
+
+      const fixture = TestBed.createComponent(EstimateWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      component.openSelectedCategory(selectedCategory);
+
+      expect(routeSpy).toHaveBeenCalledWith(['/estimatewbs/', selectedCategory.name]);
+    });
+
+    it('should sort wbs list by name and industry', () => {
+      const component = TestBed.createComponent(EstimateWbsComponent).componentInstance;
+
+      const list: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+        {
+          id: '1',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs3',
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        {
+          id: '2',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs1',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '3',
+          name: 'WorkBreakdown2',
+          treeName: 'wbs2',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '4',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs4',
+          industry: DiscriminatorIndustry.HVAC,
+        },
+      ];
+
+      const sortedList: { id: string; name: string; treeName: string; industry: DiscriminatorIndustry }[] = [
+        {
+          id: '2',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs1',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+        {
+          id: '4',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs4',
+          industry: DiscriminatorIndustry.HVAC,
+        },
+        {
+          id: '1',
+          name: 'WorkBreakdown1',
+          treeName: 'wbs3',
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        {
+          id: '3',
+          name: 'WorkBreakdown2',
+          treeName: 'wbs2',
+          industry: DiscriminatorIndustry.Electrical,
+        },
+      ];
+
+      component.sortWbsByNameAndIndustry(list);
+
+      expect(list).toEqual(sortedList);
+    });
   });
 });

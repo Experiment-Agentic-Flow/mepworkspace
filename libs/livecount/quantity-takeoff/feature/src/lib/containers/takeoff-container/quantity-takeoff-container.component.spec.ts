@@ -212,20 +212,26 @@ describe('TakeoffContainerComponent', () => {
           estimateId: 'estimateId',
           estimateLineItemId: null,
           measureType: null,
-          annotations: [<any>{ id: 'test', area: 11 }],
+          annotations: [<any>{ id: 'test', area: 11, length: 1 }],
           user: {
             id: 'def43',
             name: 'potter',
           },
         };
-
+        quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
+          name: QuantityNames.width,
+          annotationType: QuantityAnnotationType.length,
+        });
         createComponent();
-        const updateTakeoffWithAreaAnnotationSpy = spyOn(component, 'updateTakeoffWithAreaAnnotation');
+        fixture.detectChanges();
         component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
-
+         
         component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
-
-        expect(updateTakeoffWithAreaAnnotationSpy).toHaveBeenCalledWith(annotationGroup);
+        expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name,{
+          quantityTakeoffId: 'new-guid-1',
+          value: 1,
+          annotationId: 'id1',
+        });
         expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
         expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
         expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.perimeter);

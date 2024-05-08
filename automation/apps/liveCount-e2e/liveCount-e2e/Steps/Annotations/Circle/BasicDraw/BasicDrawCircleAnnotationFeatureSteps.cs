@@ -8,7 +8,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
 {
@@ -25,29 +24,31 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
 
     #region Common Annotation Data
 
+    private static CommonAnnotationData _customStyleData;
+    private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _expectedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
-    private CommonAnnotationData customStyleLayer = common[16];
-    private CommonAnnotationData defaultStyleLayer = common[15];
-    private CommonAnnotationData type = common[3];
-    private CommonAnnotationData user = common[0];
 
     #endregion Common Annotation Data
 
     #region Circle Data
 
+    private static CircleData _expectedCircleData;
+    private static CircleData _imperialCircleData;
+    private static CircleData _metricCircleData;
     private static List<CircleData> data = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
-    private CircleData imperialCircleData = data[0];
-    private CircleData metricCircleData = data[1];
-
+    
     #endregion Circle Data
 
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -55,108 +56,80 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
 
     public BasicDrawCircleAnnotationFeatureSteps
      (
+     LC_AssertHelper assertHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     ScenarioContext scenarioContext
      )
     {
+      _assertHelper = assertHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _isMetric = scenarioContext.IsMetric();
+      _defaultStyleData = common[15];
+      _customStyleData = common[16];
+      _imperialCircleData = data[0];
+      _metricCircleData = data[1];
+      _expectedAnnotationType = common[3];
     }
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the circle annotation drawn on custom layer and style via the Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheCircleAnnotationDrawnOnCustomLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the drawn circle annotation")]
+    public void ThenTheEstimatorValidatesTheDrawnCircleAnnotation()
     {
-      Assert.Equal(customStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(customStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(user.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(imperialCircleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(imperialCircleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metricCircleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(metricCircleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
-    }
-
-    [Then(@"the estimator validates the circle annotation drawn on default layer and style via the Annotation Properties Side Panel for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheCircleAnnotationDrawnOnDefaultLayerAndStyleViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      Assert.Equal(defaultStyleLayer.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      // commented out assert below until defect is fixed HON-24314 is fixed
-      //Assert.Equal(annotationPropertiesImperial.userName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          Assert.Equal(imperialCircleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(imperialCircleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        case "Metric (centimeters, meters)":
-          Assert.Equal(metricCircleData.area, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAreaQuantity());
-          Assert.Equal(metricCircleData.perimeter, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPerimeterQuantity());
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          break;
-      }
+      _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_expectedStyleData);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.CircleAssertHelper(_expectedCircleData);
     }
 
     [When(@"the estimator draws a circle annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsACircleAnnotationOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoords = {
-          xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-          xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-        };
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
+      DrawBasicCircleAnnotation();
     }
 
     [When(@"the estimator draws a circle annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsACircleAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
       _canvasSetupHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
+      DrawBasicCircleAnnotation();
     }
 
     [When(@"the estimator locks the circle annotation via the context menu")]
     public void WhenTheEstimatorLocksTheCircleAnnotationViaTheContextMenu()
     {
-      int[] xyCoords = {
-          xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-          xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-        };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
+      DrawBasicCircleAnnotation();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+    }
+
+    private void DrawBasicCircleAnnotation()
+    {
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      };
+
+        _expectedCircleData = _imperialCircleData;
+        _expectedStyleData = _defaultStyleData;
+
+      if (_isMetric)
+      {
+        _expectedCircleData = _metricCircleData;
+        _expectedStyleData = _customStyleData;
+      }
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Circle", "ClickAndDrag", xyCoords);
     }
   }
 }
+  
+

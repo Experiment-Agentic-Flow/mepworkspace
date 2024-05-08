@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { clearTakeoffFeatureState } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { HcuiTakeoffEstimateModelModule } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -15,8 +13,6 @@ import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
-    HcuiTakeoffEstimateModelModule,
-    EstimateModelsModule,
     StoreModule.forFeature(CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer, {
       metaReducers: [clearTakeoffFeatureState],
     }),

@@ -1,12 +1,4 @@
-<sysque-popup
-  [(visible)]="visible"
-  [componentTitle]="componentTitle"
-  [width]="width"
-  [height]="height"
-  [dragEnabled]="dragEnabled"
-  [hideOnOutsideClick]="hideOnOutsideClick"
-  (onHiding)="closeWindow()"
->
+<sysque-frame [componentTitle]="componentTitle">
   <div class="info-container">
     <div [ngClass]="{ 'content-container': warningMessage === '', 'content-container-alert': warningMessage !== '' }">
       <div class="left-panel" style="background: var(--light-background-fill-color-layer-alt, #fff)">
@@ -39,12 +31,7 @@
       <div class="right-panel">
         <div class="right-panel-inner">
           <h2 class="system-type-title">{{ this.title }}</h2>
-          <div class="import-btn">
-            <dx-button>
-              <img style="margin-right: 10px" src="assets/img/import_system_icon.png" alt="logo" />
-              {{ data.importButton }}
-            </dx-button>
-          </div>
+          <sysque-text-button [button]="importSystemsButtonValues"></sysque-text-button>
           <div style="display: flex; gap: 40px; flex-wrap: nowrap; padding-top: 50px">
             <div *ngFor="let column of data.columnsName; let i = index">
               <modus-checkbox
@@ -77,6 +64,10 @@
                   [isChecked]="isChecked"
                   [exportClicked]="exportButtonClicked"
                   (checkedChange)="onRowCheckedChange($event)"
+                  (contextMenuVisibility)="handleContextMenuVisibility($event)"
+                  (deleteSystem)="deleteSystemLogic($event)"
+                  (renameSystem)="renameSystem($event)"
+                  (duplicateSystem)="duplicateSystem($event)"
                 >
                 </system-manager-row-template>
               </div>
@@ -84,23 +75,12 @@
           </dx-list>
 
           <div class="description-container">
-            <div class="add-button-container">
-              <dx-button class="add-sys-btn">
-                <img style="margin-right: 10px" src="assets/img/slide_add.png" alt="logo" />
-                {{ data.addButton }}
-              </dx-button>
-            </div>
+            <sysque-text-button [button]="addButtonValues"></sysque-text-button>
             <div *ngIf="exportButtonClicked" class="cancel-request-button-container">
-              <dx-button class="cancel-request-btn" (onClick)="onCancelRequestClick()">
-                <img style="margin-right: 10px" src="assets/img/export_system_icon.png" alt="logo" />
-                {{ data.cancelRequestButton }}
-              </dx-button>
+              <sysque-text-button [button]="cancelRequestButtonValues"></sysque-text-button>
             </div>
             <div class="export-button-container">
-              <dx-button class="export-sys-btn" (onClick)="onExportClick()">
-                <img style="margin-right: 10px" src="assets/img/export_system_icon.png" alt="logo" />
-                {{ data.exportButton }}
-              </dx-button>
+              <sysque-text-button [button]="exportSystemsButtonValues"></sysque-text-button>
             </div>
           </div>
         </div>
@@ -121,4 +101,4 @@
     <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
     <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
   </div>
-</sysque-popup>
+</sysque-frame>

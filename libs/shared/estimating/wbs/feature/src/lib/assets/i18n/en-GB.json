@@ -1,5 +1,6 @@
 {
   "companyCategoryBreadcrumb": "Company Breakdowns",
+  "estimateCategoryBreadcrumb": "Estimate Breakdowns",
   "grid": {
     "name": "Name",
     "industry": "Industry",
@@ -15,6 +16,9 @@
   },
   "deleteTag": "Delete Tag",
   "selectTagToDelete": "To delete a tag, select a row",
+  "deleteTagDialogDescription": "When deleting this tag it will no longer be available for estimates, but it will remain attached to previously assigned items. <br/><br/> Are you sure you want to proceed?",
+  "yesDeleteTag": "Yes, Delete Tag",
+  "noCancel": "No, Cancel",
   "treeNames": {
     "Work Breakdown": "Work Breakdown",
     "WorkBreakdown2": "System",

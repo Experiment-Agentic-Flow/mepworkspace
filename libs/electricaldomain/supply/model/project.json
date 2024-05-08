@@ -13,15 +13,6 @@
           "libs/electricaldomain/supply/model/**/*.html"
         ]
       }
-    },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/electricaldomain/supply/model/src/test.ts",
-        "tsConfig": "libs/electricaldomain/supply/model/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/supply/model/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-supply-model"]
     }
   },
   "generators": {

@@ -11,7 +11,8 @@
   | USElec         |
 
   @ignore
-  # This test will fail until HON-23999 is fixed 
+  # This test will fail until HON-23999 is fixed
+
  Scenario: Takeoff count only Assembly items with multiple Drawings and No Drawing in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
@@ -33,7 +34,6 @@
     | USElec         |
 
   Scenario: Takeoff Trade Service items and apply Group By Supplier in a Fullscreen Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff
   And enters supplier name
@@ -45,7 +45,6 @@
     | USElec         |
 
   Scenario: Takeoff Trade Service items and apply Group By Supplier in a Graphical Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Graphical Takeoff
   And enters supplier name
@@ -57,7 +56,6 @@
     | USElec         |
 
   Scenario: Clear the applied Group By Supplier in a Fullscreen Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff
   When the estimator clear the applied group by Supplier
@@ -68,7 +66,6 @@
     | USElec         |
 
   Scenario: Takeoff a count only Assembly item and apply Group By Supplier in a Fullscreen Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
   And enters supplier name
@@ -110,7 +107,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
   | USElec         |
 
   Scenario: Takeoff count only Assembly items and apply Group By Manufacturer in a Graphical Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
   When the estimator group by Manufacturer
@@ -121,7 +117,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
     | USElec         |
 
   Scenario: Takeoff a count only Assembly item and apply Group By Manufacturer in a Fullscreen Estimate
-
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
   When the estimator group by Manufacturer

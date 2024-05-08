@@ -9,7 +9,8 @@ import {
   GetBomLinesRequest,
   JobContentsSource,
   UpdateBomLineRequest,
-  RefreshItemPricesRequest
+  RefreshItemPricesRequest,
+  BatchDeleteRequest
 } from '@hcworkspace/sxui/procurement-projects/model';
 import { Store } from '@ngrx/store';
 import * as SxuiProjectsActions from './projects.actions';
@@ -121,8 +122,8 @@ export class SxuiProjectsFacade extends ProjectsFacade {
     this.store.dispatch(SxuiProjectsActions.addNewBom({ bom }));
   }
 
-  deleteBomLines(bomLineIds: string[]) {
-    this.store.dispatch(SxuiProjectsActions.deleteBomLines({ bomLineIds }));
+  deleteBomLines(operation: BatchDeleteRequest) {
+    this.store.dispatch(SxuiProjectsActions.deleteBomLines({ operation }));
   }
 
   selectedBomLines(selectedBomLines: BomLineResponse[]) {

@@ -24,6 +24,9 @@ import {
   FieldFabFamilyInformationDialogCreator,
   SystemManagerDialogCreator,
   AddNewProjectDialogCreator,
+  ProjectDataDialogCreator,
+  ImportSystemsDialogCreator,
+  DuplicateSystemCategoryDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -32,8 +35,6 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
   switch (dialogName) {
     case GlobalConstants.ABOUT_ELECTRICAL_NAME_DIALOG:
       return create(new AboutDialogCreator(), sysquePopupConfig);
-      case GlobalConstants.CONFIGURATION_EXPORT:
-      return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
     case GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG:
       return create(new ImportScheduleDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CREATE_SYSTEM_NAME_DIALOG:
@@ -42,6 +43,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG:
       return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+    case GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG:
+      return create(new DuplicateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG:
       return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG:
@@ -76,7 +79,10 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ADD_NEW_PROJECT_DIALOG:
       return create(new AddNewProjectDialogCreator(), sysquePopupConfig);
-
+    case GlobalConstants.PROJECT_DATA_DIALOG:
+      return create(new ProjectDataDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.IMPORT_SYSTEMS_DIALOG:
+      return create(new ImportSystemsDialogCreator(), sysquePopupConfig);
     default:
       return null;
   }
