@@ -53,7 +53,7 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
-  fillParams(): void {
+  public fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element: Param) => {
         if (element.name === this.selectedParameter) {
@@ -184,9 +184,12 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public isPushValueChecked(projectParameter: Param): boolean {
-    const result = this.item.oldMaterial?.split(',').filter((x) => x == projectParameter.name);
-    if (this.item.oldMaterial != '' && result.length > 0) {
+    const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
+    if (this.item.pushParameters != '' && result!= undefined && result.length > 0) {
       return true;
+    }
+    else {
+      return false;
     }
   }
 

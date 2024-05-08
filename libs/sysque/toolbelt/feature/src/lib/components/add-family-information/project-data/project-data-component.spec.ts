@@ -8,6 +8,8 @@ import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib
 import { of } from 'rxjs';
 import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysquePopupConfig } from '../../../models/sysque-popup-config';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -71,7 +73,7 @@ describe('ProjectDataComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    oldMaterial: '',
+    pushParameters: '',
     parameters: undefined,
     csvName: '',
   };
@@ -94,6 +96,9 @@ describe('ProjectDataComponent', () => {
     getStorage: jest.fn(),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
+    onModifyMenuItemClick : jest.fn(),
+    updateLocalStorage: jest.fn(),
+    changeDialogDimensions: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -196,7 +201,7 @@ describe('ProjectDataComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-      oldMaterial: '',
+      pushParameters: '',
       parameters: paramList,
       csvName: '',
     };
@@ -568,7 +573,7 @@ describe('ProjectDataComponent', () => {
     expect(component.isOpened).toBe(false);
   });
 
-  it('should return true if the item name is found in the oldMaterial list', () => {
+  it('should return true if the item name is found in the pushParameter list', () => {
     // Arrange
     const item: Param = {
       name: 'param1',
@@ -582,13 +587,36 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    component.item.oldMaterial = 'param1';
+    component.item.pushParameters = 'param1';
 
     // Act
     const result = component.isPushValueChecked(item);
 
     // Assert
     expect(result).toBe(true);
+  });
+
+  it('should return true if the item name is not found in the pushParameter list', () => {
+    // Arrange
+    const item: Param = {
+      name: 'param1',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    component.item.pushParameters = '';
+
+    // Act
+    const result = component.isPushValueChecked(item);
+
+    // Assert
+    expect(result).toBe(false);
   });
 
   it('should update the value of the parameter to an empty string', () => {
@@ -637,4 +665,59 @@ describe('ProjectDataComponent', () => {
     // Assert
     expect(component.projectParameterList.length).toBe(0);
   });
+
+  it('should not modify project data', () => {
+    // Arrange
+    const projectDataItem: Param = {
+      name: '',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    const sysquePopupConfig = new SysquePopupConfig();
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+  
+    // Act
+    component.modifyProjectData(projectDataItem);
+  
+    // Assert
+    expect(component.warningMessage).toBe('Please enter the values for the selected parameter');
+    expect(component.shouldShowAlert).toBe(true);
+   
+  });
+
+it('should modify project data', () => {
+  // Arrange
+  const projectDataItem: Param = {
+    name: 'param',
+    value: 'value1',
+    type: 'type1',
+    category: 'category1',
+    group: 'group1',
+    groupParameterUnder: 'groupParameterUnder1',
+    isInstance: 'isInstance1',
+    isShared: 'isShared1',
+    lstSizes: [],
+    isPushOption: true,
+  };
+  const sysquePopupConfig = new SysquePopupConfig();
+  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+  const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+  const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+
+  // Act
+  component.modifyProjectData(projectDataItem);
+
+  // Assert
+  expect(component.shouldShowAlert).toBe(false);
+  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
+  expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith(520, 625);
+});
 });

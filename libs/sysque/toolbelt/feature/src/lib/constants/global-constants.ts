@@ -361,10 +361,12 @@ export class GlobalConstants {
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
     public static GetAllImportSystems = 'GetAllImportSystems';
     public static GetSystemsFromConfiguration = 'GetSystemsFromConfiguration';
-    public static OnImportSystemsClick = 'OnImportSystemsClick';
+    public static OnSystemManagerItemClick = 'OnSystemManagerItemClick';
     public static ImportSystemsLogic = 'ImportSystemsLogic';
     public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
     public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
+    public static ImportExcelClick: string = 'ImportExcelClick';
+    public static ExportExcelClick: string = 'ExportExcelClick';
 
   //general Keys 
   public static ConduitId: string = 'ConduitId';
