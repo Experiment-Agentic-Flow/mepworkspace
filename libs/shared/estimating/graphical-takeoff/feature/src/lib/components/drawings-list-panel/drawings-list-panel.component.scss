@@ -106,16 +106,18 @@ cdk-virtual-scroll-viewport {
   .actions {
     display: flex;
     gap: 5px;
-    align-items: center;
+    margin-top: 3px;
 
     img {
-      height: 16px;
-      width: 16px;
+      height: 18px;
+      width: 18px;
       vertical-align: inherit;
     }
 
     .open-newTab {
       cursor: pointer;
+      color: $col_neutral_gray_6;
+      font-size: 18px;
     }
   }
 }
