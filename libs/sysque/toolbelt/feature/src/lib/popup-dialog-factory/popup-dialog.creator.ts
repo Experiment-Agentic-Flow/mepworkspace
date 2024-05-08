@@ -2,29 +2,30 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { AboutDialog } from './dialogs/about-dialog';
-import { ImportScheduleDialog } from './dialogs/import-schedule-dialog';
-import { PanelDialog } from './dialogs/paneldata-dialog';
-import { PopupDialog } from './popup-dialog.interface';
-import { CreateSystemCategoryDialog } from './dialogs/create-system-category-dialog';
-import { RenameSystemCategoryDialog } from './dialogs/rename-system-category-dialog';
-import { RemoveSystemCategoryDialog } from './dialogs/remove-system-category-dialog';
-import { ConfigurationLocationDialog } from './dialogs/configuration-location-dialog';
-import { PlaceCouplingDialog } from './dialogs/place-coupling-dialog';
-import { CovertSystemDialog } from './dialogs/convert-system-dialog';
-import { ApplyConduitIdDialog } from './dialogs/apply-conduit-id-dialog';
-import { ApplyEquipmentIdDialog } from './dialogs/apply-equipment-id-dialog';
-import { AddFittingsDialog } from './dialogs/add-fittings-dialog';
-import { ElectricalSettingsDialog } from './dialogs/electrical-settings-dialog';
-import { AnnotationSettingsDialog } from './dialogs/annotation-settings-dialog';
-import { SpecificationSettingsDialog } from './dialogs/specification-settings-dailog';
-import { CableTrayFamilyInformationDialog } from './dialogs/cable-tray-family-information-dialog';
-import { FieldFabFamilyInformationDialog } from './dialogs/field-fab-family-information';
-import { SystemManagerDialog } from './dialogs/system-manager-dialog';
-import { AddNewProjectDialog } from './dialogs/add-new-project-dialog';
-import { ProjectDataDialog } from './dialogs/project-data-dialog';
-import { ImportSystemsDialog } from './dialogs/import-systems-dialog';
+import { SysquePopupConfig } from "../models/sysque-popup-config";
+import { AboutDialog } from "./dialogs/about-dialog";
+import { ImportScheduleDialog } from "./dialogs/import-schedule-dialog";
+import { PanelDialog } from "./dialogs/paneldata-dialog";
+import { PopupDialog } from "./popup-dialog.interface";
+import { CreateSystemCategoryDialog } from "./dialogs/create-system-category-dialog";
+import { RenameSystemCategoryDialog } from "./dialogs/rename-system-category-dialog";
+import { RemoveSystemCategoryDialog } from "./dialogs/remove-system-category-dialog";
+import { ConfigurationLocationDialog } from "./dialogs/configuration-location-dialog";
+import { PlaceCouplingDialog } from "./dialogs/place-coupling-dialog";
+import { CovertSystemDialog } from "./dialogs/convert-system-dialog";
+import { ApplyConduitIdDialog } from "./dialogs/apply-conduit-id-dialog";
+import { ApplyEquipmentIdDialog } from "./dialogs/apply-equipment-id-dialog";
+import { AddFittingsDialog } from "./dialogs/add-fittings-dialog";
+import { ElectricalSettingsDialog } from "./dialogs/electrical-settings-dialog";
+import { AnnotationSettingsDialog } from "./dialogs/annotation-settings-dialog";
+import { SpecificationSettingsDialog } from "./dialogs/specification-settings-dailog";
+import { CableTrayFamilyInformationDialog } from "./dialogs/cable-tray-family-information-dialog";
+import { FieldFabFamilyInformationDialog } from "./dialogs/field-fab-family-information";
+import { SystemManagerDialog } from "./dialogs/system-manager-dialog";
+import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
+import { ProjectDataDialog } from "./dialogs/project-data-dialog";
+import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
+import { DuplicateSystemCategoryDialog } from "./dialogs/duplicate-system-dialog";
 import { AssignProjectDialog } from './dialogs/assign-project-dialog';
 
 export abstract class PopupDialogCreator {
@@ -64,6 +65,13 @@ export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
     return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
   }
+}
+
+//Create an instance for DuplicateSystemCategoryDialog
+export class DuplicateSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new DuplicateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+    }
 }
 
 //Create an instance for PanelDataDialog

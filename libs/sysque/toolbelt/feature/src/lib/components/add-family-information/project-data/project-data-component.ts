@@ -150,10 +150,9 @@ export class ProjectDataComponent implements OnInit {
             projectParameter.category.includes('Cable Tray Runs')))
       ) {
         return true;
-      } else {
-        return false;
       }
     }
+    return false;
   }
 
   public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
@@ -184,10 +183,9 @@ export class ProjectDataComponent implements OnInit {
 
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.item.pushParameters != '' && result!= undefined && result.length > 0) {
+    if (this.item.pushParameters != '' && result != undefined && result.length > 0) {
       return true;
-    }
-    else {
+    } else {
       return false;
     }
   }

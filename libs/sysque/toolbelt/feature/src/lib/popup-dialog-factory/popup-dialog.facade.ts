@@ -26,7 +26,8 @@ import {
   AddNewProjectDialogCreator,
   ProjectDataDialogCreator,
   ImportSystemsDialogCreator,
-  AssignProjectDialogCreator,
+    DuplicateSystemCategoryDialogCreator,
+    AssignProjectDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -43,6 +44,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG:
       return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+    case GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG:
+      return create(new DuplicateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG:
       return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG:

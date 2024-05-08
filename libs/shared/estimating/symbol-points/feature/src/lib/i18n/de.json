@@ -17,5 +17,6 @@
     "cancelButton": "Cancel"
   },
   "noCompanySymbolsAddedMessage": "No company symbols have been added",
-  "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page."
+  "createCustomSymbolsFromTakeoffPageMessage": "You can create custom symbols from the Takeoff page.",
+  "noDataFound": "No symbol points found"
 }
