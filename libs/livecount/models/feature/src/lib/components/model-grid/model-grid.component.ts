@@ -25,11 +25,10 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   models: Model3D[];
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
+  isAddModelsModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);
-  isAddModelsModalVisible = false;
-    
   constructor(
     private newModelListGridConfig: ModelGridConfig,
     private translocoService: TranslocoService,
