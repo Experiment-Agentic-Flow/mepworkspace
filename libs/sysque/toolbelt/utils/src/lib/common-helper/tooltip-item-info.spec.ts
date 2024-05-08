@@ -87,7 +87,14 @@ describe('TooltipItemInfo', () => {
       supportDiscipline: "",
       parameters: [] as any,
       oldMaterial: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -166,7 +173,14 @@ describe('TooltipItemInfo', () => {
       supportDiscipline: "",
       parameters: [] as any,
       oldMaterial: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -245,7 +259,14 @@ describe('TooltipItemInfo', () => {
       supportDiscipline: "",
       parameters: [] as any,
       oldMaterial: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -324,7 +345,14 @@ describe('TooltipItemInfo', () => {
       supportDiscipline: "",
       parameters: [] as any,
       oldMaterial: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -400,7 +428,14 @@ describe('TooltipItemInfo', () => {
       supportDiscipline: "",
       parameters: [] as any,
       oldMaterial: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');

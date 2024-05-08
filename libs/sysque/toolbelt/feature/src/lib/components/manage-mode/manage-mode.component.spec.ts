@@ -79,7 +79,14 @@ describe('ManageModeComponent', () => {
     supportDiscipline: '',
     parameters: undefined,
     oldMaterial: '',
-    csvName: ''
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   beforeEach(async () => {

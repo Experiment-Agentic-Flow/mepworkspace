@@ -1,0 +1,266 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConduitFamilyInformation } from './conduit-family-information.component';
+import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from  "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
+import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+
+describe('ConduitFamilyInformationComponent', () => {
+  let component: ConduitFamilyInformation;
+  let fixture: ComponentFixture<ConduitFamilyInformation>;
+  let addFamilyInformationFacade: any;
+  const item = {
+    descriptionInstance: '',
+    descriptionType: '',
+    id: '',
+    isDefault: false,
+    displayPosition: '',
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    name: '',
+    fittingType: '',
+    connectors: '',
+    shape: '',
+    lengthTooltip: '',
+    manufacturer: '',
+    sizeRange: '',
+    serviceType: '',
+    serviceColor: '',
+    bendRadius: '',
+    leadLength: '',
+    angle: '',
+    category: '',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    defaultFor: '',
+    position: '',
+    specId: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    systemName: '',
+    isFromEdit: false,
+    isFromDuplicate: false,
+    electricalType: '',
+    isClearence: false,
+    partType: '',
+    isWall: false,
+    connectorCount: 0,
+    serviceTypeColor: '',
+    lineWeight: '',
+    linePattern: '',
+    length: '',
+    serviceTypes: [],
+    supportDiscipline: ''
+  };
+
+  const response = {
+    Data: {
+      ServiceTypes: [],
+      ElectricalType: '',
+      IsClearence: false,
+      PartType: '',
+      FittingType: '',
+      Angle: '',
+      IsWall: false,
+      BendType: '',
+      ConnectorCount: 0,
+      ServiceTypeColor: '',
+      LineWeight: '',
+      LinePattern: '',
+      Length: ''
+    },
+    ReturnCode: 0,
+    DialogType: 0
+  };
+
+  beforeEach((() => {
+    const addFamilyInformationFacadeMock = {
+      showWindow: jest.fn(),
+      convertConduitStringToSysqueSizeRangeVM: jest.fn(),
+      convertConduitSysqueSizeRangeVMToString: jest.fn(),
+      getFamilyInformationItem: jest.fn().mockReturnValue(item),
+      getFamilyInformationResponse: jest.fn().mockReturnValue(response),
+      getConduitConnectors: jest.fn(),
+      saveFamilyInformationInXml: jest.fn(),
+      windowResize: jest.fn(),
+      sendClosePopupAction: jest.fn()
+    };
+
+    TestBed.configureTestingModule({
+      declarations: [ConduitFamilyInformation],
+      providers: [
+        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }
+      ]
+    })
+      .compileComponents();
+
+    addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ConduitFamilyInformation);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should have the correct initial properties', () => {
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe('');
+  });
+
+  it('should call showWindow on the facade when ngOnInit is called', () => {
+    component.ngOnInit();
+
+    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
+  });
+
+  it('should call showWindow on the facade when ngOnInit is called', () => {
+    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
+      Data: {
+        ServiceTypes: [],
+        ElectricalType: '',
+        IsClearence: false,
+        PartType: '',
+        FittingType: '',
+        Angle: '',
+        IsWall: false,
+        BendType: '',
+        ConnectorCount: 0,
+        ServiceTypeColor: '',
+        LineWeight: '',
+        LinePattern: '',
+        Length: ''
+      },
+      ReturnCode: 1,
+      DialogType: 0
+    });
+    component.ngOnInit();
+    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+  });
+
+  it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.CONDUIT_NAME_LABEL });
+    expect(component.item.name).toEqual('value1');
+  });
+
+  it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    component.onPropertiesValueChanged({ value: 'value2', label: GlobalConstants.ITEM_TYPE_LABEL });
+    expect(component.item.partType).toEqual('value2');
+  });
+
+  it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    component.onPropertiesValueChanged({ value: 'value3', label: GlobalConstants.MANUFACTURER_LABEL });
+    expect(component.item.manufacturer).toEqual('value3');
+  });
+
+
+  it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
+    expect(component.item.id).toEqual('value4');
+  });
+
+  it('should call onAngleValueChanged when onAngleValueChanged is called', () => {
+    component.onAngleValueChanged({ value: 'value', label: 'value' });
+    expect(component.item.angle).toEqual('value');
+  });
+
+  it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
+    component.item.connectors = 'test x test'
+    component.onConnectorValueChanged({ value: 'value', label: 'C2' });
+    expect(component.item.connectors).toEqual('test x value');
+  });
+
+  it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
+    component.onPanelCircuitClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
+    expect(component.item.panelCircuitChecked).toEqual(true);
+  });
+
+  it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+    component.onAlertCloseButtonClick();
+    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+  });
+
+  it('onHangerSwitchChange should set isHanger to true', () => {
+    component.onHangerSwitchClicked({
+      title: 'title',
+      enabled: true,
+      labelForEnabled: 'on',
+      labelForDisabled: 'off',
+      hasOptionButton: false
+    });
+    expect(component.isSupportDisciplineVisible).toBe(true);
+  });
+
+
+  it('onHangerSwitchChange should set isHanger to false', () => {
+    component.onHangerSwitchClicked({
+      title: 'title',
+      enabled: false,
+      labelForEnabled: 'on',
+      labelForDisabled: 'off',
+      hasOptionButton: false
+    });
+    expect(component.areConnectorsVisible).toBe(false);
+  });
+
+  it('should update length on onLengthValueChanged', () => {
+    component.onLengthValueChanged({ value: '100', label: 'Length' });
+    expect(component.item.length).toEqual('100');
+  });
+
+  it('should call onSupportDisciplineValueChanged when onSupportDisciplineValueChanged is called', () => {
+    component.onSupportDisciplineValueChanged('value');
+    expect(component.item.supportDiscipline).toEqual('value');
+  });
+
+  it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
+    component.onTypeDescriptionValueChanged('value');
+    expect(component.item.descriptionType).toEqual('value');
+  });
+
+  it('should call onInstanceDescriptionValueChanged when onInstanceValueChanged is called', () => {
+    component.onInstanceDescriptionValueChanged('value');
+    expect(component.item.descriptionInstance).toEqual('value');
+  });
+
+  it('should update serviceType on onServiceTypeValueChanges', () => {
+    component.onServiceTypeValueChanges('ServiceType1');
+    expect(component.item.serviceType).toEqual('ServiceType1');
+  });
+
+  it('should update sizeRange on onSizeRangeSelectedItems', () => {
+    const sizeRangeItems = [{ id: 1, isChecked: 0 }, { id: 2, isChecked: 0 }];
+    component.dataGrid.sizeRangeItems = sizeRangeItems;
+    component.onSizeRangeSelectedItems([{ id: 1 }]);
+    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 }, { id: 2, isChecked: 0 }]);
+  });
+
+  it('should not call saveFamilyInformationInXml when validateInput returns false', () => {
+    component.doneClick();
+    expect(addFamilyInformationFacade.saveFamilyInformationInXml).not.toHaveBeenCalled();
+  });
+
+});

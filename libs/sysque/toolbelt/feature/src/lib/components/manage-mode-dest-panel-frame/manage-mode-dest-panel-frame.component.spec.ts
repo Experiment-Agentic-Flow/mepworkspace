@@ -84,7 +84,14 @@ describe('ManageModePanelFrameComponent', () => {
     supportDiscipline: '',
     parameters: undefined,
     oldMaterial: '',
-    csvName: ''
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   const item2: Item = {
@@ -149,7 +156,14 @@ describe('ManageModePanelFrameComponent', () => {
     supportDiscipline: '',
     parameters: undefined,
     oldMaterial: '',
-    csvName: ''
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',
