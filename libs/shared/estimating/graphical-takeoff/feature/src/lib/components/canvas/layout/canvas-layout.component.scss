@@ -81,3 +81,12 @@ i[role='button'] {
   height: 100%;
   overflow: hidden;
 }
+
+#left-canvas-shadow {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  height: 100%;
+  width: 1px;
+  box-shadow: -8px 0px 8px 8px #3635454d;
+}

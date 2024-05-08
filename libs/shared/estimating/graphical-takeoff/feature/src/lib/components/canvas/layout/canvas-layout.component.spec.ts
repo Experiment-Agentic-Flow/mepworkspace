@@ -42,17 +42,17 @@ describe('CanvasLayoutComponent', () => {
 
   describe('constructor', () => {
     it('should get sizes from local storage if available', () => {
-      localStorageService.set(SIZES_STORAGE_KEY, [40, 60]);
+      localStorageService.set(SIZES_STORAGE_KEY, [300, '*']);
 
       createComponent();
 
-      expect(component.sizes).toEqual([40, 60]);
+      expect(component.sizes).toEqual([300, '*']);
     });
 
     it('should set default sizes if not available in local storage', () => {
       createComponent();
 
-      expect(component.sizes).toEqual([14, 86]);
+      expect(component.sizes).toEqual([225, '*']);
     });
   });
 
@@ -70,12 +70,12 @@ describe('CanvasLayoutComponent', () => {
   describe('onDragEnd', () => {
     it('should remember sizes and save to local storage', () => {
       createComponent();
-      const dragEndData = { sizes: [10, 90] } as IOutputData;
+      const dragEndData = { sizes: [500, '*'] } as IOutputData;
 
       component.onDragEnd(dragEndData);
 
-      expect(component.sizes).toEqual([10, 90]);
-      expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([10, 90]);
+      expect(component.sizes).toEqual([500, '*']);
+      expect(localStorageService.get(SIZES_STORAGE_KEY)).toEqual([500, '*']);
     });
   });
 });
