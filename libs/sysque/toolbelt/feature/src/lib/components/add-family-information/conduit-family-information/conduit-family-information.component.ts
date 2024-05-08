@@ -178,7 +178,6 @@ export class ConduitFamilyInformation implements OnInit {
     if (itemConnectors === undefined || itemConnectors === null || itemConnectors === '') {
       return;
     }
-    this.areConnectorsVisible = true;
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
     const selectedConnectors = itemConnectors?.split(' x ');
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();

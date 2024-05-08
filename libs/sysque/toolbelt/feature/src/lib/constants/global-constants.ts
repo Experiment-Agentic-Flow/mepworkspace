@@ -198,6 +198,7 @@ export class GlobalConstants {
   public static INSTANCE_DESCRIPTION_LABEL: string = 'Instance Description';
   public static TYPE_DESCRIPTION_LABEL: string = 'Type Description';
   public static PROJECT_DATA_LABEL: string = 'Project Data';
+  public static PANEL_CIRCUIT_LABEL: string = 'Panel Circuit';
   public static WALL_TYPE_LABEL: string = 'Wall Type';
   public static SIZE_RANGE_LABEL: string = 'Size Range';
   public static HANGER_LABEL: string = 'Hanger';
