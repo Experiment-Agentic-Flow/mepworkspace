@@ -29,6 +29,7 @@ import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -48,6 +49,10 @@ describe('DrawingGridComponent', () => {
   let fixture: ComponentFixture<DrawingGridComponent>;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
+
+  let LicenseFacadeStub = <any>{
+    featureFlagData$: of({}),
+  };
 
   const router: Router = <any>{
     navigate() {},
@@ -194,6 +199,7 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -1637,6 +1643,31 @@ describe('DrawingGridComponent', () => {
         component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
+      });
+    });
+
+    describe('Version Drawings button', () => {
+      it('should not display the button when the feature flag is not present', () => {
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeFalsy();
+      });
+
+      it('should display the button when the feature flag is true', () => {
+        LicenseFacadeStub = <any>{
+          featureFlagData$: of({TruEst_LC_BatchDrawingVersioning: true}),
+        };
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeTruthy();
       });
     });
   });
