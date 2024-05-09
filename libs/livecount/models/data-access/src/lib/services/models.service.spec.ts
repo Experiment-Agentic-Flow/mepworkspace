@@ -75,6 +75,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        itemTypes: [],
       };
       subject.addOrUpdateModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -131,6 +132,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        itemTypes: [],
       };
 
       subject.deleteModel(model).subscribe();
@@ -155,6 +157,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
+        itemTypes: [],
       };
       subject.add3DModelTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

@@ -331,6 +331,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       thumbnailPath: '',
       createdDate: '',
       status: '',
+      itemTypes: [],
     };
     it('should set activeDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
       drawingsFacadeStub.selectedDrawing$ = of(drawing);
