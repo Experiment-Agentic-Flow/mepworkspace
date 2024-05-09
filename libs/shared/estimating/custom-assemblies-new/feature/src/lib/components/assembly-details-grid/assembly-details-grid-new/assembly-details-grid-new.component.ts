@@ -131,7 +131,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     const updateAssemblyItem = event.data as AssemblyItemUi;
-    this.assembliesFacade.updateAssemblyItem({
+    this.assembliesFacade.updateAssemblyItemNew({
       id: updateAssemblyItem.id,
       quantity: updateAssemblyItem.quantity,
       frequency: updateAssemblyItem.frequency,

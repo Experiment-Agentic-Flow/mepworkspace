@@ -360,6 +360,8 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({ assemblyItems: assemblyItems }));
   });
 
+  
+
   describe('deleteAssemblyItem', () => {
     it('should dispatch an action to delete assembly item', () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -374,6 +376,16 @@ describe('AssembliesFacade', () => {
   describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
+
+      subject.updateAssemblyItem('1', 10);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({ id: '1', quantity: 10 }));
+    });
+  });
+
+  describe('updateAssemblyItemNew', () => {
+    it(`should dispatch an action to update item quantity `, () => {
+      const subject = TestBed.inject(AssembliesFacade);
       const assemblyUpdate : AssemblyItemUpdate = {
         id: '1',
         quantity: 10.23,
@@ -381,9 +393,9 @@ describe('AssembliesFacade', () => {
         calculationBase: CalculationBaseType.Absolute,
       };
 
-      subject.updateAssemblyItem(assemblyUpdate);
+      subject.updateAssemblyItemNew(assemblyUpdate);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate}));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItemNew({assemblyItemUpdate: assemblyUpdate}));
     });
   });
 
