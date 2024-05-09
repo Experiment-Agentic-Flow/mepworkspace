@@ -92,7 +92,7 @@ describe('AddFittingPopupComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: "",
     csvName: '',
     centerRadius: '',
     height: '',
