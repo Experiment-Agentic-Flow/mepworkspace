@@ -33,16 +33,19 @@
   }
 }
 
-#drawings-list-virtual-scroll {
-  flex: 1 1 auto;
-
-  ::-webkit-scrollbar {
-    width: 1px;
-  }
-}
-
 cdk-virtual-scroll-viewport {
-  height: 100%;
+  flex: 1 1 auto;
+  min-height: 100px;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
 }
 
 :host ::ng-deep cdk-virtual-scroll-viewport {

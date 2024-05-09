@@ -27,6 +27,16 @@
   flex: 1 1 0;
   overflow: auto;
   min-height: 48px;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
 }
 
 .view-container {
