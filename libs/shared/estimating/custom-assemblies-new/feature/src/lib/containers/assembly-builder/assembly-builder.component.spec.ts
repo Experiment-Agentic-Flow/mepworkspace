@@ -68,7 +68,8 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
     stateService = MockService(StateService, {
-      selectedCustomerId$: EMPTY
+      selectedCustomerId$: EMPTY,
+      assemblyItemsEnhancements$: of(false),
     });
 
     const translocoServiceStub: TranslocoService = <any>{

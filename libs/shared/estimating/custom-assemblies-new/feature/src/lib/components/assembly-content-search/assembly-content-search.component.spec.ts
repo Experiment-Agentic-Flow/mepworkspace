@@ -27,6 +27,7 @@ describe('AssemblyContentSearchComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     contentProviders$: EMPTY,
+    assemblyItemsEnhancements$: of(false)
   });
 
   const toastServiceStub = MockService(MepToastService, {
