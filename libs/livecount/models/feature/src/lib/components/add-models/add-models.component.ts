@@ -96,7 +96,7 @@ export class AddModelsComponent {
     this.close.emit();
   }
 
-  addModels() {
+  addModel() {
     this.close.emit();
 
     this.modelsFilesOrFolders$

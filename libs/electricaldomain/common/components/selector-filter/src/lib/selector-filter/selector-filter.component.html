@@ -1,0 +1,12 @@
+<div class="selector-container">
+    <modus-accordion class="selector-accordion">
+        <modus-accordion-item [headerText]=header class="selector-accordion">
+            <mat-list [id]="filterId" role="list" class="selector-list">
+                <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options" style="display: block;">
+                    <modus-checkbox #cbx size="small" class="selector-cb-item" [checked]="filterOption.isSelected" [label]="filterOption.displayValue"
+                        (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>
+                </mat-list-item>
+            </mat-list>
+        </modus-accordion-item>
+    </modus-accordion>
+</div>
