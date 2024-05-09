@@ -5,12 +5,11 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import {
-  defaultLinkToolbarItem,
   defaultSecondaryButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
@@ -74,7 +73,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((userId) => {
         this.userId = userId;
-        this.stateService.duplicateEstimateHubConnection(userId);
+        this.stateService.createEstimateHubConnection(userId);
       });
   }
 
@@ -112,7 +111,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.stateService.disconnectDuplicateEstimateHub(this.userId);
+    this.stateService.disconnectCreateEstimateHub(this.userId);
 
     this.unsubscribe.next();
   }
