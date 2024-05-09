@@ -173,7 +173,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     }
 
     if(this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length 
+      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length 
       ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 

@@ -188,8 +188,8 @@ describe('AssemblyContentSearchComponent', () => {
     expect(spyAddItem).toBeCalledTimes(0);
     expect(toastService.error).toBeCalledTimes(1);
   });
-  describe('onContentSearchReady- Topaz item', () => {
 
+  describe('onContentSearchReady- Topaz item', () => {
     const expectedAssemblyItemUndefinedValues: AssemblyItemUi = {
       id: fakeGuid,
       source: ItemSourceType.Topaz,
@@ -224,7 +224,7 @@ describe('AssemblyContentSearchComponent', () => {
       sourceId: 'component ID',
       quantity: 1,
       frequency: 1,
-      calculationBase: CalculationBaseType.Count,
+      calculationBase: CalculationBaseType.Length,
       measureType: MeasureType.Length,
       itemDescription: 'description',
       size: '1/2',
@@ -321,7 +321,12 @@ describe('AssemblyContentSearchComponent', () => {
       { expected: expectedAssemblyItemNoLaborQty, item: itemNoLaborQty, message: "should use the priceQuantity value when an topaz search result with no laborQuantity value is added" },
     ].forEach(testCase =>
       it(testCase.message, () => {
+
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
+
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+        fixture.detectChanges();
         const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
         assembliesFacade.assemblyItems$ = of([assemblyItem]);
@@ -380,7 +385,7 @@ describe('AssemblyContentSearchComponent', () => {
       sourceId: 'component ID',
       quantity: 1,
       frequency: 1,
-      calculationBase: CalculationBaseType.Count,
+      calculationBase: CalculationBaseType.Length,
       measureType: MeasureType.Length,
       itemDescription: 'description',
       size: '1/2',
@@ -450,6 +455,22 @@ describe('AssemblyContentSearchComponent', () => {
       laborUnit: 7
     };
 
+    const expectedAssemblyCustomLenghtItemNoLaborQty: AssemblyItemUi = {
+      id: fakeGuid,
+      source: ItemSourceType.ContentListManager,
+      sourceId: 'component ID',
+      quantity: 1,
+      frequency: 1,
+      calculationBase: CalculationBaseType.Length,
+      measureType: MeasureType.Length,
+      itemDescription: 'description',
+      size: '1/2',
+      price: 2,
+      labor: 3,
+      priceUnit: 7,
+      laborUnit: 7
+    };
+
     const customItemNoLaborQty = {
       id: 'component ID',
       description: 'description',
@@ -460,6 +481,20 @@ describe('AssemblyContentSearchComponent', () => {
         priceQuantity: 7,
         laborQuantity: 0,
         measureType: MeasureType.Count,
+        modelSources: ['buildingData'],
+      }
+    };
+
+    const customLenghtItemNoLaborQty = {
+      id: 'component ID',
+      description: 'description',
+      itemProps: {
+        size: '1/2',
+        unitPrice: 2,
+        laborHours: 3,
+        priceQuantity: 7,
+        laborQuantity: 0,
+        measureType: MeasureType.Length,
         modelSources: ['buildingData'],
       }
     };
@@ -482,9 +517,15 @@ describe('AssemblyContentSearchComponent', () => {
       { expected: expectedAssemblyCustomItemProvidedValue, item: customItemProvidedValue, message: "should use the provided values when an custom item search result with values is added" },
       { expected: expectedAssemblyCustomItemNoPriceQty, item: customItemNoPriceQty, message: "should use the laborQuantity value when an custom item search result with no priceQuantity value is added" },
       { expected: expectedAssemblyCustomItemNoLaborQty, item: customItemNoLaborQty, message: "should use the priceQuantity value when an custom item search result with no laborQuantity value is added" },
+      { expected: expectedAssemblyCustomLenghtItemNoLaborQty, item: customLenghtItemNoLaborQty, message: "should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added" },
     ].forEach(testCase =>
       it(testCase.message, () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
+
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+        fixture.detectChanges();
+
         const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
         assembliesFacade.assemblyItems$ = of([assemblyItem]);
         const addAssemblyItemSpy = jest.spyOn(assembliesFacade, 'addAssemblyItem');
