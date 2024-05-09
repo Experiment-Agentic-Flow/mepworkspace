@@ -83,7 +83,7 @@ describe('ManageModePanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -148,7 +148,7 @@ describe('ManageModePanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
   const destState: SysqueElectricalState = {

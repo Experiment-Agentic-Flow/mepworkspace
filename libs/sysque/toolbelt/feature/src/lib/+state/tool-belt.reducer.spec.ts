@@ -234,7 +234,7 @@ describe('ToolBelt Reducer', () => {
         serviceTypes: [],
         supportDiscipline: '',
         parameters: undefined,
-        oldMaterial: '',
+        pushParameters: '',
         csvName: ''
       },
     ];

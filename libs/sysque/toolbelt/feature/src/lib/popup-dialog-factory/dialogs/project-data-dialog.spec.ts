@@ -25,9 +25,9 @@ describe('ProjectDataDialog', () => {
     expect(sysquePopupConfig.width).toBe(600);
   });
 
-  it('should set height to 620', () => {
+  it('should set height to 590', () => {
     projectDataDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.height).toBe(620);
+    expect(sysquePopupConfig.height).toBe(590);
   });
 
   it('should set componentTitle to "Project Data"', () => {

@@ -94,7 +94,7 @@ describe('ManageModePanelFrameFacade', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -422,7 +422,7 @@ describe('ManageModePanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const mockResult: Item[] = [result];
@@ -577,7 +577,7 @@ describe('ManageModePanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
 
