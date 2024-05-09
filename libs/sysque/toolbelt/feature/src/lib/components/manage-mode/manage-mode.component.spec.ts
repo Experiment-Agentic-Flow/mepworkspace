@@ -78,7 +78,7 @@ describe('ManageModeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 

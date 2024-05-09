@@ -108,7 +108,7 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -173,7 +173,7 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
   const item: Item = {
@@ -236,7 +236,7 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -350,7 +350,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     }; 
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
@@ -421,7 +421,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     }; 
     const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
@@ -503,7 +503,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
@@ -574,7 +574,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
@@ -645,7 +645,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
@@ -716,7 +716,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
@@ -821,7 +821,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
@@ -960,7 +960,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     component.updateMenuItems(item);
@@ -1036,7 +1036,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     component.updateMenuItems(item);
@@ -1107,7 +1107,7 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     component.updateMenuItems(item);
