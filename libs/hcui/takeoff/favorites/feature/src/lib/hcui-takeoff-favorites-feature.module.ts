@@ -8,23 +8,12 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { FavoriteTakeoffSearchComponent } from './container/favorite-takeoff-search.component';
 import { featureScopeFactory } from './transloco.scope';
 
-export const featureRoutes: Route[] = [
-  {
-    path: 'favorite-takeoff',
-    component: FavoriteTakeoffSearchComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffLibraryFeatureModule,
     HcuiTakeoffAssembliesFeatureModule,
-    RouterModule.forChild(featureRoutes),
     TranslocoModule
   ],
   providers: [

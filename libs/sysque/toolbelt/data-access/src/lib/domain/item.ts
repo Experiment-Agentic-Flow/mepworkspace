@@ -76,7 +76,7 @@ export interface Item {
     serviceTypes: ServiceType[];
     supportDiscipline: string;
     parameters: Parameters;
-    oldMaterial: string;
+    pushParameters: string;
     csvName: string;
 }
 

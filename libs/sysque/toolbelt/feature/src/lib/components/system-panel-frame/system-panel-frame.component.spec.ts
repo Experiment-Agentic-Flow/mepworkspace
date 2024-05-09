@@ -684,6 +684,20 @@ describe('SystemPanelFrameComponent', () => {
     expect(selectSystemsSpy).toHaveBeenCalled();
   });
 
+  it('should call updateSystemList and selectSystems when the event key is SYSTEM_DUPLICATED_SUCCESS', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
+    });
+
+    const updateSystemListSpy = jest.spyOn(facade, 'updateSystemList');
+    const selectSystemsSpy = jest.spyOn(facade, 'selectSystems').mockReturnValue(of([]));
+
+    component.storageEventListener(event);
+
+    expect(updateSystemListSpy).toHaveBeenCalled();
+    expect(selectSystemsSpy).toHaveBeenCalled();
+  });
+
   it('should enable apply button when storage event key is GlobalConstants.ELEMENT_SELECTION_STATUS', () => {
     // Arrange
     const event = new StorageEvent('storage', {
