@@ -25,8 +25,8 @@ describe('AllEstimatesComponent', () => {
       get isOnManageEstimate$() {
         return of({});
       },
-      disconnectCreateEstimateHub(userId: string) { },
-      createEstimateHubConnection(userId: string) { },
+      disconnectCreateEstimateHub(userId: string) {},
+      createEstimateHubConnection(userId: string) {},
     };
 
     stateServiceStub = <StateService>{
@@ -45,7 +45,7 @@ describe('AllEstimatesComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       declarations: [AllEstimatesComponent, HcuiAllEstimateGridStubComponent],
@@ -96,19 +96,17 @@ describe('AllEstimatesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should call duplicateEstimateHubConnection from estimatesFacade', () => {
+    it('should call createEstimateHubConnection from estimatesFacade', () => {
       const userId = 'user-id';
       spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
       fixture = TestBed.createComponent(AllEstimatesComponent);
       fixture.detectChanges();
 
-      expect(estimateFacadeStub.duplicateEstimateHubConnection).toHaveBeenCalledWith(userId);
+      expect(estimateFacadeStub.createEstimateHubConnection).toHaveBeenCalledWith(userId);
     });
 
-    [
-      true, false
-    ].forEach((isOnManageEstimate) => {
+    [true, false].forEach((isOnManageEstimate) => {
       it('should set isOnManageEstimate based on value from estimatesFacade', () => {
         spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
 
@@ -121,8 +119,7 @@ describe('AllEstimatesComponent', () => {
     });
   });
 
-  [true, false]
-  .forEach((isOnManageEstimate) => {
+  [true, false].forEach((isOnManageEstimate) => {
     it('should check if component can be deactivated based on isOnManageEstimate', () => {
       spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
 
