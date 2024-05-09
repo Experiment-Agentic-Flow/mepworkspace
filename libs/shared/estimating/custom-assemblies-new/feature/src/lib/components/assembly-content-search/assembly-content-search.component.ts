@@ -132,6 +132,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       laborUnit: laborUnit
     };
 
+    //Set the correct calculation base if the feature flag is enabled
     if(this.assemblyItemsEnhancements) {
       assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length 
       ? CalculationBaseType.Length : CalculationBaseType.Count;
@@ -172,6 +173,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       laborUnit: laborUnit
     }
 
+    //Set the correct calculation base if the feature flag is enabled
     if(this.assemblyItemsEnhancements) {
       assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length 
       ? CalculationBaseType.Length : CalculationBaseType.Count;
