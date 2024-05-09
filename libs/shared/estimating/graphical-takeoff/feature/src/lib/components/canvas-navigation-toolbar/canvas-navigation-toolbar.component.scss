@@ -15,7 +15,9 @@
     cursor: pointer;
   }
 
+  top: 50%; /* fallback for old browsers that don't support max() */
   top: max(240px, 50%);
+
   -ms-transform: translateY(-50%);
   transform: translateY(-50%);
 }
