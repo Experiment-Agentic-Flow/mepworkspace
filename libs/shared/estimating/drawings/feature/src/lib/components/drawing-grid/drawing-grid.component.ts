@@ -19,13 +19,15 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -54,6 +56,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   selectedEstimateName: string;
   expandedRows = [];
+  batchDrawingVersioningIsEnabled = false;
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -101,9 +104,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
+    private readonly licenseFacade: LicenseFacade,
     private dialogService: MepDialogService,
     private router: Router
   ) {
+    this.licenseFacade.featureFlagData$.subscribe((data) => {
+      this.batchDrawingVersioningIsEnabled = data.TruEst_LC_BatchDrawingVersioning;
+    });
+    //this.batchDrawingVersioningIsEnabled = data.TruEst_LC_BatchDrawingVersioning;
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
@@ -297,6 +305,24 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
     });
+    if (this.batchDrawingVersioningIsEnabled) {
+      this.gridOptions.toolbarOptions.items.unshift({
+        id: 'spacer1',
+      });
+      this.gridOptions.toolbarOptions.items.unshift({
+        id: 'spacer2',
+      });
+      this.gridOptions.toolbarOptions.items.unshift({
+        id: 'spacer3',
+      });
+      this.gridOptions.toolbarOptions.items.unshift({
+        ...defaultCustomButtonToolbarItem,
+        id: 'versionDrawingsMenuButton',
+        disableItem$: of(this.drawings?.length > 0),
+        tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
+        imageSrc: 'assets/estimation/images/version-drawings.svg',
+      });
+    };
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
