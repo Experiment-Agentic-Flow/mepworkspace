@@ -202,7 +202,7 @@ describe('ElectricalSettingsFacade', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: undefined,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: "",
       centerRadius: "",
       height: "",
