@@ -59,7 +59,7 @@ describe('SettingsToolbarComponent', () => {
   });
 
   it('should emit selectedArea on selectActiveArea', () => {
-    const emitSpy = spyOn(component.selectedSettingEmitter, 'emit');
+    const emitSpy = jest.spyOn(component.selectedSettingEmitter, 'emit');
     let selectedLink = 'performance';
 
     component.selectLink(selectedLink);
@@ -71,25 +71,25 @@ describe('SettingsToolbarComponent', () => {
     component.sections = toolbarData;
 
     fixture.detectChanges();
-    const sections = fixture.nativeElement.querySelectorAll('.nav-submenu');
+    const sections = fixture.debugElement.queryAll(By.css('.nav-submenu'));
 
     expect(sections.length).toBe(2);
-    expect(sections[0].innerText).toEqual('settings.canvasSettings.userSettings');
-    expect(sections[1].innerText).toEqual('settings.canvasSettings.companySettings');
+    expect(sections[0].nativeElement.innerHTML).toEqual('settings.canvasSettings.userSettings');
+    expect(sections[1].nativeElement.innerHTML).toEqual('settings.canvasSettings.companySettings');
   });
 
   it('should populate the menu with all the links', () => {
     component.sections = toolbarData;
 
     fixture.detectChanges();
-    const links = fixture.nativeElement.querySelectorAll('.navigation-link');
+    const links = fixture.debugElement.queryAll(By.css('.navigation-link'));
 
     expect(links.length).toBe(5);
-    expect(links[0].innerText).toEqual('settings.' + 'takeoff');
-    expect(links[1].innerText).toEqual('settings.' + 'scales');
-    expect(links[2].innerText).toEqual('settings.' + 'takeoff');
-    expect(links[3].innerText).toEqual('settings.' + 'scales');
-    expect(links[4].innerText).toEqual('settings.' + 'styles');
+    expect(links[0].nativeElement.innerHTML).toContain('settings.takeoff');
+    expect(links[1].nativeElement.innerHTML).toContain('settings.scales');
+    expect(links[2].nativeElement.innerHTML).toContain('settings.takeoff');
+    expect(links[3].nativeElement.innerHTML).toContain('settings.scales');
+    expect(links[4].nativeElement.innerHTML).toContain('settings.styles');
   });
 
   it('the menu should be empty when there is no data', () => {

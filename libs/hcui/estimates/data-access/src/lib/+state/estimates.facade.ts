@@ -20,7 +20,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
-  duplicateEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getDuplicateEstimateInformation);
+  createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
 
   constructor(
@@ -38,16 +38,16 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.createEstimateWithWbs({ estimate }));
   }
 
-  duplicateEstimate(
-    estimateIdToCopyFrom: string,
+  createEstimateJob(
+    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
     userId?: string,
     projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
   ) {
     this.store.dispatch(
-      HcuiEstimateActions.duplicateEstimate({
-        estimateIdToCopyFrom: estimateIdToCopyFrom,
+      HcuiEstimateActions.createEstimateJob({
+        templateEstimateId: templateEstimateId,
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
@@ -56,7 +56,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     );
   }
 
-  duplicateEstimateHubConnection(userId: string) {
+  createEstimateHubConnection(userId: string) {
     const hub = {
       url: `${this.copyJobSagaHub.url}?userId=${userId}`,
       hubName: this.copyJobSagaHub.hubName,
@@ -65,7 +65,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
 
-  disconnectDuplicateEstimateHub(userId: string) {
+  disconnectCreateEstimateHub(userId: string) {
     const hub = {
       url: `${this.copyJobSagaHub.url}?userId=${userId}`,
       hubName: this.copyJobSagaHub.hubName,

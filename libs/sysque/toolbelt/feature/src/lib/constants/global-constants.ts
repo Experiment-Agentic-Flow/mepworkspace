@@ -15,6 +15,7 @@ export class GlobalConstants {
     public static RENAME_CATEGORY_NAME_DIALOG: string = 'Rename Category';
     public static REMOVE_CATEGORY_NAME_DIALOG: string = 'Remove Category';
     public static APPLY_PANEL_DATA_NAME_DIALOG: string = 'Apply Panel/Circuit Data';
+    public static CONFIGURATION_EXPORT_DIALOG: string = 'Configuration Export';
     public static CONFIGURATION_LOCATION_NAME_DIALOG: string = 'Configuration Location';
     public static PLACE_COUPLING_DIALOG: string = 'Place Coupling';
     public static CONVERT_SYSTEM_DIALOG: string = 'Convert System';
@@ -74,109 +75,109 @@ export class GlobalConstants {
     public static SELECTED_SYSTEM_NAME: string = "SelectedSystemName";
     static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = "dockablePanelDataFittingCount";
 
-    //#region Annotation Settings data
+  //#region Annotation Settings data
 
-    //local storage keys for annotation settings
-    // all data from xml file
-    public static ANNOTATION_SETTINGS_DATA_FROM_XML_NAME: string = "annotationSettingsDataFromXML";
+  //local storage keys for annotation settings
+  // all data from xml file
+  public static ANNOTATION_SETTINGS_DATA_FROM_XML_NAME: string = "annotationSettingsDataFromXML";
 
-    public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "GetAnnotationSettingsInfo";
-    public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
-    public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
-    public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
-    public static IS_CURRENT_SELECTION_VALID_METHOD_NAME: string = "IsCurrentSelectionValid";
-    public static APPLY_DATA_METHOD_NAME: string = "ApplyData";
+  public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "GetAnnotationSettingsInfo";
+  public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME: string = "SaveAnnotationSettingsInfo";
+  public static GET_DISPLAY_UNITS_METHOD_NAME: string = "GetDisplayUnits";
+  public static GET_TAG_LOCATION_PATH_METHOD_NAME: string = "GetTagLocationPath";
+  public static IS_CURRENT_SELECTION_VALID_METHOD_NAME: string = "IsCurrentSelectionValid";
+  public static APPLY_DATA_METHOD_NAME: string = "ApplyData";
 
-    // cable tray data selections from local storage
-    public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
-    public static CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME = 'cableTrayElevationDataSelection';
-    public static CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME = 'cableTrayItemNumberDataSelection';
-    public static CABLE_TRAY_SPOOL_DATA_SELECTION_NAME = 'cableTraySpoolDataSelection';
+  // cable tray data selections from local storage
+  public static CABLE_TRAY_SIZE_DATA_SELECTION_NAME = 'cableTraySizeDataSelection';
+  public static CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME = 'cableTrayElevationDataSelection';
+  public static CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME = 'cableTrayItemNumberDataSelection';
+  public static CABLE_TRAY_SPOOL_DATA_SELECTION_NAME = 'cableTraySpoolDataSelection';
 
-    // conduit data selections from local storage
-    public static CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME = 'conduitSettingsSizeDataSelection';
-    public static CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME = 'conduitSettingsElevationDataSelection';
-    public static CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME = 'conduitSettingsItemNumberDataSelection';
-    public static CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME = 'conduitSettingsSpoolDataSelection';
+  // conduit data selections from local storage
+  public static CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME = 'conduitSettingsSizeDataSelection';
+  public static CONDUIT_SETTINGS_ELEVATION_DATA_SELECTION_NAME = 'conduitSettingsElevationDataSelection';
+  public static CONDUIT_SETTINGS_ITEM_NUMBER_DATA_SELECTION_NAME = 'conduitSettingsItemNumberDataSelection';
+  public static CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME = 'conduitSettingsSpoolDataSelection';
 
-    //tag states from local storage
-    public static CABLE_TRAY_TAGS_STATE = "cableTrayTagsState";
-    public static CONDUIT_SETTINGS_TAGS_STATE = "conduitSettingsTagsState";
-
-
-    // annotation settings tab names
-    public static CONDUIT_SETTINGS_TAB_NAME: string = "ConduitSettings";
-    public static CABLE_TRAY_TAB_NAME: string = "CableTray";
-
-    // annotation settings tag label names
-    public static SIZE_TAG_NAME: string = "Size Tag";
-    public static ELEVATION_TAG_NAME: string = "Elevation Tag";
-    public static ITEM_NUMBER_TAG_NAME: string = "Item Number Tag";
-    public static SPOOL_TAG_NAME: string = "Spool Tag";
-
-    // annotation settings names from xml
-    public static SIZE_ANNOTATION_NAME: string = "Size";
-    public static ELEVATION_ANNOTATION_NAME: string = "Elevation";
-    public static ITEM_NUMBER_ANNOTATION_NAME: string = "Item No";
-    public static SPOOL_ANNOTATION_NAME: string = "Spool";
-
-    // annotation settings placement label names
-    public static PLACEMENT_LABEL: string = "Placement";
-    public static DEFAULT: string = "Default";
-    public static ABOVE: string = "Above";
-    public static CENTER: string = "Center";
-    public static BELOW: string = "Below";
-
-    // annotation settings offset label names
-    public static OFFSET_LABEL: string = "Offset";
-    public static X_OFFSET: string = "X-Offset";
-    public static Y_OFFSET: string = "Y-Offset";
-
-    // annotation settings occurrence label names
-    public static OCCURRENCE_LABEL: string = "Occurrence";
-    public static AT_SIZE_CHANGE: string = "At Size Change";
-    public static AT_ELEVATION_CHANGE: string = "At Elevation Change";
-    public static UPON_SIZE_OR_DIRECTION_CHANGE: string = "Upon Size or Direction Change";
-    public static PER_SPOOL: string = "Per Spool";
-
-    // annotation settings occurrence label names from xml
-    public static DIRECTION: string = "Direction";
-    public static SIZE_CHANGE: string = "Size Change";
-    public static ELEVATION_CHANGE: string = "Elevation Change";
-    public static ONE_ITEM: string = "One Item";
-
-    // annotation settings properties label names
-    public static PROPERTIES_LABEL: string = "Properties";
-    public static SHOW_LEADER: string = "Show Leader";
-    public static HORIZONTAL_TEXT: string = "Horizontal Text";
-    public static SHOW_BORDER: string = "Show Border";
-
-    // from xml file
-    public static TRUE: string = "True";
-    public static FALSE: string = "False";
-
-    // annotation settings ignore straights under label names
-    public static IGNORE_STRAIGHTS_LABEL: string = "Ignore straights under";
-
-    // annotation settings location label names
-    public static SIZE_LOCATION_LABEL: string = "Size Tag Location";
-    public static ELEVATION_LOCATION_LABEL: string = "Elevation Tag Location";
-    public static ITEM_NUMBER_LOCATION_LABEL: string = "Item Number Tag Location";
-    public static SPOOL_LOCATION_LABEL: string = "Spool Tag Location";
+  //tag states from local storage
+  public static CABLE_TRAY_TAGS_STATE = "cableTrayTagsState";
+  public static CONDUIT_SETTINGS_TAGS_STATE = "conduitSettingsTagsState";
 
 
-    // annotation settings fitting location label names
-    public static SIZE_FITTING_LOCATION_LABEL: string = "Fitting Size Tag Location";
-    public static ELEVATION_FITTINGS_LOCATION_LABEL: string = "Fittings Elevation Tag Location";
-    public static ITEM_NUMBER_FITTINGS_LOCATION_LABEL: string = "Fittings Item Number Tag Location";
-    public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
+  // annotation settings tab names
+  public static CONDUIT_SETTINGS_TAB_NAME: string = "ConduitSettings";
+  public static CABLE_TRAY_TAB_NAME: string = "CableTray";
 
-    // annotation settings messages
-    public static APPLY_DATA_SUCCESS: string = "Annotation Applied successfully.";
-    public static PLEASE_SELECT_ONE_ELEMENT: string = "Please select at least one element.";
-    public static VIEW_3D_UNLOCKED: string = "3D View is unlocked.";
-    public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
-    //#endregion
+  // annotation settings tag label names
+  public static SIZE_TAG_NAME: string = "Size Tag";
+  public static ELEVATION_TAG_NAME: string = "Elevation Tag";
+  public static ITEM_NUMBER_TAG_NAME: string = "Item Number Tag";
+  public static SPOOL_TAG_NAME: string = "Spool Tag";
+
+  // annotation settings names from xml
+  public static SIZE_ANNOTATION_NAME: string = "Size";
+  public static ELEVATION_ANNOTATION_NAME: string = "Elevation";
+  public static ITEM_NUMBER_ANNOTATION_NAME: string = "Item No";
+  public static SPOOL_ANNOTATION_NAME: string = "Spool";
+
+  // annotation settings placement label names
+  public static PLACEMENT_LABEL: string = "Placement";
+  public static DEFAULT: string = "Default";
+  public static ABOVE: string = "Above";
+  public static CENTER: string = "Center";
+  public static BELOW: string = "Below";
+
+  // annotation settings offset label names
+  public static OFFSET_LABEL: string = "Offset";
+  public static X_OFFSET: string = "X-Offset";
+  public static Y_OFFSET: string = "Y-Offset";
+
+  // annotation settings occurrence label names
+  public static OCCURRENCE_LABEL: string = "Occurrence";
+  public static AT_SIZE_CHANGE: string = "At Size Change";
+  public static AT_ELEVATION_CHANGE: string = "At Elevation Change";
+  public static UPON_SIZE_OR_DIRECTION_CHANGE: string = "Upon Size or Direction Change";
+  public static PER_SPOOL: string = "Per Spool";
+
+  // annotation settings occurrence label names from xml
+  public static DIRECTION: string = "Direction";
+  public static SIZE_CHANGE: string = "Size Change";
+  public static ELEVATION_CHANGE: string = "Elevation Change";
+  public static ONE_ITEM: string = "One Item";
+
+  // annotation settings properties label names
+  public static PROPERTIES_LABEL: string = "Properties";
+  public static SHOW_LEADER: string = "Show Leader";
+  public static HORIZONTAL_TEXT: string = "Horizontal Text";
+  public static SHOW_BORDER: string = "Show Border";
+
+  // from xml file
+  public static TRUE: string = "True";
+  public static FALSE: string = "False";
+
+  // annotation settings ignore straights under label names
+  public static IGNORE_STRAIGHTS_LABEL: string = "Ignore straights under";
+
+  // annotation settings location label names
+  public static SIZE_LOCATION_LABEL: string = "Size Tag Location";
+  public static ELEVATION_LOCATION_LABEL: string = "Elevation Tag Location";
+  public static ITEM_NUMBER_LOCATION_LABEL: string = "Item Number Tag Location";
+  public static SPOOL_LOCATION_LABEL: string = "Spool Tag Location";
+
+
+  // annotation settings fitting location label names
+  public static SIZE_FITTING_LOCATION_LABEL: string = "Fitting Size Tag Location";
+  public static ELEVATION_FITTINGS_LOCATION_LABEL: string = "Fittings Elevation Tag Location";
+  public static ITEM_NUMBER_FITTINGS_LOCATION_LABEL: string = "Fittings Item Number Tag Location";
+  public static SPOOL_FITTINGS_LOCATION_LABEL: string = "Fittings Spool Tag Location";
+
+  // annotation settings messages
+  public static APPLY_DATA_SUCCESS: string = "Annotation Applied successfully.";
+  public static PLEASE_SELECT_ONE_ELEMENT: string = "Please select at least one element.";
+  public static VIEW_3D_UNLOCKED: string = "3D View is unlocked.";
+  public static SELECTED_TAG_WRONG_CATEGORY: string = "Selected Tag is not of the Correct Category.";
+  //#endregion
 
     //#region Family Information
 
@@ -267,20 +268,20 @@ export class GlobalConstants {
     public static SERVICE_UNAVAILABLE: string = "Service is unavailable at this time. Please yry after some time."
     //#endregion
 
-    // System State Manager Keys
-    public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
-    public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
-    public static Fitting2Manage: string = "FromFittingModeToManageMode";
-    public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
-    public static GetSystems: string    = "GetSystems";
-    public static HangerSpecification: string    = "hangerSpecifications";
+  // System State Manager Keys
+  public static Docked2Fitting: string = "FromDockedModeToAddFittingMode";
+  public static Fitting2Docked: string = "FromAddFittingModeToDockedMode";
+  public static Fitting2Manage: string = "FromFittingModeToManageMode";
+  public static Manage2Fitting: string = "FromManageModeToAddFittingMode";
+  public static GetSystems: string = "GetSystems";
+  public static HangerSpecification: string = "hangerSpecifications";
 
-    // Create/Remove/Rename System/Category Keys
-    public static CategoryName = 'Category Name';
-    public static SystemName = 'System Name';
-    public static System = 'System';
-    public static Category = 'Category';
-    public static CreateCategoryReuqestName = 'CreateCategory';
+  // Create/Remove/Rename System/Category Keys
+  public static CategoryName = 'Category Name';
+  public static SystemName = 'System Name';
+  public static System = 'System';
+  public static Category = 'Category';
+  public static CreateCategoryReuqestName = 'CreateCategory';
 
     //Keys for message handler
     public static RightClickDrawingCommand: string = "OnRightClickDrawingCommand";
@@ -356,18 +357,18 @@ export class GlobalConstants {
     public static ConfigurationLocationDialogName: string = 'Change Configuration Location';
     public static GetAllImportSystems = 'GetAllImportSystems';
     public static GetSystemsFromConfiguration = 'GetSystemsFromConfiguration';
-    public static OnImportSystemsClick = 'OnImportSystemsClick';
+    public static OnSystemManagerItemClick = 'OnSystemManagerItemClick';
     public static ImportSystemsLogic = 'ImportSystemsLogic';
 
-    //general Keys 
-    public static ConduitId: string = 'ConduitId';
-    public static AddDataParameters: string = 'Add Data Parameters';
-    public static ConvertSystem: string = 'Convert System';
-    public static PlaceCouplings: string = 'Place Couplings';
-    public static Convert: string = 'Convert';
-    public static Place: string = 'Place';
-    public static Conduit: string = 'Conduit';
-    public static FieldFabConduit: string = 'FieldFabConduit';
+  //general Keys 
+  public static ConduitId: string = 'ConduitId';
+  public static AddDataParameters: string = 'Add Data Parameters';
+  public static ConvertSystem: string = 'Convert System';
+  public static PlaceCouplings: string = 'Place Couplings';
+  public static Convert: string = 'Convert';
+  public static Place: string = 'Place';
+  public static Conduit: string = 'Conduit';
+  public static FieldFabConduit: string = 'FieldFabConduit';
 
     //Keys for right click menu options
     public static DownloadLatestFitting: string = 'download latest fitting';
@@ -419,17 +420,17 @@ export class GlobalConstants {
     public static BuildingLayoutCategory = 'BuildingLayout';
     public static FieldFabConduitCategory = 'FieldFabConduit';
 
-    //keys for copy fittings
-    public static CopiedItems = "copiedItems";
-    public static DuplicateItemsUpdate = "duplicateItemsUpdate";
-    public static ReplaceItemsUpdate = "replaceItemsUpdate";
-    public static SrcCopiedItems ="srcCopiedItems";
-    public static IsCustomContent = "isCustomContent";
-    public static CanExecutePasteLogic = "canExecutePasteLogic";
-    public static ReplaceItemTitle = 'Replace Item';
-    public static ReplaceItemContent = 'Do you wish to replace the ';
-    public static FittingsBelogsTo = "Fittings belong to '";
-    public static PleasePasteIn = "' tab. Please paste in '";   
+  //keys for copy fittings
+  public static CopiedItems = "copiedItems";
+  public static DuplicateItemsUpdate = "duplicateItemsUpdate";
+  public static ReplaceItemsUpdate = "replaceItemsUpdate";
+  public static SrcCopiedItems = "srcCopiedItems";
+  public static IsCustomContent = "isCustomContent";
+  public static CanExecutePasteLogic = "canExecutePasteLogic";
+  public static ReplaceItemTitle = 'Replace Item';
+  public static ReplaceItemContent = 'Do you wish to replace the ';
+  public static FittingsBelogsTo = "Fittings belong to '";
+  public static PleasePasteIn = "' tab. Please paste in '";
 
     //Keys for copy category
     public static CopyCategoryReplaceDuplicate: string = "copyCategoryReplaceDuplicate";
@@ -438,74 +439,74 @@ export class GlobalConstants {
     public static  BuildingLayout: string = "buildinglayout";
     public static  CopyCategory: string = "copyCategory";
 
-    
-    //Keys for messages
-    public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
-    public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
-    public static TitleForDefaultPosition: string = 'Setting default position';
-    public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
-    public static BodyForNoSystemDef: string = 'No SystemDef available.';
-    public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
-    public static TitleForDisableEnablePosition: string = 'Enable/disable position';
-    public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
 
-    //Keys for messages for Apply Panel/Circuit Data from toolbelt
-    public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
-    public static SelectApplyPanelSelectionMismatch: string = 'Selection mismatch';
-    public static SelectApplyPanelSelectionStructure: string = 'Please select some structure.';
-    public static SelectApplyPanelSelectConduit: string = 'Please select conduits and try again.';
-    public static SelectApplyPanelSuccessfully: string = 'Panel/Circuit Data successfully applied.';
-    public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
+  //Keys for messages
+  public static TitleForUnableToDownloadLatestFitting: string = 'Unable to download latest fitting';
+  public static BodyForUnableToDownloadLatestFitting: string = this.TitleForUnableToDownloadLatestFitting + '. Please contact administrator';
+  public static TitleForDefaultPosition: string = 'Setting default position';
+  public static BodyForUnavailableDefaultPosition: string = ' not available to set Default Position.';
+  public static BodyForNoSystemDef: string = 'No SystemDef available.';
+  public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
+  public static TitleForDisableEnablePosition: string = 'Enable/disable position';
+  public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
 
-    //Keys for messages for Apply Panel/Circuit Data from Dockable
-    public static SelectDockableApplyPanelErrorTitle: string = 'Panel/Circuit Data failed';
-    public static SelectDockableApplyPanelErrorBody: string = 'Invalid fitting(s) selection to Apply Panel/Circuit Data';
-    public static SelectDockableApplyPanelApplied: string = 'Panel/Circuit Data applied';
-    public static SelectDockableApplyPanelAppliedBody: string = 'Panel/Circuit Data applied for fitting(s) successfully.';
+  //Keys for messages for Apply Panel/Circuit Data from toolbelt
+  public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
+  public static SelectApplyPanelSelectionMismatch: string = 'Selection mismatch';
+  public static SelectApplyPanelSelectionStructure: string = 'Please select some structure.';
+  public static SelectApplyPanelSelectConduit: string = 'Please select conduits and try again.';
+  public static SelectApplyPanelSuccessfully: string = 'Panel/Circuit Data successfully applied.';
+  public static SelectFittingToApply: string = 'Please select fittings to Apply Panel/Circuit Data.';
 
-    //Keys for messages for Apply Wire Fill Spec Data from Dockable
-    public static SelectDockableApplyWireFillErrorBody: string = 'Invalid fitting(s) selection to Apply Wire Fill Spec';
-    public static SelectDockableApplyWireFillAppliedBody: string = 'Wire Fill Spec applied for';
-    public static SelectDockableApplyWireFillAppliedWithFittingCount: string = 'fitting(s) successfully.';
-    public static SelectDockableApplyWireFillErrorTitle: string = 'Wire Fill Spec failed';
-    public static SelectDockableApplyWireFillApplied: string = 'Wire Fill Spec applied';
-    
-    //Keys for common messages for Apply Data from Dockable
-    public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
-    public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
+  //Keys for messages for Apply Panel/Circuit Data from Dockable
+  public static SelectDockableApplyPanelErrorTitle: string = 'Panel/Circuit Data failed';
+  public static SelectDockableApplyPanelErrorBody: string = 'Invalid fitting(s) selection to Apply Panel/Circuit Data';
+  public static SelectDockableApplyPanelApplied: string = 'Panel/Circuit Data applied';
+  public static SelectDockableApplyPanelAppliedBody: string = 'Panel/Circuit Data applied for fitting(s) successfully.';
 
-    //Keys for messages for copy fitting in manage mode
-    public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
-    public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
-    public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
-    public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
-    public static CategoryMismatched: string = "Fittings belong to '" ;
-    public static CategoryMismatchedPart: string = "' tab.Please paste in '" ;
-    public static CategoryMismatchedPart2: string = "' tab.";
+  //Keys for messages for Apply Wire Fill Spec Data from Dockable
+  public static SelectDockableApplyWireFillErrorBody: string = 'Invalid fitting(s) selection to Apply Wire Fill Spec';
+  public static SelectDockableApplyWireFillAppliedBody: string = 'Wire Fill Spec applied for';
+  public static SelectDockableApplyWireFillAppliedWithFittingCount: string = 'fitting(s) successfully.';
+  public static SelectDockableApplyWireFillErrorTitle: string = 'Wire Fill Spec failed';
+  public static SelectDockableApplyWireFillApplied: string = 'Wire Fill Spec applied';
 
-    //Keys for messages for copy category in manage mode
-    public static CopyCategoryClearanceSystemTypeMisMatchTitle: string ='Cannot paste in different type trays';
-    public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
-    public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
-    public static CopyCategoryMismatched: string =  'The selected items must be copied to the ';
-    public static CopyCategoryMismatchedPart: string = ' category.';
-    public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
-    public static CopyCategoryDoReplaceExistingTitle : string='Some fitting(s) exist';
-    public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
-    public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
-    public static HangerSetUpAlertTitle: string = 'Specification details missing';
+  //Keys for common messages for Apply Data from Dockable
+  public static SelectDockableDataSelectConduitBody: string = 'Selection has cable trays, please select conduits only and try again.';
+  public static SelectDockableDataSelectCableBody: string = 'Selection has conduits, please select cable trays only and try again.';
 
-    public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
-    public static TitleForDeleteFitting: string = 'Delete Process';
-    public static TitleForUnableDelete: string = "At least one ";
-    public static BodyForDeleteFitting: string = 'Do you want to delete?';
-    public static BodyForUnableDelete: string = "Can't delete ";
-    public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
-    public static ErrorCategoryOptions = 'Some error occurred. Please try again.';
-    public static SystemExportSuccess: string = "SysQue Systems exported successfully";
-    public static NoSysQueSystem: string = 'Please select SysQue Systems';
-    public static NameAlreadyExists = ' name already exists';
-    public static GenericTab = 'Generic Tab name not allowed in CustomContent';
+  //Keys for messages for copy fitting in manage mode
+  public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
+  public static BothSelectedSystemSame: string = 'Fittings are copied from selected system. Please paste in another system.';
+  public static ClearanceSystemTypeMisMatch: string = 'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
+  public static DoReplaceExistingItem: string = "'already exists. Do you want to replace?";
+  public static CategoryMismatched: string = "Fittings belong to '";
+  public static CategoryMismatchedPart: string = "' tab.Please paste in '";
+  public static CategoryMismatchedPart2: string = "' tab.";
+
+  //Keys for messages for copy category in manage mode
+  public static CopyCategoryClearanceSystemTypeMisMatchTitle: string = 'Cannot paste in different type trays';
+  public static CopyCategorySameSystem: string = 'The selected category already exists in the destination system.';
+  public static CopyCategoryAlreadyExistPart: string = 'Some straight(s) or fitting(s) already exist in';
+  public static CopyCategoryMismatched: string = 'The selected items must be copied to the ';
+  public static CopyCategoryMismatchedPart: string = ' category.';
+  public static CopyCategoryDoReplaceExistingPart: string = 'Do you want to replace?';
+  public static CopyCategoryDoReplaceExistingTitle: string = 'Some fitting(s) exist';
+  public static CopyCategoryDoReplaceExistingBody: string = "'Do you wish to replace the' ";
+  public static HangerSetUpAlertBody: string = 'To use the hangers in this system you will need to set them up, would you like to do this now?';
+  public static HangerSetUpAlertTitle: string = 'Specification details missing';
+
+  public static NameMustNotStartWithNumber: string = 'Name must start with alphabetic character';
+  public static TitleForDeleteFitting: string = 'Delete Process';
+  public static TitleForUnableDelete: string = "At least one ";
+  public static BodyForDeleteFitting: string = 'Do you want to delete?';
+  public static BodyForUnableDelete: string = "Can't delete ";
+  public static BodyForErrorDelete: string = 'Error encountered while deleting. Please try again.';
+  public static ErrorCategoryOptions = 'Some error occurred. Please try again.';
+  public static SystemExportSuccess: string = "SysQue Systems exported successfully";
+  public static NoSysQueSystem: string = 'Please select SysQue Systems';
+  public static NameAlreadyExists = ' name already exists';
+  public static GenericTab = 'Generic Tab name not allowed in CustomContent';
 
     // Keys for System Manager
     public static ContainmentKey: string = 'Containment';

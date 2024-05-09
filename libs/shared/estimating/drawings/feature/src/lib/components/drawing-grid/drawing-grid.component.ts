@@ -53,6 +53,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   userId: string = undefined;
   selectedEstimateId: string;
   selectedEstimateName: string;
+  expandedRows = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -112,19 +113,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   dialogFns: DialogFnsType = { alert, custom };
-
-  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map(drawing => { 
-      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
-      
-      gridRowDrawing.previousVersions = { show: false, drawings: drawings.filter(d => gridRowDrawing.id === d.activeVersionId) };
-
-      return gridRowDrawing;
-    });
-
-    return gridRowDrawings.filter(d => !d.activeVersionId);
-  }
-
+ 
   ngOnInit(): void {
     this.configureGridOptions();
 
@@ -199,7 +188,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         });
 
         this.drawings = this.createGridRowDrawings(drawings);
-        
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -221,8 +209,26 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map(drawing => { 
+      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
+      gridRowDrawing.previousVersions  = {
+        expanded: this.expandedRows.includes(gridRowDrawing.id), 
+        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) 
+      };
+
+      return gridRowDrawing;
+    });
+
+    return gridRowDrawings.filter(d => !d.activeVersionId);
+  }
+
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
+    this.gridOptions.masterDetail = {
+      enabled: false,
+      template: 'previousVersionsTemplate'
+    };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -296,9 +302,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onCellClick = (event) => this.onCellClick(event);
-
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+  }
+
+  onCellPrepared(e: any) {
+    if (!!e.row && e.row.data.previousVersions.expanded === true){
+      const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+      selectedRow.classList.add('row-expanded');
+    }
   }
 
   ngAfterViewInit(): void {
@@ -308,7 +321,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.uploadButtonElement = document.getElementById(this.uploadButtonId);
     });
   }
-
   setSortingOrderInState(component) {
     const state = component.state();
     const col = state.columns.find((c) => c.sortOrder);
@@ -433,6 +445,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (e.rowType === 'data' && e.column.dataField === 'thumbnailPath') {
       this.drawingsFacade.selectDrawing(e.key);
       this.router.navigate(['/graphical-takeoff']);
+    } else if (e.rowType === 'data' && e.column.dataField === 'previousVersions') {
+      if (e.row.data.previousVersions.expanded) {
+        e.row.data.previousVersions.expanded = false;
+        this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
+        e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+      }
+      else if (e.row.data.previousVersions.hasPreviousDrawings){
+        e.row.data.previousVersions.expanded = true;
+        e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
+        const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
+        this.expandedRows.push(e.row.data.id);
+        selectedRow.classList.add('row-expanded');
+      }
     }
   }
   
@@ -657,17 +682,17 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 }
-// support for UI
-export interface GridRowDrawing extends Drawing {
-    previousVersions: {
-      drawings: Drawing[];
-      show: boolean;
-    }
-}
 
 export enum AddDrawingsMode {
   UploadDrawings,
   AddDrawingsWithoutConnect,
   AddDrawings,
   RequestProjectAccess,
+}
+
+export interface GridRowDrawing extends Drawing {
+  previousVersions: {
+    hasPreviousDrawings: boolean;
+    expanded: boolean;
+  }
 }

@@ -20,13 +20,11 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private stateService: StateService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
-    combineLatest([this.stateService.currencySymbol$, this.stateService.isTopazExtendedAttributesEnabled$])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([currencySymbol, isTopazExtendedAttributesEnabled]) => {
+    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
-        columns: this.getGridColumns(isTopazExtendedAttributesEnabled),
+        columns: this.getGridColumns(),
       });
 
       this.options.currencySymbol = currencySymbol;
@@ -37,13 +35,16 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
     });
   }
 
-  private getGridColumns(isTopazExtendedAttributesEnabled: boolean) {
+  private getGridColumns() {
     const columns = [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
@@ -59,10 +60,6 @@ export class TakeoffAuditTrailGridNaElectricalConfig implements OnDestroy {
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
     ];
-
-    if(isTopazExtendedAttributesEnabled) {
-      columns.splice(5, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
-    }
 
     return columns;
   }

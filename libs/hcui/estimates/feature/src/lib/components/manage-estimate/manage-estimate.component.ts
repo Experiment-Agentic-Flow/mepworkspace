@@ -68,11 +68,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   private selectedIndustries = [];
-  selectedEstimateForCopy: EstimateInfo;
+  selectedTemplateEstimateInfo: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
   trimbleConnectLicenseId: string;
-  lastDuplicateEstimateId: string;
+  lastCreatedEstimateId: string;
   userId: string;
 
   constructor(
@@ -252,14 +252,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
+    this.lastCreatedEstimateId = localStorage.getItem('lastCreatedEstimateId-' + this.userId);
 
-    if (this.lastDuplicateEstimateId) {
-      this.selectedEstimateForCopy = <any>{
-        id: this.lastDuplicateEstimateId,
+    if (this.lastCreatedEstimateId) {
+      this.selectedTemplateEstimateInfo = <any>{
+        id: this.lastCreatedEstimateId,
       };
     } else {
-      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
     }
   }
 
@@ -401,7 +401,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
+    let isTemplateEstimateSelected = this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
@@ -519,11 +519,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onEstimateSelectionChanged(event) {
-    this.selectedEstimateForCopy = event;
+    this.selectedTemplateEstimateInfo = event;
   }
 
   onDoNotCopyFromEstimateOptionClicked() {
-    this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+    this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
   }
 
   private getTreeListForCurrentIndustry() {
@@ -549,8 +549,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy?.id,
+    this.estimateFacade.createEstimateJob(
+      this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,

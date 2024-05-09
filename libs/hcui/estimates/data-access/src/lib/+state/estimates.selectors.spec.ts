@@ -185,13 +185,13 @@ describe('Hcui Estimates Selectors', () => {
       });
     });
 
-    describe('getDuplicateEstimateInformation()', () => {
-      it('should return the duplicateEstimateInformation from state', () => {
-        const duplicateEstimateInformation = { success: true };
-        storeState.estimates.duplicateEstimateInformation = duplicateEstimateInformation;
-        const result = hcuiEstimatesQuery.getDuplicateEstimateInformation(storeState);
+    describe('getCreateEstimateInformation()', () => {
+      it('should return the createEstimateInformation  from state', () => {
+        const createEstimateInfo  = { success: true };
+        storeState.estimates.createEstimateInformation  = createEstimateInfo ;
+        const result = hcuiEstimatesQuery.getCreateEstimateInformation(storeState);
 
-        expect(result).toEqual(duplicateEstimateInformation);
+        expect(result).toEqual(createEstimateInfo);
       });
     });
 

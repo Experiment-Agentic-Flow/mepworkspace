@@ -28,7 +28,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
     this.estimateStateService.userId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((userId) => {
       this.userId = userId;
 
-      this.estimatesFacade.duplicateEstimateHubConnection(userId);
+      this.estimatesFacade.createEstimateHubConnection(userId);
     });
 
     this.estimatesFacade.isOnManageEstimate$
@@ -43,6 +43,6 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
   }
 }
