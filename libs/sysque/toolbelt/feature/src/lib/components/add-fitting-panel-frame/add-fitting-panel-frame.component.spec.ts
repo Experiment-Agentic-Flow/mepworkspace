@@ -119,7 +119,7 @@ describe('AddFittingPanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -184,7 +184,7 @@ describe('AddFittingPanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -456,6 +456,7 @@ describe('AddFittingPanelFrameComponent', () => {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
     ];
 
     systemActions.forEach((action) => {

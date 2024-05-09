@@ -94,7 +94,7 @@ describe('AddFittingPanelFrameFacade', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -356,7 +356,7 @@ describe('AddFittingPanelFrameFacade', () => {
       supportDiscipline: '',
       serviceTypes: [],
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
 
@@ -426,7 +426,7 @@ describe('AddFittingPanelFrameFacade', () => {
       supportDiscipline: '',
       serviceTypes: [],
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     const mockResult: Item[] = [result];

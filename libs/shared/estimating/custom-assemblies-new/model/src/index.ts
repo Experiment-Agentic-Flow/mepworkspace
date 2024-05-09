@@ -6,6 +6,7 @@ export * from './lib/models/assembly-list-response';
 export * from './lib/models/assembly-response';
 export * from './lib/models/calculation-base-type';
 export * from './lib/models/content-list';
+export * from './lib/models/content-list-item';
 export * from './lib/models/create-assembly-request';
 export * from './lib/models/create-assembly-response';
 export * from './lib/models/create-assembly-response';
