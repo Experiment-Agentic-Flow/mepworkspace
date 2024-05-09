@@ -25,19 +25,19 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
 
-  public exportExcelClick(paramSizes: ParamSize[], fileName: string): void {
-    this.projectDataService.exportExcelClick(paramSizes, fileName);
+  public exportExcelClick(parameterSizes: ParamSize[], fileName: string): void {
+    this.projectDataService.exportExcelClick(parameterSizes, fileName);
   }
 
-  public importExcelClick(paramSizes: ParamSize[]): void {
-    this.projectDataService.importExcelClick(paramSizes);
+  public importExcelClick(parameterSizes: ParamSize[]): void {
+    this.projectDataService.importExcelClick(parameterSizes);
   }
 
   public changeDialogDimensions(height: number): Observable<string> {
     return this.projectDataService.changeDialogDimensions(height);
   }
 
-  public updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
