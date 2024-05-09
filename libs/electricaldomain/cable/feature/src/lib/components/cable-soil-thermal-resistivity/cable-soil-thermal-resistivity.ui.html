@@ -60,7 +60,7 @@
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{'error' : checkIfCsValid(cs.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs) === false }">
                             <input inputmode="numeric" maxlength="10" type="number" name="cs" id="cs" #cs
-                                [(ngModel)]="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue"
+                                [ngModel]="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue" (ngModelChange)="inGroudProperties.settings.shouldOverrideCs === true ? inGroudProperties.settings.overrideCs : inGroudProperties.calcValue = $event"
                                 (change)="onUpdateOverrideCs(cs.value)" (keyup)="checkApplyBtnStatus()" />
                         </div>
                         <label
