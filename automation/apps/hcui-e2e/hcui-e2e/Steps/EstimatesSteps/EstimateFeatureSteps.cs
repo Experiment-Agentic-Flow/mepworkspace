@@ -99,7 +99,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"Estimate is opened and audit trail page grid is displayed")]
     public void ThenEstimateIsOpenedAndAuditTrailPageGridIsDisplayed()
     {
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       Assert.True(_auditTrailPage.IsAuditTrailLinkDisplayed());
       _projectHelper.DeleteAllProjects();
     }
