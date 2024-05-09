@@ -343,7 +343,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
         data: updateAssemblyItem,
       };
 
-      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItemNew');
 
       initComponent();
 

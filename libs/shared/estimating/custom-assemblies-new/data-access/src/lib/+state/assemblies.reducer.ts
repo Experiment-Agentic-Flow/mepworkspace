@@ -73,12 +73,12 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
     name: 'AssemblyBuilder',
     columns: [
       {
-        size: 29,
-        minSize: 29,
+        size: 25, //29 when the AssemblyItemsEnhancements will be enabled
+        minSize: 25, // 29 when the AssemblyItemsEnhancements will be enabled
         rows: [],
       },
       {
-        size: 71,
+        size: 75, //71 when the AssemblyItemsEnhancements will be enabled
         minSize: 25,
         rows: [
           {

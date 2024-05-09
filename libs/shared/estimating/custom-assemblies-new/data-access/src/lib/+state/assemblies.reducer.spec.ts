@@ -1583,9 +1583,9 @@ describe('Assemblies Reducer', () => {
 
       expect(defaultInitialState.splitterConfigurations[1].name).toEqual('AssemblyBuilder');
       expect(defaultInitialState.splitterConfigurations[1].columns.length).toEqual(2);
-      expect(defaultInitialState.splitterConfigurations[1].columns[0].size).toEqual(29);
-      expect(defaultInitialState.splitterConfigurations[1].columns[0].minSize).toEqual(29);
-      expect(defaultInitialState.splitterConfigurations[1].columns[1].size).toEqual(71);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].size).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[0].minSize).toEqual(25);
+      expect(defaultInitialState.splitterConfigurations[1].columns[1].size).toEqual(75);
       expect(defaultInitialState.splitterConfigurations[1].columns[1].minSize).toEqual(25);
       expect(defaultInitialState.splitterConfigurations[1].columns[1].rows.length).toEqual(2);
       expect(defaultInitialState.splitterConfigurations[1].columns[1].rows[0].size).toEqual(50);
