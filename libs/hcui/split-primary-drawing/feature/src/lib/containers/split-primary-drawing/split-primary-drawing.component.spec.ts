@@ -1,10 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
-import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationGroupType,
+  CrudOperation,
+  SnackbarNames,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -21,6 +29,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
@@ -59,6 +68,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       measureType: ItemMeasureType;
       itemDescription: string;
       isAssembly: boolean;
+      mode: TakeoffMode;
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
@@ -142,6 +152,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         SplitPrimaryDrawingComponent,
         MockDirective(SpinnerDirective),
         MockComponent(MainGraphicalTakeoffComponent),
+        MockComponent(SnackbarComponent),
       ],
       providers: [
         { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
@@ -290,6 +301,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -308,6 +320,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -324,6 +337,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -342,6 +356,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -358,6 +373,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -371,15 +387,16 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
         expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
       });
 
-      it('should NOT call canvas manager setTakeoffTool when starting takeoff and primary drawing window is disabled', () => {
+      it('should NOT call canvas manager setTakeoffTool when starting takeoff and takeoff mode is edit', () => {
         initComponent();
-        component.isPrimaryDrawingDisabled = true
+        component.isPrimaryDrawingDisabled = true;
 
         const estimateLineItemId = '1';
 
@@ -388,6 +405,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Edit,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -401,6 +419,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -419,6 +438,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: testCase.measureType,
             itemDescription: 'test',
             isAssembly: testCase.isAssembly,
+            mode: TakeoffMode.Add,
           };
 
           (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -432,6 +452,7 @@ describe('SplitPrimaryDrawingComponent', () => {
               measureType: ItemMeasureType;
               itemDescription: string;
               isAssembly: boolean;
+              mode: TakeoffMode;
             }>
           ).next(activeTakeOff);
 
@@ -470,6 +491,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -486,6 +508,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -503,6 +526,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
@@ -519,6 +543,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -536,6 +561,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -552,6 +578,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -568,6 +595,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -580,6 +608,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -596,6 +625,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -608,6 +638,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -835,7 +866,6 @@ describe('SplitPrimaryDrawingComponent', () => {
         ] as AnnotationGroupSaveObject[]);
       });
     });
-
   });
 
   describe('onActivateDrawingCompareMode', () => {
@@ -1042,7 +1072,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('broadcastedSetIsPrimaryDrawingDisabled$', () => {
-    [true,false].forEach((testCase) => {
+    [true, false].forEach((testCase) => {
       it('should set isPrimaryDrawingVisible based on the action payload', () => {
         initComponent();
         component.isPrimaryDrawingDisabled = !testCase;
@@ -1055,7 +1085,7 @@ describe('SplitPrimaryDrawingComponent', () => {
 
         expect(component.isPrimaryDrawingDisabled).toEqual(testCase);
       });
-    })
+    });
   });
 
   it('should call cancelTakeoff from primaryDrawingFacade when change drawing', () => {
@@ -1074,6 +1104,69 @@ describe('SplitPrimaryDrawingComponent', () => {
       initComponent();
 
       expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingLoaded).toHaveBeenCalledOnceWith(true);
+    });
+  });
+
+  describe('mep-snackbar', () => {
+    [null, undefined].forEach((selectedAnnotationGroup) => {
+      it('should disable the link button if there is no annotation selected', () => {
+        primaryDrawingStateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
+
+        drawingCanvasSnackbarService.annotationLinkConfig = {
+          id: SnackbarNames.AnnotationLink,
+        } as SnackbarConfig;
+        const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+        const component = fixture.componentInstance;
+        component.isDrawingCompareMode = false;
+        fixture.detectChanges();
+        const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+
+        expect(mepSnackbar.isOkBtnDisabled).toEqual(true);
+      });
+    });
+
+    it('should enable the link button if there is an annotation selected', () => {
+      const annotationGroup: AnnotationGroup = { id: 'id1' } as AnnotationGroup;
+
+      primaryDrawingStateService.selectedAnnotationGroup$ = of(annotationGroup);
+
+      drawingCanvasSnackbarService.annotationLinkConfig = {
+        id: SnackbarNames.AnnotationLink,
+      } as SnackbarConfig;
+      const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      fixture.detectChanges();
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent)).injector.get(SnackbarComponent);
+
+      expect(mepSnackbar.isOkBtnDisabled).toEqual(false);
+    });
+
+    it('should be visible if annotationLinkConfig is not null', () => {
+      drawingCanvasSnackbarService.annotationLinkConfig = {
+        id: SnackbarNames.AnnotationLink,
+      } as SnackbarConfig;
+
+      const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+      const component = fixture.componentInstance;
+      component.isDrawingCompareMode = false;
+      fixture.detectChanges();
+      const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+
+      expect(mepSnackbar).not.toBeNull();
+    });
+
+    [null, undefined].forEach((annotationLinkConfig) => {
+      it(`should not be visible if annotationLinkConfig is ${annotationLinkConfig}`, () => {
+        drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
+        const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+        const component = fixture.componentInstance;
+        component.isDrawingCompareMode = false;
+        const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
+        fixture.detectChanges();
+
+        expect(mepSnackbar).toBeNull();
+      });
     });
   });
 });

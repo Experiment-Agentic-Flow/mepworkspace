@@ -55,9 +55,9 @@ import {
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import {
+  EstimateTakeoffComponent,
   EstimateV2Guard,
   WbsNodesResolverService,
-  estimateTakeoffRoutes,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -383,7 +383,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    children: estimateTakeoffRoutes(menuType),
+    component: EstimateTakeoffComponent,
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
@@ -395,7 +395,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       deletedProjectGuard: { redirectTo: 'all-estimates' },
@@ -422,7 +422,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       deletedProjectGuard: { redirectTo: 'all-estimates' },
@@ -450,7 +450,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       menuType: menuType.estimates,
