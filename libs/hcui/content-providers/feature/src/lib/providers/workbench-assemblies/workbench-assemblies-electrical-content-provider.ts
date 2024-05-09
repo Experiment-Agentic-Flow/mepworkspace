@@ -19,6 +19,7 @@ import {
 import {
   AssemblyLibrarySearchAdapter,
   AssemblyLibrarySearchService,
+  AssemblyLibrarySearchServiceNew,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -32,17 +33,23 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   contentSearchConfig: ContentSearchProviderConfig;
   private laborUnits: LaborUnits;
+  featureDevTrimbleCreatorReplacement: boolean = false;
 
   constructor(
     private searchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
+    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
     private translocoService: TranslocoService,
-    private stateService: StateService,   
-    private toastService: MepToastService
-  ) { 
+    private stateService: StateService,
+    private toastService: MepToastService,
+  ) {
+    this.stateService.featureDevTrimbleCreatorReplacement$.pipe(takeUntilDestroyed()).subscribe((featureFlag) => {
+      this.featureDevTrimbleCreatorReplacement = featureFlag;
+    });
+
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
-    });    
+    });
 
     this.searchConfigFactory
       .getSearchConfig(DiscriminatorIndustry.Electrical)
@@ -57,7 +64,15 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       switchMap((assembly) => {
         //Only take cached version if it has components, as not the full details are contained in the search results
         if (assembly?.components?.length > 0) {
+          // New Workbench Endpoint
+          if (this.featureDevTrimbleCreatorReplacement) {
+            return this.assemblyLibrarySearchServiceNew.loadAssemblyComponentDetails(cloneDeep(assembly));
+          }
           return this.assemblyLibrarySearchService.loadAssemblyComponentDetails(cloneDeep(assembly));
+        }
+        // New Workbench Endpoint
+        if (this.featureDevTrimbleCreatorReplacement) {
+          return this.assemblyLibrarySearchServiceNew.getAssemblyDetails(assemblyId);
         }
         return this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
       }),
@@ -65,10 +80,10 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
       map(([assembly]) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
-          itemId: assembly.assemblyId,
+          itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
-          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components),
+          children: this.mapSplitPriceLaborAssemblyComponentToContentItem(assembly.components ? assembly.components : assembly.items),
           laborHours: undefined,
           manufacturerName: undefined,
           measureType: undefined,
@@ -79,15 +94,27 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
         };
 
-        const assemblyType =
-          (item.assemblyType as string) === 'Count'
-            ? AssemblyType.Count
-            : (item.assemblyType as string) === 'Length'
-            ? AssemblyType.Length
-            : (item.assemblyType as string) === 'Length & Count'
-            ? AssemblyType.LengthAndCount
-            : item.assemblyType;
-        item.assemblyType = assemblyType;
+        // New Workbench Endpoint - determine assembly type based on items children
+        if (this.featureDevTrimbleCreatorReplacement) {
+          let itemMeasureTypes: ItemMeasureType[] = [];
+          item.children.forEach((child) => {
+            itemMeasureTypes.push(child.measureType);
+          });
+          item.assemblyType =
+            itemMeasureTypes.includes(ItemMeasureType.Count) ?
+              (itemMeasureTypes.includes(ItemMeasureType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
+              : AssemblyType.Length;
+        } else {
+          const assemblyType =
+            (item.assemblyType as string) === 'Count'
+              ? AssemblyType.Count
+              : (item.assemblyType as string) === 'Length'
+              ? AssemblyType.Length
+              : (item.assemblyType as string) === 'Length & Count'
+              ? AssemblyType.LengthAndCount
+              : item.assemblyType;
+          item.assemblyType = assemblyType;
+        }
 
         switch (item.assemblyType) {
           case undefined:
@@ -136,7 +163,7 @@ export class WorkbenchAssembliesElectricalContentProvider implements ContentProv
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
-          laborValues: component.labor?.laborValues,          
+          laborValues: component.labor?.laborValues,
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }

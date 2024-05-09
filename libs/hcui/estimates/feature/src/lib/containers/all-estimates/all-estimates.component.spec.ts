@@ -25,8 +25,8 @@ describe('AllEstimatesComponent', () => {
       get isOnManageEstimate$() {
         return of({});
       },
-      disconnectDuplicateEstimateHub(userId: string) { },
-      duplicateEstimateHubConnection(userId: string) { },
+      disconnectCreateEstimateHub(userId: string) { },
+      createEstimateHubConnection(userId: string) { },
     };
 
     stateServiceStub = <StateService>{

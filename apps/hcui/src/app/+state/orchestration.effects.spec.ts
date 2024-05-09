@@ -785,16 +785,16 @@ describe('Orchestration effects', () => {
         ${AnnotationsActions.updateCurrentAdderOrElevationValue},
         ${ItemManagerActions.clearSelectedFavorite}
         and ${ProjectsActions.selectProject}
-        actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
+        actions on ${HcuiEstimateActions.createEstimateJobSuccess}`, () => {
     const projectId = 'proj1';
     actions$ = hot('a', {
-      a: HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
+      a: HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
       }),
     });
     const subject = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.duplicateEstimateSuccess$).toBeObservable(
+    expect(subject.createEstimateJobSuccess$).toBeObservable(
       cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
@@ -804,18 +804,18 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateJobSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
     actions$ = hot('--a', {
-      a: HcuiEstimateActions.duplicateEstimateSuccess({
-        duplicateEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
+      a: HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
       }),
     });
 
     const subject = TestBed.inject(OrchestrationEffects);
-    subject.duplicateEstimateSuccess$.subscribe();
+    subject.createEstimateJobSuccess$.subscribe();
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });

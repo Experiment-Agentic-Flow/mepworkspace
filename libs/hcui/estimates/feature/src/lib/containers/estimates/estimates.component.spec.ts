@@ -17,7 +17,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 class MockRouter {
-  public navigate() { }
+  public navigate() {}
 }
 
 @Component({ selector: 'mep-hcui-estimate-grid', template: 'content' })
@@ -42,16 +42,16 @@ describe('EstimatesComponent', () => {
       get isOnManageEstimate$() {
         return of({});
       },
-      clearSelectedEstimate() { },
-      selectEstimate(id: string) { },
-      disconnectDuplicateEstimateHub(userId: string) { },
-      duplicateEstimateHubConnection(userId: string) { },
+      clearSelectedEstimate() {},
+      selectEstimate(id: string) {},
+      disconnectCreateEstimateHub(userId: string) {},
+      createEstimateHubConnection(userId: string) {},
     };
 
     activatedRouteStub = <ActivatedRoute>{
       get paramMap() {
         return of({
-          get(param) { },
+          get(param) {},
         });
       },
       get queryParams() {
@@ -75,12 +75,12 @@ describe('EstimatesComponent', () => {
       get userId$() {
         return of({});
       },
-      setProjectId(projectId) { },
+      setProjectId(projectId) {},
     };
 
     projectsApiStub = <ProjectsApi>{
-      setProjectWithoutAccess(projectId: string) { },
-    }
+      setProjectWithoutAccess(projectId: string) {},
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -153,11 +153,17 @@ describe('EstimatesComponent', () => {
       const testId = '1234';
       let estimates = [{ id: 'some other id' } as Estimate];
 
-      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
-        get(param) { return null },
-      } as ParamMap));
-      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({ id: testId }));
-      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(
+        of({
+          get(param) {
+            return null;
+          },
+        } as ParamMap)
+      );
+      spyOnProperty(activatedRouteStub, 'queryParams').and.returnValue(of({ id: testId }));
+      spyOnProperty(activatedRouteStub, 'url').and.returnValue(
+        of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[])
+      );
 
       spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of(estimates));
       spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
@@ -176,11 +182,17 @@ describe('EstimatesComponent', () => {
       const testId = '1234';
       let estimates = [{ id: testId } as Estimate];
 
-      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
-        get(param) { return null },
-      } as ParamMap));
-      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({ id: testId }));
-      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(
+        of({
+          get(param) {
+            return null;
+          },
+        } as ParamMap)
+      );
+      spyOnProperty(activatedRouteStub, 'queryParams').and.returnValue(of({ id: testId }));
+      spyOnProperty(activatedRouteStub, 'url').and.returnValue(
+        of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[])
+      );
 
       spyOnProperty(estimateFacadeStub, 'allEstimatesInfo$').and.returnValue(of(estimates));
       spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
@@ -194,13 +206,19 @@ describe('EstimatesComponent', () => {
     });
 
     it('should get the projectId from state and NOT call setProjectId if the projectId is not in the route', () => {
-      spyOnProperty(activatedRouteStub, "paramMap").and.returnValue(of({
-        get(param) { return null },
-      } as ParamMap));
-      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(
+        of({
+          get(param) {
+            return null;
+          },
+        } as ParamMap)
+      );
+      spyOnProperty(activatedRouteStub, 'url').and.returnValue(
+        of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[])
+      );
 
       stateServiceStub.setProjectId = jasmine.createSpy('setProjectId');
-      spyOnProperty(stateServiceStub, "selectedProjectId$").and.returnValue(of('test'));
+      spyOnProperty(stateServiceStub, 'selectedProjectId$').and.returnValue(of('test'));
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const component = fixture.componentInstance;
@@ -211,14 +229,25 @@ describe('EstimatesComponent', () => {
     });
 
     it('should call setProjectId with the projectId if the projectId is found in the loaded projects', () => {
-      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(of({
-        get(param) { return "id1" },
-      } as ParamMap));
-      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({}));
-      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'estimate' }] as UrlSegment[]));
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(
+        of({
+          get(param) {
+            return 'id1';
+          },
+        } as ParamMap)
+      );
+      spyOnProperty(activatedRouteStub, 'queryParams').and.returnValue(of({}));
+      spyOnProperty(activatedRouteStub, 'url').and.returnValue(
+        of([{ path: 'something' }, { path: 'estimate' }] as UrlSegment[])
+      );
 
-      spyOn(stateServiceStub, "setProjectId");
-      spyOnProperty(stateServiceStub, "allUserProjects$").and.returnValue(of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]));
+      spyOn(stateServiceStub, 'setProjectId');
+      spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(
+        of([
+          { id: 'id1', name: 'name1' },
+          { id: 'id2', name: 'name2' },
+        ] as ProjectResponse[])
+      );
 
       const fixture = TestBed.createComponent(EstimatesComponent);
 
@@ -226,15 +255,26 @@ describe('EstimatesComponent', () => {
       expect(stateServiceStub.setProjectId).toHaveBeenCalledWith('id1');
     });
 
-    it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {      
-      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(of({
-        get(param) { return "test" },
-      } as ParamMap));
-      spyOnProperty(activatedRouteStub, "queryParams").and.returnValue(of({}));
-      spyOnProperty(activatedRouteStub, "url").and.returnValue(of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]));
+    it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {
+      spyOnProperty(activatedRouteStub, 'paramMap').and.returnValue(
+        of({
+          get(param) {
+            return 'test';
+          },
+        } as ParamMap)
+      );
+      spyOnProperty(activatedRouteStub, 'queryParams').and.returnValue(of({}));
+      spyOnProperty(activatedRouteStub, 'url').and.returnValue(
+        of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[])
+      );
 
-      spyOn(projectsApiStub, "setProjectWithoutAccess");
-      spyOnProperty(stateServiceStub, "allUserProjects$").and.returnValue(of([{ id: 'id1', name: 'name1' }, { id: 'id2', name: 'name2' }] as ProjectResponse[]));
+      spyOn(projectsApiStub, 'setProjectWithoutAccess');
+      spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(
+        of([
+          { id: 'id1', name: 'name1' },
+          { id: 'id2', name: 'name2' },
+        ] as ProjectResponse[])
+      );
 
       const fixture = TestBed.createComponent(EstimatesComponent);
 
@@ -242,38 +282,37 @@ describe('EstimatesComponent', () => {
       expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
 
-    it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
+    it('should call createEstimateHubConnectionSpy and set userId with stateService.userId$', () => {
       const userId = 'UserId';
-      spyOnProperty(stateServiceStub, "userId$").and.returnValue(of(userId));
+      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
-      const duplicateHubConnectionSpy = spyOn(estimateFacadeStub, 'duplicateEstimateHubConnection');
+      const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const subject = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(subject.userId).toEqual(userId);
-      expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+      expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
     });
 
-    [true, false]
-      .forEach((isOnManageEstimate) => {
-        it('should set isOnManageEstimate based on value from estimatesFacade', () => {
-          spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+    [true, false].forEach((isOnManageEstimate) => {
+      it('should set isOnManageEstimate based on value from estimatesFacade', () => {
+        spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
 
-          const fixture = TestBed.createComponent(EstimatesComponent);
-          const component = fixture.componentInstance;
-          fixture.detectChanges();
+        const fixture = TestBed.createComponent(EstimatesComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-          expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
-        });
+        expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
       });
+    });
 
-    it('should call disconnectDuplicateEstimateHub with the userId', () => {
+    it('should call disconnectCreateEstimateHub with the userId', () => {
       const userId = 'userId1';
-      spyOnProperty(stateServiceStub, "userId$").and.returnValue(of(userId));
+      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
-      const disconnectDuplicateHubSpy = spyOn(estimateFacadeStub, 'disconnectDuplicateEstimateHub');
+      const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const subject = fixture.componentInstance;
@@ -281,20 +320,19 @@ describe('EstimatesComponent', () => {
 
       subject.ngOnDestroy();
 
-      expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+      expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
     });
   });
 
-  [true, false]
-    .forEach((isOnManageEstimate) => {
-      it('should check if component can be deactivated based on isOnManageEstimate', () => {
-        spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+  [true, false].forEach((isOnManageEstimate) => {
+    it('should check if component can be deactivated based on isOnManageEstimate', () => {
+      spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
 
-        const fixture = TestBed.createComponent(EstimatesComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
-      });
+      expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
     });
+  });
 });

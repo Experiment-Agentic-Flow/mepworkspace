@@ -79,7 +79,7 @@ describe('ManageEstimateComponent', () => {
       createEstimate() { },
       editEstimate() {},
       manageEstimateWithNewProject() {},
-      duplicateEstimate() {},
+      createEstimateJob() {},
       isActionResultSuccessfull$: of(true),
     };
 
@@ -772,7 +772,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.get('projectSelector').value).toBeNull();
       });
 
-      it('should set estimateSelector to last duplicate estimate Id when exist on local storage lastDuplicateEstimateId and is copyFromEstimate and featureDuplicateEstimate are enabled ', () => {
+      it('should set estimateSelector to last created estimate Id when exist on local storage lastCreatedEstimateId and is copyFromEstimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
@@ -791,14 +791,14 @@ describe('ManageEstimateComponent', () => {
 
         const _localStorage = Object.getPrototypeOf(localStorage);
         (_localStorage.getItem as jasmine.Spy)
-          .withArgs('lastDuplicateEstimateId-userId1')
+          .withArgs('lastCreatedEstimateId-userId1')
           .and.returnValue('selectedEstimateId')
           .withArgs('lastIndustrySelected')
           .and.returnValue(JSON.stringify({ type: 'Mechanical', name: 'mepEstimates.industry.mechanical' }));
 
         component.setDefaultValues();
 
-        expect(component.selectedEstimateForCopy).toEqual({ id: 'selectedEstimateId' } as HcuiEstimateViewModel);
+        expect(component.selectedTemplateEstimateInfo).toEqual({ id: 'selectedEstimateId' } as HcuiEstimateViewModel);
       });
     });
 
@@ -2575,25 +2575,25 @@ describe('ManageEstimateComponent', () => {
     expect((<any>component.doNotCopyFromEstimateOption).name).toEqual('Do not copy from Estimate');
   });
 
-  it('should set selectedEstimateForCopy to the selected value on onEstimateSelectionChanged', () => {
-    const selectedEstimateForCopy = {
+  it('should set selectedTemplateEstimateInfo to the selected value on onEstimateSelectionChanged', () => {
+    const selectedEstimate = {
       id: 'testId',
       name: 'estimateName',
     } as Estimate;
 
     initComponent();
 
-    component.onEstimateSelectionChanged(selectedEstimateForCopy);
+    component.onEstimateSelectionChanged(selectedEstimate);
 
-    expect(component.selectedEstimateForCopy).toEqual(selectedEstimateForCopy);
+    expect(component.selectedTemplateEstimateInfo).toEqual(selectedEstimate);
   });
 
-  it('should set selectedEstimateForCopy with the doNotCopyFromEstimateOption when it is selected', () => {
+  it('should set selectedTemplateEstimateInfo with the doNotCopyFromEstimateOption when it is selected', () => {
     initComponent();
 
     component.onDoNotCopyFromEstimateOptionClicked();
 
-    expect(component.selectedEstimateForCopy).toEqual(component.doNotCopyFromEstimateOption);
+    expect(component.selectedTemplateEstimateInfo).toEqual(component.doNotCopyFromEstimateOption);
   });
 
   describe('Create a new estimate with/without a template', () => {
@@ -2602,9 +2602,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call duplicate function when the estimate is in the same project ', () => {
+      it('should call createEstimateJob function when the estimate is in the same project ', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
@@ -2622,13 +2622,13 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
 
         component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = testData.isNewEstimate;
 
         component.onSubmit();
 
-        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
           testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           false,
@@ -2645,9 +2645,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call duplicate function when the estimate is in an existing project', () => {
+      it('should call createEstimateJob function when the estimate is in an existing project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -2667,7 +2667,7 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
 
         component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
         component.currentStatus = { type: 'draft', name: 'Draft' };
         var selectedProject = {
           id: '112',
@@ -2678,7 +2678,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
           testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           false,
@@ -2695,9 +2695,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call duplicate function when the estimate is in a new project', () => {
+      it('should call createEstimateJob function when the estimate is in a new project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -2722,7 +2722,7 @@ describe('ManageEstimateComponent', () => {
         component.estimateViewModel = {} as HcuiEstimateViewModel;
         const estName = 'est1';
         component.estimateForm.get('estimateName').setValue(estName);
-        component.selectedEstimateForCopy = testData.selectedEstimateForCopy;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimateForCopy;
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.selectedProject = {
           isCreateNewProjectOption: true,
@@ -2732,7 +2732,7 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(duplicateEstimateSpy).toHaveBeenCalledWith(
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
           testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           true,
@@ -2752,9 +2752,9 @@ describe('ManageEstimateComponent', () => {
       { selectedEstimate: <any>{ id: undefined } },
       { selectedEstimate: <any>{ id: null } },
     ].forEach((testData) => {
-      it(`should not call the duplicate function if selectedEstimateForCopy is ${testData.selectedEstimate} and TruEst_DEV_EstimateLevelWBS is false`, () => {
+      it(`should not call the createEstimateJob function if selectedTemplateEstimateInfo is ${testData.selectedEstimate} and TruEst_DEV_EstimateLevelWBS is false`, () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const duplicateEstimateSpy = spyOn(estimatesFacade, 'duplicateEstimate');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -2772,12 +2772,12 @@ describe('ManageEstimateComponent', () => {
         fixture.detectChanges();
 
         component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.selectedEstimateForCopy = testData.selectedEstimate;
+        component.selectedTemplateEstimateInfo = testData.selectedEstimate;
         component.currentStatus = { type: 'draft', name: 'Draft' };
 
         component.onSubmit();
 
-        expect(duplicateEstimateSpy).not.toHaveBeenCalled();
+        expect(createEstimateJobSpy).not.toHaveBeenCalled();
       });
     });
   });

@@ -4,6 +4,7 @@ import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -59,6 +60,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       measureType: ItemMeasureType;
       itemDescription: string;
       isAssembly: boolean;
+      mode: TakeoffMode;
     }>();
     splitPrimaryDrawingFacade.deleteTakeoffFailed$ = new Subject<{ annotationGroupId: string }>();
     splitPrimaryDrawingFacade.deleteTakeoffCompleted$ = new Subject<void>();
@@ -290,6 +292,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -308,6 +311,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -324,6 +328,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         const expectedTakeoffTool = {
@@ -342,6 +347,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -358,6 +364,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -371,15 +378,15 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
         expect(canvasManagerService.setTakeoffTool).not.toHaveBeenCalled();
       });
 
-      it('should NOT call canvas manager setTakeoffTool when starting takeoff and primary drawing window is disabled', () => {
+      it('should NOT call canvas manager setTakeoffTool when starting takeoff and takeoff mode is edit', () => {
         initComponent();
-        component.isPrimaryDrawingDisabled = true
 
         const estimateLineItemId = '1';
 
@@ -388,6 +395,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Edit,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -401,6 +409,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -419,6 +428,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: testCase.measureType,
             itemDescription: 'test',
             isAssembly: testCase.isAssembly,
+            mode: TakeoffMode.Add,
           };
 
           (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -432,6 +442,7 @@ describe('SplitPrimaryDrawingComponent', () => {
               measureType: ItemMeasureType;
               itemDescription: string;
               isAssembly: boolean;
+              mode: TakeoffMode;
             }>
           ).next(activeTakeOff);
 
@@ -470,6 +481,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -486,6 +498,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -503,6 +516,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Length,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.lengthTakeoffAnnotation,
@@ -519,6 +533,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -536,6 +551,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
         const expectedTakeoffTool = {
           ...toolsProvider.manualCountTakeoffAnnotation,
@@ -552,6 +568,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -568,6 +585,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -580,6 +598,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -596,6 +615,7 @@ describe('SplitPrimaryDrawingComponent', () => {
           measureType: ItemMeasureType.Count,
           itemDescription: 'test',
           isAssembly: true,
+          mode: TakeoffMode.Add,
         };
 
         (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -608,6 +628,7 @@ describe('SplitPrimaryDrawingComponent', () => {
             measureType: ItemMeasureType;
             itemDescription: string;
             isAssembly: boolean;
+            mode: TakeoffMode;
           }>
         ).next(activeTakeOff);
 
@@ -1042,7 +1063,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   describe('broadcastedSetIsPrimaryDrawingDisabled$', () => {
-    [true,false].forEach((testCase) => {
+    [true, false].forEach((testCase) => {
       it('should set isPrimaryDrawingVisible based on the action payload', () => {
         initComponent();
         component.isPrimaryDrawingDisabled = !testCase;

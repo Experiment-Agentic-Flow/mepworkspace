@@ -15,7 +15,7 @@ describe('HcuiEstimatesFacade', () => {
   const copyJobOrchestratorConfigStub = {
     copyJobSagaHubConfig: {
       url: 'test_url',
-      hubName: 'duplicateEstimateTest',
+      hubName: 'createEstimateTest',
     },
   };
   let store: MockStore;
@@ -103,17 +103,17 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('duplicateEstimateInformation$', () => {
-    it('should provide the duplicateEstimateInformation from state', () => {
-      const duplicateEstimateInformation = { success: true };
-      store.overrideSelector(hcuiEstimatesQuery.getDuplicateEstimateInformation, duplicateEstimateInformation);
+  describe('createEstimateInformation$', () => {
+    it('should provide the createEstimateInformation from state', () => {
+      const createEstimateInformation  = { success: true };
+      store.overrideSelector(hcuiEstimatesQuery.getCreateEstimateInformation, createEstimateInformation);
 
       const emits = [];
-      hcuiEstimatesFacade.duplicateEstimateInformation$.subscribe((result) => {
+      hcuiEstimatesFacade.createEstimateInformation$.subscribe((result) => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(duplicateEstimateInformation);
+      expect(emits[0]).toEqual(createEstimateInformation);
     });
   });
 
@@ -187,16 +187,16 @@ describe('HcuiEstimatesFacade', () => {
         projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
       },
     ].forEach((data) => {
-      it('duplicateEstimate() should dispatch an duplicateEstimate() action with the estimate id, isNewProject, userId and projectInfo', () => {
+      it('createEstimateHubConnection() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId and projectInfo', () => {
         store.dispatch = jasmine.createSpy('dispatch');
-        const estimateIdToCopyFrom = '112';
+        const templateEstimateId  = '112';
         const estimate = <Estimate>{
           id: 'estimateId',
           name: 'estimateName',
         };
 
-        hcuiEstimatesFacade.duplicateEstimate(
-          estimateIdToCopyFrom,
+        hcuiEstimatesFacade.createEstimateJob(
+          templateEstimateId,
           estimate,
           data.isNewProject,
           data.userId,
@@ -204,8 +204,8 @@ describe('HcuiEstimatesFacade', () => {
         );
 
         expect(store.dispatch).toHaveBeenCalledWith(
-          HcuiEstimateActions.duplicateEstimate({
-            estimateIdToCopyFrom: estimateIdToCopyFrom,
+          HcuiEstimateActions.createEstimateJob({
+            templateEstimateId: templateEstimateId,
             estimate: estimate,
             isNewProject: data.isNewProject,
             userId: data.userId,
@@ -215,13 +215,13 @@ describe('HcuiEstimatesFacade', () => {
       });
     });
 
-    it('duplicateEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+    it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
       const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
       spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
       store.dispatch = jasmine.createSpy('dispatch');
 
       const userId = 'userId112';
-      hcuiEstimatesFacade.duplicateEstimateHubConnection(userId);
+      hcuiEstimatesFacade.createEstimateHubConnection(userId);
 
       const expectedHubConnection = {
         hubName: copyJobOrchestratorConfig.hubName,
@@ -231,13 +231,13 @@ describe('HcuiEstimatesFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
     });
 
-    it('disconnectDuplicateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+    it('disconnectCreateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
       const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
       spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
       store.dispatch = jasmine.createSpy('dispatch');
 
       const userId = 'userId112';
-      hcuiEstimatesFacade.disconnectDuplicateEstimateHub(userId);
+      hcuiEstimatesFacade.disconnectCreateEstimateHub(userId);
 
       const expectedHubConnection = {
         hubName: copyJobOrchestratorConfig.hubName,

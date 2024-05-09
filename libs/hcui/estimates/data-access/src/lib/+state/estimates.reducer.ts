@@ -15,7 +15,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: HcuiProjectStatus;
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
-  duplicateEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
+  createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
 }
 
@@ -28,7 +28,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   estimatesForProjectStatus: null,
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
-  duplicateEstimateInformation: null,
+  createEstimateInformation: null,
   isOnManageEstimate: false,
 };
 
@@ -68,23 +68,23 @@ const estimatesReducer = createReducer(
       allEstimatesInfo: updatedAllEstimatesInfo,
     };
   }),
-  on(HcuiEstimateActions.duplicateEstimate, (state) => ({
+  on(HcuiEstimateActions.createEstimateJob, (state) => ({
     ...state,
-    duplicateEstimateInformation: undefined,
+    createEstimateInformation: undefined,
     isSpinnerVisible: true,
   })),
-  on(HcuiEstimateActions.duplicateEstimateSuccess, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateJobSuccess, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,
-    allEstimatesInfo: [...state.allEstimatesInfo, action.duplicateEstimateInformation.estimate],
-    selectedEstimate: action.duplicateEstimateInformation.estimate,
+    createEstimateInformation: action.createEstimateInformation,
+    allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
+    selectedEstimate: action.createEstimateInformation.estimate,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
   })),
-  on(HcuiEstimateActions.duplicateEstimateFailed, (state, action) => ({
+  on(HcuiEstimateActions.createEstimateJobFailed, (state, action) => ({
     ...state,
-    duplicateEstimateInformation: action.duplicateEstimateInformation,
+    createEstimateInformation: action.createEstimateInformation,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),

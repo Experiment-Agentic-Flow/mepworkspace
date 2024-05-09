@@ -22,7 +22,7 @@ export class HcuiEstimateGridComponent implements OnInit {
 
   private readonly destroy: DestroyRef = inject(DestroyRef);
   gridOptions: MEPGridOptions;
-  allEstimates: EstimateInfo[] = []; 
+  allEstimates: EstimateInfo[] = [];
 
   hideCreateEstimateButton = true;
   hideEditEstimateButton = true;
@@ -33,7 +33,6 @@ export class HcuiEstimateGridComponent implements OnInit {
   projectId: string;
 
   isManageEstimatePopUpVisible: boolean;
-  isDuplicateEstimatePopUpVisible: boolean;
 
   autoCreateEstimateQueryParams: {
     estimateId: string;

@@ -20,7 +20,7 @@ const getPendingEstimate = createSelector(getEstimatesState, (state) => state.pe
 
 const getPendingEstimateMode = createSelector(getEstimatesState, (state) => state.pendingEstimateMode);
 
-const getDuplicateEstimateInformation = createSelector(getEstimatesState, (state) => state?.duplicateEstimateInformation);
+const getCreateEstimateInformation = createSelector(getEstimatesState, (state) => state?.createEstimateInformation);
 
 const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state.isOnManageEstimate);
 
@@ -29,6 +29,6 @@ export const hcuiEstimatesQuery = {
   getWbsTreeList,
   getPendingEstimate,
   getPendingEstimateMode,
-  getDuplicateEstimateInformation,
+  getCreateEstimateInformation,
   getIsOnManageEstimate,
 };
