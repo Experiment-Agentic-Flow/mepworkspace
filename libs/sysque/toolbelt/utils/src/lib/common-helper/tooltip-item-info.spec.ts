@@ -86,7 +86,7 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: ""
     };
 
@@ -165,7 +165,7 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: ""
     };
 
@@ -244,7 +244,7 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: ""
     };
 
@@ -323,7 +323,7 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: ""
     };
 
@@ -399,7 +399,7 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
+      pushParameters: "",
       csvName: ""
     };
 

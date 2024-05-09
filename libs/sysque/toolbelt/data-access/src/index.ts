@@ -21,3 +21,4 @@ export * from './lib/domain/facades-models/add-family-information-facade-interfa
 export * from './lib/domain/facades-models/system-manager-facade-interface';
 export * from './lib/domain/facades-models/add-fitting-mode-facade-interface';
 export * from './lib/domain/facades-models/cable-tray-system-facade-interface';
+export * from './lib/domain/facades-models/project-data-facade-interface';
