@@ -148,7 +148,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
 
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords1);
       MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
-      //_assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
+      _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
     }
 
     [Then(@"the estimator merges the linked count into itself")]
@@ -160,7 +160,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       int[] deselectCoords = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
 
       MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
-      //_assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
+      _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
     }
@@ -377,7 +377,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawTwoLinkedAnnotationGroups("Count", xyCoords1, "Length", xyCoords2);
       MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
-      //_assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
+      _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
     }
@@ -393,6 +393,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
     {
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation(annotationType1, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation(annotationType2, xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

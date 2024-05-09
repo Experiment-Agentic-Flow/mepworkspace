@@ -1,20 +1,20 @@
-@MergeLinkedManualCountAnnotation @ignore
+@MergeLinkedManualCountAnnotation
 Feature: Merge Linked Manual Count Annotation
 
-@mergeCount
-Scenario: Merge existing linked manual count into existing unlinked manual count
-  Given the estimator for LcSelenium has logged in
-  #When the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style 
-  When the estimator merges the linked manual count point group into the unlinked manual count point group
-  When the estimator validates the merged linked manual count via the Annotation Properties Side Panel
-
-
-@mergeCount
-Scenario: Merge existing unlinked manual count into existing linked manual count
-  Given the estimator for LcSelenium has logged in
-  #When the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style 
-  When the estimator merges the unlinked manual count into the linked manual count
-  Then the estimator validates the merged linked manual count via the Annotation Properties Side Panel  
+#@mergeCount
+#Scenario: Merge existing linked manual count into existing unlinked manual count
+#  Given the estimator for LcSelenium has logged in
+#  #When the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style 
+#  When the estimator merges the linked manual count point group into the unlinked manual count point group
+#  When the estimator validates the merged linked manual count via the Annotation Properties Side Panel
+#
+#
+#@mergeCount
+#Scenario: Merge existing unlinked manual count into existing linked manual count
+#  Given the estimator for LcSelenium has logged in
+#  #When the estimator draws a linked manual count point group and an unlinked manual count point group on default layer with default style 
+#  When the estimator merges the unlinked manual count into the linked manual count
+#  Then the estimator validates the merged linked manual count via the Annotation Properties Side Panel  
 
 
 
