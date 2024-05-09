@@ -34,7 +34,7 @@ export class GlobalConstants {
   public static ALIGN_COUPLINGS_DIALOG: string = 'Align Couplings';
   public static OBJECT_UNITE_DIALOG: string = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
-  public static ASSIGN_PROJECT_DIALOG: string = "Assign Project";
+  public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
 
   //local storage keys
   public static SYSTEM_STATE: string = 'systemState';
@@ -214,35 +214,36 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML: string = 'SaveFamilyInformationInXml';
 
-    public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
-    public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';
-    public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
-    public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
-    public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
+  public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
+  public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';
+  public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
+  public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
+  public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
 
   public static IMPERIAL_HANGERS: string = '\\imperial\\hangers\\';
   public static METRIC_HANGERS: string = '\\metric\\hangers\\';
 
-    public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
-    public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
-    public static METRIC: string = 'Metric';
-    public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
+  public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
+  public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
+  public static METRIC: string = 'Metric';
+  public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
 
-    //family information messages
-    public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
-    public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
-    public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM : string = 'Cable Tray Name already exists in another system.';
-    public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT: string = 'Cable tray name already exists in Revit.';
-    public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM :string = 'This family is already added in system.';
-    public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
-    public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
-    public static FAILED_TO_IMPORT: string = 'Failed to import.';
-    public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
-    public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
-    public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
-    public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
-    
-    //#endregion
+  //family information messages
+  public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
+  public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
+  public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM: string =
+    'Cable Tray Name already exists in another system.';
+  public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT: string = 'Cable tray name already exists in Revit.';
+  public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM: string = 'This family is already added in system.';
+  public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
+  public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
+  public static FAILED_TO_IMPORT: string = 'Failed to import.';
+  public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
+  public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
+  public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
+  public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
+
+  //#endregion
 
   // add to system messages
   public static BACKUP_FAMILY: string = "Can't use backup family";
@@ -369,11 +370,11 @@ export class GlobalConstants {
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
   public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-    public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
-    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
-    public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
-    public static ImportExcelClick: string = 'ImportExcelClick';
-    public static ExportExcelClick: string = 'ExportExcelClick';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+  public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
+  public static ImportExcelClick: string = 'ImportExcelClick';
+  public static ExportExcelClick: string = 'ExportExcelClick';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -612,6 +613,6 @@ export const dialogMap = new Map<string, string>([
   ['conduit-run-edit', GlobalConstants.CONDUITRUN_EDIT_DIALOG],
   ['align-couplings', GlobalConstants.ALIGN_COUPLINGS_DIALOG],
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
-    ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
-    ["assign-project-data", GlobalConstants.ASSIGN_PROJECT_DIALOG],
+  ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
+  ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
 ]);

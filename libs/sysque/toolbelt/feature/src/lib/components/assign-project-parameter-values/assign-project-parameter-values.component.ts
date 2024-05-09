@@ -47,7 +47,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * created from the `item.sizeRange` property.
    * @param projectParameter The project parameter to initialize.
    */
-  private initializeProjectParameters(projectParameter: Param) {
+  private initializeProjectParameters(projectParameter: Param): void {
     if (projectParameter.lstSizes?.length > 0 && projectParameter.name !== '') {
       this.projectParameters = projectParameter.lstSizes;
     } else {
@@ -92,11 +92,11 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           this.projectParameters = [];
           data.paramSizes.forEach((element) => {
             this.projectParameters.push({ id: element.Id, value: element.Value });
-          });     
-          this.facade.changeDialogDimensions(660);   
+          });
+          this.facade.changeDialogDimensions(660);
           this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
-          this.alertType = AlertType.Success;  
-          break;          
+          this.alertType = AlertType.Success;
+          break;
       }
     }
     this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);

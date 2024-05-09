@@ -58,7 +58,7 @@ export class ProjectDataComponent implements OnInit {
    *
    * @param event - The storage event object.
    */
-  public storageEventListener(event: StorageEvent) {
+  public storageEventListener(event: StorageEvent): void {
     if (event && event.key === GlobalConstants.FAMILY_INFORMATION_ITEM && event.newValue !== event.oldValue) {
       this.ngOnInit();
     }
@@ -117,7 +117,7 @@ export class ProjectDataComponent implements OnInit {
   /**
    * Gets the category for electrical type items based on the shape of the item.
    */
-  private getCategoryForElectricalTypeItems() {
+  private getCategoryForElectricalTypeItems(): void {
     switch (this.item.shape) {
       case 'Ladder Cable Tray':
       case 'Wire Mesh Cable Tray':
@@ -133,7 +133,7 @@ export class ProjectDataComponent implements OnInit {
   /**
    * Gets the category for adding default items based on the shape of the item.
    */
-  private getCategoryForAddDefaultItems() {
+  private getCategoryForAddDefaultItems(): void {
     switch (this.item.shape) {
       case 'Ladder Cable Tray':
       case 'Wire Mesh Cable Tray':
