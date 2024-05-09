@@ -368,7 +368,8 @@ export class GlobalConstants {
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
   public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+    public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';

@@ -78,8 +78,8 @@ export interface Item {
     serviceTypes: ServiceType[];
     supportDiscipline: string;
     parameters: Parameters;
+    pushParameters: string;
     material: string;
-    oldMaterial: string;
     csvName: string;
     panelCircuitChecked: boolean;
     totalBendRun: string;
