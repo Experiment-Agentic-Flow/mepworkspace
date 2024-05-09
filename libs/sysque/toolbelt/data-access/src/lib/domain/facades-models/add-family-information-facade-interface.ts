@@ -10,7 +10,6 @@ import { Observable } from "rxjs";
 
 export interface IAddFamilyInformationFacade {
 
-    showWindow(): void;
     convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
     convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
     convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];

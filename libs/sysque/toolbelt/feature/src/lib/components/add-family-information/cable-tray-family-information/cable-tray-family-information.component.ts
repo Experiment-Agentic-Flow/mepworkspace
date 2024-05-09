@@ -64,7 +64,6 @@ export class CableTrayFamilyInformation implements OnInit {
         this.setFamilyInformationData(response.Data, this.item);
         this.handleMessages(response);
         this.initData();
-        this.addFamilyInformationFacade.showWindow();
     }
 
     //#region data initialization 
