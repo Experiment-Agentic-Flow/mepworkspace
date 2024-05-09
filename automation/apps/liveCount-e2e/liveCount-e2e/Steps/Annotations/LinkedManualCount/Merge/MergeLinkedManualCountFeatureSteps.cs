@@ -147,6 +147,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       int[] xyCoordsMerge = { xy500CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords1);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
     }
