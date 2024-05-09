@@ -8,12 +8,11 @@ import { ProjectDataReturnCodes } from '../models/project-data-return-codes';
 import { ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../constants/global-constants';
 
-
 describe('AssignProjectDataReceiveController', () => {
   let controller: AssignProjectDataReceiveController;
-  let mockLocalStorageService: LocalStorageService = <LocalStorageService><unknown>{
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
-  };
+  });
 
   beforeEach(() => {
     controller = new AssignProjectDataReceiveController(mockLocalStorageService);
