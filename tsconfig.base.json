@@ -94,6 +94,9 @@
       "@hcworkspace/electricaldomain/common/components/phase": [
         "libs/electricaldomain/common/components/phase/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/common/components/selector-filter": [
+        "libs/electricaldomain/common/components/selector-filter/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
@@ -308,6 +311,9 @@
       ],
       "@hcworkspace/shared/content/list-management/model": ["libs/shared/content/list-management/model/src/index.ts"],
       "@hcworkspace/shared/content/list-management/tokens": ["libs/shared/content/list-management/tokens.ts"],
+      "@hcworkspace/shared/content/provider/assembly-library/assemblies/api": [
+        "libs/shared/content/provider/assembly-library/assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access": [
         "libs/shared/content/provider/assembly-library/assemblies/data-access/src/index.ts"
       ],

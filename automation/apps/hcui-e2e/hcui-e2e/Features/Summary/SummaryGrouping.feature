@@ -106,9 +106,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
   | regionIndustry |
   | USElec         |
 
-  @ignore
-  # This test will fail until HON-26429 is fixed
-
   Scenario: Takeoff count only Assembly items and apply Group By Manufacturer in a Graphical Estimate
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff Count only Assembly items in Graphical Estimates
@@ -119,9 +116,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
 		| regionIndustry |
     | USElec         |
 
- @ignore
- # This test will fail until HON-26429 is fixed
-
   Scenario: Takeoff a count only Assembly item and apply Group By Manufacturer in a Fullscreen Estimate
 	Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff a count based Assembly item in Fullscreen Takeoff
@@ -131,10 +125,6 @@ Scenario: Clear the applied Group By WBS in a Graphical Estimate
 	Examples:
 		| regionIndustry |
     | USElec         |
-
-
-  @ignore
-  # This test will fail until HON-26429 is fixed
 
   Scenario: Clear the applied Group By Manufacturer in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in

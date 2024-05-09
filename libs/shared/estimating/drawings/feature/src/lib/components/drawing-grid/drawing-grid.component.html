@@ -68,7 +68,13 @@
     </dx-popup>
   </div>
 
-  <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions">
+    <div *mepTemplate="let itemData of 'previousVersionsTemplate'">
+      <mep-previous-drawings
+        [key]="itemData.key"
+      ></mep-previous-drawings>
+    </div>
+  </mep-grid>
 </div>
 
 <dx-context-menu
