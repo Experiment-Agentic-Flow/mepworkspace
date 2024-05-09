@@ -365,7 +365,15 @@ const assembliesReducer = createReducer(
     trackingAssemblyItems: [...action.assemblyItems],
   })),
   on(AssembliesActions.updateAssemblyItem, (state, action) => {
-    console.log(action);
+    const updatedItems = state.assemblyItems.map((item) =>
+      item.id === action.id ? { ...item, quantity: action.quantity } : item
+    );
+    return {
+      ...state,
+      assemblyItems: updatedItems,
+    };
+  }),
+  on(AssembliesActions.updateAssemblyItemNew, (state, action) => {
     const updatedItems = state.assemblyItems.map((item) =>
       item.id === action.assemblyItemUpdate.id ? 
     { ...item,

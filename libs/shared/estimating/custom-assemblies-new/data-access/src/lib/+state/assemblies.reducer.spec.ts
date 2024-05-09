@@ -681,7 +681,7 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('updateAssemblyItem', () => {
+  describe('updateAssemblyItemNew', () => {
     it('should update the quantity', () => {
       const assemblyItems: AssemblyItemUi[] = [
         {
@@ -719,7 +719,7 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems = [expectedAssemblyItem];
 
       initialState.assemblyItems = assemblyItems;
-      const action = AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate});
+      const action = AssembliesActions.updateAssemblyItemNew({assemblyItemUpdate: assemblyUpdate});
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -757,7 +757,73 @@ describe('Assemblies Reducer', () => {
       const expectedAssemblyItems = [...assemblyItems];
       initialState.assemblyItems = assemblyItems;
 
-      const action = AssembliesActions.updateAssemblyItem({assemblyItemUpdate: assemblyUpdate});
+      const action = AssembliesActions.updateAssemblyItemNew({assemblyItemUpdate: assemblyUpdate});
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+  });
+
+  describe('updateAssemblyItem', () => {
+    it('should update the quantity', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '1',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        }
+      ];
+
+      const expectedAssemblyItems = [...assemblyItems];
+
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({ id: '1', quantity: 20 });
+      const newState = reducer(initialState, action);
+
+      expectedAssemblyItems[0].quantity = 20;
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: expectedAssemblyItems,
+      });
+    });
+
+    it('can not update because id is empty', () => {
+      const assemblyItems: AssemblyItemUi[] = [
+        {
+          id: '456',
+          itemDescription: 'Item 1',
+          sourceId: 'sourceId1',
+          source: 'source1',
+          calculationBase: CalculationBaseType.Count,
+          measureType: MeasureType.Count,
+          quantity: 1,
+          frequency: 2,
+          size: '1x',
+          price: 10,
+          labor: 5,
+          priceUnit: 2,
+          laborUnit: 1
+        }
+      ];
+
+      const expectedAssemblyItems = [...assemblyItems];
+
+      initialState.assemblyItems = assemblyItems;
+      const action = AssembliesActions.updateAssemblyItem({ id: "1", quantity: 20 });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({

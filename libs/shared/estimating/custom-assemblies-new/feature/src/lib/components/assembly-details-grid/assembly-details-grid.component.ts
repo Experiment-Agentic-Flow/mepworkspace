@@ -8,7 +8,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemUi, AssemblyItemUpdate } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
@@ -132,12 +132,9 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     const updateAssemblyItem = event.data as AssemblyItemUi;
-    this.assembliesFacade.updateAssemblyItem({
-      id: updateAssemblyItem.id,
-      quantity: updateAssemblyItem.quantity,
-      frequency: updateAssemblyItem.frequency,
-      calculationBase: updateAssemblyItem.calculationBase,
-    } as AssemblyItemUpdate
+    this.assembliesFacade.updateAssemblyItem(
+      updateAssemblyItem.id,
+      updateAssemblyItem.quantity
     );
   };
 

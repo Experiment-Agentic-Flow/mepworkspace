@@ -94,6 +94,10 @@ export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Item
 
 export const updateAssemblyItem = createAction(
   '[Assemblies_new] Update Assembly Item',
+  props<{ id: string; quantity: number }>()
+);
+export const updateAssemblyItemNew = createAction(
+  '[Assemblies_new] Update Assembly Item New',
   props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
 );
 

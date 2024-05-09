@@ -38,6 +38,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
+  @ViewChild(AssemblyDetailsGridNewComponent, { static: false }) public assemblyDetailsGridNew: AssemblyDetailsGridNewComponent; 
   assemblyNameForm: FormGroup;
   assemblyItemsEnhancements: boolean = false;
 
@@ -45,7 +46,6 @@ export class AssemblyDetailsComponent implements OnInit {
     this.stateService.assemblyItemsEnhancements$
     .pipe(take(1))
     .subscribe((assemblyItemsEnhancements) => {
-      console.log('assemblyItemsEnhancements: ' + assemblyItemsEnhancements)
       this.assemblyItemsEnhancements = assemblyItemsEnhancements
     });
   }
