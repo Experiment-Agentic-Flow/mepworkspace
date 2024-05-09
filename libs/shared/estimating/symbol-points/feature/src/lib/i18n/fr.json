@@ -23,5 +23,6 @@
     "cancelButton": "Annuler"
   },
   "noCompanySymbolsAddedMessage": "Aucun symbole d'entreprise n'a été ajouté",
-  "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé."
+  "createCustomSymbolsFromTakeoffPageMessage": "Vous pouvez créer des symboles personnalisés à partir de la page Relevé.",
+  "noDataFound": "Aucun symbole trouvé"
 }

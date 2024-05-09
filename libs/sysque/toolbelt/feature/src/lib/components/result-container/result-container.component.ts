@@ -90,7 +90,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    oldMaterial: '',
+    pushParameters: '',
     csvName: '',
     parameters: undefined
   };
@@ -305,7 +305,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
+      pushParameters: '',
       csvName: ''
     };
     return itemAdedd;
