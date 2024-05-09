@@ -41,7 +41,7 @@ describe('ConfigurationLocationFacade', () => {
           provide: CallsService,
           LocalStorageService,
           useValue: backendCallsService,
-          localStorage,          
+          localStorage,
         },
         provideMockStore({ initialState }),
       ],
@@ -88,15 +88,15 @@ describe('ConfigurationLocationFacade', () => {
   });
 
   it('should get local storage', () => {
-    const key = 'test'
+    const key = 'test';
     const spy = jest.spyOn(localStorage, 'getStorage');
     facade.getLocalStorage(key);
     expect(spy).toHaveBeenCalledWith(key);
   });
 
   it('should update local storage', () => {
-    const key = 'test'
-    const value = 'test-1'
+    const key = 'test';
+    const value = 'test-1';
     const spy = jest.spyOn(localStorage, 'updateStorage');
     facade.updateLocalStorage(key, value);
     expect(spy).toHaveBeenCalled();
