@@ -137,6 +137,7 @@ describe('ConnectViewerComponent', () => {
         thumbnailPath: 'thumbnailPath',
         createdDate: '1/1/21',
         status: '1',
+        itemTypes: [],
       },
     ]);
     fixture.detectChanges();

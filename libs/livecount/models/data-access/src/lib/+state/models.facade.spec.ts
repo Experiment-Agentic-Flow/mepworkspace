@@ -32,6 +32,7 @@ describe('ModelsFacade', () => {
           createdDate: '21/06/23',
           estimateId: 'estimateid',
           connectFileId: 'connectFileId',
+          itemTypes: [],
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -111,6 +112,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -133,6 +135,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -154,6 +157,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.selectedModel(model.id);
       const action = dispatchSpy.calls.first().args[0];
@@ -186,6 +190,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.deleteModel(model);
       const action = dispatchSpy.calls.first().args[0];

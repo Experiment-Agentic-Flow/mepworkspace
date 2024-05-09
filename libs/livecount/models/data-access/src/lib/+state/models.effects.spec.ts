@@ -28,6 +28,7 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
+    itemTypes: [],
   };
   beforeEach(() => {
     service = MockService(ModelsService);
@@ -43,6 +44,7 @@ describe(ModelsEffects.name, () => {
           projectId: 'projectId',
           customerId: 'customerId',
           connectFileId: 'connectFileId',
+          itemTypes: [],
         },
       ]),
       modelsLoaded$: of(true),
