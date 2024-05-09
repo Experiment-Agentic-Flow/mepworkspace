@@ -26,10 +26,6 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         private store: Store<AddFamilyInformationState>
     ) { }
 
-    public showWindow(): void {
-        this.familyInformationService.onShowWindow();
-    }
-
     public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
         return convertCableTrayStringToSysqueSizeRangeVM(data);
     }
