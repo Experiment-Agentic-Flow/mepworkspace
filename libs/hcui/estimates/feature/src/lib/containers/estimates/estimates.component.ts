@@ -92,12 +92,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       .subscribe(([userId, ffData]) => {
         this.userId = userId;
 
-        this.estimatesFacade.duplicateEstimateHubConnection(userId);
+        this.estimatesFacade.createEstimateHubConnection(userId);
       });
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectDuplicateEstimateHub(this.userId);
+    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
     this.alive = false;
   }
 }

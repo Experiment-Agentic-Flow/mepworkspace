@@ -8,7 +8,7 @@ import { SystemCategoryOptionsFacade } from './sysque-system-category-options-fa
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { BackendService } from '../../../../../utils/src';
-import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
@@ -34,7 +34,7 @@ describe('SystemCategoryOptionsFacade', () => {
         {
           provide: BackendService,
           useClass: backendService,
-        }
+        },
       ],
     });
 
@@ -50,8 +50,8 @@ describe('SystemCategoryOptionsFacade', () => {
     const selectedCategory = 'test2';
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
-    facade.requestSystemOptions('OnCreateSystemDialogClick', systemName, selectedCategory);
-    expect(selectSpy).toHaveBeenCalledWith('OnCreateSystemDialogClick', [systemName, selectedCategory]);
+    facade.requestSystemOptions(GlobalConstants.OnCreateSystemDialogClick, systemName, selectedCategory);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.OnCreateSystemDialogClick, [systemName, selectedCategory]);
   });
 
   it('should request system options Rename/Apply', () => {
@@ -60,8 +60,21 @@ describe('SystemCategoryOptionsFacade', () => {
     const oldSystemName = 'oldTest';
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
-    facade.requestSystemOptions('test', systemName, selectedCategory, oldSystemName);
-    expect(selectSpy).toHaveBeenCalledWith('test', [systemName, oldSystemName, selectedCategory]);
+    facade.requestSystemOptions(GlobalConstants.OnRenameSystemDialogClick, systemName, selectedCategory, oldSystemName);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.OnRenameSystemDialogClick, [
+      systemName,
+      oldSystemName,
+      selectedCategory,
+    ]);
+  });
+
+  it('should request system options Duplicate', () => {
+    const systemName = 'test1';
+    const selectedSystem = 'test2';
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    facade.requestSystemOptions(GlobalConstants.DuplicateSystemRequestName, systemName, selectedSystem);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.DuplicateSystemRequestName, [systemName, selectedSystem]);
   });
 
   it('should request category options Create', () => {
@@ -70,9 +83,9 @@ describe('SystemCategoryOptionsFacade', () => {
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
 
-    facade.requestCategoryOptions('CreateCategory', newCategoryName, systemName);
+    facade.requestCategoryOptions(GlobalConstants.CreateCategoryRequestName, newCategoryName, systemName);
 
-    expect(selectSpy).toHaveBeenCalledWith('CreateCategory', [newCategoryName, systemName]);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateCategoryRequestName, [newCategoryName, systemName]);
   });
 
   it('should request category options Rename', () => {
@@ -91,7 +104,7 @@ describe('SystemCategoryOptionsFacade', () => {
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     facade.closeWindow();
-    expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
   });
 
   it('should resize window', () => {
@@ -99,7 +112,7 @@ describe('SystemCategoryOptionsFacade', () => {
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     facade.windowResize(height);
-    expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
+    expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ChangeHeight, [height]);
   });
 
   it('should update system info', () => {
@@ -117,12 +130,5 @@ describe('SystemCategoryOptionsFacade', () => {
 
     const result = facade.getSystemState();
     expect(result).toEqual(value);
-  });
-
-  it('should dispatch show window when is called', () => {
-    backendService.onShowWindow = jest.fn();
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
   });
 });

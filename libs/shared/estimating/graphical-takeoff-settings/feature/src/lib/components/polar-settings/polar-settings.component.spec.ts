@@ -60,20 +60,20 @@ describe('PolarSettingsComponent', () => {
         angleInterval: 45,
       };
       component.polarSettingsViewModel = polarSettingsData;
-      spyOn(component, 'createPolarSettingsForm').and.callThrough();
+      jest.spyOn(component, 'createPolarSettingsForm');
       component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
       expect(component.createPolarSettingsForm).toHaveBeenCalled();
     });
 
     it('should call createPolarSettingsForm when form have no data', () => {
       component.polarSettingsViewModel = null;
-      spyOn(component, 'createPolarSettingsForm').and.callThrough();
+      jest.spyOn(component, 'createPolarSettingsForm');
       component.ngOnChanges({ polarSettingsViewModel1: new SimpleChange(true, '', undefined) });
       expect(component.createPolarSettingsForm).not.toHaveBeenCalled();
     });
 
     it('should call polarFormValuesChanges when form is not valid', waitForAsync(() => {
-      spyOn(component, 'polarFormValuesChanges').and.callThrough();
+      jest.spyOn(component, 'polarFormValuesChanges');
       component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
       fixture.detectChanges();
       component.polarSettingsForm.controls['polarCountEnabled'].setValue(true);
@@ -82,7 +82,7 @@ describe('PolarSettingsComponent', () => {
     }));
 
     it('should call formValuesChanges when form is valid', () => {
-      spyOn(component, 'polarFormValuesChanges').and.callThrough();
+      jest.spyOn(component, 'polarFormValuesChanges');
       component.ngOnChanges({ polarSettingsViewModel: new SimpleChange(true, polarSettings, undefined) });
       fixture.detectChanges();
       component.polarSettingsForm.controls['polarCountEnabled'].setValue(true);

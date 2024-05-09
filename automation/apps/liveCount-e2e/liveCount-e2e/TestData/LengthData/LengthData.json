@@ -67,7 +67,9 @@
   },
   {
     // 11 Scenario : Draw a 3 segment unlinked isometric length annotation
-    "totalLength": "500.00 m"
+    "totalCount": "4 of 4",
+    "totalLength": "500.00 m",
+    "totalSegments": "3 of 3"
   },
   {
     // 12 Scenario : Merge two unlinked lengths - Imperial
