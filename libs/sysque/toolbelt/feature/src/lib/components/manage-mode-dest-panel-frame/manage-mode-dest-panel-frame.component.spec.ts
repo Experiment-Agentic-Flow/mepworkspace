@@ -83,7 +83,7 @@ describe('ManageModePanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
 
@@ -148,7 +148,7 @@ describe('ManageModePanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    oldMaterial: '',
+    pushParameters: '',
     csvName: ''
   };
   const destState: SysqueElectricalState = {
@@ -444,6 +444,7 @@ describe('ManageModePanelFrameComponent', () => {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
     ];
 
     systemActions.forEach((action) => {

@@ -3,14 +3,16 @@
  */
 
 import { Component, Inject, Input, OnInit } from '@angular/core';
-import {
-  IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
-} from '../../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ProjectDataList } from '../../../models/project-data-info';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { Observable, Subscription } from 'rxjs';
+import {
+  IProjectDataFacade,
+  PROJECT_DATA_FACADE_TOKEN,
+} from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-project-data',
@@ -21,46 +23,78 @@ export class ProjectDataComponent implements OnInit {
   @Input() componentTitle: string;
   public showCloseButton = true;
   public warningMessage = 'This is a warning message.';
-  public shouldShowAlert = true;
+  public shouldShowAlert = false;
   public alertType = AlertType.Warning;
-  projectDataList: ProjectDataList[] = [];
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {}
+  public revitDocParameterList: Param[] = [];
+  public projectParameterList: Param[] = [];
+  public params$: Observable<Param[]>;
+  public currentCategory: string;
+  public isOpened = false;
+  public isPushCheckBoxVisible = false;
+  public item: Item;
+
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {
-    this.projectDataList = [
-      {
-        value: 'project1',
-        params: ['project1', 'project2', 'project3'],
-        isPushed: true,
-      },
-      {
-        value: 'project33',
-        params: ['project11', 'project22', 'project33'],
-        isPushed: false,
-      },
-      {
-        value: 'project34',
-        params: ['project12', 'project23', 'project34'],
-        isPushed: false,
-      },
-      {
-        value: 'project24',
-        params: ['project14', 'project24', 'project34'],
-        isPushed: true,
-      },
-      {
-        value: 'project35',
-        params: ['project15', 'project25', 'project35'],
-        isPushed: false,
-      },
-      {
-        value: 'project36',
-        params: ['project16', 'project26', 'project36'],
-        isPushed: false,
-      },
-    ];
+    this.item = this.facade.getFamilyInformationResponse();
+    this.isPushCheckBoxVisible = this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.revitDocParameterList = [];
+    this.projectParameterList = [];
+    this.fillParams();
+  }
 
-    this.facade.showWindow();
+  public fillParams(): void {
+    if (Array.isArray(this.item.parameters)) {
+      this.item.parameters.forEach((element) => {
+        this.projectParameterList.push(element);
+      });
+    }
+    this.onParameterDropDownOpened();
+  }
+
+  public getSelectedParameter(projectParameter: Param): string {
+    const result = this.revitDocParameterList.findIndex((x) => x.name == projectParameter.name);
+    if (result !== -1) return result.toString();
+  }
+
+  public onParameterDropDownOpened(): void {
+    if (this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
+      this.getCategoryForElectricalTypeItems();
+    } else {
+      this.getCategoryForAddDefaultItems();
+    }
+    this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
+
+    this.params$.subscribe((data) => {
+      this.revitDocParameterList = data;
+      this.isOpened = false;
+    });
+  }
+
+  private getCategoryForElectricalTypeItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Trays';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduits';
+        break;
+    }
+  }
+
+  private getCategoryForAddDefaultItems() {
+    switch (this.item.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Tray Fittings';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduit Fittings';
+        break;
+    }
   }
 
   public get addRowButtonValues(): ITextButton<void> {
@@ -76,15 +110,80 @@ export class ProjectDataComponent implements OnInit {
   }
 
   public onAddRowClick(): void {
-    // Add row logic
-    this.projectDataList.push({
+    this.projectParameterList.push({
+      name: '',
       value: '',
-      params: ['project1', 'project2', 'project3'],
-      isPushed: false,
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: this.projectParameterList[0]?.lstSizes,
+      isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
     });
-  } 
+  }
 
-  public deleteProjectData(projectDataItem: ProjectDataList): void {
-    this.projectDataList = this.projectDataList.filter((x) => x !== projectDataItem);
+  public isPushValueEnabled(projectParameter: Param): boolean {
+    if (projectParameter.category) {
+      if (
+        projectParameter.category.split(',').length === 3 &&
+        ((projectParameter.category.includes('Conduits') &&
+          projectParameter.category.includes('Conduit Fittings') &&
+          projectParameter.category.includes('Conduit Runs')) ||
+          (projectParameter.category.includes('Cable Trays') &&
+            projectParameter.category.includes('Cable Tray Fittings') &&
+            projectParameter.category.includes('Cable Tray Runs')))
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
+    if (event.event != undefined) {
+      this.pushUpdatedProjectParameterValue(projectParameter, rowIndex, event);
+      this.isOpened = false;
+    }
+  }
+
+  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
+    if (index >= 0) {
+      this.projectParameterList.splice(index, 1, {
+        name: event.value.name,
+        value: '',
+        type: event.value.type,
+        category: event.value.category,
+        group: event.value.group,
+        groupParameterUnder: event.value.groupParameterUnder,
+        isInstance: event.value.isInstance,
+        isShared: event.value.isShared,
+        lstSizes: event.value.lstSizes,
+        isPushOption: this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
+      });
+      if (projectParameter.name == '')
+        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
+    }
+  }
+
+  public isPushValueChecked(projectParameter: Param): boolean {
+    const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
+    if (this.item.pushParameters != '' && result != undefined && result.length > 0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  public onPushValueChanged(event: any, projectParameter: Param): void {
+    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
+    if (event.detail) {
+      this.projectParameterList[itemIndex].value = '';
+    }
+  }
+
+  public deleteProjectParameter(projectParameter: Param): void {
+    this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
   }
 }
