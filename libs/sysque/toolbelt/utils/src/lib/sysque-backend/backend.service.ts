@@ -62,11 +62,6 @@ export class BackendService {
     return of(result);
   }
 
-  public onShowWindow() {
-    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-    return of(true);
-  }
-
   public onCloseWindow() {
     this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }

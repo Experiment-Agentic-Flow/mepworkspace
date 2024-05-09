@@ -7,9 +7,9 @@ import { BooleanObject } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
 
 export interface IToolbeltFacade {
-  sendPopupRoutingAction(itemName: any, width: number, height: number): unknown;
+  sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void
+  sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   sendRequest(arg0: string): any;
-  showWindow(): any;
   selectProcessFitting(): Observable<BooleanObject>;
   getProcessStatus(): void;
   updateOnlyFitting(categoryName: string, isChecked: boolean): void;

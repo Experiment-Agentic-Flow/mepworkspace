@@ -29,7 +29,7 @@ describe('SystemManagerFacade', () => {
   localStorageService.getStorage = jest.fn();
 
   beforeEach(() => {
-    backendService = { onShowWindow: jest.fn(), changeDialogHeight: jest.fn() };
+    backendService = { changeDialogHeight: jest.fn() };
     TestBed.configureTestingModule({
       imports: [],
       providers: [
