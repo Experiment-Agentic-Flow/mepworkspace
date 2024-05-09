@@ -45,6 +45,7 @@ export class CtuiAssembliesStateService extends StateService {
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
   access3DViewer$: Observable<boolean>;
+  assemblyItemsEnhancements$: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   constructor(
@@ -59,6 +60,7 @@ export class CtuiAssembliesStateService extends StateService {
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
+    this.assemblyItemsEnhancements$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
   }

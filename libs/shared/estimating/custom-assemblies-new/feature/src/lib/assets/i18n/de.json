@@ -38,6 +38,7 @@
     "itemDescription": "Artikelbeschreibung",
     "size": "Abmessung",
     "base": "Basis",
+    "qty": "Menge", 
     "howMany": "Wie viele",
     "howOften": "Wie oft",
     "count": "Anzahl",

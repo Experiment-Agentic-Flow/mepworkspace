@@ -38,6 +38,7 @@
     "itemDescription": "Description de l'élément",
     "size": "Taille",
     "base": "Base",
+    "qty": "Qté",
     "howMany": "Combien",
     "howOften": "Fréquence", 
     "count": "Nombre",
