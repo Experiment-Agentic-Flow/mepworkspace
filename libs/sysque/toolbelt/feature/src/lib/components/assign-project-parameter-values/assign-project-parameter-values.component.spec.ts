@@ -184,25 +184,6 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(mockFacade.exportExcelClick).not.toHaveBeenCalled();
   });
 
-  it('should update projectParameters when response is 0', () => {
-    const event = {
-      key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-      newValue: JSON.stringify({
-        response: 0,
-        paramSizes: [
-          { Id: 'A', Value: 'Value A' },
-          { Id: 'B', Value: 'Value B' },
-        ],
-      }),
-      oldValue: null,
-    };
-    component.storageEventListener(event as StorageEvent);
-    expect(component.projectParameters).toEqual([
-      { id: 'A', value: 'Value A' },
-      { id: 'B', value: 'Value B' },
-    ]);
-  });
-
   it('should change dialog dimensions and set warningMessage when response is 1', () => {
     const event = {
       key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
@@ -239,17 +220,22 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(component.warningMessage).toBe('Something went wrong. Please contact administrator.');
   });
 
-  it('should not update projectParameters when response is not 0', () => {
+  it('should update projectParameters when response is 4', () => {
     const event = {
       key: GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE,
-      newValue: JSON.stringify({ response: 4 }),
+      newValue: JSON.stringify({
+        response: 4,
+        paramSizes: [
+          { Id: 'A', Value: 'Value A' },
+          { Id: 'B', Value: 'Value B' },
+        ],
+      }),
       oldValue: null,
     };
-    component.projectParameters = [
-      { id: 'A', value: 'Value A' },
-      { id: 'B', value: 'Value B' },
-    ];
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     component.storageEventListener(event as StorageEvent);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(component.warningMessage).toBe('Data added successfully');
     expect(component.projectParameters).toEqual([
       { id: 'A', value: 'Value A' },
       { id: 'B', value: 'Value B' },

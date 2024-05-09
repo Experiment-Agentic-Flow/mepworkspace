@@ -22,6 +22,7 @@ const paramList: Parameters = {
     },
   ],
 };
+
 const paramSizes: ParamSize[] = [
   {
     id: 'A',
@@ -36,6 +37,7 @@ const paramSizes: ParamSize[] = [
     value: 'Text3',
   },
 ];
+
 describe('ProjectDataService', () => {
   let projectServiceMock: ProjectDataService;
 
@@ -48,6 +50,7 @@ describe('ProjectDataService', () => {
   it('should be created', () => {
     expect(projectServiceMock).toBeTruthy();
   });
+
   it('should read parameters from document', () => {
     const selectedCategory = 'category';
     const expectedResult = paramList;
@@ -107,6 +110,7 @@ describe('ProjectDataService', () => {
       fileName,
     ]);
   });
+
   it('should close window', () => {
     jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 

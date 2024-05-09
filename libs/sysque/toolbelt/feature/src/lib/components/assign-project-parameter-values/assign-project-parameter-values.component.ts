@@ -26,6 +26,11 @@ export class AssignProjectParameterValuesComponent implements OnInit {
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
+  /**
+   * Initializes the component after Angular has initialized all data-bound properties.
+   * It sets up a storage event listener, retrieves project parameters from storage,
+   * and initializes the component's properties.
+   */
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param;
@@ -34,9 +39,17 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.initializeProjectParameters(projectParam);
   }
 
-  private initializeProjectParameters(projectParam: Param) {
-    if (projectParam.lstSizes?.length > 0 && projectParam.name !== '') {
-      this.projectParameters = projectParam.lstSizes;
+  /**
+   * Initializes the project parameters based on the provided `projectParam`.
+   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
+   * the `projectParameters` will be set to `projectParam.lstSizes`.
+   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
+   * created from the `item.sizeRange` property.
+   * @param projectParameter The project parameter to initialize.
+   */
+  private initializeProjectParameters(projectParameter: Param) {
+    if (projectParameter.lstSizes?.length > 0 && projectParameter.name !== '') {
+      this.projectParameters = projectParameter.lstSizes;
     } else {
       this.projectParameters = [];
       this.item.sizeRange.split(',').forEach((element) => {
@@ -49,6 +62,10 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     }
   }
 
+  /**
+   * Handles the storage event and updates the project parameters based on the event data.
+   * @param event - The storage event object.
+   */
   public storageEventListener(event: StorageEvent): void {
     if (
       event &&
@@ -58,13 +75,6 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     ) {
       const data = JSON.parse(event.newValue);
       switch (data.response) {
-        case 0:
-          this.projectParameters = [];
-          data.paramSizes.forEach((element) => {
-            this.projectParameters.push({ id: element.Id, value: element.Value });
-          });
-          this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
-          break;
         case 1:
           this.facade.changeDialogDimensions(660);
           this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
@@ -78,25 +88,42 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           this.facade.changeDialogDimensions(660);
           this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
           break;
+        case 4:
+          this.projectParameters = [];
+          data.paramSizes.forEach((element) => {
+            this.projectParameters.push({ id: element.Id, value: element.Value });
+          });     
+          this.facade.changeDialogDimensions(660);   
+          this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
+          this.alertType = AlertType.Success;  
+          break;          
       }
     }
+    this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
   }
 
+  /**
+   * Handles the click event when the dismiss button is clicked.
+   */
   public onDismissClick(): void {
     this.facade.changeDialogDimensions(625);
     this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     this.warningMessage = '';
   }
 
-  public onParameterNameValueChange(newValue: string, parameterSize: ParamSize): void {
+  public onParameterNameValueChange(newSizeValue: string, parameterSize: ParamSize): void {
     const index = this.projectParameters.findIndex((x) => x.id === parameterSize.id);
     if (index === 0) {
-      this.projectParameters.forEach((x) => (x.value = newValue));
+      this.projectParameters.forEach((x) => (x.value = newSizeValue));
     } else {
-      this.projectParameters[index].value = newValue;
+      this.projectParameters[index].value = newSizeValue;
     }
   }
 
+  /**
+   * Gets the import button values.
+   * @returns The import button values.
+   */
   public get importButtonValues(): ITextButton<void> {
     return {
       name: 'Import from Excel',
@@ -109,6 +136,10 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     };
   }
 
+  /**
+   * Gets the configuration for the export button.
+   * @returns The configuration object for the export button.
+   */
   public get exportButtonValues(): ITextButton<void> {
     return {
       name: 'Export',
@@ -121,6 +152,9 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     };
   }
 
+  /**
+   * Saves the data by updating the project parameter values and closing the window.
+   */
   public saveData(): void {
     this.item = this.facade.getFamilyInformationResponse();
     if (this.item.parameters instanceof Array) {

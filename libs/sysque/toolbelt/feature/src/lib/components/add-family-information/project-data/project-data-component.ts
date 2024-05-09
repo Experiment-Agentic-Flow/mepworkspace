@@ -30,13 +30,20 @@ export class ProjectDataComponent implements OnInit {
   public projectParameterList: Param[] = [];
   public params$: Observable<Param[]>;
   public currentCategory: string;
-  public isOpened = false;
+  public isParameterDropDownOpen = false;
   public isPushCheckBoxVisible = false;
   public item: Item;
   public selectedParameter: string;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
+  /**
+   * Initializes the component.
+   * Attaches a storage event listener, retrieves family information response,
+   * and sets the visibility of the push checkbox based on the item type.
+   * Initializes the revitDocParameterList and projectParameterList arrays.
+   * Fills the parameters.
+   */
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.item = this.facade.getFamilyInformationResponse();
@@ -46,12 +53,25 @@ export class ProjectDataComponent implements OnInit {
     this.fillParams();
   }
 
+  /**
+   * Handles the storage event listener.
+   *
+   * @param event - The storage event object.
+   */
   public storageEventListener(event: StorageEvent) {
     if (event && event.key === GlobalConstants.FAMILY_INFORMATION_ITEM && event.newValue !== event.oldValue) {
       this.ngOnInit();
     }
   }
 
+  /**
+   * Fills the parameters of the item.
+   * If the item's parameters are an array, it iterates through each parameter.
+   * If the parameter's name matches the selected parameter, it sets the value to 'Multiple values'
+   * and adds it to the projectParameterList.
+   * Otherwise, it adds the parameter to the projectParameterList.
+   * Finally, it calls the onParameterDropDownOpened method.
+   */
   public fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element: Param) => {
@@ -66,11 +86,20 @@ export class ProjectDataComponent implements OnInit {
     this.onParameterDropDownOpened();
   }
 
+  /**
+   * Retrieves the selected parameter for a project.
+   * @param projectParameter - The parameter to search for.
+   * @returns The index of the parameter in the `revitDocParameterList` as a string, or `undefined` if not found.
+   */
   public getSelectedParameter(projectParameter: Param): string {
     const result = this.revitDocParameterList.findIndex((x) => x.name == projectParameter.name);
     if (result !== -1) return result.toString();
   }
 
+  /**
+   * Handles the event when the parameter dropdown is opened.
+   * Retrieves the category based on the item type and fetches the parameters from the document.
+   */
   public onParameterDropDownOpened(): void {
     if (this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
       this.getCategoryForElectricalTypeItems();
@@ -81,10 +110,13 @@ export class ProjectDataComponent implements OnInit {
 
     this.params$.subscribe((data) => {
       this.revitDocParameterList = data;
-      this.isOpened = false;
+      this.isParameterDropDownOpen = false;
     });
   }
 
+  /**
+   * Gets the category for electrical type items based on the shape of the item.
+   */
   private getCategoryForElectricalTypeItems() {
     switch (this.item.shape) {
       case 'Ladder Cable Tray':
@@ -98,6 +130,9 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
+  /**
+   * Gets the category for adding default items based on the shape of the item.
+   */
   private getCategoryForAddDefaultItems() {
     switch (this.item.shape) {
       case 'Ladder Cable Tray':
@@ -111,6 +146,10 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
+  /**
+   * Gets the configuration for the "Add Row" button.
+   * @returns The configuration object for the "Add Row" button.
+   */
   public get addRowButtonValues(): ITextButton<void> {
     return {
       name: 'Add Row',
@@ -123,6 +162,9 @@ export class ProjectDataComponent implements OnInit {
     };
   }
 
+  /**
+   * Adds a new row to the project parameter list.
+   */
   public onAddRowClick(): void {
     this.projectParameterList.push({
       name: '',
@@ -138,6 +180,11 @@ export class ProjectDataComponent implements OnInit {
     });
   }
 
+  /**
+   * Checks if push value is enabled for the given project parameter.
+   * @param projectParameter - The project parameter to check.
+   * @returns A boolean indicating whether push value is enabled.
+   */
   public isPushValueEnabled(projectParameter: Param): boolean {
     if (projectParameter.category) {
       if (
@@ -155,13 +202,26 @@ export class ProjectDataComponent implements OnInit {
     return false;
   }
 
+  /**
+   * Handles the event when a project parameter value is changed.
+   * @param event - The event object containing the changed value.
+   * @param projectParameter - The project parameter object.
+   * @param rowIndex - The index of the row where the parameter value is changed.
+   */
   public onProjectParameterValueChanged(event: any, projectParameter: Param, rowIndex: number): void {
     if (event.event != undefined) {
       this.pushUpdatedProjectParameterValue(projectParameter, rowIndex, event);
-      this.isOpened = false;
+      this.isParameterDropDownOpen = false;
     }
   }
 
+  /**
+   * Updates the project parameter value at the specified index with the provided event data.
+   *
+   * @param projectParameter - The project parameter to update.
+   * @param index - The index of the project parameter in the list.
+   * @param event - The event data containing the updated value.
+   */
   private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
     if (index >= 0) {
       this.projectParameterList.splice(index, 1, {
@@ -181,6 +241,11 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
+  /**
+   * Checks if the given project parameter is included in the push parameters of the item.
+   * @param projectParameter - The project parameter to check.
+   * @returns True if the project parameter is included in the push parameters, false otherwise.
+   */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.item.pushParameters?.split(',').filter((x) => x == projectParameter.name);
     if (this.item.pushParameters != '' && result != undefined && result.length > 0) {
@@ -190,6 +255,11 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
+  /**
+   * Handles the change event when the value of a push parameter checkbox is modified.
+   * @param event - The change event object.
+   * @param projectParameter - The project parameter object.
+   */
   public onPushValueChanged(event: any, projectParameter: Param): void {
     const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
     if (event.detail) {
@@ -197,21 +267,30 @@ export class ProjectDataComponent implements OnInit {
     }
   }
 
+  /**
+   * Deletes a project parameter from the project parameter list.
+   * @param projectParameter - The project parameter to be deleted.
+   */
   public deleteProjectParameter(projectParameter: Param): void {
     this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
   }
 
-  public modifyProjectData(projectDataItem: Param): void {
+  /**
+   * Modifies the project parameter sizes data.
+   *
+   * @param projectParameter - The parameter data to be modified.
+   */
+  public modifyProjectParameterSizesData(projectParameter: Param): void {
     // Create a new popup dialog configuration
-    if (projectDataItem.name === '') {
+    if (projectParameter.name === '') {
       this.facade.changeDialogDimensions(590);
-      this.warningMessage = 'Please enter the values for the selected parameter';
+      this.warningMessage = GlobalConstants.MODIFY_PROJECT_PARAMS_ERROR;
       this.shouldShowAlert = true;
     } else {
       let sysquePopupConfig = new SysquePopupConfig();
-      this.selectedParameter = projectDataItem.name;
+      this.selectedParameter = projectParameter.name;
       createDialog(sysquePopupConfig, GlobalConstants.ASSIGN_PROJECT_DIALOG);
-      this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
+      this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectParameter);
       this.facade.onModifyMenuItemClick(sysquePopupConfig.width, sysquePopupConfig.height);
     }
   }

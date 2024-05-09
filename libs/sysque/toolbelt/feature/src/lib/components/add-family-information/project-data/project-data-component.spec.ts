@@ -281,7 +281,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Ladder Cable Tray', () => {
@@ -318,7 +318,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for ElectricalTypeItems and shape is Conduits', () => {
@@ -355,7 +355,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Conduits', () => {
@@ -392,7 +392,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should have correct addRowButtonValues', () => {
@@ -494,7 +494,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('oldValue');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should update the value of the parameter and set isOpened to false for project parameter text value is empty', () => {
@@ -532,7 +532,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should update the value of the parameter and set isOpened to false for project parameter text and id is empty', () => {
@@ -570,7 +570,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should return true if the item name is found in the pushParameter list', () => {
@@ -680,12 +680,9 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-    const sysquePopupConfig = new SysquePopupConfig();
-    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-    const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
   
     // Act
-    component.modifyProjectData(projectDataItem);
+    component.modifyProjectParameterSizesData(projectDataItem);
   
     // Assert
     expect(component.warningMessage).toBe('Please enter the values for the selected parameter');
@@ -707,13 +704,11 @@ it('should modify project data', () => {
     lstSizes: [],
     isPushOption: true,
   };
-  const sysquePopupConfig = new SysquePopupConfig();
-  const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
   const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
   const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
 
   // Act
-  component.modifyProjectData(projectDataItem);
+  component.modifyProjectParameterSizesData(projectDataItem);
 
   // Assert
   expect(component.shouldShowAlert).toBe(false);

@@ -239,6 +239,8 @@ export class GlobalConstants {
     public static FAILED_TO_IMPORT: string = 'Failed to import.';
     public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
     public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
+    public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
+    public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
     
     //#endregion
 
