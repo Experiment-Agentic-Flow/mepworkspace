@@ -22,16 +22,11 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
   constructor(
     private store: Store<ConfigurationLocationState>,
     private backendCallsService: CallsService,
-    private localStorage: LocalStorageService,
-    public backendService: BackendService,
+    private localStorage: LocalStorageService
   ) {}
 
   getLocalStorage(key: string) {
     return this.localStorage.getStorage(key);
-  }
-
-  showWindow() {
-    this.backendService.onShowWindow();
   }
 
   updateLocalStorage(key: string, value: any) {

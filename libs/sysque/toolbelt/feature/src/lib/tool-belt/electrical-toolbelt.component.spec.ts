@@ -22,13 +22,12 @@ import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
-import { NgComponentOutlet } from '@angular/common';
 
 const initialState = {
   toolItemGroups: [],
@@ -40,6 +39,7 @@ describe('ElectricalToolbeltComponent', () => {
   let facade: IToolbeltFacade;
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
+  facade.sendPopupRoutingWpfDialogs = jest.fn();
   facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
   facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
@@ -62,8 +62,8 @@ describe('ElectricalToolbeltComponent', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade }
-      ]
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+      ],
     }).compileComponents();
   });
 
@@ -141,6 +141,21 @@ describe('ElectricalToolbeltComponent', () => {
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
   });
 
+  it('should call sendPopupRoutingWpfDialogs with FIELDFAB_MARKS_DIALOG', () => {
+    const item: ToolItem = {
+      itemName: GlobalConstants.FIELDFAB_MARKS_DIALOG,
+      itemIcon: 'FieldFab icon',
+      items: null
+    };
+    const dockedState = { selectedSystem: 'test' };
+    const spy = jest.spyOn(facade, 'sendPopupRoutingWpfDialogs');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
+
+    component.showSysquePopup(item);
+
+    expect(spy).toHaveBeenCalledWith(item.itemName, dockedState.selectedSystem);
+  });
+  
   it('should show SysquePopup for other item names', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');

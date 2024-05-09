@@ -10,12 +10,11 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 
 describe('AddFamilyInformationFacade', () => {
-  let familyInformationService = <FamilyInformationService><unknown>{
+  let familyInformationService = <FamilyInformationService>(<unknown>{
     messageHandler: {
       sendRequest: jest.fn(),
     },
-    onShowWindow: jest.fn()
-  };
+  });
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
@@ -35,14 +34,6 @@ describe('AddFamilyInformationFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     store = TestBed.inject(MockStore);
     facade = new AddFamilyInformationFacade(localStorageService, familyInformationService, store);
-  });
-
-  it('should call onShowWindow of BackendService when showWindow is called', () => {
-    const spy = jest.spyOn(familyInformationService, 'onShowWindow');
-
-    facade.showWindow();
-
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {
@@ -108,5 +99,4 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
-
 });

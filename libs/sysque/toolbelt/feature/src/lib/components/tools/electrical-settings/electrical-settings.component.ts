@@ -81,7 +81,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.electricalSettingsFacade.showWindow();
     this.electricalSettingInformation$ = this.electricalSettingsFacade.getElectricalSystemsInformation();
     this.electricalSettingInformationSub = this.electricalSettingInformation$.subscribe((response) => {
       let result = response;

@@ -3,10 +3,20 @@
 .component-title {
   font-family: $primary-font;
   padding: 0px;
+  display: flex;
+  align-items: flex-start;
+  align-self: stretch;
   margin-top: 10px;
   margin-left: 30px;
   font-size: 50px;
+}
+
+.title-label {
+  color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
+  font-family: $primary-font;
+  font-size: 28px;
   font-style: normal;
   font-weight: 600;
   line-height: 28px;
+  line-height: 36px;
 }

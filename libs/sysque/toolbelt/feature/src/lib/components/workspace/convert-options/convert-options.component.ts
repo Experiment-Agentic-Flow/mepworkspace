@@ -205,7 +205,6 @@ export class ConvertOptionsComponent implements OnInit {
         this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
         break;
       default:
-        this.service.onShowWindow();
         this.initializeData();
     }
   }
