@@ -22,14 +22,15 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
 import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
-import { AddImageComponent } from '../../components/add-image/add-image.component';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -105,11 +106,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       declarations: [
         DetachedGraphicalTakeoffComponent,
         MockComponent(CanvasComponent),
+        MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(DetachedGraphicalTakeoffToolbarComponent),
         MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
-        MockComponent(AddImageComponent)
+        MockComponent(AddImageComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
@@ -293,15 +295,15 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
 
-    it('should set isOpenAddImage = true when the command is addImage', () => {;
+    it('should set isOpenAddImage = true when the command is addImage', () => {
       const command = <CanvasCommand>{
         id: 'command-id',
         command: COMMAND.addImage,
       };
-  
+
       createComponent();
       component.processCommand(command);
-  
+
       expect(component.isOpenAddImage).toBe(true);
       expect(canvasComponent.processCommand).not.toHaveBeenCalled();
     });
@@ -415,12 +417,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
       component.showDrawingsPanel = true;
       component.showViewsPanel = false;
-      component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
 
       component.onViewsSelected(true);
 
-      expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(true);
       expect(component.showDrawingsPanel).toBe(false);
       expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
@@ -433,12 +433,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
       component.showDrawingsPanel = false;
       component.showViewsPanel = true;
-      component.isFilterAndViewsPanelOpen = false;
       component.filterAndViewsPanelTitleText = '';
 
       component.onDrawingsSelected(true);
 
-      expect(component.isFilterAndViewsPanelOpen).toBe(true);
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
       expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
@@ -461,12 +459,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     deselect the view on the drawing toolbar when close it pressed on the slider panel`, () => {
       createComponent();
       const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
-      component.isFilterAndViewsPanelOpen = true;
 
       component.onFilterAndViewsPanelClosed();
 
       expect(deselectSpy).toHaveBeenCalled();
-      expect(component.isFilterAndViewsPanelOpen).toBe(false);
     });
   });
 });

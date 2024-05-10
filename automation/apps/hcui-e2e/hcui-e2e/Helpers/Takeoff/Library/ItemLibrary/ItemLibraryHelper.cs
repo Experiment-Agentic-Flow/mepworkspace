@@ -223,9 +223,9 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }

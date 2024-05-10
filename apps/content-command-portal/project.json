@@ -13,7 +13,7 @@
         "outputPath": "dist/apps/content-command-portal",
         "index": "apps/content-command-portal/src/index.html",
         "main": "apps/content-command-portal/src/main.ts",
-        "polyfills": ["zone.js","zone.js/testing"],
+        "polyfills": ["zone.js", "zone.js/testing"],
         "tsConfig": "apps/content-command-portal/tsconfig.app.json",
         "assets": ["apps/content-command-portal/src/favicon.ico", "apps/content-command-portal/src/assets"],
         "styles": ["apps/content-command-portal/src/styles.scss"],
@@ -50,10 +50,10 @@
       "executor": "@angular-devkit/build-angular:dev-server",
       "configurations": {
         "production": {
-          "browserTarget": "content-command-portal:build:production"
+          "buildTarget": "content-command-portal:build:production"
         },
         "development": {
-          "browserTarget": "content-command-portal:build:development"
+          "buildTarget": "content-command-portal:build:development"
         }
       },
       "defaultConfiguration": "development"
@@ -61,7 +61,7 @@
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "content-command-portal:build"
+        "buildTarget": "content-command-portal:build"
       }
     },
     "lint": {
@@ -77,10 +77,8 @@
       "options": {
         "karmaConfig": "apps/content-command-portal/karma.conf.js",
         "tsConfig": "apps/content-command-portal/tsconfig.spec.json",
-        "polyfills": ["zone.js","zone.js/testing"],
-        "codeCoverageExclude": [
-          "apps/content-command-portal/src/app/mocks/mock-identity.service.ts"
-        ]
+        "polyfills": ["zone.js", "zone.js/testing"],
+        "codeCoverageExclude": ["apps/content-command-portal/src/app/mocks/mock-identity.service.ts"]
       },
       "configurations": {
         "ci": {

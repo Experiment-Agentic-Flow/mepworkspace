@@ -3,22 +3,15 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/wbs/feature/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:feature"],
   "projectType": "library",
+  "tags": ["scope:shared", "type:feature"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-wbs-feature"],
       "options": {
         "jestConfig": "libs/shared/estimating/wbs/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/wbs/feature/tsconfig.spec.json",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "tsConfig": "libs/shared/estimating/wbs/feature/tsconfig.spec.json"
       }
     },
     "lint": {

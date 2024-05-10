@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/ctui/content-providers/feature/src",
   "prefix": "mep",
+  "tags": ["scope:ctui", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -18,23 +24,10 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/ctui/content-providers/feature/jest.config.ts",
-        "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json"
+        "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json",
+        "passWithNoTests": false
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/ctui-content-providers-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/ctui-content-providers-feature"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:ctui", "type:feature"]
+  }
 }
