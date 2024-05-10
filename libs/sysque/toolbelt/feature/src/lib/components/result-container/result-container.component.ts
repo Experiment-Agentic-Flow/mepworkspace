@@ -92,7 +92,14 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     supportDiscipline: '',
     pushParameters: '',
     csvName: '',
-    parameters: undefined
+    parameters: undefined,
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -118,6 +125,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX],
     [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY],
   ]);
+  component: { descriptionInstance: string; descriptionType: string; id: string; isDefault: false; displayPosition: string; image: string; isDisabled: false; tooltipItems: any[]; name: string; fittingType: string; connectors: string; shape: string; lengthTooltip: string; manufacturer: string; sizeRange: string; serviceType: string; serviceColor: string; bendRadius: string; leadLength: string; angle: string; category: string; unit: string; spacing: string; distFromFittings: string; distFromCouplings: string; distFromBeam: string; diameter: string; depth: string; width: string; errorRodLength: string; errorHangerColor: string; rodDiameter: string; noOverride: false; itemType: string; isEditViewSettings: false; isHanger: string; isSysQueConnectOn: false; offSetType: string; bendType: string; defaultFor: string; position: string; specId: string; imageDescriptionType: ImageDescriptionType.IDS; itemPath: string; systemName: string; isFromEdit: false; isFromDuplicate: false; electricalType: string; isClearence: false; partType: string; isWall: false; connectorCount: number; serviceTypeColor: string; lineWeight: string; linePattern: string; length: string; serviceTypes: any[]; supportDiscipline: string; parameters: any; oldMaterial: string; csvName: string; };
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) { }
@@ -305,8 +313,15 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     return itemAdedd;
   }
