@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from './autocount-review-on-drawing-bottom-panel.component';
@@ -18,6 +20,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
     autocountFacade = MockService(AutocountFacade, {
       selectedSearch$: EMPTY,
       remainingSelectionCount$: EMPTY,
+      activeContext$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -31,10 +34,14 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
-      declarations: [AutocountReviewOnDrawingBottomPanelComponent, MockComponent(AutocountDrawComponent)],
+      declarations: [
+        AutocountReviewOnDrawingBottomPanelComponent,
+        MockComponent(AutocountDrawComponent),
+        MockComponent(ToggleButtonComponent),
+      ],
       providers: [
         {
           provide: AutocountFacade,
@@ -65,6 +72,17 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
     expect(createComponent()).toBeTruthy();
   });
 
+  it('addingMissedSymbols$ should emit true when activeContext is AddingMissedSymbols', async () => {
+    const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.AddingMissedSymbols });
+    autocountFacade.activeContext$ = activeContext$;
+
+    createComponent();
+    expect(await firstValueFrom(component.addingMissedSymbols$)).toBe(true);
+
+    activeContext$.next({ type: AutocountContextType.ReviewingOnDrawing });
+    expect(await firstValueFrom(component.addingMissedSymbols$)).toBe(false);
+  });
+
   describe('init', () => {
     it('should init', () => {
       createComponent();
@@ -89,12 +107,23 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
   });
+
+  describe('onToggleAddingMissedSymbols', () => {
+    it('should call toggleAddingMissedSymbols from autocountFacade', () => {
+      createComponent();
+
+      component.onToggleAddingMissedSymbols();
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+    });
+  });
+
   describe('onReviewSymbolsInGrid', () => {
     it('should call reviewSymbolsInGrid from autocountFacade', () => {
       createComponent();
 
       component.onReviewSymbolsInGrid();
-      
+
       expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
     });
   });
@@ -114,8 +143,8 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       createComponent();
 
       component.ngOnDestroy();
-     
+
       expect(autocountFacade.closeContext).toHaveBeenCalled();
-     });
+    });
   });
 });

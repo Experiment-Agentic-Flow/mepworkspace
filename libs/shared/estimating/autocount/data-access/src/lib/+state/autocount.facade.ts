@@ -136,6 +136,10 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.reviewOnDrawing());
   }
 
+  toggleAddingMissedSymbols() {
+    throw new Error('Method not implemented.');
+  }
+
   drawResults(resultsToDraw: ResultsToDraw) {
     this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
   }

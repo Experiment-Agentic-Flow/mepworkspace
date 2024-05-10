@@ -11,6 +11,13 @@
     </section>
 
     <section class="inputs">
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols()"
+      ></mep-toggle-button>
+
       <button
         id="autoCountReviewSymbolsInGridButton"
         class="theme-button-outline-compact"
