@@ -108,8 +108,15 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   const fittingItem2: Item = {
@@ -173,8 +180,15 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -236,8 +250,15 @@ describe('CategoryScopeComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   beforeEach(() => {
@@ -350,8 +371,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     }; 
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -421,8 +449,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     }; 
     const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
@@ -503,8 +538,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -574,8 +616,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -645,8 +694,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -716,8 +772,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -821,8 +884,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -960,8 +1030,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     component.updateMenuItems(item);
 
@@ -1036,8 +1113,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     component.updateMenuItems(item);
 
@@ -1107,8 +1191,15 @@ describe('CategoryScopeComponent', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     component.updateMenuItems(item);
 

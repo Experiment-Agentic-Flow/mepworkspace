@@ -34,7 +34,7 @@ export class FamilyInformationService {
     return of('OK');
   }
 
-  public sendClosePopupAction() {
+    public sendClosePopupAction(): : Observable<string> {
     this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
     return of('OK');
   }

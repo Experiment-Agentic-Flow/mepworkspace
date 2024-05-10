@@ -196,7 +196,14 @@ describe('ElectricalSettingsFacade', () => {
       supportDiscipline: "",
       parameters: undefined,
       pushParameters: "",
-      csvName: ""
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

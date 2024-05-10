@@ -17,7 +17,6 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
   @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() keybindings;
-  @Input() toolbarPosition = 'center';
 
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -32,10 +31,7 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(
-    private activeCanvasService: ActiveCanvasService,
-    private toolsService: ToolsService
-  ) {
+  constructor(private activeCanvasService: ActiveCanvasService, private toolsService: ToolsService) {
     this.navigationTools = this.toolsService.getNavigationTools();
   }
 
