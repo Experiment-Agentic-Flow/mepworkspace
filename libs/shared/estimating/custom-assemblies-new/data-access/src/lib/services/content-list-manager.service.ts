@@ -3,10 +3,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
+import { ContentListItem } from 'libs/shared/content/list-management/model/src/lib/content-list-item.model';
 
 @Injectable()
 export class ContentListManagerService {
-  constructor(@Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
+  constructor(@Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) { }
 
   checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
     let queryParams = new HttpParams().set('description', description);
@@ -27,6 +28,10 @@ export class ContentListManagerService {
       ...contentList,
     };
     return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
+  }
+
+  getItem(itemId: string): Observable<ContentListItem> {
+    return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
   }
 
   loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {

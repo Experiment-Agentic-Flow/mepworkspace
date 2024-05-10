@@ -113,7 +113,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
-  @Input() drawingViewToolbarPosition = 'center';
   @Input() hasBottomPanel: boolean;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
@@ -233,8 +232,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  filterAndViewsPanelTitleText: string;
-  isFilterAndViewsPanelOpen = false;
+  leftCanvasPanelTitleText: string;
   showViewsPanel = false;
   showFiltersPanel = false;
 
@@ -502,8 +500,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
-        if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
-          this.closeFilterAndViewsPanel();
+        if (!this.activeDrawing.isDigitalDrawing) {
+          this.closeLeftCanvasPanel();
         }
       });
 
@@ -1021,40 +1019,54 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onFilterSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+  onFilterSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
 
-    this.showFiltersPanel = event;
+    this.resetLeftCanvasPanel();
+
+    this.showFiltersPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+  }
+
+  onViewsSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
+
+    this.resetLeftCanvasPanel();
+
+    this.showViewsPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+  }
+
+  onDrawingsSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
+
+    this.resetLeftCanvasPanel();
+
+    this.showDrawingsPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+  }
+
+  closeLeftCanvasPanel() {
+    this.resetLeftCanvasPanel();
+    this.drawingViewToolbarComponent?.deselectFiltersAndViews();
+  }
+
+  private resetLeftCanvasPanel() {
+    this.showFiltersPanel = false;
     this.showViewsPanel = false;
     this.showDrawingsPanel = false;
-  }
+    this.isDebugToolsPanelOpen = false;
 
-  onViewsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-
-    this.showViewsPanel = event;
-    this.showFiltersPanel = false;
-    this.showDrawingsPanel = false;
-  }
-
-  onDrawingsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-
-    this.showDrawingsPanel = event;
-    this.showFiltersPanel = false;
-    this.showViewsPanel = false;
-  }
-
-  onFilterAndViewsPanelClose() {
-    this.closeFilterAndViewsPanel();
-  }
-
-  closeFilterAndViewsPanel() {
-    this.isFilterAndViewsPanelOpen = false;
-    this.drawingViewToolbarComponent.deselectFiltersAndViews();
+    this.leftCanvasPanelTitleText = undefined;
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
@@ -1556,7 +1568,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private toggleDebugToolsPanel() {
-    this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen;
+    const show = !this.isDebugToolsPanelOpen;
+
+    this.closeLeftCanvasPanel();
+
+    if (show) {
+      this.isDebugToolsPanelOpen = true;
+      this.leftCanvasPanelTitleText = 'Debug';
+    }
   }
 
   drawAutocountSearch(secondarySearchArea?: SecondarySearchArea) {

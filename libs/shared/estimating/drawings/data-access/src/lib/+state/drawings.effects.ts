@@ -29,6 +29,7 @@ import {
   CalibratedScaleSaved,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawingOverlayError,
   DeleteDrawingOverlaySuccess,
@@ -260,17 +261,13 @@ export class DrawingsEffects implements OnInitEffects {
 
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
-      concatMap((action) =>
-        this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))
+      ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
+      concatMap((action) => 
+        this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-        return this.stateService.selectedEstimateId$.pipe(
-          switchMap((selectedEstimateId) => {
-            return of(new LoadDrawings(selectedEstimateId));
-          })
-        );
+        return of(new DeleteDrawingsError());
       })
     )
   );
@@ -278,13 +275,25 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
-      concatMap((action) =>
-        this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
+      concatMap((action) => 
+        this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
         return of(new DeleteDrawingsError());
       })
+    )
+  );
+
+  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for 
+  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.  
+  loadAfterDeleteDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      map(([action, selectedEstimateId]) => 
+        new LoadDrawings(selectedEstimateId)
+      )
     )
   );
 
