@@ -14,7 +14,7 @@ describe('AddFamilyInformationFacade', () => {
     messageHandler: {
       sendRequest: jest.fn(),
     }
-  };
+  });
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;

@@ -7,7 +7,10 @@ import { Injectable } from '@angular/core';
 import {
   convertCableTrayStringToSysqueSizeRangeVM,
   convertCableTraySysqueSizeRangeVMToString,
+  convertConduitStringToSysqueSizeRangeVM,
+  convertConduitSysqueSizeRangeVMToString,
   getCableTrayConnectors,
+  getConduitConnectors,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
