@@ -27,6 +27,8 @@ import {
   ProjectDataDialogCreator,
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
+  ConduitFamilyInformationDialogCreator,
+  
   AssignProjectDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
@@ -74,6 +76,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new SpecificationSettingsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG:
       return create(new CableTrayFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG:
+      return create(new ConduitFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG:
       return create(new FieldFabFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:

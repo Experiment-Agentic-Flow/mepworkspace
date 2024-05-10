@@ -52,9 +52,13 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   ngAfterViewChecked() {
     if (this.viewsCountCheck !== null && this.allViews && this.viewsCountCheck !== this.allViews.length) {
-      this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
+      this.scrollViewsListToBottom();
       this.viewsCountCheck = this.allViews.length;
     }
+  }
+
+  private scrollViewsListToBottom() {
+    this.viewsListSection.nativeElement.scrollTop = this.viewsListSection.nativeElement.scrollHeight;
   }
 
   ngOnDestroy() {
@@ -93,14 +97,14 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   onSubmit() {
-    const transfromRaw = this.canvasManager.getViewportTransform();
+    const transformRaw = this.canvasManager.getViewportTransform();
     const newTransform = {
-      a: transfromRaw[0],
-      b: transfromRaw[1],
-      c: transfromRaw[2],
-      d: transfromRaw[3],
-      tx: transfromRaw[4],
-      ty: transfromRaw[5],
+      a: transformRaw[0],
+      b: transformRaw[1],
+      c: transformRaw[2],
+      d: transformRaw[3],
+      tx: transformRaw[4],
+      ty: transformRaw[5],
     };
     const viewToAdd: View = {
       id: null,
