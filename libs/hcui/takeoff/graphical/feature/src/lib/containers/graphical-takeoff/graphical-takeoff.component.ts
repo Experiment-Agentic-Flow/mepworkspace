@@ -56,7 +56,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
-  drawingViewToolbarPosition = 'top';
   isDrawingCompareMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
@@ -87,7 +86,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autocountFacade: AutocountFacade,
     private autoRenameApi: AutoRenameApi,
     private canvasManager: CanvasManager,
-    private linkedViewService: LinkedViewService,    
+    private linkedViewService: LinkedViewService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
@@ -374,7 +373,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && ! linkingInProgress) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && !linkingInProgress) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -694,7 +693,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((isLinkingViewInProgress) => {
+    this.linkedViewService.linkingInProgress$
+      ?.pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isLinkingViewInProgress) => {
         if (isLinkingViewInProgress) {
           this.closeAndDisableBottomPanel();
         } else {

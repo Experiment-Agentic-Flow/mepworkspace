@@ -1,4 +1,4 @@
-<div id="canvasContainer" (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
+<div id="canvasContainer" #canvasContainer (onResize)="handleResize()" (mousemove)="onMouseMove($event)">
   <div id="background-canvas-container" class="logRocket-hide" style="position: absolute; left: 0; top: 0">
     <canvas #backgroundCanvas id="backgroundCanvas"></canvas>
   </div>
@@ -13,7 +13,6 @@
   >
     <canvas #foregroundCanvas id="foregroundCanvas"></canvas>
   </div>
-  <img #logRocketCanvasImage id="logRocketCanvasImage" class="logRocket-canvas-capture" />
 </div>
 
 <div id="cross-hair" *ngIf="isCrosshairEnabled">

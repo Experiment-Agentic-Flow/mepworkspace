@@ -94,8 +94,15 @@ describe('ManageModePanelFrameFacade', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   beforeEach(() => {
@@ -422,8 +429,15 @@ describe('ManageModePanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -577,8 +591,15 @@ describe('ManageModePanelFrameFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      pushParameters: '',
-      csvName: ''
+      pushParameters: "",
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
