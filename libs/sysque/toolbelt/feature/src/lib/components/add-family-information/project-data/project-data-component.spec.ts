@@ -72,9 +72,16 @@ describe('ProjectDataComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    pushParameters: '',
-    parameters: undefined,
+    pushParameters: "",
     csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false,
+    parameters: undefined
   };
 
   const revitParamList: Param[] = [
@@ -200,9 +207,16 @@ describe('ProjectDataComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-      pushParameters: '',
-      parameters: paramList,
+      pushParameters: "",
       csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false,
+      parameters: undefined
     };
     const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     const revitParams = jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));

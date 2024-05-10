@@ -24,6 +24,8 @@ import {
   ElectricalSettingsDialogCreator,
   AnnotationSettingsDialogCreator,
   SpecificationSettingsDialogCreator,
+  CableTrayFamilyInformationDialogCreator,
+  ConduitFamilyInformationDialogCreator,
   AddNewProjectDialogCreator,
   ProjectDataDialogCreator
 ,
@@ -35,6 +37,8 @@ import { CircuitParameterContainerComponent } from '../components/circuit-parame
 import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
 import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
 import { ImportSystemsComponent } from '../components/import-systems/import-systems.component';
+import { CableTrayFamilyInformation } from '../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
+import { ConduitFamilyInformation } from '../components/add-family-information/conduit-family-information/conduit-family-information.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -53,6 +57,8 @@ describe('PopupDialogCreator', () => {
   let electricalSettingsDialogCreator: PopupDialogCreator;
   let annotationSettingsDialogCreator: PopupDialogCreator;
   let specificationSettingsDialogCreator: PopupDialogCreator;
+  let cableTrayFamilyInformationDialogCreator: CableTrayFamilyInformationDialogCreator;
+  let conduitFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
   let addNewProjectDialogCreator: AddNewProjectDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator
@@ -75,6 +81,8 @@ describe('PopupDialogCreator', () => {
     electricalSettingsDialogCreator = new ElectricalSettingsDialogCreator();
     annotationSettingsDialogCreator = new AnnotationSettingsDialogCreator();
     specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
+    cableTrayFamilyInformationDialogCreator = new CableTrayFamilyInformationDialogCreator();
+    conduitFamilyInformationDialogCreator = new ConduitFamilyInformationDialogCreator();
     addNewProjectDialogCreator = new AddNewProjectDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
@@ -159,6 +167,16 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of Specification Settings Dialog', () => {
     specificationSettingsDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(CircuitParameterContainerComponent);
+  });
+
+  it('should create an instance of Cable Tray Family Information Dialog', () => {
+    cableTrayFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(CableTrayFamilyInformation);
+  });
+
+  it('should create an instance of Conduit Family Information Dialog', () => {
+    conduitFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(ConduitFamilyInformation);
   });
 
   it('should create an instance of Add New Specification Dialog', () => {

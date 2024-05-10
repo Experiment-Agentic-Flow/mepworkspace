@@ -23,4 +23,8 @@ export class DockableReceiveController {
     public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
     }
+
+    public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+    }
 }
