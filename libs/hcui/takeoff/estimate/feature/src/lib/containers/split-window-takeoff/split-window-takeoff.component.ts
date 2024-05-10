@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -7,7 +7,6 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -30,7 +29,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private coreTakeoffFacade: CoreTakeoffFacade,
+    private coreTakeoffFacade: CoreTakeoffFacade
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -59,13 +58,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffBottomPanelDisabled$.next(toggleTakeoff.toggleTakeoff);
     });
 
-    this.coreTakeoffFacade.takeoffStarted$
-      .pipe(takeUntilDestroyed(this.destroy))
-      .subscribe((takeoff) => {
-        let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
-        this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
-        this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
-      });
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
+      let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
+      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+      this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
+    });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff finished reenable primary drawing and toolbar
