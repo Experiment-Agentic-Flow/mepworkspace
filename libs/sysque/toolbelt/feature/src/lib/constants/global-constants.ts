@@ -227,6 +227,8 @@ export class GlobalConstants {
   public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
   public static METRIC: string = 'Metric';
   public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
+  public static PARAMETER_TEXT_MULTIPLE_VALUES: string = 'Multiple values';
+
 
   //family information messages
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';

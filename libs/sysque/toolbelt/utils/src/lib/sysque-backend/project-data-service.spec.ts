@@ -68,11 +68,13 @@ describe('ProjectDataService', () => {
   it('should handle modify menu item click', () => {
     const height = 100;
     const width = 200;
+    const dialogRoute = 'dialogRoute';
     jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
-    projectServiceMock.onModifyMenuItemClick(height, width);
+    projectServiceMock.onModifyMenuItemClick(dialogRoute, height, width);
 
     expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.OnModifyMenuItemClick, [
+      dialogRoute,
       height,
       width,
     ]);

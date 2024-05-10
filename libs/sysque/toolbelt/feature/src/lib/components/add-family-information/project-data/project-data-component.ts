@@ -11,7 +11,7 @@ import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { GlobalConstants } from '../../../constants/global-constants';
+import { GlobalConstants, dialogMap } from '../../../constants/global-constants';
 import { SysquePopupConfig } from '../../../models/sysque-popup-config';
 import { createDialog } from '../../../popup-dialog-factory/popup-dialog.facade';
 
@@ -54,6 +54,14 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It removes the event listener for the 'storage' event.
+   */
+  ngOnDestroy(): void {
+    window.removeEventListener('storage', this.storageEventListener.bind(this));
+  }
+
+  /**
    * Handles the storage event listener.
    *
    * @param event - The storage event object.
@@ -76,7 +84,7 @@ export class ProjectDataComponent implements OnInit {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element: Param) => {
         if (element.name === this.selectedParameter) {
-          element.value = 'Multiple values';
+          element.value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
           this.projectParameterList.push(element);
         } else {
           this.projectParameterList.push(element);
@@ -291,7 +299,25 @@ export class ProjectDataComponent implements OnInit {
       this.selectedParameter = projectParameter.name;
       createDialog(sysquePopupConfig, GlobalConstants.ASSIGN_PROJECT_DIALOG);
       this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectParameter);
-      this.facade.onModifyMenuItemClick(sysquePopupConfig.width, sysquePopupConfig.height);
+      this.facade.onModifyMenuItemClick(
+        this.getDialogRoute(GlobalConstants.ASSIGN_PROJECT_DIALOG),
+        sysquePopupConfig.width,
+        sysquePopupConfig.height
+      );
+    }
+  }
+
+  /**
+   * Get the route for the dialog
+   * @param route - The route to be checked
+   * @returns - The route for the dialog
+   */
+  private getDialogRoute(route: string): string {
+    const values = Array.from(dialogMap.values());
+    const keys = Array.from(dialogMap.keys());
+    if (values.filter((v) => v === route).length > 0) {
+      const routingKey = keys.find((key) => dialogMap.get(key) === route);
+      return `dialog/${routingKey}`;
     }
   }
 }
