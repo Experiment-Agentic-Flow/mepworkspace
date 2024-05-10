@@ -98,7 +98,7 @@ import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-h
 import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
-
+import { ConduitFamilyInformation } from './components/add-family-information/conduit-family-information/conduit-family-information.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -178,7 +178,7 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     ConduitSettingsElevationTagComponent,
     ConduitSettingsItemNumberTagComponent,
     ConduitSettingsSizeTagComponent,
-    ConduitSettingsSpoolTagComponent,    
+    ConduitSettingsSpoolTagComponent,
     CircuitParameterContainerComponent,
     CircuitFilterComponent,
     ConduitFilterComponent,
@@ -196,7 +196,8 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent,
     AddProjectParameterComponent,
-    ImportSystemsComponent
+    ImportSystemsComponent,
+    ConduitFamilyInformation
   ],
   exports: [
     ShiftSegmentComponent,
