@@ -40,6 +40,14 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   }
 
   /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It removes the event listener for the 'storage' event.
+   */
+  ngOnDestroy(): void {
+    window.removeEventListener('storage', this.storageEventListener.bind(this));
+  }
+
+  /**
    * Initializes the project parameters based on the provided `projectParam`.
    * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
    * the `projectParameters` will be set to `projectParam.lstSizes`.

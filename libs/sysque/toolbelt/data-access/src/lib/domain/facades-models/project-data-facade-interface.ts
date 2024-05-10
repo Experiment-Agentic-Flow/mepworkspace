@@ -12,7 +12,7 @@ export interface IProjectDataFacade {
   getStorage(key: string): SysqueElectricalState | Param;
   getFamilyInformationResponse(): Item;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
-  onModifyMenuItemClick(height: number, width: number): void;
+  onModifyMenuItemClick(dialogRoute:string,height: number, width: number): void;
   updateLocalStorage(key: string, value: any): void;
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;

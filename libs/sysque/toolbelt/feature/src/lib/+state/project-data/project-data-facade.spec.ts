@@ -10,6 +10,7 @@ import { Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domai
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
+
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
   let messageService: ReceiveMessageHandler;
@@ -23,29 +24,29 @@ describe('ProjectDataFacade', () => {
     exportExcelClick: jest.fn(),
     importExcelClick: jest.fn(),
     changeDialogDimensions: jest.fn(),
-    
+    onModifyMenuItemClick: jest.fn(),
+
     messageHandler: {
       sendRequest: jest.fn(),
     },
   });
-  
-  beforeEach(() => {
 
-   
+  beforeEach(() => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
-   
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        ProjectDataFacade,       
+        ProjectDataFacade,
         {
-            provide: ReceiveMessageHandler,
-            useValue: {
-              registerController: jest.fn(() => new AssignProjectDataReceiveController(localStorageService))
-            }
+          provide: ReceiveMessageHandler,
+          useValue: {
+            registerController: jest.fn(() => new AssignProjectDataReceiveController(localStorageService)),
           },
-          { provide: ProjectDataService, useValue: projectDataServiceMock},
-        { provide: LocalStorageService, useValue: localStorageService }]
+        },
+        { provide: ProjectDataService, useValue: projectDataServiceMock },
+        { provide: LocalStorageService, useValue: localStorageService },
+      ],
     });
     messageService = TestBed.inject(ReceiveMessageHandler);
     facade = new ProjectDataFacade(projectDataServiceMock, localStorageService, messageService);
@@ -133,5 +134,16 @@ describe('ProjectDataFacade', () => {
     facade.closeWindow();
 
     expect(projectDataServiceMock.onCloseWindow).toHaveBeenCalled();
+  });
+
+  it('should call onModifyMenuItemClick method of projectDataService', () => {
+    const dialogRoute = 'testDialogRoute';
+    const height = 500;
+    const width = 800;
+    jest.spyOn(projectDataServiceMock, 'onModifyMenuItemClick');
+
+    facade.onModifyMenuItemClick(dialogRoute, height, width);
+
+    expect(projectDataServiceMock.onModifyMenuItemClick).toHaveBeenCalledWith(dialogRoute, height, width);
   });
 });

@@ -53,8 +53,15 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
   }
 
-  public onModifyMenuItemClick(height: number, width: number): void {
-    this.projectDataService.onModifyMenuItemClick(height, width);
+  /**
+   * Handles the click event when the modify menu item is clicked.
+   *
+   * @param dialogRoute - The route of the dialog to open.
+   * @param height - The height of the dialog.
+   * @param width - The width of the dialog.
+   */
+  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
+    this.projectDataService.onModifyMenuItemClick(dialogRoute, height, width);
   }
 
   public closeWindow(): void {

@@ -9,7 +9,6 @@ import { of } from 'rxjs';
 import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { SysquePopupConfig } from '../../../models/sysque-popup-config';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -96,7 +95,7 @@ describe('ProjectDataComponent', () => {
     getStorage: jest.fn(),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
-    onModifyMenuItemClick : jest.fn(),
+    onModifyMenuItemClick: jest.fn(),
     updateLocalStorage: jest.fn(),
     changeDialogDimensions: jest.fn(),
   };
@@ -680,39 +679,48 @@ describe('ProjectDataComponent', () => {
       lstSizes: [],
       isPushOption: true,
     };
-  
+
     // Act
     component.modifyProjectParameterSizesData(projectDataItem);
-  
+
     // Assert
     expect(component.warningMessage).toBe('Please enter the values for the selected parameter');
     expect(component.shouldShowAlert).toBe(true);
-   
   });
 
-it('should modify project data', () => {
-  // Arrange
-  const projectDataItem: Param = {
-    name: 'param',
-    value: 'value1',
-    type: 'type1',
-    category: 'category1',
-    group: 'group1',
-    groupParameterUnder: 'groupParameterUnder1',
-    isInstance: 'isInstance1',
-    isShared: 'isShared1',
-    lstSizes: [],
-    isPushOption: true,
-  };
-  const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+  it('should modify project data', () => {
+    // Arrange
+    const projectDataItem: Param = {
+      name: 'param',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+    // Act
+    component.modifyProjectParameterSizesData(projectDataItem);
 
-  // Act
-  component.modifyProjectParameterSizesData(projectDataItem);
+    // Assert
+    expect(component.shouldShowAlert).toBe(false);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
+    expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith('dialog/assign-project-data', 520, 625);
+  });
 
-  // Assert
-  expect(component.shouldShowAlert).toBe(false);
-  expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
-  expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith(520, 625);
-});
+  it('should remove the storage event listener', () => {
+    // Arrange
+    const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+    // Act
+    component.ngOnDestroy();
+
+    // Assert
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+  });
 });

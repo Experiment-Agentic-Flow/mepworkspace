@@ -283,4 +283,13 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
     expect(component.projectParameters).toEqual(paramSizes);
   });
+
+  it('should remove the storage event listener on ngOnDestroy', () => {
+    const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+
+    component.ngOnDestroy();
+
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+  });
 });

@@ -34,8 +34,8 @@ export class ProjectDataService {
    * @param height - The height of the menu item.
    * @param width - The width of the menu item.
    */
-  public onModifyMenuItemClick(height: number, width: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnModifyMenuItemClick, [height, width]);
+  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
+    this.messageHandler.sendRequest(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]);
   }
 
   /**
