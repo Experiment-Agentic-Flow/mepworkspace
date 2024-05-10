@@ -115,7 +115,7 @@ public class QuoteHelper
     _spinner.WaitForBigBlueSpinnerToBeInvisible();
     _toast.WaitForToastSuccessToBeVisible();
     _toast.WaitForToastSuccessToBeInvisible();
-    _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    _toast.WaitForToastSuccessToBeVisible();
   }
 
   #region Private Methods

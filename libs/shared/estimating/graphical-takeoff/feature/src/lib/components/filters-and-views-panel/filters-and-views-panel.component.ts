@@ -8,23 +8,13 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 })
 export class FiltersAndViewsPanelComponent {
   @Input() activeDrawing: Drawing = null;
-  @Input() filterAndViewsPanelTitleText: string;
-  @Input() isFilterAndViewsPanelOpen = false;
   @Input() selectedEstimateId = null;
   @Input() showViews = false;
-  @Input() showDrawings = false
+  @Input() showDrawings = false;
 
   @Output() cancelTakeoff: EventEmitter<any> = new EventEmitter<{ id: string }>();
-  @Output() onFilterAndViewsPanelClose: EventEmitter<any> = new EventEmitter<any>();
-
-  constructor() {}
 
   onCancelCurrentTakeoff(id) {
     this.cancelTakeoff.emit(id);
-  }
-
-  filterAndViewsPanelClose() {
-    this.isFilterAndViewsPanelOpen = false;
-    this.onFilterAndViewsPanelClose.emit();
   }
 }

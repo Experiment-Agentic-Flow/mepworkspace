@@ -99,6 +99,7 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
+  DeleteDrawingsError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -716,9 +717,8 @@ describe('DrawingsEffects', () => {
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should reload drawings for the active estimate on failure', () => {
+    it('should generate DeleteDrawingsError on failure', () => {
       const store = TestBed.inject(MockStore);
-      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
       actions$ = of(new DeleteDrawing('drawing-id'));
       const drawingsServiceStub = TestBed.inject(DrawingsService);
@@ -731,7 +731,7 @@ describe('DrawingsEffects', () => {
         () => {}
       );
 
-      expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
+      expect(emits[0]).toEqual(new DeleteDrawingsError());
     });
   });
 
