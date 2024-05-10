@@ -72,7 +72,9 @@ describe('CompanyTagsGridConfig', () => {
     expect(gridOptions.errorRowEnabled).toEqual(false);
     expect(gridOptions.repaintChangesOnly).toEqual(true);
     expect(gridOptions.paging.enabled).toEqual(true);
+    expect(gridOptions.paging.pageSize).toEqual(100);
     expect(gridOptions.scrolling.mode).toEqual('virtual');
+    expect(gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
   });
 });
