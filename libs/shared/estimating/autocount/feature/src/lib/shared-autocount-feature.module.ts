@@ -8,6 +8,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import {
@@ -31,40 +32,41 @@ import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    NgSelectModule,
-    DxPopupModule,
-    DxSliderModule,
-    DxRangeSliderModule,
-    DxTooltipModule,
     DxAccordionModule,
-    DxScrollViewModule,
     DxListModule,
-    SharedUserInterfaceMepSliderPanelModule,
-    TranslocoModule,
+    DxPopupModule,
+    DxRangeSliderModule,
+    DxScrollViewModule,
+    DxSliderModule,
+    DxTooltipModule,
+    FormsModule,
+    HcuiSharedLegacyUiModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    SharedLayersFeatureModule,
     SharedLegacyUiModule,
     SharedStylesFeatureModule,
-    SharedLayersFeatureModule,
-    HcuiSharedLegacyUiModule,
     SharedUserInterfaceAutoSelectModule,
+    SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceToggleButtonModule,
+    TranslocoModule,
   ],
   declarations: [
-    AutoCountSidePanelComponent,
-    AutoCountSearchPopupComponent,
-    AutoCountReviewInGridComponent,
-    AutocountResultMatchesComponent,
-    AutocountRepeatSearchComponent,
-    AutocountReviewOnDrawingBottomPanelComponent,
     AutocountDrawComponent,
+    AutocountRepeatSearchComponent,
+    AutocountResultMatchesComponent,
+    AutoCountReviewInGridComponent,
+    AutocountReviewOnDrawingBottomPanelComponent,
+    AutoCountSearchPopupComponent,
+    AutoCountSidePanelComponent,
   ],
   exports: [
-    AutoCountSidePanelComponent,
-    AutoCountSearchPopupComponent,
-    AutoCountReviewInGridComponent,
     AutocountRepeatSearchComponent,
+    AutoCountReviewInGridComponent,
     AutocountReviewOnDrawingBottomPanelComponent,
+    AutoCountSearchPopupComponent,
+    AutoCountSidePanelComponent,
   ],
   providers: [
     {

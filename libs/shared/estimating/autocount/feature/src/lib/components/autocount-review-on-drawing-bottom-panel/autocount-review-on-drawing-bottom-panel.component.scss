@@ -39,6 +39,28 @@ header {
   }
 
   section.inputs {
+    display: flex;
+    gap: $spacing-03;
+
+    #addMissedSymbolsToggle {
+      ::ng-deep {
+        .toggle-container {
+          display: flex;
+          flex-direction: row-reverse;
+          align-items: center;
+          gap: $spacing-01;
+        }
+
+        .toggle-label {
+          margin: 0;
+        }
+
+        #toggle {
+          margin: 0;
+        }
+      }
+    }
+
     #autoCountReviewSymbolsInGridButton {
       display: flex;
       justify-content: flex-end;
