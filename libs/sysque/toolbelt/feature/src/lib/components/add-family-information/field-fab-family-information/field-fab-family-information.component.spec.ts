@@ -14,7 +14,6 @@ describe('AddFamilyInformationForImage', () => {
   
     beforeEach((() => {
       const addFamilyInformationWithDiagramFacadeMock = {
-        showWindow: jest.fn(),
         
       };
   
@@ -44,9 +43,4 @@ describe('AddFamilyInformationForImage', () => {
       expect(component.warningMessage).toBe('test message for add family information dialog');
     });
   
-    it('should call showWindow on the facade when ngOnInit is called', () => {
-      component.ngOnInit();
-  
-      expect(addFamilyInformationForImageFacade.showWindow).toHaveBeenCalled();
-    });
   });

@@ -42,8 +42,10 @@ export interface Item {
     distFromCouplings: string
     distFromBeam: string
     diameter: string
+    centerRadius: string
     depth: string
     width: string
+    height: string
     errorRodLength: string
     errorHangerColor: string
     rodDiameter: string
@@ -77,7 +79,12 @@ export interface Item {
     supportDiscipline: string;
     parameters: Parameters;
     pushParameters: string;
+    material: string;
     csvName: string;
+    panelCircuitChecked: boolean;
+    totalBendRun: string;
+    addedWireLength : string;
+    IsEquipment: boolean;
 }
 
 //#region Data Project Params

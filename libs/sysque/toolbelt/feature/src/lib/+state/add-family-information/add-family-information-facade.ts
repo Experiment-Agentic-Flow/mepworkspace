@@ -4,7 +4,7 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, getCableTrayConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
@@ -26,16 +26,20 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         private store: Store<AddFamilyInformationState>
     ) { }
 
-    public showWindow(): void {
-        this.familyInformationService.onShowWindow();
-    }
-
     public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
         return convertCableTrayStringToSysqueSizeRangeVM(data);
     }
 
     public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
         return convertCableTraySysqueSizeRangeVMToString(data);
+    }
+
+    public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+        return convertConduitStringToSysqueSizeRangeVM(data);
+    }
+
+    public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+        return convertConduitSysqueSizeRangeVMToString(data);
     }
 
     public getFamilyInformationItem(): Item {
@@ -48,6 +52,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
     public getCableTrayConnectors(): connectorDescription[] {
         return getCableTrayConnectors();
+    }
+
+    public getConduitConnectors(): connectorDescription[] {
+        return getConduitConnectors();
     }
 
     public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
