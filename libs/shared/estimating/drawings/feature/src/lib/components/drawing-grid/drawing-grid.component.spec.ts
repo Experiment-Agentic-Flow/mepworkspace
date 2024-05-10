@@ -20,7 +20,7 @@ import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -29,7 +29,6 @@ import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -49,10 +48,6 @@ describe('DrawingGridComponent', () => {
   let fixture: ComponentFixture<DrawingGridComponent>;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
-
-  let LicenseFacadeStub = <any>{
-    featureFlagData$: of({}),
-  };
 
   const router: Router = <any>{
     navigate() {},
@@ -157,6 +152,7 @@ describe('DrawingGridComponent', () => {
       exportDrawings() {
         return Promise.resolve();
       },
+      featureBatchDrawingVersioning$: of(false),
     });
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
@@ -199,7 +195,6 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
-        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -1658,9 +1653,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the button when the feature flag is true', () => {
-        LicenseFacadeStub = <any>{
-          featureFlagData$: of({TruEst_LC_BatchDrawingVersioning: true}),
-        };
+        stateService.featureBatchDrawingVersioning$ = of(true);
         createComponent();
 
         const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(

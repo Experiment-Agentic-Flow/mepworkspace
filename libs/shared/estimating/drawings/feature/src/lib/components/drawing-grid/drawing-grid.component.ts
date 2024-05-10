@@ -26,8 +26,6 @@ import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -104,14 +102,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
-    private readonly licenseFacade: LicenseFacade,
     private dialogService: MepDialogService,
     private router: Router
   ) {
-    this.licenseFacade.featureFlagData$.subscribe((data) => {
-      this.batchDrawingVersioningIsEnabled = data.TruEst_LC_BatchDrawingVersioning;
+    this.stateService.featureBatchDrawingVersioning$.subscribe((flag) => {
+      this.batchDrawingVersioningIsEnabled = flag;
     });
-    //this.batchDrawingVersioningIsEnabled = data.TruEst_LC_BatchDrawingVersioning;
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
@@ -306,15 +302,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.connectFoldersDropdown,
     });
     if (this.batchDrawingVersioningIsEnabled) {
-      this.gridOptions.toolbarOptions.items.unshift({
-        id: 'spacer1',
-      });
-      this.gridOptions.toolbarOptions.items.unshift({
-        id: 'spacer2',
-      });
-      this.gridOptions.toolbarOptions.items.unshift({
-        id: 'spacer3',
-      });
       this.gridOptions.toolbarOptions.items.unshift({
         ...defaultCustomButtonToolbarItem,
         id: 'versionDrawingsMenuButton',
