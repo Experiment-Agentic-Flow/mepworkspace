@@ -60,7 +60,7 @@ import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/e
      }),
      EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
      StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
 
      SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
        HttpClientModule,

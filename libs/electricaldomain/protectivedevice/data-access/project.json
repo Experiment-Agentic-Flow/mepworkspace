@@ -3,14 +3,15 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/protectivedevice/data-access/src",
   "prefix": "mep",
-  "tags": ["scope:electricaldomain", "type:data-access"],
   "projectType": "library",
+  "tags": ["scope:electricaldomain", "type:data-access"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/electricaldomain/protectivedevice/data-access/jest.config.ts",
-        "tsConfig": "libs/electricaldomain/protectivedevice/data-access/tsconfig.spec.json"
+        "tsConfig": "libs/electricaldomain/protectivedevice/data-access/tsconfig.spec.json",
+        "passWithNoTests": false
       },
       "outputs": ["{workspaceRoot}/testreports/electricaldomain-protectivedevice-data-access"]
     }
