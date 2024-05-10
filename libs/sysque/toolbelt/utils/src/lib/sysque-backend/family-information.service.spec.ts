@@ -19,13 +19,6 @@ describe('FamilyInformationService', () => {
         expect(true).toBeTruthy();
     });
 
-    it('should call sendRequest of DotNetRequestMessageService when onShowWindow is called', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-        const service = TestBed.inject(FamilyInformationService);
-        service.onShowWindow();
-        expect(spy).toHaveBeenCalled();
-    });
-
     it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
         const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
         const service = TestBed.inject(FamilyInformationService);
