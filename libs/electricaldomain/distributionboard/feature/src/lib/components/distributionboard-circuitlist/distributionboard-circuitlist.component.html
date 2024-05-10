@@ -1,25 +1,20 @@
-<div class="mat-table-container">
+<div class="mat-table-container" *ngIf="(circuits | async) !== undefined">
   <div class="mat-elevation-z0">
-    <div *ngIf="{list: circuits | async} as dbcircuit">
-      <div class="mat-table">
-        <div class="mat-header-row">
-            <div class="mat-header-cell">Ways</div>
-            <div class="mat-header-cell">Phase</div>
-            <div class="mat-header-cell">Circuit Id</div>
-            <div class="mat-header-cell">Circuit Component Id</div>
-            <div class="mat-header-cell">Circuit Component Discriminator</div>
-        </div>
-        <div class="mat-row" *ngFor="let circuit of dbcircuit.list">
-            <div class="mat-cell">{{ circuit.ways }}</div>
-            <div class="mat-cell">{{ circuit.phase }}</div>
-            <div class="mat-cell">{{ circuit.circuitId }}</div>
-            <div class="mat-cell">{{ circuit.id }}</div>
-            <div class="mat-cell">{{ circuit.componentTypeDisplayName }}</div>
-        </div>
-        </div>
+    <div class="mat-table">
+      <div class="mat-header-row">
+        <div class="mat-header-cell">Ways</div>
+        <div class="mat-header-cell">Phase</div>
+        <div class="mat-header-cell">Circuit Id</div>
+        <div class="mat-header-cell">Circuit Component Id</div>
+        <div class="mat-header-cell">Circuit Component Discriminator</div>
+      </div>
+      <div class="mat-row" *ngFor="let circuit of (circuits | async)">
+        <div class="mat-cell">{{ circuit.ways }}</div>
+        <div class="mat-cell">{{ circuit.phase }}</div>
+        <div class="mat-cell">{{ circuit.circuitId }}</div>
+        <div class="mat-cell">{{ circuit.id }}</div>
+        <div class="mat-cell">{{ circuit.componentTypeDisplayName }}</div>
       </div>
     </div>
+  </div>
 </div>
-    
-    
-    
