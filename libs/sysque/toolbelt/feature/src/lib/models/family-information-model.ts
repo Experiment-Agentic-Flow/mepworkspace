@@ -61,6 +61,14 @@ export interface AddFamilyInformationData
     LineWeight: string;
     LinePattern: string;
     Length: string;
+    CsvName: string;
+    CenterRadius: string;
+    Diameter: string;
+    Height: string;
+    Width: string;
+    Material: string;
+    PanelCircuitChecked: boolean;
+    IsEquipment: boolean;
 }
 
 export interface ServiceType {
@@ -75,7 +83,8 @@ export enum AddFamilyInformationReturnCodes {
     IdError = 3,
     NameAlreadyExistsInSystem = 4,
     NameAlreadyExistsInRevit = 5,
-    FamilyAlreadyAddedInSystem = 6
+    FamilyAlreadyAddedInSystem = 6,
+    UpdateFamilies = 7
 
 }
 

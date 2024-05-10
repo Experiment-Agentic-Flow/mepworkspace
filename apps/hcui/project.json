@@ -4,6 +4,7 @@
   "sourceRoot": "apps/hcui/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -274,36 +275,36 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "hcui:build"
+        "buildTarget": "hcui:build"
       },
       "configurations": {
         "local": {
-          "browserTarget": "hcui:build:local"
+          "buildTarget": "hcui:build:local"
         },
         "dev": {
-          "browserTarget": "hcui:build:dev"
+          "buildTarget": "hcui:build:dev"
         },
         "stg": {
-          "browserTarget": "hcui:build:stg"
+          "buildTarget": "hcui:build:stg"
         },
         "prod": {
-          "browserTarget": "hcui:build:prod"
+          "buildTarget": "hcui:build:prod"
         },
         "prod-local": {
-          "browserTarget": "hcui:build:prod-local"
+          "buildTarget": "hcui:build:prod-local"
         },
         "prod-local-eu": {
-          "browserTarget": "hcui:build:prod-local-eu"
+          "buildTarget": "hcui:build:prod-local-eu"
         },
         "prod-eu": {
-          "browserTarget": "hcui:build:prod-eu"
+          "buildTarget": "hcui:build:prod-eu"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "hcui:build"
+        "buildTarget": "hcui:build"
       }
     },
     "test": {
@@ -328,6 +329,5 @@
         "lintFilePatterns": ["apps/hcui//**/*.ts", "apps/hcui//**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

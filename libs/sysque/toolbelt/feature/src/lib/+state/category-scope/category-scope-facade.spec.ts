@@ -116,8 +116,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const item2: Item = {
       descriptionInstance: '',
@@ -179,8 +186,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const copiedItems = [{item1}, {item2}];
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
@@ -273,8 +287,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -351,8 +372,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -428,8 +456,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -505,8 +540,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -582,8 +624,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -658,8 +707,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -753,8 +809,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -837,6 +900,27 @@ describe('CategoryScopeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1080,
+      height: 915,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.ConduitDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
+
   it('getAddFamilyInformationDialogType', () => {
     // Arrange
     const item: Item = {
@@ -899,8 +983,15 @@ describe('CategoryScopeFacade', () => {
       serviceTypes: [],
       supportDiscipline: '',
       parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      pushParameters: '',
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      IsEquipment: false
     };
     const inputData = new InputData(item);
     jest.spyOn(storeMock, 'dispatch');
