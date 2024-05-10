@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/custom-assemblies-new/feature/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -22,23 +28,10 @@
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        }
+        },
+        "passWithNoTests": false
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/shared-estimating-custom-assemblies-new-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-new-feature"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:feature"]
+  }
 }

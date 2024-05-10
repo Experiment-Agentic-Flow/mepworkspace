@@ -26,6 +26,7 @@ import { AddNewProjectDialog } from "./dialogs/add-new-project-dialog";
 import { ProjectDataDialog } from "./dialogs/project-data-dialog";
 import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
 import { DuplicateSystemCategoryDialog } from "./dialogs/duplicate-system-dialog";
+import { ConduitFamilyInformationDialog } from "./dialogs/conduit-family-information-dialog";
 
 export abstract class PopupDialogCreator {
     
@@ -162,6 +163,15 @@ export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator 
         return new CableTrayFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
     }
 }
+
+//Create an instance for Conduit Family Information Dialog
+export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {    
+
+    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+        return new ConduitFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+    }
+}
+
 //Create an instance for Field Fab Family Information with diagram Dialog
 export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {    
 

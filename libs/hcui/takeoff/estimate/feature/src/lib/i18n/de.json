@@ -100,7 +100,7 @@
   "updateEditedAssembly": {
     "successUpdate": "[Your changes were saved successfully]",
     "failedUpdate": "[Your changes were not saved successfully]"
-  },    
+  },
   "replaceItem": {
     "title": "Artikel ersetzen",
     "searchForReplacementTitle": "Suche nach Ersatz",
@@ -129,5 +129,6 @@
     "description": "Artikel Bezeichnung",
     "catalogNumber": "Katalognummer",
     "size": "Abmessung"
-  }
+  },
+  "nextSummary": "Weiter: Zusammenfassung"
 }

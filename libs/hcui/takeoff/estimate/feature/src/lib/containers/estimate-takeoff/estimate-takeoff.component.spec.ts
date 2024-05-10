@@ -1,19 +1,19 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
-import { NavigationEnd, Router, RouterEvent } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { NavigationSkipped, Router, RouterEvent } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 
 describe('EstimateTakeoffComponent', () => {
@@ -26,9 +26,6 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async () => {
     const stateService = MockService(StateService, {
-      hvacIndustryEnabled$: of(false),
-      selectedEstimate$: of(<any>{ industry: undefined }),
-      isAssembliesTakeoffEnabled$: of(false),
       featureSaveEditedAssembly$: of(false),
     });
 
@@ -45,28 +42,33 @@ describe('EstimateTakeoffComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      declarations: [EstimateTakeoffComponent, MockComponent(TakeoffToolbarComponent), MockComponent(TakeoffReplaceItemComponent)],
+      declarations: [
+        EstimateTakeoffComponent,
+        MockComponent(TakeoffContainerComponent),
+        MockComponent(TakeoffReplaceItemComponent),
+      ],
       providers: [
         { provide: StateService, useFactory: () => stateService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],
-    }).overrideComponent(EstimateTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: CoreTakeoffFacade,
-            useFactory: () => coreTakeoffFacade,
-          },
-        ],
-      },
     })
-    
-    .compileComponents();
+      .overrideComponent(EstimateTakeoffComponent, {
+        set: {
+          providers: [
+            {
+              provide: CoreTakeoffFacade,
+              useFactory: () => coreTakeoffFacade,
+            },
+          ],
+        },
+      })
+
+      .compileComponents();
 
     router = TestBed.inject(Router);
     spyOnProperty(router, 'events').and.returnValue(routerEvent$.asObservable());
@@ -82,77 +84,14 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Custom item side panel', () => {
-    it('should navigate to /estimate-takeoff/custom-items/customtakeoff on onTakeoffToolbarSearch call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarCustomItem();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-items/customtakeoff');
-    });
-
-    it('should navigate to /estimate-takeoff/library/takeoff on onTakeoffToolbarSearch call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarSearch();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/library/library-takeoff');
-    });
-
-    it('should navigate to /estimate-takeoff/audit-trail on onTakeoffToolbarAuditTrail call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarAuditTrail();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
-    });
-
-    it('should navigate to /estimate-takeoff/favorite/takeoff on onTakeOffToolbarFavoritesTakeoff call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeOffToolbarFavoritesTakeoff();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/favorite/favorite-takeoff');
-    });
-
-    it('should navigate to /estimate-takeoff/hvac/takeoff on onTakeoffToolbarHvac call', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarHvac();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/hvac/takeoff');
-    });
-
-
-    it('should navigate to /estimate-takeoff/assembly/assemblytakeoff on onTakeoffToolbarAssembliesTakeoff', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarAssembliesTakeoff();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/assembly/assemblytakeoff');
-    });
-
-    it('should navigate to /estimate-takeoff/estimate-assemblies/estimate-assemblies-takeoff on onTakeoffToolbarEstimateAssembliesTakeoff', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigateByUrl');
-
-      component.onTakeoffToolbarEstimateAssembliesTakeoff();
-
-      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/estimate-assemblies/estimate-assemblies-takeoff');
-    });
-  });
-
   describe('Linked Takeoff', () => {
-    [{ isLinked:true, isDisabled: true }, { isLinked:true, isDisabled: true }].forEach((testCase)=> {
+    [
+      { isLinked: true, isDisabled: true },
+      { isLinked: true, isDisabled: true },
+    ].forEach((testCase) => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as any);
+        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
 
         const fixture = TestBed.createComponent(EstimateTakeoffComponent);
         const component = fixture.componentInstance;
@@ -160,198 +99,9 @@ describe('EstimateTakeoffComponent', () => {
 
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });
-    })
-  });
-
-  describe('Set active toolbar item based on takeoff url', () => {
-    [
-      { page: 'Audit Trail', path: './audit-trail', toolbarOption: ToolbarOptions.AuditTrail },
-      { page: 'Favorites', path: './favorites', toolbarOption: ToolbarOptions.Favorites },
-      { page: 'Assemblies', path: './assembly/takeoff', toolbarOption: ToolbarOptions.Assemblies },
-      { page: 'EstimateAssemblies', path: './estimate-assemblies/takeoff', toolbarOption: ToolbarOptions.EstimateAssemblies },      
-      { page: 'New Ductwork', path: './hvac/takeoff', toolbarOption: ToolbarOptions.HVAC },
-      { page: 'Library', path: './library/takeoff', toolbarOption: ToolbarOptions.Search },
-      { page: 'Custom Items', path: './custom-items/takeoff', toolbarOption: ToolbarOptions.CustomItem },
-    ].forEach(({ page, path, toolbarOption }) => {
-      it(`should set '${toolbarOption}' as active toolbar item on '${page}' page`, fakeAsync (() => {
-        routerEvent$.next(new NavigationEnd(1, path, '/'));
-
-        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        fixture.detectChanges();
-
-        const takeoffToolbar = fixture.debugElement
-          .query(By.directive(TakeoffToolbarComponent))
-          .injector.get(TakeoffToolbarComponent);
-        expect(takeoffToolbar.activeToolbarItem).toEqual(toolbarOption);
-        flush();
-      }));
     });
   });
 
-  describe('showHvacTakeoff$', () => {
-    [null, undefined].forEach((testCase) => {
-      it('should not emit when selectedEstimate is not set', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of(testCase);
-
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    [
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isHvacEnabled: false },
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isHvacEnabled: false },
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isHvacEnabled: true },
-    ].forEach((testCase) => {
-      it('should emit false when the conditions for showing HVAC are not met', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of(testCase.testSelectedEstimate);
-        stateService.hvacIndustryEnabled$ = of(testCase.isHvacEnabled);
-
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBeFalsy();
-      });
-    });
-
-    it('should emit true when the conditions for showing HVAC are met', () => {
-      const testSelectedEstimate = { industry: DiscriminatorIndustry.HVAC } as Estimate
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(testSelectedEstimate);
-      stateService.hvacIndustryEnabled$ = of(true);
-
-      fixture = TestBed.createComponent(EstimateTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const emits = [];
-      component.showHvacTakeoff$.subscribe((result) => emits.push(result));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBeTruthy();
-    });
-  });
-    
-  describe('showAssembliesTakeoff$', () => {
-    [null, undefined].forEach((testCase) => {
-      it('should not emit when selectedEstimate is not set', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of(testCase);
-  
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showAssembliesTakeoff$.subscribe((result) => emits.push(result));
-  
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    [
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isAssembliesTakeoffEnabled: true },
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.HVAC } as Estimate, isAssembliesTakeoffEnabled: false },
-      { testSelectedEstimate: { industry: DiscriminatorIndustry.Mechanical } as Estimate, isAssembliesTakeoffEnabled: false },
-    ].forEach((testCase) => {
-      it('should emit false when the conditions for showing AssembliesTakeoff are not met', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of(testCase.testSelectedEstimate);
-        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
-
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showHvacTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBeFalsy();
-      });
-    });
-
-    it('should emit true when the conditions for showing AssembliesTakeoff are met', () => {
-      const testSelectedEstimate = { industry: DiscriminatorIndustry.HVAC } as Estimate
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(testSelectedEstimate);
-      stateService.hvacIndustryEnabled$ = of(true);
-
-      fixture = TestBed.createComponent(EstimateTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const emits = [];
-      component.showHvacTakeoff$.subscribe((result) => emits.push(result));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBeTruthy();
-    });
-  });
-  
-  describe('showEstimateAssembliesTakeoff$', () => {
-    [null, undefined].forEach((testCase) => {
-      it('should not emit when selectedEstimate is not set', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of(testCase);
-  
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-  
-        expect(emits.length).toEqual(0);
-      });
-    });
-
-    [
-      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: false },
-      { isAssembliesTakeoffEnabled: false, featureDevEditAssemblyAfterTO: true },
-      { isAssembliesTakeoffEnabled: true, featureDevEditAssemblyAfterTO: false },
-    ].forEach((testCase) => {
-      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimate$ = of({} as Estimate);
-        stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
-        stateService.featureDevEditAssemblyAfterTO$ = of(testCase.featureDevEditAssemblyAfterTO);
-
-        fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const emits = [];
-        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toBeFalsy();
-      });
-    });
-
-    it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
-      const testSelectedEstimate = { id: '1'} as Estimate
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(testSelectedEstimate);
-      stateService.isAssembliesTakeoffEnabled$ = of(true);
-      stateService.featureSaveEditedAssembly$  = of(true);
-
-      fixture = TestBed.createComponent(EstimateTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      const emits = [];
-      component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
-
-      expect(emits.length).toEqual(1);
-      expect(emits[0]).toBeTruthy();
-    });
-  });
-  
   it('should call loadCustomItems when the replacement is successful', () => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);
     component = fixture.componentInstance;
@@ -361,5 +111,50 @@ describe('EstimateTakeoffComponent', () => {
     component.onReplacementSuccess();
 
     expect(spy).toHaveBeenCalledOnceWith();
+  });
+
+  describe('onTakeoffToolbarMenuClicked', () => {
+    [
+      TakeoffBottomPanelType.Assemblies,
+      TakeoffBottomPanelType.AuditTrail,
+      TakeoffBottomPanelType.CustomItem,
+      TakeoffBottomPanelType.EstimateAssemblies,
+      TakeoffBottomPanelType.Favorites,
+      TakeoffBottomPanelType.HVAC,
+      TakeoffBottomPanelType.Library,
+      TakeoffBottomPanelType.Recommended,
+    ].forEach((testCase) => {
+      it(`should set the ${testCase} bottom panel`, () => {
+        component.activeBottomPanel = undefined;
+
+        component.onTakeoffToolbarMenuClicked(testCase);
+
+        expect(component.activeBottomPanel).toBe(testCase);
+      });
+    });
+  });
+
+  describe('routing', () => {
+    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
+      component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+      fixture.detectChanges();
+
+      const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
+      routerEvent$.next(navigationSkippedEvent);
+
+      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+    });
+
+    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
+      component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+      fixture.detectChanges();
+
+      const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
+      routerEvent$.next(navigationSkippedEvent);
+
+      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+    });
   });
 });
