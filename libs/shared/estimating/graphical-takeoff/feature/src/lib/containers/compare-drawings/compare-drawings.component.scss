@@ -1,13 +1,9 @@
-.drawing-compare-canvas-container {
-  height: calc(100vh - 104px);
-  width: 100%;
-  background-color: white;
-  position: relative;
-}
+.compare-drawings-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 
-.manual-alignment-canvas-container {
-  height: calc(100vh - 40px);
-  width: 100%;
-  background-color: white;
-  position: relative;
+  mep-canvas-layout {
+    flex: 1;
+  }
 }

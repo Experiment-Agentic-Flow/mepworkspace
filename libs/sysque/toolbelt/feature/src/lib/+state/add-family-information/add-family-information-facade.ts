@@ -31,23 +31,32 @@ import { AddFamilyInformationState } from './add-family-information-reducer';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
-  constructor(
-    private localStorageService: LocalStorageService,
-    private familyInformationService: FamilyInformationService,
-    private store: Store<AddFamilyInformationState>
-  ) {}
 
-  public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-    return convertCableTrayStringToSysqueSizeRangeVM(data);
-  }
+    constructor(
+        private localStorageService: LocalStorageService,
+        private familyInformationService: FamilyInformationService,
+        private store: Store<AddFamilyInformationState>
+    ) { }
+
+    public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+        return convertCableTrayStringToSysqueSizeRangeVM(data);
+    }
 
   public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
     return convertCableTraySysqueSizeRangeVMToString(data);
   }
 
-  public getFamilyInformationItem(): Item {
-    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
-  }
+    public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+        return convertConduitStringToSysqueSizeRangeVM(data);
+    }
+
+    public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+        return convertConduitSysqueSizeRangeVMToString(data);
+    }
+
+    public getFamilyInformationItem(): Item {
+        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as Item;
+    }
 
   public getFamilyInformationResponse(): FamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
@@ -57,10 +66,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getCableTrayConnectors();
   }
 
-  public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
-    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-    return this.store.select(selectSaveResponse);
-  }
+    public getConduitConnectors(): connectorDescription[] {
+        return getConduitConnectors();
+    }
+
+    public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
+        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+        return this.store.select(selectSaveResponse);
+    }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
