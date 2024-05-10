@@ -1,9 +1,9 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { FilterOption, FilterOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { FilterOption, FilterOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 defineCustomElements();
 
