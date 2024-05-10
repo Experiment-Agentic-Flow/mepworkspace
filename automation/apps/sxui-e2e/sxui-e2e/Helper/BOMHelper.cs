@@ -80,6 +80,7 @@ namespace sxui_e2e.Helper
     public void DeleteBomFromBomList()
     {
       _bomListPage.WaitUntilBreadcrumbBOMListIsVisible();
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _bomListPage.ClickCheckbox(1);
       _bomListPage.ClickBOMDeleteButton();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();

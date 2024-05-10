@@ -54,7 +54,7 @@ export class MenuDefinition {
     return {
       id: 'menuEstimateTakeoff',
       text: this.translocoService.translate('leftNavigation.takeoff'),
-      link: '/estimate-takeoff/audit-trail',
+      link: '/estimate-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
       dataProductAttribute: 'takeoffTab',

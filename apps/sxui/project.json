@@ -4,6 +4,7 @@
   "sourceRoot": "apps/sxui/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -158,27 +159,27 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "sxui:build"
+        "buildTarget": "sxui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "sxui:build:dev"
+          "buildTarget": "sxui:build:dev"
         },
         "stg": {
-          "browserTarget": "sxui:build:stg"
+          "buildTarget": "sxui:build:stg"
         },
         "prod-eu": {
-          "browserTarget": "sxui:build:prod-eu"
+          "buildTarget": "sxui:build:prod-eu"
         },
         "prod": {
-          "browserTarget": "sxui:build:prod"
+          "buildTarget": "sxui:build:prod"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "sxui:build"
+        "buildTarget": "sxui:build"
       }
     },
     "test": {
@@ -200,6 +201,5 @@
         "lintFilePatterns": ["apps/sxui/**/*.ts", "apps/sxui/**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

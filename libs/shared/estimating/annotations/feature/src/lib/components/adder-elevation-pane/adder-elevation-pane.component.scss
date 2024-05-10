@@ -1,12 +1,16 @@
 @import 'trimbleThemes/theme.scss';
 
+#adderElevationForm {
+  height: 0;
+}
+
 #adderElevationPanel {
   position: relative;
   width: 113px;
   height: 0px;
   margin: auto;
   padding: 4px 8px;
-  top: 32px;
+  top: 0;
   background: white;
   box-shadow: 0px 4px 5px 0px rgba(0, 0, 0, 0.35);
   border-radius: 0px 0px 4px 4px;
@@ -16,7 +20,6 @@
 }
 
 #adderElevationPanel.open {
-  top: 32px;
   transition: all 0.3s;
   visibility: visible;
   height: 100px;
