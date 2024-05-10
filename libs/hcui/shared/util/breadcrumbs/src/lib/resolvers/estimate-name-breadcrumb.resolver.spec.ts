@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
-import { BreadcrumbsStateService } from '../application-services/state.service';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
+import { of, Subject } from 'rxjs';
+import { BreadcrumbsStateService } from '../application-services/state.service';
+import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 
 describe('EstimateNameBreadcrumbResolver', () => {
   let subject: EstimateNameBreadcrumbResolver;
@@ -15,15 +15,17 @@ describe('EstimateNameBreadcrumbResolver', () => {
   beforeEach(() => {
     actions$ = new Subject();
     stateServiceStub = <BreadcrumbsStateService>{
-      get selectedEstimate$() { return of({}); }
-    }
+      get selectedEstimate$() {
+        return of({});
+      },
+    };
 
     TestBed.configureTestingModule({
       providers: [
         EstimateNameBreadcrumbResolver,
         {
           provide: BreadcrumbsStateService,
-          useFactory: () => stateServiceStub
+          useFactory: () => stateServiceStub,
         },
         provideMockActions(() => actions$),
       ],
@@ -40,10 +42,10 @@ describe('EstimateNameBreadcrumbResolver', () => {
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: estimate.name,
-      path: 'estimate-takeoff/audit-trail',
+      path: 'estimate-takeoff',
     };
 
-    let result: any;
+    let result: BreadcrumbData[];
     subject.resolve().subscribe((r) => (result = r));
 
     expect(result).toEqual([expectedBreadcrumbsData]);

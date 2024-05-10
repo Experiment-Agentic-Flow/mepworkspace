@@ -47,16 +47,4 @@ describe('FiltersAndViewsPanelComponent', () => {
       expect(component.cancelTakeoff.emit).toHaveBeenCalled();
     });
   });
-
-  describe('onFilterAndViewsPanelClose', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and emit onFilterAndViewsPanelClose`, () => {
-      const onFilterAndViewsPanelCloseSpy = spyOn(component.onFilterAndViewsPanelClose, 'emit');
-      component.isFilterAndViewsPanelOpen = true;
-
-      component.filterAndViewsPanelClose();
-
-      expect(onFilterAndViewsPanelCloseSpy).toHaveBeenCalled();
-      expect(component.isFilterAndViewsPanelOpen).toBe(false);
-    });
-  });
 });

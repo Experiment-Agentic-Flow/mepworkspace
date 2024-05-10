@@ -2,13 +2,14 @@
   "name": "hangers",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
+  "sourceRoot": "apps/hangers/src",
+  "prefix": "hcworkspace",
+  "tags": [],
   "generators": {
     "@nx/angular:component": {
       "style": "scss"
     }
   },
-  "sourceRoot": "apps/hangers/src",
-  "prefix": "hcworkspace",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -227,36 +228,36 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "hangers:build"
+        "buildTarget": "hangers:build"
       },
       "configurations": {
         "production": {
-          "browserTarget": "hangers:build:production"
+          "buildTarget": "hangers:build:production"
         },
         "dev": {
-          "browserTarget": "hangers:build:dev"
+          "buildTarget": "hangers:build:dev"
         },
         "stg": {
-          "browserTarget": "hangers:build:stg"
+          "buildTarget": "hangers:build:stg"
         },
         "local": {
-          "browserTarget": "hangers:build:local"
+          "buildTarget": "hangers:build:local"
         },
         "production-e2e": {
-          "browserTarget": "hangers:build:production-e2e"
+          "buildTarget": "hangers:build:production-e2e"
         },
         "dev-e2e": {
-          "browserTarget": "hangers:build:dev-e2e"
+          "buildTarget": "hangers:build:dev-e2e"
         },
         "stg-e2e": {
-          "browserTarget": "hangers:build:stg-e2e"
+          "buildTarget": "hangers:build:stg-e2e"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "hangers:build"
+        "buildTarget": "hangers:build"
       }
     },
     "lint": {
@@ -278,6 +279,5 @@
       },
       "outputs": ["{workspaceRoot}/testreports/hangers"]
     }
-  },
-  "tags": []
+  }
 }

@@ -16,7 +16,7 @@ export class EstimateNameBreadcrumbResolver {
       map((selectedEstimate) => {
         let estimateBreadCrumb: BreadcrumbData = {
           name: selectedEstimate.name,
-          path: 'estimate-takeoff/audit-trail',
+          path: 'estimate-takeoff',
         };
         return [estimateBreadCrumb];
       }),
