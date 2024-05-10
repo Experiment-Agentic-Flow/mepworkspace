@@ -3,9 +3,9 @@
     <div id="modalBody">
       <div class="form-group">
         <label id="modalSubTitle" class="modalLabel" for="overlayName">
-          {{ data?.label }}
+          {{ data.label }}
         </label>
-        <input *ngIf="data"
+        <input
           #overlayName="ngModel"
           id="overlayName"
           name="overlayName"
@@ -36,9 +36,9 @@
         type="submit"
         class="btn btn-primary modalButton"
         (click)="data.primaryCallback(data)"
-        [disabled]="!data?.submitButtonIsEnabled(data.input) || overlayName.errors"
+        [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName?.errors"
       >
-        {{ data?.submit }}
+        {{ data.submit }}
       </button>
     </div>
   </form>

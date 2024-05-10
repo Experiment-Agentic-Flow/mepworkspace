@@ -54,6 +54,7 @@ import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphic
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 
 @NgModule({
   imports: [
@@ -68,6 +69,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxContextMenuModule,
     DxTooltipModule,
     NgSelectModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,

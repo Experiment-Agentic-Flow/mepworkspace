@@ -9,8 +9,8 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./export-overlay-popup.component.scss'],
 })
 export class ExportOverlayPopupComponent {
-  @Input() overlays: DrawingOverlay[];
-  @Input() isOpen: boolean;
+  @Input() overlays: DrawingOverlay[] = [];
+  @Input() isOpen: boolean = false;
 
   @Output() closeClicked = new EventEmitter();
 
