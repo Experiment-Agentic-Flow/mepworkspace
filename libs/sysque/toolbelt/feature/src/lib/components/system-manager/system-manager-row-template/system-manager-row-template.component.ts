@@ -16,11 +16,12 @@ export class SystemManagerRowTemplateComponent {
   @Input() rowVm: SystemManagerRowVm;
   @Input() isChecked: boolean;
   @Input() exportClicked: boolean;
+  @Input() allSystemsSelected: boolean;
   @Output() checkedChange = new EventEmitter<any>();
   @Output() contextMenuVisibility = new EventEmitter<any>();
-  @Output() deleteSystem = new EventEmitter<any>();
-  @Output() renameSystem = new EventEmitter<any>();
-  @Output() duplicateSystem = new EventEmitter<any>();
+  @Output() deleteSystem = new EventEmitter<string>();
+  @Output() renameSystem = new EventEmitter<string>();
+  @Output() duplicateSystem = new EventEmitter<string>();
   @ViewChild(SysQueContextMenuComponent) contextMenu: SysQueContextMenuComponent;
 
   public menuItems = [
