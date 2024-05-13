@@ -139,7 +139,7 @@ bootstrapApplication(AppComponent, {
       EffectsModule.forFeature([ProjectsEffects]),
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-      !environment.production ? StoreDevtoolsModule.instrument() : [],
+      !environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
       SharedMepLicenseFeatureModule,
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),

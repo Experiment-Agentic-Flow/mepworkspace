@@ -24,6 +24,7 @@ export class GlobalConstants {
   public static ANNOTATION_SETTINGS_DIALOG: string = 'Annotations Settings';
   public static SPECIFICATION_SETTINGS_DIALOG: string = 'Specification Settings';
   public static CABLE_TRAY_FAMILY_INFORMATION_DIALOG: string = 'Cable Tray Family Information';
+  public static CONDUIT_FAMILY_INFORMATION_DIALOG: string = 'Conduit Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG: string = 'Field Fab Family Information';
   public static SYSTEM_MANAGER_DIALOG: string = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG: string = 'Electrical Settings';
@@ -34,6 +35,7 @@ export class GlobalConstants {
   public static ALIGN_COUPLINGS_DIALOG: string = 'Align Couplings';
   public static OBJECT_UNITE_DIALOG: string = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
+  public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
 
   //local storage keys
   public static SYSTEM_STATE: string = 'systemState';
@@ -181,9 +183,13 @@ export class GlobalConstants {
 
   //labels
   public static NEW_CABLE_TRAY_TITLE: string = 'New CableTray';
+  public static NEW_CONDUIT_TITLE: string = 'New Conduit';
   public static ITEM_TYPE_LABEL: string = 'Item Type';
   public static CABLE_TRAY_NAME_LABEL: string = 'Cable Tray Name';
+  public static CONDUIT_NAME_LABEL: string = 'Conduit Name';
   public static MANUFACTURER_LABEL: string = 'Manufacturer';
+  public static MATERIAL_LABEL: string = 'Material';
+  public static ADDED_WIRE_LENGTH_LABEL = 'Added Wire Length';
   public static ID_LABEL: string = 'Id';
   public static LENGTH_LABEL: string = 'Length';
   public static SERVICE_TYPE_LABEL: string = 'Service Type';
@@ -193,6 +199,7 @@ export class GlobalConstants {
   public static INSTANCE_DESCRIPTION_LABEL: string = 'Instance Description';
   public static TYPE_DESCRIPTION_LABEL: string = 'Type Description';
   public static PROJECT_DATA_LABEL: string = 'Project Data';
+  public static PANEL_CIRCUIT_LABEL: string = 'Panel Circuit';
   public static WALL_TYPE_LABEL: string = 'Wall Type';
   public static SIZE_RANGE_LABEL: string = 'Size Range';
   public static HANGER_LABEL: string = 'Hanger';
@@ -214,6 +221,7 @@ export class GlobalConstants {
   public static SAVE_FAMILY_INFORMATION_IN_XML: string = 'SaveFamilyInformationInXml';
 
   public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
+  public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';
   public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
   public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
   public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
@@ -224,6 +232,9 @@ export class GlobalConstants {
   public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
   public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
   public static METRIC: string = 'Metric';
+  public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
+  public static PARAMETER_TEXT_MULTIPLE_VALUES: string = 'Multiple values';
+
 
   //family information messages
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
@@ -234,6 +245,11 @@ export class GlobalConstants {
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM: string = 'This family is already added in system.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
+  public static FAILED_TO_IMPORT: string = 'Failed to import.';
+  public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
+  public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
+  public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
+  public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
 
   //#endregion
 
@@ -362,8 +378,11 @@ export class GlobalConstants {
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
   public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-    public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
-    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+  public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
+  public static ImportExcelClick: string = 'ImportExcelClick';
+  public static ExportExcelClick: string = 'ExportExcelClick';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -593,6 +612,7 @@ export const dialogMap = new Map<string, string>([
   ['specification-settings-dialog', GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
+  ["conduit-family-information-dialog", GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
@@ -603,4 +623,5 @@ export const dialogMap = new Map<string, string>([
   ['align-couplings', GlobalConstants.ALIGN_COUPLINGS_DIALOG],
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
+  ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
 ]);

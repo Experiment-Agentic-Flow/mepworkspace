@@ -1,5 +1,4 @@
 {
-  "npmScope": "hcworkspace",
   "tasksRunnerOptions": {
     "default": {
       "options": {
@@ -15,11 +14,7 @@
       }
     }
   },
-  "affected": {
-    "defaultBase": "develop"
-  },
   "cli": {
-    "defaultCollection": "@nx/angular",
     "cache": {
       "enabled": true,
       "environment": "local",
@@ -73,6 +68,21 @@
     },
     "test": {
       "inputs": ["default", "^production", "{workspaceRoot}/karma.conf.js", "{workspaceRoot}/jest.preset.js"]
+    },
+    "@nx/jest:jest": {
+      "inputs": ["default", "^production", "{workspaceRoot}/karma.conf.js", "{workspaceRoot}/jest.preset.js"],
+      "cache": true,
+      "options": {
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
-  }
+  },
+  "useInferencePlugins": false,
+  "defaultBase": "develop"
 }

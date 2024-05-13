@@ -43,8 +43,8 @@
 }
 .canvas-toolbar-controls {
   display: flex;
-  justify-content: flex-start;
-  margin-right: auto;
+  flex-wrap: wrap;
+
   :not(.debug-tool-icon) {
     float: left;
   }
