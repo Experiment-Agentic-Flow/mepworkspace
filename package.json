@@ -166,7 +166,7 @@
     "@types/jasminewd2": "2.0.6",
     "@types/jest": "29.5.4",
     "@types/jquery": "3.3.30",
-    "@types/node": "18.16.9",
+    "@types/node": "18.19.32",
     "@typescript-eslint/eslint-plugin": "5.15.0",
     "@typescript-eslint/parser": "5.15.0",
     "cpy-cli": "4.1.0",
