@@ -121,7 +121,7 @@ describe('ContentListTreeComponent', () => {
       expect(component.contentListTreeDataSource.store).toEqual(expectedContentListTreeDataSource.store);
     });
 
-    it('should set selectedList', () => {
+    it('should set selectedListId', () => {
       const expectedList = {
         id: '1234',
         description: 'test1',
@@ -131,7 +131,7 @@ describe('ContentListTreeComponent', () => {
 
       initComponent();
 
-      expect(component.selectedList).toEqual(expectedList);
+      expect(component.selectedListId).toEqual(expectedList.id);
     });
 
     it('should set expandedRowKeys', () => {
@@ -997,7 +997,7 @@ describe('ContentListTreeComponent', () => {
           jest.spyOn(contentListFacade, 'listSelected');
           initComponent();
 
-          component.selectedList = testData.selectedList as ContentList;
+          component.selectedListId = testData.selectedList.id;
 
           component.onSelectionChanged({
             selectedRowsData: testData.newList,
@@ -1016,7 +1016,7 @@ describe('ContentListTreeComponent', () => {
         jest.spyOn(contentListFacade, 'listSelected');
         initComponent();
         component.isSelectionChangeDisabled = true;
-        component.selectedList = { id: '1' } as any;
+        component.selectedListId = '1';
         fixture.detectChanges();
 
         const args = {
