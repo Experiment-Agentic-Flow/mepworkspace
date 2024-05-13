@@ -94,6 +94,9 @@
       "@hcworkspace/electricaldomain/common/components/phase": [
         "libs/electricaldomain/common/components/phase/src/index.ts"
       ],
+      "@hcworkspace/electricaldomain/common/components/selector-filter": [
+        "libs/electricaldomain/common/components/selector-filter/src/index.ts"
+      ],
       "@hcworkspace/electricaldomain/controlpanel/data-access": [
         "libs/electricaldomain/controlpanel/data-access/src/index.ts"
       ],
