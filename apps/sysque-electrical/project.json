@@ -177,8 +177,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/sysque-electrical/jest.config.js",
-        "tsConfig": "apps/sysque-electrical/tsconfig.spec.json",
-        "passWithNoTests": false
+        "tsConfig": "apps/sysque-electrical/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-electrical"]
     },
