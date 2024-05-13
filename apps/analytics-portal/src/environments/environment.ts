@@ -73,7 +73,6 @@ export const environment = {
   // change to API Gateway URL
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   // userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1',
-
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
 
