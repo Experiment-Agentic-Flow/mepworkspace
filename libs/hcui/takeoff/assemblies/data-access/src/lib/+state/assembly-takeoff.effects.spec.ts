@@ -150,29 +150,6 @@ describe('AssemblyTakeoffEffects', () => {
         expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('item-id-1');
       });
 
-      it('should dispatch an assembly loaded action containing the assembly', () => {
-        const assembly = mockAssembly();
-        const expectedProvider = {
-          providerKey: 'test-catalog',
-          getContentDetails: () => of({}),
-        };
-
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        const mockMapper = TestBed.inject(AssemblyMapperService);
-        spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
-        const effect = TestBed.inject(AssemblyTakeoffEffects);
-        const emits: any[] = [];
-        effect.loadAssembly$.subscribe((action) => emits.push(action));
-
-        // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly' };
-        actions$.next(testCaseAction(selectedContent));
-
-        // Assert
-        expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
-      });
-
       it('should set assembly description for assembly loaded action', () => {
         const assembly: Assembly = {
           id: undefined,
@@ -239,6 +216,29 @@ describe('AssemblyTakeoffEffects', () => {
 
         // Assert
         expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: expectedAssembly }));
+      });
+
+      it('should dispatch an assembly loaded action containing the assembly', () => {
+        const assembly = mockAssembly();
+        const expectedProvider = {
+          providerKey: 'test-catalog',
+          getContentDetails: () => of({}),
+        };
+
+        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+        const mockMapper = TestBed.inject(AssemblyMapperService);
+        spyOn(mockMapper, 'mapContentItemToAssembly').and.returnValue(assembly);
+        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        const emits: any[] = [];
+        effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+        // Act
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly' };
+        actions$.next(testCaseAction(selectedContent));
+
+        // Assert
+        expect(emits[0]).toEqual(AssemblyAction.assemblyLoaded({ assembly: assembly }));
       });
 
       it('should dispatch a takeoff content loading failure action when failing to load content', () => {
