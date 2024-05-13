@@ -434,6 +434,10 @@ export class SystemManagerComponent implements OnInit {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
     this.alertType = alertType;
+
+    setTimeout(() => {
+      this.warningMessage = '';
+    }, 5000);
   }
 
   /**

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SystemManagerComponent } from './system-manager.component';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { of } from 'rxjs';
@@ -19,6 +19,12 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { ReorderEvent } from 'devextreme/ui/sortable';
+import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import {
+  DxButtonModule,
+  DxListModule,
+  DxMenuModule
+} from 'devextreme-angular';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -39,6 +45,7 @@ describe('SystemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
+      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
       declarations: [SystemManagerComponent],
       providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
     }).compileComponents();
@@ -241,16 +248,22 @@ describe('SystemManagerComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', () => {
+  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', fakeAsync(() => {
     const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
     const message = 'Test Message';
     const alertType = 'Test Alert Type';
     component.alertHeight = 200;
+
     component.showAlert(message, alertType);
-    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+
     expect(component.warningMessage).toBe(message);
+
+    tick(5000);
+
+    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+    expect(component.warningMessage).toBe('');
     expect(component.alertType).toBe(alertType);
-  });
+  }));
 
   it('should return add button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
@@ -574,7 +587,27 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should discard changes for systems list', () => {
-    let systems: SystemManagerRowVm[] = [
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '10',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'system 2',
+        unitType: '',
+        id: '20',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      }
+    ];
+    component.visibleInvisibleSystems = [
       {
         label: 'system 1',
         order: '1',
@@ -590,9 +623,6 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
-    component.visibleInvisibleSystems = systems;
-    systems[0].order = '10';
-    systems[1].order = '20';
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
 
     component.onDiscardChangesClick();
