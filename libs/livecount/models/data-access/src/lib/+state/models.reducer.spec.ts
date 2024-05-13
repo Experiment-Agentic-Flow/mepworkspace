@@ -36,7 +36,6 @@ describe('Models Reducer', () => {
           createdDate: '21/06/23',
           estimateId: 'estimateId',
           connectFileId: 'connectFileId',
-          itemTypes: [],
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });

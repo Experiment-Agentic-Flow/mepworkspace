@@ -23,7 +23,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       },
       {
         id: 'id2',
@@ -33,7 +32,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       },
       {
         id: 'id3',
@@ -43,7 +41,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
