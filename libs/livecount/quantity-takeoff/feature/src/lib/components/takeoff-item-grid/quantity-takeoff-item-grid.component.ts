@@ -84,6 +84,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   columnsToShow: string[];
   model3DProperties: string[];
+  showQuantityTakeoffElementDetails = false;
   @Output() addTakeoff = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> =
@@ -344,6 +345,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.masterDetail = {
+      enabled: true,
+      //template: 'previousVersionsTemplate'
+    };
     this.gridOptions.scrolling = {
       showScrollbar: 'onHover',
       rowRenderingMode: 'virtual',
@@ -367,7 +372,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
     this.setUpToolbarOptions();
+  }
+
+  onCellPrepared(e: any) {
+    if (!!e.row && e.row.data === true){
+      console.log(e.row.data);
+      this.showQuantityTakeoffElementDetails = true;
+    }
   }
 
   currentGridState(gridState: any) {
