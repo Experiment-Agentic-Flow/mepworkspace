@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -64,7 +64,7 @@ export class AddModelsComponent {
             fileReader.readAsDataURL(file.blob);
             fileReader.onloadend = () => {
               base64data = fileReader.result as string;
-              const model: Model3D = {
+              const model: AddModelDetails = {
                 id: Guid.create().toString(),
                 connectFileId: file.connectFileId,
                 name: file.fileName,

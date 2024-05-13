@@ -4,7 +4,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
@@ -22,8 +22,8 @@ describe('ModelsService', () => {
         ModelsService,
         { provide: Store, useFactory: () => store },
         { provide: Models3DConfig, useFactory: () => models3DConfig },
-        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({})},
-        { provide: TRIMBLE_MODEL_API_URI, useFactory: () => ({})},
+        { provide: MODEL3D_QUANTITY_TAKEOFF_BASE_URI, useFactory: () => ({}) },
+        { provide: TRIMBLE_MODEL_API_URI, useFactory: () => ({}) },
       ],
     });
   });
@@ -65,7 +65,7 @@ describe('ModelsService', () => {
   describe('addOrUpdateModel', () => {
     it('should add Model', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
-      let model: Model3D = {
+      let model: AddModelDetails = {
         id: 'id1',
         name: '3DModel1',
         thumbnailPath: 'mode1.png',
@@ -83,6 +83,19 @@ describe('ModelsService', () => {
         `${models3DConfig.psetsURI}psets/${model.id}/${model.projectId}/${model.estimateId}`
       );
       expect(request.request.method).toEqual('PATCH');
+      expect(request.request.body).toEqual({
+        props: Object({
+          id: 'id1',
+          name: '3DModel1',
+          thumbnailPath: 'mode1.png',
+          status: '1',
+          createdDate: '21/06/23',
+          estimateId: 'estimateId',
+          projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
+        }),
+      });
     });
   });
 
@@ -132,7 +145,6 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       };
 
       subject.deleteModel(model).subscribe();
@@ -147,7 +159,7 @@ describe('ModelsService', () => {
   describe('add3DModelTakeoffItems', () => {
     it('should add 3DModelTakeoffItems', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
-      let model: Model3D = {
+      let model: AddModelDetails = {
         id: 'id1',
         name: '3DModel1',
         thumbnailPath: 'mode1.png',
@@ -161,7 +173,7 @@ describe('ModelsService', () => {
       };
       subject.add3DModelTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI)
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
     });
@@ -169,7 +181,7 @@ describe('ModelsService', () => {
 
   describe('loadModelsProperties', () => {
     it('should load models properties', () => {
-      const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI)
+      const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI);
       const subject: ModelsService = TestBed.inject(ModelsService);
       subject.loadModelsProperties('connectFileId').subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

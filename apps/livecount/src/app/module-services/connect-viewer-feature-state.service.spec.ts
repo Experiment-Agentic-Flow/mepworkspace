@@ -99,7 +99,6 @@ describe('ConnectViewerFeatureStateService', () => {
         thumbnailPath: '',
         createdDate: '',
         status: '',
-        itemTypes: [],
       },
     ];
     it(`should provide value in allModels$`, () => {

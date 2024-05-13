@@ -289,7 +289,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       };
       const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -304,7 +303,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       };
       expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
@@ -325,7 +323,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       };
       const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -340,7 +337,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       };
       expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
@@ -465,7 +461,6 @@ describe('ModelGridComponent', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
       },
     ];
 
