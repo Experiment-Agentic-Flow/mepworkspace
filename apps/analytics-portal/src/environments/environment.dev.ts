@@ -50,13 +50,13 @@ export const environment = {
   showContactsFeature: true,
 
   // Web Service Urls
-  // fae: change to API Gateway
+  // change to API Gateway
   // reportServiceUrl: 'https://dev-analyticsreportservice.mepdevelopment.net/',
   reportServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/ReportService/v1',
-  // fae: change to API Gateway
+  // change to API Gateway
   // notificationServiceUrl: 'https://dev-analyticsnotificationservice.mepdevelopment.net/',
   notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1',
-  // fae: change to API Gateway
+  // change to API Gateway
   userServiceUrl: 'https://dev-analyticsuserservice.mepdevelopment.net/',
   // userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
