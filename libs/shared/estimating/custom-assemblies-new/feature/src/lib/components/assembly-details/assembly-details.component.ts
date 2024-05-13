@@ -31,9 +31,9 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
-  @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
+  @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent;
   assemblyNameForm: FormGroup;
-  maxxDescriptionLenght: number = 256;
+  maxDescriptionLenght: number = 256;
 
   constructor(private formBuilder: FormBuilder) { }
 
