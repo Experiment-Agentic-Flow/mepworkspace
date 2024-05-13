@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using TechTalk.SpecFlow;
 
@@ -25,7 +23,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _bySelectTakeoffButton = By.XPath("//button[.='selectTakeoffs']");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byTakeoffModeDropdown = By.CssSelector("#debugToolSidePanelContainer div.panel-content ng-select .ng-arrow-wrapper");
+    private By _byTakeoffModeDropdown = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffMode:')]//ng-select");
     private By _byUnlinkTakeoffAnnotationButton = By.XPath("//button[.='unlinkTakeoff']");
 
     #endregion By Locators

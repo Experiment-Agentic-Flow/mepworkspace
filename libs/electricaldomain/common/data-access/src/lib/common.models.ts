@@ -338,4 +338,14 @@ export interface EarthFaultDisconnectionTimeOptions {
     earthFaultDisconnectionLimitInfo: string | null;
 }
 
+export interface FilterOption<T> {
+    isSelected: boolean,
+    value: T,
+    displayValue: string
+}
+
+export interface FilterOptions<T> {
+    options: Array<FilterOption<T>>;
+}
+
 export const accessTokenConstant = 'accessToken';
