@@ -108,8 +108,8 @@ describe('CanvasComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -143,7 +143,7 @@ describe('CanvasComponent', () => {
     };
     component.detachedMode = false;
     component.activeAnnotations = {};
-    component.masterContainerElement = {};
+    component.canvasLayoutElement = {} as HTMLElement;
 
     setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
@@ -474,22 +474,22 @@ describe('CanvasComponent', () => {
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', fakeAsync(() => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
+    const masterContainerStub = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 };
     spyOn(document, 'getElementById').and.returnValue(masterContainerStub as HTMLElement);
 
     component.ngAfterViewInit();
     tick();
 
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
-    expect(document.getElementById).toHaveBeenCalledWith('takeoffMasterContainer');
-    expect(component.masterContainerElement.offsetHeight).toEqual(42);
-    expect(component.masterContainerElement.offsetWidth).toEqual(4242);
+    expect(document.getElementById).toHaveBeenCalledWith('mep-canvas-layout');
+    expect(component.canvasLayoutElement.offsetHeight).toEqual(42);
+    expect(component.canvasLayoutElement.offsetWidth).toEqual(4242);
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
   }));
 
   it('onCanvasResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
-    component.onCanvasResize(null);
+    component.onCanvasResize();
 
     flush();
     fixture.detectChanges();
@@ -513,7 +513,7 @@ describe('CanvasComponent', () => {
   it('calculateCanvasSize() should return height and width values', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
+    component.canvasLayoutElement = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 } as HTMLElement;
 
     const result = component.calculateCanvasSize();
 
@@ -524,7 +524,7 @@ describe('CanvasComponent', () => {
   it('setCanvasViewPort() should set a viewport value and call setViewport()', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
+    component.canvasLayoutElement = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 } as HTMLElement;
 
     component.setCanvasViewPort();
 
@@ -1157,10 +1157,6 @@ describe('CanvasComponent', () => {
       const canvasSpy = spyOn(document, 'createElement').and.callThrough();
       const drawImageSpy = spyOn<any>(CanvasRenderingContext2D.prototype, 'drawImage').and.callThrough();
 
-      // Mock the image element and its nativeElement property
-      const imageToCapture = new Image();
-      component.logRocketImageElementRef = { nativeElement: imageToCapture };
-
       const captureLogRocketCanvas = getIntervalUntilDestroyedCallback();
       captureLogRocketCanvas();
 
@@ -1168,8 +1164,9 @@ describe('CanvasComponent', () => {
       expect(drawImageSpy).toHaveBeenCalledTimes(3);
 
       // Check that the src of the image is set
-      expect(imageToCapture.src).toBeTruthy();
-      expect(imageToCapture.src).toContain('data:image/png;base64');
+      expect(component.canvasContainerElementRef.nativeElement.style.backgroundImage).toContain(
+        'url("data:image/png;base64'
+      );
     });
 
     it("should not create and draw on combined canvas or set imageToCapture src if there's no background image available", () => {

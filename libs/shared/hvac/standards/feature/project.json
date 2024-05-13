@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/hvac/standards/feature/src",
   "prefix": "mep",
+  "tags": ["scope:csui", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -21,22 +27,10 @@
         "tsConfig": "libs/shared/hvac/standards/feature/tsconfig.spec.json",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/csui/src/styles"]
-        }
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        },
+        "passWithNoTests": false
       },
       "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-feature"]
     }
-  
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:csui", "type:feature"]
+  }
 }

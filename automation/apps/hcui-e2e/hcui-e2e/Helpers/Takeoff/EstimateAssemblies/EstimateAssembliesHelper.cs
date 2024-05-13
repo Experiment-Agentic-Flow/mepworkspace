@@ -32,7 +32,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _addAssemblyPage.WaitForCusomItemLinkToBeClickable();
       _addAssemblyPage.ClickCustomItemLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -45,7 +45,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _addAssemblyPage.ClickLibraryLink();
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
@@ -62,9 +62,9 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
     {
       _addAssemblyPage.ClickAddButton();
       _addAssemblyPage.WaitforLibraryLinkToBeVisible();
-      _waitHelper.WaitUntilUrlContains("assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _addAssemblyPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _addAssemblyPage.ClickContentSourcesDropdownArrow();
       _addAssemblyPage.SelectContentSource(contentSource);
       _addAssemblyPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
