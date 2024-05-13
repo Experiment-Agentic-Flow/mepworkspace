@@ -368,8 +368,9 @@ export class GlobalConstants {
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
   public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-    public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
-    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+  public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static SaveReorderedSystems = 'SaveReorderedSystems';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -531,6 +532,8 @@ export class GlobalConstants {
   public static AllSystemKey: string = 'All Systems';
   public static DialogName: string = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
+  public static ChangesSaveSuccessfully = 'Changes has been applied successfully';
+  public static ReorderingFailed = 'Changes for reordering failed';
 
   // Keys for Change Configuration Location
   public static PathLabel: string = 'Current path';
@@ -599,7 +602,7 @@ export const dialogMap = new Map<string, string>([
   ['specification-settings-dialog', GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
-  ["conduit-family-information-dialog", GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
