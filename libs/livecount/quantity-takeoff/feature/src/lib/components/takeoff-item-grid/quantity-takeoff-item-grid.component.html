@@ -1,5 +1,10 @@
 <div class="takeoff-item-grid-container mep-grid mep-grid-compact">
-  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid id="takeoffItemGrid" [gridOptions]="gridOptions">
+    <div *ngIf="showQuantityTakeoffElementDetails">
+      <mep-grid id="takeoffElementGrid" [gridOptions]="gridOptions"></mep-grid>
+    </div>
+  </mep-grid>
+  
 </div>
 
 <ng-template #viewSelector>
