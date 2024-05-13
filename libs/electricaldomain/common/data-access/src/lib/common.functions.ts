@@ -1,5 +1,5 @@
 import { Observable, throwError } from "rxjs";
-import { NumberOptions, Phase, SelectionOption, SystemEarthing } from './common.models';
+import { NumberOptions, Phase, SelectionOption, SystemEarthing, phase } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -228,3 +228,24 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
 }
+
+/**
+ * Converts a Phase enum value to its corresponding string representation.
+ * @param phasestring The Phase enum value.
+ * @returns The string representation of the Phase.
+ */
+export const phaseToString = (phasestring: phase): string => {
+  switch (phasestring) {
+    case phase.L1:
+        return "L1";
+    case phase.L2:
+        return "L2";
+    case phase.L3:
+        return "L3";
+    case phase.L123:
+        return "L123";
+    default:
+        return "L123";
+  }
+}
+
