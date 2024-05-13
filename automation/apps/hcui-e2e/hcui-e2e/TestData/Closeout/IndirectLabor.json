@@ -1,0 +1,15 @@
+[
+  //Add Indirect Labor
+  {
+    "Description": "indirectdesc1",
+    "Hours": "20",
+    "Cost": "50",
+    "Burden": "2",
+    "Fringe": "3",
+    "HourlyCost": "54",
+    "TotalIndirectLaborHours": "20.000",
+    "TotalIndirectLaborCost": "$1,080.00",
+    "TotalLaborHours": "20.000",
+    "ProjectTotal": "$1,080.00"
+  }
+]
