@@ -14,7 +14,6 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { WbsTagsService } from '../../services/wbs-tags.service';
-import { TestScheduler } from 'rxjs/testing';
 
 describe('EstimateTagsComponent', () => {
   @Component({
@@ -141,6 +140,15 @@ describe('EstimateTagsComponent', () => {
           allowFiltering: false,
         },
       ];
+      const paging = {
+        enabled: true,
+        pageSize: 100
+      };
+      const scrolling = <any>{
+        mode: 'virtual',
+        showScrollbar: 'onHover',
+        rowRenderingMode: 'virtual'
+      };
       const estimateTagsGridConfig: EstimateTagsGridConfig = TestBed.inject(EstimateTagsGridConfig);
       estimateTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
@@ -152,6 +160,8 @@ describe('EstimateTagsComponent', () => {
           items: [],
         },
         dataSource: <any>{},
+        scrolling: scrolling,
+        paging: paging
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -165,6 +175,8 @@ describe('EstimateTagsComponent', () => {
       expect(estimateTagsGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
+      expect(component.gridOptions.scrolling).toEqual(scrolling);
+      expect(component.gridOptions.paging).toEqual(paging);
     });
 
     it('should set the categoryDetails from wbs state', () => {
