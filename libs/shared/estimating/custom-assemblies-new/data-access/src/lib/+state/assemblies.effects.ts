@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType, CalculationBaseType,
-  MeasureType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
