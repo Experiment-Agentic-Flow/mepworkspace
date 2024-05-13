@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild, computed, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -34,7 +34,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isListReadOnly = signal(false);
   contentListTreeDataSource: DataSource;
   noDataText: string;
-  selectedList: ContentList;
+  selectedListId: string;
+  selectedRowKeys: string[] = [];
   toolbarItems = [];
   isManageListPopUpVisible = false;
   isEditModeEnabled = false;
@@ -64,9 +65,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
 
     this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
-      this.selectedList = selectedList;
+      this.selectedListId = selectedList?.id;
       this.isListSelected.set(!!selectedList);
       this.isListReadOnly.set(selectedList?.isSeeded);
+      this.selectedRowKeys = [selectedList?.id];
     });
 
     this.contentListFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
@@ -139,7 +141,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onSelectionChanged(e: SelectionChangedEvent) {
-    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList?.id) {
+    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedListId) {
       if (this.isSelectionChangeDisabled) {
         e.component.selectRows(e.currentDeselectedRowKeys, false);
       } else {
@@ -168,13 +170,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   onListAdded(e: listAddedEvent) {
     const contentList = {
       description: e.description,
-      parentId: e.isRootList ? null : this.selectedList?.id,
+      parentId: e.isRootList ? null : this.selectedListId,
     } as ContentList;
     this.contentListFacade.listAdded(this.categories, contentList);
   }
 
   onListEdited(e: listEditedEvent) {
-    this.contentListFacade.listRenamed(this.selectedList.id, e.description);
+    this.contentListFacade.listRenamed(this.selectedListId, e.description);
   }
 
   onAdd(e) {
@@ -315,7 +317,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedList.id);
+        this.contentListFacade.listDeleted(this.selectedListId);
       }
     });
   }
