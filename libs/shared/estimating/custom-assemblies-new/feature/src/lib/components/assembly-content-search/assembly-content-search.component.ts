@@ -162,7 +162,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
       calculationBase: CalculationBaseType.Count, //The item type should always be count
-      measureType: itemData0.itemProps.measureType, //Used to display proper icon in the grid
+      measureType: itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
       itemDescription: itemData0.description,
