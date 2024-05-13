@@ -33,6 +33,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @Input() assemblyName: string;
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
   assemblyNameForm: FormGroup;
+  maxxDescriptionLenght: number = 256;
 
   constructor(private formBuilder: FormBuilder) { }
 
