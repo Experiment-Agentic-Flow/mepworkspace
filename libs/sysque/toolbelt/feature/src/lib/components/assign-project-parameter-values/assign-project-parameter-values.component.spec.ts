@@ -120,6 +120,13 @@ describe('AssignProjectParameterValuesComponent', () => {
     pushParameters: '',
     parameters: undefined,
     csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
   const mockFacade = {
     getStorage: jest.fn().mockReturnValue(parameterList),
