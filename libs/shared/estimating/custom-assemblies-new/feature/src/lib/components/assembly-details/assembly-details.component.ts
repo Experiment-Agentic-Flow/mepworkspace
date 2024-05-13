@@ -6,9 +6,9 @@ import { AssemblyPriceLaborComponent } from '../assembly-price-labor/assembly-pr
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -42,11 +42,13 @@ export class AssemblyDetailsComponent implements OnInit {
   assemblyNameForm: FormGroup;
   assemblyItemsEnhancements: boolean = false;
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService) { 
-    this.stateService.assemblyItemsEnhancements$
+  constructor(private formBuilder: FormBuilder,
+    private customAssembliesService: CustomAssembliesApi
+  ) { 
+    this.customAssembliesService.assemblyItemsEnhancements$
     .pipe(take(1))
     .subscribe((assemblyItemsEnhancements) => {
-      this.assemblyItemsEnhancements = assemblyItemsEnhancements
+      this.assemblyItemsEnhancements = assemblyItemsEnhancements;
     });
   }
 

@@ -4,7 +4,6 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { map, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -13,6 +12,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -40,7 +40,7 @@ export class AssemblyContentSearchComponent implements OnInit {
   private readonly Items_Limit = 100;
 
   constructor(
-    private stateService: StateService,
+    private customAssembliesApi: CustomAssembliesApi,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
@@ -59,14 +59,14 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    const searchConfigs = this.stateService.contentProviders$.pipe(
+    const searchConfigs = this.customAssembliesApi.contentProviders$.pipe(
       map((providers) =>
         providers
           .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
           .map((provider) => provider.contentSearchConfig)
       )
     );
-    this.stateService.assemblyItemsEnhancements$
+    this.customAssembliesApi.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
