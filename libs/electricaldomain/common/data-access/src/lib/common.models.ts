@@ -49,7 +49,7 @@ export enum Phase {
     Three = 4,
 }
 
-export enum phase{
+export enum CorePhase{
     L1 = 0,
     L2 = 1,
     L3 = 2,
