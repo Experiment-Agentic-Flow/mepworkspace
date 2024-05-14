@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
-import { SharedGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 
 /**
- * Implements the `SharedGraphicalTakeoffFeatureApi` interface that provides access to shared graphical takeoff related state
+ * Implements the `SharedEstimatingGraphicalTakeoffFeatureApi` interface that provides access to shared graphical takeoff related state
  * and operations.
  *
- * IMPORTANT: This class is responsible for satisfying the `SharedGraphicalTakeoffFeatureApi`. It is not intended to be used
- * directly. Consumers should instead inject the `SharedGraphicalTakeoffFeatureApi` abstract class.
+ * IMPORTANT: This class is responsible for satisfying the `SharedEstimatingGraphicalTakeoffFeatureApi`. It is not intended to be used
+ * directly. Consumers should instead inject the `SharedEstimatingGraphicalTakeoffFeatureApi` abstract class.
  */
 @Injectable({
   providedIn: 'root',
 })
-export class SharedGraphicalTakeoffFeatureApiService implements SharedGraphicalTakeoffFeatureApi {
+export class SharedEstimatingGraphicalTakeoffFeatureApiService implements SharedEstimatingGraphicalTakeoffFeatureApi {
 
   constructor(
     private exportService: ExportService

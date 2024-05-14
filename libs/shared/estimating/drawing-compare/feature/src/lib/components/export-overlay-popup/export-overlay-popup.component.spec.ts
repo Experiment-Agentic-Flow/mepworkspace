@@ -8,7 +8,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
@@ -16,7 +16,7 @@ describe('ExportOverlayDialogComponent', () => {
 
   beforeEach(async () => {
 
-    const sharedGraphicalTakeoffFeatureApiStub = MockService(SharedGraphicalTakeoffFeatureApi, {
+    const sharedEstimatingGraphicalTakeoffFeatureApiStub = MockService(SharedEstimatingGraphicalTakeoffFeatureApi, {
       exportOverlays(drawingOverlays: DrawingOverlay[]) {
         return Promise.resolve();
       }
@@ -39,7 +39,7 @@ describe('ExportOverlayDialogComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: SharedGraphicalTakeoffFeatureApi, useFactory: () => sharedGraphicalTakeoffFeatureApiStub },
+        { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub },
       ],
     }).compileComponents();
 
