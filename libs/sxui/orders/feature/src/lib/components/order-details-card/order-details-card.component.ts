@@ -3,7 +3,7 @@ import { OrderLineResponse, OrderResponse, OrderStatusEnum, ProgressStatusEnum }
 import { filter, take, takeUntil } from "rxjs/operators";
 import { RelationshipResponse } from "@hcworkspace/shared/content/distributor/management/model";
 import { Subject } from "rxjs";
-import { DatePipe } from "@angular/common";
+import { DatePipe, SlicePipe } from "@angular/common";
 import { TranslocoService } from "@ngneat/transloco";
 import { OrderStatusService } from "../../services/order-status.service";
 import { AbstractControl, FormBuilder, FormGroup } from "@angular/forms";
@@ -14,7 +14,7 @@ import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
   selector: 'mep-sxui-order-details-card',
   templateUrl: './order-details-card.component.html',
   styleUrls: ['./order-details-card.component.scss'],
-  providers: [DatePipe]
+  providers: [DatePipe, SlicePipe]
 })
 export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
@@ -39,6 +39,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
   isSendSubmitted = false;
   isDraft = false;
   enableERPValidation = false;
+  showMore = false;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -52,6 +53,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
               private translocoService: TranslocoService,
               private orderStatusService: OrderStatusService,
               private ordersFacade: OrdersFacade,
+              private slicePipe: SlicePipe,
               private formBuilder: FormBuilder) {
     this.setupOrderForm();
   }
@@ -126,6 +128,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
     if(this.order.erpSync.status && this.order.erpSync.status?.value !== ProgressStatusEnum.Failed) {
       this.orderWasSync = true;
     }
+    this.showMore = this.showMoreVisible();
   }
 
   changeGlCodeVisible(value: boolean) {
@@ -165,6 +168,24 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
   getRequiredByDate(date: Date) {
     return this.datePipe.transform(date, this.translocoService.translate('orders.dateDisplayFormat')) || '--';
+  }
+
+  getInternalNotes(): string {
+    return this.showMore
+      ? this.slicePipe.transform(this.order.internalNotes, 0, 250) + '...'
+      : this.order.internalNotes;
+  }
+
+  showMoreVisible(): boolean {
+    return this.order?.internalNotes?.length > 115;
+  }
+
+  showMoreClick() {
+    this.showMore = !this.showMore;
+  }
+
+  getContactEmails(): string {
+    return this.order?.contactEmails?.length ? this.order.contactEmails.join(' ') : '--';
   }
 
   // the requiredByDate comes with a min value from the server
