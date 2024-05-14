@@ -88,6 +88,10 @@
       border-bottom: 1px solid $col_neutral_gray_1;
       min-height: 70px;
     }
+
+    #internalNotes, #contactEmail {
+      width: 50%;
+    }
   }
 
   .delivery-details {
@@ -111,8 +115,8 @@
       }
     }
 
-    .pair {
-      padding: 0 15px 15px 0;
+    .delivery-details-heading-padding {
+      padding-bottom: 10px;
     }
 
     #shippingAddress, #billingAddress {
@@ -141,7 +145,7 @@
         vertical-align: top;
         display: inline-block;
         width: 12.5%;
-        padding-bottom: 15px;
+        padding: 0 15px 15px 0;
 
         @media screen and (max-width: 1200px) {
           width: 25%;
@@ -178,4 +182,12 @@
 
 .last-edit-container {
   margin-left : auto;
+}
+
+mep-show-more {
+  display: inline-block;
+
+  ::ng-deep .show-less-wrapper {
+    margin: 0 !important;
+  }
 }
