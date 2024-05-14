@@ -11,6 +11,7 @@ import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
+import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -18,7 +19,7 @@ describe('AssemblyLibrarySearchService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         AssemblyLibrarySearchServiceNew,
-        { provide: LIST_MANAGER_BASE_URI, useFactory: () => 'http://contentlistmanager.service'},
+        { provide: LIST_MANAGER_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
       ],
@@ -137,14 +138,14 @@ describe('AssemblyLibrarySearchService', () => {
           description: 'description',
           isSeeded: true,
           parentId: 'parentId',
-          hasChildren: true
+          hasChildren: true,
         },
         {
           id: 'id-2',
           description: 'description-2',
           isSeeded: true,
           parentId: 'parentId',
-          hasChildren: true
+          hasChildren: true,
         },
       ];
 
@@ -176,14 +177,14 @@ describe('AssemblyLibrarySearchService', () => {
           description: 'description-1',
           isSeeded: true,
           parentId: 'parent-id',
-          hasChildren: true
+          hasChildren: true,
         },
         {
           id: 'id-2',
           description: 'description-2',
           isSeeded: true,
           parentId: 'parent-id',
-          hasChildren: true
+          hasChildren: true,
         },
       ];
 
@@ -215,14 +216,14 @@ describe('AssemblyLibrarySearchService', () => {
         totalItems: 2,
         items: [
           {
-            "id": "id-1",
-            "description": "description-1"
+            id: 'id-1',
+            description: 'description-1',
           },
           {
-            "id": "id-2",
-            "description": "description-2"
-          }
-        ]
+            id: 'id-2',
+            description: 'description-2',
+          },
+        ],
       };
 
       const emits = [];
@@ -262,10 +263,10 @@ describe('AssemblyLibrarySearchService', () => {
         totalItems: 2,
         items: [
           {
-            "id": "id-2",
-            "description": "description-2"
-          }
-        ]
+            id: 'id-2',
+            description: 'description-2',
+          },
+        ],
       };
 
       const emits = [];
@@ -299,7 +300,7 @@ describe('AssemblyLibrarySearchService', () => {
       const pageNumber = 1;
       const emptyResponse = {
         totalItems: 0,
-        items: []
+        items: [],
       };
 
       const emits = [];
@@ -471,11 +472,24 @@ describe('AssemblyLibrarySearchService', () => {
           ],
         } as LengthCountAssemblyDetail)
       );
+      spyOn(subject, 'getAssemblyDetail').and.returnValue(
+        of({
+          id: '12345',
+          description: 'assembly 1',
+          listId: 'listid',
+          created: new Date(),
+          modified: new Date(),
+        } as AssemblyLibraryDetailResponse)
+      );
 
       const emits = [];
       subject.getAssemblyDetails('12345').subscribe((results) => emits.push(results));
 
       expect(emits[0]).toEqual({
+        assemblyId: '12345',
+        name: 'assembly 1',
+        totalItems: undefined,
+        totalPages: undefined,
         items: [
           {
             componentId: 'comp1',
@@ -606,18 +620,34 @@ describe('AssemblyLibrarySearchService', () => {
       const pageNumber = 1;
       const emptyResponse = {
         totalItems: 0,
-        items: []
+        items: [],
       };
 
       const emits = [];
       const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
       subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
 
+      const assemblyDetailUrl = `${config.assemblyServiceURI}/assemblies/${assemblyId}`;
+      const assemblyDetailRequest = httpTestingController.expectOne(assemblyDetailUrl);
+      assemblyDetailRequest.flush({
+        id: '12345',
+        description: 'assembly 1',
+        listId: 'listid',
+        created: new Date(),
+        modified: new Date(),
+      } as AssemblyLibraryDetailResponse);
+
       const expectedUrl = `${config.assemblyServiceURI}/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(emptyResponse);
 
-      expect(emits[0]).toEqual([]);
+      expect(emits[0]).toEqual({
+        assemblyId: '12345',
+        name: 'assembly 1',
+        items: [],
+        totalItems: 0,
+        totalPages: undefined
+      });
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(expectedUrl);
@@ -932,7 +962,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ],
         pageNumber: 1,
-        pageSize: 25
+        pageSize: 25,
       };
 
       const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
