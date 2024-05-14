@@ -203,8 +203,7 @@
       "options": {
         "jestConfig": "apps/csui/jest.config.ts",
         "tsConfig": "apps/csui/tsconfig.spec.json",
-        "assets": ["apps/csui/src/favicon.ico", "apps/csui/src/assets"],
-        "passWithNoTests": false
+        "assets": ["apps/csui/src/favicon.ico", "apps/csui/src/assets"]
       },
       "outputs": ["{workspaceRoot}/testreports/csui"]
     },
