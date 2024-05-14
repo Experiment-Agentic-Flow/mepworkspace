@@ -39,17 +39,12 @@ export abstract class CustomAssembliesApi {
   abstract applicationSettings$: Observable<ApplicationSettings>;
 
   /**
-  * Return the value of the access3DViewer feature flag
-  */
-  abstract access3DViewer$: Observable<boolean>;
-
-  /**
-  * Return the value of the accessCraftTableEnabled feature flag
+  * Return accessCraftTableEnabled observable
   */
   abstract accessCraftTableEnabled$: Observable<boolean>;
 
   /**
-  * Return the value of the isAssembliesTakeoffEnabled feature flag
+  * Return isAssembliesTakeoffEnabled observable
   */
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
 }

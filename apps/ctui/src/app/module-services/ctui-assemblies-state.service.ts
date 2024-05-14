@@ -6,7 +6,7 @@ import { StateService as StateServiceOld } from '@hcworkspace/shared/estimating/
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { ContentProviderFactoryOld } from '../services/factories/content-provider.factory';
+import { ContentProviderFactoryOld } from '../services/factories/content-provider-old.factory';
 
 import { environment } from '../../environments/environment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';

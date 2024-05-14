@@ -17,6 +17,7 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { Web3DViewer } from '@technology/web3d';
 
 import { Item } from '@trimble-creator/assembly';
 import { MockService } from 'ng-mocks';
