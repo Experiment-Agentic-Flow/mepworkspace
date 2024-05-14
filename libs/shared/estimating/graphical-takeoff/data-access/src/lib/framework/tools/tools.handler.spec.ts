@@ -125,7 +125,8 @@ describe('AnnotationToolsHandler', () => {
               isExternal: false,
               groupId: 'tool-group-id',
             });
-          });
+            expect(tool.isActive).toHaveBeenCalledWith('cancelRun');
+          });          
         });
 
         describe('if cancel run handler is NOT defined', () => {
