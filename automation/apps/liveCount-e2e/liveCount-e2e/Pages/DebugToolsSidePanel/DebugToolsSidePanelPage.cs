@@ -48,7 +48,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
 
-    public void ClickTakeoffModeDropdown(int index) => ActionsHelper.Click(_byTakeoffModeDropdown, index: 3);
+    public void ClickTakeoffModeDropdown(int index) => ActionsHelper.Click(_byTakeoffModeDropdown, index: index);
 
     public void ClickUnlinkTakeoffAnnotationButton() => ActionsHelper.Click(_byUnlinkTakeoffAnnotationButton);
 
