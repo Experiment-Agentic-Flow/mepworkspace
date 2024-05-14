@@ -50,10 +50,10 @@ describe('AnnotationDetailsComponent', () => {
       selectedAnnotationId$: EMPTY,
       selectedAnnotationSegmentDetails$: EMPTY,
     });
-    spyOnAllFunctions(annotationsFacade);
+    //spyOnAllFunctions(annotationsFacade);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
+    //spyOnAllFunctions(annotationObjectInfo);
 
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,
@@ -115,9 +115,10 @@ describe('AnnotationDetailsComponent', () => {
       });
 
       createComponent();
+
       expect(component.adderInfo$).toBe(annotationsFacade.selectedGroupAdderInfo$);
 
-      const innerText = (fixture.nativeElement as HTMLElement).innerText;
+      const innerText = (fixture.nativeElement as HTMLElement).textContent;
       expect(innerText).toContain('3 @ 20 ft = 60 ft');
       expect(innerText).toContain('1 @ 15 ft = 15 ft');
     });
@@ -389,6 +390,8 @@ describe('AnnotationDetailsComponent', () => {
       const noteText = 'noteTest';
 
       createComponent();
+      jest.spyOn(annotationsFacade, 'selectedAnnotationNoteTextChanged');
+
       component.onChangeNoteText(noteText);
 
       tick(1);
@@ -406,19 +409,20 @@ describe('AnnotationDetailsComponent', () => {
       const customDescription = 'descriptionTest';
 
       createComponent();
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
 
       component.onChangeCustomDescriptionText(customDescription);
 
       tick(1);
 
       expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
-        jasmine.objectContaining({ customDescription: customDescription })
+        expect.objectContaining({ customDescription: customDescription })
       );
 
       tick(1000);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
-        jasmine.objectContaining({ customDescription: customDescription })
+        expect.objectContaining({ customDescription: customDescription })
       );
     }));
   });
@@ -428,19 +432,20 @@ describe('AnnotationDetailsComponent', () => {
       const sourceName = 'tagTest';
 
       createComponent();
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
 
       component.onChangeSourceNameText(sourceName);
 
       tick(1);
 
       expect(annotationsFacade.updateAnnotationProperties).not.toHaveBeenCalledWith(
-        jasmine.objectContaining({ sourceName: sourceName })
+        expect.objectContaining({ sourceName: sourceName })
       );
 
       tick(1000);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith(
-        jasmine.objectContaining({ sourceName: sourceName })
+        expect.objectContaining({ sourceName: sourceName })
       );
     }));
   });
@@ -462,6 +467,8 @@ describe('AnnotationDetailsComponent', () => {
 
     createComponent();
 
+    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
+
     component.label.setValue(label);
     component.onWorkspaceLabelChanged();
 
@@ -470,6 +477,8 @@ describe('AnnotationDetailsComponent', () => {
 
   it('onWorkspaceLabelChanged should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
     createComponent();
+
+    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
 
     component.label.setValue('');
 
@@ -481,6 +490,7 @@ describe('AnnotationDetailsComponent', () => {
   it('onWorkspaceDetailScaleChanged should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     createComponent();
+    jest.spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
 
     const mockDetailScale = <Scale>{ id: 'id', drawingUoM: { abbreviation: 'cm' } };
 
@@ -544,6 +554,7 @@ describe('AnnotationDetailsComponent', () => {
     const event = { target: { checked: true } };
 
     createComponent();
+    jest.spyOn(annotationsFacade, 'includeInCount');
 
     component.onIncludeInCountChange(event);
 
@@ -554,6 +565,7 @@ describe('AnnotationDetailsComponent', () => {
     const event = { target: { checked: true } };
 
     createComponent();
+    jest.spyOn(annotationsFacade, 'includeInLength');
 
     component.onIncludeInLengthChange(event);
 
@@ -663,7 +675,7 @@ describe('AnnotationDetailsComponent', () => {
   describe('canApplyCustomDescription', () => {
     [true, false].forEach((isTakeoff) => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} description section in side panel`, (done) => {
-        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],
@@ -684,7 +696,8 @@ describe('AnnotationDetailsComponent', () => {
       it(`should ${isTakeoff ? 'allow' : 'NOT allow'} annotation tag section in side panel`, (done) => {
       const stateService = TestBed.inject(StateService);
       stateService.featureShowSourceName$ = of(true);
-        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
+
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],
@@ -704,7 +717,8 @@ describe('AnnotationDetailsComponent', () => {
        panel if recommended products feature flag is ${hasFeatureFlag} and is take off type of annotation`, (done) => {
       const stateService = TestBed.inject(StateService);
       stateService.featureShowSourceName$ = of(true);
-        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(hasFeatureFlag);
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(hasFeatureFlag);
+
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],

@@ -23,9 +23,12 @@ describe('CreateWorkspacePopupComponent', () => {
   let stateServiceStub;
   beforeEach(async () => {
     sessionStorageService = {
-      get: jasmine.createSpy('get'),
-      set: jasmine.createSpy('set'),
+      get: (key: string) => { return "" as any;},
+      set: (key: string, value: string) => { },
     };
+    //jest.spyOn(sessionStorageService, "get");
+    jest.spyOn(sessionStorageService, "set");
+
     scalesServiceStub = {
       scales$: of(<Scale[]>[{ id: 'test' }]),
     };
@@ -153,11 +156,11 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if skipping', () => {
       beforeEach(() => {
-        (sessionStorageService.get as jasmine.Spy).and.returnValue(true);
+        jest.spyOn(sessionStorageService, "get").mockReturnValue(true);
       });
 
       it('should save', () => {
-        spyOn(component, 'save');
+        jest.spyOn(component, 'save');
 
         component.display({
           workspace: {
@@ -175,11 +178,11 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if NOT skipping', () => {
       beforeEach(() => {
-        (sessionStorageService.get as jasmine.Spy).and.returnValue(false);
+        jest.spyOn(sessionStorageService, "get").mockReturnValue(false);
       });
 
       it('should NOT save', () => {
-        spyOn(component, 'save');
+        jest.spyOn(component, 'save');
 
         component.display({
           workspace: {
@@ -205,20 +208,22 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if displayed', () => {
       it('should call save callback', () => {
-        const saveCallback = jasmine.createSpy('save');
+        const saveCallback = () => {};
+        const saveMock = jest.fn(saveCallback);
+
         component.display({
           workspace: {
             label: 'testLabel',
             detailScale: { id: 'test' },
             set: () => {},
           },
-          saveCallback,
+          saveCallback: saveMock,
           cancelCallback: () => {},
         });
 
         component.save();
 
-        expect(saveCallback).toHaveBeenCalled();
+        expect(saveMock).toHaveBeenCalled();
       });
 
       [true, false].forEach((value) =>
@@ -241,14 +246,15 @@ describe('CreateWorkspacePopupComponent', () => {
       );
 
       it('should reset', () => {
-        const saveCallback = jasmine.createSpy('save');
+        const saveCallback = () => {};
+        let saveMock = jest.fn(saveCallback);
         component.display({
           workspace: {
             label: 'testLabel',
             detailScale: { id: 'test' },
             set: () => {},
           },
-          saveCallback,
+          saveCallback: saveMock,
           cancelCallback: () => {},
         });
 
@@ -258,9 +264,9 @@ describe('CreateWorkspacePopupComponent', () => {
         const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
         expect(dxPopupElement.visible).toBeFalsy();
 
-        saveCallback.calls.reset();
+        saveMock.mockReset();
         component.save();
-        expect(saveCallback).not.toHaveBeenCalled();
+        expect(saveMock).not.toHaveBeenCalled();
       });
 
       describe('properties set', () => {
@@ -345,24 +351,26 @@ describe('CreateWorkspacePopupComponent', () => {
 
     describe('if displayed', () => {
       it('should call cancel callback', () => {
-        const cancelCallback = jasmine.createSpy('cancel');
+        const cancelCallback = () => {};
+        const cancelMock = jest.fn(cancelCallback);
         component.display({
           workspace: {},
           saveCallback: () => {},
-          cancelCallback,
+          cancelCallback: cancelMock,
         });
 
         component.cancel();
 
-        expect(cancelCallback).toHaveBeenCalled();
+        expect(cancelMock).toHaveBeenCalled();
       });
 
       it('should reset', () => {
-        const cancelCallback = jasmine.createSpy('cancel');
+        const cancelCallback = () => {};
+        const cancelMock = jest.fn(cancelCallback);
         component.display({
           workspace: {},
           saveCallback: () => {},
-          cancelCallback,
+          cancelCallback: cancelMock,
         });
 
         component.cancel();
@@ -371,17 +379,18 @@ describe('CreateWorkspacePopupComponent', () => {
         const dxPopupElement = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance;
         expect(dxPopupElement.visible).toBeFalsy();
 
-        cancelCallback.calls.reset();
+        cancelMock.mockReset();
         component.cancel();
-        expect(cancelCallback).not.toHaveBeenCalled();
+        expect(cancelMock).not.toHaveBeenCalled();
       });
 
       it('should cancel and reset when dx-popup is hidden', () => {
-        const cancelCallback = jasmine.createSpy('cancel');
+        const cancelCallback = () => {};
+        let cancelMock = jest.fn(cancelCallback);
         component.display({
           workspace: {},
           saveCallback: () => {},
-          cancelCallback,
+          cancelCallback: cancelMock,
         });
         fixture.detectChanges();
 
@@ -391,7 +400,7 @@ describe('CreateWorkspacePopupComponent', () => {
         dxPopupComponent.onHiding.emit();
 
         fixture.detectChanges();
-        expect(cancelCallback).toHaveBeenCalled();
+        expect(cancelMock).toHaveBeenCalled();
       });
 
       it(`should NOT set skip value in session storage`, () => {
@@ -414,7 +423,9 @@ describe('CreateWorkspacePopupComponent', () => {
         .componentInstance as DxPopupComponent;
 
       const createWorkspaceNameInput = fixture.debugElement.query(By.css('#createWorkspaceNameInput')).nativeElement;
-      createWorkspaceNameInput.select = jasmine.createSpy('select');
+      const select = () => {};
+      let selectMock = jest.fn(select);
+      createWorkspaceNameInput.select = selectMock;
 
       popup.onShown.emit();
       expect(createWorkspaceNameInput.select).toHaveBeenCalled();

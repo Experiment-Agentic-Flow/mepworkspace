@@ -27,7 +27,7 @@ describe('AnnotationPropertiesComponent', () => {
 
   beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
+    //spyOnAllFunctions(annotationObjectInfo);
 
     stateService = MockService(StateService);
 
@@ -36,7 +36,7 @@ describe('AnnotationPropertiesComponent', () => {
       isAnnotationDetailsPanelPinned$: of(true),
       selectedAnnotationGroups$: of([]),
     });
-    spyOnAllFunctions(annotationsFacade);
+    //spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -96,7 +96,7 @@ describe('AnnotationPropertiesComponent', () => {
       flag and the annotation is of type takeoff is ${isTakeoff}`, (done) => {
         const stateService = TestBed.inject(StateService);
         stateService.featureShowSourceName$ = of(true);
-        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(isTakeoff);
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],
@@ -116,7 +116,7 @@ describe('AnnotationPropertiesComponent', () => {
         flag is ${isFeatureFlagSet}`, (done) => {
         const stateService = TestBed.inject(StateService);
         stateService.featureShowSourceName$ = of(isFeatureFlagSet);
-        (annotationObjectInfo.isTakeoffType as any as jasmine.Spy).and.returnValue(true);
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
         annotationsFacade.selectedAnnotationGroup$ = of({
           id: 'gid',
           annotations: [{}],
@@ -145,6 +145,7 @@ describe('AnnotationPropertiesComponent', () => {
         } as AnnotationGroup);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -161,6 +162,7 @@ describe('AnnotationPropertiesComponent', () => {
           } as AnnotationGroup);
 
           createComponent();
+          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
           component.ngOnInit();
 
           const isOpen = await firstValueFrom(component.isOpen$);
@@ -174,6 +176,7 @@ describe('AnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of(undefined);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -195,6 +198,7 @@ describe('AnnotationPropertiesComponent', () => {
         } as AnnotationGroup);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');        
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -211,6 +215,7 @@ describe('AnnotationPropertiesComponent', () => {
           } as AnnotationGroup);
 
           createComponent();
+          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
           component.ngOnInit();
 
           const isOpen = await firstValueFrom(component.isOpen$);
@@ -225,6 +230,7 @@ describe('AnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of(undefined);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -247,6 +253,7 @@ describe('AnnotationPropertiesComponent', () => {
         } as AnnotationGroup);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -262,6 +269,7 @@ describe('AnnotationPropertiesComponent', () => {
           } as AnnotationGroup);
 
           createComponent();
+          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
           component.ngOnInit();
 
           const isOpen = await firstValueFrom(component.isOpen$);
@@ -275,6 +283,7 @@ describe('AnnotationPropertiesComponent', () => {
         annotationsFacade.selectedAnnotationGroup$ = of(undefined);
 
         createComponent();
+        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
         component.ngOnInit();
 
         const isOpen = await firstValueFrom(component.isOpen$);
@@ -409,6 +418,7 @@ describe('AnnotationPropertiesComponent', () => {
       });
       [false, true].forEach((pinStateValue) =>
         it('changePinState() should call facade pin method', () => {
+          jest.spyOn(annotationsFacade, 'pinAnnotationDetailsPanel');
           component.pinState = pinStateValue;
           component.changePinState();
 

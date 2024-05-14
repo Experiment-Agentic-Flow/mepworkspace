@@ -12,7 +12,7 @@ describe('NotifyDetachedWindowService', () => {
 
   beforeEach(() => {
     multiWindowService = MockService(MultiWindowService);
-    spyOnAllFunctions(multiWindowService);
+    //spyOnAllFunctions(multiWindowService);
 
     stateService = MockService(StateService);
     stateService.selectedDrawing$ = EMPTY;
@@ -60,7 +60,7 @@ describe('NotifyDetachedWindowService', () => {
         },
       ];
 
-      (multiWindowService.getKnownWindows as jasmine.Spy).and.returnValue(windows);
+      jest.spyOn(multiWindowService, "getKnownWindows").mockReturnValue(windows);
 
       notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
@@ -69,7 +69,7 @@ describe('NotifyDetachedWindowService', () => {
 
     it('should notify all detached windows', () => {
       const currentWindowId = 'current-window-Id';
-      spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(currentWindowId);
+      jest.spyOn(multiWindowService, 'id', 'get').mockReturnValue(currentWindowId);
 
       const allWindows: KnownAppWindow[] = [
         {
@@ -85,11 +85,14 @@ describe('NotifyDetachedWindowService', () => {
           name: 'detached-window-name2',
         } as KnownAppWindow,
       ];
-      (multiWindowService.getKnownWindows as jasmine.Spy).and.returnValue(allWindows);
+
+      jest.spyOn(multiWindowService,"getKnownWindows").mockReturnValue(allWindows);
+      jest.spyOn(multiWindowService,"sendMessage"); //.mockReturnValue(allWindows);
 
       notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
 
       expect(multiWindowService.getKnownWindows).toHaveBeenCalled();
+
       expect(multiWindowService.sendMessage).toHaveBeenCalledTimes(allWindows.length - 1);
 
       expect(multiWindowService.sendMessage).toHaveBeenCalledWith('detached-window-Id1', 'annotationsUpdated', {
@@ -104,7 +107,7 @@ describe('NotifyDetachedWindowService', () => {
   describe('ngOnDestroy', () => {
     it('should unsubscribe from any observables', () => {
       const service = TestBed.inject(NotifyDetachedWindowService);
-      spyOn(service.unsubscribe, 'next');
+      jest.spyOn(service.unsubscribe, 'next');
 
       service.ngOnDestroy();
 

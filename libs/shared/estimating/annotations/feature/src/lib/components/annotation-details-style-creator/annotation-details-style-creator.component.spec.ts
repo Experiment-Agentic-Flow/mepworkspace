@@ -26,14 +26,14 @@ describe('AnnotationDetailsStyleCreator', () => {
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
     });
-    spyOnAllFunctions(stylesFacade);
+    //spyOnAllFunctions(stylesFacade);
 
     annotationsFacade = MockService(AnnotationsFacade, {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotation$: EMPTY,
       selectedAnnotationStyleId$: EMPTY,
     });
-    spyOnAllFunctions(annotationsFacade);
+    //spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       declarations: [AnnotationDetailsStyleCreator],
@@ -139,6 +139,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -185,6 +186,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -222,6 +224,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -278,6 +281,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -326,6 +330,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'already-existing-style-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -356,6 +361,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = '';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -386,6 +392,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = ' ';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -444,6 +451,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
@@ -511,6 +519,7 @@ describe('AnnotationDetailsStyleCreator', () => {
       ] as Style[]);
       createComponent();
       component.newStyleCreatedName = 'new-style-created-name';
+      jest.spyOn(stylesFacade, 'createJobStyle');
 
       component.saveStyle();
 
