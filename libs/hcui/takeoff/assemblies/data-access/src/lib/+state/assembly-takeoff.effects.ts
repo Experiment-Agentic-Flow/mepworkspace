@@ -51,7 +51,7 @@ export class AssemblyTakeoffEffects {
           .pipe(
             map((assemblyContent) => {
               let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
-              assembly.description = action.assemblyName;
+              if (action.assemblyName) assembly.description = action.assemblyName;
               return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
