@@ -1,10 +1,16 @@
 using liveCount_e2e.Pages.Jobs;
 using liveCount_e2e.Pages.LeftHandNavigationPanel;
+using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.drawingUpload.Helper;
+using MEP.automation.drawingUpload.Pages;
+using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
+using System.Collections.Generic;
+using System.IO;
 
 namespace liveCount_e2e.Helper
 {
@@ -14,16 +20,19 @@ namespace liveCount_e2e.Helper
     private static Guid id = Guid.NewGuid();
     private CreateJobPopUpPage _createJobPopUpPage;
     private DeleteJobPopUpPage _deleteJobPopUpPage;
+    private DrawingsHelper _drawingsHelper;
     private JobsPage _jobsPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private Spinners _spinners;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private DrawingData drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
 
-    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners, LeftHandNavigationPanelPage leftHandNavigationPanelPage)
+    public JobsHelper(WebDriverManager webDriverManager, Spinners spinners, LeftHandNavigationPanelPage leftHandNavigationPanelPage, DrawingsHelper drawingsHelper)
     {
       _createJobPopUpPage = new CreateJobPopUpPage(webDriverManager);
       _deleteJobPopUpPage = new DeleteJobPopUpPage(webDriverManager);
+      _drawingsHelper = new DrawingsHelper(webDriverManager);
       _jobsPage = new JobsPage(webDriverManager);
       _spinners = spinners;
       _waitHelper = new WaitHelper(webDriverManager);
@@ -36,6 +45,13 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage.ClickJobsLink();
       _spinners.WaitForBigBlueSpinnerToBeVisible();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    public void CreateIsometricJob()
+    {
+      _drawingsHelper.UploadAnyDrawing(drawings.singlePageDrawing, FileExtension.Png);
+      _drawingsHelper.WaitForDrawingToBeUploaded(drawings.singlePageDrawing);
+      _drawingsHelper.ClickScaleDropdownSelectScale(0, "Not To Scale / Isometric");
     }
 
     public void CreateJob(string unitOfMeasure)
