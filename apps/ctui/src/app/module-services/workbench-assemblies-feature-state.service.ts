@@ -1,11 +1,11 @@
-import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
+  // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesFeatureStateService extends StateService {
   featureFlag_CT_TrimbleCreatorReplacement$: Observable<boolean>;

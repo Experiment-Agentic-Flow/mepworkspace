@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { hot } from 'jest-marbles';
-import { EMPTY, of } from 'rxjs';
-import { CtuiDiscoveryNAStateService } from './ctui-discovery-na-state.service';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
+import { CtuiDiscoveryNAStateService } from './ctui-discovery-na-state.service';
 
 describe('CtuiDiscoveryNAStateService', () => {
   let featureFlagsFacade: FeatureFlagsFacade;
-  
+
   beforeEach(() => {
     featureFlagsFacade = MockService(FeatureFlagsFacade);
     featureFlagsFacade.featureFlagData$ = EMPTY;

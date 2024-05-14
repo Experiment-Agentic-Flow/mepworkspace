@@ -3,9 +3,9 @@ import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { StateService } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { environment } from '../../environments/environment';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',

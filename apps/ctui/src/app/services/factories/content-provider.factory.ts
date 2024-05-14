@@ -7,14 +7,13 @@ import {
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider
 } from '@hcworkspace/ctui/content-providers/feature';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable({
   providedIn: 'root',

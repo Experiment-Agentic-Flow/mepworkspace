@@ -1,6 +1,6 @@
+import { Region } from '@hcworkspace/shared/application-settings/model';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { createAction, props } from "@ngrx/store";
-import { Region } from '@hcworkspace/shared/application-settings/model';
 
 export const loadInitialFeatureFlags = createAction(
   '[Feature Flags] Load Initial Feature Flags',

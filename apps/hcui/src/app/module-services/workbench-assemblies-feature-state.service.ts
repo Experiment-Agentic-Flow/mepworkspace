@@ -1,9 +1,8 @@
-import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 

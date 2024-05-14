@@ -1,6 +1,6 @@
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { FEATURE_FLAGS_FEATURE_KEY, FeatureFlagsPartialState, FeatureFlagsState } from './feature-flags.reducer';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { FEATURE_FLAGS_FEATURE_KEY, FeatureFlagsPartialState, FeatureFlagsState } from './feature-flags.reducer';
 
 const getFeatureFlagsState = createFeatureSelector<FeatureFlagsPartialState, FeatureFlagsState>(FEATURE_FLAGS_FEATURE_KEY);
 

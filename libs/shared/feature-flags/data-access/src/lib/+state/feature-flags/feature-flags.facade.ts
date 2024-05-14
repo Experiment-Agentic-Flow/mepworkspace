@@ -1,8 +1,8 @@
 import { Injectable } from "@angular/core";
-import { map } from "rxjs";
-import { featureFlagsQuery } from "./feature-flags.selectors";
-import * as fromFeatureFlags from './feature-flags.reducer';
 import { Store } from "@ngrx/store";
+import { map } from "rxjs";
+import * as fromFeatureFlags from './feature-flags.reducer';
+import { featureFlagsQuery } from "./feature-flags.selectors";
 
 @Injectable()
 export class FeatureFlagsFacade {
@@ -52,5 +52,5 @@ export class FeatureFlagsFacade {
   featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems ?? false));
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine ?? false));
 
-  constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) {}
+  constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
 }
