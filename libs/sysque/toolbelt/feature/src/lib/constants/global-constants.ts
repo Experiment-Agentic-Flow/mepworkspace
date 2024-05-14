@@ -301,6 +301,7 @@ export class GlobalConstants {
   public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
+  public static HandleWpfDialogs: string = "HandleWPpfDialogs";
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
   public static DrawingCommand: string = 'OnDrawingCommand';
   public static CheckCustomContentFamilies: string = 'CheckIfMissingCustomFamilies';
