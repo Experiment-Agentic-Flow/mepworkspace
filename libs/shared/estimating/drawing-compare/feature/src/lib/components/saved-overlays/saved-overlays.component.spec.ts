@@ -5,10 +5,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
@@ -40,7 +38,6 @@ describe('SavedOverlaysComponent', () => {
         DevextremeTestDoublesModule,
       ],
       declarations: [
-        MockComponent(ExportOverlayPopupComponent), 
         SavedOverlaysComponent
       ],
       providers: [

@@ -125,7 +125,7 @@ import {
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { SavedOverlaysService } from '../../services/saved-overlays.service'
+import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
@@ -5096,7 +5096,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('onCloseCurrentOverlay', () => {
-    it('should set currentDrawingOverlay to null and call savedOverlaysService', () => {
+    it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
       spyOn(overlaysService, 'closeOverlayClicked');
       createComponent();
