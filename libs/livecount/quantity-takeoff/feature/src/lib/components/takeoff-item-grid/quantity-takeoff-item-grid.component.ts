@@ -89,6 +89,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> =
     new EventEmitter();
+  rowData: any;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -347,7 +348,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.masterDetail = {
       enabled: true,
-      //template: 'previousVersionsTemplate'
+      template: 'takeoffElementGridTemplate'
     };
     this.gridOptions.scrolling = {
       showScrollbar: 'onHover',
@@ -377,9 +378,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   onCellPrepared(e: any) {
-    if (!!e.row && e.row.data === true){
+    if (!!e.row && e.row.isExpanded){
+      console.log("Row Data", e);
       console.log(e.row.data);
       this.showQuantityTakeoffElementDetails = true;
+      this.rowData = e.row.data;
     }
   }
 
