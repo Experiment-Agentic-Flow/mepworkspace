@@ -1,10 +1,9 @@
-using MEP.automation.core;
 using liveCount_e2e.Pages.DebugToolsSidePanel;
-using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.Helper;
-using System;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
-using System.Threading;
+using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
+using System;
 
 namespace liveCount_e2e.Helper
 {
@@ -80,6 +79,7 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
       _debugToolsSidePanelPage.ClickAddTakeoffButton();
       _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _waitHelper.PowerNap("large");
     }
 
     public void LinkAnnotationToEstimating(string takeoffMode, int[] xyCoords)

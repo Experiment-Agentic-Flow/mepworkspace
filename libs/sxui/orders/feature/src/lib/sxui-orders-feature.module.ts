@@ -46,6 +46,7 @@ import { SxuiOrdersDataAccessModule } from '@hcworkspace/sxui/orders/data-access
 import { OrderDetailsCardComponent } from "./components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "./components/order-items-card/order-items-card.component";
 import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
+import { ShowMoreComponent } from "./components/show-more/show-more.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -123,9 +124,12 @@ export const ordersFeatureRoutes: Route[] = [
     OrderErpSyncStatusCellTemplateComponent,
     OrderTotalCostCellTemplateComponent,
     ComparisonItemComponent,
-    ComponentNameCellTemplateComponent
+    ShowMoreComponent
   ],
-  exports: [OrderListGridComponent],
+  exports: [
+    OrderListGridComponent,
+    ShowMoreComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

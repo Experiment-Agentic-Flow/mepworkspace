@@ -3,21 +3,21 @@
     //0
     // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
     "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "306/306"
+    "primaryAutoCountSearchCount": "199/199"
   },
 
   {
     //1
     // Scenario : Create a new Primary AutoCount search using 90° rotation with 70% confidence
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "126/126"
+    "primaryAutoCountSearchCount": "124/124"
   },
 
   {
     //2
     // Scenario : Create a new Primary AutoCount search using custom rotation with 80% confidence, start slider 90° and end slider 120°
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "122/122"
+    "primaryAutoCountSearchCount": "123/123"
   },
 
   {
@@ -29,7 +29,7 @@
   {
     //4
     // Scenario : Count of point for search using original rotation with 50% confidence
-    "primaryAutoCountSearchCount": "306 of 306"
+    "primaryAutoCountSearchCount": "199 of 199"
   },
 
   {
@@ -84,11 +84,11 @@
   {
     //14
     // Scenario : Count of point for search using  90° rotation with 70% confidence
-    "primaryAutoCountSearchCount": "126 of 126"
+    "primaryAutoCountSearchCount": "124 of 124"
   },
   {
     //15
     // Scenario : Count of point for search using custom rotation wit 80% confidence, start slider 90° and end slider 120°
-    "primaryAutoCountSearchCount": "122 of 122"
+    "primaryAutoCountSearchCount": "123 of 123"
   }
 ]
