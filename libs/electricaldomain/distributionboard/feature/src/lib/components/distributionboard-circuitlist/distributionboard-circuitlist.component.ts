@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Circuit} from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Observable } from 'rxjs';
-import { phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CorePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { phaseToString } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
@@ -19,7 +19,7 @@ export class DistributionboardCircuitlistComponent {
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.circuits = distributionBoardFacade.circuits$; 
   }
-  convertPhaseToString(phase: phase): string {
+  convertPhaseToString(phase: CorePhase): string {
     return phaseToString(phase);
   }
 }
