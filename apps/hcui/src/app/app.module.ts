@@ -134,7 +134,8 @@ import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcwork
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { SharedAssembliesDataAccessModule, StateService as SharedAssembliesDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { CustomAssembliesApiService, SharedAssembliesDataAccessModule} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import {
   AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard,
   StateService as SharedAssembliesStateServiceInterface,
@@ -281,7 +282,7 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
-import { AssembliesDataAccessStateService, AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
+import {  AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
 import { AssembliesStateService, AssembliesStateServiceOld } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
@@ -493,7 +494,7 @@ import { AssemblyLibraryDataAccessStateService } from './module-services/assembl
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: AssembliesStateServiceOld },
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
-    { provide: SharedAssembliesDataAccessStateServiceInterface, useExisting: AssembliesDataAccessStateService },
+    { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     {
       provide: AssetManagerConfigOld,
       useFactory: () => new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
@@ -593,7 +594,7 @@ import { AssemblyLibraryDataAccessStateService } from './module-services/assembl
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer }) : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer , connectInZone: true}) : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,

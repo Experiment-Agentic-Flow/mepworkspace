@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
+import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
@@ -67,6 +68,7 @@ describe('CompareDrawingsComponent', () => {
       swapDrawings() {},
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
+      featureDrawingVersioningEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
     };
@@ -83,15 +85,16 @@ describe('CompareDrawingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         CompareDrawingsComponent,
         MockComponent(CompareDrawingsToolbarComponent),
         MockComponent(CanvasComponent),
+        MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(CanvasToolbarComponent),
       ],
@@ -1159,6 +1162,19 @@ describe('CompareDrawingsComponent', () => {
         expect(swapDrawingsSpy).not.toHaveBeenCalled();
         expect(cloneUnlinkSpy).not.toHaveBeenCalled();
       });
+    });
+
+    it('should return the new originalDrawing Name', () => {
+      const fixture = TestBed.createComponent(CompareDrawingsComponent);
+      const component = fixture.componentInstance;
+
+      component.featureDrawingVersioningEnabled = false;
+      const test_old = component.getOldOriginalDrawingNewName('test');
+      expect(test_old.toUpperCase().substring(test_old.length-3)).toBe('OLD');
+
+      component.featureDrawingVersioningEnabled = true;
+      const test = component.getOldOriginalDrawingNewName('test');
+      expect(test).toBe('');
     });
 
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {

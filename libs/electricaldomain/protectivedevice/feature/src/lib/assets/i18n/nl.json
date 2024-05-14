@@ -1,0 +1,17 @@
+{
+    "general":{
+        "select": "Selecteer",
+        "showMore": "Meer tonen",
+        "countShow": "Tonen {{current}} van {{total}}",
+        "auto": "Automatisch"
+    },
+    "selector":{
+        "title": "Stroomkringbeveiliging selecteren",
+        "manufacturer": "Fabrikant",
+        "family": "Categorie",
+        "type": "Type",
+        "protection": "Beveiliging",
+        "rating" : "Nominale stroom",
+        "filters" : "Filters"
+    }
+}

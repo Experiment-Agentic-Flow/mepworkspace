@@ -44,27 +44,41 @@ describe('SystemManagerRowComponent', () => {
   });
 
   it('should handle "Duplicate" category context menu item', () => {
-    //TODO: implement test
-    component.handleContextMenuItem(GlobalConstants.DuplicateMenuItem);
+    const system = 'test';
+    const spy = jest.spyOn(component.duplicateSystem, 'emit');
+
+    component.handleContextMenuItem(GlobalConstants.DuplicateMenuItem, system);
+
+    expect(spy).toHaveBeenCalledWith(system);
   });
 
   it('should handle "Rename" category context menu item', () => {
-    //TODO: implement test
-    component.handleContextMenuItem(GlobalConstants.RenameMenuItem);
+    const system = 'test';
+    const spy = jest.spyOn(component.renameSystem, 'emit');
+
+    component.handleContextMenuItem(GlobalConstants.RenameMenuItem, system);
+
+    expect(spy).toHaveBeenCalledWith(system);
   });
 
   it('should handle "Set Component Priority" category context menu item', () => {
     //TODO: implement test
-    component.handleContextMenuItem(GlobalConstants.SetComponentPriorityMenuItem);
+    const system = '';
+
+    component.handleContextMenuItem(GlobalConstants.SetComponentPriorityMenuItem, system);
   });
 
   it('should handle "Delete" category context menu item', () => {
-    //TODO: implement test
-    component.handleContextMenuItem(GlobalConstants.DeleteMenuItem);
+    const system = 'test';
+    const spy = jest.spyOn(component.deleteSystem, 'emit');
+
+    component.handleContextMenuItem(GlobalConstants.DeleteMenuItem, system);
+
+    expect(spy).toHaveBeenCalledWith(system);
   });
 
   it('should should not handle unknown category context menu item', () => {
     //TODO: implement test
-    component.handleContextMenuItem('item');
+    component.handleContextMenuItem('item', '');
   });
 });

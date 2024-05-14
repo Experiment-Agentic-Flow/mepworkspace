@@ -32,9 +32,9 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
     public void SearchForFavorites(int index = 1)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickFavoritesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -54,9 +54,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
     public void SearchForFavoritesInGraphical(int index = 1)
     {
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }

@@ -143,12 +143,28 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
     this.syncOrderValidationChanged.emit(this.glCodeControl.valid && !!this.erpJobCode && !!this.vendorCode);
   }
 
-  getValue(value: string | Date): string | Date {
+  getValue(value: string): string {
     return value || '--';
   }
 
+  getAddress(property: string): string {
+    const address = this.order[property];
+    if (address) {
+      const items = [
+        address.address1,
+        address.address2,
+        address.city,
+        address.stateProvince,
+        address.postalCode,
+        address.country
+      ];
+      return items.every(item => !item) ? '--' : items.filter(item => item).join(' ');
+    }
+    return '--';
+  }
+
   getRequiredByDate(date: Date) {
-    return this.datePipe.transform(date, this.translocoService.translate('orders.dateDisplayFormat'));
+    return this.datePipe.transform(date, this.translocoService.translate('orders.dateDisplayFormat')) || '--';
   }
 
   // the requiredByDate comes with a min value from the server
