@@ -44,7 +44,6 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.drawing,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
-      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
       this.columnDefinitions.quotes,
@@ -61,8 +60,9 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
     ];
 
     if (isTopazDiscoveryNaMechEnabled) {
+      columns.splice(6, 0, this.columnDefinitions.installationType);
       columns.splice(
-        7,
+        8,
         0,
         this.columnDefinitions.material,
         this.columnDefinitions.color,
