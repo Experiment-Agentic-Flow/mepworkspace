@@ -29,46 +29,22 @@ export class AssemblyLibrarySearchServiceNew {
     resultSetsize: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
-    return this.getRootFolders().pipe(
-      switchMap((responses) => {
-        let searchAssemblies$: Observable<AssemblyLibrarySearchResponse>[] = responses.map((response) => {
-          const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
-          const params =
-            new HttpParams()
-              .set('description', searchString)
-              .set('pageNumber', pageNumber)
-              .set('pageSize', resultSetsize);
-          return this.httpClient
-            .get<any>(searchPathUri, {
-              params,
-            })
-            .pipe(
-              map((response) => {
-                const searchResponse: AssemblyLibrarySearchResponse =
-                {
-                  totalItems: response.itemCount,
-                  items: response.items.map((item) => this.mapItemToAssembly(item)),
-                };
+    const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
+    const params =
+      new HttpParams()
+        .set('description', searchString)
+        .set('pageNumber', pageNumber)
+        .set('pageSize', resultSetsize);
+        
+    return this.httpClient.get<any>(searchPathUri, { params }).pipe(
+      map((response) => {
+        const searchResponse: AssemblyLibrarySearchResponse =
+        {
+          totalItems: response ? response.itemCount : 0,
+          items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
+        };
 
-                return searchResponse;
-              })
-            );
-        });
-
-        return forkJoin(searchAssemblies$).pipe(
-          map((responses) => {
-            const searchResponse: AssemblyLibrarySearchResponse = responses.reduce(
-              (acc, response) => {
-                acc.totalItems = response.totalItems;
-                acc.items = response.items;
-                return acc;
-              },
-              { totalItems: 0, items: [] }
-            );
-
-            return searchResponse;
-          })
-        );
+        return searchResponse;
       })
     );
   }
