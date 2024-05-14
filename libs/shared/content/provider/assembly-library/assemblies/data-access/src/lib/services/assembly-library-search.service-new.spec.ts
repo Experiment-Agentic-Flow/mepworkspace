@@ -41,16 +41,6 @@ describe('AssemblyLibrarySearchService', () => {
       const size = 100;
       const results = [];
 
-      const rootFolders: AssemblyLibraryFolderResponse[] = [
-        {
-          id: 'id',
-          description: 'description',
-          isSeeded: true,
-          parentId: 'parentId',
-          hasChildren: true
-        },
-      ];
-
       const serverResponse = <any>{
         items: [
           {
@@ -81,11 +71,7 @@ describe('AssemblyLibrarySearchService', () => {
         ],
       } as AssemblyLibrarySearchResponse;
 
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
-      spyOn(subject, 'getRootFolders')
-        .and.returnValue(
-          of(rootFolders)
-        );
+      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);     
       subject
         .getAssembliesByKeywordSearch(pageNumber, size, searchString)
         .subscribe((result) => results.push(result));
@@ -96,7 +82,41 @@ describe('AssemblyLibrarySearchService', () => {
       const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
       testRequest.flush(serverResponse);
 
-      expect(subject.getRootFolders).toHaveBeenCalled();
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(expectedResult);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
+    it('should set the response to an empty array if the server response is null', () => {
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyServiceURI = 'https://assemblyService.com/assembly';
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const searchString = 'test string';
+      const pageNumber = 1;
+      const size = 100;
+      const results = [];
+
+      const serverResponse = null;
+      const expectedResult = {
+        totalItems: 0,
+        items: [],
+      } as AssemblyLibrarySearchResponse;
+
+      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);     
+      subject
+        .getAssembliesByKeywordSearch(pageNumber, size, searchString)
+        .subscribe((result) => results.push(result));
+
+      const encodeSearch = encodeURIComponent(searchString);
+      const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
+      const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(serverResponse);
+
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(expectedResult);
 
