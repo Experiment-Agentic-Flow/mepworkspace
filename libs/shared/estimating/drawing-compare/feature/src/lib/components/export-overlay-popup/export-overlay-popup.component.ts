@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -19,12 +19,12 @@ export class ExportOverlayPopupComponent {
   exportInProgress = false;
 
   constructor(
-    public sharedGraphicalTakeoffFeatureApi: SharedGraphicalTakeoffFeatureApi,
+    public sharedEstimatingGraphicalTakeoffFeatureApi: SharedEstimatingGraphicalTakeoffFeatureApi,
     private mepToastService: MepToastService,
     private translation: TranslocoService) {}
 
   exportOverlays(drawingOverlays: DrawingOverlay[]): Promise<void> {
-    return this.sharedGraphicalTakeoffFeatureApi.exportOverlays(drawingOverlays);
+    return this.sharedEstimatingGraphicalTakeoffFeatureApi.exportOverlays(drawingOverlays);
   }
 
   onClickOverlay(overlay) {
