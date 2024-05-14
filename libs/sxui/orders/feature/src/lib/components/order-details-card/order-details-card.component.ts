@@ -40,6 +40,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
   isDraft = false;
   enableERPValidation = false;
   showMore = false;
+  internalNotesMaxLength = 250;
 
   get statusControl() {
     return this.orderForm?.get('status');
@@ -172,12 +173,12 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
   getInternalNotes(): string {
     return this.showMore
-      ? this.slicePipe.transform(this.order.internalNotes, 0, 250) + '...'
+      ? this.slicePipe.transform(this.order.internalNotes, 0, this.internalNotesMaxLength) + '...'
       : this.order.internalNotes;
   }
 
   showMoreVisible(): boolean {
-    return this.order?.internalNotes?.length > 115;
+    return this.order?.internalNotes?.length > this.internalNotesMaxLength;
   }
 
   showMoreClick() {
