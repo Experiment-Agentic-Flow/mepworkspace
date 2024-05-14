@@ -1,15 +1,16 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimateStatus } from './estimate-status';
 
 export interface EstimateInfo {
-  id: string;
-  name: string;
+  createdDate: Date;
+  dueDate: Date;
   estimateId?: string;
-  estimatorName?: string;
-  dueDate?: Date;
-  createdDate?: Date;
-  status?: EstimateStatus;
-  industry?: string;
-  projectId?: string;
-  projectName?: string;
+  estimatorName: string;
   hasAccessToProject?: boolean;
+  id: string;
+  industry: DiscriminatorIndustry;
+  name: string;
+  projectId: string;
+  projectName: string;
+  status: EstimateStatus;
 }

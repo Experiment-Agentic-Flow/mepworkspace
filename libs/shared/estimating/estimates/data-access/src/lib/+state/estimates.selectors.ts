@@ -52,7 +52,6 @@ const getSelectedEstimateMeasurementSystem = createSelector(getSelectedEstimate,
   else return undefined;
 });
 
-
 const getEstimateLaborChangeSaving = createSelector(getEstimatesState, (state: EstimatesState) => {
   return state.estimateLaborChangeSaving;
 });
@@ -79,16 +78,6 @@ const getSelectedPhysicalDrawing = createSelector(
     return null;
   }
 );
-
-const getCurrentStatus = createSelector(getEstimatesInfo, (estimates: EstimateInfo[]) => (id: string) => {
-  const estimate = estimates.find((estimate) => estimate.id === id);
-  return estimate ? estimate.status : '';
-});
-
-const getCurrentLaborUnits = createSelector(getSelectedEstimate, (estimate) => {
-  if (estimate) return estimate.laborUnits;
-  else return undefined;
-});
 
 const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
   const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
@@ -135,8 +124,6 @@ export const estimatesQuery = {
   getCurrency,
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
-  getCurrentStatus,
-  getCurrentLaborUnits,
   getRegion,
   getIndustry,
   getSpinnerState,
