@@ -29,17 +29,18 @@ export class ProjectsEffects implements OnInitEffects {
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProjectsActions.loadProjects),
-      switchMap((action) => {
+      switchMap(() => {
         return forkJoin([
           this.projectsService.getAllProjects(),
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
           map(([projects, roles]) => {
-            projects.map((p) => (p.currentUserRole = roles.find((r) => r.id === p.id)?.role));
-
-            return ProjectsActions.loadProjectsSuccess({
-              projects: projects,
+            projects.forEach((project) => {
+              const role = roles.find((r) => r.id === project.id);
+              project.currentUserRole = role?.role;
             });
+
+            return ProjectsActions.loadProjectsSuccess({ projects });
           }),
           catchError((error) => {
             return of(
@@ -251,8 +252,8 @@ export class ProjectsEffects implements OnInitEffects {
             return ProjectsActions.getProjectSuccess({ project });
           }),
           catchError((error) => {
-            if(error.error.errorcode === 'USER_NOT_IN_PROJECT') {
-              return of(ProjectsActions.setProjectWithoutAccess(action.projectId ));
+            if (error.error.errorcode === 'USER_NOT_IN_PROJECT') {
+              return of(ProjectsActions.setProjectWithoutAccess(action.projectId));
             }
             return of(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: action.projectId }));
           })

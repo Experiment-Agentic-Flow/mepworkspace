@@ -119,8 +119,15 @@ describe('AddFittingPanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   const item2: Item = {
@@ -184,8 +191,15 @@ describe('AddFittingPanelFrameComponent', () => {
     serviceTypes: [],
     supportDiscipline: '',
     parameters: undefined,
-    pushParameters: '',
-    csvName: ''
+    pushParameters: "",
+    csvName: '',
+    centerRadius: '',
+    height: '',
+    material: '',
+    panelCircuitChecked: false,
+    totalBendRun: '',
+    addedWireLength: '',
+    IsEquipment: false
   };
 
   beforeEach(async () => {

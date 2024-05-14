@@ -21,7 +21,7 @@
                     <div class="input-container medium cable-temp-input-text modus-text-input-custom" [ngClass]="{'readonly' : cgSettings.shouldOverride === false, 
                             'error' : checkIfCgValid(cg.value, cgSettings.overrideOpts) === false}" >
                         <input inputmode="numeric" maxlength="10" type="number" name="cg" id="cg" #cg
-                            [(ngModel)]="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue"
+                            [ngModel]="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue" (ngModelChange)="cgSettings.shouldOverride === true ? cgSettings.override : cgSettings.calcValue = $event"
                             (change)="onUpdateOverrideCg(cg.value)" (keyup)="checkApplyBtnStatus()"
                             [readonly]="cgSettings.shouldOverride === false" 
                             value = "{{cg.value | number: '1.1-4'}}" />

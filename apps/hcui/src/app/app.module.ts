@@ -588,7 +588,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer }) : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer , connectInZone: true}) : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,

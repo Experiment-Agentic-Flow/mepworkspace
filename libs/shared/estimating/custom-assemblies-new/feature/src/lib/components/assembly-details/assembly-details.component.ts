@@ -40,6 +40,7 @@ export class AssemblyDetailsComponent implements OnInit {
   @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
   @ViewChild(AssemblyDetailsGridNewComponent, { static: false }) public assemblyDetailsGridNew: AssemblyDetailsGridNewComponent; 
   assemblyNameForm: FormGroup;
+  maxDescriptionLenght: number = 256;
   assemblyItemsEnhancements: boolean = false;
 
   constructor(private formBuilder: FormBuilder,
