@@ -533,6 +533,7 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+      // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
     { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
   ],
   imports: [

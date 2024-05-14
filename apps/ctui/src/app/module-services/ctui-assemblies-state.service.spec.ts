@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('CtuiAssembliesStateService', () => {
   let featureFlagsFacade: FeatureFlagsFacade;

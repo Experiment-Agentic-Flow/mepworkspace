@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
-
-import { WorkbenchAssembliesFeatureStateService } from './workbench-assemblies-feature-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
+import { WorkbenchAssembliesFeatureStateService } from './workbench-assemblies-feature-state.service';
 
 describe('WorkbenchAssembliesFeatureStateService', () => {
   let licenseFacade: LicenseFacade;

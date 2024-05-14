@@ -1,23 +1,18 @@
-import { HttpResponse, HttpStatusCode } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, ReplaySubject, of, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
 
-
-
+import { MepFeatureService } from '../../services/feature-flags.service';
 import * as FeatureFlagsActions from './feature-flags.actions';
 import { FeatureFlagsEffects } from './feature-flags.effects';
 import { FeatureFlagsFacade } from './feature-flags.facade';
-import { MepFeatureService } from '../../services/feature-flags.service';
 
 describe('FeatureFlagsEffects', () => {
   let actions$: Observable<any>;
@@ -86,7 +81,7 @@ describe('FeatureFlagsEffects', () => {
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(featureFlagServiceResponse));
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags})});
+      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFeatureFlagData }) })
@@ -99,7 +94,7 @@ describe('FeatureFlagsEffects', () => {
       const error = 'error!';
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, { error: error }));
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags}) });
+      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) });
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure({ error: error }) })

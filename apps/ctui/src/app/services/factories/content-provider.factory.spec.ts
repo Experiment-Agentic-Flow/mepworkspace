@@ -4,13 +4,12 @@ import {
   DiscoveryUKContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
-import { ContentProviderFactory } from './content-provider.factory';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
-import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ContentProviderFactory } from './content-provider.factory';
 
 describe('ContentProviderFactory', () => {
   let featureFlagsFacade: FeatureFlagsFacade;
@@ -72,7 +71,7 @@ describe('ContentProviderFactory', () => {
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
-  
+
   it('should return the NA Discovery provider when UK license is not used and Item library provider when CT_TrimbleCreatorReplacement is true ', (done) => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;

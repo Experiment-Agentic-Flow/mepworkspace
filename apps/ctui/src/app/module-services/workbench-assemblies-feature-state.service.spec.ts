@@ -34,7 +34,7 @@ describe('WorkbenchAssembliesFeatureStateService', () => {
     });
 
     it('should provide false when the CT_TrimbleCreatorReplacement is not in the FF state', () => {
-      featureFlagsFacade.featureFlagData$ = hot('a', { a: { } });
+      featureFlagsFacade.featureFlagData$ = hot('a', { a: {} });
       const subject = TestBed.inject(WorkbenchAssembliesFeatureStateService);
 
       expect(subject.featureFlag_CT_TrimbleCreatorReplacement$).toBeObservable(hot('a', { a: false }));

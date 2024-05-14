@@ -7,24 +7,23 @@ import {
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { FeatureFlagsActions, FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { MockService } from 'ng-mocks';
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -37,14 +36,14 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = {
-      navigate: () => {},
+      navigate: () => { },
     } as any;
     const appSettingsFacadeStub: ApplicationSettingsFacade = {
       applicationSettings$: of(),
     } as any;
 
     const aptrinsicServiceStub = {
-      aptrinsicIdentify: () => {},
+      aptrinsicIdentify: () => { },
     };
 
     const customerFacadeStub = {
@@ -57,15 +56,15 @@ describe('LoginOrchestrationEffects', () => {
     } as any;
 
     const authenticateFacadeStub = {
-      logout: () => {},
+      logout: () => { },
     } as any;
 
     const tokenParserService = {
-      decodeJwtClaims: () => {},
+      decodeJwtClaims: () => { },
     };
 
     featureFlagsMock = MockService(FeatureFlagsFacade);
-    featureFlagsMock.featureFlagData$ = of ({ } as FeatureFlagsData.FeatureToggleData);
+    featureFlagsMock.featureFlagData$ = of({} as FeatureFlagsData.FeatureToggleData);
 
     TestBed.configureTestingModule({
       providers: [
@@ -261,9 +260,9 @@ describe('LoginOrchestrationEffects', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
-    featureFlagsFacadeStub.featureFlagData$ = of ({
-        CT_TrimbleCreatorReplacement: true,
-      } as FeatureFlagsData.FeatureToggleData);
+    featureFlagsFacadeStub.featureFlagData$ = of({
+      CT_TrimbleCreatorReplacement: true,
+    } as FeatureFlagsData.FeatureToggleData);
     const subject = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });

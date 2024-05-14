@@ -1,9 +1,9 @@
-import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { MepFeatureService } from "../../services/feature-flags.service";
 import { Injectable } from "@angular/core";
-import { catchError, concatMap, forkJoin, map, of } from "rxjs";
-import * as FeatureFlagsActions from './feature-flags.actions';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { catchError, concatMap, forkJoin, map, of } from "rxjs";
+import { MepFeatureService } from "../../services/feature-flags.service";
+import * as FeatureFlagsActions from './feature-flags.actions';
 
 @Injectable()
 export class FeatureFlagsEffects {
@@ -19,7 +19,7 @@ export class FeatureFlagsEffects {
         this.featureFlagsService.requestFeatureFlags().pipe(
           map((data) => {
             let featureFlagsData: FeatureFlagsData.FeatureToggleData;
-            const featureFlags = { ...featureFlagsData};
+            const featureFlags = { ...featureFlagsData };
             data.forEach((item) => {
               if (action.applicationSpecificFeatureFlags.includes(item)) {
                 featureFlags[item] = true;

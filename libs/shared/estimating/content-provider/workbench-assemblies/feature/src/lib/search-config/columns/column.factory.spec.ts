@@ -29,7 +29,7 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -66,7 +66,7 @@ describe('ColumnFactory', () => {
   });
 
   describe('Columns', () => {
-    const testCases = [ { ff: false, length: 2}, {ff: true, length: 1}];
+    const testCases = [{ ff: false, length: 2 }, { ff: true, length: 1 }];
     testCases.forEach((testCase) => {
       it(`should show columns when featureFlag is: ${testCase}`, () => {
         stateService.featureFlag_CT_TrimbleCreatorReplacement$ = of(testCase.ff);

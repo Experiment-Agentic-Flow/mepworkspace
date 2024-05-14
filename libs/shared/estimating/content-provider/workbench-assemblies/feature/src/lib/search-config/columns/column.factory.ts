@@ -4,7 +4,6 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
@@ -22,8 +21,8 @@ export class ColumnFactory {
   featureFlag_CT_TrimbleCreatorReplacement = false;
 
   constructor(
-    private stateService: StateService, 
-    private translocoService: TranslocoService, 
+    private stateService: StateService,
+    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

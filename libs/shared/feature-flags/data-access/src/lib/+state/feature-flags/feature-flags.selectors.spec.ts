@@ -1,7 +1,7 @@
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { using } from 'jasmine-test-cases';
-import { featureFlagsQuery } from './feature-flags.selectors';
 import { FEATURE_FLAGS_FEATURE_KEY, FeatureFlagsPartialState, FeatureFlagsState } from './feature-flags.reducer';
+import { featureFlagsQuery } from './feature-flags.selectors';
 
 describe('Feature Flags Selectors', () => {
   let storeState: FeatureFlagsPartialState;

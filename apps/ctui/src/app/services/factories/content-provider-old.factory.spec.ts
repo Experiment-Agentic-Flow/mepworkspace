@@ -8,11 +8,10 @@ import {
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
-import { ContentProviderFactoryOld } from './content-provider.factory';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { ContentProviderFactoryOld } from './content-provider.factory';
 
 describe('ContentProviderFactoryOld', () => {
   let featureFlagsFacade: FeatureFlagsFacade;

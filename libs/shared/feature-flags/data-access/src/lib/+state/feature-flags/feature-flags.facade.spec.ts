@@ -3,13 +3,11 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 
-import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
-import * as FeatureFlagsActions from './feature-flags.actions';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsFacade } from './feature-flags.facade';
 import { FeatureFlagsPartialState, FeatureFlagsState } from './feature-flags.reducer';
 import { featureFlagsQuery } from './feature-flags.selectors';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('FeatureFlagsFacade', () => {
   let store: MockStore<FeatureFlagsPartialState>;
@@ -169,20 +167,20 @@ describe('FeatureFlagsFacade', () => {
   });
 
   [{ featureFlagData: { TruEst_ProFixedWBS: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-  it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === featureFlagsQuery.getFlagsData) {
-        return of(testCase.featureFlagData);
-      }
-    });
-    const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+    it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
 
-    const emits = [];
-    facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
+      const emits = [];
+      facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
 
-    expect(emits).toEqual([testCase.expectedResult]);
-  })
+      expect(emits).toEqual([testCase.expectedResult]);
+    })
   });
 
   [{ featureFlagData: { TruEst_CX_Supplier_Pricing: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
@@ -254,20 +252,21 @@ describe('FeatureFlagsFacade', () => {
   });
 
   [{ featureFlagData: { TruEst_CX_Procurement: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-  it('featureProcurement$ should return whether the current user has the TruEst_CX_Procurement feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === featureFlagsQuery.getFlagsData) {
-        return of(testCase.featureFlagData);
-      }
-    });
-    const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+    it('featureProcurement$ should return whether the current user has the TruEst_CX_Procurement feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
 
-    const emits = [];
-    facade.featureProcurement$.subscribe((data) => emits.push(data));
+      const emits = [];
+      facade.featureProcurement$.subscribe((data) => emits.push(data));
 
-    expect(emits).toEqual([testCase.expectedResult]);
-  })});
+      expect(emits).toEqual([testCase.expectedResult]);
+    })
+  });
 
   [{ featureFlagData: { TruEst_LineItemAttachments: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureLineItemAttachments$ should return whether the current user has the TruEst_LineItemAttachments feature flag', () => {
@@ -304,20 +303,21 @@ describe('FeatureFlagsFacade', () => {
   });
 
   [{ featureFlagData: { TruEst_HVAC: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-  it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === featureFlagsQuery.getFlagsData) {
-        return of(testCase.featureFlagData);
-      }
-    });
-    const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+    it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
 
-    const emits = [];
-    facade.featureHvacIndustry$.subscribe((data) => emits.push(data));
+      const emits = [];
+      facade.featureHvacIndustry$.subscribe((data) => emits.push(data));
 
-    expect(emits).toEqual([testCase.expectedResult]);
-  })})
+      expect(emits).toEqual([testCase.expectedResult]);
+    })
+  })
 
   describe('isEUContent$', () => {
     [{ featureFlagData: { TruEst_UKLicense: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {

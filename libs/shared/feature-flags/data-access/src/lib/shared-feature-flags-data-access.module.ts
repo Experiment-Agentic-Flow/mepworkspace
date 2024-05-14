@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { MepFeatureConfig } from './config/feature-flags-config';
-import { MepFeatureConfigService } from './config/feature-flags-config.service';
-import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromFeatureFlags from './+state/feature-flags/feature-flags.reducer';
+import { StoreModule } from '@ngrx/store';
 import { FeatureFlagsEffects } from './+state/feature-flags/feature-flags.effects';
 import { FeatureFlagsFacade } from './+state/feature-flags/feature-flags.facade';
+import * as fromFeatureFlags from './+state/feature-flags/feature-flags.reducer';
+import { MepFeatureConfig } from './config/feature-flags-config';
+import { MepFeatureConfigService } from './config/feature-flags-config.service';
 
 @NgModule({
   imports: [CommonModule,
