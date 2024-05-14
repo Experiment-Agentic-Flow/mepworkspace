@@ -25,7 +25,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _bySelectTakeoffButton = By.XPath("//button[.='selectTakeoffs']");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byTakeoffModeDropdown = By.CssSelector("#debugToolSidePanelContainer div.panel-content ng-select .ng-arrow-wrapper");
+    private By _byTakeoffModeDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byUnlinkTakeoffAnnotationButton = By.XPath("//button[.='unlinkTakeoff']");
 
     #endregion By Locators
@@ -38,25 +38,25 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickDebugToolsButton() => ActionsHelper.Click(_byDebugToolsButton);
 
-    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
-
-    public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
-
-    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown);
-
-    public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);
-
     public void ClickDisableTakeoffEditingButton() => ActionsHelper.Click(_byDisableTakeoffEditingButton);
 
     public void ClickEnableTakeoffEditingButton() => ActionsHelper.Click(_byEnableTakeoffEditingButton);
 
     public void ClickFilterAnnotationsByIdButton() => ActionsHelper.Click(_byFilterAnnotationsByIdButton);
 
+    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+
     public void ClickSelectTakeoffButton() => ActionsHelper.Click(_bySelectTakeoffButton);
+
+    public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
+
+    public void ClickTakeoffModeDropdown(int index) => ActionsHelper.Click(_byTakeoffModeDropdown, index: 3);
 
     public void ClickUnlinkTakeoffAnnotationButton() => ActionsHelper.Click(_byUnlinkTakeoffAnnotationButton);
 
     public string ReturnCanvasDisabledAlertText() => ActionsHelper.ReturnText(_byCanvasDisabledAlert);
+
+    public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);
 
     #endregion Methods
   }
