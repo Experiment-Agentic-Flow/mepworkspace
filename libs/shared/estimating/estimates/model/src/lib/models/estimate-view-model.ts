@@ -40,4 +40,5 @@ export class EstimateViewModel implements Estimate {
   isModelBased: boolean;
   subJobs?: SubJob[];
   projectId: string;
+  projectName: string;
 }

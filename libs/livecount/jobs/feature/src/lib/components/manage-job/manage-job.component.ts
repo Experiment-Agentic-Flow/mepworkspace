@@ -74,9 +74,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       this.projects = projectsCopy.sort((a, b) => a.name?.localeCompare(b.name));
     });
 
-    this.stateService.hasProjectsFeatureOnLC$.pipe(takeWhile(() => this.isAlive)).subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
-      this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
-    });
+    this.stateService.hasProjectsFeatureOnLC$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
+        this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
+      });
   }
 
   ngOnDestroy(): void {
@@ -111,15 +113,15 @@ export class ManageJobComponent implements OnInit, OnDestroy {
       job.name = job.name.trim();
       job.projectId = this.selectedProjectId;
       job.industry = this.currentIndustry.type;
+      job.version = 2;
 
       if (this.isNoProjectSelected) {
         this.storeSelectedIndustry();
       }
-      
+
       if (!!this.selectedProject && this.selectedProject == this.createNewProjectOption) {
         this.livecountJobsFacade.manageJobWithNewProject(job);
       } else {
-        job.version = 2;
         this.stateService.createEstimate(job);
       }
       this.isNoProjectSelected = false;

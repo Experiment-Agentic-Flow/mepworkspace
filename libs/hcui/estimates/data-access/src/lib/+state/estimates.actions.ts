@@ -7,8 +7,7 @@ export const createEstimateWithWbs = createAction(
   props<{ estimate: HcuiEstimateViewModel }>()
 );
 
-export const failedEstimateWithWbsCreation = createAction(
-  '[Estimate] Create Wbs For Estimate Failed');
+export const failedEstimateWithWbsCreation = createAction('[Estimate] Create Wbs For Estimate Failed');
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
@@ -25,7 +24,10 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
+export const loadEstimatesByProjectId = createAction(
+  '[Estimates] Load Estimates By ProjectId',
+  props<{ projectId: string }>()
+);
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
@@ -60,9 +62,4 @@ export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob
 export const setIsOnManageEstimate = createAction(
   '[Estimates] Set isOnManageEstimate',
   props<{ isOnManageEstimate: boolean }>()
-);
-
-export const addProjectDetailsToEditedEstimate = createAction(
-  '[Estimates] Add Project Details To Edited Estimate',
-  props<{ estimate: HcuiEstimate }>()
 );

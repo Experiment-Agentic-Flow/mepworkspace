@@ -59,15 +59,6 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
-  on(HcuiEstimateActions.addProjectDetailsToEditedEstimate, (state, action) => {
-    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
-      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
-    );
-    return {
-      ...state,
-      allEstimatesInfo: updatedAllEstimatesInfo,
-    };
-  }),
   on(HcuiEstimateActions.createEstimateJob, (state) => ({
     ...state,
     createEstimateInformation: undefined,

@@ -1,21 +1,21 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Subject, of } from 'rxjs';
-import { catchError, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
@@ -26,7 +26,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       ofType(EstimateActions.loadAllEstimatesInfo),
       switchMap((action) => {
         return this.estimateDataService.loadCustomerEstimates().pipe(
-          map((estimatesList) => {
+          map((estimatesList: EstimateInfo[]) => {
             let allEstimates = estimatesList;
             const projects = action.userProjects;
             if (projects && projects.length > 0) {
@@ -50,8 +50,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       ofType(EstimateActions.selectEstimate),
       switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
-          map((data) => {
-            return EstimateActions.selectEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.selectEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.error('Estimate Select Error', error);
@@ -72,8 +72,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
         });
 
         return this.estimateDataService.createEstimate(action.estimate).pipe(
-          map((data) => {
-            return EstimateActions.createEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.createEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.error('Error', error);
@@ -92,12 +92,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
       switchMap(([action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          mergeMap((data) => {
-            const emits: Action[] = [
-              EstimateActions.editEstimateSuccess({
-                estimate: data,
-              }),
-            ];
+          mergeMap((estimate: Estimate) => {
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate })];
             if (
               action.estimate.region === 'US' &&
               action.estimate.industry === DiscriminatorIndustry.Mechanical &&
@@ -126,13 +122,26 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  addProjectDetailsToEditedEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimateSuccess),
+      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.selectedEstimateProjectId$),
+      filter(([action, _, selectedEstimateProjectId]) => action.estimate.projectId !== selectedEstimateProjectId),
+      map(([action, allUserProjects, _]) => {
+        let estimateWithProjectDetails = this.setProjectDetailsOnEstimate(action.estimate, allUserProjects);
+
+        return EstimateActions.addProjectDetailsToEditedEstimate({ estimate: estimateWithProjectDetails });
+      })
+    )
+  );
+
   selectNextEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.selectNextEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
       switchMap(([_action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
-          map((estimate) => {
+          map((estimate: Estimate) => {
             return EstimateActions.editEstimateSuccess({ estimate });
           }),
           catchError((error) => {
@@ -151,8 +160,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       ofType(EstimateActions.revertEditedEstimateLaborUnits),
       switchMap((action) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          map((data) => {
-            return EstimateActions.editEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.editEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.error('Error', error);
@@ -252,8 +261,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
     let projectMap = new Map(projects.map((project) => [project.id, project.name]));
     let newEstimate = {
       ...estimate,
+      hasAccessToProject: true,
     };
-    newEstimate.hasAccessToProject = true;
 
     if (projectMap.has(estimate.projectId)) {
       newEstimate.projectName = projectMap.get(estimate.projectId);

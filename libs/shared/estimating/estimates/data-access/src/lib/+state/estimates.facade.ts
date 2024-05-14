@@ -36,14 +36,12 @@ export class EstimatesFacade {
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
-  selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
 
   selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
   selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
   currency$ = this.store.select(estimatesQuery.getCurrency);
-  currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
@@ -54,13 +52,13 @@ export class EstimatesFacade {
   pendingUpdate$ = this.store.select(estimatesQuery.getPendingUpdate);
   nextEstimate$ = this.store.select(estimatesQuery.getNextEstimate);
 
-  private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  private AttachmentsSliderOpened = new BehaviorSubject<boolean>(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();
 
   constructor(protected store: Store<EstimatePartialState>) {}
 
   loadAllEstimatesInfo(userProjects) {
-    this.store.dispatch(EstimateActions.loadAllEstimatesInfo({userProjects}));
+    this.store.dispatch(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   }
 
   createEstimate(estimate: Estimate) {

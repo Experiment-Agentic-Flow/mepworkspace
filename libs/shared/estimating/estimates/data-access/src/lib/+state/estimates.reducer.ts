@@ -93,7 +93,7 @@ const estimatesReducer = createReducer(
   })),
   on(EstimateActions.createEstimateSuccess, (state, action) => ({
     ...state,
-    allEstimatesInfo: [...state.allEstimatesInfo, action.estimate],
+    allEstimatesInfo: [...state.allEstimatesInfo, action.estimate as EstimateInfo],
     selectedEstimate: action.estimate,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
@@ -120,13 +120,13 @@ const estimatesReducer = createReducer(
   on(EstimateActions.deleteEstimateSuccess, (state, action) => {
     const estimateInfoIndex = state.allEstimatesInfo.findIndex((estimate: Estimate) => estimate.id === action.id);
 
-    const oldEstimatesInfo = [...state.allEstimatesInfo];
-    oldEstimatesInfo.splice(estimateInfoIndex, 1);
+    const currentEstimatesInfo = [...state.allEstimatesInfo];
+    currentEstimatesInfo.splice(estimateInfoIndex, 1);
 
     return {
       ...state,
       selectedEstimate: null,
-      allEstimatesInfo: oldEstimatesInfo,
+      allEstimatesInfo: currentEstimatesInfo,
     };
   }),
   on(EstimateActions.editEstimate, (state) => ({
@@ -138,10 +138,10 @@ const estimatesReducer = createReducer(
   on(EstimateActions.editEstimateSuccess, (state, action) => {
     const targetEstimateIndex = state.allEstimatesInfo.findIndex((x) => x.id === action.estimate.id);
     const estimate = state.allEstimatesInfo[targetEstimateIndex];
-    const updatedEstimate = {
+    const updatedEstimate: EstimateInfo = {
       ...estimate,
       ...action.estimate,
-    };
+    } as EstimateInfo;
 
     const loadedEstimates = [...state.allEstimatesInfo];
     loadedEstimates[targetEstimateIndex] = updatedEstimate;
@@ -161,6 +161,15 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
+  on(EstimateActions.addProjectDetailsToEditedEstimate, (state, action) => {
+    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
+      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
+    );
+    return {
+      ...state,
+      allEstimatesInfo: updatedAllEstimatesInfo,
+    };
+  }),
   on(EstimateActions.selectPhysicalDrawing, (state, action) => ({
     ...state,
     selectedPhysicalDrawingId: action.drawingId,
