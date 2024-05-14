@@ -44,6 +44,7 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.drawing,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
+      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.supplier,
       this.columnDefinitions.quotes,
