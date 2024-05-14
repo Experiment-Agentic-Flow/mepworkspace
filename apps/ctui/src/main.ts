@@ -49,7 +49,7 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import {
   AssembliesConfigService as AssembliesConfigServiceOld,
   AssetManagerConfig as AssetManagerConfigOld,
-  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld, 
+  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
@@ -102,8 +102,6 @@ import {
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WorkbenchAssembliesFeatureStateService } from './app/module-services/workbench-assemblies-feature-state.service'
-import { StateService as AssemblyLibraryDataAccessInterface } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
-import { AssemblyLibraryDataAccessStateService } from './app/module-services/assembly-library-data-access-state.service'
 
 if (environment.production) {
   enableProdMode();
@@ -112,7 +110,7 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     AssembliesGuardOld,
-    RedirectGuard, 
+    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -213,6 +211,5 @@ bootstrapApplication(AppComponent, {
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
-    { provide: AssemblyLibraryDataAccessInterface, useExisting: AssemblyLibraryDataAccessStateService },
   ],
 }).catch((err) => console.error(err));

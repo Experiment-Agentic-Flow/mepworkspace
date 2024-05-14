@@ -184,7 +184,7 @@ describe('FeatureFlagsFacade', () => {
     expect(emits).toEqual([testCase.expectedResult]);
   })
   });
-  
+
   [{ featureFlagData: { TruEst_CX_Supplier_Pricing: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
       const mockStore = TestBed.inject(Store);
@@ -478,21 +478,6 @@ describe('FeatureFlagsFacade', () => {
       const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
       const emits = [];
       facade.featureDevRecommendedTakeoff$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { TruEst_DEV_TopazExtendedAttributes: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureTopazExtendedAttributes$ should return TruEst_DEV_TopazExtendedAttributes FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureTopazExtendedAttributes$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });
