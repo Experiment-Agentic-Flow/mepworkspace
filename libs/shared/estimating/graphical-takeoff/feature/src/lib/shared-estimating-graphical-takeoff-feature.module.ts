@@ -55,6 +55,8 @@ import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-t
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { SharedGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
 
 @NgModule({
   imports: [
@@ -131,6 +133,7 @@ import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: SharedGraphicalTakeoffFeatureApi, useExisting: SharedGraphicalTakeoffFeatureApiService },
   ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}
