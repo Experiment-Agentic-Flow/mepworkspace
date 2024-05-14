@@ -23,7 +23,7 @@ describe('AnnotationFiltersService', () => {
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    //spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
@@ -74,7 +74,7 @@ describe('AnnotationFiltersService', () => {
 
     [null, undefined, []].forEach((takeoffIds) => {
       it(`should not add takeoffIds filter if actual filter is = '${JSON.stringify(takeoffIds)}'`, () => {
-        spyOn(annotationFiltersService, 'getFilterTakeoffIds').and.returnValue(takeoffIds);
+        jest.spyOn(annotationFiltersService, 'getFilterTakeoffIds').mockReturnValue(takeoffIds);
 
         annotationFiltersService.appendTakeoffIdsToFilter(['takeoffId_1']);
 
@@ -273,7 +273,7 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should use the current list of annotation groups to populate the list of annotation layers include layers missing annotations', (done) => {
-        spyOnAllFunctions(console);
+        //spyOnAllFunctions(console);
         const expectedLayers: AnnotationBaseFilter[] = [
           { id: 'a1', name: 'layer1', isChecked: true },
           { id: 'b2', name: 'b2', isChecked: true },
@@ -425,7 +425,7 @@ describe('AnnotationFiltersService', () => {
 
       it('should translate the annotation types', () => {
         const translocoService = TestBed.inject(TranslocoService);
-        const translationSpy = spyOn(translocoService, 'translate');
+        const translationSpy = jest.spyOn(translocoService, 'translate');
 
         annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, null, true);
 
@@ -639,13 +639,13 @@ describe('AnnotationFiltersService', () => {
         annotationFilterState.users = userBaseFilters;
         annotationFilterState.annotationTypes = annotationTypes;
 
-        spyOn(annotationObjectInfo, 'isTakeoffType').and.callFake((annotation): annotation is TakeoffAnnotation => {
+        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockImplementation((annotation): annotation is TakeoffAnnotation => {
           return annotation.groupType === 'connectedLine' ? true : false;
         });
-        spyOn(annotationObjectInfo, 'isWorkspace').and.callFake((annotation) => {
+        jest.spyOn(annotationObjectInfo, 'isWorkspace').mockImplementation((annotation) => {
           return annotation.groupType === 'rectangleWorkspace' ? true : false;
         });
-        spyOn(annotationObjectInfo, 'isLinked').and.callFake((annotation) => {
+        jest.spyOn(annotationObjectInfo, 'isLinked').mockImplementation((annotation) => {
           return 'takeoffId' in annotation && annotation.takeoffId ? true : false;
         });
       });

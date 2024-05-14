@@ -8,7 +8,7 @@ describe('SharedAnnotationsFeatureModule', () => {
     }).compileComponents();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(SharedAnnotationsFeatureModule).toBeDefined();
   });
 });

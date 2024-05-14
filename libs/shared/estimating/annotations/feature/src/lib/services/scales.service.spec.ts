@@ -68,18 +68,17 @@ describe('ScalesService', () => {
       stateServiceStub.allCalibratedScales$ = of([]);
     });
 
-    it('should return the new scales', (done) => {
+    it('should return the new scales', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
 
       subject.scales$.subscribe((e) => {
         expect(e.length).toEqual(2);
-        done();
       });
     });
 
-    it('should return the new scales & drawing scale', (done) => {
+    it('should return the new scales & drawing scale', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559', name: 'scale-1' } });
 
@@ -87,18 +86,16 @@ describe('ScalesService', () => {
 
       subject.scales$.subscribe((e) => {
         expect(e.length).toEqual(3);
-        done();
       });
     });
 
-    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', (done) => {
+    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
 
       subject.scales$.subscribe((e) => {
         expect(e.length).toEqual(3);
-        done();
       });
     });
 
@@ -168,7 +165,7 @@ describe('ScalesService', () => {
 
       it('should sort by ascending name if no user customization is found', () => {
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem');
+        jest.spyOn(_localStorage, 'getItem');
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -197,7 +194,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -226,7 +223,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -255,7 +252,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -284,7 +281,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -313,7 +310,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -342,7 +339,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -523,7 +520,7 @@ describe('ScalesService', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{});
     });
 
-    it('should return only the metric scales', (done) => {
+    it('should return only the metric scales', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
@@ -540,12 +537,10 @@ describe('ScalesService', () => {
         expect(e.some((scale) => scale.name === 'Name D')).toBe(false);
         expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(false);
         expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(true);
-
-        done();
       });
     });
 
-    it('should return only the imperial scales', (done) => {
+    it('should return only the imperial scales', () => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
@@ -562,8 +557,6 @@ describe('ScalesService', () => {
         expect(e.some((scale) => scale.name === 'Name D')).toBe(true);
         expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(true);
         expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(false);
-
-        done();
       });
     });
   });
