@@ -8,7 +8,6 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Guid } from 'guid-typescript';
@@ -16,6 +15,7 @@ import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/c
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -25,7 +25,7 @@ describe('AssemblyContentSearchComponent', () => {
   const fakeGuidAsGuid = Guid.parse(fakeGuid);
   jest.spyOn(Guid, 'create').mockReturnValue(fakeGuidAsGuid);
 
-  const stateServiceStub = MockService(StateService, {
+  const customAssembliesApiStub = MockService(CustomAssembliesApi, {
     contentProviders$: EMPTY,
     assemblyItemsEnhancements$: of(false)
   });
@@ -36,7 +36,6 @@ describe('AssemblyContentSearchComponent', () => {
 
   const assembliesFacadeStub = {
     addAssemblyItem() { },
-    addAssemblyItemIn3D() { },
   };
 
   beforeEach(async () => {
@@ -67,8 +66,8 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => toastServiceStub,
         },
         {
-          provide: StateService,
-          useFactory: () => stateServiceStub,
+          provide: CustomAssembliesApi,
+          useFactory: () => customAssembliesApiStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -101,7 +100,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   it('should add the content search configuration for each content provider', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
     const assemblyItems = [
       {
         id: '1',
@@ -119,7 +118,7 @@ describe('AssemblyContentSearchComponent', () => {
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    stateService.contentProviders$ = of(<ContentProvider[]>[
+    customAssembliesApi.contentProviders$ = of(<ContentProvider[]>[
       { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
       { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
 
@@ -322,8 +321,8 @@ describe('AssemblyContentSearchComponent', () => {
     ].forEach(testCase =>
       it(testCase.message, () => {
 
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.assemblyItemsEnhancements$ = of(true);
+        const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
+        customAssembliesApi.assemblyItemsEnhancements$ = of(true);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
@@ -520,8 +519,8 @@ describe('AssemblyContentSearchComponent', () => {
       { expected: expectedAssemblyCustomLenghtItemNoLaborQty, item: customLenghtItemNoLaborQty, message: "should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added" },
     ].forEach(testCase =>
       it(testCase.message, () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.assemblyItemsEnhancements$ = of(true);
+        const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
+        customAssembliesApi.assemblyItemsEnhancements$ = of(true);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();

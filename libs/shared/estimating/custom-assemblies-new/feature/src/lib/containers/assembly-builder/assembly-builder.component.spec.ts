@@ -17,18 +17,18 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
-  let stateService: StateService;
+  let customAssembliesApi: CustomAssembliesApi;
   let mepDialogService: MepDialogService;
 
   const router: Router = <any>{
@@ -67,7 +67,7 @@ describe('AssemblyBuilderComponent', () => {
     assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
 
-    stateService = MockService(StateService, {
+    customAssembliesApi = MockService(CustomAssembliesApi, {
       selectedCustomerId$: EMPTY,
       assemblyItemsEnhancements$: of(false),
     });
@@ -108,7 +108,7 @@ describe('AssemblyBuilderComponent', () => {
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: CustomAssembliesApi, useFactory: () => customAssembliesApi },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
@@ -159,7 +159,7 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('ngOnInit', () => {
     it('selectedCustomerId$ subscription', () => {
-      stateService.selectedCustomerId$ = of('12345');
+      customAssembliesApi.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const expectedContentList = { id: '123456' } as ContentList;
@@ -436,7 +436,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should call saveAssembly with pending data with enhancements feature flag to true ', async () => {
-      stateService.assemblyItemsEnhancements$ = of(true);
+      customAssembliesApi.assemblyItemsEnhancements$ = of(true);
 
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
@@ -732,7 +732,7 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should navigate to ASSEMBLIES when there are no unsaved changes and assemblyItemsEnhancements is true', () => {
-      stateService.assemblyItemsEnhancements$ = of(true);
+      customAssembliesApi.assemblyItemsEnhancements$ = of(true);
 
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');

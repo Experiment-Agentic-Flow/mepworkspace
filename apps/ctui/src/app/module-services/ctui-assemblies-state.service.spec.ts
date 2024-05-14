@@ -5,7 +5,7 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { ContentProviderFactory } from '../services/factories/content-provider-old.factory';
 import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
 
 describe('CtuiAssembliesStateService', () => {

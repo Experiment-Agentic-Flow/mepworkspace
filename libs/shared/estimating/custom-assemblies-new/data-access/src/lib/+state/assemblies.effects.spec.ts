@@ -51,8 +51,9 @@ describe('AssembliesEffects', () => {
   };
 
   beforeEach(() => {
-    customAssembliesApi = MockService(CustomAssembliesApi);
-
+    customAssembliesApi = MockService(CustomAssembliesApi, {
+      assemblyItemsEnhancements$: of(false)
+    });
     assembliesFacade = MockService(AssembliesFacade);
 
     assembliesFacade.selectedList$ = EMPTY;
@@ -63,8 +64,6 @@ describe('AssembliesEffects', () => {
     const router: Router = {
       navigate: () => { },
     } as any;
-
-    const resolverMock = { scope: '', resolveItem: () => of() };
 
     TestBed.configureTestingModule({
       imports: [
@@ -571,8 +570,6 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch addTopazItem on success of Search For Items - contentList item', () => {
-      
-
       const assemblyItem = {
         id: '1',
         itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
@@ -594,6 +591,7 @@ describe('AssembliesEffects', () => {
           size: '3/8-16 x 2-1/4"',
           priceQuantity: 0,
           laborQuantity: 0,
+          measureType: 'count',
           unitPrice: 1,
           laborHours: 1
         },
@@ -790,6 +788,7 @@ describe('AssembliesEffects', () => {
         description: 'Stud (Wedge) Anchor - Plated Steel',
         itemProps: {
           size: '3/8-16 x 2-1/4"',
+          measureType: 'count',
           priceQuantity: 20.2,
           laborQuantity: 30,
           unitPrice: 2,

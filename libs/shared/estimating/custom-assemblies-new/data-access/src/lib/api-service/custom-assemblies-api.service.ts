@@ -24,7 +24,6 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
-  access3DViewer$: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
 
@@ -40,7 +39,6 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map(() => false));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
   }
