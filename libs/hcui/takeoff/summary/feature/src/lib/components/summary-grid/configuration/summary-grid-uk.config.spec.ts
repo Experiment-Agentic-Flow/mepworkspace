@@ -11,13 +11,11 @@ describe('SummaryGridUkConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
   let userIdSubject: ReplaySubject<string>;
   let selectedEstimateIdSubject: ReplaySubject<string>;
-  let isTopazExtendedAttributesEnabledSubject: ReplaySubject<boolean>;
 
   beforeEach(() => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
     selectedEstimateIdSubject = new ReplaySubject(1);
-    isTopazExtendedAttributesEnabledSubject = new ReplaySubject(1);
 
     const stateServiceStub = {
       currencySymbol$: currencySymbolSubject.asObservable(),
@@ -25,7 +23,6 @@ describe('SummaryGridUkConfig', () => {
       estimateWbsTrees$: of(<any>[]),
       isSplitPriceLabourUnitEnabled$: of(false),
       selectedEstimateId: selectedEstimateIdSubject.asObservable(),
-      isTopazExtendedAttributesEnabled$: isTopazExtendedAttributesEnabledSubject.asObservable(),
     };
 
     TestBed.configureTestingModule({
@@ -50,7 +47,6 @@ describe('SummaryGridUkConfig', () => {
 
   it('should provide currency to summary grid for UK', () => {
     currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(true);
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -61,7 +57,7 @@ describe('SummaryGridUkConfig', () => {
     expect(config.options.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK when isTopazExtendedAttributesEnabled is true', () => {
+  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK', () => {
     const dataFields = [
       'itemId',
       'itemType',
@@ -109,63 +105,7 @@ describe('SummaryGridUkConfig', () => {
     stateService.userId$ = of('user-id-1');
 
     currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(true);
 
-    const config = TestBed.inject(SummaryGridUkConfig);
-
-    expect(config.options.columns.length).toEqual(dataFields.length);
-    dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
-  });
-
-  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK when isTopazExtendedAttributesEnabled is false', () => {
-    const dataFields = [
-      'itemId',
-      'itemType',
-      'catalogNumber',
-      'drawingId',
-      'itemDescription',
-      'sizeString',
-      'manufacturer',
-      'supplier',
-      'quotes',
-      'quantity',
-      'unitPrice',
-      'discountMultiplier',
-      'netPrice',
-      'labor',
-      'priceQuantity',
-      'laborQuantity',
-      'priceTotal',
-      'laborTotal',
-      'workBreakdown2',
-      'workBreakdown3',
-      'workBreakdown4',
-    ];
-    const stateService: StateService = TestBed.inject(StateService);
-    const wbsTreeList: WorkBreakdownTree[] = [
-      <WorkBreakdownTree>{
-        id: '1232-1312-3123-4565',
-        name: 'WorkBreakdown2',
-      },
-      <WorkBreakdownTree>{
-        id: '1232-1312-3123-4587',
-        name: 'WorkBreakdown3',
-      },
-      <WorkBreakdownTree>{
-        id: '4587-1312-3123-7758',
-        name: 'WorkBreakdown4',
-      },
-    ];
-    stateService.estimateWbsTrees$ = of(wbsTreeList);
-
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.userId$ = of('user-id-1');
-
-    currencySymbolSubject.next('£');
-    isTopazExtendedAttributesEnabledSubject.next(false);
-    
     const config = TestBed.inject(SummaryGridUkConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -180,7 +120,6 @@ describe('SummaryGridUkConfig', () => {
     stateService.userId$ = of('user-id-1');
 
     currencySymbolSubject.next('$m');
-    isTopazExtendedAttributesEnabledSubject.next(true);
 
     const config = TestBed.inject(SummaryGridUkConfig);
     expect(config.options.stateStoring.storageKey).toEqual(

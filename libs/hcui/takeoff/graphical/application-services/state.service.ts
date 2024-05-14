@@ -5,7 +5,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Observable } from 'rxjs';
 
@@ -14,15 +13,12 @@ export abstract class StateService {
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract selectedEstimate$: Observable<Estimate>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract featureAutomaticFittings$: Observable<boolean>;
-  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
   abstract isAutoFittingsToggled$: Observable<boolean>;
   abstract selectedLineItem$: Observable<EstimateLineItem>;
   abstract userId$: Observable<string>;
   abstract userName$: Observable<string>;
-  abstract hvacIndustryEnabled$: Observable<boolean>;
   abstract linkSuccessResult$: Observable<{
     success: boolean;
     estimateLineItemId: string;
@@ -35,8 +31,6 @@ export abstract class StateService {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  abstract featureSaveEditedAssembly$: Observable<boolean>;
-  abstract featureRecommendedTakeoff$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
 
@@ -61,7 +55,7 @@ export abstract class StateService {
     length: number;
     itemDescription: string;
     annotationSourceName: string;
-  });  
+  });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
   abstract updateScale(drawingId, scaleMultiplier);
 }

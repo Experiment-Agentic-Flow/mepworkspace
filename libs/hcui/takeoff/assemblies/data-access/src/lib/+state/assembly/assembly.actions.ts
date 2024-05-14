@@ -18,7 +18,7 @@ export const assemblyLengthChanged = createAction(
 
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
-  props<{ catalog: string; itemId: string }>()
+  props<{ catalog: string; itemId: string, assemblyName: string }>()
 );
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');

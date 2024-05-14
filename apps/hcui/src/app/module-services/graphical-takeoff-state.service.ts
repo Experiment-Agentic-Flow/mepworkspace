@@ -1,24 +1,18 @@
 import { Injectable } from '@angular/core';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { NotifyDetachedWindowService } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AnnotationGroupType, DescriptionByTakeoffIds } from '@hcworkspace/shared/estimating/annotations/model';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Observable, combineLatest } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -31,14 +25,11 @@ export class GraphicalTakeoffStateService extends StateService {
   annotationGroups$ = this.annotationsFacade.annotationGroups$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  selectedEstimate$: Observable<Estimate>;
   featureAutomaticFittings$: Observable<boolean>;
-  isAssembliesTakeoffEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
   userId$: Observable<string>;
   userName$: Observable<string>;
-  hvacIndustryEnabled$: Observable<boolean>;
   companySettings$: Observable<CompanySettings>;
   linkSuccessResult$: Observable<{
     success: boolean;
@@ -56,8 +47,6 @@ export class GraphicalTakeoffStateService extends StateService {
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  featureSaveEditedAssembly$: Observable<boolean>;
-  featureRecommendedTakeoff$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -69,46 +58,17 @@ export class GraphicalTakeoffStateService extends StateService {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
-    private applicationSettingsFacade: ApplicationSettingsFacade,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
     private notifyDetachedWindowService: NotifyDetachedWindowService,
-    private assembliesFacade: AssembliesFacade,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     super();
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-    this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.assembliesFacade.isRootFoldersLoaded$,
-      this.estimatesFacade.selectedEstimateIndustry$,
-      this.applicationSettingsFacade.applicationSettings$,
-      this.licenseFacade.isNALicenseFlag$,
-      this.licenseFacade.isUkLicenseFlag$,
-    ]).pipe(
-      takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
-        if (isRootFoldersLoaded) {
-          return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            environment.workbenchRegionsIndustries,
-            applicationSettings.region,
-            [estimateIndustry]
-          );
-        }
-        return (
-          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense &&
-            (estimateIndustry === DiscriminatorIndustry.Electrical ||
-              estimateIndustry === DiscriminatorIndustry.Mechanical))
-        );
-      })
-    );
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
-    this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
 
     this.linkSuccessResult$ = this.takeoffOrchestratorFacade.linkSuccessResult$;
     this.linkErrorInformation$ = this.takeoffOrchestratorFacade.linkErrorInformation$;
@@ -118,8 +78,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
-    this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
-    this.featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

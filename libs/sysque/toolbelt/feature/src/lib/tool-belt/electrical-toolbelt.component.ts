@@ -11,7 +11,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -91,15 +91,23 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   public resetSelection(): void {
     if (this.toolItems) {
-      this.toolItems.forEach(tool => {
+      this.toolItems.forEach((tool) => {
         if (tool.items) {
-          tool.items.forEach(item => item.isSelected = false);
+          tool.items.forEach((item) => (item.isSelected = false));
         }
       });
     }
   }
 
   public showSysquePopup(item: ToolItem): void {
+    const dialogConstants = [
+      GlobalConstants.FIELDFAB_MARKS_DIALOG,
+      GlobalConstants.CONDUITRUN_EDIT_DIALOG,
+      GlobalConstants.ALIGN_COUPLINGS_DIALOG,
+      GlobalConstants.OBJECT_UNITE_DIALOG,
+      GlobalConstants.SPECIFICATION_SETTINGS_DIALOG,
+      GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
+    ];
     if (this.isItemDisabled(item)) {
       return;
     }
@@ -107,21 +115,21 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
+      const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
+    } 
+    if (dialogConstants.includes(item.itemName)) {
+      let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+      this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
+      return;
     }
-    else if(item.itemName === GlobalConstants.FIELDFAB_MARKS_DIALOG || item.itemName === GlobalConstants.CONDUITRUN_EDIT_DIALOG
-      || item.itemName === GlobalConstants.ALIGN_COUPLINGS_DIALOG || item.itemName === GlobalConstants.OBJECT_UNITE_DIALOG)
-    {
-        this.facade.sendPopupRoutingAction(item.itemName, 0, 0);
-        return;
-    }
+
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
     if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
-      this.resetSelection()
+      this.resetSelection();
     }
   }
 

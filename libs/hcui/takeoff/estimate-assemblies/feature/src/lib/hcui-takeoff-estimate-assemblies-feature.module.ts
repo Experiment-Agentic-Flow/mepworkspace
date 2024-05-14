@@ -14,16 +14,6 @@ import { EstimateAssembliesGridComponent } from './components/estimate-assemblie
 import { EstimateAssembliesTakeoffContainerComponent } from './components/containers/estimate-assemblies-takeoff-container/estimate-assemblies-takeoff-container.component';
 import { featureScopeFactory } from './transloco.scope';
 
-export const takeoffEstimateAssembliesFeatureRoutes: Route[] = [
-  {
-    path: 'estimate-assemblies-takeoff',
-    component: EstimateAssembliesTakeoffContainerComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -37,7 +27,6 @@ export const takeoffEstimateAssembliesFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     SharedEstimatingUserInterfaceContentModule,
     TranslocoLocaleModule,
-    RouterModule.forChild(takeoffEstimateAssembliesFeatureRoutes),
     HcuiTakeoffAssembliesFeatureModule,
   ],
   declarations: [

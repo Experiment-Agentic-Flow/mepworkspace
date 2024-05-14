@@ -4,45 +4,33 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Observable, Subject, forkJoin, of } from 'rxjs';
-import { map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { Observable, forkJoin } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
-  featureFlag_CT_TrimbleCreatorReplacement = false;
 
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private stateService: StateService,
     private discoverySearchService: DiscoverySearchService
-  ) {
-    this.stateService.featureFlag_CT_TrimbleCreatorReplacement$.pipe(take(1)).subscribe(data => {
-      this.featureFlag_CT_TrimbleCreatorReplacement = data;
-    });
-  }
+  ) {}
 
   getAssembliesByKeywordSearch(
     rootFolderPath: string | string[],
-    pageNumber: number,
     resultSetsize: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
     return this.getRootFolders(rootFolderPath).pipe(
       switchMap((responses) => {
         let searchAssemblies$: Observable<AssemblyLibrarySearchResponse>[] = responses.map((response) => {
-          const searchPathUri = this.featureFlag_CT_TrimbleCreatorReplacement ? `${this.config.assemblyServiceURI}/Assemblies/search` : `${this.config.assetServiceURI}/files/search`;
-          const params = this.featureFlag_CT_TrimbleCreatorReplacement ? 
-            new HttpParams()
-              .set('description', searchString)
-              .set('pageNumber', pageNumber) 
-              .set('pageSize', resultSetsize):
+          const searchPathUri = `${this.config.assetServiceURI}/files/search`;
+          const params =
             new HttpParams()
               .set('searchString', searchString)
               .set('size', resultSetsize)
@@ -54,12 +42,7 @@ export class AssemblyLibrarySearchService {
             })
             .pipe(
               map((response) => {
-                const searchResponse: AssemblyLibrarySearchResponse = 
-                this.featureFlag_CT_TrimbleCreatorReplacement ? 
-                {
-                  totalItems: response.itemCount,
-                  items: response.items.map((item) => this.mapItemToAssembly(item)),
-                } : 
+                const searchResponse: AssemblyLibrarySearchResponse =
                 {
                   totalItems: response.count,
                   items: response.files.map((fileItem) => this.mapFileToAssembly(fileItem)),
@@ -130,19 +113,6 @@ export class AssemblyLibrarySearchService {
     mappedData.assemblyType = file.assetType;
     mappedData.path = this.pruneAssemblyFolderPath(file.path);
     mappedData.downloadUrl = file.downloadUrl;
-    mappedData.components = [];
-
-    return mappedData;
-  }
-
-  private mapItemToAssembly(item: { id: string, description: string }): LengthCountAssemblyDetail {
-    let mappedData = <LengthCountAssemblyDetail>{};
-
-    mappedData.assemblyId = item.id;
-    mappedData.name = item.description;
-    mappedData.assemblyType = '';
-    mappedData.path = '';
-    mappedData.downloadUrl = '';
     mappedData.components = [];
 
     return mappedData;

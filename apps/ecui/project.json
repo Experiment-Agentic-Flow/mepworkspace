@@ -143,24 +143,24 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "ecui:build"
+        "buildTarget": "ecui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "ecui:build:dev"
+          "buildTarget": "ecui:build:dev"
         },
         "stg": {
-          "browserTarget": "ecui:build:stg"
+          "buildTarget": "ecui:build:stg"
         },
         "prod": {
-          "browserTarget": "ecui:build:prod"
+          "buildTarget": "ecui:build:prod"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "ecui:build"
+        "buildTarget": "ecui:build"
       }
     },
     "test": {

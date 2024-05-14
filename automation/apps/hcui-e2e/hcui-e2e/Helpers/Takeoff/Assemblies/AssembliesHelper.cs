@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     public void CommonStepsToDrilldownForAssemblies()
     {
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/assembly/assemblytakeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
       _contentSearchPage.ClickRow2Drilldown();
       _contentSearchPage.ClickRow3Drilldown();
@@ -66,7 +66,6 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     {
       _contentSearchPage.WaitForAssembliesLinkToBeVisible();
       _contentSearchPage.ClickAssembliesLink();
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _contentSearchPage.WaitForAssemblySourcesDropdownArrowToBeVisible();
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
@@ -77,7 +76,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void DrilldownForAssembly()
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       CommonStepsToDrilldownForAssemblies();
     }
 
@@ -129,7 +128,6 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void SearchForAssemblyInGraphicalTakeOff(string contentSource, string searchString)
     {
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       CommonStepsToSearchForAssembliesInGraphicalTakeOff(contentSource, searchString);
     }
 
