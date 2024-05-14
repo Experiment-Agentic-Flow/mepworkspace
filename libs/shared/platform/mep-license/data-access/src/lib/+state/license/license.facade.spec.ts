@@ -592,4 +592,19 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
+  [true, false].forEach((value) => {
+    it('featureBatchDrawingVersioning$ should return TruEst_LC_BatchDrawingVersioning FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LC_BatchDrawingVersioning: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureBatchDrawingVersioning$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
 });
