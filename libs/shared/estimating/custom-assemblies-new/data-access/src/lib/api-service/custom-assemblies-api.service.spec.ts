@@ -11,17 +11,10 @@ import { of } from 'rxjs';
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
-  let customerFacade: CustomerFacade;
-  let applicationSettingsFacade: ApplicationSettingsFacade;
-  let licenseFacade: LicenseFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
-    contentProviderFactory = MockService(ContentProviderFactory);
-    customerFacade = MockService(CustomerFacade);
-    applicationSettingsFacade = MockService(ApplicationSettingsFacade);
-    licenseFacade = MockService(LicenseFacade);
 
     const licenseFacadeStub = {
       get featureFlagData$() {
