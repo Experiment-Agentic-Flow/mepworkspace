@@ -230,12 +230,12 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
 }
 
 /**
- * Converts a Phase enum value to its corresponding string representation.
- * @param phasestring The Phase enum value.
- * @returns The string representation of the Phase.
+ * Converts a phase enum value to its corresponding string representation.
+ * @param Phase The phase enum value.
+ * @returns The string representation of the phase.
  */
-export const phaseToString = (phasestring: phase): string => {
-  switch (phasestring) {
+export const phaseToString = (Phase: phase): string => {
+  switch (Phase) {
     case phase.L1:
         return "L1";
     case phase.L2:
