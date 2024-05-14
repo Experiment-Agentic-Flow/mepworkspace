@@ -235,12 +235,12 @@
   },
   // Graphical Takeoff a Trimble Recommended list from drill down
   {
-    "CatalogNumber": "",
+    "CatalogNumber": "PC413-Y-LF_3/4",
     "DiscountMultiplier": "",
-    "Manufacturer": "garlock",
+    "Manufacturer": "Nibco",
     "Drawing": "SinglePage",
-    "ItemDescription": "ST-3200 150# FF Gasket x1-16th",
-    "Labor": "0.000",
+    "ItemDescription": "Nibco BRZ PC413-Y-LF Check Valve P x P",
+    "Labor": "0.135",
     "MeasureType": "Count Based",
     "NetPrice": "0.00",
     "Origin": "Manual",
@@ -248,8 +248,8 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Count": "2.00",
-    "TotalLabor": "0.000",
-    "Size": "5",
+    "TotalLabor": "0.270",
+    "Size": "3/4",
     "Source": "Trade Service",
     "TotalPrice": "0.00",
     "WorkBreakdown": ""
