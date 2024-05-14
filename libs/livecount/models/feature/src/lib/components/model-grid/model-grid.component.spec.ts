@@ -74,7 +74,6 @@ describe('ModelGridComponent', () => {
           projectId: 'projectId',
           customerId: 'customerId',
           connectFileId: 'connectFileId',
-          itemTypes: [],
         },
       ]),
       modelsLoaded$: of(true),
