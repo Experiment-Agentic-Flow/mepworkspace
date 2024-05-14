@@ -11,9 +11,11 @@ import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/est
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactoryOld } from './content-provider.factory';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
+import { MockService } from 'ng-mocks';
 
 describe('ContentProviderFactoryOld', () => {
-  let licenseFacade;
+  let featureFlagsFacade: FeatureFlagsFacade;
   let applicationSettingsFacade: ApplicationSettingsFacade;
   let assembliesFacade: AssembliesFacadeOld;
 
@@ -23,9 +25,8 @@ describe('ContentProviderFactoryOld', () => {
     const discoveryUKElectricalContentProviderStub = {};
     const discoveryUKMechanicalContentProviderStub = {};
 
-    licenseFacade = {
-      isUkLicenseFlag$: EMPTY,
-    };
+    featureFlagsFacade = MockService(FeatureFlagsFacade);
+    featureFlagsFacade.isUkLicenseFlag$ = EMPTY;
 
     applicationSettingsFacade = {
       selectedIndustries$: of({}),
@@ -38,7 +39,7 @@ describe('ContentProviderFactoryOld', () => {
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactoryOld,
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: DiscoveryNAElectricalContentProvider, useValue: discoveryNAElectricalContentProviderStub },
         { provide: DiscoveryNAMechanicalContentProvider, useValue: discoveryNAMechanicalContentProviderStub },
@@ -58,7 +59,7 @@ describe('ContentProviderFactoryOld', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
@@ -75,7 +76,7 @@ describe('ContentProviderFactoryOld', () => {
   });
 
   it('should not return the UK Discovery Electrical provider when UK license, selected industries contains Electrical and selected root folder name is not Electrical', (done) => {
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -95,7 +96,7 @@ describe('ContentProviderFactoryOld', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -112,7 +113,7 @@ describe('ContentProviderFactoryOld', () => {
   });
 
   it('should not return the UK Discovery Mechanical provider when UK license, selected industries contains Mechanical and selected root folder name is not Mechanical', (done) => {
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsFacade.isUkLicenseFlag$ = of(true);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
@@ -132,7 +133,7 @@ describe('ContentProviderFactoryOld', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);
@@ -149,7 +150,7 @@ describe('ContentProviderFactoryOld', () => {
   });
 
   it('should not return the NA Discovery Electrical provider when license is not UK and Electrical industry is selected and root folder industry is not Electrical', (done) => {
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Electrical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -169,7 +170,7 @@ describe('ContentProviderFactoryOld', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazComponent;
 
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Mechanical);
@@ -186,7 +187,7 @@ describe('ContentProviderFactoryOld', () => {
   });
 
   it('should not return the NA Discovery Mechanical provider when license is not UK and Mechanical industry is selected and root folder industry is not Mechanical', (done) => {
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
 
     applicationSettingsFacade.selectedIndustries$ = of([DiscriminatorIndustry.Mechanical]);
     assembliesFacade.selectedRootFolderName$ = of(DiscriminatorIndustry.Electrical);

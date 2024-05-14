@@ -2,9 +2,18 @@ import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { MepFeatureConfig } from './config/feature-flags-config';
 import { MepFeatureConfigService } from './config/feature-flags-config.service';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import * as fromFeatureFlags from './+state/feature-flags/feature-flags.reducer';
+import { FeatureFlagsEffects } from './+state/feature-flags/feature-flags.effects';
+import { FeatureFlagsFacade } from './+state/feature-flags/feature-flags.facade';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule,
+    StoreModule.forFeature(fromFeatureFlags.FEATURE_FLAGS_FEATURE_KEY, fromFeatureFlags.reducer),
+    EffectsModule.forFeature([FeatureFlagsEffects]),
+  ],
+  providers: [FeatureFlagsFacade],
 })
 export class SharedFeatureFlagsDataAccessModule {
   static forRoot(config: MepFeatureConfig): ModuleWithProviders<SharedFeatureFlagsDataAccessModule> {

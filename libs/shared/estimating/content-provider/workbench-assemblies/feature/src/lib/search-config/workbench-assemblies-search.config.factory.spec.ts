@@ -16,14 +16,15 @@ import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StateService } from '../application-services/state.service';
+
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
-  let licenseFacade: LicenseFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
+    stateService = MockService(StateService, {
+      featureFlag_CT_TrimbleCreatorReplacement$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -32,7 +33,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -49,7 +50,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: LicenseFacade, useValue: licenseFacade }
+        { provide: StateService, useValue: stateService }
       ],
     });
   });
