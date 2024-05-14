@@ -29,6 +29,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -39,6 +40,7 @@ import { CanvasContextMenuComponent } from './components/canvas-context-menu/can
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
+import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
@@ -66,6 +68,7 @@ import { SharedGraphicalTakeoffFeatureApiService } from './api-services/shared-e
     ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
+    AngularSplitModule,
     DxPopupModule,
     DxListModule,
     DxContextMenuModule,
@@ -109,6 +112,7 @@ import { SharedGraphicalTakeoffFeatureApiService } from './api-services/shared-e
     AddImageWithoutConnectComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
+    CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
     CanvasToolbarComponent,
     CompareDrawingsComponent,

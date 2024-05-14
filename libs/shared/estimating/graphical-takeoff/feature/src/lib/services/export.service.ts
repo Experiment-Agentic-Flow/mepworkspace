@@ -165,7 +165,7 @@ export class ExportService {
   }
 
   private getDrawing(drawingId: string) {
-    const drawings$ = this.drawingsFacade.allActiveDrawings$.pipe(
+    const drawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$.pipe(
       take(1),
       map((drawings) => drawings.find((d) => d.id === drawingId) || null)
     );

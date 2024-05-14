@@ -4,6 +4,7 @@
   "sourceRoot": "apps/spdui/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -154,27 +155,27 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "spdui:build"
+        "buildTarget": "spdui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "spdui:build:dev"
+          "buildTarget": "spdui:build:dev"
         },
         "stg": {
-          "browserTarget": "spdui:build:stg"
+          "buildTarget": "spdui:build:stg"
         },
         "prod": {
-          "browserTarget": "spdui:build:prod"
+          "buildTarget": "spdui:build:prod"
         },
         "prod-eu": {
-          "browserTarget": "spdui:build:prod-eu"
+          "buildTarget": "spdui:build:prod-eu"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "spdui:build"
+        "buildTarget": "spdui:build"
       }
     },
     "test": {
@@ -183,15 +184,7 @@
         "jestConfig": "apps/spdui/jest.config.ts",
         "tsConfig": "apps/spdui/tsconfig.spec.json"
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/spdui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/spdui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -199,6 +192,5 @@
         "lintFilePatterns": ["apps/spdui/**/*.ts", "apps/spdui/**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

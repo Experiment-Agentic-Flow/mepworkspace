@@ -4,6 +4,7 @@
   "sourceRoot": "apps/livecount/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -193,33 +194,33 @@
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
         "port": 4300,
-        "browserTarget": "livecount:build"
+        "buildTarget": "livecount:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "livecount:build:dev"
+          "buildTarget": "livecount:build:dev"
         },
         "stg": {
-          "browserTarget": "livecount:build:stg"
+          "buildTarget": "livecount:build:stg"
         },
         "prod": {
-          "browserTarget": "livecount:build:prod"
+          "buildTarget": "livecount:build:prod"
         },
         "prod-eu": {
-          "browserTarget": "livecount:build:prod-eu"
+          "buildTarget": "livecount:build:prod-eu"
         },
         "lc-migration-local": {
-          "browserTarget": "livecount:build:lc-migration-local"
+          "buildTarget": "livecount:build:lc-migration-local"
         },
         "lc-migration": {
-          "browserTarget": "livecount:build:lc-migration"
+          "buildTarget": "livecount:build:lc-migration"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "livecount:build"
+        "buildTarget": "livecount:build"
       }
     },
     "test": {
@@ -244,6 +245,5 @@
         "lintFilePatterns": ["apps/livecount/**/*.ts", "apps/livecount/**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }
