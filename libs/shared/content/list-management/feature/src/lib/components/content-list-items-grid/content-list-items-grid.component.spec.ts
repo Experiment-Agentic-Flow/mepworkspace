@@ -116,6 +116,7 @@ describe('ContentListItemsGridComponent', () => {
       ],
       isAddItemEnabled: signal(false),
       isCreateItemEnabled: signal(false),
+      isImportLegacyItemsEnabled: signal(false),
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
@@ -338,6 +339,53 @@ describe('ContentListItemsGridComponent', () => {
 
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
+    });
+  });
+
+  describe('Import legacy items', () => {
+    const queryImportLegacyItemsButton = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'importLegacyItems');
+
+    [
+      { isImportLegacyItemsEnabled: true, isVisible: true },
+      { isImportLegacyItemsEnabled: false, isVisible: false },
+    ].forEach((testCase) => {
+      it('should show / hide the import legacy items button based on the import legacy items configuration option', () => {
+        initializeComponent(true, {
+          isImportLegacyItemsEnabled: signal(testCase.isImportLegacyItemsEnabled),
+        });
+
+        const importLegacyItemsButton = queryImportLegacyItemsButton();
+
+        expect(importLegacyItemsButton).toEqual(expect.objectContaining({ template: 'secondaryButtonAction' }));
+        expect(importLegacyItemsButton.isVisible()).toBe(testCase.isVisible);
+      });
+    });
+
+    it('should display the button with translated text', () => {
+      initializeComponent();
+
+      const importLegacyItemsButton = queryImportLegacyItemsButton();
+
+      expect(importLegacyItemsButton.text).toEqual('listManagement.contentListsGrid.toolbar.importLegacyItems');
+    });
+
+    it('should set the tooltip', () => {
+      initializeComponent();
+
+      const importLegacyItemsButton = queryImportLegacyItemsButton();
+
+      expect(importLegacyItemsButton.tooltip).toEqual('listManagement.contentListsGrid.toolbar.importLegacyItems');
+    });
+
+    it('should emit importLegacyItemsClicked event', () => {
+      initializeComponent();
+      jest.spyOn(component.importLegacyItemsClicked, 'emit');
+
+      const importLegacyItemsButton = queryImportLegacyItemsButton();
+      importLegacyItemsButton.itemClicked('test');
+
+      expect(component.importLegacyItemsClicked.emit).toHaveBeenCalledWith(true);
     });
   });
 

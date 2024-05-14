@@ -29,7 +29,7 @@ import {
   createGridOptions,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { getDeleteToolbarItem, getPrimaryToolbarItem, getSecondaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -59,6 +59,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
+  @Output() importLegacyItemsClicked: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -234,6 +235,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
           this.mepGridApi?.isNewRowActive()
         )),
         itemClicked: () => this.onDeleteItemClicked(),
+      }),
+      getSecondaryToolbarItem({
+        id: 'importLegacyItems',
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importLegacyItems`),
+        tooltip: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importLegacyItems`),
+        isVisible: this.listItemOptions.isImportLegacyItemsEnabled,
+        itemClicked: () => this.importLegacyItemsClicked.emit(true),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
