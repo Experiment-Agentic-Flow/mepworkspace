@@ -214,4 +214,15 @@ describe('ContentListContainerComponent', () => {
       expect(addListItemComponent.isOpen).toBeTruthy();
     });
   });
+
+  describe('Import Legacy Items', () => {
+    it('should emit importLegacyItemsClicked event when the import legacy items button is clicked', () => {
+      setupFixture();
+      fixture.detectChanges();
+
+      const emitSpy = jest.spyOn(component.importLegacyItemsClicked, 'emit');
+      component.onImportLegacyItemsClicked();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
 });

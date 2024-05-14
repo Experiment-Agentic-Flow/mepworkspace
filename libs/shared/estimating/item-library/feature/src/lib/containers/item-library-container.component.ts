@@ -4,7 +4,6 @@ import { take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { of } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -14,18 +13,20 @@ import { of } from 'rxjs';
 })
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
+  isImportItemsPopupVisible = false;
 
   constructor(
     private stateService: StateService,
-    private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
+    private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition
   ) {
-    this.stateService.region$.pipe(take(1)).subscribe((region) => {
+    this.stateService.featureMigrateLegacyItems$.pipe(take(1)).subscribe((featureMigrateLegacyItems) => {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
+          isImportLegacyItemsEnabled: signal(featureMigrateLegacyItems),
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
         },
       });
@@ -34,5 +35,9 @@ export class ItemLibraryContainerComponent {
 
   canDeactivate() {
     return this.contentListOptions.listItemOptions.canComponentDeactivate?.() ?? true;
+  }
+
+  onImportItemsPopupVisibilityChanged(isVisible: boolean) {
+    this.isImportItemsPopupVisible = isVisible;
   }
 }
