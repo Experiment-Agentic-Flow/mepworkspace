@@ -349,6 +349,10 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
+import { StateService as AssemblyLibraryDataAccessInterface } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyLibraryDataAccessStateService } from './module-services/assembly-library-data-access-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -530,6 +534,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
+    { provide: AssemblyLibraryDataAccessInterface, useExisting: AssemblyLibraryDataAccessStateService },
   ],
   imports: [
     AppEndpointModule,

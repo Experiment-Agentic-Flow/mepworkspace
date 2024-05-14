@@ -99,6 +99,10 @@ import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
+import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesFeatureStateService } from './app/module-services/workbench-assemblies-feature-state.service'
+import { StateService as AssemblyLibraryDataAccessInterface } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyLibraryDataAccessStateService } from './app/module-services/assembly-library-data-access-state.service'
 
 if (environment.production) {
   enableProdMode();
@@ -207,5 +211,7 @@ bootstrapApplication(AppComponent, {
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
+    { provide: AssemblyLibraryDataAccessInterface, useExisting: AssemblyLibraryDataAccessStateService },
   ],
 }).catch((err) => console.error(err));

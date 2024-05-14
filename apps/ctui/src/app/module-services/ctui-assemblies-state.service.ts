@@ -11,6 +11,7 @@ import { ContentProviderFactoryOld, ContentProviderFactory } from '../services/f
 
 import { environment } from '../../environments/environment';
 import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateServiceOld extends StateServiceOld {
@@ -25,14 +26,14 @@ export class CtuiAssembliesStateServiceOld extends StateServiceOld {
     private contentProviderFactory: ContentProviderFactoryOld,
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade
+    private featureFlagsFacade: FeatureFlagsFacade
   ) {
     super();
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
+    this.access3DViewer$ = this.featureFlagsFacade.featureFlagData$.pipe(map((data) => false));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
     this.supportedRegionIndustries = environment.regionsIndustries
@@ -51,14 +52,14 @@ export class CtuiAssembliesStateService extends StateService {
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private licenseFacade: LicenseFacade
+    private featureFlagsFacade: FeatureFlagsFacade
   ) {
     super();
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.access3DViewer$ = this.licenseFacade.featureFlagData$.pipe(map((data) => false));
+    this.access3DViewer$ = this.featureFlagsFacade.featureFlagData$.pipe(map((data) => false));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
   }

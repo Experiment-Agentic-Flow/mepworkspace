@@ -17,12 +17,13 @@ import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { StateService } from '../application-services/state.service';
 
 describe('AssemblyLibrarySearchService', () => {
-  let licenseFacade: LicenseFacade;
+  let stateService: StateService;
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of({ CT_TrimbleCreatorReplacement: false } as FeatureToggleData),
+    stateService = MockService(StateService, {
+      featureFlag_CT_TrimbleCreatorReplacement$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -31,7 +32,7 @@ describe('AssemblyLibrarySearchService', () => {
         AssemblyLibrarySearchService,
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: StateService, useValue: stateService },
       ],
     });
   });
@@ -170,7 +171,7 @@ describe('AssemblyLibrarySearchService', () => {
         ],
       } as AssemblyLibrarySearchResponse;
 
-      licenseFacade.featureFlagData$ = of({ CT_TrimbleCreatorReplacement: true } as FeatureToggleData);      
+      stateService.featureFlag_CT_TrimbleCreatorReplacement$ = of(true);      
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, 'getRootFolders')

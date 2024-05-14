@@ -9,7 +9,7 @@ import { map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,11 +20,11 @@ export class AssemblyLibrarySearchService {
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
-    private licenseFacade: LicenseFacade,
+    private stateService: StateService,
     private discoverySearchService: DiscoverySearchService
   ) {
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(data => {
-      this.featureFlag_CT_TrimbleCreatorReplacement = data.CT_TrimbleCreatorReplacement;
+    this.stateService.featureFlag_CT_TrimbleCreatorReplacement$.pipe(take(1)).subscribe(data => {
+      this.featureFlag_CT_TrimbleCreatorReplacement = data;
     });
   }
 

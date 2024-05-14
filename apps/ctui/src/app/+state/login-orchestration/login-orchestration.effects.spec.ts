@@ -23,10 +23,17 @@ import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { MockService } from 'ng-mocks';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
-  let licenseFacadeMock: LicenseFacade;
+  let featureFlagsMock: FeatureFlagsFacade;
+  const applicationSpecificFeatureFlags: string[] = [
+    'CT_TrimbleCreatorReplacement',
+    'TruEst_HVAC',
+    'TruEst_UKLicense'
+  ];
 
   beforeEach(() => {
     const router: Router = {
@@ -57,10 +64,8 @@ describe('LoginOrchestrationEffects', () => {
       decodeJwtClaims: () => {},
     };
 
-    licenseFacadeMock = MockService(LicenseFacade);
-    licenseFacadeMock.featureFlagData$ = of ({
-      CT_TrimbleCreatorReplacement: false,
-    } as FeatureFlagsData.FeatureToggleData);
+    featureFlagsMock = MockService(FeatureFlagsFacade);
+    featureFlagsMock.featureFlagData$ = of ({ } as FeatureFlagsData.FeatureToggleData);
 
     TestBed.configureTestingModule({
       providers: [
@@ -71,7 +76,7 @@ describe('LoginOrchestrationEffects', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: TokenParserService, useFactory: () => tokenParserService },
-        { provide: LicenseFacade, useValue: licenseFacadeMock },
+        { provide: FeatureFlagsFacade, useValue: featureFlagsMock },
 
         provideMockActions(() => actions$),
       ],
@@ -156,7 +161,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
     expect(subject.loadSettings$).toBeObservable(
       hot('a', {
         a: ApplicationSettingsActionTypes.loadApplicationSettings(),
@@ -192,7 +197,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
-        a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }),
         b: AssembliesActionsOld.createFolderStructure(),
       })
     );
@@ -203,14 +208,14 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: LicenseActions.loadInitialFeatureFlags() }));
+    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) }));
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const payload = FeatureFlagsData.initialFeatureData;
 
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({} as any) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({} as any) });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
@@ -255,11 +260,11 @@ describe('LoginOrchestrationEffects', () => {
 
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
-    const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-    licenseFacadeStub.featureFlagData$ = of ({
+    const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+    featureFlagsFacadeStub.featureFlagData$ = of ({
         CT_TrimbleCreatorReplacement: true,
       } as FeatureFlagsData.FeatureToggleData);
-    const subject = TestBed.inject(LoginOrchestrationEffects);    
+    const subject = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
 

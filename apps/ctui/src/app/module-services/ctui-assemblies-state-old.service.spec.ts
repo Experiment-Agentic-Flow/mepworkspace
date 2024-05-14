@@ -7,12 +7,13 @@ import { EMPTY, of } from 'rxjs';
 
 import { ContentProviderFactoryOld } from '../services/factories/content-provider.factory';
 import { CtuiAssembliesStateServiceOld } from './ctui-assemblies-state.service';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('CtuiAssembliesStateServiceOld', () => {
-  let licenseFacade: LicenseFacade;
+  let featureFlagsFacade: FeatureFlagsFacade;
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = EMPTY;
+    featureFlagsFacade = MockService(FeatureFlagsFacade);
+    featureFlagsFacade.featureFlagData$ = EMPTY;
 
     const customerFacadeStub = {
       get selectedCustomerId$() {
@@ -32,7 +33,7 @@ describe('CtuiAssembliesStateServiceOld', () => {
         { provide: ContentProviderFactoryOld, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
       ],
     });
   });
@@ -63,8 +64,8 @@ describe('CtuiAssembliesStateServiceOld', () => {
   describe('access3DViewer$', () => {
     [true, false].forEach((value) =>
       it('should always be false - to be removed at a later date', () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
+        const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+        featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
         const subject = TestBed.inject(CtuiAssembliesStateServiceOld);
 
         expect(subject.access3DViewer$).toBeObservable(hot('a', { a: false }));

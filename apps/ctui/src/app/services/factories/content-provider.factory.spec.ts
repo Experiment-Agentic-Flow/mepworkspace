@@ -8,24 +8,25 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('ContentProviderFactory', () => {
-  let licenseFacade;
+  let featureFlagsFacade: FeatureFlagsFacade;
 
   beforeEach(() => {
     const dummyProvider = {};
+    const dummyFeatureFlagsData = {} as FeatureToggleData;
 
-    licenseFacade = {
-      isUkLicenseFlag$: EMPTY,
-      featureFlagData$: of({
-        CT_TrimbleCreatorReplacement: false,
-      })
-    };
+    featureFlagsFacade = MockService(FeatureFlagsFacade);
+    featureFlagsFacade.featureFlagData$ = of(dummyFeatureFlagsData);
+    featureFlagsFacade.isUkLicenseFlag$ = EMPTY;
 
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
         { provide: DiscoveryNAContentProvider, useValue: dummyProvider },
         { provide: DiscoveryUKContentProvider, useValue: dummyProvider },
         { provide: ItemLibraryContentProvider, useValue: dummyProvider },
@@ -42,7 +43,7 @@ describe('ContentProviderFactory', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryUKContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazUK;
 
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    featureFlagsFacade.isUkLicenseFlag$ = of(true);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -59,7 +60,7 @@ describe('ContentProviderFactory', () => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
 
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
 
     const subject = TestBed.inject(ContentProviderFactory);
 
@@ -78,10 +79,12 @@ describe('ContentProviderFactory', () => {
     const expectedItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
     expectedItemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
 
-    licenseFacade.featureFlagData$ = of({
+    const featureFlagsDataMock = {
       CT_TrimbleCreatorReplacement: true,
-    })
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    } as FeatureToggleData;
+
+    featureFlagsFacade.featureFlagData$ = of(featureFlagsDataMock)
+    featureFlagsFacade.isUkLicenseFlag$ = of(false);
     const subject = TestBed.inject(ContentProviderFactory);
 
     let providers;
