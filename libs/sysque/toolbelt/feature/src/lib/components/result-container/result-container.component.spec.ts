@@ -154,8 +154,8 @@ describe('ResultContainerComponent', () => {
       Discipline: Discipline.Hangers,
     };
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
-      categoryList : [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
-      selectedCategory : 'test'
+      categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
+      selectedCategory: 'test'
     });
 
     if (!component.addFittingState) {
@@ -194,7 +194,7 @@ describe('ResultContainerComponent', () => {
     expect(component.addFittingState.fittingList.length).toBe(1);
     expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
   });
-  
+
   it('should update local storage for each AddToSystemReturnCodes case', () => {
     const cases = [
       { code: AddToSystemReturnCodes.BackupFamily, message: GlobalConstants.BACKUP_FAMILY },
@@ -227,7 +227,7 @@ describe('ResultContainerComponent', () => {
     });
   });
 
-  it('should set item properties', ()=> {
+  it('should set item properties', () => {
     component.item = {
       descriptionInstance: 'Test description',
       descriptionType: 'Test description type',
@@ -273,23 +273,8 @@ describe('ResultContainerComponent', () => {
       specId: '',
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: ''
     };
 
     const item = component.setItemProperties();

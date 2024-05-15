@@ -55,9 +55,9 @@ import {
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import {
+  EstimateTakeoffComponent,
   EstimateV2Guard,
   WbsNodesResolverService,
-  estimateTakeoffRoutes,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -282,7 +282,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'mycontent/item-library-new',
+    path: 'mycontent/item-library',
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
@@ -332,7 +332,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
     resolve: { AssembliesResolverOld },
   },
@@ -350,7 +350,7 @@ const appRoutes: Routes = [
         redirectTo: ROUTE_PATHS.ASSEMBLIES,
         useDefaultRedirect: false,
       },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
   {
@@ -360,7 +360,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponentOld,
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
@@ -378,12 +378,12 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
   {
     path: 'estimate-takeoff',
-    children: estimateTakeoffRoutes(menuType),
+    component: EstimateTakeoffComponent,
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
     data: {
       breadcrumb: {
@@ -395,7 +395,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       deletedProjectGuard: { redirectTo: 'all-estimates' },
@@ -422,7 +422,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       deletedProjectGuard: { redirectTo: 'all-estimates' },
@@ -450,7 +450,7 @@ const appRoutes: Routes = [
       routeTranslationKey: 'takeoff',
       estimatesGuard: { redirectTo: 'estimates' },
       estimateV2Guard: {
-        routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
+        routeEstimateTakeoff: 'estimate-takeoff',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       menuType: menuType.estimates,

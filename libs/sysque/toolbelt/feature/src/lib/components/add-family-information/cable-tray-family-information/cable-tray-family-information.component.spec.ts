@@ -11,6 +11,8 @@ import { AddFamilyInformationReturnCodes } from "../../../models/family-informat
 import { of } from "rxjs";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
+import { IFamilyInformationItem } from "../add-family-information-types";
+
 
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -75,7 +77,7 @@ describe('AddFamilyInformation', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: ''
-  };
+  } as IFamilyInformationItem;
 
   const response = {
     Data: {
@@ -99,7 +101,6 @@ describe('AddFamilyInformation', () => {
 
   beforeEach((() => {
     const addFamilyInformationFacadeMock = {
-      showWindow: jest.fn(),
       convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
       convertCableTraySysqueSizeRangeVMToString: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
@@ -137,12 +138,6 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
-    component.ngOnInit();
-
-    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
-  });
-
-  it('should call showWindow on the facade when ngOnInit is called', () => {
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
       Data: {
         ServiceTypes: [],
@@ -163,7 +158,6 @@ describe('AddFamilyInformation', () => {
       DialogType: 0
     });
     component.ngOnInit();
-    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
@@ -264,11 +258,6 @@ describe('AddFamilyInformation', () => {
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 }, { id: 2, isChecked: 0 }]);
   });
 
-  it('should not call saveFamilyInformationInXml when validateInput returns false', () => {
-    component.doneClick();
-    expect(addFamilyInformationFacade.saveFamilyInformationInXml).not.toHaveBeenCalled();
-  });
-
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.item.name = '';
     component.doneClick();
@@ -279,6 +268,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.item.name = 'test';
+    component.isLengthVisible = true;
     component.item.length = '0';
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();

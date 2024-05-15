@@ -179,23 +179,8 @@ describe('SystemPanelFrameFacade', () => {
       isDisabled: false,
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: ''
     };
 
     const result = facade.getTooltipItemInfo(item, "Conduit");
@@ -427,23 +412,8 @@ describe('SystemPanelFrameFacade', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

@@ -108,6 +108,10 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     this.stateService.selectDrawing(drawingId);
   }
 
+  onCdkVirtualScrollViewportResize() {
+    this.cdkVirtualScrollViewport?.checkViewportSize();
+  }
+
   private scrollToActiveDrawing() {
     if (!this.cdkVirtualScrollViewport) {
       return;
