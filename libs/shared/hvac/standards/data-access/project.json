@@ -24,8 +24,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/hvac/standards/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/hvac/standards/data-access/tsconfig.spec.json",
-        "passWithNoTests": false
+        "tsConfig": "libs/shared/hvac/standards/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-data-access"]
     }
