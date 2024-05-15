@@ -92,8 +92,8 @@ describe('DrawingsListPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         RouterTestingModule,
         FormsModule,
@@ -109,21 +109,24 @@ describe('DrawingsListPanelComponent', () => {
   });
 
   beforeEach(() => {
-    createComponent();
+    fixture = undefined;
+    component = undefined;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(DrawingsListPanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    return component;
   }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   describe('initial values', () => {
     it('default values', () => {
+      createComponent();
       expect(component.activeDrawing).toBeFalsy();
       expect(component.allDrawingsCount).toEqual(5);
       expect(component.detachedMode).toEqual(false);
@@ -148,6 +151,9 @@ describe('DrawingsListPanelComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should scroll to active drawing when "activeDrawing" input is changed with defined value', fakeAsync(() => {
+      createComponent();
+      tick(101); // called once from afterViewInit
+
       const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
       const changes: SimpleChanges = {
@@ -162,6 +168,9 @@ describe('DrawingsListPanelComponent', () => {
     }));
 
     it('should not scroll to active drawing when "activeDrawing" input is changed with undefined value', fakeAsync(() => {
+      createComponent();
+      tick(101); // called once from afterViewInit
+
       const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
       const changes: SimpleChanges = {};
@@ -176,6 +185,9 @@ describe('DrawingsListPanelComponent', () => {
 
   describe('ngAfterViewInit', () => {
     it('should scroll to active drawing', fakeAsync(() => {
+      createComponent();
+      tick(101); // called once from afterViewInit
+
       const scrollToIndexSpy = spyOn(component.cdkVirtualScrollViewport, 'scrollToIndex');
       component.activeDrawing = { id: 'id:3' } as Drawing;
 
@@ -192,6 +204,7 @@ describe('DrawingsListPanelComponent', () => {
       const detachedWindow = {} as Window;
       const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
 
+      createComponent();
       component.openInDetachedWindow('test');
 
       expect(openSpy).toHaveBeenCalled();
@@ -201,6 +214,7 @@ describe('DrawingsListPanelComponent', () => {
 
   describe('handleDrawingSearch', () => {
     it('should change drawings filter', () => {
+      createComponent();
       component.handleDrawingSearch('new-filter');
 
       expect(stateService.setDrawingsListFilterText).toHaveBeenCalledOnceWith('new-filter');
@@ -209,6 +223,7 @@ describe('DrawingsListPanelComponent', () => {
 
   describe('setActiveDrawing', () => {
     it('should not set active drawing for the same active drawing', () => {
+      createComponent();
       component.activeDrawing = {
         id: 'drawing-Id',
       } as Drawing;
@@ -220,6 +235,7 @@ describe('DrawingsListPanelComponent', () => {
     });
 
     it('should set active drawing on detached window', () => {
+      createComponent();
       component.activeDrawing = {
         id: 'other-drawing-Id',
       } as Drawing;
@@ -234,6 +250,7 @@ describe('DrawingsListPanelComponent', () => {
     });
 
     it('should set active drawing on main window', () => {
+      createComponent();
       component.activeDrawing = {
         id: 'other-drawing-Id',
       } as Drawing;
@@ -242,6 +259,26 @@ describe('DrawingsListPanelComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledOnceWith('drawing-Id');
       expect(detachedGraphicalTakeOffStore.updateSelectedDrawing).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onCdkVirtualScrollViewportResize', () => {
+    it('should re-render cdkVirtualScrollViewport if it exists', () => {
+      createComponent();
+      spyOn(component.cdkVirtualScrollViewport, 'checkViewportSize');
+
+      component.onCdkVirtualScrollViewportResize();
+
+      expect(component.cdkVirtualScrollViewport.checkViewportSize).toHaveBeenCalled();
+    });
+
+    it('should not throw if cdkVirtualScrollViewport is not set (before view init)', () => {
+      fixture = TestBed.createComponent(DrawingsListPanelComponent);
+      component = fixture.componentInstance;
+
+      expect(() => {
+        component.onCdkVirtualScrollViewportResize();
+      }).not.toThrow();
     });
   });
 });

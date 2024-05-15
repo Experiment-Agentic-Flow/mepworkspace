@@ -18,6 +18,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -35,7 +36,6 @@ import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -96,6 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
+  featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -127,7 +128,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
           const searchConfigs = this.contentProviderFactory.contentProviders$.pipe(
             map((providers) =>
               providers
-                .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
+                .filter(
+                  (provider) =>
+                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies
+                )
                 .map((provider) => provider.contentSearchConfig)
             )
           );

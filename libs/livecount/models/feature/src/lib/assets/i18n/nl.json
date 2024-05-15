@@ -13,14 +13,18 @@
       "inProgress": "In uitvoering",
       "complete": "Gereed"
     },
-    "addModels": "Modellen toevoegen",
-    "addModelsTo": "Voeg modellen van de documentmanager toe aan",
-    "canSelectMoreFiles": ". U kunt meer dan één bestand tegelijk selecteren.",
+    "addModel": "Model toevoegen",
+    "addModelTo": "Voeg model toe aan",
+    "canSelectMoreFiles": ". Er kan slechts één model tegelijk worden toegevoegd.",
     "modelName": "Modelnaam",
-    "modelsSelected": "modellen geselecteerd",
     "cancel": "Annuleren",
     "close": "Sluiten",
     "delete": "Verwijderen",
+    "continue": "Doorgaan",
+    "selectItemTypes":{
+      "title": "Selecteer itemtypen",
+      "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
+    },
     "selectContextMenu": {
       "all": "Alle"
     },

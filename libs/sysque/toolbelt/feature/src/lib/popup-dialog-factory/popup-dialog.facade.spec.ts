@@ -38,6 +38,12 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of DuplicateSystemDialog', () => {
+    const dialogName = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should create an instance of RemoveSystemDialog', () => {
     const dialogName = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
@@ -100,6 +106,18 @@ describe('createDialog', () => {
 
   it('should create an instance of SpecificationSettingsDialog', () => {
     const dialogName = GlobalConstants.SPECIFICATION_SETTINGS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of cable tray AddFamilyInformationDialog', () => {
+    const dialogName = GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of conduit AddFamilyInformationDialog', () => {
+    const dialogName = GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });

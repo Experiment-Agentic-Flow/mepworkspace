@@ -9,7 +9,8 @@ import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/
 import { ShiftElementReturnCodes } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-return-codes';
 
 export interface IToolbeltFacade {
-  sendPopupRoutingAction(itemName: any, width: number, height: number): unknown;
+  sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void
+  sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   sendRequest(arg0: string): any;
   showWindow(): any;
   selectProcessFitting(): Observable<BooleanObject>;

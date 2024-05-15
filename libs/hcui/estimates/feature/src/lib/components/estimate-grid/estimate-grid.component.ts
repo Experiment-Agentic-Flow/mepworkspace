@@ -32,7 +32,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   projectId: string;
 
   isCreateEstimatePopUpVisible: boolean;
-  isDuplicateEstimatePopUpVisible: boolean;
 
   autoCreateEstimateQueryParams: {
     estimateId: string;

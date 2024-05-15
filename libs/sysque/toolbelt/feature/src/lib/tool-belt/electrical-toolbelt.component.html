@@ -5,9 +5,10 @@
     (onProcessToggleChange)="onProcessToggleChange($event)"
   ></sysque-switch-with-label-v>
   
-  <div [style.pointer-events]="processingEnabled ? 'none' : 'auto'">
+  <div [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
     <sysque-switch-with-label-v
       [label]="'Process Fittings Only'"
+      [value]="this.processFittings"
       (onProcessToggleChange)="onProcessToggleChange($event)"
     ></sysque-switch-with-label-v>
 
@@ -22,7 +23,7 @@
     <sysque-rotate-segment [emitRotationValue]="emitRotationValue"></sysque-rotate-segment>
   </div>
 
-  <div class="list-container" [style.pointer-events]="processingEnabled ? 'none' : 'auto'">
+  <div class="list-container" [style.pointer-events]="processingEnabled ? 'auto' : 'none'">
     <div class="flex flex-row accordion" id="toolBeltAccordion">
       <div class="card" *ngFor="let data of toolItems; let i = index">
         <div

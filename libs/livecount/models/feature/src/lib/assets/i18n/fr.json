@@ -13,14 +13,18 @@
         "inProgress": "En cours",
         "complete": "Terminé"
       },
-      "addModels": "Ajouter des modèles",
-      "addModelsTo": "Ajouter des modèles du gestionnaire de documents à",
-      "canSelectMoreFiles": ". Vous pouvez sélectionner plusieurs fichiers à la fois.",
+      "addModel": "Ajouter un modèle",
+      "addModelTo": "Ajouter le modèle à",
+      "canSelectMoreFiles": ". Un seul modèle peut être ajouté à la fois.",
       "modelName": "Nom du modèle",
-      "modelsSelected": "modèles sélectionnés",
       "cancel": "Annuler",
       "close": "Fermer",
       "delete": "Supprimer",
+      "continue": "Continuer",
+      "selectItemTypes":{
+        "title": "Sélectionnez les types d'éléments",
+        "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
+      }, 
       "selectContextMenu": {
         "all": "Tous"
       },

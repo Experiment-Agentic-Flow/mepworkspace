@@ -25,7 +25,11 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE, response);
   }
 
-  public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
-  }
+    public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+    }
+
+    public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
+        this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+    }
 }

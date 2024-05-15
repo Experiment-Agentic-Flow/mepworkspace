@@ -202,8 +202,15 @@ describe('ElectricalSettingsFacade', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: undefined,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

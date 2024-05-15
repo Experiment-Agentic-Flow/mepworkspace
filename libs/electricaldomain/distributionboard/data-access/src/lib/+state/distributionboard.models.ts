@@ -3,7 +3,7 @@
  */
 
 import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
-  SelectionOptions } from "../../../../../common/data-access/src/lib/common.models";
+  SelectionOptions, CorePhase } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface DistributionBoardEntity {
   currentState?: ViewDistributionBoard | null;
@@ -28,6 +28,7 @@ export interface DistributionBoardOptions {
   phase?: SelectionOptions<Phase>;
   noOfWays?: NumberOptions;
   diversity?: DiversityOptions;
+  circuits?: Circuit[];
 }
 
 export interface Diversity {
@@ -37,6 +38,14 @@ export interface Diversity {
   boardDiversities?: DiversityDictionary;
   demandThreshold?: DemandThreshold;
   voltageDropReserveInPercent?: number;
+}
+
+export interface Circuit {
+  ways?: number;
+  phase?: CorePhase;
+  circuitId?: string;
+  id?: string;
+  componentTypeDisplayName?: string;
 }
 
 export interface DiversityOptions {

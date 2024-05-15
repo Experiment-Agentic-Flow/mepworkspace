@@ -15,8 +15,8 @@ import {
   GetReturnCodeAfterExportSuccess,
   GetVisibleInvisibleSystems,
   GetVisibleInvisibleSystemsSuccess,
-  openImportSystemDialogAction,
-  openImportSystemDialogActionSuccess,
+  onSystemManagerItemClickAction,
+  onSystemManagerItemClickActionSuccess,
 } from './system-manager-actions';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
@@ -28,7 +28,7 @@ describe('SystemManagerEffects', () => {
   backendService.getVisibleInvisibleSystems = jest.fn();
   backendService.onExportButtonClicked = jest.fn();
   backendService.browseClick = jest.fn();
-  backendService.openImportSystemDialog = jest.fn();
+  backendService.onSystemManagerItemClick = jest.fn();
   
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -77,12 +77,12 @@ describe('SystemManagerEffects', () => {
     });
   });
 
-  it('should dispatch openImportSystemDialogActionSuccess after the dialog is opened', () => {
-    actions$ = of(openImportSystemDialogAction({ width: 100, height: 100 }));
-    const spy = jest.spyOn(backendService, 'openImportSystemDialog');
+  it('should dispatch onSystemManagerItemClickActionSuccess after the dialog is opened', () => {
+    actions$ = of(onSystemManagerItemClickAction({ route: 'abc', width: 100, height: 100 }));
+    const spy = jest.spyOn(backendService, 'onSystemManagerItemClick');
 
-    effects.openImportSystemDialogAction$.subscribe((res) => {
-      expect(res).toEqual(of(openImportSystemDialogActionSuccess()));
+    effects.onSystemManagerItemClickAction$.subscribe((res) => {
+      expect(res).toEqual(of(onSystemManagerItemClickActionSuccess()));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

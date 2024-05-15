@@ -8,15 +8,15 @@ import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/model
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
   const stringRows = inputString.trim().split(',');
- 
+
   const result: SysqueSizeRangeItemsVM[] = [];
 
   for (let j = 0; j < stringRows.length; j++) {
-    const data : SysqueSizeRangeItemsVM = { id: j };
-    if(stringRows[j].includes('*')) {
+    const data: SysqueSizeRangeItemsVM = { id: j };
+    if (stringRows[j].includes('*')) {
       data.isChecked = 0;
       stringRows[j] = stringRows[j].replace('*', '');
-    }else{
+    } else {
       data.isChecked = 1;
     }
     const rows = stringRows[j].trim().split('x');
@@ -45,7 +45,7 @@ export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: 
       if (j !== Object.keys(data).length - 2) {
         outputString += 'x';
       }
-      if(data.isChecked === 0){
+      if (data.isChecked === 0) {
         outputString += '*';
       }
     }
@@ -80,3 +80,113 @@ export function getCableTrayConnectors(): connectorDescription[] {
 }
 
 //#endregion
+
+//#region Conduit
+export function convertConduitStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
+  const stringRows = inputString.trim().split(',');
+
+  const result: SysqueSizeRangeItemsVM[] = [];
+
+  for (let j = 0; j < stringRows.length; j++) {
+    const data: SysqueSizeRangeItemsVM = { id: j };
+    if (stringRows[j].includes('*')) {
+      data.isChecked = 0;
+      stringRows[j] = stringRows[j].replace('*', '');
+    } else {
+      data.isChecked = 1;
+    }
+    const rows = stringRows[j].trim().split('x');
+
+    for (let i = 0; i < rows.length; i++) {
+      data[`Diameter${i + 1}`] = Number(rows[i]);
+    }
+
+    result.push(data);
+  }
+
+  return result;
+}
+
+export function convertConduitSysqueSizeRangeVMToString(sysqueSizeRangeItems: SysqueSizeRangeItemsVM[]): string {
+  let outputString = '';
+
+  for (let i = 0; i < sysqueSizeRangeItems.length; i++) {
+    const data = sysqueSizeRangeItems[i];
+    let isFirstDiameter = true;
+
+    for (const key in data) {
+      if (key.startsWith('Diameter')) {
+        if (!isFirstDiameter) {
+          outputString += 'x';
+        }
+        outputString += `${data[key]}`;
+        isFirstDiameter = false;
+      }
+    }
+
+    if (data.isChecked === 0) {
+      outputString += '*';
+    }
+
+    if (i !== sysqueSizeRangeItems.length - 1) {
+      outputString += ',';
+    }
+  }
+
+  return outputString;
+}
+
+export function getConduitConnectors(): connectorDescription[] {
+  return [{
+    connector: 'Male Threads',
+    connectsTo: 'Female Threads',
+    notation: 100
+  },
+  {
+    connector: 'Female Threads',
+    connectsTo: 'Male Threads',
+    notation: 101
+  },
+  {
+    connector: 'Compression Male',
+    connectsTo: 'Compression Female',
+    notation: 102
+  },
+  {
+    connector: 'Compression Female',
+    connectsTo: 'Compression Male',
+    notation: 103
+  },
+  {
+    connector: 'PVC Plain',
+    connectsTo: 'PVC Socket',
+    notation: 104
+  },
+  {
+    connector: 'PVC Socket',
+    connectsTo: 'PVC Plain',
+    notation: 105
+  },
+  {
+    connector: 'Plain',
+    connectsTo: 'Bell',
+    notation: 106
+  },
+  {
+    connector: 'Bell',
+    connectsTo: 'Plain',
+    notation: 107
+  },
+  {
+    connector: 'Knockout Male',
+    connectsTo: 'Knockout Female',
+    notation: 108
+  },
+  {
+    connector: 'Knockout Female',
+    connectsTo: 'Knockout Male',
+    notation: 109
+  }
+  ] as connectorDescription[];
+}
+

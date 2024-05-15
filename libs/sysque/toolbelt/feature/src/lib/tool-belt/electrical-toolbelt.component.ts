@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -41,6 +41,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   dockedState = new SysqueElectricalState();
   selectedCategory: string = '';
   public showNonStandard = false;
+  public processFittings = false;
   public selectedItem: ToolItem;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
@@ -68,6 +69,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public onProcessToggleChange(event: any) {
     if (event[0] === GlobalConstants.ProcessFittingsOnlyKey) {
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+      this.processFittings = event[1];
       this.selectedCategory = this.dockedState.selectedCategory;
       this.facade.updateOnlyFitting(this.selectedCategory, event[1] as boolean);
     } else if (event[0] === GlobalConstants.ShowNonStandard && event[1] !== undefined) {
@@ -132,6 +134,14 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   public showSysquePopup(item: ToolItem): void {
+    const dialogConstants = [
+      GlobalConstants.FIELDFAB_MARKS_DIALOG,
+      GlobalConstants.CONDUITRUN_EDIT_DIALOG,
+      GlobalConstants.ALIGN_COUPLINGS_DIALOG,
+      GlobalConstants.OBJECT_UNITE_DIALOG,
+      GlobalConstants.SPECIFICATION_SETTINGS_DIALOG,
+      GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
+    ];
     if (this.isItemDisabled(item)) {
       return;
     }
@@ -139,16 +149,12 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
-    } else if (
-      item.itemName === GlobalConstants.FIELDFAB_MARKS_DIALOG ||
-      item.itemName === GlobalConstants.CONDUITRUN_EDIT_DIALOG ||
-      item.itemName === GlobalConstants.ALIGN_COUPLINGS_DIALOG ||
-      item.itemName === GlobalConstants.OBJECT_UNITE_DIALOG ||
-      item.itemName === GlobalConstants.CONFIGURATION_EXPORT_DIALOG
-    ) {
-      this.facade.sendPopupRoutingAction(item.itemName, 0, 0);
+      const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
+    } 
+    if (dialogConstants.includes(item.itemName)) {
+      let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+      this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
 

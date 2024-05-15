@@ -4,7 +4,7 @@
 ::ng-deep {
   .add-new-bom-dropdown:not(.ignore-overrides) {
     margin-top: 4px;
-    z-index: 9999 !important;
+    z-index: 15001 !important; /* in front of .dx-overlay-wrapper */
 
     .ng-select-container {
       height: 36px;
