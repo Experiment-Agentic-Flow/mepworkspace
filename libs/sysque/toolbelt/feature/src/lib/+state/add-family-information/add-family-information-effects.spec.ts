@@ -9,7 +9,7 @@ import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 describe('FamilyInformationEffects', () => {
     let actions$: Observable<any>;
@@ -37,7 +37,7 @@ describe('FamilyInformationEffects', () => {
     });
 
     it('should dispatch GetAddFamilyInformationDialogTypeSuccess action on successful GetAddFamilyInformationDialogType action', () => {
-        const inputData = new InputData({} as Item);
+        const inputData = new InputData({} as IFamilyInformationItem);
         actions$ = of(GetAddFamilyInformationDialogType({ data: inputData }));
         const spy = jest.spyOn(familyInformationService, 'getAddFamilyInformationDialogType');
         effects.getAddFamilyInformationDialogType$.subscribe((res) => {
@@ -47,7 +47,7 @@ describe('FamilyInformationEffects', () => {
     });
 
     it('should not dispatch GetAddFamilyInformationDialogTypeSuccess action on failed GetAddFamilyInformationDialogType action', () => {
-        const inputData = new InputData({} as Item);
+        const inputData = new InputData({} as IFamilyInformationItem);
         actions$ = of(GetAddFamilyInformationDialogType({ data: inputData }));
         const spy = jest.spyOn(familyInformationService, 'getAddFamilyInformationDialogType');
         familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of(null));
@@ -58,7 +58,7 @@ describe('FamilyInformationEffects', () => {
     });
 
     it('should dispatch SaveFamilyInformationInXmlSuccess action on successful SaveFamilyInformationInXml action', () => {
-        const item = {} as Item;
+        const item = {} as IFamilyInformationItem;
         actions$ = of(SaveFamilyInformationInXml({ item: item }));
         const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
         effects.saveFamilyInformationInXml$.subscribe((res) => {
@@ -68,7 +68,7 @@ describe('FamilyInformationEffects', () => {
     });
 
     it('should not dispatch SaveFamilyInformationInXmlSuccess action on failed SaveFamilyInformationInXml action', () => {
-        const item = {} as Item;
+        const item = {} as IFamilyInformationItem;
         actions$ = of(SaveFamilyInformationInXml({ item: item }));
         const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
         familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(null));

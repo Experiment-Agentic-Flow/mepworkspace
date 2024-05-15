@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
@@ -293,13 +293,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Edit: {
-        item.isFromEdit = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromEdit = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
-        item.isFromDuplicate = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromDuplicate = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Delete: {

@@ -11,6 +11,7 @@ import { AddFamilyInformationReturnCodes } from "../../../models/family-informat
 import { of } from "rxjs";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -75,7 +76,7 @@ describe('AddFamilyInformation', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: ''
-  };
+  } as IFamilyInformationItem;
 
   const response = {
     Data: {
@@ -256,11 +257,6 @@ describe('AddFamilyInformation', () => {
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 }, { id: 2, isChecked: 0 }]);
   });
 
-  it('should not call saveFamilyInformationInXml when validateInput returns false', () => {
-    component.doneClick();
-    expect(addFamilyInformationFacade.saveFamilyInformationInXml).not.toHaveBeenCalled();
-  });
-
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.item.name = '';
     component.doneClick();
@@ -271,6 +267,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.item.name = 'test';
+    component.isLengthVisible = true;
     component.item.length = '0';
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();

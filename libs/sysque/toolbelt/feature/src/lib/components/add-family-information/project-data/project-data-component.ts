@@ -5,9 +5,8 @@
 import { Component, Inject, Input, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
-import { Observable, Subscription } from 'rxjs';
+import { IFamilyInformationItem, Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Observable } from 'rxjs';
 import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
@@ -31,8 +30,8 @@ export class ProjectDataComponent implements OnInit {
   public currentCategory: string;
   public isOpened = false;
   public isPushCheckBoxVisible = false;
-  public item: Item;
-
+  public item: IFamilyInformationItem;
+  
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   public ngOnInit(): void {

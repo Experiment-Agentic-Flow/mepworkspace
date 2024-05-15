@@ -11,7 +11,7 @@ import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/l
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 
 @Component({
@@ -52,7 +52,7 @@ export class CableTrayFamilyInformation implements OnInit {
     public wallTypeButtonInfo: SysqueSwitchButtonVM;
     public dataGrid: SysqueSizeRangeVM;
 
-    public item: Item;
+    public item: IFamilyInformationItem;
     private alertHeight = 885;
     private withoutAlertHeight = 815;
 
@@ -153,7 +153,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
     private connectorsInit(): void {
         const itemConnectors = this.item.connectors;
-        if (itemConnectors === undefined || itemConnectors === null || itemConnectors === '') {
+        if (!itemConnectors) {
             return;
         }
         this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
@@ -327,7 +327,7 @@ export class CableTrayFamilyInformation implements OnInit {
             this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
             return false;
         }
-        if (Number(this.item.length) <= 0) {
+        if (this.isLengthVisible && Number(this.item.length) <= 0) {
             this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
             return false;
         }
@@ -365,7 +365,7 @@ export class CableTrayFamilyInformation implements OnInit {
         return this.item.unit === GlobalConstants.METRIC;
     }
 
-    private setFamilyInformationData(data: AddFamilyInformationData, item: Item): void {
+    private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
         item.serviceTypes = data.ServiceTypes;
         item.electricalType = data.ElectricalType;
         item.isClearence = data.IsClearance;

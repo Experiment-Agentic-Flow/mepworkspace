@@ -8,7 +8,7 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 
 import { Observable, of } from "rxjs";
 import { AddFamilyInformationReturnCodes, InputData } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 
 @Injectable({
     providedIn: 'root'
@@ -21,7 +21,7 @@ export class FamilyInformationService {
         return of('OK');
     }
 
-    public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
+    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
         const result = this.messageHandler.sendRequest(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]);
         return of(result as AddFamilyInformationReturnCodes);
     }
