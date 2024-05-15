@@ -1,6 +1,5 @@
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as FeatureFlagsActions from './feature-flags.actions';
-import * as FeatureFlagsActions from './feature-flags.actions';
 import { FeatureFlagsState, reducer } from './feature-flags.reducer';
 describe('Feature Flags Reducer', () => {
   let storeState;
