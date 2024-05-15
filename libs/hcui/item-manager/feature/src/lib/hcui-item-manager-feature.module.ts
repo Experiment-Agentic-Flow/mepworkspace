@@ -63,7 +63,7 @@ export const itemManagerRoutes: Route[] = [
     children: [
       {
         path: '',
-        redirectTo: 'item-library',
+        redirectTo: 'item-library-old',
         pathMatch: 'full',
       },
       {
@@ -89,7 +89,7 @@ export const itemManagerRoutes: Route[] = [
         },
       },
       {
-        path: 'item-library/folders/:folderId',
+        path: 'item-library-old/folders/:folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
@@ -100,7 +100,7 @@ export const itemManagerRoutes: Route[] = [
         },
       },
       {
-        path: 'item-library/lists/:listId',
+        path: 'item-library-old/lists/:listId',
         pathMatch: 'full',
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
@@ -111,7 +111,7 @@ export const itemManagerRoutes: Route[] = [
         },
       },
       {
-        path: 'item-library',
+        path: 'item-library-old',
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
