@@ -24,8 +24,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/hcui/takeoff/estimate-assemblies/data-access/jest.config.ts",
-        "tsConfig": "libs/hcui/takeoff/estimate-assemblies/data-access/tsconfig.spec.json",
-        "passWithNoTests": false
+        "tsConfig": "libs/hcui/takeoff/estimate-assemblies/data-access/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-assemblies-data-access"]
     }
