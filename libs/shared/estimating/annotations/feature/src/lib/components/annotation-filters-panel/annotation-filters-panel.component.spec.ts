@@ -17,11 +17,9 @@ describe('AnnotationFiltersPanelComponent', () => {
 
   beforeEach(async () => {
     annotationFiltersService = MockService(AnnotationFiltersService);
-    //spyOnAllFunctions(annotationFiltersService);
     annotationFiltersService.baseFilters$ = of(new AnnotationFilterState());
 
     annotationsFacade = MockService(AnnotationsFacade);
-    //spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
 
     await TestBed.configureTestingModule({

@@ -27,7 +27,6 @@ describe('AnnotationPropertiesComponent', () => {
 
   beforeEach(async () => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    //spyOnAllFunctions(annotationObjectInfo);
 
     stateService = MockService(StateService);
 
@@ -36,7 +35,6 @@ describe('AnnotationPropertiesComponent', () => {
       isAnnotationDetailsPanelPinned$: of(true),
       selectedAnnotationGroups$: of([]),
     });
-    //spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       imports: [

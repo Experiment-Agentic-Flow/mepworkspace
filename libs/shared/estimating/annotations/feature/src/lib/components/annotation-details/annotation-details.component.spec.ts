@@ -50,10 +50,8 @@ describe('AnnotationDetailsComponent', () => {
       selectedAnnotationId$: EMPTY,
       selectedAnnotationSegmentDetails$: EMPTY,
     });
-    //spyOnAllFunctions(annotationsFacade);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    //spyOnAllFunctions(annotationObjectInfo);
 
     stateService = MockService(StateService, {
       selectedDrawing$: EMPTY,

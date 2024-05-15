@@ -18,7 +18,6 @@ describe('AnnotationFlyoutComponent', () => {
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
-    //spyOnAllFunctions(annotationsFacade);
     annotationsFacade.currentAnnotation$ = EMPTY;
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
