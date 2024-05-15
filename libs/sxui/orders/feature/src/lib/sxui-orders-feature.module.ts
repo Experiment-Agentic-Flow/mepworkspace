@@ -124,6 +124,7 @@ export const ordersFeatureRoutes: Route[] = [
     OrderErpSyncStatusCellTemplateComponent,
     OrderTotalCostCellTemplateComponent,
     ComparisonItemComponent,
+    ComponentNameCellTemplateComponent,
     ShowMoreComponent
   ],
   exports: [
