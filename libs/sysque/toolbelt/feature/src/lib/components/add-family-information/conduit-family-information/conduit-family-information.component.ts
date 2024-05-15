@@ -11,7 +11,7 @@ import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/l
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 
 @Component({
@@ -52,7 +52,7 @@ export class ConduitFamilyInformation implements OnInit {
   public panelCircuitButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
 
-  public item: Item;
+  public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
@@ -126,7 +126,7 @@ export class ConduitFamilyInformation implements OnInit {
       }
     );
 
-    if (this.item.IsEquipment) {
+    if (this.item.isEquipment) {
       this.propertiesListItems.push(
         {
           label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
@@ -174,7 +174,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   private connectorsInit(): void {
     const itemConnectors = this.item.connectors;
-    if (itemConnectors === undefined || itemConnectors === null || itemConnectors === '') {
+    if (!itemConnectors) {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
@@ -323,8 +323,38 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public doneClick(): void {
-
+    if (!this.validateInput()) {
+      return;
   }
+  const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+  result.subscribe(response => {
+      if (response == AddFamilyInformationReturnCodes.Success) {
+          this.addFamilyInformationFacade.sendClosePopupAction();
+      } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
+          this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.IdError) {
+          this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
+          this.showAlert(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
+          this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
+          this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+      }
+  });
+  }
+
+  public validateInput(): boolean {
+    if (this.item.name === '') {
+        this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
+        return false;
+    }
+    if (this.isLengthVisible && Number(this.item.length) <= 0) {
+        this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+        return false;
+    }
+    return true;
+}
 
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
@@ -357,7 +387,7 @@ export class ConduitFamilyInformation implements OnInit {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
-  private setFamilyInformationData(data: AddFamilyInformationData, item: Item): void {
+  private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
     item.serviceTypes = data.ServiceTypes;
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
@@ -385,7 +415,7 @@ export class ConduitFamilyInformation implements OnInit {
     }
     item.panelCircuitChecked = data.PanelCircuitChecked;
     if (this.isAddDefaultItem()) {
-      item.IsEquipment = data.IsEquipment;
+      item.isEquipment = data.IsEquipment;
     }
   }
 }

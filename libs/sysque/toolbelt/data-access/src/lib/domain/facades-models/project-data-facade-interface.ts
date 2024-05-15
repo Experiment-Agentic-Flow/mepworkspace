@@ -3,14 +3,14 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { Item, Param } from '../item';
+import { IFamilyInformationItem, Param } from '../item';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 
 export interface IProjectDataFacade {
   closeWindow(): void;
   getStorage(key: string): SysqueElectricalState;
-  getFamilyInformationResponse(): Item;
+  getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
 }
 

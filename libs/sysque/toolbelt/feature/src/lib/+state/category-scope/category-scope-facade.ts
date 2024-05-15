@@ -8,7 +8,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { BehaviorSubject } from 'rxjs';
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper//tooltip-item-info';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -107,11 +107,14 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
   }
 
-  public getAddFamilyInformationDialogType(item: Item): void {
+  public getAddFamilyInformationDialogType(item: IFamilyInformationItem): void {
     //set selected system
     const selectedSystem =
       this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
     item.systemName = selectedSystem;
+    const selectedCategory =
+      this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedCategory ?? '';
+      item.category = selectedCategory;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);
