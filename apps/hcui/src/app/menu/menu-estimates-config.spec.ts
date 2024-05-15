@@ -8,7 +8,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MyContentMenuService } from '../services/my-content-menu.service';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
@@ -82,10 +81,6 @@ describe('MenuEstimatesConfig', () => {
     },
   };
 
-  const myDistributorsMenuServiceStub = {
-    distributorManagement$: of([]),
-  };
-
   const myContentMenuServiceStub = {
     myContentManagement$: of({ id: 'menuMycontent' } as Menu),
   };
@@ -118,10 +113,6 @@ describe('MenuEstimatesConfig', () => {
       providers: [
         MenuEstimatesConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
-        {
-          provide: MyDistributorsMenuService,
-          useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
-        },
         {
           provide: MyContentMenuService,
           useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
@@ -332,9 +323,6 @@ describe('MenuEstimatesConfig', () => {
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of("projectId");
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(false);
 
     const subject = TestBed.inject(MenuEstimatesConfig);
 

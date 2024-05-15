@@ -6,14 +6,12 @@ import {
 } from '@hcworkspace/shared/application-settings/data-access';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { StoreModule } from '@ngrx/store';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MyContentMenuService } from '../services/my-content-menu.service';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
@@ -36,10 +34,6 @@ describe('MenuProjectsConfig', () => {
     allEstimates() {
       return { id: 'menuAllEstimates' } as Menu;
     },
-  };
-
-  const myDistributorsMenuServiceStub = {
-    distributorManagement$: of([]),
   };
 
   const myContentMenuServiceStub = {
@@ -65,23 +59,12 @@ describe('MenuProjectsConfig', () => {
           useFactory: () => MockService(MenuDefinition, menuDefinitionOverrides),
         },
         {
-          provide: MyDistributorsMenuService,
-          useFactory: () => MockService(MyDistributorsMenuService, myDistributorsMenuServiceStub),
-        },
-        {
           provide: MyContentMenuService,
           useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
         {
           provide: AllEstimatesMenuService,
           useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),
-        },
-        {
-          provide: LicenseFacade,
-          useFactory: () =>
-            MockService(LicenseFacade, {
-              featureDistributorManagement$: of(false),
-            }),
         },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         { provide: LoggerConfigService, useValue: {} },
@@ -106,7 +89,7 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom.length).toEqual(3);
   });
 
   using
@@ -114,9 +97,6 @@ describe('MenuProjectsConfig', () => {
     .it(
       'should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
       (hasProjectAttachmentsFeature, projectId) => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDistributorManagement$ = of(false);
-
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.selectedProjectId$ = of(projectId);
 
@@ -129,7 +109,7 @@ describe('MenuProjectsConfig', () => {
 
         expect(emissions[0].menuTop.length).toEqual(5);
         expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-        expect(emissions[0].menuBottom.length).toEqual(2);
+        expect(emissions[0].menuBottom.length).toEqual(3);
       }
     );
 
@@ -154,9 +134,6 @@ describe('MenuProjectsConfig', () => {
   });
 
   it(`should not include the attachments menu when projectId is 'noproject'`, () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDistributorManagement$ = of(false);
-
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of('noproject');
 
@@ -185,6 +162,6 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(5);
     expect(emissions[0].menuTop[3].link).toEqual('/123456/estimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuBottom.length).toEqual(2);
+    expect(emissions[0].menuBottom.length).toEqual(3);
   });
 });
