@@ -5,6 +5,8 @@
 import { InjectionToken } from '@angular/core';
 import { BooleanObject } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
+import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { ShiftElementReturnCodes } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-return-codes';
 
 export interface IToolbeltFacade {
   sendPopupRoutingAction(itemName: any, width: number, height: number): unknown;
@@ -13,7 +15,10 @@ export interface IToolbeltFacade {
   selectProcessFitting(): Observable<BooleanObject>;
   getProcessStatus(): void;
   updateOnlyFitting(categoryName: string, isChecked: boolean): void;
-  selectOnlyUpdatedFitting(): Observable<BooleanObject>;
+  showNonStandard(isShowNonStandard: boolean): Observable<boolean>;
+  rotateElement(rotateValue: number, rotateDirection: string): RotationElementReturnCodes;
+  shiftElement(shiftDirection: string): ShiftElementReturnCodes;
+  processEnable(isEnable: boolean): void;
   updateLocalStorage(key: string, value: any): any;
   getLocalStorage(key: string): any;
 }

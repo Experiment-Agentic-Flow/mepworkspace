@@ -7,9 +7,12 @@ import { IToolbeltFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
 import { getProcessFittingStatus, sendPopupRoutingAction, updateOnlyFitting } from '../toolbelt.actions';
 import { BackendService, LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src';
-import { Observable } from 'rxjs';
-import { selectOnlyFitting, selectProcessFittStatus } from '../tool-belt.selector';
+import { Observable, of } from 'rxjs';
+import { selectProcessFittStatus } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
+import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { ShiftElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
@@ -18,7 +21,7 @@ export class ToolbeltFacade implements IToolbeltFacade {
     public backendService: BackendService,
     private localStorageService: LocalStorageService
   ) {}
-  
+
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
   }
@@ -47,12 +50,27 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  updateOnlyFitting(categoryName: string, isChecked: boolean): void {
-    if (categoryName && categoryName != '' && isChecked != undefined) {
-      this.store.dispatch(updateOnlyFitting({ categoryName, isChecked }));
-    }
+  public rotateElement(rotateValue: number, rotateDirection: string): RotationElementReturnCodes {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.RotateElement, [rotateValue, rotateDirection]);
   }
-  selectOnlyUpdatedFitting(): Observable<BooleanObject> {
-    return this.store.select(selectOnlyFitting);
+
+  public shiftElement(shiftDirection: string): ShiftElementReturnCodes {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ShiftElement, [shiftDirection]);
+  }
+
+  public processEnable(isEnabled: boolean): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ProcessEnable, [isEnabled]);
+  }
+
+  public updateOnlyFitting(categoryName: string, isChecked: boolean): void {
+    if (categoryName === undefined || isChecked === undefined) {
+      return;
+    }
+    this.store.dispatch(updateOnlyFitting({ categoryName, isChecked }));
+  }
+
+  public showNonStandard(isShowNonStandard: boolean): Observable<boolean> {
+    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.ShowNonStandardCall, [isShowNonStandard]);
+    return of(result);
   }
 }

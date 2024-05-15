@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RotateSegmentComponent } from './rotate-segment.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
@@ -15,6 +19,7 @@ describe('RotateSegmentComponent', () => {
 
     fixture = TestBed.createComponent(RotateSegmentComponent);
     component = fixture.componentInstance;
+    component.emitRotationValue = jest.fn();
     fixture.detectChanges();
   });
 
@@ -22,19 +27,14 @@ describe('RotateSegmentComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should updateRotationValue', () => {    
-    component.updateRotationValue({value: 5} );
+  it('should updateRotationValue', () => {
+    component.updateRotationValue({ value: 5 });
     expect(component.rotationValue).toBe(5);
-})
+  });
 
-it('should emitRotationCommand', () => { 
-  component.rotationValue = 4;   
-  component.emitRotationValue = jest.fn() ;
-  component.emitRotationCommand(RotationDirection.Left);
-  expect(component.rotationValue).toBe(4);
-  expect(component.direction).toBe(RotationDirection.Left);
-  expect(component.emitRotationValue).toHaveBeenCalledWith(4, RotationDirection.Left);
-
-})
-
+  it('should call emitRotationValue with the rotationValue and direction when emitRotationCommand is called', () => {
+    const direction = RotationDirection.Left;
+    component.emitRotationCommand(direction);
+    expect(component.emitRotationValue).toHaveBeenCalledWith(90, direction);
+  });
 });

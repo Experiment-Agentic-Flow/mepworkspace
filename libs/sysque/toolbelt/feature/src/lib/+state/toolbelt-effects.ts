@@ -235,8 +235,8 @@ export class ToolbeltEffects {
       ofType(updateOnlyFitting),
       switchMap((action) =>
         this.dataInitializerService
-          .updateOnlyFitting(action.categoryName, action.isChecked)
-          .pipe(map((data: BooleanObject) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
+          .onProcessFittingsOnly(action.categoryName, action.isChecked)
+          .pipe(map((data) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
       )
     );
   });

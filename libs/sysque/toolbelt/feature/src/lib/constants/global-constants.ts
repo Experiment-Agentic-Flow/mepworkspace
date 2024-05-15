@@ -313,7 +313,7 @@ export class GlobalConstants {
     public static GetPanelList: string = 'GetPanelList'
     public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded'
     public static UpdateIsClearance   : string = 'UpdateIsClearance'
-    public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting'
+    public static ProcessFittingsOnly: string = 'OnProcessFittingsOnly'
     public static rootPath: string= 'rootPath'
     public static SelectionExists: string = 'SelectionExists'
     public static DownloadFitting: string = 'DownloadFitting'
@@ -359,6 +359,10 @@ export class GlobalConstants {
     public static GetSystemsFromConfiguration = 'GetSystemsFromConfiguration';
     public static OnImportSystemsClick = 'OnImportSystemsClick';
     public static ImportSystemsLogic = 'ImportSystemsLogic';
+    public static RotateElement = 'OnRotateElement';
+    public static ShiftElement = 'OnShiftElement';
+    public static ProcessEnable = 'OnProcessingEnabled';
+    public static ShowNonStandardCall = 'OnShowNonStandard';
 
   //general Keys 
   public static ConduitId: string = 'ConduitId';
@@ -369,6 +373,11 @@ export class GlobalConstants {
   public static Place: string = 'Place';
   public static Conduit: string = 'Conduit';
   public static FieldFabConduit: string = 'FieldFabConduit';
+  public static ProcessFittingsOnlyKey: string = 'Process Fittings Only';
+  public static ShowNonStandard: string = 'Show Non Standard';
+  public static ProcessEnabled: string = 'Processing Enabled';
+  public static Left: string = 'Left';
+  public static Right: string = 'Right';
 
     //Keys for right click menu options
     public static DownloadLatestFitting: string = 'download latest fitting';
@@ -449,6 +458,11 @@ export class GlobalConstants {
   public static BodyForErrorDefaultPosition: string = 'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition: string = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+  public static ProcessEnabledStop: string = 'To resume, toggle “Processing Enabled” in your Toolbelt';
+  public static ProcessEnabledTitle: string = 'Processing is paused';
+  public static AssemblySelected: string = 'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
+  public static RotateElementIncorrectStructure: string = 'Please select proper structure for rotation.';
+  public static ShiftElementFieldFabSelected: string = "Can't move FieldFabConduit.";
 
   //Keys for messages for Apply Panel/Circuit Data from toolbelt
   public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';

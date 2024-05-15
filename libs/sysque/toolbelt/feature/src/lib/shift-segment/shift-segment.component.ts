@@ -1,5 +1,8 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Output } from '@angular/core';
-import { ShiftAction } from '../models/shift-action';
 
 @Component({
   selector: 'sysque-shift-segment',
@@ -7,9 +10,9 @@ import { ShiftAction } from '../models/shift-action';
   styleUrls: ['./shift-segment.component.scss'],
 })
 export class ShiftSegmentComponent {
-    @Output() emitShiftValue: EventEmitter<ShiftAction> = new EventEmitter<ShiftAction>(); ;
-    
-    emitShiftCommand(update:ShiftAction){
-      this.emitShiftValue.emit(update);
-    }
+  @Output() emitShiftValue = new EventEmitter<any>();
+
+  emitShiftCommand(shiftDirection: string) {
+    this.emitShiftValue.emit(shiftDirection);
+  }
 }
