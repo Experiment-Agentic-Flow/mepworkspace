@@ -426,7 +426,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$),
       switchMap(([action, companySettings, featureNewCompanyWBSPage]) => {
         const treesToCreate: { treeId: string; treeName: string }[] = [];
-        if(!featureNewCompanyWBSPage) {
+        if (!featureNewCompanyWBSPage) {
           return this.organizerService.listTrees(action.forestId).pipe(
             map((result) => {
               action.referenceTreeIdNameList.forEach((referenceTree) => {
@@ -459,11 +459,24 @@ export class WbsEffects {
             )
           );
         } else {
-          return this.wbsService.listCategories(action.forestId).pipe(
+          const loadTreesRequests: Observable<WbsTreeResponse>[] = [];
+
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
+            let tree = this.wbsService.getCategory(
+              treeInformation.treeId,
+              action.forestId);
+
+              treesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              loadTreesRequests.push(tree);
+          });
+
+          return zip(...loadTreesRequests).pipe(
             map((result) => {
-              action.referenceTreeIdNameList.forEach((referenceTree) => {
-                if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
-                  treesToCreate.push(referenceTree);
+
+              result.forEach((tree) => {
+                if (!!tree) {
+                  const treeIndex = treesToCreate.findIndex((treeToRemove)=> treeToRemove.treeId === tree.id);
+                  treesToCreate.splice(treeIndex, 1);
                 }
               });
 
@@ -475,6 +488,7 @@ export class WbsEffects {
                   existingTrees: result
                 });
               }
+
               return WbsActions.setCustomerTrees({
                 customerTrees: result,
               });
@@ -489,7 +503,7 @@ export class WbsEffects {
                 })
               )
             )
-          );
+          )
         }
       })
     )
