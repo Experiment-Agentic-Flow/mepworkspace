@@ -77,30 +77,8 @@ describe('AddFittingPopupComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    pushParameters: "",
-    csvName: '',
-    centerRadius: '',
-    height: '',
-    material: '',
-    panelCircuitChecked: false,
-    totalBendRun: '',
-    addedWireLength: '',
-    IsEquipment: false
+    centerRadius: "",
+    height: ""
   };
 
   beforeEach(async () => {
