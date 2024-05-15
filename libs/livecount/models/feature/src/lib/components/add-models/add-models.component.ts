@@ -90,12 +90,13 @@ export class AddModelsComponent {
       
   }
 
-  closeSelectItemModel(){
+  selectPropertiesModal(){
     this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
     this.isSelectPropertiesModalVisible = true;
   }
 
   closeSelectPropertiesModel(){
     this.isSelectPropertiesModalVisible = false;
+    this.close.emit();
   }
 }
