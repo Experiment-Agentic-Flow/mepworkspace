@@ -8,7 +8,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { BehaviorSubject } from 'rxjs';
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper//tooltip-item-info';
-import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -27,6 +27,7 @@ import { AddFittingsReceiveController } from '../../receive-controllers/add-fitt
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 
 @Injectable({
   providedIn: 'root',

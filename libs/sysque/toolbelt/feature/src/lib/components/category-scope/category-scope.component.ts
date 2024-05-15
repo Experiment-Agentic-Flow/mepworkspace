@@ -20,7 +20,7 @@ import {
 } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
@@ -39,6 +39,7 @@ import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
   selector: 'sysque-category-scope',

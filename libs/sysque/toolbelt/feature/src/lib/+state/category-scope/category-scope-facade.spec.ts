@@ -4,7 +4,7 @@
 
 import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
-import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
 import { MenuItemProperties } from '../../models/menu-item-properties';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -13,6 +13,7 @@ import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-i
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;

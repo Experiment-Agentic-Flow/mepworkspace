@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../components/add-family-information/add-family-information-types";
 
 export class InputData {
     itemType: string;

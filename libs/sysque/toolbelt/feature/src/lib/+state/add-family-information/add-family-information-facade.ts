@@ -8,13 +8,14 @@ import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRa
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
 import { selectSaveResponse } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
+
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {

@@ -4,7 +4,7 @@
 
 import { InjectionToken } from "@angular/core";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { IFamilyInformationItem } from "../item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
 

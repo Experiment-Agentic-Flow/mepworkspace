@@ -5,7 +5,7 @@
 import { Component, Inject, Input, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { IFamilyInformationItem, Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { Observable } from 'rxjs';
 import {
   IProjectDataFacade,

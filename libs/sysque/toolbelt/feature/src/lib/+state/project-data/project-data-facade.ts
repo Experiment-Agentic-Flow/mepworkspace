@@ -7,11 +7,12 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { IProjectDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { ProjectDataService } from '../../../../../utils/src';
 import { GlobalConstants } from '../../constants/global-constants';
-import { IFamilyInformationItem, Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param, ParamSize } from '../../components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+
 
 @Injectable({
   providedIn: 'root',

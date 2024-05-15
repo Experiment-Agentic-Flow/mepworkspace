@@ -6,9 +6,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDataComponent } from './project-data-component';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { of } from 'rxjs';
-import { IFamilyInformationItem, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { IFamilyInformationItem, Param, Parameters } from '../add-family-information-types';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
