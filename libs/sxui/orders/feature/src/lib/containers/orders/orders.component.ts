@@ -689,7 +689,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
       this.ordersFacade.orderDetailsChanged(this.order);
     }
 
-    if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
+    if(this.orderDetailsComponent?.supplierWasChanged || this.orderDetailsCardComponent && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
       this.order.isDigital = isDigital;
 
@@ -755,6 +755,10 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.saveOrder();
         }
       });
+  }
+
+  onSaveOrderBtnClick() {
+    this.saveOrder$.next();
   }
 
   private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {

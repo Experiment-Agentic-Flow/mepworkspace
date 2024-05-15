@@ -49,6 +49,8 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
     @Output() synOrderButtonClicked = new EventEmitter<boolean>();
+    @Output() saveOrderBtnClick = new EventEmitter<boolean>();
+    @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
     @Output() editingChanged = new EventEmitter<boolean>();
     @Output() orderLineChanged = new EventEmitter<string>();
     readonly translationBaseSelector = 'orders.orderItems';
@@ -106,6 +108,10 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             const columnPickerContainer = this.document.querySelector('.items-container') as any;
             columnPickerContainer.style.maxHeight = '250px';
         });
+    }
+
+    saveBtnClicked() {
+      this.saveOrderBtnClick.emit();
     }
 
     syncOrderEvent() {
@@ -188,6 +194,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
                 }
             });
             this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
+            this.validationChanged.emit({ isValid: true });
         }
     };
 
