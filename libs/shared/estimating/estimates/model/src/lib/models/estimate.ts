@@ -7,7 +7,6 @@ import { SubJob } from './sub-job.model';
 
 export interface Estimate extends EstimateInfo {
   isDeleted: boolean;
-  estimateid: string; // the end user creates this value, it's for their use only and it's not to be confused with an identifier  that is used in the backend
   firstDrawingThumbUri?: string;
   firstDrawingRotation?: number;
   measurementSystem: MeasurementSystem;

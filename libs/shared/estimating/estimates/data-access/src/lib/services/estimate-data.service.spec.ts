@@ -89,63 +89,6 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('getEstimatesByProjectId', () => {
-    it('should return all estimates by project id from the server', () => {
-      const projectId = 'testId';
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
-        method: 'GET',
-      });
-
-      req.flush([<any>{ projectId: projectId }]);
-
-      expect(emissions[0]).toEqual([<any>{ projectId: projectId }]);
-    });
-
-    it('should make a httpClient GET request with "X-Application" in headers', () => {
-      const projectId = 'testId';
-      config.applicationId = 'test-app-id';
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
-        method: 'GET',
-      });
-
-      expect(req.request.headers.get('X-Application')).toEqual(config.applicationId);
-    });
-
-    it('should make a httpClient GET request with default application id in headers', () => {
-      const projectId = 'testId';
-      config.applicationId = null;
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-
-      const emissions = [];
-      subject.getEstimatesByProjectId(projectId).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimatedata/v2/estimate/' + 'list/' + projectId,
-        method: 'GET',
-      });
-
-      expect(req.request.headers.get('X-Application')).toEqual(subject.defaultApplicationId);
-    });
-  });
-
   describe('getEstimate', () => {
     it('should return the specified from the server', () => {
       const testId = 'testId';
