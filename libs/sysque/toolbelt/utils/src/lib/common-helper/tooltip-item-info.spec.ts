@@ -86,8 +86,15 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -165,8 +172,15 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -244,8 +258,15 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -323,8 +344,15 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -399,8 +427,15 @@ describe('TooltipItemInfo', () => {
       serviceTypes: [],
       supportDiscipline: "",
       parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      pushParameters: "",
+      csvName: "",
+      centerRadius: "",
+      height: "",
+      material: "",
+      panelCircuitChecked: false,
+      totalBendRun: "",
+      addedWireLength: "",
+      IsEquipment: false
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');

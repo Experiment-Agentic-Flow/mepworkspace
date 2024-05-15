@@ -12,3 +12,4 @@ export * from './lib/sysque-backend/annotation-settings.service';
 export * from './lib/common-helper/annotation-settings-labels-manager';
 export * from './lib/fitting-tree-view.service';
 export * from './lib/family-information.utils';
+export * from './lib/sysque-backend/project-data-service';

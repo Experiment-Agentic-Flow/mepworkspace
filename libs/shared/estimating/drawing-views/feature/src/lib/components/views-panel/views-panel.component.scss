@@ -1,9 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
-.views-panel {
-  position: absolute;
-  height: calc(100% - 82px);
-  width: 100%;
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .view-section {
@@ -11,37 +11,44 @@
 }
 
 #saveViewSection {
-  padding-top: 8px;
-  position: relative;
-
   & #saveViewLabel {
     margin-bottom: 5px;
   }
 
   & #btnSaveView {
     margin-top: 8px;
-    position: absolute;
-    right: 0px;
+    margin-left: auto;
+    margin-right: 0;
+    display: block;
   }
 }
 
-.section-split {
-  margin-top: 56px;
-}
+#viewListSection {
+  flex: 1 1 0;
+  overflow: auto;
+  min-height: 48px;
 
-#saveViewForm {
-  position: relative;
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
 }
 
 .view-container {
   display: flex;
+  justify-content: space-between;
   padding: 4px 0;
 
   & .name {
+    flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    width: 90%;
   }
 
   & .delete-icon {
@@ -62,10 +69,4 @@
   & i {
     line-height: 1.3em;
   }
-}
-
-#viewListSection {
-  margin-top: 10px;
-  height: calc(100% - 180px);
-  overflow: auto;
 }
