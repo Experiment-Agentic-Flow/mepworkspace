@@ -72,8 +72,8 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe(([selectedEstimate, isOnManageEstimate]) => {
-        this.setManageEstimateFormFields(selectedEstimate);
+      .subscribe(([selectedEstimate, _]) => {
+        this.setEstimateViewModelAndProjectIdFromSelectedEstimate(selectedEstimate);
         this.isManageEstimatePopUpVisible = true;
       });
     this.user = this.route.snapshot.data['user'];
@@ -128,7 +128,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  private setManageEstimateFormFields(estimate: HcuiEstimate) {
+  private setEstimateViewModelAndProjectIdFromSelectedEstimate(estimate: HcuiEstimate) {
     const selectedEstimate = cloneDeep(estimate);
     this.estimateViewModel = selectedEstimate;
     this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
@@ -155,7 +155,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
     });
 
     const estimateUnavailableDialog = this.mepDialog.customDialog(dialogOptions);
-    
+
     estimateUnavailableDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {
         this.estimatesFacade.clearSelectedEstimate();
