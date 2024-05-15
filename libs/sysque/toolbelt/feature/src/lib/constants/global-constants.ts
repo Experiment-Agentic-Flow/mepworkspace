@@ -546,7 +546,7 @@ export class GlobalConstants {
   public static DialogName: string = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
   public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
-  public static ReorderingFailed = 'Unable to save system order charges';
+  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel: string = 'Current path';
