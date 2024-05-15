@@ -56,7 +56,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     let getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: 0,
-      pageSize: 1000,
+      pageSize: 100,
       manufacturers: this.selectedManufacturerOpts
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
@@ -158,7 +158,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     let getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: this.lastAddedPage! + 1,
-      pageSize: 1000,
+      pageSize: 100,
       manufacturers: this.selectedManufacturerOpts
     }
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
@@ -185,7 +185,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     let getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: this.lastAddedPage,
-      pageSize: 1000,
+      pageSize: 100,
       manufacturers: this.selectedManufacturerOpts
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
