@@ -276,6 +276,45 @@ describe('OrderDetailsCardComponent', () => {
         });
     });
 
+    describe('get Internal Notes and Contact Emails', () => {
+      const mockOrder = {
+        contactEmails: ['contact-email-1'],
+        internalNotes: 'internal-notes-1',
+      } as OrderResponse;
+
+      const notes = 'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Amet ipsa, iste nihil possimus sunt unde! Ad adipisci at dignissimos fugit minima necessitatibus nulla obcaecati rerum voluptas voluptatum? Assumenda, quidem, quo.';
+      [
+        {internalNotes: notes, result: notes, showMore: false, case: ' < 250 characters'},
+        {internalNotes: notes + notes, result: notes + notes.slice(0, 29) + '...', showMore: true, case: ' > 250 characters'},
+      ].forEach((data) => {
+        it(`should slice the text when it's ${data.case}`, () => {
+          mockOrder.internalNotes = data.internalNotes;
+          component.order = mockOrder;
+          component.showMore = data.showMore;
+          expect(notes.length).toEqual(221);
+          expect(component.getInternalNotes()).toEqual(data.result);
+        })
+      });
+
+      [
+        {order: mockOrder, result: 'contact-email-1'},
+        {order: {...mockOrder, contactEmails: []}, result: '--'},
+        {order: {...mockOrder, contactEmails: null}, result: '--'},
+        {order: {...mockOrder, contactEmails: undefined}, result: '--'},
+      ].forEach((data) => {
+        it(`should return ${data.result} on getContactEmails when contactEmails is ${data.order.contactEmails}`, () => {
+          component.order = data.order;
+          expect(component.getContactEmails()).toBe(data.result);
+        });
+      });
+    });
+
+    it('should change value on showMoreClick', () => {
+      component.showMore = false;
+      component.showMoreClick();
+      expect(component.showMore).toBeTrue();
+    });
+
     it('should changeGlCodeVisible', () => {
         component.changeGlCodeVisible(false);
         expect(component.glCodeVisible).toBeFalse();
