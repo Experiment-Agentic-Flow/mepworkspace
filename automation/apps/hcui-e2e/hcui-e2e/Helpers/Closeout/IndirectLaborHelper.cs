@@ -12,7 +12,7 @@ namespace hcui_e2e.Helpers.Closeout
     private CloseoutPage _closeoutPage;
     private WaitHelper _waitHelper;
     private ProjectHelper _projectHelper;
-
+ 
     public IndirectLaborHelper(IndirectLaborPage indirectLaborPage, WaitHelper waitHelper, CloseoutPage closeoutPage, ProjectHelper projectHelper)
     {
       _indirectLaborPage = indirectLaborPage;
@@ -20,15 +20,31 @@ namespace hcui_e2e.Helpers.Closeout
       _closeoutPage = closeoutPage;
       _projectHelper = projectHelper;
     }
-    public void AddIndirectLabor(CloseoutLineItemData indirectLaborData)
+    public void AddIndirectLabor(CloseoutLineItemData indirectLaborData,int index)
     {
       _waitHelper.PowerNap("large");
       _indirectLaborPage.WaitUntilIndirectLaborContentIsVisible();
+      _indirectLaborPage.ClickAddIndirectLaborButton();
       _indirectLaborPage.EnterDescription(indirectLaborData.Description);
-      _indirectLaborPage.EnterHours(indirectLaborData.Hours);
-      _indirectLaborPage.EnterCost(indirectLaborData.Cost);
-      _indirectLaborPage.EnterBurden(indirectLaborData.Burden);
-      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe);
+      _indirectLaborPage.EnterHours(indirectLaborData.Hours, index);
+      _indirectLaborPage.EnterCost(indirectLaborData.Cost, index);
+      _indirectLaborPage.EnterBurden(indirectLaborData.Burden, index);
+      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe, index);
+      _waitHelper.PowerNap("large");
+    }
+    public void EditIndirectLabor(CloseoutLineItemData indirectLaborData,int index)
+    {
+      _waitHelper.PowerNap("large");
+      _indirectLaborPage.EditDescription(indirectLaborData.Description, index);
+      _indirectLaborPage.EnterHours(indirectLaborData.Hours, index);
+      _indirectLaborPage.EnterCost(indirectLaborData.Cost, index);
+      _indirectLaborPage.EnterBurden(indirectLaborData.Burden, index);
+      _indirectLaborPage.EnterFringe(indirectLaborData.Fringe, index);
+      _waitHelper.PowerNap("large");
+    }
+    public void DeleteIndirectLabor(int index)
+    {
+      _indirectLaborPage.ClickDeleteIndirectLaborIcon(index);
       _waitHelper.PowerNap("large");
     }
     public void VerifyCalculatedTotalValues(CloseoutLineItemData calculatedTotalValues)
