@@ -169,6 +169,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       const parameter = this.item.parameters.find((element: Param) => element.name === this.paramName);
       if (parameter) {
         parameter.lstSizes = this.projectParameters;
+        parameter.value=GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
       }
     }
 

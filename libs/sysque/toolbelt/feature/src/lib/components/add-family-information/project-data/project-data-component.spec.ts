@@ -126,7 +126,7 @@ describe('ProjectDataComponent', () => {
 
   it('should have default values', () => {
     expect(component.showCloseButton).toBeTruthy();
-    expect(component.shouldShowAlert).toBeFalsy();
+    expect(component.warningMessage).toBe('');
   });
 
   it('should fill paramsList with item parameters', () => {
@@ -699,7 +699,6 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.warningMessage).toBe('Please enter the values for the selected parameter');
-    expect(component.shouldShowAlert).toBe(true);
   });
 
   it('should modify project data', () => {
@@ -722,7 +721,7 @@ describe('ProjectDataComponent', () => {
     component.modifyProjectParameterSizesData(projectDataItem);
 
     // Assert
-    expect(component.shouldShowAlert).toBe(false);
+    expect(component.warningMessage).toBe('');
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
     expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith('dialog/assign-project-data', 520, 625);
   });

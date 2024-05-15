@@ -24,7 +24,6 @@ export class ProjectDataComponent implements OnInit {
   @Input() componentTitle: string;
   public showCloseButton = true;
   public warningMessage = '';
-  public shouldShowAlert = false;
   public alertType = AlertType.Warning;
   public revitDocParameterList: Param[] = [];
   public projectParameterList: Param[] = [];
@@ -83,12 +82,7 @@ export class ProjectDataComponent implements OnInit {
   public fillParams(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters.forEach((element: Param) => {
-        if (element.name === this.selectedParameter) {
-          element.value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
-          this.projectParameterList.push(element);
-        } else {
-          this.projectParameterList.push(element);
-        }
+        this.projectParameterList.push(element);
       });
     }
     this.onParameterDropDownOpened();
@@ -293,7 +287,6 @@ export class ProjectDataComponent implements OnInit {
     if (projectParameter.name === '') {
       this.facade.changeDialogDimensions(590);
       this.warningMessage = GlobalConstants.MODIFY_PROJECT_PARAMS_ERROR;
-      this.shouldShowAlert = true;
     } else {
       let sysquePopupConfig = new SysquePopupConfig();
       this.selectedParameter = projectParameter.name;
@@ -320,4 +313,64 @@ export class ProjectDataComponent implements OnInit {
       return `dialog/${routingKey}`;
     }
   }
+
+  saveData(): void {
+    if (this.projectParameterList.filter((item) => item.name == '').length != 0) {
+      this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
+      this.alertType = AlertType.Warning;
+      this.facade.changeDialogDimensions(650);
+      return;
+    }
+    if (this.getDuplicates(this.projectParameterList).length > 0) {
+      this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
+      this.alertType = AlertType.Warning;
+      this.facade.changeDialogDimensions(650);
+      return;
+    }
+    if (this.projectParameterList.filter((item) => item.value == '').length != 0) {
+      this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
+      this.alertType = AlertType.Warning;
+      this.facade.changeDialogDimensions(650);
+      return;
+    }
+
+    this.saveParametersData();
+  }
+  
+  onParameterValueChange(e: Event, index: number) {
+    this.projectParameterList[index].value = e.target['value'];
+  }
+
+  saveParametersData(): void {
+    this.item = this.facade.getFamilyInformationResponse();
+
+    if (this.item.parameters instanceof Array) {
+      this.item.parameters.forEach((element: Param) => {
+        const parameter = this.projectParameterList.find((x) => x.name === element.name);
+        if (parameter) {
+          element = parameter;
+        } else {
+          if (Array.isArray(this.item.parameters)) {
+            this.item.parameters.push(element);
+          }
+        }
+      });
+    }
+    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, this.item);
+    this.facade.closeWindow();
+  }
+
+  /**
+   * Handles the click event when the dismiss button is clicked.
+   */
+  public onDismissClick(): void {
+    this.facade.changeDialogDimensions(590);
+    this.warningMessage = '';
+  }
+
+  private getDuplicates = (array: Param[]) => {
+    return array.filter((value, index, self) => {
+      return self.map((item) => item.name).indexOf(value.name) !== index;
+    });
+  };
 }
