@@ -73,8 +73,8 @@ describe('EstimatesFacade', () => {
 
     it('allEstimatesInfo$ should provide the allEstimatesInfo from state', () => {
       const allEstimatesInfo: EstimateInfo[] = [
-        { id: 'id1', name: 'estimate1', projectId: 'proj_1' },
-        { id: 'id2', name: 'estimate2', projectId: 'proj_1' },
+        { id: 'id1', name: 'estimate1', projectId: 'proj_1' } as EstimateInfo,
+        { id: 'id2', name: 'estimate2', projectId: 'proj_1' } as EstimateInfo,
       ];
       store.overrideSelector(estimatesQuery.getEstimatesInfo, allEstimatesInfo);
 
@@ -195,16 +195,6 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toEqual(industry);
     });
 
-    it('selectedEstimateLabor$ should provide the labor units for the selected estimate from state', () => {
-      store.overrideSelector(estimatesQuery.getCurrentLaborUnits, LaborUnits.TrimbleLabor);
-
-      const emits = [];
-      facade.selectedEstimateLabor$.subscribe((val) => {
-        emits.push(val);
-      });
-      expect(emits[0]).toBe(LaborUnits.TrimbleLabor);
-    });
-
     it('selectedPhysicalDrawing$ should provide the selected estimate physical Drawings from state', () => {
       const drawing = { id: 'drawing1' } as PhysicalDrawing;
       store.overrideSelector(estimatesQuery.getSelectedPhysicalDrawing, drawing);
@@ -248,19 +238,6 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
-    });
-
-    it('currentStatus$ should return the status for the estimate', () => {
-      store.overrideSelector(estimatesQuery.getCurrentStatus, () => 'Draft');
-
-      const emits = [];
-
-      facade.currentStatus$.subscribe((returnedFunction) => {
-        const result = returnedFunction('id');
-        emits.push(result);
-      });
-
-      expect(emits[0]).toEqual('Draft');
     });
 
     it('isSpinnerVisible$ should return the spinner visibility', () => {

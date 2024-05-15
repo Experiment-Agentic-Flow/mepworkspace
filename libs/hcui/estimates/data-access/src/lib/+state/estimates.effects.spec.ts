@@ -212,7 +212,7 @@ describe('HcuiEstimatesEffects', () => {
       const estimate = <Estimate>{
         id: 'estimate-1',
       };
-      const createResult  = { success: true, estimate: estimate };
+      const createResult = { success: true, estimate: estimate };
       const hub = {
         on: jasmine.createSpy('hub.on').and.callFake((eventName) => {
           if (eventName === 'CreateEstimateCompleted') {
@@ -338,110 +338,6 @@ describe('HcuiEstimatesEffects', () => {
 
       expect(hcuiEstimatesEffect.createEstimateJobFailed$).toBeObservable(actions$);
       expect(errorSpy).toHaveBeenCalledWith(message);
-    });
-  });
-
-  describe('addProjectDetailsToEditedEstimate$', () => {
-    it('should do nothing if the estimatesFacade.selectedEstimateProjectId is the same as the projectId of the estimate from EstimateActions.editEstimateSuccess', () => {
-      projectsFacade.allUserProjects$ = of([] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('project-id-1');
-
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(cold('-'));
-    });
-
-    it('should add projectName and set access to project on true if the project related to the updated estimate belongs to the user', () => {
-      projectsFacade.allUserProjects$ = of([
-        {
-          id: 'project-id-1',
-          name: 'project-name-1',
-        },
-        {
-          id: 'project-id-2',
-          name: 'project-name-2',
-        },
-      ] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(
-        hot('a', {
-          a: HcuiEstimateActions.addProjectDetailsToEditedEstimate({
-            estimate: {
-              id: 'estimate-id-1',
-              name: 'name',
-              projectId: 'project-id-1',
-              projectName: 'project-name-1',
-              hasAccessToProject: true,
-            } as HcuiEstimate,
-          }),
-        })
-      );
-    });
-
-    it('should add projectWithoutAccess identifier and set access to project on false if the project related to the updated estimate does not belong to the user', () => {
-      projectsFacade.allUserProjects$ = of([
-        {
-          id: 'project-id-2',
-          name: 'project-name-2',
-        },
-      ] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(
-        hot('a', {
-          a: HcuiEstimateActions.addProjectDetailsToEditedEstimate({
-            estimate: {
-              id: 'estimate-id-1',
-              name: 'name',
-              projectId: 'project-id-1',
-              projectName: 'Not Invited to Project',
-              hasAccessToProject: false,
-            } as HcuiEstimate,
-          }),
-        })
-      );
     });
   });
 });

@@ -23,30 +23,31 @@ describe('Hcui Estimates Selectors', () => {
     workBreakdownTreeList: WorkBreakdownTree[] = [],
     physicalDrawings: PhysicalDrawing[] = [],
     isModelBased: boolean = true
-  ): HcuiEstimate => ({
-    id,
-    name: name || `name-${id}`,
-    isDeleted: isDeleted,
-    measurementSystem: measurementSystem,
-    projectId: projectId,
-    estimateid: estimateid,
-    estimatorName: estimatorName,
-    dueDate: dueDate,
-    createdDate: null,
-    laborUnits: LaborUnits.TrimbleLabor,
-    availableLaborUnits: [],
-    priceUpdateAvailable: null,
-    datePriceUpdateAvailable: null,
-    physicalDrawings: physicalDrawings,
-    currency: Currency.USD,
-    mcaaLaborChosen: false,
-    region: 'US',
-    industry: DiscriminatorIndustry.Mechanical,
-    status: DRAFT,
-    contentLanguage: 'en',
-    workBreakdownTreeList: workBreakdownTreeList,
-    isModelBased: isModelBased,
-  });
+  ): HcuiEstimate =>
+    ({
+      id,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      projectId: projectId,
+      estimateid: estimateid,
+      estimatorName: estimatorName,
+      dueDate: dueDate,
+      createdDate: null,
+      laborUnits: LaborUnits.TrimbleLabor,
+      availableLaborUnits: [],
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null,
+      physicalDrawings: physicalDrawings,
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: DRAFT,
+      contentLanguage: 'en',
+      workBreakdownTreeList: workBreakdownTreeList,
+      isModelBased: isModelBased,
+    } as HcuiEstimate);
 
   let storeState;
 
@@ -187,8 +188,8 @@ describe('Hcui Estimates Selectors', () => {
 
     describe('getCreateEstimateInformation()', () => {
       it('should return the createEstimateInformation  from state', () => {
-        const createEstimateInfo  = { success: true };
-        storeState.estimates.createEstimateInformation  = createEstimateInfo ;
+        const createEstimateInfo = { success: true };
+        storeState.estimates.createEstimateInformation = createEstimateInfo;
         const result = hcuiEstimatesQuery.getCreateEstimateInformation(storeState);
 
         expect(result).toEqual(createEstimateInfo);
