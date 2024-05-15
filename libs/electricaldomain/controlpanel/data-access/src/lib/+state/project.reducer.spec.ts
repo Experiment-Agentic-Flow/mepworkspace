@@ -20,7 +20,7 @@ describe('Supply Reducer', () => {
   describe('Initialize Action', () => {
 
   it('initPage action', () => {
-    const initPageState: ProjectState = { loaded: false, error: null, refreshed: false, calcsLoaded: false  }
+    const initPageState: ProjectState = { loaded: false, error: null, refreshed: false, calcsLoaded: false, myProjectsLoaded: false  }
     const result = projectReducer(initialProjectState, ProjectActions.initPage());
     expect(result).toEqual(initPageState);
   })
@@ -63,6 +63,7 @@ function createProjectState(projectId: string) : ProjectState{
     project : createProject(projectId),
     loaded : false,
     calcsLoaded: false,
-    refreshed: false
+    refreshed: false,
+    myProjectsLoaded: false
   }
 }

@@ -38,6 +38,33 @@ export class ProjectEffects {
       })
     )
   );
+  initializeMyProjects$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.initializeMyProjects),
+      switchMap((action) => {
+        return this.viewProjectService.getMyProjects().pipe(
+          map((response: string[]) =>
+            ProjectActions.initializeMyProjectsSuccess({ projectIds: response })
+          ),
+          catchError((error) => of(ProjectActions.initializeMyProjectsFailure({ error })))
+        );
+      })
+    )
+  );
+
+  deleteProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProjectActions.deleteProject),
+      switchMap((action) => {
+        return this.createEventService.deleteProject(action.projectId).pipe(
+          map((response: string) =>
+            ProjectActions.deleteProjectSuccess({ projectId: action.projectId })
+          ),
+          catchError((error) => of(ProjectActions.deleteProjectFailure({ error })))
+        );
+      })
+    )
+  );
 
   deleteComponent$ = createEffect(() =>
     this.actions$.pipe(

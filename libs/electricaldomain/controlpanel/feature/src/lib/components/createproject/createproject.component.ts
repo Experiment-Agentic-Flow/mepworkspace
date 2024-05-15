@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ProjectFacade, Project, createProject } from '@hcworkspace/electricaldomain/controlpanel/data-access';
+import { ProjectFacade, Project, createProject, deleteProject, initializeMyProjects } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, Subject } from 'rxjs';
+import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
@@ -23,15 +23,21 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
     { reg: Regulation.Vde, display: "VDE" }
   ];
   regulation: string = '';
+  myProjectIds$: BehaviorSubject<string[]>;
 
   constructor(private projectFacade: ProjectFacade, private readonly store: Store<Project>,
     private route: ActivatedRoute, private readonly router: Router) {
+      this.myProjectIds$ = new BehaviorSubject(<string[]>[]);
   }
   ngOnDestroy(): void {
     this.sub.unsubscribe();
   }
 
   ngOnInit(): void {
+    this.store.dispatch(initializeMyProjects());
+    this.projectFacade.fetchedMyProjects$.pipe().subscribe((projIds) =>{
+      this.myProjectIds$.next(projIds!);
+    });
     this.regulation = this.regulations[0].display;
     this.sub = this.projectFacade.createdProject$.pipe().subscribe((created =>{
       if (created !== undefined)
@@ -44,5 +50,13 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
   create(): void {
     const r = this.regulations.find(p => p.display === this.regulation);
     this.store.dispatch(createProject({name: this.projectName, regulation: r.reg}));
+  }
+
+  editLink(projectId: string): string {
+    return "/project/" + projectId;
+  }
+
+  delete(projectId: string): void{
+    this.store.dispatch(deleteProject({projectId: projectId}));
   }
 }
