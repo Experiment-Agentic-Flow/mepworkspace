@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ScopeService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 
@@ -9,6 +9,7 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 })
 export class ContentListContainerComponent implements OnInit {
   @Input() options: ContentListOptions;
+  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   isAddListItemOpened = false;
   isEditingItem = false;
   constructor(private scopeService: ScopeService) {}
@@ -26,5 +27,9 @@ export class ContentListContainerComponent implements OnInit {
 
   onItemEditingChanged(isEditingItem: boolean) {
     this.isEditingItem = isEditingItem;
+  }
+
+  onImportItemsClicked() {
+    this.importItemsClicked.emit();
   }
 }
