@@ -335,7 +335,7 @@ export class ConduitFamilyInformation implements OnInit {
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
           this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
-          this.showAlert(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+          this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
           this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
