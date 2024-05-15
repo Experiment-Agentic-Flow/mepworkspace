@@ -20,6 +20,8 @@
                                  [isSendToERPEnabled]="isSendToERPEnabled"
                                  [syncToERPButtonEnabled]="isOrdered"
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
+                                 (validationChanged)="onOrderDetailsValidationChanged($event)"
+                                 (saveOrderBtnClick)="onSaveOrderBtnClick()"
       ></mep-sxui-order-items-card>
     </ng-container>
     <ng-template #orderDetails>

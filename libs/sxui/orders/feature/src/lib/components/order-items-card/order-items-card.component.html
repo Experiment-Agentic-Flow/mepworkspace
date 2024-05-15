@@ -5,6 +5,7 @@
       <div class="order-items-title" id="orderItemsTitle">
         {{ t('orderTitle') }} ({{ orderLines?.length }})
       </div>
+      <div class="vertical-divider"></div>
       <div class="order-items-erp-sync" id="orderItemsErpSync">
         <div class="action-item" #sendToERPButton>
           <button
@@ -36,6 +37,21 @@
           </dx-tooltip>
           <div *ngIf="erpStatusFailed" class="sync-data-date-margin"></div>
           <span *ngIf="erpDateDisplay" id="syncDateTime" class="sync-data-time">{{ t('syncedOn') }} {{ syncDateTime | date: t('dateTimeFormat') }}</span>
+        </div>
+      </div>
+      <div class="vertical-divider"></div>
+      <div class="order-items-save-btn" id="orderItemsSaveBtn">
+        <div class="action-item" #saveButton>
+          <button
+            (click)="saveBtnClicked()"
+            id="saveButton"
+            class="theme-button-outline action-item"
+          >
+            {{ t('saveChanges') }}
+          </button>
+          <dx-tooltip [target]="saveButton" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend" id="saveButtonTooltip">
+            {{ t('saveChanges') }}
+          </dx-tooltip>
         </div>
       </div>
     </div>
