@@ -36,7 +36,7 @@
       "deleteItemTooltipDisabled": "Select an item to be removed",
       "itemReadonlyTooltip": "Trimble Recommendations lists cannot be modified",
       "createItemDisabledTooltip": "Item creation is already in progress",
-      "importLegacyItems": "Import Items"
+      "importItems": "Import Items"
     },
     "deleteItemDialogTitle": "Remove Item?",
     "deleteItemDialogDescription": "This will permanently remove this item from the list",

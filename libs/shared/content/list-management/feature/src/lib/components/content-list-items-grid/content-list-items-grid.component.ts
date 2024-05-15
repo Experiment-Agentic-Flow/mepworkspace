@@ -59,7 +59,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
-  @Output() importLegacyItemsClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -237,11 +237,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         itemClicked: () => this.onDeleteItemClicked(),
       }),
       getSecondaryToolbarItem({
-        id: 'importLegacyItems',
-        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importLegacyItems`),
-        tooltip: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importLegacyItems`),
-        isVisible: this.listItemOptions.isImportLegacyItemsEnabled,
-        itemClicked: () => this.importLegacyItemsClicked.emit(true),
+        id: 'importItems',
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importItems`),
+        tooltip: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importItems`),
+        isVisible: this.listItemOptions.isImportItemsEnabled,
+        itemClicked: () => this.importItemsClicked.emit(),
       }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',

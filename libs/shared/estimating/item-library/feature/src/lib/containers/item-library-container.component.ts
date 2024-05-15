@@ -26,7 +26,7 @@ export class ItemLibraryContainerComponent {
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          isImportLegacyItemsEnabled: signal(featureMigrateLegacyItems),
+          isImportItemsEnabled: signal(featureMigrateLegacyItems),
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
         },
       });
@@ -37,7 +37,11 @@ export class ItemLibraryContainerComponent {
     return this.contentListOptions.listItemOptions.canComponentDeactivate?.() ?? true;
   }
 
-  onImportItemsPopupVisibilityChanged(isVisible: boolean) {
-    this.isImportItemsPopupVisible = isVisible;
+  openPopup() {
+    this.isImportItemsPopupVisible = true;
+  }
+
+  closePopup() {
+    this.isImportItemsPopupVisible = false;
   }
 }

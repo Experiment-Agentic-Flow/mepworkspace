@@ -1,7 +1,7 @@
 <mep-content-list-container
   class="item-library-container"
   [options]="contentListOptions"
-  (importLegacyItemsClicked)="onImportItemsPopupVisibilityChanged($event)"
+  (importItemsClicked)="openPopup()"
 >
 </mep-content-list-container>
 <dx-popup
@@ -15,8 +15,8 @@
   [hideOnOutsideClick]="false"
   [showCloseButton]="true"
   title="{{ t('title') }}"
-  (onHiding)="onImportItemsPopupVisibilityChanged()"
+  (onHiding)="closePopup()"
   [wrapperAttr]="{ class: 'import-items-dialog' }"
 >
-  <mep-import-items (popupClosed)="onImportItemsPopupVisibilityChanged($event)"></mep-import-items>
+  <mep-import-items (popupClosed)="closePopup()"></mep-import-items>
 </dx-popup>
