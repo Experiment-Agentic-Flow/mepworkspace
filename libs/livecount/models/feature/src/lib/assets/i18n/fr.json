@@ -24,7 +24,11 @@
       "selectItemTypes":{
         "title": "Sélectionnez les types d'éléments",
         "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
-      }, 
+      },
+      "selectProperties":{
+        "title": "Sélectionnez les propriétés",
+        "description": "Sélectionnez les propriétés à utiliser dans votre métré et pour définir vos éléments de métré. Un maximum de 40 propriétés peuvent être sélectionnées."
+      },    
       "selectContextMenu": {
         "all": "Tous"
       },

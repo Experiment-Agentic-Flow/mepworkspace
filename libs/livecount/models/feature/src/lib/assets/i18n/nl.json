@@ -25,6 +25,10 @@
       "title": "Selecteer itemtypen",
       "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
     },
+    "selectProperties":{
+      "title": "Selecteer eigenschappen",
+      "description": "Selecteer de eigenschappen die u wilt gebruiken bij het bepalen van hoeveelheden en voor het definiëren van uw items. Er kunnen maximaal 40 eigenschappen worden geselecteerd."
+    },    
     "selectContextMenu": {
       "all": "Alle"
     },
