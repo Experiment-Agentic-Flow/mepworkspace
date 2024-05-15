@@ -280,7 +280,7 @@ const appRoutes: Routes = [
     },
   },
   {
-    path: 'mycontent/item-library-new',
+    path: 'mycontent/item-library',
     loadChildren: () =>
       import('@hcworkspace/shared/estimating/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
@@ -330,7 +330,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
     resolve: { AssembliesResolverOld },
   },
@@ -348,7 +348,7 @@ const appRoutes: Routes = [
         redirectTo: ROUTE_PATHS.ASSEMBLIES,
         useDefaultRedirect: false,
       },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
   {
@@ -358,7 +358,7 @@ const appRoutes: Routes = [
     component: AssemblyBuilderComponentOld,
     data: {
       breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
@@ -376,7 +376,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library-new', useDefaultRedirect: false },
+      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
   {

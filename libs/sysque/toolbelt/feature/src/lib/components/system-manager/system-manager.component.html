@@ -52,17 +52,19 @@
             pageLoadMode="scrollBottom"
             [dataSource]="this.specificItems === true ? this.specificMenuSystems : this.visibleInvisibleSystems"
           >
-            <dxo-item-dragging
-              group="tasks"
-              [allowReordering]="true"
-              [handle]="exportButtonClicked ? '' : '.drag-handle'"
-            ></dxo-item-dragging>
+          <dxo-item-dragging
+            group="tasks"
+            [allowReordering]="true"
+            [handle]="exportButtonClicked ? '' : '.drag-handle'"
+            [onReorder]="reorderLogic"
+          ></dxo-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
               <div [ngClass]="rowVm.index % 2 === 0 ? 'white-background' : 'gray-background'">
                 <system-manager-row-template
                   [rowVm]="rowVm"
                   [isChecked]="isChecked"
                   [exportClicked]="exportButtonClicked"
+                  [allSystemsSelected]="allSystemsSelected"
                   (checkedChange)="onRowCheckedChange($event)"
                   (contextMenuVisibility)="handleContextMenuVisibility($event)"
                   (deleteSystem)="deleteSystemLogic($event)"
@@ -93,12 +95,12 @@
       [message]="warningMessage"
       [isDissmisible]="true"
       (closeButtonClicked)="onDismissClick()"
-      *ngIf="warningMessage"
+      *ngIf="showWarning"
       style="margin-bottom: 20px; width: 100%"
     ></sysque-alert>
   </div>
   <div class="bottom-container">
-    <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
-    <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
+    <dx-button id="discard-button" class="discard-button" text="Discard Changes" (onClick)="onDiscardChangesClick()"></dx-button>
+    <dx-button id="apply-button" class="apply-button" text="Save Changes" (onClick)="onSaveChangesClick()"></dx-button>
   </div>
 </sysque-frame>

@@ -18,6 +18,9 @@ export interface GetFilteredRequest {
 
   // The amount of devices that are displayed on one page.
   pageSize: number;
+
+  // The manufacturers that are included for the filtering process.
+  manufacturers: Array<string> | null | undefined;
 }
 
 // Response body from the service call used for getting the filtered devices.
@@ -30,6 +33,9 @@ export interface GetFilteredResponse {
 
   // The filtered devices.
   items: Array<DeviceData>;
+
+  // The options based on the filtered devices.
+  options: GetFilteredResponseOptions;
 }
 
 // Device data used in the selection of the devices.
@@ -81,4 +87,18 @@ export interface DeviceDataId {
 
   // Protection.
   protection: string | null;
+}
+
+// The options based on the filtered devices.
+export interface GetFilteredResponseOptions {
+  // The manufacturers options. 
+  manufacturers: Array<string>;
+}
+
+// Actions that are used in the Protective Device Selector UI.
+export enum PdSelectorAction {
+  NoAction,
+  Initialization,
+  ShowMore,
+  ModifyFilter,
 }

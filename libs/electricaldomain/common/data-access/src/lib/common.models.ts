@@ -49,6 +49,13 @@ export enum Phase {
     Three = 4,
 }
 
+export enum CorePhase{
+    L1 = 0,
+    L2 = 1,
+    L3 = 2,
+    L123 = 3,
+}
+
 export const availableLanguages = ['en','nl'];
 
 export interface SelectionOptions<T>{
@@ -336,6 +343,16 @@ export interface EarthFaultDisconnectionTimeOptions {
     autoDisconnectionTime: number | null;
     autoDisconnectionTimeString: string;
     earthFaultDisconnectionLimitInfo: string | null;
+}
+
+export interface FilterOption<T> {
+    isSelected: boolean,
+    value: T,
+    displayValue: string
+}
+
+export interface FilterOptions<T> {
+    options: Array<FilterOption<T>>;
 }
 
 export const accessTokenConstant = 'accessToken';
