@@ -240,7 +240,9 @@ export class GlobalConstants {
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
   public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM: string =
-    'Cable Tray Name already exists in another system.';
+    'Cable Tray Name already exists in another system. Please enter another name.';
+  public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM: string =
+    'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT: string = 'Cable tray name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM: string = 'This family is already added in system.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
@@ -304,6 +306,7 @@ export class GlobalConstants {
   public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
+  public static HandleWpfDialogs: string = "HandleWPpfDialogs";
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
   public static DrawingCommand: string = 'OnDrawingCommand';
   public static CheckCustomContentFamilies: string = 'CheckIfMissingCustomFamilies';
@@ -386,6 +389,7 @@ export class GlobalConstants {
   public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
   public static ImportExcelClick: string = 'ImportExcelClick';
   public static ExportExcelClick: string = 'ExportExcelClick';
+  public static SaveReorderedSystems = 'SaveReorderedSystems';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -547,6 +551,8 @@ export class GlobalConstants {
   public static AllSystemKey: string = 'All Systems';
   public static DialogName: string = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
+  public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
+  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel: string = 'Current path';
@@ -615,7 +621,7 @@ export const dialogMap = new Map<string, string>([
   ['specification-settings-dialog', GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
-  ["conduit-family-information-dialog", GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],

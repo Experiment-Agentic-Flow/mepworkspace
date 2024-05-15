@@ -6,14 +6,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectDataComponent } from './project-data-component';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { of } from 'rxjs';
-import { Item, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { IFamilyInformationItem, Param, Parameters } from '../add-family-information-types';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
   let fixture: ComponentFixture<ProjectDataComponent>;
-  const item: Item = {
+  const item: IFamilyInformationItem = {
     descriptionInstance: '',
     descriptionType: '',
     id: '',
@@ -59,8 +59,6 @@ describe('ProjectDataComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
     electricalType: '',
     isClearence: false,
     partType: '',
@@ -72,16 +70,18 @@ describe('ProjectDataComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    pushParameters: "",
-    csvName: '',
-    centerRadius: '',
-    height: '',
+    parameters: undefined,
+    pushParameters: '',
     material: '',
+    csvName: '',
     panelCircuitChecked: false,
     totalBendRun: '',
     addedWireLength: '',
-    IsEquipment: false,
-    parameters: undefined
+    isEquipment: false,
+    centerRadius: '',
+    height: '',
+    isFromEdit: false,
+    isFromDuplicate: false
   };
 
   const revitParamList: Param[] = [
@@ -194,8 +194,6 @@ describe('ProjectDataComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
       electricalType: '',
       isClearence: false,
       partType: '',
@@ -207,16 +205,19 @@ describe('ProjectDataComponent', () => {
       length: '',
       serviceTypes: [],
       supportDiscipline: '',
-      pushParameters: "",
-      csvName: '',
-      centerRadius: '',
-      height: '',
+      parameters: undefined,
+      pushParameters: '',
       material: '',
+      csvName: '',
       panelCircuitChecked: false,
       totalBendRun: '',
       addedWireLength: '',
-      IsEquipment: false,
-      parameters: undefined
+      isEquipment: false,
+      centerRadius: '',
+      height: '',
+      isFromEdit: false,
+      isFromDuplicate: false
+
     };
     const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     const revitParams = jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));

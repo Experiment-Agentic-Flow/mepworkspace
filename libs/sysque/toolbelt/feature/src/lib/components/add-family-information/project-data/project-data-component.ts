@@ -5,7 +5,7 @@
 import { Component, Inject, Input, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { Item, Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param } from '../add-family-information-types';
 import { Observable } from 'rxjs';
 import {
   IProjectDataFacade,
@@ -31,7 +31,7 @@ export class ProjectDataComponent implements OnInit {
   public currentCategory: string;
   public isParameterDropDownOpen = false;
   public isPushCheckBoxVisible = false;
-  public item: Item;
+  public item: IFamilyInformationItem;
   public selectedParameter: string;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}

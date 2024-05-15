@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ParamSize } from '../components/add-family-information/add-family-information-types';
 import { ProjectDataReturnCodes } from '../models/project-data-return-codes';
 import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
