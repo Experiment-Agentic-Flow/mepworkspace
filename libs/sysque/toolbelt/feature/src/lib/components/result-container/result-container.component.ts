@@ -76,23 +76,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     specId: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    oldMaterial: '',
-    csvName: '',
-    parameters: undefined
+    centerRadius: '',
+    height: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -118,6 +103,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX],
     [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY],
   ]);
+  component: { descriptionInstance: string; descriptionType: string; id: string; isDefault: false; displayPosition: string; image: string; isDisabled: false; tooltipItems: any[]; name: string; fittingType: string; connectors: string; shape: string; lengthTooltip: string; manufacturer: string; sizeRange: string; serviceType: string; serviceColor: string; bendRadius: string; leadLength: string; angle: string; category: string; unit: string; spacing: string; distFromFittings: string; distFromCouplings: string; distFromBeam: string; diameter: string; depth: string; width: string; errorRodLength: string; errorHangerColor: string; rodDiameter: string; noOverride: false; itemType: string; isEditViewSettings: false; isHanger: string; isSysQueConnectOn: false; offSetType: string; bendType: string; defaultFor: string; position: string; specId: string; imageDescriptionType: ImageDescriptionType.IDS; itemPath: string; systemName: string; isFromEdit: false; isFromDuplicate: false; electricalType: string; isClearence: false; partType: string; isWall: false; connectorCount: number; serviceTypeColor: string; lineWeight: string; linePattern: string; length: string; serviceTypes: any[]; supportDiscipline: string; parameters: any; oldMaterial: string; csvName: string; };
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) { }
@@ -290,23 +276,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       specId: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: ''
     };
     return itemAdedd;
   }

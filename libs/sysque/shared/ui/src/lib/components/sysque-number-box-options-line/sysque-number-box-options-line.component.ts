@@ -20,7 +20,9 @@ export class SysqueNumberBoxOptionsLineComponent implements OnInit {
   public ngOnInit(): void {
     for (let value of this.numberBoxItems) {
       if (value.isAngle) {
-        this.items.push({ label: value.label, value: value.value, isAngle: value.isAngle, unit: '0#°' });
+        this.items.push({ label: value.label, value: value.value, isAngle: value.isAngle, unit: '0#°',
+        height: value.height, width: value.width
+         });
       } else {
         this.items.push({
           label: value.label, value: value.value, isMetric: value.isMetric, unit: value.isMetric ? '0#mm' : '0#"',

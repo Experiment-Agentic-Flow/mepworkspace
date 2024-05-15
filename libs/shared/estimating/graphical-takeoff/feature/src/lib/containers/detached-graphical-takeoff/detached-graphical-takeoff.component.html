@@ -1,7 +1,6 @@
-<div id="drawing-tabs-container">
+<div class="graphical-takeoff-layout">
   <mep-drawing-tab
     #drawingTab
-    *ngFor="let tab of tabs"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [selectedDrawing]="activeDrawing"
     [detachedMode]="true"
@@ -15,30 +14,17 @@
   >
   </mep-detached-graphical-takeoff-toolbar>
 
-  <mep-filters-and-views-panel
-    [isFilterAndViewsPanelOpen]="isFilterAndViewsPanelOpen"
-    [filterAndViewsPanelTitleText]="filterAndViewsPanelTitleText"
-    [showViews]="showViewsPanel"
-    [showDrawings]="showDrawingsPanel"
-    [selectedEstimateId]="selectedEstimateId"
-    [activeDrawing]="activeDrawing"
-    (cancelTakeoff)="onCancelCurrentTakeoff($event)"
-    (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()"
-  >
-  </mep-filters-and-views-panel>
-
-  <div id="takeoffMasterContainer">
-    <mep-canvas-navigation-toolbar
-      id="sidePanelToolbar"
-      [ngClass]="{ 'filter-panel-open': isFilterAndViewsPanelOpen }"
+  <mep-canvas-layout [leftPanelTitle]="filterAndViewsPanelTitleText" (leftPanelClose)="onFilterAndViewsPanelClosed()">
+    <mep-filters-and-views-panel
+      leftCanvasPanel
+      [showViews]="showViewsPanel"
+      [showDrawings]="showDrawingsPanel"
+      [selectedEstimateId]="selectedEstimateId"
       [activeDrawing]="activeDrawing"
-      [canRotate]="!hasVisibleAnnotations"
-      (rotationChangedEvent)="onRotationChangedEvent($event)"
-      (toolSelected)="onToolSelected($event)"
-      [detachedMode]="true"
-      (viewsSelected)="onViewsSelected($event)"
-      (drawingsSelected)="onDrawingsSelected($event)"
-    ></mep-canvas-navigation-toolbar>
+      (cancelTakeoff)="onCancelCurrentTakeoff($event)"
+      (onFilterAndViewsPanelClose)="onFilterAndViewsPanelClosed()"
+    >
+    </mep-filters-and-views-panel>
 
     <mep-canvas
       id="canvas"
@@ -51,6 +37,23 @@
     >
     </mep-canvas>
 
-    <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
-  </div>
+    <mep-canvas-navigation-toolbar
+      id="sidePanelToolbar"
+      [activeDrawing]="activeDrawing"
+      [canRotate]="!hasVisibleAnnotations"
+      (rotationChangedEvent)="onRotationChangedEvent($event)"
+      (toolSelected)="onToolSelected($event)"
+      [detachedMode]="true"
+      (viewsSelected)="onViewsSelected($event)"
+      (drawingsSelected)="onDrawingsSelected($event)"
+    ></mep-canvas-navigation-toolbar>
+  </mep-canvas-layout>
 </div>
+
+<!--
+  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
+  (popups, dx side panels, snackbars, etc.).
+-->
+<ng-container>
+  <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+</ng-container>
