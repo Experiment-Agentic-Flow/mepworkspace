@@ -4,6 +4,7 @@
   "projectType": "application",
   "sourceRoot": "apps/electricaldomain/src",
   "prefix": "mep",
+  "tags": [],
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -60,21 +61,21 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "electricaldomain:build"
+        "buildTarget": "electricaldomain:build"
       },
       "configurations": {
         "prod": {
-          "browserTarget": "electricaldomain:build:prod"
+          "buildTarget": "electricaldomain:build:prod"
         },
         "dev": {
-          "browserTarget": "electricaldomain:build:dev"
+          "buildTarget": "electricaldomain:build:dev"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "electricaldomain:build"
+        "buildTarget": "electricaldomain:build"
       }
     },
     "test": {
@@ -96,6 +97,5 @@
         "lintFilePatterns": ["apps/electricaldomain//**/*.ts", "apps/electricaldomain//**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

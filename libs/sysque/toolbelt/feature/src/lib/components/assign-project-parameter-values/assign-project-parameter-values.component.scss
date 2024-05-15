@@ -1,356 +1,326 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
-
 .assign-values-container {
-    width: 514px;
-    height: 738px;
-    background: rgba(255, 255, 255, 0.75);
-    box-shadow: 0px 2px 21px rgba(0, 0, 0, 0.15);
+  border-radius: 7px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+
+  .sysque-alert {
+    width: 100%;
+    padding-top: 0px;
+  }
+
+  .assign-values-container-inner {
+    align-self: stretch;
+    // height: 738px;
+    background: #fff;
     border-radius: 7px;
+    overflow: hidden;
+
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    display: flex;
+  }
+
+  .flex-inner-1 {
+    padding-left: 28px;
+    padding-right: 28px;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 28px;
+    display: flex;
+  }
+
+  .flex-inner-2 {
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 7px;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 18px;
+    display: flex;
+  }
+
+  .content-container {
+    justify-content: flex-start;
+    align-items: flex-start;
+    display: inline-flex;
+  }
+
+  .content-c-1 {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    display: inline-flex;
+  }
+
+  .header-c {
+    align-self: stretch;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 18px;
+    display: inline-flex;
+  }
+
+  .th-1-c {
+    height: 40px;
+    padding-left: 1px;
+    padding-right: 1px;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    justify-content: flex-start;
+    align-items: center;
+    display: flex;
+    width: 25%;
+  }
+
+  .th-1-inner {
+    width: 160px;
+    align-self: stretch;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    padding-left: 11px;
+    padding-right: 11px;
+    background: rgba(255, 255, 255, 0);
+    border: 1px rgba(255, 255, 255, 0) solid;
+    justify-content: flex-start;
+    align-items: center;
+    display: flex;
+  }
+
+  .th-1-txt {
+    flex: 1 1 0;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 600;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .th-2-c {
+    padding-top: 3px;
+    padding-bottom: 3px;
+    padding-left: 1px;
+    padding-right: 5px;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    justify-content: flex-start;
+    align-items: center;
+    display: flex;
+  }
+
+  .th-2-inner {
+    width: 156px;
+    align-self: stretch;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    padding-left: 11px;
+    padding-right: 11px;
+    background: rgba(255, 255, 255, 0);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border: 1px rgba(255, 255, 255, 0) solid;
+    justify-content: flex-start;
+    align-items: center;
+    display: flex;
+  }
+
+  .th-2-txt {
+    flex: 1 1 0;
+    height: 20px;
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 600;
+    line-height: 20px;
+    word-wrap: break-word;
+  }
+
+  .row-c {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    padding-left: 16px;
+    padding-right: 8px;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 18px;
+    display: inline-flex;
+  }
+
+  .size-lbl {
+    width: 120px;
+    padding-top: 1px;
+    padding-bottom: 3px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border-radius: 999px;
+    border: 1px rgba(0, 0, 0, 0.16) solid;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    display: flex;
+  }
+
+  .size-txt {
+    color: rgba(0, 0, 0, 0.9);
+    font-size: 12px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 16px;
+    word-wrap: break-word;
+  }
+
+  .size-value {
+    width: 220px;
+    height: 32px;
+    position: relative;
+    border-radius: 4px;
+  }
+
+  .alert-c {
+    align-self: stretch;
+
+    padding: 18px;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    display: flex;
+  }
+
+  .h-line {
+    align-self: stretch;
+    height: 0px;
+    border: 1px rgba(0, 0, 0, 0.06) solid;
+  }
+
+  .action-container {
+    display: flex;
+    width: 50%;
+    padding: 0px;
+    padding-top: 5px;
+    gap: 8px;
+  }
+
+  .b-inner-container {
+    align-self: stretch;
+    height: 80px;
+    padding: 24px;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    display: inline-flex;
+  }
+
+  .apply {
+    flex: 1 1 0;
+    padding-top: 5px;
+    padding-bottom: 7px;
+    padding-left: 12px;
+    padding-right: 12px;
+    color: white !important;
+    font-size: 14px;
+    font-family: $primary-font;
+    font-weight: 400;
+    line-height: 20px;
+    word-wrap: break-word;
+    background: #005fb8;
+    border-radius: 4px;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     display: inline-flex;
+    height: 28px;
+    width: 286px;
+  }
 
+  .export-btn-c {
+    align-self: stretch;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 22px;
+    display: inline-flex;
+  }
 
-    .sysque-alert {
-        width: 100%;
-        padding-top: 0px;
-    }
+  .export-btn-inner {
+    height: 32px;
+    padding: 1px;
+    border-radius: 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    display: inline-flex;
+    padding-right: 25px;
+  }
 
+  .import-btn-inner {
+    width: 178px;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 22px;
+    display: inline-flex;
+  }
 
+  ::ng-deep .dx-list-item {
+    border-top: 0px;
+  }
 
+  ::ng-deep .dx-list-item {
+    width: 95%;
+  }
 
-    .assign-values-container-inner {
-        align-self: stretch;
-        height: 738px;
-        background: #F3F3F3;
-        border-radius: 7px;
-        overflow: hidden;
-        border: 1px rgba(117, 117, 117, 0.40) solid;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: flex-start;
-        display: flex
-    }
+  ::ng-deep .sysque-alert-text {
+    font-family: $primary-font;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding-left: 10px;
+    margin-top: 20px;
+    margin-left: -60px;
+    color: rgba(0, 0, 0, 0.9);
+  }
 
-    .title-container {
-        align-self: stretch;
-        padding-left: 18px;
-        padding-right: 18px;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        justify-content: flex-start;
-        align-items: flex-start;
-        display: inline-flex
-    }
+  ::ng-deep .alert-name {
+    margin-top: -40px !important;
+  }
 
-    .title-txt {
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 28px;
-        font-family: $primary-font;
-        font-weight: 600;
-        line-height: 36px;
-        word-wrap: break-word
-    }
+  ::ng-deep .msg-single {
+    height: 68px !important;
+  }
 
-    .flex-inner-1 {
-        padding-bottom: 8px;
-        padding-left: 28px;
-        padding-right: 28px;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: flex-start;
-        gap: 28px;
-        display: flex;
-        margin-top: 25px;
-    }
+  ::ng-deep .ticons {
+    margin-top: -35px !important;
+  }
 
-    .flex-inner-2 {
-        padding: 18px;
-        background: rgba(255, 255, 255, 0.70);
-        border-radius: 7px;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: flex-start;
-        gap: 18px;
-        display: flex
-    }
+  ::ng-deep .dx-button-content {
+    color: rgba(0, 0, 0, 0.61);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+  }
 
-    .content-container {
-        justify-content: flex-start;
-        align-items: flex-start;
-        display: inline-flex;
-    }
+  .apply ::ng-deep .dx-button-content {
+    color: white;
+  }
 
-    .content-c-1 {
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: flex-start;
-        display: inline-flex
-    }
-
-    .header-c {
-        align-self: stretch;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 18px;
-        display: inline-flex
-    }
-
-    .th-1-c {
-        height: 40px;
-        padding-left: 1px;
-        padding-right: 1px;
-        padding-top: 3px;
-        padding-bottom: 3px;
-        justify-content: flex-start;
-        align-items: center;
-        display: flex;
-        width: 25%;
-    }
-
-    .th-1-inner {
-        width: 160px;
-        align-self: stretch;
-        padding-top: 6px;
-        padding-bottom: 8px;
-        padding-left: 11px;
-        padding-right: 11px;
-        background: rgba(255, 255, 255, 0);
-        border: 1px rgba(255, 255, 255, 0) solid;
-        justify-content: flex-start;
-        align-items: center;
-        display: flex
-    }
-
-    .th-1-txt {
-        flex: 1 1 0;
-        height: 20px;
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 600;
-        line-height: 20px;
-        word-wrap: break-word
-    }
-
-    .th-2-c {
-        padding-top: 3px;
-        padding-bottom: 3px;
-        padding-left: 1px;
-        padding-right: 5px;
-        border-top-left-radius: 4px;
-        border-top-right-radius: 4px;
-        justify-content: flex-start;
-        align-items: center;
-        display: flex
-    }
-
-    .th-2-inner {
-        width: 156px;
-        align-self: stretch;
-        padding-top: 6px;
-        padding-bottom: 8px;
-        padding-left: 11px;
-        padding-right: 11px;
-        background: rgba(255, 255, 255, 0);
-        border-top-left-radius: 3px;
-        border-top-right-radius: 3px;
-        border: 1px rgba(255, 255, 255, 0) solid;
-        justify-content: flex-start;
-        align-items: center;
-        display: flex
-    }
-
-    .th-2-txt {
-        flex: 1 1 0;
-        height: 20px;
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 600;
-        line-height: 20px;
-        word-wrap: break-word
-    }
-
-    .row-c {
-        padding-top: 6px;
-        padding-bottom: 6px;
-        padding-left: 16px;
-        padding-right: 8px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 18px;
-        display: inline-flex
-    }
-
-    .size-lbl {
-
-        padding-top: 1px;
-        padding-bottom: 3px;
-        padding-left: 12px;
-        padding-right: 12px;
-        border-radius: 999px;
-        border: 1px rgba(0, 0, 0, 0.16) solid;
-        justify-content: flex-start;
-        align-items: flex-start;
-        gap: 10px;
-        display: flex
-    }
-
-    .size-txt {
-        color: rgba(0, 0, 0, 0.90);
-        font-size: 12px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 16px;
-        word-wrap: break-word
-    }
-
-    .size-value {
-        width: 280px;
-        height: 32px;
-        position: relative;
-        border-radius: 4px
-    }
-
-    .alert-c {
-        align-self: stretch;
-        height: 126px;
-        padding: 18px;
-        flex-direction: column;
-        justify-content: flex-start;
-        align-items: flex-start;
-        gap: 10px;
-        display: flex
-    }
-
-    .h-line {
-        align-self: stretch;
-        height: 0px;
-        border: 1px rgba(0, 0, 0, 0.06) solid
-    }
-
-    .action-container {
-        display: flex;
-        width: 50%;
-        padding: 0px;
-        padding-top: 5px;
-        gap: 8px;
-    }
-
-    .b-inner-container {
-        align-self: stretch;
-        height: 80px;
-        padding: 24px;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 8px;
-        display: inline-flex
-    }
-
-    .apply {
-        flex: 1 1 0;
-        padding-top: 5px;
-        padding-bottom: 7px;
-        padding-left: 12px;
-        padding-right: 12px;
-        color: white !important;
-        font-size: 14px;
-        font-family: $primary-font;
-        font-weight: 400;
-        line-height: 20px;
-        word-wrap: break-word;
-        background: #005FB8;
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: inline-flex;
-        height: 28px;
-        width: 286px;
-    }
-
-    .export-btn-c {
-        align-self: stretch;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 22px;
-        display: inline-flex
-    }
-
-    .export-btn-inner {
-        height: 32px;
-        padding: 1px;
-        border-radius: 4px;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        display: inline-flex;
-        padding-right: 25px;
-    }
-
-    .import-btn-inner {
-        width: 178px;
-        justify-content: flex-start;
-        align-items: center;
-        gap: 22px;
-        display: inline-flex
-    }
-
-    ::ng-deep .dx-list-item {
-        border-top: 0px;
-    }
-
-    ::ng-deep .dx-list-item {
-        width: 95%;
-    }
-
-    ::ng-deep .sysque-alert-text {
-        font-family: $primary-font;
-        align-items: center;
-        gap: 8px;
-        width: 100%;
-        padding-left: 10px;
-        margin-top: 20px;
-        margin-left: -44px;
-    }
-
-    ::ng-deep .alert-name {
-        margin-top: -16px !important;
-    }
-
-    ::ng-deep .msg-single {
-        height: 68px !important;
-    }
-
-    ::ng-deep .ticons {
-        margin-top: -19px !important;
-    }
-
-    ::ng-deep .dx-button-content {
-        color: rgba(0, 0, 0, 0.61);
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 20px;
-    }
-
-    .apply ::ng-deep .dx-button-content {
-        color: white;
-    }
-
-    .flex-inner-2 ::ng-deep .dx-button {
-        text-align: left;
-        font-family: $primary-font;
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 20px;
-        background-color: transparent;
-        border: none !important;
-        -webkit-box-shadow: none !important;
-        box-shadow: none !important;
-    }
+  .flex-inner-2 ::ng-deep .dx-button {
+    text-align: left;
+    font-family: $primary-font;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 20px;
+    background-color: transparent;
+    border: none !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+  }
 }

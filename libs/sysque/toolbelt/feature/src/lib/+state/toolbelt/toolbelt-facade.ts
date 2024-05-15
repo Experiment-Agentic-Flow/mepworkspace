@@ -30,7 +30,11 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.localStorageService.getStorage(key);
   }
 
-  sendPopupRoutingAction(itemName: any, width: number, height: number) {
+  sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.HandleWpfDialogs, [itemName, selectedSystemName]);
+  }
+
+  sendPopupRoutingAction(itemName: any, width: number, height: number): void {
     this.store.dispatch(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   }
 

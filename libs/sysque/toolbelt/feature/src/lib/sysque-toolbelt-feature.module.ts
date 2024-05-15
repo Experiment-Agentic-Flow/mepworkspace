@@ -26,7 +26,7 @@ import {
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
-import { DxoLabelModule } from 'devextreme-angular/ui/nested';
+import { DxoItemDraggingModule, DxoLabelModule } from 'devextreme-angular/ui/nested';
 import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
 import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
@@ -98,7 +98,7 @@ import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-h
 import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
-
+import { ConduitFamilyInformation } from './components/add-family-information/conduit-family-information/conduit-family-information.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -128,7 +128,8 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     DxDataGridModule,
     DxListModule,
     DxRadioGroupModule,
-    SysqueTextButtonModule
+    SysqueTextButtonModule,
+    DxoItemDraggingModule
   ],
   declarations: [
     ShiftSegmentComponent,
@@ -178,7 +179,7 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     ConduitSettingsElevationTagComponent,
     ConduitSettingsItemNumberTagComponent,
     ConduitSettingsSizeTagComponent,
-    ConduitSettingsSpoolTagComponent,    
+    ConduitSettingsSpoolTagComponent,
     CircuitParameterContainerComponent,
     CircuitFilterComponent,
     ConduitFilterComponent,
@@ -196,7 +197,8 @@ import { ImportSystemsComponent } from './components/import-systems/import-syste
     ConduitHangerTabComponent,
     ConduitHangerAttributesComponent,
     AddProjectParameterComponent,
-    ImportSystemsComponent
+    ImportSystemsComponent,
+    ConduitFamilyInformation
   ],
   exports: [
     ShiftSegmentComponent,

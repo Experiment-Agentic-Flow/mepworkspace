@@ -2,13 +2,13 @@
   "name": "analytics-portal",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "projectType": "application",
+  "sourceRoot": "apps/analytics-portal/src",
+  "prefix": "app",
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
     }
   },
-  "sourceRoot": "apps/analytics-portal/src",
-  "prefix": "app",
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:browser",
@@ -140,24 +140,24 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "analytics-portal:build"
+        "buildTarget": "analytics-portal:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "analytics-portal:build:dev"
+          "buildTarget": "analytics-portal:build:dev"
         },
         "stg": {
-          "browserTarget": "analytics-portal:build:stg"
+          "buildTarget": "analytics-portal:build:stg"
         },
         "production": {
-          "browserTarget": "analytics-portal:build:production"
+          "buildTarget": "analytics-portal:build:production"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "analytics-portal:build"
+        "buildTarget": "analytics-portal:build"
       }
     },
     "test": {

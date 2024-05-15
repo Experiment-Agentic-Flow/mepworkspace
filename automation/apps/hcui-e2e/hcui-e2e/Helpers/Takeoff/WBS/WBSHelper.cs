@@ -53,9 +53,12 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       {
         try
         {
+          _wbsComboAndSliderPage.IsWbsNameEnabled();
+          _wbsComboAndSliderPage.IsWbsNameDisplayed();
           _wbsComboAndSliderPage.ClickWbsName(i);
           _wbsComboAndSliderPage.ClickDeleteWbsIcon();
           _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+          _wbsComboAndSliderPage.IsDeleteWbsIconDisabled();
           i--;
           numberOfWBSTagNames--;
         }

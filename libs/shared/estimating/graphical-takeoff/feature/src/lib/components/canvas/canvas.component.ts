@@ -67,17 +67,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
   @Output() canvasResized = new EventEmitter<any>();
 
+  @ViewChild('canvasContainer') canvasContainerElementRef: ElementRef;
   @ViewChild('backgroundCanvas') backgroundCanvasElementRef: ElementRef;
   @ViewChild('annotationCanvas') annotationCanvasElementRef: ElementRef;
   @ViewChild('foregroundCanvas') foregroundCanvasElementRef: ElementRef;
-  @ViewChild('logRocketCanvasImage') logRocketImageElementRef: ElementRef;
 
   foregroundCanvasVisible: boolean;
 
   currentRotation = 0;
   resizeId = null;
   currentViewport: { width: number; height: number };
-  masterContainerElement;
+  canvasLayoutElement: HTMLElement;
   polarSettings: PolarSettings;
 
   crosshairLeft = '0px';
@@ -184,12 +184,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   }
 
   handleResize() {
-    this.onCanvasResize(null);
+    this.onCanvasResize();
   }
 
   ngAfterViewInit() {
     setTimeout(() => {
-      this.masterContainerElement = document.getElementById('takeoffMasterContainer');
+      this.canvasLayoutElement = document.getElementById('mep-canvas-layout');
       this.currentViewport = this.calculateCanvasSize();
     });
   }
@@ -204,7 +204,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.canvasManager.teardown();
   }
 
-  onCanvasResize(event: any) {
+  onCanvasResize() {
     clearTimeout(this.resizeId);
     this.resizeId = setTimeout(() => {
       this.setCanvasViewPort();
@@ -239,14 +239,17 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     combinedCtx.drawImage(foregroundCanvasElement, 0, 0);
 
     const combinedDataURL = combinedCanvas.toDataURL();
+    this.setLogRocketCanvasImageSource(combinedDataURL);
+  }
 
-    const logRocketImageElement = this.logRocketImageElementRef?.nativeElement as HTMLImageElement;
-    logRocketImageElement.src = combinedDataURL;
+  private setLogRocketCanvasImageSource(src: string) {
+    const containerElement = this.canvasContainerElementRef.nativeElement as HTMLElement;
+    containerElement.style.backgroundImage = `url(${src})`;
   }
 
   calculateCanvasSize() {
-    const height = this.masterContainerElement.offsetHeight;
-    const width = this.masterContainerElement.offsetWidth;
+    const height = this.canvasLayoutElement.offsetHeight;
+    const width = this.canvasLayoutElement.offsetWidth;
     return { width: width, height: height };
   }
 
