@@ -95,7 +95,7 @@
       [message]="warningMessage"
       [isDissmisible]="true"
       (closeButtonClicked)="onDismissClick()"
-      *ngIf="warningMessage"
+      *ngIf="showWarning"
       style="margin-bottom: 20px; width: 100%"
     ></sysque-alert>
   </div>
