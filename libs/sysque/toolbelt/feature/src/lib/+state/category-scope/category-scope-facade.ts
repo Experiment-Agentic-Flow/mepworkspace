@@ -27,6 +27,7 @@ import { AddFittingsReceiveController } from '../../receive-controllers/add-fitt
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 
 @Injectable({
   providedIn: 'root',
@@ -107,11 +108,14 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
   }
 
-  public getAddFamilyInformationDialogType(item: Item): void {
+  public getAddFamilyInformationDialogType(item: IFamilyInformationItem): void {
     //set selected system
     const selectedSystem =
       this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
     item.systemName = selectedSystem;
+    const selectedCategory =
+      this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedCategory ?? '';
+      item.category = selectedCategory;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);

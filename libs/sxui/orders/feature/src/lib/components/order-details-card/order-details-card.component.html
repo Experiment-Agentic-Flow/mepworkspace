@@ -120,10 +120,23 @@
             </div>
           </div>
         </div>
+        <div class="pair" id="internalNotes">
+          <div class="pair-label" id="internalNotesLabel" data-test-label="internal-notes">{{ t('internalNotes') }}</div>
+          <div class="pair-value" id="internalNotesValue">
+            {{ getInternalNotes() }}
+            <ng-container *ngIf="showMoreVisible()">
+              <mep-show-more [showMore]="showMore" (click)="showMoreClick()"></mep-show-more>
+            </ng-container>
+          </div>
+        </div>
+        <div class="pair" id="contactEmail">
+          <div class="pair-label" id="contactEmailLabel" data-test-label="contact-emails">{{ t('contactEmail') }}</div>
+          <div class="pair-value" id="contactEmailValue">{{ getContactEmails() }}</div>
+        </div>
       </div>
     </div>
     <div class="delivery-details">
-      <div class="delivery-details-heading fx-layout-align-space-between-center">
+      <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
         <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>
         <div>
           <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"

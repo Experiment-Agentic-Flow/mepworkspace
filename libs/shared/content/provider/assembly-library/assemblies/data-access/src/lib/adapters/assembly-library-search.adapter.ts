@@ -54,19 +54,19 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
         );
       }
     } else {
-      const lastFilter = (pagedSearchParams.filters.length > 1)
-        ? pagedSearchParams.filters.pop()
-        : pagedSearchParams.filters[pagedSearchParams.filters.length - 1];
+      const lastFilter = (pagedSearchParams.filters.length > 0)
+        ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
+        : undefined;
       
       if (this.featureDevTrimbleCreatorReplacement) {
         result = this.assemblyLibrarySearchServiceNew.getAssemblies(
-          lastFilter.filterKey,
+          lastFilter?.filterKey,
           pagedSearchParams.pageNumber,
           pagedSearchParams.pageSize
         );
       } else {
         result = this.assemblyLibrarySearchService.getAssemblies(
-          lastFilter.filterKey,
+          lastFilter?.filterKey,
           pagedSearchParams.pageNumber,
           pagedSearchParams.pageSize
         );

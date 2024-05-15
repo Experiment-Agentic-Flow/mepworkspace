@@ -3,14 +3,15 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { Item, Param, ParamSize } from '../item';
+import { IFamilyInformationItem, Param, ParamSize } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
+
 
 export interface IProjectDataFacade {
   closeWindow(): void;
   getStorage(key: string): SysqueElectricalState | Param;
-  getFamilyInformationResponse(): Item;
+  getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
   onModifyMenuItemClick(dialogRoute:string,height: number, width: number): void;
   updateLocalStorage(key: string, value: any): void;

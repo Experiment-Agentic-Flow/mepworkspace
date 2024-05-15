@@ -7,37 +7,34 @@ using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
-namespace liveCount_e2e.Steps.DrawingDownload.Canvas
+namespace liveCount_e2e.Steps.DrawingDownload
 {
   [Binding]
   public class DrawingDownloadCanvasFeatureSteps
   {
-    #region Private Variables
-
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasToasterPage _canvasToasterPage;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-
-    #endregion Private Variables
-
     #region Data
 
     private CanvasToasterMessages downloadDrawing = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[4];
 
     #endregion Data
 
+    #region Private Variables
+
+    private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasToasterPage _canvasToasterPage;
+    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+
+    #endregion Private Variables
+
     #region Constructor
 
     public DrawingDownloadCanvasFeatureSteps
      (
-     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      CanvasToasterPage canvasToasterPage,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
      )
     {
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -55,7 +52,7 @@ namespace liveCount_e2e.Steps.DrawingDownload.Canvas
     [When(@"the estimator downloads the active drawing from the canvas")]
     public void WhenTheEstimatorDownloadsTheActiveDrawingFromTheCanvas()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationPage.ClickDrawingDownloadButton();
     }
   }
