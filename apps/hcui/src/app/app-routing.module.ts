@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -624,6 +625,13 @@ const appRoutes: Routes = [
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
+    data: {
+      breadcrumb: { skip: true }
+    },
+  },
+  {
+    path: 'reports',
+    loadChildren: () => import('@hcworkspace/hcui/shared/reports/feature').then((mod) => mod.reportsRoutes),
     data: {
       breadcrumb: { skip: true }
     },
