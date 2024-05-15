@@ -1,17 +1,17 @@
 @import '../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .s-container {
-    display: flex;
-    background-color: hsl(0, 0%, 95%);
-    overflow-y: auto;
-    overflow-x: hidden;
-    flex-direction: row;
-    column-gap: 5px;
-    white-space: nowrap;
-    min-width: 500px !important;
-    height: 100vh;
-    margin: 0;
-    padding: 0;
+  display: flex;
+  background-color: hsl(0, 0%, 95%);
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-direction: row;
+  column-gap: 5px;
+  white-space: nowrap;
+  min-width: 500px !important;
+  height: 100vh;
+  margin: 0;
+  padding: 0;
 }
 
 .v-line {
@@ -19,6 +19,28 @@
   margin-top: 40px;
   margin-bottom: 25px;
   order: 2;
+}
+
+sysque-alert .sysque-alert-content {
+  display:flex;
+  flex-direction: column;
+}
+
+.processing-surface {
+  position: fixed;
+  right: 0;
+  width: calc(100% - 220px);
+  height: 1372px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  background: rgba(211, 211, 211, 0.44);
+  backdrop-filter: blur(30px);
+}
+
+.process-alert-container {
+  flex-direction: column;
+  display: flex;
+  margin: 0 auto;
 }
 
 .loading-overlay {
@@ -145,22 +167,20 @@ dx-dialog {
 }
 
 .s-content {
-    background-color: #f3f3f3;
-    width: 100%;
-    
-
+  background-color: #f3f3f3;
+  width: 100%;
 }
 
 .c-pos-2 {
-    order: 2;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    overflow-y: visible;
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow-y: visible;
 }
 
 .c-pos-3 {
-    order: 3;
-    display: flex;
-    flex-direction: column;
+  order: 3;
+  display: flex;
+  flex-direction: column;
 }

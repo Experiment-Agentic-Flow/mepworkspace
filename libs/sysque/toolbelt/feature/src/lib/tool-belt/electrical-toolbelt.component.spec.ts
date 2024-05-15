@@ -9,14 +9,13 @@ import {
   DxButtonModule,
   DxNumberBoxModule,
   DxSwitchModule,
-  DxTemplateModule,
+  DxTemplateModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
 import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ShiftAction } from '../models/shift-action';
 import { RotationDirection } from '../models/rotation-direction';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
@@ -28,7 +27,8 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
-import { NgComponentOutlet } from '@angular/common';
+import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
 
 const initialState = {
   toolItemGroups: [],
@@ -46,7 +46,11 @@ describe('ElectricalToolbeltComponent', () => {
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
-  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
+  facade.updateOnlyFitting = jest.fn();
+  facade.showNonStandard = jest.fn();
+  facade.processEnable = jest.fn();
+  facade.rotateElement = jest.fn();
+  facade.shiftElement = jest.fn();
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -62,8 +66,8 @@ describe('ElectricalToolbeltComponent', () => {
         provideMockStore({
           initialState,
         }),
-        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade }
-      ]
+        { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
+      ],
     }).compileComponents();
   });
 
@@ -78,33 +82,76 @@ describe('ElectricalToolbeltComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit rotation value and direction', () => {
-    const value = 5;
-    const direction = RotationDirection.Left;
-
-    component.emitRotationValue(value, direction);
-
-    expect(component.rotationValue).toBe(value);
-    expect(component.rotationDirection).toBe(direction);
+  it('should call updateOnlyFitting when event key is ProcessFittingsOnlyKey', () => {
+    const event = [GlobalConstants.ProcessFittingsOnlyKey, true];
+    const spy = jest.spyOn(facade, 'updateOnlyFitting');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ selectedCategory: 'category' });
+    component.onProcessToggleChange(event);
+    expect(spy).toHaveBeenCalledWith('category', true);
   });
 
-  it('should emit ShiftAction', () => {
-    const shiftAction: ShiftAction = { toLeftEnd: false, toLeft: true, toRight: false, toRightEnd: false };
-    component.emitShiftValue(shiftAction);
-    expect(component.shiftAction).toBe(shiftAction);
+  it('should call showNonStandard when event key is ShowNonStandard', () => {
+    const event = [GlobalConstants.ShowNonStandard, true];
+    const spy = jest.spyOn(facade, 'showNonStandard').mockReturnValue(of(true));
+    component.onProcessToggleChange(event);
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call processEnable when event key is ProcessEnabled', () => {
+    const event = [GlobalConstants.ProcessEnabled, true];
+    const spy = jest.spyOn(facade, 'processEnable');
+    const spyEmit = jest.spyOn(component.emitProcessEnable, 'emit');
+    component.onProcessToggleChange(event);
+    expect(spy).toHaveBeenCalledWith(true);
+    expect(spyEmit).toHaveBeenCalledWith(true);
+  });
+
+  it('should call rotateElement with Left when direction is Left', () => {
+    const value = 90;
+    const direction = RotationDirection.Left;
+    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
+    component.emitRotationValue(value, direction);
+    expect(spy).toHaveBeenCalledWith(value, GlobalConstants.Left);
+  });
+
+  it('should call rotateElement with Left when direction is Right', () => {
+    const value = 90;
+    const direction = RotationDirection.Right;
+    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
+    component.emitRotationValue(value, direction);
+    expect(spy).toHaveBeenCalledWith(value, GlobalConstants.Left);
+  });
+
+  it('should emit return code when rotateElement does not return Success', () => {
+    const value = 90;
+    const direction = RotationDirection.Left;
+    const spy = jest.spyOn(component.emitRotateElementReturnCode, 'emit');
+    jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.IncorrectRotationValue);
+    component.emitRotationValue(value, direction);
+    expect(spy).toHaveBeenCalledWith(
+      RotationElementReturnCodes.IncorrectRotationValue
+    );
+  });
+
+  it('should call shiftElement with the provided direction', () => {
+    const direction = 'Left';
+    const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.Success);
+    component.emitShiftValue(direction);
+    expect(spy).toHaveBeenCalledWith(direction);
+  });
+
+  it('should emit return code when shiftElement does not return Success', () => {
+    const direction = 'Left';
+    const spy = jest.spyOn(component.emitShiftElementReturnCode, 'emit');
+    jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.FieldFabSelected);
+    component.emitShiftValue(direction);
+    expect(spy).toHaveBeenCalledWith(ShiftElementReturnCodes.FieldFabSelected);
   });
 
   it('should not reset selection if selectedItem is null', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     component.resetSelection();
     expect(item.isSelected).toBeUndefined();
-  });
-
-  it('should toggle nested menu when called with a ToolItem', () => {
-    const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
-    component.selectedItem = null; // Simulating no item selected initially
-    component.toggleNestedMenu(item);
-    expect(item.isSelected).toBe(true);
   });
 
   it('should show SysquePopup for "Add Data Parameters"', () => {
@@ -149,29 +196,6 @@ describe('ElectricalToolbeltComponent', () => {
 
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(item.itemName, undefined, undefined);
-  });
-
-  it('should update only fitting process when process toggle changes', () => {
-    // Arrange
-    const event = [null, true];
-    component.dockedState.selectedCategory = '';
-    component.dockedState.onlyFittingProcess = false;
-    const selectedCategory = 'Conduit';
-    const response = { value: true };
-    const sendPopupRoutingActionSpy = jest.spyOn(facade, 'getLocalStorage');
-    const updateOnlyFittingSpy = jest.spyOn(facade, 'updateOnlyFitting');
-    const selectOnlyUpdatedFittingSpy = jest.spyOn(facade, 'selectOnlyUpdatedFitting');
-    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-
-    // Act
-    component.onProcessToggleChange(event);
-
-    // Assert
-    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
-    expect(updateOnlyFittingSpy).toHaveBeenCalledWith(selectedCategory, true);
-    expect(selectOnlyUpdatedFittingSpy).toHaveBeenCalled();
-    expect(component.dockedState.onlyFittingProcess).toBe(response.value);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
   });
 
   it('should disable item if selection does not exist', () => {
