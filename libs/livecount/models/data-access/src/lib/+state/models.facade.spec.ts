@@ -5,8 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
-import { ModelsQuery } from './models.selectors';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -101,7 +100,7 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
+      let model: AddModelDetails = {
         id: '1',
         name: 'Name',
         status: '1',
@@ -111,6 +110,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -123,7 +123,7 @@ describe('ModelsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
+      let model: AddModelDetails = {
         id: '1',
         name: 'Name',
         status: '1',
@@ -133,6 +133,7 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
+        itemTypes: [],
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];

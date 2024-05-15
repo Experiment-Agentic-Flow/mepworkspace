@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CompanyTagsGridConfig } from './company-tags-grid-config';
 import { WbsTagsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, EMPTY } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
 describe('CompanyTagsGridConfig', () => {
@@ -71,5 +71,10 @@ describe('CompanyTagsGridConfig', () => {
     expect(gridOptions.editing.newRowHasExclusivity).toEqual(false);
     expect(gridOptions.errorRowEnabled).toEqual(false);
     expect(gridOptions.repaintChangesOnly).toEqual(true);
+    expect(gridOptions.paging.enabled).toEqual(true);
+    expect(gridOptions.paging.pageSize).toEqual(100);
+    expect(gridOptions.scrolling.mode).toEqual('virtual');
+    expect(gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
   });
 });

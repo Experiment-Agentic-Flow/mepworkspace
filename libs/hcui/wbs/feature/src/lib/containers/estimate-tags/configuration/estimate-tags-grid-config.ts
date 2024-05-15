@@ -21,8 +21,14 @@ export class EstimateTagsGridConfig {
       }),
       errorRowEnabled: false,
       repaintChangesOnly: true,
+      scrolling: {
+        mode: 'virtual',
+        showScrollbar: 'onHover',
+        rowRenderingMode: 'virtual',
+      },
       paging: {
-        enabled: false,
+        enabled: true,
+        pageSize: 100
       }
     });
 
