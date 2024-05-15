@@ -6,17 +6,21 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('ExportOverlayDialogComponent', () => {
   let component: ExportOverlayPopupComponent;
   let fixture: ComponentFixture<ExportOverlayPopupComponent>;
 
-  let exportService: ExportService;
-
   beforeEach(async () => {
-    exportService = MockService(ExportService);
+
+    const sharedEstimatingGraphicalTakeoffFeatureApiStub = MockService(SharedEstimatingGraphicalTakeoffFeatureApi, {
+      exportOverlays(drawingOverlays: DrawingOverlay[]) {
+        return Promise.resolve();
+      }
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -35,7 +39,7 @@ describe('ExportOverlayDialogComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: ExportService, useValue: exportService },
+        { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useFactory: () => sharedEstimatingGraphicalTakeoffFeatureApiStub },
       ],
     }).compileComponents();
 
@@ -46,6 +50,11 @@ describe('ExportOverlayDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should get a result from exportOverlays', () => {
+    let result = component.exportOverlays([]);
+    expect(result).toBeDefined();
   });
 
   describe('onClickOverlay', () => {
@@ -72,25 +81,15 @@ describe('ExportOverlayDialogComponent', () => {
   });
 
   describe('exportSelectedOverlays', () => {
-    it('should download the current selected overlay if only one selected', () => {
-      component.selectedOverlays = new Set(['5678']);
-      component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
-      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => Promise.resolve());
-
-      component.exportSelectedOverlays();
-
-      expect(exportService.exportOverlay).toHaveBeenCalledWith(<any>{ id: '5678' });
-    });
-
-    it('should download multiple overlays if multiple are selected', () => {
+    it('should download overlays that are selected', () => {
       component.selectedOverlays = new Set(['5678', '1234']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
       
-      jest.spyOn(exportService, 'exportMultipleOverlays').mockImplementation(() => Promise.resolve());
+      jest.spyOn(component, 'exportOverlays').mockImplementation(() => Promise.resolve());
 
       component.exportSelectedOverlays();
 
-      expect(exportService.exportMultipleOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
+      expect(component.exportOverlays).toHaveBeenCalledWith([<any>{ id: '1234' }, { id: '5678' }]);
     });
 
     it('should track export in progress', fakeAsync(() => {
@@ -98,7 +97,7 @@ describe('ExportOverlayDialogComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => promise);
+      jest.spyOn(component, 'exportOverlays').mockImplementation(() => promise);
 
       component.selectedOverlays = new Set(['5678']);
       component.overlays = [<any>{ id: '1234' }, { id: '5678' }];
@@ -122,7 +121,7 @@ describe('ExportOverlayDialogComponent', () => {
       const promise = new Promise<void>((_resolve, reject) => {
         rejectPromise = reject;
       });
-      jest.spyOn(exportService, 'exportOverlay').mockImplementation(() => promise);
+      jest.spyOn(component, 'exportOverlays').mockImplementation(() => promise);
       jest.spyOn(console, 'error').mockImplementation();
 
       component.selectedOverlays = new Set(['5678']);

@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { of } from 'rxjs';
 
 @Component({
   selector: 'mep-save-overlay-modal',
@@ -6,7 +7,7 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./save-overlay-modal.component.scss'],
 })
 export class SaveOverlayModalComponent {
-  @Input() data: any;
+  @Input('') data = { input: '', label: '', cancel: '', submit: '', existingOverlays$: of([]), submitButtonIsEnabled: () => false };
 
   constructor() {}
 }

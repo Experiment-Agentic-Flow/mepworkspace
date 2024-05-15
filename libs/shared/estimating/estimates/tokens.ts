@@ -23,8 +23,8 @@ export const COPYJOB_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: stri
     const serviceHostOverrideURI = inject(COPYJOB_SAGA_HUB_HOST_URI_OVERRIDE);
 
     return {
-      hubName: 'DuplicateHub',
-      url: `${serviceHostOverrideURI || platformServicesURI}/copyjoborchestrators/duplicatehub`,
+      hubName: 'createEstimateHub',
+      url: `${serviceHostOverrideURI || platformServicesURI}/copyjoborchestrators/createEstimateHub`,
     };
   },
 });

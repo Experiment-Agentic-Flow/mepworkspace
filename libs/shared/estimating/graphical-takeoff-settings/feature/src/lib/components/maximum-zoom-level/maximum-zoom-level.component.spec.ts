@@ -29,7 +29,7 @@ describe('MaximumZoomLevelComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.maximumZoomLevelChanged, 'emit');
+    jest.spyOn(component.maximumZoomLevelChanged, 'emit');
   });
 
   it('should create', () => {
@@ -52,7 +52,8 @@ describe('MaximumZoomLevelComponent', () => {
 
       flush();
 
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledOnceWith(56.78);
+      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledTimes(1);
+      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledWith(56.78);
     }));
   });
 
@@ -85,7 +86,8 @@ describe('MaximumZoomLevelComponent', () => {
 
       flush();
 
-      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledOnceWith(23.45);
+      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledTimes(1);
+      expect(component.maximumZoomLevelChanged.emit).toHaveBeenCalledWith(23.45);
     }));
   });
 });

@@ -87,7 +87,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       component.keyboardShortcuts = keyboardShortcuts;
       component.keybindings = [{ id: 'pan', value: 'p', label: 'pan', previousValueKeys: 's', valueKeys: ['p'] }];
       component.invalidKeys.clear();
-      spyOn(component.saveKeyboardShortcuts, 'emit');
+      jest.spyOn(component.saveKeyboardShortcuts, 'emit');
       component.save();
       expect(component.saveKeyboardShortcuts.emit).toHaveBeenCalled();
     });
@@ -95,7 +95,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       component.keyboardShortcuts = keyboardShortcuts;
       component.invalidKeys.set('Delete', 'Shortcut is already assigned');
       component.keybindings = [];
-      spyOn(component.saveKeyboardShortcuts, 'emit');
+      jest.spyOn(component.saveKeyboardShortcuts, 'emit');
       component.save();
       expect(component.saveKeyboardShortcuts.emit).not.toHaveBeenCalled();
     });
@@ -124,7 +124,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should onFormControlKeydown if keyboardEvent is ctrlKey ', () => {
       component.keybindings = [{ label: 'pan', id: 'pan', value: 'p', valueKeys: ['c'] }];
       const event = <any>{ preventDefault: () => { }, ctrlKey: true, shiftKey: false, altKey: false, key: 'ctrl' };
-      const spy = spyOn(event, 'preventDefault');
+      const spy = jest.spyOn(event, 'preventDefault');
       component.onFormControlKeydown(event, 'pan');
 
       expect(spy).toHaveBeenCalledTimes(1);
@@ -139,7 +139,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should onFormControlKeydown if keyboardEvent is altKey', () => {
       component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
       const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: true, key: 'Alt' };
-      const spy = spyOn(event, 'preventDefault');
+      const spy = jest.spyOn(event, 'preventDefault');
       component.onFormControlKeydown(event, 'select');
 
       expect(spy).toHaveBeenCalledTimes(1);
@@ -147,7 +147,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should onFormControlKeydown if keyboardEvent is Escape', () => {
       component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
       const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'Escape' };
-      const spy = spyOn(event, 'preventDefault');
+      const spy = jest.spyOn(event, 'preventDefault');
       component.onFormControlKeydown(event, 'select');
 
       expect(spy).toHaveBeenCalledTimes(1);
@@ -178,7 +178,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     it('should onFormControlKeydown if keyboardEvent is s', () => {
       component.keybindings = [{ label: 'select', id: 'select', value: 's', valueKeys: ['s'] }];
       const event = <any>{ preventDefault: () => { }, ctrlKey: false, shiftKey: false, altKey: false, key: 'a' };
-      const spy = spyOn(event, 'preventDefault');
+      const spy = jest.spyOn(event, 'preventDefault');
       component.onFormControlKeydown(event, 'select');
 
       expect(spy).toHaveBeenCalledTimes(1);
@@ -187,7 +187,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('cancel', () => {
     it('should call cancel and return previous key shortcuts', () => {
-      const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
+      const readKeyboardShortcutsSpy = jest.spyOn(component, 'readKeyboardShortcuts').mockReturnValue(null);
       component.cancel();
 
       expect(readKeyboardShortcutsSpy).toHaveBeenCalled();
@@ -206,7 +206,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('restoreToDefaults', () => {
     it('should call restoreToDefaults', () => {
-      const readKeyboardShortcutsSpy = spyOn(component, 'readKeyboardShortcuts');
+      const readKeyboardShortcutsSpy = jest.spyOn(component, 'readKeyboardShortcuts');
       component.restoreToDefaults();
 
       expect(readKeyboardShortcutsSpy).toHaveBeenCalled();

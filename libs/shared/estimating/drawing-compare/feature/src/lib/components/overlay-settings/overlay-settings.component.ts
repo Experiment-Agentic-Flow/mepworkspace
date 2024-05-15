@@ -14,8 +14,8 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly overlayColorDefault = '#012394';
   readonly disabledColor = '#CBCDD6';
 
-  @Input() activeDrawingName: string;
-  @Input() overlayDrawingName: string;
+  @Input() activeDrawingName = '';
+  @Input() overlayDrawingName = '';
 
   @Input() activeDrawingColor: string;
   @Input() overlayDrawingColor: string;

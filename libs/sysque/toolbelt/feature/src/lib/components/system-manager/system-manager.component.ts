@@ -2,17 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {
-  Component,
-  EventEmitter,
-  Inject,
-  Input,
-  OnDestroy,
-  OnInit,
-  Output,
-  QueryList,
-  ViewChildren,
-} from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -22,7 +12,7 @@ import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { SystemManagerSystemsType } from '../../models/system-manager-systems';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
 import { SystemManagerInfo } from '../../models/system-manager-model';
-import { GlobalConstants } from '../../constants/global-constants';
+import { GlobalConstants, dialogMap } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -55,6 +45,8 @@ export class SystemManagerComponent implements OnInit {
   public menuItems: SystemManagerSystemsType[] = [];
   public alertHeight = 800;
   public nonAlertHeight = 750;
+  public deletedSystemName = '';
+  public duplicateSystemShape = '';
 
   //#endregion
 
@@ -82,6 +74,8 @@ export class SystemManagerComponent implements OnInit {
     // Get the menu items for the left panel
     this.getShapes();
   }
+
+  //#region Buttons values
 
   /**
    * This method is used to get the values for the add button
@@ -140,6 +134,8 @@ export class SystemManagerComponent implements OnInit {
     };
   }
 
+  //#endregion
+
   public handleItemClick(event: { itemData: { name: string } }): void {
     // This will handle the event click of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
@@ -191,6 +187,12 @@ export class SystemManagerComponent implements OnInit {
     this.specificMenuSystems = temporaryMenuSystems;
   }
 
+  //#region System Manager Row Template methods
+
+  /**
+   * Called when the row checked value is changed
+   * @param param0 - The emitted event
+   */
   public onRowCheckedChange({ label, detail }): void {
     if (detail && !this.systemsChecked.includes(label)) {
       this.systemsChecked.push(label);
@@ -200,13 +202,88 @@ export class SystemManagerComponent implements OnInit {
     }
   }
 
+  /**
+   * Handles the context menu visibility
+   * @param label The label of the system
+   */
   public handleContextMenuVisibility(label: string): void {
+    // When a context menu is opened, all the other context menus will be closed
     this.rowTemplates.forEach((rowTemplate) => {
       if (rowTemplate.rowVm.label !== label) {
         rowTemplate.contextMenu.hideContextMenu();
       }
     });
   }
+
+  /**
+   * Deletes a system
+   * @param item - The system to be deleted
+   */
+  public deleteSystemLogic(item: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    state.selectedSystem = item;
+    this.deletedSystemName = item;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
+   * Renames a system
+   * @param system - The system to be renamed
+   */
+  public renameSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
+   * Duplicates a system
+   * @param system - The system to be duplicated
+   */
+  public duplicateSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  //#endregion
 
   /**
    * This method is used to handle the click event of the import button
@@ -245,7 +322,11 @@ export class SystemManagerComponent implements OnInit {
       // Create a new popup dialog configuration
       let sysquePopupConfig = new SysquePopupConfig();
       createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
-      this.systemManagerFacade.openImportSystemDialog(sysquePopupConfig.width, sysquePopupConfig.height);
+      this.systemManagerFacade.onSystemManagerItemClick(
+        this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
+        sysquePopupConfig.width,
+        sysquePopupConfig.height
+      );
 
       // Clear the selected file name
       this.selectedFileNameSub.unsubscribe();
@@ -334,9 +415,37 @@ export class SystemManagerComponent implements OnInit {
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
 
-    //If the event key is IMPORT_SYSTEMS_SUCCESS, then the visibleInvisibleSystems object will be updated
-    if (event.key === GlobalConstants.IMPORT_SYSTEMS_SUCCESS) {
-      this.getVisibleInvisibleSystems();
+    switch (event.key) {
+      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
+        // If the import was successful, the visible and invisible systems will be updated
+        this.getVisibleInvisibleSystems();
+        break;
+      case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        // If the system was deleted, the all systems list and the specific menu systems will be updated
+        this.visibleInvisibleSystems = this.visibleInvisibleSystems.filter(
+          (system) => system.label !== this.deletedSystemName
+        );
+        this.specificMenuSystems = this.specificMenuSystems.filter((system) => system.label !== this.deletedSystemName);
+        break;
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        // If the system was renamed, the all systems list and the specific menu systems will be updated
+        this.getVisibleInvisibleSystems();
+        this.specificMenuSystems.forEach((specificSystem) => {
+          const matchingSystem = this.visibleInvisibleSystems.find((system) => system.order === specificSystem.order);
+          if (matchingSystem) {
+            specificSystem.label = matchingSystem.label;
+          }
+        });
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+        // If the system was duplicated, the all systems list and the specific menu systems will be updated
+        this.getVisibleInvisibleSystems();
+        if (this.specificMenuSystems[0]?.shape === this.duplicateSystemShape) {
+          this.specificMenuSystems = this.visibleInvisibleSystems.filter(
+            (system) => system.shape === this.duplicateSystemShape
+          );
+        }
+        break;
     }
   }
 
@@ -375,6 +484,20 @@ export class SystemManagerComponent implements OnInit {
       });
       this.visibleInvisibleSystems = dataSource;
     });
+  }
+
+  /**
+   * Get the route for the dialog
+   * @param route - The route to be checked
+   * @returns - The route for the dialog
+   */
+  private getDialogRoute(route: string): string {
+    const values = Array.from(dialogMap.values());
+    const keys = Array.from(dialogMap.keys());
+    if (values.filter((v) => v === route).length > 0) {
+      const routingKey = keys.find((key) => dialogMap.get(key) === route);
+      return `dialog/${routingKey}`;
+    }
   }
 
   //#endregion

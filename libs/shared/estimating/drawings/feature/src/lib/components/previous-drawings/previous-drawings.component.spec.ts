@@ -40,7 +40,7 @@ describe('PreviousDrawingsComponent', () => {
         selectedRowKeys: [],
         onContentReady: undefined,
         selection: {
-          mode: 'multiple',
+          mode: 'single',
           showRowSelector: true,
           showCheckBoxesMode: 'always',
           selectAllMode: 'allPages',
