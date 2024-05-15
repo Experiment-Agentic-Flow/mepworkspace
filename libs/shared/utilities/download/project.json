@@ -3,8 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/utilities/download/src",
   "prefix": "hcworkspace",
-  "tags": ["scope:shared", "type:util"],
   "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
@@ -12,12 +12,6 @@
       "options": {
         "jestConfig": "libs/shared/utilities/download/jest.config.ts",
         "tsConfig": "libs/shared/utilities/download/tsconfig.spec.json"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
       }
     }
   }

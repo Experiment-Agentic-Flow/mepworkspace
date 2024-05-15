@@ -35,9 +35,9 @@ export const BrowseClickSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const openImportSystemDialogAction = createAction(
-  SystemManagerActionNames.openImportSystemDialogAction(),
-  props<{ width: number; height: number }>()
+export const onSystemManagerItemClickAction = createAction(
+  SystemManagerActionNames.onSystemManagerItemClickAction(),
+  props<{ route: string, width: number; height: number }>()
 );
 
-export const openImportSystemDialogActionSuccess = createAction( SystemManagerActionNames.openImportSystemDialogActionSuccess() );
+export const onSystemManagerItemClickActionSuccess = createAction( SystemManagerActionNames.onSystemManagerItemClickActionSuccess() );

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SystemManagerComponent } from './system-manager.component';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { of } from 'rxjs';
@@ -16,6 +16,15 @@ import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { ReorderEvent } from 'devextreme/ui/sortable';
+import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import {
+  DxButtonModule,
+  DxListModule,
+  DxMenuModule
+} from 'devextreme-angular';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -30,10 +39,13 @@ describe('SystemManagerComponent', () => {
       onWindowResize: jest.fn(),
       browseFile: jest.fn().mockReturnValue(of('')),
       updateLocalStorage: jest.fn(),
-      openImportSystemDialog: jest.fn(),
+      onSystemManagerItemClick: jest.fn(),
+      getState: jest.fn(),
+      saveReorderedSystems: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
     };
 
     TestBed.configureTestingModule({
+      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
       declarations: [SystemManagerComponent],
       providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
     }).compileComponents();
@@ -236,16 +248,22 @@ describe('SystemManagerComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', () => {
+  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', fakeAsync(() => {
     const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
     const message = 'Test Message';
     const alertType = 'Test Alert Type';
     component.alertHeight = 200;
+
     component.showAlert(message, alertType);
-    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+
     expect(component.warningMessage).toBe(message);
+
+    tick(5000);
+
+    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+    expect(component.warningMessage).toBe('');
     expect(component.alertType).toBe(alertType);
-  });
+  }));
 
   it('should return add button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
@@ -297,13 +315,15 @@ describe('SystemManagerComponent', () => {
     const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
     const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
     const sysquePopupConfig = new SysquePopupConfig();
+    const dialogRoute = 'dialog/import-systems-dialog';
     createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
 
     component.onImportClick();
 
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
-    expect(systemManagerFacade.openImportSystemDialog).toHaveBeenCalledWith(
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -335,6 +355,50 @@ describe('SystemManagerComponent', () => {
     component.storageEventListener(event);
 
     expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('should update visibleInvisibleSystems when storageEventListener is called with SYSTEM_DELETED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_DELETED_SUCCESS } as StorageEvent;
+    component.deletedSystemName = 'otherSystem';
+    component.visibleInvisibleSystems = [
+      {
+        label: 'testSystem1',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+      {
+        label: 'otherSystem',
+        order: '',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.visibleInvisibleSystems.length).toEqual(1);
+    expect(component.visibleInvisibleSystems[0].label).toEqual('testSystem1');
+    expect(component.specificMenuSystems.length).toEqual(1);
+    expect(component.specificMenuSystems[0].label).toEqual('testSystem2');
   });
 
   it('should hide context menus of all row templates except the one with the given label', () => {
@@ -369,5 +433,323 @@ describe('SystemManagerComponent', () => {
 
     expect(rowTemplate1.contextMenu.hideContextMenu).not.toHaveBeenCalled();
     expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
+  });
+
+  it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/remove-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 220 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.deleteSystemLogic(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.DOCKED_SYSTEM_STATE
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should call updateLocalStorage and onSystemManagerItemClick when renameSystem is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/rename-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 277 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.renameSystem(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.DOCKED_SYSTEM_STATE
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should update specificMenuSystems when storageEventListener is called with SYSTEM_RENAMED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_RENAMED_SUCCESS } as StorageEvent;
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '1',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
+    component.specificMenuSystems = [
+      {
+        label: 'testSystem2',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: '',
+      },
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.specificMenuSystems[0].label).toEqual(systems[0].name);
+  });
+
+  it('should call updateLocalStorage and onSystemManagerItemClick when duplicateSystem is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/duplicate-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 277 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.duplicateSystem(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.DOCKED_SYSTEM_STATE
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
+  it('should update specificMenuSystems when storageEventListener is called with SYSTEM_DUPLICATED_SUCCESS', () => {
+    const event = { key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS } as StorageEvent;
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '1',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'system 2',
+        unitType: '',
+        id: '1',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'system 2',
+        unitType: '',
+        id: '1',
+        inVisibility: 'true',
+        systemShape: 'FieldFabConduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
+    component.duplicateSystemShape = 'Conduit';
+    component.specificMenuSystems = [
+      {
+        label: 'system 2',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      },
+    ];
+
+    component.storageEventListener(event);
+
+    expect(component.specificMenuSystems.length).toEqual(2);
+    expect(component.specificMenuSystems[0].label).toEqual(systems[0].name);
+    expect(component.specificMenuSystems[1].label).toEqual(systems[1].name);
+  });
+
+  it('should discard changes for systems list', () => {
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '10',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'system 2',
+        unitType: '',
+        id: '20',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      }
+    ];
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
+
+    component.onDiscardChangesClick();
+
+    expect(component.visibleInvisibleSystems[0].order).toEqual('10');
+    expect(component.visibleInvisibleSystems[1].order).toEqual('20');
+  });
+
+  it('should return saveReorderedSystems Success ', () => {
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      }
+    ];
+    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Success);
+    jest.spyOn(component, 'showAlert');
+
+    component.onSaveChangesClick();
+
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+  });
+
+  it('should return saveReorderedSystems Failed ', () => {
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      }
+    ];
+    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Failed);
+    jest.spyOn(component, 'showAlert');
+
+    component.onSaveChangesClick();
+
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingFailed, AlertType.Warning);
+  });
+
+  it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      }
+    ];
+    component.visibleInvisibleSystems = systems;
+    const eventMock: ReorderEvent = {
+      fromIndex: 0, 
+      toIndex: 2,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false
+    };
+
+    component.reorderLogic(eventMock);
+
+    expect(component.visibleInvisibleSystems[0].label).toEqual('system 2');
+    expect(component.visibleInvisibleSystems[1].label).toEqual('system 3');
+    expect(component.visibleInvisibleSystems[2].label).toEqual('system 1');
+  });
+
+  it('should call dragAndDropFromBottomToTop when startIndex is greater than endIndex', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      }
+    ];
+    component.visibleInvisibleSystems = systems;
+    const eventMock: ReorderEvent = {
+      fromIndex: 2, 
+      toIndex: 0,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false
+    };
+
+    component.reorderLogic(eventMock);
+
+    expect(component.visibleInvisibleSystems[0].label).toEqual('system 3');
+    expect(component.visibleInvisibleSystems[1].label).toEqual('system 1');
+    expect(component.visibleInvisibleSystems[2].label).toEqual('system 2');
   });
 });

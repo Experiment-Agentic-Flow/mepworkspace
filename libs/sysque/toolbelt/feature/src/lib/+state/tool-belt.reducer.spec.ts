@@ -234,9 +234,16 @@ describe('ToolBelt Reducer', () => {
         serviceTypes: [],
         supportDiscipline: '',
         parameters: undefined,
-        oldMaterial: '',
-        csvName: ''
-      },
+        pushParameters: "",
+        csvName: '',
+        centerRadius: '',
+        height: '',
+        material: '',
+        panelCircuitChecked: false,
+        totalBendRun: '',
+        addedWireLength: '',
+        IsEquipment: false
+      }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
     const result = toolbeltReducer(state, action);
@@ -305,7 +312,7 @@ describe('ToolBelt Reducer', () => {
     const action = getDockableCircuitListSuccess({ circuitList });
     const result = toolbeltReducer(initialState, action);
     expect(result.circuitList).toEqual(circuitList);
-  }); 
+  });
 
   it('should handle updateIsHangerNeededSuccess', () => {
     const isHangerUpdated: BooleanObject = { value: false };

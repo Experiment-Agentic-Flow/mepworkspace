@@ -140,6 +140,30 @@ describe('ContentListManagerService', () => {
     });
   });
 
+  describe('getItem', () => {
+    it('should call the specified URI with selected itemId', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+
+      const item = {
+        description: 'item-description',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
+      };
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagerService);
+      const emits = [];
+      subject.getItem('itemId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items/itemId`);
+      testRequest.flush(item);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(item);
+    });
+  });
+
   describe('deleteItem', () => {
     it('should call the specified URI with selected listId and itemId', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGER_BASE_URI);

@@ -99,7 +99,6 @@ describe('AddFamilyInformation', () => {
 
   beforeEach((() => {
     const addFamilyInformationFacadeMock = {
-      showWindow: jest.fn(),
       convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
       convertCableTraySysqueSizeRangeVMToString: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
@@ -137,12 +136,6 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
-    component.ngOnInit();
-
-    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
-  });
-
-  it('should call showWindow on the facade when ngOnInit is called', () => {
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
       Data: {
         ServiceTypes: [],
@@ -163,7 +156,6 @@ describe('AddFamilyInformation', () => {
       DialogType: 0
     });
     component.ngOnInit();
-    expect(addFamilyInformationFacade.showWindow).toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
   });
 

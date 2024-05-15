@@ -37,8 +37,6 @@ export class DebugToolsPanelComponent implements OnDestroy {
     });
   }
 
-  @Input() isDebugToolsPanelOpen: boolean;
-
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
