@@ -37,8 +37,8 @@ describe('EstimatesComponent', () => {
       loadThumbNails(a) { },
       clearSelectedEstimate() { },
       selectEstimate(id: string) { },
-      disconnectDuplicateEstimateHub() { },
-      duplicateEstimateHubConnection: () => { },
+      disconnectCreateEstimateHub() { },
+      createEstimateHubConnection: () => { },
     };
 
     const activatedRouteMock = <any>{
@@ -207,29 +207,29 @@ describe('EstimatesComponent', () => {
     expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
   });
 
-  it('should call duplicateEstimateHubConnection and set userId with stateService.userId$', () => {
+  it('should call createEstimateHubConnection and set userId with stateService.userId$', () => {
     const stateService = TestBed.inject(StateService);
     const userId = 'UserId';
     stateService.userId$ = of(userId);
 
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const duplicateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+    const createEstimateHubConnectionSpy = spyOn(estimatesFacade, 'createEstimateHubConnection');
 
     const fixture = TestBed.createComponent(EstimatesComponent);
     const subject = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(subject.userId).toEqual(userId);
-    expect(duplicateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should call disconnectDuplicateEstimateHub with the userId', () => {
+  it('should call disconnectCreateEstimateHub with the userId', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const userId = 'userId1';
     stateService.userId$ = of(userId);
 
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const disconnectDuplicateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+    const disconnectCreateEstimateHubSpy = spyOn(estimatesFacade, 'disconnectCreateEstimateHub');
 
     const fixture = TestBed.createComponent(EstimatesComponent);
     const subject = fixture.componentInstance;
@@ -237,7 +237,7 @@ describe('EstimatesComponent', () => {
 
     subject.ngOnDestroy();
 
-    expect(disconnectDuplicateHubSpy).toHaveBeenCalledOnceWith(userId);
+    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 
   it('should call setProjectId with the projectId if the projectId is found in the loaded projects', () => {

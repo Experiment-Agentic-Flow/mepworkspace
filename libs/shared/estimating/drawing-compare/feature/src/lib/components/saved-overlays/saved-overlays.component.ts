@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
 @Component({

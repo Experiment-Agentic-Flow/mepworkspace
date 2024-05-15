@@ -132,8 +132,14 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
         );
         break;
       case AddFamilyInformationTypeDialog.ConduitDialog:
-        // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
-        // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height
+          })
+        );
         break;
       default:
         break;

@@ -231,7 +231,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     // intercept routes in store
     StoreRouterConnectingModule.forRoot(),
     // initilize DevTools -> Redux
-    !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),

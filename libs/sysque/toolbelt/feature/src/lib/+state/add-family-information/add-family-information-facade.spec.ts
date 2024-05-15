@@ -13,8 +13,7 @@ describe('AddFamilyInformationFacade', () => {
   let familyInformationService = <FamilyInformationService><unknown>{
     messageHandler: {
       sendRequest: jest.fn(),
-    },
-    onShowWindow: jest.fn()
+    }
   };
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
@@ -37,14 +36,6 @@ describe('AddFamilyInformationFacade', () => {
     facade = new AddFamilyInformationFacade(localStorageService, familyInformationService, store);
   });
 
-  it('should call onShowWindow of BackendService when showWindow is called', () => {
-    const spy = jest.spyOn(familyInformationService, 'onShowWindow');
-
-    facade.showWindow();
-
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {
     const spy = jest.spyOn(facade, 'convertCableTrayStringToSysqueSizeRangeVM');
 
@@ -57,6 +48,22 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(facade, 'convertCableTraySysqueSizeRangeVMToString');
 
     facade.convertCableTraySysqueSizeRangeVMToString([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertConduitStringToSysqueSizeRangeVM of utils when convertConduitStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertConduitStringToSysqueSizeRangeVM');
+
+    facade.convertConduitStringToSysqueSizeRangeVM('test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertConduitSysqueSizeRangeVMToString of utils when convertConduitSysqueSizeRangeVMToString is called', () => {
+    const spy = jest.spyOn(facade, 'convertConduitSysqueSizeRangeVMToString');
+
+    facade.convertConduitSysqueSizeRangeVMToString([]);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -81,6 +88,14 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(facade, 'getCableTrayConnectors');
 
     facade.getCableTrayConnectors();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call getConduitConnectors of utils when getConduitConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getConduitConnectors');
+
+    facade.getConduitConnectors();
 
     expect(spy).toHaveBeenCalled();
   });
