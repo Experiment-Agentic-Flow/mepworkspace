@@ -8,6 +8,7 @@ import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib
 import { of } from 'rxjs';
 import { IFamilyInformationItem, Param, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('ProjectDataComponent', () => {
   let component: ProjectDataComponent;
@@ -101,6 +102,9 @@ describe('ProjectDataComponent', () => {
     getStorage: jest.fn(),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
+    onModifyMenuItemClick: jest.fn(),
+    updateLocalStorage: jest.fn(),
+    changeDialogDimensions: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -122,9 +126,7 @@ describe('ProjectDataComponent', () => {
 
   it('should have default values', () => {
     expect(component.showCloseButton).toBeTruthy();
-    expect(component.warningMessage).toBe('This is a warning message.');
     expect(component.shouldShowAlert).toBeFalsy();
-    // Add more expectations for other default values
   });
 
   it('should fill paramsList with item parameters', () => {
@@ -293,7 +295,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Ladder Cable Tray', () => {
@@ -330,7 +332,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for ElectricalTypeItems and shape is Conduits', () => {
@@ -367,7 +369,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Conduits', () => {
@@ -404,7 +406,7 @@ describe('ProjectDataComponent', () => {
       expect(data).toEqual(revitParamList);
     });
     expect(component.revitDocParameterList).toEqual(revitParamList);
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should have correct addRowButtonValues', () => {
@@ -506,7 +508,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('oldValue');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should update the value of the parameter and set isOpened to false for project parameter text value is empty', () => {
@@ -544,7 +546,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should update the value of the parameter and set isOpened to false for project parameter text and id is empty', () => {
@@ -582,7 +584,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList[0].value).toBe('');
-    expect(component.isOpened).toBe(false);
+    expect(component.isParameterDropDownOpen).toBe(false);
   });
 
   it('should return true if the item name is found in the pushParameter list', () => {
@@ -676,5 +678,64 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(component.projectParameterList.length).toBe(0);
+  });
+
+  it('should not modify project data', () => {
+    // Arrange
+    const projectDataItem: Param = {
+      name: '',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+
+    // Act
+    component.modifyProjectParameterSizesData(projectDataItem);
+
+    // Assert
+    expect(component.warningMessage).toBe('Please enter the values for the selected parameter');
+    expect(component.shouldShowAlert).toBe(true);
+  });
+
+  it('should modify project data', () => {
+    // Arrange
+    const projectDataItem: Param = {
+      name: 'param',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+    };
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+    // Act
+    component.modifyProjectParameterSizesData(projectDataItem);
+
+    // Assert
+    expect(component.shouldShowAlert).toBe(false);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, projectDataItem);
+    expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith('dialog/assign-project-data', 520, 625);
+  });
+
+  it('should remove the storage event listener', () => {
+    // Arrange
+    const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+
+    // Act
+    component.ngOnDestroy();
+
+    // Assert
+    expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 });

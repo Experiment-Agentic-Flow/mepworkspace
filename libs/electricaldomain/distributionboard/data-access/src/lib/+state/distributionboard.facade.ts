@@ -22,6 +22,7 @@ export class DistributionBoardFacade {
   noOfWaysOptions$ = this.store.pipe(select(DistributionBoardSelectors.noOfWaysOptions));
   diversity$ = this.store.pipe(select(DistributionBoardSelectors.diversity));
   diversityOptions$ = this.store.pipe(select(DistributionBoardSelectors.diversityOptions));
+  circuits$ = this.store.pipe(select(DistributionBoardSelectors.circuits));
 
   getDbOptions(projectId: string, dbId: string): void {
     this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));

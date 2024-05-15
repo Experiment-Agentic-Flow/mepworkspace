@@ -21,7 +21,7 @@ export class AnnotationToolsHandler {
     canvas.on(Constants.EVENTS.cancelRun, (args: any) => {
       const allData: CancelRunCallBackData[] = [];
       tools.forEach((tool) => {
-        if (tool.cancelRun && tool.isActive()) {
+        if (tool.cancelRun && tool.isActive('cancelRun')) {
           const data = tool.cancelRun(args);
           allData.push(data);
         }

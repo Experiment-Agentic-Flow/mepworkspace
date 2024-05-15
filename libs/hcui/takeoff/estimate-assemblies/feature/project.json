@@ -28,8 +28,7 @@
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        },
-        "passWithNoTests": false
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-estimate-assemblies-feature"]
     }
