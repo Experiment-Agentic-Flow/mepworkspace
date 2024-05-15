@@ -292,6 +292,53 @@ describe('AssemblyBuilderComponent', () => {
     });
   });
 
+  describe('splitterConfigurationForAssemblyBuilder with enhancements feature flag enabled', () => {
+    it('should set up config correctly', () => {
+      customAssembliesApi.assemblyItemsEnhancements$ = of(true);
+
+      initComponent();
+
+      expect(component.config.columns[0].size.toFixed(29));
+      expect(component.config.columns[0].minSize.toFixed(29));
+      expect(component.config.columns[1].size.toFixed(71));
+    });
+
+    it('should set up config correctly after splitter update', () => {
+      customAssembliesApi.assemblyItemsEnhancements$ = of(true);
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const enhancementsConfig: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
+          {
+            size: 50,
+            minSize: 50,
+            rows: [],
+          },
+          {
+            size: 50,
+            minSize: 50,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
+
+      assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(enhancementsConfig);
+
+      initComponent();
+
+      expect(component.config.columns[0].size.toFixed(50));
+      expect(component.config.columns[0].minSize.toFixed(50));
+      expect(component.config.columns[1].size.toFixed(50));
+    });
+  });
+
   describe('setupBreadCrumbs', () => {
     it('should set up the breadcrumbs correctly', () => {
       const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;

@@ -6,7 +6,7 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 
 @Injectable()
-export class AssemblyDetailsGridColumnDefinition {  
+export class AssemblyDetailsGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {
   }
@@ -142,9 +142,18 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     );
 
+    validationRules.push(
+      createRangeRule({
+        min: 0.01,
+        max: 999.99,
+        message: this.translocoService.translate(
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
+        ),
+      }));
+
     return validationRules;
   }
-  
+
 
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
