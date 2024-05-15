@@ -44,6 +44,7 @@ export class SystemManagerComponent implements OnInit {
   public specificMenuSystems: SystemManagerRowVm[] = [];
   public alertType: string;
   public warningMessage = '';
+  public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
   public menuItems: SystemManagerSystemsType[] = [];
   public alertHeight = 800;
@@ -428,15 +429,18 @@ export class SystemManagerComponent implements OnInit {
   public onDismissClick(): void {
     this.systemManagerFacade.onWindowResize(this.nonAlertHeight);
     this.warningMessage = '';
+    this.showWarning = false;
   }
 
   public showAlert(message: string, alertType: string): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
+    this.showWarning = true;
     this.alertType = alertType;
 
     setTimeout(() => {
       this.warningMessage = '';
+      this.showWarning = false;
     }, 5000);
   }
 
