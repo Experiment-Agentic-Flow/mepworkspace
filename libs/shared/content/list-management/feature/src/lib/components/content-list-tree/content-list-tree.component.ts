@@ -34,7 +34,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isListReadOnly = signal(false);
   contentListTreeDataSource: DataSource;
   noDataText: string;
-  selectedListId: string;
+  selectedList: ContentList;
   selectedRowKeys: string[] = [];
   toolbarItems = [];
   isManageListPopUpVisible = false;
@@ -65,7 +65,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
 
     this.contentListFacade.selectedList$.pipe(takeUntilDestroyed()).subscribe((selectedList) => {
-      this.selectedListId = selectedList?.id;
+      this.selectedList = selectedList;
       this.isListSelected.set(!!selectedList);
       this.isListReadOnly.set(selectedList?.isSeeded);
       this.selectedRowKeys = [selectedList?.id];
@@ -141,7 +141,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onSelectionChanged(e: SelectionChangedEvent) {
-    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedListId) {
+    if (e.selectedRowsData.length === 1 && e.selectedRowsData[0].id !== this.selectedList?.id) {
       if (this.isSelectionChangeDisabled) {
         e.component.selectRows(e.currentDeselectedRowKeys, false);
       } else {
@@ -170,13 +170,13 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   onListAdded(e: listAddedEvent) {
     const contentList = {
       description: e.description,
-      parentId: e.isRootList ? null : this.selectedListId,
+      parentId: e.isRootList ? null : this.selectedList?.id,
     } as ContentList;
     this.contentListFacade.listAdded(this.categories, contentList);
   }
 
   onListEdited(e: listEditedEvent) {
-    this.contentListFacade.listRenamed(this.selectedListId, e.description);
+    this.contentListFacade.listRenamed(this.selectedList?.id, e.description);
   }
 
   onAdd(e) {
@@ -317,7 +317,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedListId);
+        this.contentListFacade.listDeleted(this.selectedList?.id);
       }
     });
   }
