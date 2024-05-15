@@ -26,7 +26,6 @@ describe('CreateWorkspacePopupComponent', () => {
       get: (key: string) => { return "" as any;},
       set: (key: string, value: string) => { },
     };
-    //jest.spyOn(sessionStorageService, "get");
     jest.spyOn(sessionStorageService, "set");
 
     scalesServiceStub = {

@@ -23,7 +23,6 @@ describe('AnnotationFiltersService', () => {
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade);
-    //spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = new Subject<boolean>();
 
     TestBed.configureTestingModule({
@@ -273,7 +272,6 @@ describe('AnnotationFiltersService', () => {
       });
 
       it('should use the current list of annotation groups to populate the list of annotation layers include layers missing annotations', (done) => {
-        //spyOnAllFunctions(console);
         const expectedLayers: AnnotationBaseFilter[] = [
           { id: 'a1', name: 'layer1', isChecked: true },
           { id: 'b2', name: 'b2', isChecked: true },

@@ -12,7 +12,6 @@ describe('NotifyDetachedWindowService', () => {
 
   beforeEach(() => {
     multiWindowService = MockService(MultiWindowService);
-    //spyOnAllFunctions(multiWindowService);
 
     stateService = MockService(StateService);
     stateService.selectedDrawing$ = EMPTY;

@@ -19,7 +19,6 @@ describe('AnnotationColorComponent', () => {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationIds$: of([]),
     });
-    //spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       imports: [MockModule(ColorPickerModule)],

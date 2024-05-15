@@ -26,14 +26,12 @@ describe('AnnotationDetailsStyleCreator', () => {
     stylesFacade = MockService(StylesFacade, {
       jobStyles$: EMPTY,
     });
-    //spyOnAllFunctions(stylesFacade);
 
     annotationsFacade = MockService(AnnotationsFacade, {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotation$: EMPTY,
       selectedAnnotationStyleId$: EMPTY,
     });
-    //spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       declarations: [AnnotationDetailsStyleCreator],

@@ -34,7 +34,6 @@ describe('AnnotationStyleInputsComponent', () => {
   beforeEach(async () => {
     component = undefined;
     annotationsFacade = MockService(AnnotationsFacade);
-    //spyOnAllFunctions(annotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
     annotationsFacade.selectedAnnotationIds$ = EMPTY;
     annotationsFacade.annotationGroupType$ = EMPTY;
