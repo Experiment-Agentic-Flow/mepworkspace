@@ -215,13 +215,13 @@ describe('ContentListContainerComponent', () => {
     });
   });
 
-  describe('Import Legacy Items', () => {
-    it('should emit importLegacyItemsClicked event when the import legacy items button is clicked', () => {
+  describe('Import Items', () => {
+    it('should emit importItemsClicked event when the import items button is clicked', () => {
       setupFixture();
       fixture.detectChanges();
 
-      const emitSpy = jest.spyOn(component.importLegacyItemsClicked, 'emit');
-      component.onImportLegacyItemsClicked();
+      const emitSpy = jest.spyOn(component.importItemsClicked, 'emit');
+      component.onImportItemsClicked();
       expect(emitSpy).toHaveBeenCalled();
     });
   });

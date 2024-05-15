@@ -9,7 +9,7 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 })
 export class ContentListContainerComponent implements OnInit {
   @Input() options: ContentListOptions;
-  @Output() importLegacyItemsClicked: EventEmitter<boolean> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   isAddListItemOpened = false;
   isEditingItem = false;
   constructor(private scopeService: ScopeService) {}
@@ -29,7 +29,7 @@ export class ContentListContainerComponent implements OnInit {
     this.isEditingItem = isEditingItem;
   }
 
-  onImportLegacyItemsClicked() {
-    this.importLegacyItemsClicked.emit(true);
+  onImportItemsClicked() {
+    this.importItemsClicked.emit();
   }
 }

@@ -117,20 +117,18 @@ describe('ItemLibraryContainerComponent', () => {
       expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
     });
 
-    [true, false].forEach((isImportLegacyItemsEnabled) => {
+    [true, false].forEach((isImportItemsEnabled) => {
       it(`should ${
-        isImportLegacyItemsEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportLegacyItemsEnabled}`, () => {
+        isImportItemsEnabled ? '' : 'not'
+      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureMigrateLegacyItems$ = of(isImportLegacyItemsEnabled);
+        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
 
         initComponent();
 
         const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.listItemOptions.isImportLegacyItemsEnabled()).toEqual(
-          isImportLegacyItemsEnabled
-        );
+        expect(contentListContainer.options.listItemOptions.isImportItemsEnabled()).toEqual(isImportItemsEnabled);
       });
     });
   });
@@ -172,20 +170,22 @@ describe('ItemLibraryContainerComponent', () => {
   });
 
   describe('Import Items Popup', () => {
-    it('should set isImportItemsPopupVisible to true when onImportItemsPopupVisibilityChanged is called with true', () => {
+    it('should open the import items popup when the openPopup method is called', () => {
       initComponent();
 
-      component.onImportItemsPopupVisibilityChanged(true);
+      component.openPopup();
 
-      expect(component.isImportItemsPopupVisible).toBe(true);
+      expect(component.isImportItemsPopupVisible).toBeTruthy();
     });
 
-    it('should set isImportItemsPopupVisible to false when onImportItemsPopupVisibilityChanged is called with false', () => {
+    it('should close the import items popup when the closePopup method is called', () => {
       initComponent();
 
-      component.onImportItemsPopupVisibilityChanged(false);
+      component.isImportItemsPopupVisible = true;
 
-      expect(component.isImportItemsPopupVisible).toBe(false);
+      component.closePopup();
+
+      expect(component.isImportItemsPopupVisible).toBeFalsy();
     });
   });
 });

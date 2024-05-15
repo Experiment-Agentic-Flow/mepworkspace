@@ -342,50 +342,50 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
-  describe('Import legacy items', () => {
-    const queryImportLegacyItemsButton = () =>
-      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'importLegacyItems');
+  describe('Import items', () => {
+    const queryImportItemsButton = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'importItems');
 
     [
-      { isImportLegacyItemsEnabled: true, isVisible: true },
-      { isImportLegacyItemsEnabled: false, isVisible: false },
+      { isImportItemsEnabled: true, isVisible: true },
+      { isImportItemsEnabled: false, isVisible: false },
     ].forEach((testCase) => {
-      it('should show / hide the import legacy items button based on the import legacy items configuration option', () => {
+      it('should show / hide the import items button based on the import items configuration option', () => {
         initializeComponent(true, {
-          isImportLegacyItemsEnabled: signal(testCase.isImportLegacyItemsEnabled),
+          isImportItemsEnabled: signal(testCase.isImportItemsEnabled),
         });
 
-        const importLegacyItemsButton = queryImportLegacyItemsButton();
+        const importItemsButton = queryImportItemsButton();
 
-        expect(importLegacyItemsButton).toEqual(expect.objectContaining({ template: 'secondaryButtonAction' }));
-        expect(importLegacyItemsButton.isVisible()).toBe(testCase.isVisible);
+        expect(importItemsButton).toEqual(expect.objectContaining({ template: 'secondaryButtonAction' }));
+        expect(importItemsButton.isVisible()).toBe(testCase.isVisible);
       });
     });
 
     it('should display the button with translated text', () => {
       initializeComponent();
 
-      const importLegacyItemsButton = queryImportLegacyItemsButton();
+      const importItemsButton = queryImportItemsButton();
 
-      expect(importLegacyItemsButton.text).toEqual('listManagement.contentListsGrid.toolbar.importLegacyItems');
+      expect(importItemsButton.text).toEqual('listManagement.contentListsGrid.toolbar.importItems');
     });
 
     it('should set the tooltip', () => {
       initializeComponent();
 
-      const importLegacyItemsButton = queryImportLegacyItemsButton();
+      const importItemsButton = queryImportItemsButton();
 
-      expect(importLegacyItemsButton.tooltip).toEqual('listManagement.contentListsGrid.toolbar.importLegacyItems');
+      expect(importItemsButton.tooltip).toEqual('listManagement.contentListsGrid.toolbar.importItems');
     });
 
-    it('should emit importLegacyItemsClicked event', () => {
+    it('should emit importItemsClicked event', () => {
       initializeComponent();
-      jest.spyOn(component.importLegacyItemsClicked, 'emit');
+      jest.spyOn(component.importItemsClicked, 'emit');
 
-      const importLegacyItemsButton = queryImportLegacyItemsButton();
-      importLegacyItemsButton.itemClicked('test');
+      const importItemsButton = queryImportItemsButton();
+      importItemsButton.itemClicked('test');
 
-      expect(component.importLegacyItemsClicked.emit).toHaveBeenCalledWith(true);
+      expect(component.importItemsClicked.emit).toHaveBeenCalled();
     });
   });
 
