@@ -15,11 +15,16 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/annotations/util/src/test.ts",
-        "tsConfig": "libs/shared/estimating/annotations/util/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/annotations/util/karma.conf.js"
+        "passWithNoTests": true, 
+        "jestConfig": "libs/shared/estimating/annotations/util/jest.config.ts"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotations-util"]
     }
