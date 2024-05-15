@@ -8,7 +8,8 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 
 import { Observable, of } from "rxjs";
 import { AddFamilyInformationReturnCodes, InputData } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
-import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+
 
 @Injectable({
     providedIn: 'root'

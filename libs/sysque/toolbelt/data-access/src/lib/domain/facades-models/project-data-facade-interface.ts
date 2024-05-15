@@ -3,9 +3,10 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { IFamilyInformationItem, Param, ParamSize } from '../item';
+import { IFamilyInformationItem, Param, ParamSize } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
+
 
 export interface IProjectDataFacade {
   closeWindow(): void;

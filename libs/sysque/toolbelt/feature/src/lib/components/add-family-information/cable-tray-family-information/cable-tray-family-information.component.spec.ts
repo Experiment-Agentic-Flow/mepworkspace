@@ -11,7 +11,8 @@ import { AddFamilyInformationReturnCodes } from "../../../models/family-informat
 import { of } from "rxjs";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../add-family-information-types";
+
 
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;

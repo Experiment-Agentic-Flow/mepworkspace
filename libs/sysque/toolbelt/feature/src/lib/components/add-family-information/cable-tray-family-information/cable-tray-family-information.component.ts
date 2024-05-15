@@ -11,8 +11,9 @@ import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/l
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
-import { IFamilyInformationItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
+import { IFamilyInformationItem } from "../add-family-information-types";
 
 @Component({
     selector: 'cable-tray-family-information',

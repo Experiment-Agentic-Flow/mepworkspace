@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssignProjectParameterValuesComponent } from './assign-project-parameter-values.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { IFamilyInformationItem, Param, ParamSize, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information/add-family-information-types';;
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AssignProjectParameterValuesComponent', () => {

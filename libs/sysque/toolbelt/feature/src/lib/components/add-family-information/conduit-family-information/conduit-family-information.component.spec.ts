@@ -5,9 +5,10 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from  "../../../../../../data-acc
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
-import { IFamilyInformationItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { IFamilyInformationItem } from '../add-family-information-types';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -302,7 +303,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
+    expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {

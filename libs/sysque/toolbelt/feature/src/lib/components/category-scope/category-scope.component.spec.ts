@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
-import { IFamilyInformationItem, Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { BehaviorSubject, of } from 'rxjs';
@@ -19,6 +19,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { IImageLabel } from '../../models/image-label-interface';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;

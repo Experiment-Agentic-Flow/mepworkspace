@@ -4,7 +4,7 @@
 
 import { InjectionToken } from "@angular/core";
 import { BehaviorSubject } from "rxjs";
-import { IFamilyInformationItem, Item } from "../item";
+import { Item } from "../item";
 import { TooltipItem } from "../tooltip-item";
 import { MenuItemProperties } from "../../../../../feature/src/lib/models/menu-item-properties";
 import { FittingDefaultReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/fitting-default-return-codes";
@@ -13,6 +13,7 @@ import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/mode
 import { AddFamilyInformationTypeDialog} from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { SysqueElectricalState } from "libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state";
 import { DockableDrawingObject } from "libs/sysque/toolbelt/feature/src/lib/models/dockable-drawing-object";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 
 export interface ICategoryScopeFacade {
     windowKey : BehaviorSubject<string>;
