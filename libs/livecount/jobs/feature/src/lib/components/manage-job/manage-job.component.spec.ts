@@ -15,6 +15,7 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { version } from 'os';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -268,6 +269,7 @@ describe('ManageJobComponent', () => {
         measurementSystem: 'UsScale',
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
+        version: 2,
       };
 
       expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate as Estimate);

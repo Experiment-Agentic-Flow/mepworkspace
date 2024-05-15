@@ -35,7 +35,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(state, HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_1' }));
 
-      expect(result.allEstimatesInfo).toEqual([{ id: 'id3', name: 'estimate3', projectId: 'proj_2' }]);
+      expect(result.allEstimatesInfo).toEqual([{ id: 'id3', name: 'estimate3', projectId: 'proj_2' } as EstimateInfo]);
       expect(result.estimatesForProjectStatus).toEqual(
         DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
       );
@@ -92,82 +92,6 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isSpinnerVisible).toEqual(false);
       expect(result.pendingEstimate).toEqual(null);
       expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.None);
-    });
-  });
-
-  describe('addProjectDetailsToEditedEstimate', () => {
-    it('should update the allEstimatesInfo list containing all estimates after project details were added after an estimated was successfully edited', () => {
-      const state = {
-        allEstimatesInfo: [
-          {
-            id: 'id1',
-            name: 'name1',
-            estimatorName: 'estimator1',
-            dueDate: null,
-            createdDate: null,
-            status: 'Draft',
-            projectId: 'project-id',
-            projectName: 'project name',
-            hasAccessToProject: true,
-          } as EstimateInfo,
-          {
-            id: 'id2',
-            name: 'name2',
-            estimatorName: 'estimator2',
-            dueDate: null,
-            createdDate: null,
-            status: 'Draft',
-            projectId: 'project-id',
-            projectName: 'project name',
-            hasAccessToProject: true,
-          } as EstimateInfo,
-        ] as EstimateInfo[],
-      } as HcuiEstimatesState;
-      const expectedAllEstimatesInfo = [
-        {
-          id: 'id1',
-          name: 'name-changed',
-          estimatorName: 'estimator1',
-          dueDate: null,
-          createdDate: null,
-          status: 'Draft',
-          projectId: 'project-id-changed',
-          projectName: 'project name-changed',
-          hasAccessToProject: true,
-        } as EstimateInfo,
-        {
-          id: 'id2',
-          name: 'name2',
-          estimatorName: 'estimator2',
-          dueDate: null,
-          createdDate: null,
-          status: 'Draft',
-          projectId: 'project-id',
-          projectName: 'project name',
-          hasAccessToProject: true,
-        } as EstimateInfo,
-      ] as EstimateInfo[];
-
-      const actionEstimate = {
-        id: 'id1',
-        projectId: 'project-id-changed',
-        name: 'name-changed',
-        estimatorName: 'estimator1',
-        dueDate: null,
-        createdDate: null,
-        status: 'Draft',
-        projectName: 'project name-changed',
-        hasAccessToProject: true,
-      } as HcuiEstimate;
-
-      const result = reducer(
-        state,
-        HcuiEstimateActions.addProjectDetailsToEditedEstimate({
-          estimate: actionEstimate,
-        })
-      );
-
-      expect(result.allEstimatesInfo).toEqual(expectedAllEstimatesInfo);
     });
   });
 

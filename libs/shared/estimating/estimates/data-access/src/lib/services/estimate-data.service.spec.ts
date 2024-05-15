@@ -203,7 +203,10 @@ describe('EstimateDataService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(
+        'http://service/estimatedata' + '/estimate/' + estimateId,
+        null
+      );
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId, null);
     });
@@ -216,7 +219,10 @@ describe('EstimateDataService', () => {
 
       service.deleteEstimate(estimateId).subscribe((result) => (deleteStatus = result));
 
-      const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(
+        'http://service/estimatedata' + '/estimate/' + estimateId,
+        null
+      );
       testRequest.flush(estimateId);
 
       expect(deleteStatus).toBeTruthy();
@@ -234,7 +240,10 @@ describe('EstimateDataService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate/' + estimateId, null);
+      const testRequest = httpTestingController.expectOne(
+        'http://service/estimatedata' + '/estimate/' + estimateId,
+        null
+      );
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId, null);
       expect(testRequest.request.headers.get('X-Application')).toEqual(config.applicationId);
@@ -252,7 +261,10 @@ describe('EstimateDataService', () => {
 
       result.subscribe();
 
-      const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate/project/' + projectId, null);
+      const testRequest = httpTestingController.expectOne(
+        'http://service/estimatedata' + '/estimate/project/' + projectId,
+        null
+      );
       expect(testRequest.request.method).toEqual('DELETE');
       expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/project/' + projectId, null);
     });
@@ -265,7 +277,10 @@ describe('EstimateDataService', () => {
 
       service.deleteAllEstimatesForProject(projectId).subscribe((result) => (deleteStatus = result));
 
-      const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate/project/' + projectId, null);
+      const testRequest = httpTestingController.expectOne(
+        'http://service/estimatedata' + '/estimate/project/' + projectId,
+        null
+      );
       testRequest.flush(projectId);
 
       expect(deleteStatus).toBeTruthy();
@@ -300,8 +315,8 @@ describe('EstimateDataService', () => {
         contentLanguage: 'en',
         isModelBased: false,
         projectId: '',
-      };
-
+        projectName: '',
+      } as Estimate;
 
       const result = service.updateEstimate(estimate);
       expect(result).toBeTruthy();
@@ -310,7 +325,7 @@ describe('EstimateDataService', () => {
 
       const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate', null);
       expect(testRequest.request.method).toEqual('PUT');
-      expect(testRequest.request.url).toEqual('http://service/estimatedata' +'/estimate', null);
+      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate', null);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -340,7 +355,8 @@ describe('EstimateDataService', () => {
         contentLanguage: 'en',
         isModelBased: false,
         projectId: '',
-      };
+        projectName: '',
+      } as Estimate;
 
       let resultingEstimate: Estimate;
 
@@ -388,11 +404,10 @@ describe('EstimateDataService', () => {
 
   describe('loadCustomerEstimates', () => {
     it('should return the estimates for customer from the server', () => {
-
       const subject = TestBed.inject(EstimateDataService);
       const url = 'http://service/estimatedata/estimateinfo/allEstimates';
       const emissions = [];
-      subject.loadCustomerEstimates().subscribe((result) =>{
+      subject.loadCustomerEstimates().subscribe((result) => {
         emissions.push(result);
       });
 

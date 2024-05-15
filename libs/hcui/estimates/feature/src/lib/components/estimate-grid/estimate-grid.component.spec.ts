@@ -24,21 +24,21 @@ describe('HcuiEstimateGridComponent', () => {
       {
         id: 'abc',
         name: 'ekp',
-        estimateId: 'id1',
+        estimateid: 'id1',
         projectId: '',
         estimatorName: 'string',
         dueDate: null,
         createdDate: null,
-      },
+      } as EstimateInfo,
       {
         id: 'abcd',
         name: 'ekp1',
-        estimateId: 'id1',
+        estimateid: 'id1',
         projectId: '',
         estimatorName: 'string',
         dueDate: null,
-        createdDate: null
-      },
+        createdDate: null,
+      } as EstimateInfo,
     ];
 
     const gridConfigFactoryStub = {
@@ -110,29 +110,25 @@ describe('HcuiEstimateGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   describe('ngOnInit', () => {
     it('should  call clearSelectedEstimate from EstimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = fixture.componentInstance;
+      fixture.componentInstance;
       fixture.detectChanges();
 
       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
     });
 
-
     it('should set isManageEstimatePopUpVisible on true, estimateViewModel from selectedEstimate when isOnManageEstimate is true and selectedEstimate has value', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.isOnManageEstimate$ = of(true);
       const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
-      estimatesFacade.selectedEstimate$ = of(
-        estimate
-      );
+      estimatesFacade.selectedEstimate$ = of(estimate);
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      
+
       expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
       expect(component.estimateViewModel.id).toEqual(estimate.id);
       expect(component.estimateViewModel.name).toEqual(estimate.name);
@@ -140,26 +136,25 @@ describe('HcuiEstimateGridComponent', () => {
     });
 
     it('should filter estimates based on the selected project', () => {
-
-      let estimates = [
+      let estimates: EstimateInfo[] = [
         {
           id: 'abc',
           name: 'ekp',
-          estimateId: 'id1',
+          estimateid: 'id1',
           projectId: '1',
           estimatorName: 'string',
           dueDate: null,
           createdDate: null,
-        },
+        } as EstimateInfo,
         {
           id: 'abcd',
           name: 'ekp1',
-          estimateId: 'id1',
+          estimateid: 'id1',
           projectId: '2',
           estimatorName: 'string',
           dueDate: null,
-          createdDate: null
-        },
+          createdDate: null,
+        } as EstimateInfo,
       ];
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -173,10 +168,8 @@ describe('HcuiEstimateGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.allEstimates.length).toEqual(1);
-
     });
   });
-
 
   describe('Create estimate', () => {
     it('should hide the create button when the projectId is noproject', () => {
@@ -319,7 +312,6 @@ describe('HcuiEstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'noproject' }]);
 
-
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('noproject');
 
@@ -349,7 +341,6 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.allEstimates[0].id).toBe('test');
       expect(component.hideCreateEstimateButton).toBeFalsy();
     });
-
   });
 
   describe('onCreateEstimate', () => {
@@ -431,7 +422,7 @@ describe('HcuiEstimateGridComponent', () => {
   describe('onRowDblClick', () => {
     it('it should trigger a selectEstimate action', () => {
       const expectedEstimate = {
-        id: '123587'
+        id: '123587',
       } as HcuiEstimateViewModel;
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
