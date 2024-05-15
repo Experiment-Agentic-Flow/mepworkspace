@@ -153,7 +153,7 @@ export class ModelsEffects {
 
   modelsListUpdated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.modelsLoaded, ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
+      ofType(ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
       withLatestFrom(this.modelsFacade.models$),
       switchMap(([_action, models]) => {
         return of(ModelsActions.loadModelsProperties({ modelIds: models.map((model) => model.connectFileId) }));

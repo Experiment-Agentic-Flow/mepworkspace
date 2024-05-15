@@ -19,10 +19,15 @@
   ></mep-select-model>
   <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
     <span class="stepper-number">1</span>{{ t('newModelList.selectItemTypes.title') }}
+    <span *ngIf="isSelectPropertiesModalVisible" class="stepper-number">2</span>{{ t('newModelList.selectProperties.title') }}
   </div>
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
     (close)="toggleSelectItemTypesModal()"
-    (continue)="addModel($event)"
+    (continue)="closeSelectItemModel($event)"
   ></mep-select-model-item-types>
+  <mep-select-model-properties
+  *ngIf="isSelectPropertiesModalVisible"
+  (close)="closeSelectPropertiesModel()">
+  </mep-select-model-properties>
 </dx-popup>

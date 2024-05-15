@@ -1,0 +1,35 @@
+<div id="selectPropertiesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+    <div>
+      <div id="selectPropertiesDescription">
+        {{ t('newModelList.selectProperties.description') }}
+      </div>
+      <div id="Item-Types-container">
+        <dx-scroll-view showScrollbar=true height="55vh">
+          <div id="item-Types" *ngFor="let itemType of itemTypes">
+            <label class="properties-label">
+              <input class="item-types-checkbox" type="checkbox" [checked]="itemType"
+                (change)="itemTypeSelectionChanged(file)" />
+              {{ itemType }}
+            </label>
+          </div>
+        </dx-scroll-view>
+        <mep-infographic-compact *ngIf="projectIsEmpty" imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+          title="{{ t('newFileList.projectIsEmpty.title') }}">
+          {{ t('newFileList.projectIsEmpty.messageBeforeLink')
+          }}<a [routerLink]="documentManagerRouteLink">{{ t('newFileList.projectIsEmpty.messageLink') }}</a>{{
+          t('newFileList.projectIsEmpty.messageAfterLink') }}
+        </mep-infographic-compact>
+      </div>
+      <div class="continue-buttons">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="false"
+          (click)="onContinueToAddItemTypes()" *ngIf="activeTabId === addFromFileTabId">
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

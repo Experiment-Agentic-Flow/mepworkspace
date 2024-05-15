@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 import { Guid } from 'guid-typescript';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -11,8 +11,10 @@ import { Guid } from 'guid-typescript';
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
 
+
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
+  isSelectPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -50,6 +52,7 @@ export class AddModelsComponent {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
+    this.modelsFacade.loadModelProperties(["Zn3ANWW7iRs"]);
   }
 
   addModel(selectedItemTypes: string[]) {
@@ -84,5 +87,15 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
+      
+  }
+
+  closeSelectItemModel(){
+    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
+    this.isSelectPropertiesModalVisible = true;
+  }
+
+  closeSelectPropertiesModel(){
+    this.isSelectPropertiesModalVisible = false;
   }
 }
