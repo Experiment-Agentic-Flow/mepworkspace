@@ -105,6 +105,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
+
+      if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
+        this.config.columns[0].size = 29;
+        this.config.columns[0].minSize = 29;
+        this.config.columns[1].size = 71;
+      }
     });
 
     // Get the original item list to check for changes in the assembly.
@@ -120,7 +126,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
-    }else{
+    } else {
       dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     }
     const hasUnsavedChanges =
