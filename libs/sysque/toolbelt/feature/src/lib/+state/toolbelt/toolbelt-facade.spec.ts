@@ -14,6 +14,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
@@ -48,7 +49,7 @@ describe('ToolbeltFacade', () => {
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
     updatedIsOnlyFitting: { value: false } as BooleanObject,
-    updated: { value: false } as BooleanObject
+    updated: { value: false } as BooleanObject,
   };
 
   beforeEach(() => {
@@ -97,7 +98,7 @@ describe('ToolbeltFacade', () => {
       updated: { value: false } as BooleanObject,
       invalidShortcut: ElectricalSettingsReturnCodes.Success,
       configurationLocation: '',
-      projects: []
+      projects: [],
     };
     store.setState(state);
   });
@@ -118,6 +119,17 @@ describe('ToolbeltFacade', () => {
     facade.sendPopupRoutingAction(itemName, width, height);
 
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
+  });
+
+  it('should call sendPopupRoutingWpfDialogs', () => {
+    const itemName = 'testItem';
+    const selectedName = 'test';
+
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+
+    facade.sendPopupRoutingWpfDialogs(itemName, selectedName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleWpfDialogs, [itemName, selectedName]);
   });
 
   it('should dispatch show window when is called', () => {

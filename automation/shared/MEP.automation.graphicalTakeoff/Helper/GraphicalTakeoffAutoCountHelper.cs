@@ -1,13 +1,11 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
-using OpenQA.Selenium.Interactions;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffAutoCountHelper
   {
-    private readonly Actions _actions;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
@@ -17,7 +15,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public GraphicalTakeoffAutoCountHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
-      _actions = new Actions(_webDriverManager.WebDriver);
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
       _graphicalTakeoffAutoCountPage = new GraphicalTakeoffAutoCountPage(_webDriverManager);
       _graphicalTakeoffAnnotationPage = new GraphicalTakeoffAnnotationPage(_webDriverManager);
@@ -34,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       )
     {
       LaunchPrimaryAutoCountSearch();
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
       _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
       //small nap required to allow slider to reach final position
