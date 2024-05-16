@@ -1,10 +1,10 @@
 <div [mepSpinner]="exportInProgress" mepSpinnerSize="medium">
   <dx-popup
     #exportOverlayDialog
-    [height]="'464px'"
-    [width]="'400px'"
+    height="464px"
+    width="400px"
     [showTitle]="true"
-    title="{{d('title')}}"
+    title="{{tl('title')}}"
     [dragEnabled]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
@@ -12,11 +12,11 @@
     [(visible)]="isOpen"
     (onHidden)="cancel()"
     [wrapperAttr]="{ id: 'exportOverlayDialog', class: 'drawing-compare-dialog graphical-takeoff-dialog' }"
-    *transloco="let d; read: 'sharedAnnotations.drawingCompare.exportOverlayPopup'"
+    *transloco="let tl; read: 'sharedDrawingCompareFeature.exportOverlayPopup'"
   >
     <div *dxTemplate="let data of 'content'">
       <div class="export-overlay-description">
-        {{ d('description')}}
+        {{ tl('description')}}
       </div>
       <div class="overlay-list">
         <div *ngFor="let overlay of overlays" class="overlay-item" (click)="onClickOverlay(overlay)">
@@ -26,7 +26,7 @@
       </div>
       <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
         <button id="buttonCancel" class="theme-button-secondary" (click)="cancel()">
-          {{ d('cancelButton') }}
+          {{ tl('cancelButton') }}
         </button>
         <button
           id="exportOverlayButton"
@@ -34,7 +34,7 @@
           (click)="exportSelectedOverlays()"
           [disabled]="selectedOverlays.size < 1 || exportInProgress"
         >
-          {{ d('exportButton') }}
+          {{ tl('exportButton') }}
         </button>
       </div>
     </div>
