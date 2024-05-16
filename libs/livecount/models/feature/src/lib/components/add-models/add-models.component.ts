@@ -11,7 +11,6 @@ import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
 
-
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
@@ -52,25 +51,23 @@ export class AddModelsComponent {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
-    let modelId:any;
-    Promise.all(this.selectedModelDetails.allFilesPromises)
-      .then((files) => {
-        if (files.length > 0) {
-          files.forEach((file) => {
-            const fileReader = new FileReader();
-            fileReader.readAsDataURL(file.blob);
-            fileReader.onloadend = () => {
-              modelId =  file.connectFileId;
-              this.modelsFacade.loadModelProperties([modelId]);
-            }
-          });
-        }
-      })
+    let modelId: any;
+    Promise.all(this.selectedModelDetails.allFilesPromises).then((files) => {
+      if (files.length > 0) {
+        files.forEach((file) => {
+          const fileReader = new FileReader();
+          fileReader.readAsDataURL(file.blob);
+          fileReader.onloadend = () => {
+            modelId = file.connectFileId;
+            this.modelsFacade.loadModelProperties([modelId]);
+          };
+        });
+      }
+    });
   }
 
-  addModel(selectedItemTypes: string[]) {
+  addModel(selectedProperties: string[]) {
     this.toggleSelectItemTypesModal();
-    this.selectedItemTypes = selectedItemTypes;
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -91,6 +88,7 @@ export class AddModelsComponent {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 itemTypes: this.selectedItemTypes,
+                modelProperties: selectedProperties,
               };
               this.modelsFacade.addModel(model);
             };
@@ -100,20 +98,15 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
-      
   }
 
-  selectPropertiesModal(){
-    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
-    this.isSelectPropertiesModalVisible = true;
+  continueToAddProperties(selectedItemTypes: string[]) {
+    this.toggleSelectItemTypesModal();
+    this.toggleSelectPropertiesModal();
+    this.selectedItemTypes = selectedItemTypes;
   }
-
-  modelPropertiesAdded(){
-    this.isSelectPropertiesModalVisible = false
-  }
-
-  closeSelectPropertiesModel(){
-    this.isSelectPropertiesModalVisible = false;
+  toggleSelectPropertiesModal() {
+    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
     this.close.emit();
   }
 }
