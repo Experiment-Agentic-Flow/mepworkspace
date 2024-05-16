@@ -1,4 +1,13 @@
 {
+  "importItems": {
+    "title": "Import Items",
+    "description": "Import external items to the item library. Only one file is allowed.",
+    "uploadAreaDragFileHereMessage": "Drag a file here or ",
+    "uploadAreaBrowseMessage": "browse",
+    "uploadAreaUploadMessage": " to upload",
+    "cancel": "Cancel",
+    "import": "Import"
+  },
   "columns": {
     "description": {
       "caption": "Artikelbeschreibung",
