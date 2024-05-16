@@ -1,0 +1,27 @@
+import { TestBed } from '@angular/core/testing';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { AutocountFacade } from '../+state/autocount.facade';
+import { AutocountApiService } from './autocount-api.service';
+
+describe('AutocountApiService', () => {
+  let autocountFacade: AutocountFacade;
+
+  beforeEach(() => {
+    autocountFacade = MockService(AutocountFacade, {
+      activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
+    });
+
+    TestBed.configureTestingModule({
+      providers: [AutocountApiService, { provide: AutocountFacade, useValue: autocountFacade }],
+    });
+  });
+
+  describe('activeContext$', () => {
+    it('should be activeContext$ from AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      expect(api.activeContext$).toBe(autocountFacade.activeContext$);
+    });
+  });
+});
