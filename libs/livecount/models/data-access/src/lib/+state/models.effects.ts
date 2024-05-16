@@ -156,37 +156,34 @@ export class ModelsEffects {
       ofType(ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
       withLatestFrom(this.modelsFacade.models$),
       switchMap(([_action, models]) => {
-        return of(ModelsActions.loadModelsProperties({ modelIds: models.map((model) => model.connectFileId) }));
+        return of(ModelsActions.loadModelProperties({ modelId: models[0].connectFileId }));
       })
     )
   );
 
   loadModelProperties$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.loadModelsProperties),
+      ofType(ModelsActions.loadModelProperties),
       switchMap((_action) => {
-        return this.modelProperties(_action.modelIds).pipe(
+        return this.modelProperties(_action.modelId).pipe(
           map((properties) => {
-            return ModelsActions.modelsPropertiesLoaded({ properties });
+            return ModelsActions.modelPropertiesLoaded({ properties });
           })
         );
       })
     )
   );
-  private modelProperties(modelIds: string[]): Observable<string[]> {
-    // use forkJoin to combine multiple observables into one
-    return forkJoin(modelIds.map((modelId) => this.modelsService.loadModelsProperties(modelId))).pipe(
+  private modelProperties(modelId: string): Observable<string[]> {
+    return this.modelsService.loadModelProperties(modelId).pipe(
       // use map to transform the properties array into a string array
-      map((propertiesArray) => {
+      map((properties) => {
         let propertiesNames: string[] = [];
-        propertiesArray.forEach((properties) => {
-          properties.items.forEach((psets) => {
-            psets.props.forEach((property) => {
-              let value = property.name + ',' + psets.name;
-              if (!propertiesNames.includes(value)) {
-                propertiesNames.push(value);
-              }
-            });
+        properties.items.forEach((psets) => {
+          psets.props.forEach((property) => {
+            let value = property.name + ',' + psets.name;
+            if (!propertiesNames.includes(value)) {
+              propertiesNames.push(value);
+            }
           });
         });
         return propertiesNames;
