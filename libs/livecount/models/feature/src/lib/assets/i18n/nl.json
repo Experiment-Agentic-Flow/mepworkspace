@@ -27,7 +27,7 @@
     },
     "selectProperties":{
       "title": "Selecteer eigenschappen",
-      "description": "Selecteer de eigenschappen die u wilt gebruiken bij het bepalen van hoeveelheden en voor het definiëren van uw items. Er kunnen maximaal 40 eigenschappen worden geselecteerd."
+      "description": "Selecteer de eigenschappen die u wilt gebruiken bij het bepalen van hoeveelheden en voor het definiëren van uw items. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd."
     },    
     "selectContextMenu": {
       "all": "Alle"

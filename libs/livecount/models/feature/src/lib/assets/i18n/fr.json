@@ -27,7 +27,7 @@
       },
       "selectProperties":{
         "title": "Sélectionnez les propriétés",
-        "description": "Sélectionnez les propriétés à utiliser dans votre métré et pour définir vos éléments de métré. Un maximum de 40 propriétés peuvent être sélectionnées."
+        "description": "Sélectionnez les propriétés à utiliser dans votre métré et pour définir vos éléments de métré. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées."
       },    
       "selectContextMenu": {
         "all": "Tous"
