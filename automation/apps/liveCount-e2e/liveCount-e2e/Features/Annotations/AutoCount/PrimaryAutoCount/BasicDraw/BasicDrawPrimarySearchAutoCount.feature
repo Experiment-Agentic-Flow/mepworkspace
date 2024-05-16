@@ -10,7 +10,7 @@ Scenario: Create and Draw primary Auto Count with original rotation
   And the estimator validates search is deleted
 
 @CreateDrawPrimaryAutoCount @NinetyDegreeRotation
-Scenario: Create and Draw secondary Auto Count with ninety degree rotation 
+Scenario: Create and Draw primary Auto Count with ninety degree rotation 
   Given the estimator for LcSelenium has logged in
   When the estimator creates a primary Auto Count with ninety degree rotation
   Then the estimator validates the returned primary search result count

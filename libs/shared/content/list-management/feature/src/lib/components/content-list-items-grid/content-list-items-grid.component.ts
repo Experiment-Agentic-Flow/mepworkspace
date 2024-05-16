@@ -29,7 +29,7 @@ import {
   createGridOptions,
   createSelectionOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { getDeleteToolbarItem, getPrimaryToolbarItem, getSecondaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -59,6 +59,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
+  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
@@ -235,6 +236,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         )),
         itemClicked: () => this.onDeleteItemClicked(),
       }),
+      getSecondaryToolbarItem({
+        id: 'importItems',
+        text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importItems`),
+        tooltip: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.importItems`),
+        isVisible: this.listItemOptions.isImportItemsEnabled,
+        itemClicked: () => this.importItemsClicked.emit(),
+      }),
       getPrimaryToolbarItem({
         id: 'addContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
@@ -259,7 +267,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   private setupNoDataInfoGraphic() {
     this.gridOptions.noDataInfoGraphic = {
-      imageSrc: 'assets/estimation/images/no-items.svg', //HON-26122 - Move asset to a wider scope
+      imageSrc: 'assets/shared/images/no-items.svg',
       title: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItems`),
       message: this.translocoService.translate(`${featureScopeName}.contentListsGrid.noItemsDescription`, {
         buttonName: this.listItemOptions.isAddItemEnabled()

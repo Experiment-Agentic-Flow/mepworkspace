@@ -27,8 +27,7 @@
         "tsConfig": "libs/shared/hvac/standards/feature/tsconfig.spec.json",
         "stylePreprocessorOptions": {
           "includePaths": ["apps/csui/src/styles"]
-        },
-        "passWithNoTests": false
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-hvac-standards-feature"]
     }
