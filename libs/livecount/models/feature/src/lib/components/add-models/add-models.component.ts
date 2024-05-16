@@ -59,7 +59,7 @@ export class AddModelsComponent {
           fileReader.readAsDataURL(file.blob);
           fileReader.onloadend = () => {
             modelId = file.connectFileId;
-            this.modelsFacade.loadModelProperties([modelId]);
+            this.modelsFacade.loadModelProperties(modelId);
           };
         });
       }

@@ -369,21 +369,21 @@ describe(ModelsEffects.name, () => {
     it('should dispatch loadModelsProperties on modelsLoaded', () => {
       actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [model] }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
     it('should dispatch loadModelsProperties on add3DModelTakeoffItemsSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+        a: ModelsActions.loadModelProperties({ modelId: 'connectFileId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
     it('should dispatch loadModelsProperties on deleteModelSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.deleteModelSuccess({ modelId: 'modelId' }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+        a: ModelsActions.loadModelProperties({ modelId: 'connectFileId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
@@ -412,12 +412,12 @@ describe(ModelsEffects.name, () => {
         total: 0,
         count: 0,
       };
-      const serviceSpy = spyOn(serviceStub, 'loadModelsProperties').and.returnValue(of(response));
+      const serviceSpy = spyOn(serviceStub, 'loadModelProperties').and.returnValue(of(response));
       actions = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
       const expected = hot('-a-|', {
-        a: ModelsActions.modelsPropertiesLoaded({ properties: ['prop1,pset'] }),
+        a: ModelsActions.modelPropertiesLoaded({ properties: ['prop1,pset'] }),
       });
       expect(effects.loadModelProperties$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
