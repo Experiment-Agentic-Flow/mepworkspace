@@ -16,7 +16,7 @@ export class SharedEstimate {
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
   availableLaborUnits: LaborUnits[];
-  priceUpdateAvailable: Boolean;
+  priceUpdateAvailable: boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;

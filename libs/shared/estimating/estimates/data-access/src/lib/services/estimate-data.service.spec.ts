@@ -292,6 +292,22 @@ describe('EstimateDataService', () => {
       const service: EstimateDataService = TestBed.inject(EstimateDataService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
+      const estimate2: Estimate = {
+        id: 'id',
+        name: 'name',
+
+        estimateid: 'id1',
+        estimatorName: 'string',
+        dueDate: null,
+        createdDate: null,
+        measurementSystem: null,
+        laborUnits: null,
+
+
+        datePriceUpdateAvailable: new Date(),
+
+      } as Estimate;
+
       const estimate: Estimate = {
         id: 'abc',
         name: 'ekp',
@@ -314,8 +330,7 @@ describe('EstimateDataService', () => {
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
-        projectId: '',
-        projectName: '',
+        projectId: ''
       } as Estimate;
 
       const result = service.updateEstimate(estimate);
