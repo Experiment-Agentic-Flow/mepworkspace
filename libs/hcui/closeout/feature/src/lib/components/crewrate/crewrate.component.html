@@ -1,11 +1,11 @@
 <div class="center-grid" *transloco="let t; read:'closeout'">
   <div>
-    <header style="padding-bottom: 8px;">
+    <header class="header">
       <dx-button id="btnAddLabor" template="buttonTemplate" text="+ {{ t('laborTab.addDirectLabor') }}"
         (onClick)="addLabor()">
         <div *dxTemplate="let itemData of 'buttonTemplate'">
-          <i class="ticons ticons-add_circle_outline"
-            style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('laborTab.addDirectLabor') }}
+          <i class="ticons ticons-add_circle_outline"></i>
+          {{ t('laborTab.addDirectLabor') }}
         </div>
       </dx-button>
     </header>
