@@ -1,9 +1,33 @@
 .center-grid {
     display: flex;
     justify-content: center;
+    flex-direction: column;
 }
 
-
+:host ::ng-deep #btnAddLabor {
+    border-radius: 8px;
+    border: 1px dashed #D0D0D7;
+    padding: 20px;
+    width: 100%;
+    height: 85px;
+    background-color: white;
+    color: #1f7bb5; 
+    height: 70px;
+    padding: 12px;
+  
+    & .dx-template-wrapper.dx-button-content {
+      font-weight: normal;
+      padding-top: 4px;
+    }
+  
+    & span {
+      font-weight: normal;
+    }
+}
+  
+#btnAddLabor:hover {
+    background-color: gainsboro;
+}
 
 // ::ng-deep mep-crewrate .dx-datagrid div.dx-datagrid-headers.dx-datagrid-nowrap {
 //     border-top: none;
