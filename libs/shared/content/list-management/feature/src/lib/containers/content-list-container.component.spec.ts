@@ -57,6 +57,14 @@ describe('ContentListContainerComponent', () => {
       expect(() => fixture.detectChanges()).toThrow();
     });
 
+    it('should throw an error if the list item options are missing column options', () => {
+      setupFixture();
+      component.options.listItemOptions.columnOptions = null;
+
+      // Act
+      expect(() => fixture.detectChanges()).toThrow();
+    });
+
     it('should set the current consumer scope context', () => {
       setupFixture();
       component.options.scope = 'consumer-scope';
@@ -173,7 +181,11 @@ describe('ContentListContainerComponent', () => {
     it('should be configured from the specified options', () => {
       setupFixture();
       const searchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
-      component.options.listItemOptions = { searchConfigs: searchConfigs } as ListItemOptions;
+      const columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
+      component.options.listItemOptions = {
+        searchConfigs: searchConfigs,
+        columnOptions: columnOptions,
+      } as ListItemOptions;
       fixture.detectChanges();
 
       const addListItemComponent = addListItemViewQuery();
