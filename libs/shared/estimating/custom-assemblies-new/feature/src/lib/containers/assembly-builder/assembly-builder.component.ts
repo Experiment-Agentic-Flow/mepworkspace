@@ -15,11 +15,11 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -61,20 +61,27 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  assemblyItemsEnhancements: boolean = false;
+
   private trackingItems: AssemblyItemUi[] = [];
   readonly itemsLimit = 100;
 
   constructor(
     private assembliesFacade: AssembliesFacade,
-    private stateService: StateService,
+    private customAssembliesApi: CustomAssembliesApi,
     private router: Router,
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
   ) {
-    this.stateService.selectedCustomerId$
+    this.customAssembliesApi.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
+      this.customAssembliesApi.assemblyItemsEnhancements$
+      .pipe(take(1))
+      .subscribe((assemblyItemsEnhancements) => {
+        this.assemblyItemsEnhancements = assemblyItemsEnhancements
+      });
   }
 
   ngOnInit() {
@@ -98,6 +105,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
+
+      if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
+        this.config.columns[0].size = 29;
+        this.config.columns[0].minSize = 29;
+        this.config.columns[1].size = 71;
+      }
     });
 
     // Get the original item list to check for changes in the assembly.
@@ -108,7 +121,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    let dataGrid;
+    //Prevent accessing a non existing component
+    //To be removed when the feature flag will be enabled
+    if (this.assemblyItemsEnhancements) {
+      dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    } else {
+      dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    }
     const hasUnsavedChanges =
       (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
       (this.assemblyName !== this.trackingAssemblyName);
@@ -178,7 +198,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   onSaveAssembly() {
-    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    let dataGrid;
+    //Prevent accessing a non existing component
+    //To be removed when the feature flag will be enabled
+    if (this.assemblyItemsEnhancements) {
+      dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    }else{
+      dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    }
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
