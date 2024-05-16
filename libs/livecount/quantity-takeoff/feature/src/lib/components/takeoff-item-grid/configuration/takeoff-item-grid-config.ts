@@ -52,7 +52,7 @@ export class TakeoffItemGridConfig {
     };
   }
 
-  private getGridColumns() {
+  getGridColumns() {
     const allColumns = Object.values(QuantityNames);
     let columnDefinitionsForAllColumns: MEPColumnOptions[] = allColumns.map((column) => {
       return this.getDefaultColumnDefinitionsForColumn(column);
