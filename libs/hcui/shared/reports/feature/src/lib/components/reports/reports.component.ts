@@ -29,27 +29,6 @@ export class ReportsComponent implements OnInit {
 
   @ViewChild(PowerBIReportEmbedComponent)
   reportObj!: PowerBIReportEmbedComponent;
-  eventHandlersMap = new Map([
-    [
-      'loaded',
-      () => {
-        const report = this.reportObj.getReport();
-        report.setComponentTitle('Embedded report');
-      },
-    ],
-    [
-      'error',
-      (event?: pbi.service.ICustomEvent<any>) => {
-        if (event) {
-          console.error(event.detail);
-        }
-      },
-    ],
-  ]) as Map<
-    string,
-    (event?: pbi.service.ICustomEvent<any>, embeddedEntity?: pbi.Embed) => void | null
-  >;
-
   constructor(public reportService: ReportService) {
 
   }

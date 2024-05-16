@@ -77,23 +77,4 @@ describe('ReportsComponent', () => {
     });
   });
 
-  it('should handle "loaded" event', () => {
-    const mockReport = { setComponentTitle: jest.fn() };
-    component.reportObj = { getReport: () => mockReport } as any;
-
-    const loadedHandler = component.eventHandlersMap.get('loaded');
-    loadedHandler();
-
-    expect(mockReport.setComponentTitle).toHaveBeenCalledWith('Embedded report');
-  });
-
-  it('should handle "error" event', () => {
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => { });
-    const mockEvent = { detail: 'error detail' } as any;
-
-    const errorHandler = component.eventHandlersMap.get('error');
-    errorHandler(mockEvent);
-    expect(consoleErrorSpy).toHaveBeenCalledWith('error detail');
-  });
-
 });
