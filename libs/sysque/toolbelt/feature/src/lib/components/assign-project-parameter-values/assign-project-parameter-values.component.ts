@@ -10,7 +10,7 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Item, Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param, ParamSize } from '../add-family-information/add-family-information-types';;
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
@@ -22,7 +22,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public warningMessage = '';
   public projectParameters: ParamSize[];
   public paramName = '';
-  public item: Item;
+  public item: IFamilyInformationItem;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 

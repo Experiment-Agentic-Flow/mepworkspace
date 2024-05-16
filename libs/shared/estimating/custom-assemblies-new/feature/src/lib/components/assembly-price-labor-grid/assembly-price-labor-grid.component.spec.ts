@@ -7,15 +7,16 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 describe('AssemblyPriceLaborGridComponent', () => {
   let component: AssemblyPriceLaborGridComponent;
   let fixture: ComponentFixture<AssemblyPriceLaborGridComponent>;
+  let customAssembliesApi: CustomAssembliesApi;
 
   const mockGridOptions = {
     columns: [{ dataField: 'price' }, { dataField: 'labor' }],
@@ -36,13 +37,12 @@ describe('AssemblyPriceLaborGridComponent', () => {
       return of();
     },
   };
-  const stateServiceStub = {
-    get isSplitPriceLaborEnabled$() {
-      return of();
-    },
-  };
 
   beforeEach(async () => {
+
+    customAssembliesApi = MockService(CustomAssembliesApi);
+
+
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborGridComponent],
       providers: [
@@ -57,8 +57,8 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: TranslocoLocaleService, useValue: { getCurrencySymbol: () => { return '' } } },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         {
-          provide: StateService,
-          useValue: stateServiceStub,
+          provide: CustomAssembliesApi,
+          useValue: customAssembliesApi,
         },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],

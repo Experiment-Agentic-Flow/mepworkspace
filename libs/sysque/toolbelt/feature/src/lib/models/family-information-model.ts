@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../components/add-family-information/add-family-information-types";
 
 export class InputData {
     itemType: string;
@@ -14,7 +14,7 @@ export class InputData {
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
-    constructor(item: Item) {
+    constructor(item: IFamilyInformationItem) {
         this.itemType = item.itemType;
         this.shape = item.shape;
         this.isHanger = item.isHanger;

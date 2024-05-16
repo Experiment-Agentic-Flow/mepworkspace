@@ -12,32 +12,32 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
 
     #region By Locators
 
-    private By _byAddTopFolder = By.Id("addTopLevelFolder");
-    private By _byAllAssembliesDisplayed = By.CssSelector("[data-test-field=\"assetName\"]");
-    private By _byAllFoldersDisplayed = By.CssSelector(".dx-row.dx-data-row.dx-column-lines");
+    private By _byAddTopFolder = By.Id("addTopLevelList");
+    private By _byAllAssembliesDisplayed = By.CssSelector("[data-test-field='description']");
+    private By _byAllFoldersDisplayed = By.CssSelector("[data-test-field='list-description']");
     private By _byArrowToCollapseFolder = By.CssSelector(".dx-treelist-empty-space.dx-treelist-expanded");
-    private By _byAssemblyDescription = By.CssSelector("[data-test-field=\"assetName\"]");
+    private By _byAssemblyDescription = By.CssSelector("[data-test-field='description']");
     private By _byCancelDeleteAssemblyButton = By.Id("modalCancel");
     private By _byCancelDeleteFolderButton = By.Id("modalCancel");
-    private By _byCancelNewFolderButton = By.Id("btnCancelNewFolder");
-    private By _byClearButton = By.Id("folderNameClearBtn");
+    private By _byCancelNewFolderButton = By.Id("btnCancelNewList");
+    private By _byClearButton = By.Id("listNameClearBtn");
     private By _byCreateAssemblyButton = By.Id("createAssemblyButton");
-    private By _byCreateButton = By.Id("addFolderButton");
-    private By _byCreateFolderButton = By.Id("btnCreateFolder");
+    private By _byCreateButton = By.Id("addListButton");
+    private By _byCreateFolderButton = By.Id("btnCreateList");
     private By _byCreateFolderDialog = By.CssSelector(".dx-popup-flex-height");
     private By _byDeleteAssemblyButton = By.Id("deleteAssemblyButton");
     private By _byDeleteAssemblySubmit = By.Id("modalSubmit");
-    private By _byDeleteButton = By.Id("deleteFolderButton");
+    private By _byDeleteButton = By.Id("deleteListButton");
     private By _byDeleteFolderButton = By.Id("modalSubmit");
     private By _byDuplicateAssemblyButton = By.Id("duplicateAssemblyButton");
     private By _byEditAssemblyButton = By.Id("editAssemblyButton");
-    private By _byEditFolderButton = By.Id("editFolderButton");
-    private By _byFolderName = By.CssSelector("[data-test-field=\"folderName\"]");
-    private By _byInputField = By.Id("folderName");
+    private By _byEditFolderButton = By.Id("editListButton");
+    private By _byFolderName = By.CssSelector("[data-test-field='list-description']");
+    private By _byInputField = By.Id("listName");
     private By _byNoAssemblyCard = By.Id("noAssembliesCard");
     private By _byNoAssemblyMessage = By.Id("noAssembliesMessage");
     private By _byNoDataMessage = By.CssSelector(".dx-treelist-nodata");
-    private By _byNoSelectedFolderCard = By.Id("noSelectedFolderCard");
+    private By _byNoSelectedFolderCard = By.Id("noSelectedListMessage");
     private By _byWarningAssemblyUniqueName = By.CssSelector(".theme-input-error-message");
 
     #endregion By Locators
@@ -85,20 +85,13 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
 
     public void DoubleClickAssemblyDescription() => ActionsHelper.DoubleClick(_byAssemblyDescription);
 
-    public void DragAndDropAssemblyIntoFolder()
-    {
-      ActionsHelper.DragAndDrop(_byAllAssembliesDisplayed, _byAllFoldersDisplayed, indexSource: 0, indexTarget: 1);
-    }
+    public void DragAndDropAssemblyIntoFolder() => ActionsHelper.DragAndDrop(_byAllAssembliesDisplayed, _byAllFoldersDisplayed,
+      indexSource: 0, indexTarget: 1);
 
-    public void DragAndDropFolderIntoAnotherFolder()
-    {
-      ActionsHelper.DragAndDrop(_byAllFoldersDisplayed, _byAllFoldersDisplayed, indexSource: 0, indexTarget: 1);
-    }
+    public void DragAndDropFolderIntoAnotherFolder() => ActionsHelper.DragAndDrop(_byAllFoldersDisplayed, _byAllFoldersDisplayed,
+      indexSource: 0, indexTarget: 1);
 
-    public List<IWebElement> GetFolderElements()
-    {
-      return WebDriver.FindElements(_byFolderName).ToList();
-    }
+    public int GetFolderCount() => ActionsHelper.ReturnCount(_byFolderName);
 
     public void InsertNameFolder(string folderName)
     {
@@ -123,7 +116,15 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
     public void SelectFolderByIndex(int index)
     {
       WaitHelper.WaitUntilElementIsVisible(_byFolderName);
-      ActionsHelper.Click(_byFolderName, index: index);
+      try
+      {
+        ActionsHelper.Click(_byFolderName, index: index);
+      }
+      catch (Exception)
+      {
+        ActionsHelper.Click(_byFolderName, index: index);
+      }
+      
     }
 
     public void WaitForCollapseArrowToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byArrowToCollapseFolder);
