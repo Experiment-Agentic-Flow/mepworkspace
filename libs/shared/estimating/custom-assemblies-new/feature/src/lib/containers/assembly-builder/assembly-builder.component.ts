@@ -77,7 +77,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.customAssembliesApi.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
-      this.customAssembliesApi.assemblyItemsEnhancements$
+    this.customAssembliesApi.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -106,6 +106,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
+      //TODO - To be removed when the feature flag will be enabled
+      //Overwrite the default configuration for the new assembly builder
       if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
         this.config.columns[0].size = 29;
         this.config.columns[0].minSize = 29;
@@ -122,6 +124,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     let dataGrid;
+    //TODO - To be removed when the feature flag will be enabled
     //Prevent accessing a non existing component
     //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
