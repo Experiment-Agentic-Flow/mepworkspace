@@ -472,11 +472,13 @@ export class WbsEffects {
 
           return zip(...loadTreesRequests).pipe(
             map((result) => {
+              let existingTrees = [];
 
               result.forEach((tree) => {
                 if (!!tree) {
                   const treeIndex = treesToCreate.findIndex((treeToRemove)=> treeToRemove.treeId === tree.id);
                   treesToCreate.splice(treeIndex, 1);
+                  existingTrees.push(tree);
                 }
               });
 
@@ -485,7 +487,7 @@ export class WbsEffects {
                   forestId: action.forestId,
                   referenceTreeIdNameList: treesToCreate,
                   customerId: companySettings.tenant,
-                  existingTrees: result
+                  existingTrees: existingTrees
                 });
               }
 
