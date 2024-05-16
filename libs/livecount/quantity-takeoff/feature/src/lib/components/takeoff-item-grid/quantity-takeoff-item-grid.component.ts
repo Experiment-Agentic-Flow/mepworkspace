@@ -81,15 +81,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isColumnOptionsChangesPending: boolean;
   updatedVisibleColumnsList: { id: string; text: string }[] = [];
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
+  isGetElementsCallTriggered: boolean;
+  selectedEstimateId: string;
+  quantityTakeoffItemExpandedId: string;
 
   columnsToShow: string[];
   model3DProperties: string[];
-  showQuantityTakeoffElementDetails = false;
   @Output() addTakeoff = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
-  @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> =
-    new EventEmitter();
-  rowData: any;
+  @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -123,6 +123,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         filter((selectedEstimateId) => selectedEstimateId != null)
       )
       .subscribe((selectedEstimateId) => {
+        this.selectedEstimateId = selectedEstimateId;
         this.filter = {
           estimateId: selectedEstimateId,
         };
@@ -145,6 +146,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
+        // if (this.isGetElementsCallTriggered) {
+        //   this.isGetElementsCallTriggered = false;
+        //   this.rowData = this.takeoffItems.items();
+        // }
         if (this.isColumnOptionsChangesPending) {
           this.handleColumnOptionChanges();
           this.updateVisibleAndHiddenList();
@@ -348,7 +353,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.masterDetail = {
       enabled: true,
-      template: 'takeoffElementGridTemplate'
+      template: 'takeoffElementGridTemplate',
     };
     this.gridOptions.scrolling = {
       showScrollbar: 'onHover',
@@ -378,11 +383,21 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   onCellPrepared(e: any) {
-    if (!!e.row && e.row.isExpanded){
-      console.log("Row Data", e);
-      console.log(e.row.data);
-      this.showQuantityTakeoffElementDetails = true;
-      this.rowData = e.row.data;
+    if (!!e.row && e.row.isExpanded && this.quantityTakeoffItemExpandedId !== e.row.data.id && !e.row.data.elementsList) {
+      this.quantityTakeoffItemExpandedId = e.row.data.id;
+      this.isGetElementsCallTriggered = true;
+      let filter = {
+        estimateId: this.selectedEstimateId,
+        parentId: e.row.data.id,
+      };
+      let requestOptions: RequestOptions = {
+        filterOptions: filter,
+      };
+      //takeoff elements fetch call
+      let datasource = this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+      datasource.load().then((data) => {
+        this.takeoffItems.items().find((item) => item.id === e.row.data.id).elementsList = data;
+      });
     }
   }
 
@@ -616,7 +631,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
       this.visibleColumnsList = allVisibleColumns.map((column) => {
-        return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
+        return { text: column.name?.includes(',') ? column.name : column.caption, id: column.name };
       });
     }
   }
@@ -626,8 +641,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allColumnNames = this.getAllApplicableColumns();
 
     if (allColumnNames) {
-      let hiddenColumnsNameList = allColumnNames
-        .filter((column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1);
+      let hiddenColumnsNameList = allColumnNames.filter(
+        (column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1
+      );
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
@@ -736,9 +752,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   getCurrentApplicableVisibleColumns() {
     //filter row selector
-    return this.mepGrid.dxGrid?.instance
-      .getVisibleColumns()
-      .filter((column) => column.name !== this.rowSelector);
+    return this.mepGrid.dxGrid?.instance.getVisibleColumns().filter((column) => column.name !== this.rowSelector);
   }
 
   getAllApplicableColumns() {
