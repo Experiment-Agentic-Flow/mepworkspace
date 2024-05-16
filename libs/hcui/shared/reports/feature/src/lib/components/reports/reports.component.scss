@@ -1,8 +1,9 @@
 .container {
   display: flex;
   flex-direction: column;
-  height:93vh;
+  height: 93vh;
 }
+
 .controls {
   margin-top: 20px;
   text-align: center;
@@ -10,7 +11,11 @@
 }
 
 ::ng-deep .report-container {
-    height: 85% !important;
-    margin: 8px auto;
-    width: 90%;
+  height: 95% !important;
+  margin: 8px auto;
+  width: 90%;
+
+  iframe {
+    border: none !important;
   }
+}

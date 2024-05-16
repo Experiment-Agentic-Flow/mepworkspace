@@ -66,6 +66,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { DistributorsGuard } from './services/guards/distributors.guard';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -631,8 +632,15 @@ const appRoutes: Routes = [
   },
   {
     path: 'reports',
-    loadChildren: () => import('@hcworkspace/hcui/shared/reports/feature').then((mod) => mod.reportsRoutes),
+    component: ReportsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
+      featureFlagGuard: {
+        name: 'TruEst_DEV_QuotationbyAreaReport',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
       breadcrumb: { skip: true }
     },
   },
@@ -644,4 +652,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }
