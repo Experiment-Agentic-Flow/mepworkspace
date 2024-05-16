@@ -48,7 +48,7 @@ export class SharedContentPricingStateService extends StateService {
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
-
-    this.isAlternatesVisible$ = featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
+    //SX_DEV_Alternates - Feature Flag also used in sxui so isAlternatesVisible$ is set to true instead of removing it
+    this.isAlternatesVisible$ = of(true);
   }
 }
