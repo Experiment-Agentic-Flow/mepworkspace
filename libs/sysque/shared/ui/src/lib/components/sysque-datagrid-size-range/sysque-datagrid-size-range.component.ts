@@ -4,7 +4,6 @@
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
-import { parseNumber } from 'devextreme/localization';
 
 @Component({
   selector: 'sysque-datagrid-size-range',
