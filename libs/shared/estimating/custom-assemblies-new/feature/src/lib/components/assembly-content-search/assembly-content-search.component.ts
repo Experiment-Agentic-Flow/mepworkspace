@@ -120,7 +120,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase : CalculationBaseType.Count, //The item type should always be count
+      calculationBase: CalculationBaseType.Count, //The item type should always be count
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -133,9 +133,9 @@ export class AssemblyContentSearchComponent implements OnInit {
     };
 
     //Set the correct calculation base if the feature flag is enabled
-    if(this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length 
-      ? CalculationBaseType.Length : CalculationBaseType.Count;
+    if (this.assemblyItemsEnhancements) {
+      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length
+        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;
@@ -174,9 +174,9 @@ export class AssemblyContentSearchComponent implements OnInit {
     }
 
     //Set the correct calculation base if the feature flag is enabled
-    if(this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length 
-      ? CalculationBaseType.Length : CalculationBaseType.Count;
+    if (this.assemblyItemsEnhancements) {
+      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length
+        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;
