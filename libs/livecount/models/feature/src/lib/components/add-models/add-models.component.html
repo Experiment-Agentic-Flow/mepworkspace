@@ -19,9 +19,7 @@
   ></mep-select-model>
   <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
     <span class="stepper-number">1</span>{{ t('newModelList.selectItemTypes.title') }}
-    <ng-container *ngIf="isSelectPropertiesModalVisible">
-      <span class="stepper-number">2</span>{{ t('newModelList.selectProperties.title') }}
-    </ng-container>
+    <span class="stepper-number">2</span>{{ t('newModelList.selectProperties.title') }}
   </div>
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
@@ -30,6 +28,7 @@
   ></mep-select-model-item-types>
   <mep-select-model-properties
   *ngIf="isSelectPropertiesModalVisible"
+  (continue)="modelPropertiesAdded()"
   (close)="closeSelectPropertiesModel()">
   </mep-select-model-properties>
 </dx-popup>
