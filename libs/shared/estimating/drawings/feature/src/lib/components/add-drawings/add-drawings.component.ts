@@ -50,9 +50,11 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
+    this.drawingsFacade.allActiveAndInactiveDrawings$,
   ]).pipe(
-    map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+    map(([filesAndFolders, selectedProject, drawings]) => {
+      const addedConnectFileIds = drawings.map((drawing) => drawing.connectFileId).filter(Boolean);
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined, addedConnectFileIds);
 
       const rootFolder = <ConnectFileOrFolderItem>{
         id: selectedProject.rootId,

@@ -37,7 +37,7 @@ export class AddModelsComponent {
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined, []);
 
       const rootFolder = <ConnectFileOrFolderItem>{
         id: selectedProject.rootId,
