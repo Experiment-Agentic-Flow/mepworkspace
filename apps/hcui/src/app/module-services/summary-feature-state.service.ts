@@ -73,9 +73,6 @@ export class SummaryFeatureStateService extends StateService {
       })
     );
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
-    this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
-    this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
-    this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
     this.isTopazDiscoveryNaMechEnabled$ = licenseFacade.featureDevTopazDiscoveryNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
