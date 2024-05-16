@@ -31,7 +31,11 @@ describe('ContentListContainerComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
-    component.options = createContentListOptions({});
+    component.options = createContentListOptions({
+      listItemOptions: {
+        columnOptions: [{ caption: 'caption', dataField: 'dataField' }],
+      },
+    });
   }
 
   it('should create', () => {
