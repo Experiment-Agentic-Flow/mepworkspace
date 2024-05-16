@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import {
@@ -11,6 +11,7 @@ import {
   CalculationBaseType,
   ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';

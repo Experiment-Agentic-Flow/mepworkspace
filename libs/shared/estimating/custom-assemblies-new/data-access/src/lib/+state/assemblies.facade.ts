@@ -7,8 +7,7 @@ import {
   SplitterConfig,
   ContentList,
   ReplaceAssemblyRequest,
-  CreateAssemblyRequest,
-  AssemblyItemUpdate
+  CreateAssemblyRequest
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
@@ -103,8 +102,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
-  updateAssemblyItemNew(assemblyItemUpdate: AssemblyItemUpdate) {
-    this.store.dispatch(AssembliesActions.updateAssemblyItemNew({ assemblyItemUpdate }));
+  updateAssemblyItems(assemblyItems: AssemblyItemUi[]) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItems({ assemblyItems }));
   }
 
   updateAssemblyItem(id: string, quantity: number) {

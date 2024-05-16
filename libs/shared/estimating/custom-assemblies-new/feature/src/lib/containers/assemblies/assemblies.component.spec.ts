@@ -4,17 +4,17 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { AssembliesComponent } from './assemblies.component';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
   let fixture: ComponentFixture<AssembliesComponent>;
-  let customAssembliesApi: CustomAssembliesApi;
+  let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
-    customAssembliesApi = MockService(CustomAssembliesApi, {
+    stateService = MockService(StateService, {
       applicationSettings$: EMPTY,
     });
 
@@ -43,8 +43,8 @@ describe('AssembliesComponent', () => {
       imports: [AssembliesComponent],
       providers: [
         {
-          provide: CustomAssembliesApi,
-          useValue: customAssembliesApi,
+          provide: StateService,
+          useValue: stateService,
         },
         {
           provide: AssembliesFacade,
