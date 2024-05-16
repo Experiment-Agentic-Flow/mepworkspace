@@ -1,6 +1,18 @@
-<div class="center-grid">
-  <div *transloco="let t; read:'closeout'">
-    <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
+<div class="center-grid" *transloco="let t; read:'closeout'">
+  <div>
+    <header style="padding-bottom: 8px;">
+      <dx-button id="btnAddLabor" template="buttonTemplate" text="+ {{ t('laborTab.addDirectLabor') }}"
+        (onClick)="addLabor()">
+        <div *dxTemplate="let itemData of 'buttonTemplate'">
+          <i class="ticons ticons-add_circle_outline"
+            style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('laborTab.addDirectLabor') }}
+        </div>
+      </dx-button>
+    </header>
+  </div>
+
+  <div>
+    <dx-data-grid id="gridContainerCrewRate" #crewRateGridContainer [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
 
