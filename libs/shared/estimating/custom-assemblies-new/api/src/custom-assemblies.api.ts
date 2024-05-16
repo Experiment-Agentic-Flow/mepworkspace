@@ -1,13 +1,11 @@
 import { Observable } from 'rxjs';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-
 /**
  * `CustomAssembliesApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
 export abstract class CustomAssembliesApi {
+
   /**
    * Return the list of DiscoveryItemResponse objects for the given item ids
    */
@@ -17,34 +15,4 @@ export abstract class CustomAssembliesApi {
   * Return the list of ContentListItem objects for the given item ids
   */
   abstract getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]>;
-
-  /**
-  * Returns the value of CT_AssemblyItemsEnhancements feature flag
-  */
-  abstract assemblyItemsEnhancements$: Observable<boolean>;
-
-  /**
-  * Return the list of content providers
-  */
-  abstract contentProviders$: Observable<ContentProvider[]>;
-
-  /**
-  * Return the selected customer ID
-  */
-  abstract selectedCustomerId$: Observable<string>;
-
-  /**
-  * Return the application settings
-  */
-  abstract applicationSettings$: Observable<ApplicationSettings>;
-
-  /**
-  * Return accessCraftTableEnabled observable
-  */
-  abstract accessCraftTableEnabled$: Observable<boolean>;
-
-  /**
-  * Return isAssembliesTakeoffEnabled observable
-  */
-  abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
 }
