@@ -10,7 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
-import { ContentProviderFactoryOld } from './content-provider-old.factory';
+import { ContentProviderFactoryOld } from './content-provider.factory';
 
 describe('ContentProviderFactoryOld', () => {
   let licenseFacade;

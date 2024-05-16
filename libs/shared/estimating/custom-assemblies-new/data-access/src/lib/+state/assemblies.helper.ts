@@ -28,7 +28,8 @@ export class AssembliesHelper {
       ...item,
       id:item.id,
       itemDescription: contentListItem.description,
-      measureType: contentListItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length,
+      calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
       size: contentListItem.itemProps.size,
       price: contentListItem.itemProps.unitPrice, 
       labor: contentListItem.itemProps.laborHours, 
@@ -41,6 +42,7 @@ export class AssembliesHelper {
     return {
       ...item,
       itemDescription: topazItem.itemDescription,
+      calculationBase: CalculationBaseType.Count,
       measureType: topazItem.measureType,
       size: topazItem.size,
       price: topazItem.price,

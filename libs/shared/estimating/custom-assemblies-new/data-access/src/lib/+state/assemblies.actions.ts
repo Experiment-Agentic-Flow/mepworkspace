@@ -7,7 +7,6 @@ import {
   ReplaceAssemblyRequest,
   CreateAssemblyRequest,
   ItemsResponse,
-  AssemblyItemUpdate,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -96,9 +95,10 @@ export const updateAssemblyItem = createAction(
   '[Assemblies_new] Update Assembly Item',
   props<{ id: string; quantity: number }>()
 );
-export const updateAssemblyItemNew = createAction(
-  '[Assemblies_new] Update Assembly Item New',
-  props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
+
+export const updateAssemblyItems = createAction(
+  '[Assemblies_new] Update Assembly Items',
+  props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
 export const searchForItems = createAction('[Assemblies_new] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());

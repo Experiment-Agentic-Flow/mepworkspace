@@ -24,7 +24,8 @@
         "continue": "Continue",
         "cancel": "Cancel"
       }
-    }
+    },
+    "installationType": "Installation Type"
   },
   "CheckingPrices": "Checking for updated prices",
   "ApplyingPrices": "Applying updated prices",

@@ -1,10 +1,13 @@
 import { Injectable } from '@angular/core';
 import {
+  DiscoveryNAContentProvider,
   DiscoveryNAElectricalContentProvider,
   DiscoveryNAMechanicalContentProvider,
+  DiscoveryUKContentProvider,
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider
 } from '@hcworkspace/ctui/content-providers/feature';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
@@ -74,5 +77,35 @@ export class ContentProviderFactoryOld {
     selectedRootFolderName: DiscriminatorIndustry
   ): DiscriminatorIndustry {
     return selectedIndustries.some((industry) => industry === selectedRootFolderName) ? selectedRootFolderName : null;
+  }
+}
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ContentProviderFactory {
+  contentProviders$: Observable<ContentProvider[]>;
+
+  constructor(
+    private licenseFacade: LicenseFacade,
+    private discoveryNAProvider: DiscoveryNAContentProvider,
+    private discoveryUKProvider: DiscoveryUKContentProvider,
+    private itemLibraryProvider: ItemLibraryContentProvider
+  ) {
+    this.contentProviders$ = combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.featureFlagData$]).pipe(
+      take(1),
+      map(([isUKLicense, data]) => {
+        const contentProviders: ContentProvider[] = [];
+        if (isUKLicense) {
+          contentProviders.push(this.discoveryUKProvider);
+        } else {
+          contentProviders.push(this.discoveryNAProvider);
+        }
+        if (data.CT_TrimbleCreatorReplacement) {
+          contentProviders.push(this.itemLibraryProvider);
+        }
+        return contentProviders;
+      })
+    );
   }
 }
