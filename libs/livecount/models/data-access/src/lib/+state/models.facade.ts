@@ -41,7 +41,7 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModel({ model }));
   }
 
-  loadModelProperties(modelIds: string[]){
-     this.store.dispatch(ModelsActions.loadModelsProperties({modelIds}));
+  loadModelProperties(modelId: string){
+     this.store.dispatch(ModelsActions.loadModelProperties({modelId}));
   }
 }
