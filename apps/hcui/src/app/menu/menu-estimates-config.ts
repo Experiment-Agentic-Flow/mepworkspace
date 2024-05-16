@@ -7,7 +7,6 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -23,7 +22,6 @@ export class MenuEstimatesConfig {
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private projectsFacade: ProjectsFacade,
-    private myDistributorsMenuService: MyDistributorsMenuService,
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
     private license: LicenseFacade
@@ -100,7 +98,6 @@ export class MenuEstimatesConfig {
       attachmentsLink$,
       estimateWbsLink$,
       this.allEstimatesService.allEstimatesManagement$,
-      this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
       map(
@@ -112,7 +109,6 @@ export class MenuEstimatesConfig {
           attachments,
           estimateWBS,
           allEstimates,
-          distributorManagement,
           myContentManagement
         ]) => {
           const menuTopItems: Menu[] = [].concat(
@@ -130,7 +126,7 @@ export class MenuEstimatesConfig {
 
           const menuBottomItems: Menu[] = [].concat(
             myContentManagement,
-            distributorManagement,
+            this.menuDefinition.myDistributors(),
             this.menuDefinition.contacts()
           );
 
