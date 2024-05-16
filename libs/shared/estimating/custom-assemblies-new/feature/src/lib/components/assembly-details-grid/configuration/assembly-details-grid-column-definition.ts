@@ -154,7 +154,6 @@ export class AssemblyDetailsGridColumnDefinition {
     return validationRules;
   }
 
-
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
   }
