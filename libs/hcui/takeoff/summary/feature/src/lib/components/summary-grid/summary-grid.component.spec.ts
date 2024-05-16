@@ -1545,7 +1545,7 @@ describe('SummaryGridComponent', () => {
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
-    
+
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -2389,19 +2389,69 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('pricingUpdateStatus$', () => {
-    it('should refresh the grid once the price update got success', () => {
+    it('should refresh the grid once the price update got success', fakeAsync(() => {
       const pricingUpdateStatusSubject = new Subject<any>();
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
       manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => {} } };
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => Promise<void> } };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh').and.returnValue(Promise.resolve());
 
       pricingUpdateStatusSubject.next({ progress: 100 });
+      tick();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-    });
+    }));
+
+    it('should show spinner while grid refresh after price update got success', fakeAsync(() => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: () => new Promise((resolve) => {
+            setTimeout(() => {
+              resolve('');
+            }, 100);
+          }),
+        },
+      };
+
+      pricingUpdateStatusSubject.next({ progress: 100 });
+      tick(50);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
+      tick(50);
+    }));
+
+    it('should hide spinner after grid refresh', fakeAsync(() => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: () => new Promise((resolve) => {
+            setTimeout(() => {
+              resolve('');
+            }, 100);
+          }),
+        },
+      };
+
+      pricingUpdateStatusSubject.next({ progress: 100 });
+      tick(100);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
+    }));
   });
 });
