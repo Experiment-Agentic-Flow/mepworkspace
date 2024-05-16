@@ -126,7 +126,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     let dataGrid;
     //TODO - To be removed when the feature flag will be enabled
     //Prevent accessing a non existing component
-    //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
     } else {
