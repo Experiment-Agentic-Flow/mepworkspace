@@ -20,7 +20,6 @@ import { ApplicationSettingsStateService } from './app/module-services/applicati
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateServiceOld } from './app/module-services/ctui-assemblies-state.service';
-import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
 import { CtuiDiscoveryNAStateService } from './app/module-services/ctui-discovery-na-state.service';
 import {
@@ -79,10 +78,7 @@ import {
   AssemblyItemsUpdateMonitor as AssemblyItemsUpdateMonitorOld,
   StateService as SharedAssembliesStateServiceInterfaceOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import {
-  AssemblyItemsUpdateMonitor,
-  StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
@@ -202,7 +198,6 @@ bootstrapApplication(AppComponent, {
       useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
     },
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },
-    { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
