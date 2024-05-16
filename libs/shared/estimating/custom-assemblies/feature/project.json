@@ -28,8 +28,7 @@
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
-        },
-        "passWithNoTests": false
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
     }
