@@ -38,9 +38,6 @@ export const defaultContentListOptions: ContentListOptions = {
 };
 
 export const createContentListOptions = (options: PartialContentListOptions): ContentListOptions => {
-  if (!options.listItemOptions.columnOptions?.length)
-    throw new Error("Specified content list item options is missing property 'columnOptions'");
-
   const contentListOptions = cloneDeep(defaultContentListOptions);
   const defaultOptions = { ...contentListOptions, ...options } as ContentListOptions;
   return defaultOptions;
