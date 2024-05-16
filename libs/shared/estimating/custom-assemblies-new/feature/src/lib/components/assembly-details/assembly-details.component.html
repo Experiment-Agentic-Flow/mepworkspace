@@ -17,12 +17,12 @@
   </div>
 
   <div class="assembly-grid-container fx-flex">
-      <ng-container *ngIf="assemblyItemsEnhancements; else oldGrid">
-      <mep-assembly-details-grid-new #assemblyGrid (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid-new>
-      </ng-container>
-      <ng-template #oldGrid>
-      <mep-assembly-details-grid #assemblyGrid (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid>
-      </ng-template>
+    @if(assemblyItemsEnhancements) {
+    <mep-assembly-details-grid-new #assemblyGrid (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid-new>
+    }
+    @else {
+    <mep-assembly-details-grid #assemblyGrid (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid>
+    }
   </div>
   <mep-assembly-price-labor></mep-assembly-price-labor>
 </div>
