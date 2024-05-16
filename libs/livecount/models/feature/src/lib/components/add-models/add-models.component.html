@@ -24,11 +24,11 @@
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
     (close)="toggleSelectItemTypesModal()"
-    (continue)="selectPropertiesModal($event)"
+    (continue)="continueToAddProperties($event)"
   ></mep-select-model-item-types>
   <mep-select-model-properties
-  *ngIf="isSelectPropertiesModalVisible"
-  (continue)="modelPropertiesAdded()"
-  (close)="closeSelectPropertiesModel()">
-  </mep-select-model-properties>
+    *ngIf="isSelectPropertiesModalVisible"
+    (close)="toggleSelectPropertiesModal()"
+    (continue)="addModel($event)"
+  ></mep-select-model-properties>
 </dx-popup>

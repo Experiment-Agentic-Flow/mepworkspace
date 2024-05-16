@@ -11,6 +11,8 @@ import { takeUntil, filter, Subject } from 'rxjs';
 })
 export class SelectModelPropertiesComponent {
   @Output() close = new EventEmitter();
+  @Output() continue = new EventEmitter<string[]>();
+
   properties: any[] = [];
   private unsubscribe$ = new Subject<void>();
   selectedProperties: any[] = [];
@@ -34,19 +36,18 @@ export class SelectModelPropertiesComponent {
   }
 
   onContinueToAddProperties() {
-    this.close.emit();
+    this.continue.emit(this.selectedProperties);
   }
 
   addModels() {
     this.close.emit();
   }
 
-  propertyChanged(property,event) {
-    if(event.target.checked && this.selectedProperties.findIndex(item => item == property) === -1){
-      this.selectedProperties.push(property)        
-    }
-    else{
-      this.selectedProperties = this.selectedProperties.filter(item => item != property)
+  propertyChanged(property, event) {
+    if (event.target.checked && this.selectedProperties.findIndex((item) => item == property) === -1) {
+      this.selectedProperties.push(property);
+    } else {
+      this.selectedProperties = this.selectedProperties.filter((item) => item != property);
     }
   }
 }

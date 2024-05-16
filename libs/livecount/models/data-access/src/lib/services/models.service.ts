@@ -173,6 +173,7 @@ export class ModelsService {
       estimateId: model3D.estimateId,
       fileName: model3D.name,
       itemTypes: model3D.itemTypes,
+      modelProperties: model3D.modelProperties,
     };
     return model3DInput;
   }
