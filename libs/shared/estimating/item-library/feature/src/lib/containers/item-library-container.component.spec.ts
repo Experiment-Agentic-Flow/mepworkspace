@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
@@ -9,6 +9,9 @@ import { StateService } from '../application-services/state.service';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -16,7 +19,7 @@ describe('ItemLibraryContainerComponent', () => {
 
   beforeEach(waitForAsync(() => {
     const stateService = MockService(StateService, {
-      region$: of({} as any),
+      featureMigrateLegacyItems$: of(false),
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -26,6 +29,16 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        DevextremeTestDoublesModule,
+      ],
       declarations: [ItemLibraryContainerComponent, MockComponent(ContentListContainerComponent)],
       providers: [
         {
@@ -37,6 +50,7 @@ describe('ItemLibraryContainerComponent', () => {
           useValue: itemLibraryGridColumnDefinition,
         },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
       .overrideComponent(ItemLibraryContainerComponent, {
         set: {
@@ -102,6 +116,21 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
     });
+
+    [true, false].forEach((isImportItemsEnabled) => {
+      it(`should ${
+        isImportItemsEnabled ? '' : 'not'
+      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
+
+        initComponent();
+
+        const contentListContainer = contentListContainerQuery();
+
+        expect(contentListContainer.options.listItemOptions.isImportItemsEnabled()).toEqual(isImportItemsEnabled);
+      });
+    });
   });
 
   describe('Discard Changes', () => {
@@ -125,7 +154,7 @@ describe('ItemLibraryContainerComponent', () => {
       options.listItemOptions.canComponentDeactivate = () => of(true);
 
       const emits = [];
-      (component.canDeactivate() as Observable<boolean>).subscribe(response => emits.push(response))
+      (component.canDeactivate() as Observable<boolean>).subscribe((response) => emits.push(response));
 
       expect(emits[0]).toBeTruthy();
     });
@@ -134,9 +163,29 @@ describe('ItemLibraryContainerComponent', () => {
       options.listItemOptions.canComponentDeactivate = () => of(false);
 
       const emits = [];
-      (component.canDeactivate() as Observable<boolean>).subscribe(response => emits.push(response))
+      (component.canDeactivate() as Observable<boolean>).subscribe((response) => emits.push(response));
 
       expect(emits[0]).toBeFalsy();
+    });
+  });
+
+  describe('Import Items Popup', () => {
+    it('should open the import items popup when the openPopup method is called', () => {
+      initComponent();
+
+      component.openPopup();
+
+      expect(component.isImportItemsPopupVisible).toBeTruthy();
+    });
+
+    it('should close the import items popup when the closePopup method is called', () => {
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.closePopup();
+
+      expect(component.isImportItemsPopupVisible).toBeFalsy();
     });
   });
 });

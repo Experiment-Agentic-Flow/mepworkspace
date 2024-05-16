@@ -11,6 +11,7 @@
         "family": "Family",
         "type": "Type",
         "protection": "Protection",
-        "rating" : "Rating"
+        "rating" : "Rating",
+        "filters" : "Filters"
     }
 }
