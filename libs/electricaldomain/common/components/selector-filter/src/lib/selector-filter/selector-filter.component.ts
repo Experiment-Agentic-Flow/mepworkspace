@@ -24,6 +24,10 @@ export class SelectorFilterComponent<T> {
   //This can be made more efficient by only emitting the updated filter option rather than the whole list. 
   @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
 
+  showSelectorFilter(): boolean {
+    return this.filterOptions.options.length > 0;
+  }
+
   onUpdateFilterOption(opt: FilterOption<T>, isSelected: boolean) {
     let upd = this.filterOptions.options.find(x => x.value == opt.value);
     if (upd !== null && upd !== undefined) {
