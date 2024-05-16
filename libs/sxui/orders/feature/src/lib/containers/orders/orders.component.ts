@@ -82,6 +82,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   vendorCode: string;
   erpJobCode: string;
   changedSubmittedToOrdered: boolean = false;
+  showSyncChangesToast: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -707,6 +708,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order.modifiedBy = sessionToken?.name;
       });
       this.ordersFacade.orderDetailsChanged(this.order);
+      if (this.showSyncChangesToast) {
+        return this.showSyncChangesToast = false;
+      }
       if(isConvertedToOrder) {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
@@ -758,6 +762,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSaveOrderBtnClick() {
+    this.showSyncChangesToast = true;
     this.saveOrder$.next();
   }
 

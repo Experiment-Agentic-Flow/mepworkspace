@@ -95,6 +95,7 @@
   "saveQuoteSuccess": "The quote was successfully saved",
   "saveOrderFailure": "Die Bestellung konnte nicht gespeichert werden",
   "saveQuoteFailure": "Failed to save the quote",
+  "syncChanges": "Syncing changes. One moment...",
   "orderStatuses": {
     "draft": "In Bearbeitung",
     "submitted": "Abschicken",
