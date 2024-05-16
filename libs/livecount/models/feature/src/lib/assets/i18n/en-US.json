@@ -27,7 +27,7 @@
     },
     "selectProperties":{
       "title": "Select Properties",
-      "description": "Select the properties to use in your takeoff and for defining your takeoff items. a maximum of 40 properties can be selected."
+      "description": "Select the properties to use in your takeoff and for defining your takeoff items. a maximum of <b>40 properties</b> can be selected."
     },    
     "selectContextMenu": {
       "all": "All"

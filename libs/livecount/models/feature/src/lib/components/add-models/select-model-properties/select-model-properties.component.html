@@ -1,7 +1,7 @@
 <div id="selectPropertiesContainer" *transloco="let t; read: 'modelsFeature'">
   <ng-container>
       <div id="selectPropertiesDescription">
-        {{ t('newModelList.selectProperties.description') }}
+        <label [innerHtml]="description"></label>
       </div>
       <div id="properties-container">
         <dx-scroll-view showScrollbar=true height="55vh">
@@ -18,7 +18,7 @@
         <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
           {{ t('newModelList.cancel') }}
         </button>
-        <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="false"
+        <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1"
           (click)="onContinueToAddProperties()" *ngIf="activeTabId === addFromFileTabId">
           {{ t('newModelList.continue') }}
         </button>
