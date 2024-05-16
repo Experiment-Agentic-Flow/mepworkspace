@@ -35,7 +35,7 @@ describe('ReportsComponent', () => {
     expect(component.reportConfig).toEqual(expectedConfig);
   });
 
-  it('should call getEmbedConfig when embedReport is called', () => {
+  it('should call getEmbedConfig when ngOnInit is called', () => {
     const response = {
       EmbedToken: { Token: 'token' },
       Id: 'id',
@@ -43,7 +43,7 @@ describe('ReportsComponent', () => {
     };
     jest.spyOn(reportService, 'getEmbedConfig').mockReturnValue(of(response));
 
-    component.embedReport();
+    component.ngOnInit();
 
     expect(reportService.getEmbedConfig).toHaveBeenCalledWith('https://playgroundbe-bck-1.azurewebsites.net/Reports/InsightToActionReport');
     expect(component.reportConfig).toEqual({

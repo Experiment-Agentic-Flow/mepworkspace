@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ReportService } from '../../services/report.service';
-import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter, IReportEmbedConfiguration } from 'powerbi-models';
+import { IPaginatedReportLoadConfiguration} from 'powerbi-models';
 import * as pbi from 'powerbi-client';
 import { PowerBIReportEmbedComponent } from 'powerbi-client-angular';
 import { take } from 'rxjs';
@@ -12,7 +12,7 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./reports.component.scss'],
   standalone: true,
   providers: [ReportService],
-  imports:[CommonModule]
+  imports: [CommonModule]
 })
 export class ReportsComponent implements OnInit {
   reportClass = 'report-container';
@@ -26,7 +26,6 @@ export class ReportsComponent implements OnInit {
     id: '',
   };
 
-
   @ViewChild(PowerBIReportEmbedComponent)
   reportObj!: PowerBIReportEmbedComponent;
   constructor(public reportService: ReportService) {
@@ -37,7 +36,7 @@ export class ReportsComponent implements OnInit {
     this.embedReport();
   }
 
-  embedReport() {
+  private embedReport() {
     this.reportService.getEmbedConfig('https://playgroundbe-bck-1.azurewebsites.net/Reports/InsightToActionReport').pipe(take(1)).subscribe((response) => {
       this.reportConfig = {
         ...this.reportConfig,
