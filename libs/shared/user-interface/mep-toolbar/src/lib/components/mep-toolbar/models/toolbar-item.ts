@@ -27,8 +27,8 @@ export interface MEPToolbarItem extends dxToolbarItem {
   itemClicked?: (e: any) => void;
   dataProductAttribute?: string;
   name?: string;
-  useSignals?: boolean
-  isVisible?: Signal<boolean>
+  useSignals?: boolean;
+  isVisible?: Signal<boolean>;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
@@ -62,6 +62,11 @@ export const getEditToolbarItem = (item: Partial<MEPToolbarItem>) => {
 
 export const getPrimaryToolbarItem = (item: Partial<MEPToolbarItem>) => {
   const createItem = { ...defaultSignalToolbarItem, template: 'createAction', ...item };
+  return createItem as MEPToolbarItem;
+};
+
+export const getSecondaryToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const createItem = { ...defaultSignalToolbarItem, template: 'secondaryButtonAction', ...item };
   return createItem as MEPToolbarItem;
 };
 

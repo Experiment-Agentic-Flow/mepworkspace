@@ -32,7 +32,7 @@ namespace MEP.automation.assemblyLibrary.Helpers
     public void AssertHelper_AssemblyBuilderPageOpened()
     {
       string URL = _assembliesHelper.GetUrl();
-      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder");
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder-new");
       _assemblyBuilderHelper.CancelCreateAssembly();
     }
 

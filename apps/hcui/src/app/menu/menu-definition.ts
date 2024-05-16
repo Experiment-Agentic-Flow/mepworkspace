@@ -85,7 +85,7 @@ export class MenuDefinition {
     return {
       id: 'menuItemLibrary',
       text: this.translocoService.translate('leftNavigation.itemLibrary'),
-      link: '/mycontent/item-library',
+      link: '/mycontent/item-library-old',
       icon: 'icon-submenu.svg',
       items: [],
     };
@@ -125,7 +125,7 @@ export class MenuDefinition {
     return {
       id: 'menuNewItemLibrary',
       text: this.translocoService.translate('leftNavigation.itemLibrary'),
-      link: '/mycontent/item-library-new',
+      link: '/mycontent/item-library',
       icon: 'icon-submenu.svg',
       items: [],
     };

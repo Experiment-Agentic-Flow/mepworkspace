@@ -81,9 +81,6 @@ describe('SummaryGridComponent', () => {
       estimateWbsTrees$: EMPTY,
       userId$: EMPTY,
       isProcurementEnabled$: EMPTY,
-      isSupplierPricingEnabled$: EMPTY,
-      isSupplierPricingUKEnabled$: EMPTY,
-      isSupplierPricingNAMechEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       getWorkBreakdownTreeIdColors() {
@@ -1506,20 +1503,6 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Supplier Pricing', () => {
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = of(true);
-    });
-
-    it('should not configure the supplier pricing status when the functionality is disabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
-      expect(pricingStatus).toBeNull();
-    });
-
     [
       { isSuccess: true, isPartialSuccess: false, isFinal: true },
       { isSuccess: false, isPartialSuccess: true, isFinal: true },
@@ -1562,26 +1545,7 @@ describe('SummaryGridComponent', () => {
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
     });
-
-    it('should reactivate the grid spinner when pricing request completes successfully', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      component.isGridLoadPanelDisabled = true;
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          refresh() {},
-        },
-      };
-
-      const pricingStatusComponent = fixture.debugElement
-        .query(By.directive(PricingStatusComponent))
-        .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
-
-      expect(component.isGridLoadPanelDisabled).toEqual(false);
-    });
-
+    
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
@@ -1650,20 +1614,11 @@ describe('SummaryGridComponent', () => {
   describe('Get Supplier Prices', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
-    let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
-    let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
-    let supplierPricingNAMechEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
 
     beforeEach(() => {
-      supplierPricingEnabledSubject = new BehaviorSubject(true);
-      supplierPricingUKEnabledSubject = new BehaviorSubject(true);
-      supplierPricingNAMechEnabledSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
-      stateService.isSupplierPricingUKEnabled$ = supplierPricingUKEnabledSubject.asObservable();
-      stateService.isSupplierPricingNAMechEnabled$ = supplierPricingNAMechEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -1674,71 +1629,6 @@ describe('SummaryGridComponent', () => {
         (i) => i.id === 'summary-get-supplier-prices'
       );
     });
-
-    [
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: false,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-    ].forEach((testCase) =>
-      it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
-        testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
-      }, SupplierPricingUK feature flag is ${testCase.isSupplierPricingUKEnabled ? 'enabled' : 'not enabled'} for ${
-        testCase.region
-      }`, () => {
-        let isGetPriceButtonHidden: boolean;
-        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
-        supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
-        supplierPricingUKEnabledSubject.next(testCase.isSupplierPricingUKEnabled);
-        contentViewTypeSubject.next(testCase.region);
-
-        expect(isGetPriceButtonHidden).toEqual(testCase.expected);
-      })
-    );
 
     it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -2064,21 +1954,6 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
-    });
-
-    [true, false].forEach((isSupplierPricingNAMechEnabled) => {
-      it(`should ${
-        isSupplierPricingNAMechEnabled ? '' : 'not'
-      } show get prices button for mechanical estimate if na mech supplier pricing is ${
-        isSupplierPricingNAMechEnabled ? 'enabled' : 'disabled'
-      }`, () => {
-        let isGetPriceButtonHidden: boolean;
-        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
-        supplierPricingNAMechEnabledSubject.next(isSupplierPricingNAMechEnabled);
-        contentViewTypeSubject.next(ContentViewType.NAMechanical);
-
-        expect(isGetPriceButtonHidden).toEqual(!isSupplierPricingNAMechEnabled);
-      });
     });
   });
 
