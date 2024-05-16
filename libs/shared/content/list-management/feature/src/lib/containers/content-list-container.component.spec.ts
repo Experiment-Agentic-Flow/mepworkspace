@@ -214,4 +214,15 @@ describe('ContentListContainerComponent', () => {
       expect(addListItemComponent.isOpen).toBeTruthy();
     });
   });
+
+  describe('Import Items', () => {
+    it('should emit importItemsClicked event when the import items button is clicked', () => {
+      setupFixture();
+      fixture.detectChanges();
+
+      const emitSpy = jest.spyOn(component.importItemsClicked, 'emit');
+      component.onImportItemsClicked();
+      expect(emitSpy).toHaveBeenCalled();
+    });
+  });
 });

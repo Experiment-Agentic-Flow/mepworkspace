@@ -31,6 +31,7 @@ export const defaultContentListOptions: ContentListOptions = {
   listItemOptions: {
     isCreateItemEnabled: signal(true),
     isAddItemEnabled: signal(false),
+    isImportItemsEnabled: signal(false),
     columnOptions: [],
     searchConfigs: [],
   },
