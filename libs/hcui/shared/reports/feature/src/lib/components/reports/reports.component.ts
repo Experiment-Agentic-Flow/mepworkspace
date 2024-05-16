@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, ViewChild } from '@angular/core';
 import { ReportService } from '../../services/report.service';
-import { IPaginatedReportLoadConfiguration} from 'powerbi-models';
+import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
-import { PowerBIReportEmbedComponent } from 'powerbi-client-angular';
+import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
 import { take } from 'rxjs';
 import { CommonModule } from '@angular/common';
 
@@ -11,8 +11,11 @@ import { CommonModule } from '@angular/common';
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss'],
   standalone: true,
-  providers: [ReportService],
-  imports: [CommonModule]
+  providers: [ReportService, PowerBIEmbedModule],
+  imports: [CommonModule,
+    PowerBIEmbedModule
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ReportsComponent implements OnInit {
   reportClass = 'report-container';
