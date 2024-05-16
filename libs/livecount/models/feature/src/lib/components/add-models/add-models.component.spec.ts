@@ -123,4 +123,20 @@ describe('AddModelsComponent', () => {
     expect(component.isSelectModelModalVisible).toBeFalse();
     expect(component.isSelectItemTypesModalVisible).toBeTrue();
   });
+
+  it('should exit on clicking cancel button on select properties modal', () => {
+    createComponent();
+    component.isSelectPropertiesModalVisible = true;
+    component.closeSelectPropertiesModel();
+    expect(component.isSelectPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('properties are added', () => {
+    createComponent();
+    component.isSelectPropertiesModalVisible = true;
+    component.modelPropertiesAdded();
+    expect(component.isSelectItemTypesModalVisible).toBeFalse();
+  });
+
 });

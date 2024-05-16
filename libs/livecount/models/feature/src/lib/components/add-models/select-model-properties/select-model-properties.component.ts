@@ -25,7 +25,6 @@ export class SelectModelPropertiesComponent {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
-        console.log(properties);
         this.properties = properties;
       });
   }
@@ -34,7 +33,7 @@ export class SelectModelPropertiesComponent {
     this.close.emit();
   }
 
-  onContinueToAddItemTypes() {
+  onContinueToAddProperties() {
     this.close.emit();
   }
 
@@ -43,6 +42,11 @@ export class SelectModelPropertiesComponent {
   }
 
   propertyChanged(property,event) {
-    console.log(property);
+    if(event.target.checked && this.selectedProperties.findIndex(item => item == property) === -1){
+      this.selectedProperties.push(property)        
+    }
+    else{
+      this.selectedProperties = this.selectedProperties.filter(item => item != property)
+    }
   }
 }

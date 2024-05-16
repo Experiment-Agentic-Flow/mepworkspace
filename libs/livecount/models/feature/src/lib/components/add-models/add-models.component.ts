@@ -52,7 +52,20 @@ export class AddModelsComponent {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
-    this.modelsFacade.loadModelProperties(["Zn3ANWW7iRs"]);
+    let modelId:any;
+    Promise.all(this.selectedModelDetails.allFilesPromises)
+      .then((files) => {
+        if (files.length > 0) {
+          files.forEach((file) => {
+            const fileReader = new FileReader();
+            fileReader.readAsDataURL(file.blob);
+            fileReader.onloadend = () => {
+              modelId =  file.connectFileId;
+              this.modelsFacade.loadModelProperties([modelId]);
+            }
+          });
+        }
+      })
   }
 
   addModel(selectedItemTypes: string[]) {
@@ -93,6 +106,10 @@ export class AddModelsComponent {
   selectPropertiesModal(){
     this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
     this.isSelectPropertiesModalVisible = true;
+  }
+
+  modelPropertiesAdded(){
+    this.isSelectPropertiesModalVisible = false
   }
 
   closeSelectPropertiesModel(){
