@@ -3,8 +3,8 @@
  */
 
 export enum ShiftElementReturnCodes {
-    Success = 0,
-    AssemblySelected = 1,
-    FieldFabSelected = 2,
-    Error = 3
-  }
+  Success = 0,
+  AssemblySelected = 1,
+  FieldFabSelected = 2,
+  Error = 3
+}

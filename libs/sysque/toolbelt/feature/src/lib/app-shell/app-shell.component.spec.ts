@@ -10,7 +10,7 @@ import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
@@ -63,7 +63,7 @@ describe('AppShellComponent', () => {
         ElectricalToolbeltComponent,
         SwitchWithLabelVComponent,
         ShiftSegmentComponent,
-        RotateSegmentComponent,
+        RotateElementComponent,
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,

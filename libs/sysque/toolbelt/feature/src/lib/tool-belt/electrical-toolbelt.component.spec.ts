@@ -12,7 +12,7 @@ import {
   DxTemplateModule
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -21,7 +21,7 @@ import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
+  TOOLBELT_FACADE_TOKEN
 } from '../../../../../../sysque/toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
@@ -29,6 +29,7 @@ import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
 import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
 
 const initialState = {
   toolItemGroups: [],
@@ -59,7 +60,7 @@ describe('ElectricalToolbeltComponent', () => {
         ElectricalToolbeltComponent,
         ShiftSegmentComponent,
         SwitchWithLabelVComponent,
-        RotateSegmentComponent,
+        RotateElementComponent,
       ],
       imports: [DxTemplateModule, DxAccordionModule, DxNumberBoxModule, DxButtonModule, DxSwitchModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -112,7 +113,7 @@ describe('ElectricalToolbeltComponent', () => {
     const direction = RotationDirection.Left;
     const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
     component.emitRotationValue(value, direction);
-    expect(spy).toHaveBeenCalledWith(value, GlobalConstants.Left);
+    expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
   it('should call rotateElement with Left when direction is Right', () => {
@@ -120,7 +121,7 @@ describe('ElectricalToolbeltComponent', () => {
     const direction = RotationDirection.Right;
     const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
     component.emitRotationValue(value, direction);
-    expect(spy).toHaveBeenCalledWith(value, GlobalConstants.Left);
+    expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
   it('should emit return code when rotateElement does not return Success', () => {
@@ -135,17 +136,15 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   it('should call shiftElement with the provided direction', () => {
-    const direction = 'Left';
     const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.Success);
-    component.emitShiftValue(direction);
-    expect(spy).toHaveBeenCalledWith(direction);
+    component.emitShiftValue(ShiftElementDirections.MoveLeft);
+    expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeft);
   });
 
   it('should emit return code when shiftElement does not return Success', () => {
-    const direction = 'Left';
     const spy = jest.spyOn(component.emitShiftElementReturnCode, 'emit');
     jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.FieldFabSelected);
-    component.emitShiftValue(direction);
+    component.emitShiftValue(ShiftElementDirections.MoveLeft);
     expect(spy).toHaveBeenCalledWith(ShiftElementReturnCodes.FieldFabSelected);
   });
 

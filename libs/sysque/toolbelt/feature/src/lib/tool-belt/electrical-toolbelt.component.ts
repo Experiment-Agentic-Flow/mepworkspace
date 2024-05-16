@@ -17,6 +17,7 @@ import { GlobalConstants } from '../constants/global-constants';
 import { BooleanObject } from '../models/boolean-object';
 import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
 import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -89,14 +90,7 @@ export class ElectricalToolbeltComponent implements OnInit {
    * @param direction The direction of the rotation
    */
   public emitRotationValue(value: number, direction: RotationDirection): void {
-    let rotationDirection;
-    if (direction === RotationDirection.Left) {
-      rotationDirection = GlobalConstants.Left;
-    } else if (direction === RotationDirection.Right) {
-      rotationDirection = GlobalConstants.Left;
-    }
-
-    const result = this.facade.rotateElement(value, rotationDirection);
+    const result = this.facade.rotateElement(value, direction);
     if (result !== RotationElementReturnCodes.Success) {
       this.emitRotateElementReturnCode.emit(result);
     }
@@ -106,7 +100,7 @@ export class ElectricalToolbeltComponent implements OnInit {
    * Handle the shift action
    * @param shiftDirection The shift direction
    */
-  public emitShiftValue(shiftDirection: string) {
+  public emitShiftValue(shiftDirection: ShiftElementDirections) {
     const result = this.facade.shiftElement(shiftDirection);
     if (result !== ShiftElementReturnCodes.Success) {
       this.emitShiftElementReturnCode.emit(result);
