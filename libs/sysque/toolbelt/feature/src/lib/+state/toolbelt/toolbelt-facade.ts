@@ -13,6 +13,8 @@ import { BooleanObject } from '../../models/boolean-object';
 import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
 import { ShiftElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-directions';
+import { RotationDirection } from '../../models/rotation-direction';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
@@ -54,11 +56,11 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  public rotateElement(rotateValue: number, rotateDirection: string): RotationElementReturnCodes {
+  public rotateElement(rotateValue: number, rotateDirection: RotationDirection): RotationElementReturnCodes {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.RotateElement, [rotateValue, rotateDirection]);
   }
 
-  public shiftElement(shiftDirection: string): ShiftElementReturnCodes {
+  public shiftElement(shiftDirection: ShiftElementDirections): ShiftElementReturnCodes {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.ShiftElement, [shiftDirection]);
   }
 

@@ -5,6 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShiftSegmentComponent } from './shift-segment.component';
 import { DxButtonModule } from 'devextreme-angular';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
 
 describe('ShiftSegmentComponent', () => {
   let component: ShiftSegmentComponent;
@@ -28,9 +29,8 @@ describe('ShiftSegmentComponent', () => {
   });
 
   it('should call emitShiftValue with the shiftDirection when emitShiftCommand is called', () => {
-    const shiftDirection = 'Left';
     const spy = jest.spyOn(component.emitShiftValue, 'emit');
-    component.emitShiftCommand(shiftDirection);
-    expect(spy).toHaveBeenCalledWith(shiftDirection);
+    component.emitShiftCommand(ShiftElementDirections.MoveLeftEnd);
+    expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeftEnd);
   });
 });

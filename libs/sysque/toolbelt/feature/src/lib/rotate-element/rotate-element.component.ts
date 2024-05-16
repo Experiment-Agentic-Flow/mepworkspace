@@ -6,11 +6,11 @@ import { Component, Input } from '@angular/core';
 import { RotationDirection } from '../models/rotation-direction';
 
 @Component({
-  selector: 'sysque-rotate-segment',
-  templateUrl: './rotate-segment.component.html',
-  styleUrls: ['./rotate-segment.component.scss'],
+  selector: 'sysque-rotate-element',
+  templateUrl: './rotate-element.component.html',
+  styleUrls: ['./rotate-element.component.scss'],
 })
-export class RotateSegmentComponent {
+export class RotateElementComponent {
   @Input() emitRotationValue;
 
   public LEFT = RotationDirection.Left;

@@ -3,6 +3,7 @@
  */
 
 import { Component, EventEmitter, Output } from '@angular/core';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
 
 @Component({
   selector: 'sysque-shift-segment',
@@ -11,8 +12,9 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class ShiftSegmentComponent {
   @Output() emitShiftValue = new EventEmitter<any>();
+  public shiftElementDirections = ShiftElementDirections;
 
-  emitShiftCommand(shiftDirection: string) {
+  emitShiftCommand(shiftDirection: ShiftElementDirections) {
     this.emitShiftValue.emit(shiftDirection);
   }
 }

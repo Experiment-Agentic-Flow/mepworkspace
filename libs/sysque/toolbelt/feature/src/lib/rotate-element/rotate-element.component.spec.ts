@@ -3,21 +3,21 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RotateSegmentComponent } from './rotate-segment.component';
+import { RotateElementComponent } from './rotate-element.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
 import { RotationDirection } from '../models/rotation-direction';
 
 describe('RotateSegmentComponent', () => {
-  let component: RotateSegmentComponent;
-  let fixture: ComponentFixture<RotateSegmentComponent>;
+  let component: RotateElementComponent;
+  let fixture: ComponentFixture<RotateElementComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RotateSegmentComponent],
+      declarations: [RotateElementComponent],
       imports: [DxNumberBoxModule, DxButtonModule],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RotateSegmentComponent);
+    fixture = TestBed.createComponent(RotateElementComponent);
     component = fixture.componentInstance;
     component.emitRotationValue = jest.fn();
     fixture.detectChanges();
