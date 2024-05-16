@@ -76,6 +76,14 @@ export class ExportService {
     return drawing.pdfPath && !drawing.rotation && !drawing.transformMatrix && this.pdfLoader.isSupported;
   }
 
+  // added this as a single point to handle zero or more overlays with a more standard name
+  async exportOverlays(overlays: DrawingOverlay[]): Promise<void> {
+    if (overlays.length === 1)
+      await this.exportOverlay(overlays[0]);  
+    else
+      await this.exportMultipleOverlays(overlays);  
+  }
+
   async exportOverlay(overlay: DrawingOverlay): Promise<void> {
     await this.processOverlay(overlay);
   }
