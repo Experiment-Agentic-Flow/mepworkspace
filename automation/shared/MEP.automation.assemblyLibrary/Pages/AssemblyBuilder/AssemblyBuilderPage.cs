@@ -17,13 +17,13 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
     private By _byAssemblyNameInput = By.Id("assemblyName");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
-    private By _byClearQuantityButton = By.CssSelector(".dx-icon");
+    private By _byClearQuantityButton = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byDeleteItemButton = By.Id("deleteButton");
     private By _byLeaveButton = By.Id("modalSubmit");
-    private By _byQuantityInput = By.CssSelector("[data-test-field='quantity.value']");
+    private By _byQuantityInput = By.CssSelector("[data-test-field='quantity']");
     private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
@@ -90,10 +90,7 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
       ClickSearchItem();
     }
 
-    public void SelectItemByCatalogNumber(string catalogNumber)
-    {
-      ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
-    }
+    public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
 
     #endregion Methods
   }
