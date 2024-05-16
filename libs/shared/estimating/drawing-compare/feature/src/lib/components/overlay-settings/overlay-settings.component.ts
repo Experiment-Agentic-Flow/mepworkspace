@@ -1,8 +1,6 @@
 import { Component, Input, Output, OnChanges, SimpleChanges, EventEmitter, OnDestroy } from '@angular/core';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService } from '../../application-services/state.service';
 import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
 
 @Component({
   selector: 'mep-overlay-settings',
@@ -16,8 +14,8 @@ export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly overlayColorDefault = '#012394';
   readonly disabledColor = '#CBCDD6';
 
-  @Input() activeDrawingName: string;
-  @Input() overlayDrawingName: string;
+  @Input() activeDrawingName = '';
+  @Input() overlayDrawingName = '';
 
   @Input() activeDrawingColor: string;
   @Input() overlayDrawingColor: string;
