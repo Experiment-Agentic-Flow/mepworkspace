@@ -107,13 +107,14 @@ describe('ContentList Reducer', () => {
         {
           id: '1234',
           description: 'test1',
+          hasChildren: true,
         },
         {
           id: '2345',
           description: 'test2',
         },
       ] as ContentList[];
-      const state = Object.freeze({ ...initialState });
+      const state = Object.freeze({ ...initialState, selectedList: listsResponse[0], expandedListIds: ['1234'] });
 
       const newState = contentListReducer(
         state,
@@ -125,15 +126,18 @@ describe('ContentList Reducer', () => {
         ...state,
         lists: listsResponse,
         listsLoaded: true,
+        selectedList: listsResponse[0],
+        expandedListIds: ['1234'],
         isSpinnerVisible: false,
       });
     });
 
-    it('should add lists to existing lists', () => {
+    it('should set selectedList and expandedListIds with values from contentListTreeStatesByCategory when loadLists action was dispatched', () => {
       const listsResponse = [
         {
           id: '1234',
           description: 'test1',
+          hasChildren: true,
         },
         {
           id: '2345',
@@ -142,11 +146,9 @@ describe('ContentList Reducer', () => {
       ] as ContentList[];
       const state = Object.freeze({
         ...initialState,
-        listsLoaded: true,
-        lists: [{ id: '3456', description: 'test3' }] as ContentList[],
         categories: ['Favorites', 'Electrical'],
         contentListTreeStatesByCategory: {
-          'Favorites,Electrical': { selectedListId: '3456', expandedListIds: ['3456'] },
+          'Favorites,Electrical': { selectedListId: '1234', expandedListIds: ['1234'] },
         },
       });
 
@@ -158,10 +160,11 @@ describe('ContentList Reducer', () => {
       );
       expect(newState).toEqual({
         ...state,
-        lists: [...state.lists, ...listsResponse],
+        lists: listsResponse,
+        listsLoaded: true,
+        selectedList: listsResponse[0],
+        expandedListIds: ['1234'],
         isSpinnerVisible: false,
-        selectedList: { id: '3456', description: 'test3' } as ContentList,
-        expandedListIds: ['3456'],
       });
     });
   });
@@ -260,11 +263,113 @@ describe('ContentList Reducer', () => {
       ] as ContentList[];
       const state = Object.freeze({ ...initialState, lists: lists, selectedList: lists[0] });
 
-      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess());
+      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess({ listId: '1' }));
       expect(newState).toEqual({
         ...state,
         selectedList: undefined,
-        isSpinnerVisible: false,
+        isSpinnerVisible: true,
+      });
+    });
+
+    it('should update the expandedListIds when the deleted list was expanded', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1'] });
+
+      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess({ listId: '1' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: [],
+        isSpinnerVisible: true,
+      });
+    });
+
+    it('should update the expandedListIds when the deleted list was expanded and has other expanded children', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+        {
+          id: '2',
+          description: 'test2',
+          parentId: '1',
+          hasChildren: true,
+        },
+        {
+          id: '3',
+          description: 'test3',
+          parentId: '2',
+          hasChildren: false,
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1', '2'] });
+
+      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess({ listId: '1' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: [],
+        isSpinnerVisible: true,
+      });
+    });
+
+    it('should update the expandedListIds when the deleted list parent was expanded', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+        {
+          id: '2',
+          description: 'test2',
+          hasChildren: false,
+          parentId: '1',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1'] });
+
+      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess({ listId: '2' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: [],
+        isSpinnerVisible: true,
+      });
+    });
+
+    it('should update the expandedListIds when the deleted list parent was expanded and it has more than one children', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+        {
+          id: '2',
+          description: 'test2',
+          hasChildren: false,
+          parentId: '1',
+        },
+        {
+          id: '3',
+          description: 'test3',
+          hasChildren: false,
+          parentId: '1',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1'] });
+
+      const newState = contentListReducer(state, ContentListActions.listDeletedSuccess({ listId: '2' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: ['1'],
+        isSpinnerVisible: true,
       });
     });
   });
@@ -296,6 +401,62 @@ describe('ContentList Reducer', () => {
     });
   });
 
+  describe('listMovedSuccess', () => {
+    it('should update the expandedListIds when the moved list parent was expanded', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+        {
+          id: '2',
+          description: 'test2',
+          hasChildren: false,
+          parentId: '1',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1'] });
+
+      const newState = contentListReducer(state, ContentListActions.listMovedSuccess({ listId: '2' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: [],
+        isSpinnerVisible: true,
+      });
+    });
+
+    it('should update the expandedListIds when the moved list parent was expanded and it has more than one children', () => {
+      const lists = [
+        {
+          id: '1',
+          description: 'test1',
+          hasChildren: true,
+        },
+        {
+          id: '2',
+          description: 'test2',
+          hasChildren: false,
+          parentId: '1',
+        },
+        {
+          id: '3',
+          description: 'test3',
+          hasChildren: false,
+          parentId: '1',
+        },
+      ] as ContentList[];
+      const state = Object.freeze({ ...initialState, lists: lists, expandedListIds: ['1'] });
+
+      const newState = contentListReducer(state, ContentListActions.listMovedSuccess({ listId: '2' }));
+      expect(newState).toEqual({
+        ...state,
+        expandedListIds: ['1'],
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
   describe('listMovedFailure', () => {
     it('should set isSpinnerVisible to false', () => {
       const state = Object.freeze({ ...initialState });
@@ -313,46 +474,6 @@ describe('ContentList Reducer', () => {
       const state = Object.freeze({ ...initialState });
 
       const newState = contentListReducer(state, ContentListActions.listMovedDuplicateNameFailure());
-      expect(newState).toEqual({
-        ...state,
-        isSpinnerVisible: false,
-      });
-    });
-  });
-
-  describe('listsReloadedSuccess', () => {
-    it('should set lists with received value from action', () => {
-      const listsResponse = [
-        {
-          id: '1234',
-          description: 'test1',
-        },
-        {
-          id: '2345',
-          description: 'test2',
-        },
-      ] as ContentList[];
-      const state = Object.freeze({ ...initialState });
-
-      const newState = contentListReducer(
-        state,
-        ContentListActions.listsReloadedSuccess({
-          loadedLists: listsResponse,
-        })
-      );
-      expect(newState).toEqual({
-        ...state,
-        lists: listsResponse,
-        isSpinnerVisible: false,
-      });
-    });
-  });
-
-  describe('listsReloadedFailure', () => {
-    it('should set isSpinnerVisible to false', () => {
-      const state = Object.freeze({ ...initialState });
-
-      const newState = contentListReducer(state, ContentListActions.listsReloadedFailure());
       expect(newState).toEqual({
         ...state,
         isSpinnerVisible: false,

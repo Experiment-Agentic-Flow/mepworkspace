@@ -106,7 +106,7 @@
   </mep-slider-panel>
 </div>
 
-<div id="exportOverlaysDialogContainer" *transloco="let d; read: 'sharedAnnotations.exportOverlays'">
+<div id="exportOverlaysDialogContainer">
   <mep-export-overlay-popup
     [overlays]="allOverlaysForEstimate$ | async"
     [isOpen]="isExportOverlayPopupOpen"
