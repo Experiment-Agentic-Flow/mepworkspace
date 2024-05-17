@@ -209,6 +209,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
     this.syncOrderValidationChanged.emit(false);
     this.syncOrderEvent.emit(false);
     this.validateERPFields();
+    this.detailsChanged.emit(this.order);
   }
 
   private validateERPFields() {

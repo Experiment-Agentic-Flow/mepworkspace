@@ -281,6 +281,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
+      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+        return this.handleUnsavedSubmittedOrderChanges();
+      }
       const unsavedChangesKey = this.isQuote ? 'orders.unsavedQuoteChangesWarningDialog' : 'orders.unsavedOrderChangesWarningDialog';
       const dialogOptions = createDialogOptions({
         title: this.translocoService.translate(`${unsavedChangesKey}.title`),
@@ -295,6 +298,49 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
 
     return of(true);
+  }
+
+  handleUnsavedSubmittedOrderChanges() {
+    const unsavedChangesKey = 'orders.unsavedSubmittedOrderChangesWarningDialog';
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${unsavedChangesKey}.title`),
+      message: this.translocoService.translate(`${unsavedChangesKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.cancel`),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+
+    return result.afterClosed$.pipe(
+      switchMap(save => {
+        if (save) {
+          this.saveSubmittedOrder();
+          return of(true);
+        }
+        return of(false);
+      })
+    );
+  }
+
+  async saveSubmittedOrder() {
+    this.isBusy = true;
+    this.ordersFacade.orderDetailsChanged({
+      ...this.order,
+    });
+
+    this.ordersFacade.saveOrder();
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.isOrderSaved = true;
+      this.hasUnsavedChanges$.next(false);
+      this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'), null, 1000);
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'), null, 1000);
+    });
   }
 
   onItemSelected($event: any) {

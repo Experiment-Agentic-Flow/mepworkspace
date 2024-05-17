@@ -199,6 +199,12 @@
     "cancel": "Cancel",
     "continue": "Proceed"
   },
+  "unsavedSubmittedOrderChangesWarningDialog": {
+    "title": "Saved changes pending",
+    "message": "There are pending changes made to your order that have not been saved. Would you like to save them now?",
+    "cancel": "Go back",
+    "continue": "Save changes"
+  },
   "orderListGrid": {
     "id": "ID",
     "type": "Type",
