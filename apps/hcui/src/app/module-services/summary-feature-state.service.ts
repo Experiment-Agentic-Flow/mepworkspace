@@ -43,9 +43,6 @@ export class SummaryFeatureStateService extends StateService {
   userEmail$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
-  isSupplierPricingEnabled$: Observable<boolean>;
-  isSupplierPricingUKEnabled$: Observable<boolean>;
-  isSupplierPricingNAMechEnabled$: Observable<boolean>;
   isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
