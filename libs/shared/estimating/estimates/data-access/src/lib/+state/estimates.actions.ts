@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   EstimateInfo,
@@ -7,8 +7,8 @@ import {
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { createAction, props } from '@ngrx/store';
 
 export const estimatesEffectsInit = createAction('[Estimates] Init');
 
@@ -62,11 +62,6 @@ export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ es
 export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate }>());
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
-
-export const addProjectDetailsToEditedEstimate = createAction(
-  '[Estimates] Add Project Details To Edited Estimate',
-  props<{ estimate: EstimateInfo }>()
-);
 
 export const setNextEstimate = createAction(
   '[Estimates] Set Next Estimate',
