@@ -1,18 +1,21 @@
 import {
-  SearchResult,
-  MatchSelection,
-  MatchExtended,
-  ResultsToDraw,
   AutocountContextType,
+  MatchExtended,
+  MatchSelection,
+  ResultsToDraw,
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
+import cloneDeep from 'lodash/cloneDeep';
+import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, initialState } from './autocount.reducer';
 import {
   areAllUncountedMatchesSelected,
   getActiveDrawingSearches,
   getActiveDrawingUrl,
+  getDoneAIDetections,
   getExtendedMatches,
   getInReviewOnDrawing,
   getMatchSelections,
+  getPendingAIDetections,
   getRemainingSelectionCount,
   getResultsToReviewOnDrawing,
   getSelectedSearch,
@@ -23,7 +26,6 @@ import {
   isCountedUpdated,
   isTranslationLoaded,
 } from './autocount.selectors';
-import cloneDeep from 'lodash/cloneDeep';
 
 describe('Autocount Selectors', () => {
   let state: AutocountPartialState;
@@ -786,6 +788,30 @@ describe('Autocount Selectors', () => {
       const result = getResultsToReviewOnDrawing(state);
 
       expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getPendingAIDetections', () => {
+    it('should return the pending AI detections list', () => {
+      const pendingAIDetection = ['drawing1.png', 'drawing2.png'];
+
+      state[AUTOCOUNT_FEATURE_KEY].pendingAIDetections = pendingAIDetection;
+
+      const result = getPendingAIDetections(state);
+
+      expect(result).toEqual(pendingAIDetection);
+    });
+  });
+
+  describe('getDoneAIDetections', () => {
+    it('should return the done AI detections list', () => {
+      const doneAIDetection = ['drawing1.png', 'drawing2.png'];
+
+      state[AUTOCOUNT_FEATURE_KEY].doneAIDetections = doneAIDetection;
+
+      const result = getDoneAIDetections(state);
+
+      expect(result).toEqual(doneAIDetection);
     });
   });
 });

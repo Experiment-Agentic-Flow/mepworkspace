@@ -16,4 +16,14 @@ export class AutocountApiService implements AutocountApi {
   readonly activeContext$ = this.autocountFacade.activeContext$;
 
   constructor(private autocountFacade: AutocountFacade) {}
+
+  /**
+   * Run AI for selected drawings
+   * @param estimateId Estimate ID
+   * @param drawingsPngPath List of drawings PNG paths
+   * @param categoriesIds List of categories IDs
+   */
+  runAIForSelectedDrawings(estimateId: string, drawingsPngPath: string[], categoriesIds: string[]): void {
+    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsPngPath, categoriesIds);
+  }
 }
