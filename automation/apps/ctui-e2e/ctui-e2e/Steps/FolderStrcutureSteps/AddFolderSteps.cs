@@ -60,7 +60,7 @@ namespace ctui_e2e
     [Then(@"the top folder is present in the folders structure")]
     public void ThenTheTopFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderNameTop, 0);
+      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderNameTop, 1);
     }
 
     [Then(@"the subfolder is present in the structure")]
