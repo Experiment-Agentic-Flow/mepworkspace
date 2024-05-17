@@ -151,7 +151,7 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickCancelButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _contentSearchPage.ClickAuditTrailLink();
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
