@@ -76,6 +76,8 @@ export class GlobalConstants {
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
   static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  static PROJECT_PARAMS: string = 'projectParams';
+  static UPDATE_PROJECT_PARAMS_SIZES: string = 'updateAssignParametersSizesState';
 
   //#region Annotation Settings data
 
