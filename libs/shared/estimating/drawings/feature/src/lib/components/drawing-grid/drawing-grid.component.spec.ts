@@ -20,7 +20,7 @@ import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -152,6 +152,7 @@ describe('DrawingGridComponent', () => {
       exportDrawings() {
         return Promise.resolve();
       },
+      featureBatchDrawingVersioning$: of(false),
     });
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
@@ -1637,6 +1638,29 @@ describe('DrawingGridComponent', () => {
         component.noDigitalDrawingsSelected$.next(true);
 
         expect(expected).toEqual(true);
+      });
+    });
+
+    describe('Version Drawings button', () => {
+      it('should not display the button when the feature flag is not present', () => {
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeFalsy();
+      });
+
+      it('should display the button when the feature flag is true', () => {
+        stateService.featureBatchDrawingVersioning$ = of(true);
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeTruthy();
       });
     });
   });

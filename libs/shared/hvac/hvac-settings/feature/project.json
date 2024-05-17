@@ -24,8 +24,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/hvac/hvac-settings/feature/jest.config.ts",
-        "tsConfig": "libs/shared/hvac/hvac-settings/feature/tsconfig.spec.json",
-        "passWithNoTests": false
+        "tsConfig": "libs/shared/hvac/hvac-settings/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-hvac-hvac-settings-feature"]
     }

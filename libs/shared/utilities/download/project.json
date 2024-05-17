@@ -11,8 +11,7 @@
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-download"],
       "options": {
         "jestConfig": "libs/shared/utilities/download/jest.config.ts",
-        "tsConfig": "libs/shared/utilities/download/tsconfig.spec.json",
-        "passWithNoTests": false
+        "tsConfig": "libs/shared/utilities/download/tsconfig.spec.json"
       }
     }
   }

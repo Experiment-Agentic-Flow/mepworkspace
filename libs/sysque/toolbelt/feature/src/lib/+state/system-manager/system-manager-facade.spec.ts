@@ -12,6 +12,7 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 
 describe('SystemManagerFacade', () => {
   let facade: SystemManagerFacade;
@@ -29,7 +30,13 @@ describe('SystemManagerFacade', () => {
   localStorageService.getStorage = jest.fn();
 
   beforeEach(() => {
-    backendService = { onShowWindow: jest.fn(), changeDialogHeight: jest.fn() };
+    backendService = {
+      onShowWindow: jest.fn(),
+      changeDialogHeight: jest.fn(),
+      messageHandler: {
+        sendRequest: jest.fn(),
+      },
+    };
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -109,5 +116,17 @@ describe('SystemManagerFacade', () => {
     facade.getState();
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+  });
+
+  it('should call from backendService sendRequest for saveReorderedSystems', () => {
+    const systems: SystemInfo[] = [];
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(SystemManagerExportReturnCodes.Success);
+
+    facade.saveReorderedSystems(systems);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.SaveReorderedSystems,
+      [systems]
+    );
   });
 });
