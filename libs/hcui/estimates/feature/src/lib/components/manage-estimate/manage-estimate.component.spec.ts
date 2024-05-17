@@ -73,6 +73,7 @@ describe('ManageEstimateComponent', () => {
       setProjectId(id: string) { },
       trimbleConnectLicenseId$: EMPTY,
       userId$: EMPTY,
+      customerForest$: EMPTY
     };
 
     const estimatesFacadeStub = {
@@ -354,6 +355,17 @@ describe('ManageEstimateComponent', () => {
         type: DiscriminatorIndustry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
+    });
+
+    it('should set customerForest', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const expectedCustomerForest = 'customerForest11';
+      stateServiceStub.customerForest$ = of(expectedCustomerForest);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      expect(component.customerForest).toEqual(expectedCustomerForest);
     });
   });
 
@@ -1661,7 +1673,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate', () => {
+    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate when TruEst_DEV_EstimateLevelWBS is false', () => {
       const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
       const expectedEstimateRegion = 'US';
       const referenceData: WbsReferenceData[] = [
@@ -1699,6 +1711,7 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
       stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: false });
       initComponent();
       component.estimateViewModel = {} as HcuiEstimateViewModel;
       component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
@@ -1708,6 +1721,17 @@ describe('ManageEstimateComponent', () => {
       expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
       expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
       expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
+    });
+
+    it('should not set workBreakdownTreeList on the estimateViewModel when TruEst_DEV_EstimateLevelWBS is true', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: true });
+      initComponent();
+      component.estimateViewModel = {} as HcuiEstimateViewModel;
+
+      component.setAppSettingsRequiredDataForNewEstimate();
+
+      expect(component.estimateViewModel.workBreakdownTreeList).toEqual(undefined);
     });
 
     describe('get() showWarningForInvalidEstimateName', () => {
@@ -2692,6 +2716,8 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_EstimateLevelWBS: true,
         });
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2712,7 +2738,8 @@ describe('ManageEstimateComponent', () => {
           undefined,
           <any>{
             projectId: undefined,
-          }
+          },
+          expectedCustomerForest
         );
       });
     });
@@ -2735,6 +2762,8 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.featureFlagData$ = of(<any>{
           TruEst_DEV_EstimateLevelWBS: true,
         });
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2762,7 +2791,8 @@ describe('ManageEstimateComponent', () => {
           undefined,
           <any>{
             projectId: selectedProject.id,
-          }
+          },
+          expectedCustomerForest
         );
       });
     });
@@ -2789,6 +2819,8 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
         const userId = 'userId1';
         stateServiceStub.userId$ = of(userId);
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2818,7 +2850,8 @@ describe('ManageEstimateComponent', () => {
             projectId: undefined,
             projectName: estName,
             trimbleConnectLicenseId: trimbleConnectLicenseId,
-          }
+          },
+          expectedCustomerForest
         );
       });
     });
@@ -2856,6 +2889,59 @@ describe('ManageEstimateComponent', () => {
 
         expect(createEstimateJobSpy).not.toHaveBeenCalled();
       });
+    });
+
+    it('should call createEstimateJob with an undefined customerForest for a template estimate when TruEst_DEV_EstimateLevelWBS is false', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<any>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+        tenant: '121',
+        selectedIndustries: [DiscriminatorIndustry.Electrical],
+      });
+      stateServiceStub.featureFlagData$ = of(<any>{
+        TruEst_DEV_EstimateLevelWBS: false,
+      });
+      const trimbleConnectLicenseId = 'connectlicenseid1';
+      stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
+      const userId = 'userId1';
+      stateServiceStub.userId$ = of(userId);
+      stateServiceStub.customerForest$ = of('custForest11');
+
+      initComponent();
+      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
+      component.isProjectSelectionEnabled = true;
+
+      fixture.detectChanges();
+
+      component.estimateViewModel = {} as HcuiEstimateViewModel;
+      const estName = 'est1';
+      component.estimateForm.get('estimateName').setValue(estName);
+      const selectedEstimateForCopy = { id: 'id1', name: 'Estimate 1' };
+      component.selectedTemplateEstimateInfo = selectedEstimateForCopy;
+      component.currentStatus = { type: 'draft', name: 'Draft' };
+      component.selectedProject = {
+        isCreateNewProjectOption: true,
+      };
+      component.selectedProjectId = undefined;
+      component.isNewEstimate = true;
+
+      component.onSubmit();
+
+      expect(createEstimateJobSpy).toHaveBeenCalledWith(
+        selectedEstimateForCopy?.id,
+        component.estimateViewModel,
+        true,
+        'userId1',
+        <any>{
+          projectId: undefined,
+          projectName: estName,
+          trimbleConnectLicenseId: trimbleConnectLicenseId,
+        },
+        undefined
+      );
     });
   });
 });

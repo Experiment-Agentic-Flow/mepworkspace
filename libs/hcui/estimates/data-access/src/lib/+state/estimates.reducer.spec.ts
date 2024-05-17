@@ -225,9 +225,10 @@ describe('HcuiEstimatesReducer', () => {
     { initialState: false, currentState: false },
     { initialState: true, currentState: false },
   ].forEach((testCase) => {
-    it('should set loaded on loadCustomerEstimates', () => {
+    it('should set loaded and isSpinnerVisible on false on loadCustomerEstimates', () => {
       const state = {
         loaded: testCase.initialState,
+        isSpinnerVisible: true
       };
       const allUserProjects = [
         {
@@ -241,6 +242,7 @@ describe('HcuiEstimatesReducer', () => {
       ];
       const result = reducer(<any>state, HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects }));
       expect(result.loaded).toEqual(testCase.currentState);
+      expect(result.isSpinnerVisible).toBeFalse();
     });
   });
 
@@ -518,31 +520,12 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  it('should set isSpinnerVisible to true on createEstimateWithWbs', () => {
-    const state = {
-      isSpinnerVisible: false,
-    };
-
-    const result = reducer(
-      <any>state,
-      HcuiEstimateActions.createEstimateWithWbs({
-        estimate: <any>{ id: 'test' },
-      })
-    );
-
-    expect(result.isSpinnerVisible).toEqual(true);
-  });
-
-  it('should set isSpinnerVisible to false on createEstimateWithWbs', () => {
+  it('should set isSpinnerVisible on false on loadEstimatesByProjectId', () => {
     const state = {
       isSpinnerVisible: true,
     };
 
-    const result = reducer(
-      <any>state,
-      HcuiEstimateActions.failedEstimateWithWbsCreation()
-    );
-
-    expect(result.isSpinnerVisible).toEqual(false);
+    const result = reducer(<any>state, HcuiEstimateActions.loadEstimatesByProjectId({ projectId: '1' }));
+    expect(result.isSpinnerVisible).toBeFalse();
   });
 });
