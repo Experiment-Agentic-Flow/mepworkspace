@@ -82,6 +82,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   vendorCode: string;
   erpJobCode: string;
   changedSubmittedToOrdered: boolean = false;
+  showSyncChangesToast: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -174,6 +175,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   onOrderDetailsChanged(order: OrderResponse) {
     this.ordersFacade.orderDetailsChanged(order);
     this.hasUnsavedChanges$.next(true);
+    if (this.orderItemsCardComponent) {
+      this.orderItemsCardComponent.enableSaveBtn();
+    }
   }
 
   onOrderLineChanged() {
@@ -682,14 +686,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const number = this.order.number;
     const minOrderDate = new Date('0001-01-01T00:00:00Z').toISOString()
     const isNullDate = this.order?.requiredByDate && new Date(this.order?.requiredByDate)?.toISOString() === minOrderDate;
-    this.isBusy = true;
+    if (!this.showSyncChangesToast) {
+      this.isBusy = true;
+    }
 
     if(isNullDate) {
       this.order.requiredByDate = null;
       this.ordersFacade.orderDetailsChanged(this.order);
     }
 
-    if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
+    if(this.orderDetailsComponent?.supplierWasChanged || this.orderDetailsCardComponent && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
       this.order.isDigital = isDigital;
 
@@ -707,6 +713,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order.modifiedBy = sessionToken?.name;
       });
       this.ordersFacade.orderDetailsChanged(this.order);
+      if (this.showSyncChangesToast) {
+        return this.showSyncChangesToast = false;
+      }
       if(isConvertedToOrder) {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
@@ -755,6 +764,11 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.saveOrder();
         }
       });
+  }
+
+  onSaveOrderBtnClick() {
+    this.showSyncChangesToast = true;
+    this.saveOrder$.next();
   }
 
   private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {

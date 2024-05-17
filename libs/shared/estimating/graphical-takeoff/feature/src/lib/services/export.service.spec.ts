@@ -363,6 +363,39 @@ describe('ExportService', () => {
     });
   });
 
+  describe('exportOverlays', () => {
+    it('should call exportOverlay if the number of overlays to export is 1', async () => {
+      const service = TestBed.inject(ExportService);
+      spyOn(service, 'exportOverlay');
+      const overlayMock = <any>[
+        {
+          name: 'test',
+        }
+      ];
+
+      await service.exportOverlays(overlayMock);
+
+      expect(service.exportOverlay).toHaveBeenCalledWith(overlayMock[0]);
+    });
+
+    it('should call exportMultipleOverlays if the number of overlays to export is over 1', async () => {
+      const service = TestBed.inject(ExportService);
+      spyOn(service, 'exportMultipleOverlays');
+      const overlayMock = <any>[
+        {
+          name: 'test',
+        },
+        {
+          name: 'test2',
+        }
+      ];
+
+      await service.exportOverlays(overlayMock);
+
+      expect(service.exportMultipleOverlays).toHaveBeenCalledWith(overlayMock);
+    });
+  });
+
   describe('exportOverlay', () => {
     it('should return result of processOverlay', async () => {
       const service = TestBed.inject(ExportService);

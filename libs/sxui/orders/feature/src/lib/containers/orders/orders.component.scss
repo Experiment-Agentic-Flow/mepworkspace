@@ -49,3 +49,10 @@
 :host ::ng-deep .breadcrumb-inactive {
   color: $col_blue;
 }
+
+.sync-changes-container {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  margin-left: -51px;
+}

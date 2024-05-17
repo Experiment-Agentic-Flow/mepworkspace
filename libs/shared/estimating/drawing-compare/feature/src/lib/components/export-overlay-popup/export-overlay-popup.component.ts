@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { ExportService } from '../../services/export.service';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-export-overlay-popup',
@@ -8,15 +10,22 @@ import { ExportService } from '../../services/export.service';
   styleUrls: ['./export-overlay-popup.component.scss'],
 })
 export class ExportOverlayPopupComponent {
-  @Input() overlays: DrawingOverlay[];
-  @Input() isOpen: boolean;
+  @Input() overlays: DrawingOverlay[] = [];
+  @Input() isOpen: boolean = false;
 
   @Output() closeClicked = new EventEmitter();
 
   selectedOverlays: Set<string> = new Set([]);
   exportInProgress = false;
 
-  constructor(private exportService: ExportService) {}
+  constructor(
+    public sharedEstimatingGraphicalTakeoffFeatureApi: SharedEstimatingGraphicalTakeoffFeatureApi,
+    private mepToastService: MepToastService,
+    private translation: TranslocoService) {}
+
+  exportOverlays(drawingOverlays: DrawingOverlay[]): Promise<void> {
+    return this.sharedEstimatingGraphicalTakeoffFeatureApi.exportOverlays(drawingOverlays);
+  }
 
   onClickOverlay(overlay) {
     if (this.selectedOverlays.has(overlay.id)) {
@@ -28,20 +37,20 @@ export class ExportOverlayPopupComponent {
 
   exportSelectedOverlays() {
     const selectedOverlays = this.overlays.filter((o) => this.selectedOverlays.has(o.id));
-
-    const exportPromise =
-      selectedOverlays.length === 1
-        ? this.exportService.exportOverlay(selectedOverlays[0])
-        : this.exportService.exportMultipleOverlays(selectedOverlays);
+    const exportPromise = this.exportOverlays(selectedOverlays);
 
     this.exportInProgress = true;
     exportPromise
       .catch((err) => {
-        console.error(err);
+        this.exportPromiseError(err);
       })
       .then(() => {
         this.exportInProgress = false;
       });
+  }
+
+  exportPromiseError(err) {
+    this.mepToastService.error(this.translation.translate('sharedDrawingCompareFeature.exportOverlayPopup.exportErrorMessage'), 'toastError', 4000);
   }
 
   cancel() {

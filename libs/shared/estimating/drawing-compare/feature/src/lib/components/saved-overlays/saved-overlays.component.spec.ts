@@ -5,10 +5,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
-import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 
@@ -39,7 +37,9 @@ describe('SavedOverlaysComponent', () => {
         DxNumberBoxModule,
         DevextremeTestDoublesModule,
       ],
-      declarations: [MockComponent(ExportOverlayPopupComponent), SavedOverlaysComponent],
+      declarations: [
+        SavedOverlaysComponent
+      ],
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
       ],
@@ -62,7 +62,7 @@ describe('SavedOverlaysComponent', () => {
       const nameof = <T>(name: keyof T) => name as string;
       const fieldName = nameof<SavedOverlaysComponent>("overlaysForDrawing");
       const change1 = { } as SimpleChange;
-      spyOn(component, 'resetActiveOverlay');
+      jest.spyOn(component, 'resetActiveOverlay');
 
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
@@ -108,7 +108,7 @@ describe('SavedOverlaysComponent', () => {
       component.userToggleInProgress = true;
       component.selectedItem = { name: 'Test 1' } as DrawingOverlay;
       component.selectedKeys = [{ name: 'Test 2' } as DrawingOverlay];
-      spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged,"emit");
 
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
@@ -124,7 +124,7 @@ describe('SavedOverlaysComponent', () => {
       component.userToggleInProgress = true;
       component.selectedItem = undefined;
       component.selectedKeys = [{ name: 'Test 1' } as DrawingOverlay];
-      spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged,"emit");
 
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
@@ -144,7 +144,7 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
         removedItems: [],
       };
-      spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged,"emit");
 
       component.onSelectionChanged(event);
 
@@ -161,7 +161,7 @@ describe('SavedOverlaysComponent', () => {
         addedItems: [],
         removedItems: [],
       };
-      spyOn(component.selectedItemChanged,"emit");
+      jest.spyOn(component.selectedItemChanged,"emit");
 
 
       component.onSelectionChanged(event);
@@ -212,7 +212,7 @@ describe('SavedOverlaysComponent', () => {
         component: { name: 'last item clicked', option: () => true },
         value: true,
       };
-      spyOn(component.showOverlayClicked, 'emit');
+      jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.onToggleValueChanged(event, '5678');
 
@@ -228,7 +228,7 @@ describe('SavedOverlaysComponent', () => {
         component: { name: 'last item clicked', option: () => false },
         value: true,
       };
-      spyOn(component.showOverlayClicked, 'emit');
+      jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.onToggleValueChanged(event, '5678');
 
@@ -242,7 +242,7 @@ describe('SavedOverlaysComponent', () => {
         component: { name: 'last item clicked', option: () => false },
         value: true,
       };
-      spyOn(component.showOverlayClicked, 'emit');
+      jest.spyOn(component.showOverlayClicked, 'emit');
 
       component.onToggleValueChanged(event, '');
 
@@ -344,7 +344,7 @@ describe('SavedOverlaysComponent', () => {
       expect(component.currentToggledOnId).toBeUndefined();
       expect(component.selectedKeys).toEqual([]);
       expect(component.selectedItem).toBeNull();
-      expect(toggleValue).toBeFalse();
+      expect(toggleValue).toBe(false);
       expect(toggleProperty).toEqual('value');
       expect(component.currentOverlayToggleComponent).toBeNull();
     });

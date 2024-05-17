@@ -24,7 +24,8 @@
         "continue": "Continuer",
         "cancel": "Annuler"
       }
-    }
+    },
+    "installationType": "Type d'installation"
   },
   "CheckingPrices": "Vérification des prix mis à jour",
   "ApplyingPrices": "Application des prix mis à jour",

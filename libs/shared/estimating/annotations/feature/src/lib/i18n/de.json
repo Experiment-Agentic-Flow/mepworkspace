@@ -135,10 +135,6 @@
   },
   "drawingCompare": {
     "title": "Zeichnung vergleichen",
-    "savedOverlays": "Gespeicherte Überlagerungen",
-    "overlaySettings": "Überlagerungseinstellungen",
-    "color": "Farbe",
-    "hide": "Ausblenden",
     "transparency": "Transparenz",
     "compareButton": "Vergleichen",
     "cancelButton": "Abbrechen",
@@ -147,7 +143,6 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "saveOverlay": "Überlagerung speichern",
-    "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein",
     "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "copyAnnotationsToNewVersionButton": "[Copy Annotations to New Version]",
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll.",
@@ -181,18 +176,11 @@
     "noSavedOverlays": "Keine gespeicherten Überlagerungen",
     "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
     "compareDrawings": "Zeichnungen vergleichen",
-    "view": "Ansicht",
     "exportOverlay": "Überlagerung exportieren",
     "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen",
     "overlayShownAlert": {
       "message": "Achtung, alle vorhandenen und neuen Anmerkungen sind mit der aktiven Zeichnung und nicht mit der Zeichnungsüberlagerung verbunden",
       "closeButton": "Überlagerung schließen"
-    },
-    "exportOverlayPopup": {
-      "title": "Überlagerung exportieren",
-      "description": "Nachfolgend finden Sie eine Liste ALLER in diesem Auftrag enthaltenen Überlagerungen. Wählen Sie eine oder mehrere aus, um sie zu exportieren.",
-      "exportButton": "Exportieren",
-      "cancelButton": "Abbrechen"
     }
   },
   "quantityPopup": {
