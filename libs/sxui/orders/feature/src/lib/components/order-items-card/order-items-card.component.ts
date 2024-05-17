@@ -66,6 +66,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
+    saveDisabled: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -195,8 +196,14 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             });
             this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
             this.validationChanged.emit({ isValid: true });
+            this.enableSaveBtn();
         }
     };
+
+    enableSaveBtn() {
+      this.saveDisabled = false;
+    }
+
 
     private onEditCanceled = (event) => {
         this.editingChanged.emit(false);

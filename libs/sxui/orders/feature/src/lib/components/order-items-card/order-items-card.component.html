@@ -43,6 +43,7 @@
       <div class="order-items-save-btn" id="orderItemsSaveBtn">
         <div class="action-item" #saveButton>
           <button
+            [disabled]="saveDisabled"
             (click)="saveBtnClicked()"
             id="saveButton"
             class="theme-button-primary-outline action-item"
