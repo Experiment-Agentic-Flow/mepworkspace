@@ -97,6 +97,9 @@ export class WbsEffects {
                 const treesToCreate: { treeId: string; treeName: string }[] = [];
                 action.referenceTreeIdNameList.forEach((referenceTree) => {
                   if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
+                    if(referenceTree.treeName == 'Work Breakdown') {
+                      return;
+                    }
                     treesToCreate.push(referenceTree);
                   }
                 });
@@ -139,13 +142,15 @@ export class WbsEffects {
       ofType(WbsActions.createCustomerWbsForest),
       withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
       switchMap(([action, featureNewCompanyWBSPage]) => {
+        //exclude the "Work Breakdown" tree from the list of trees to be created
+        const referenceTreesWithoutBase = action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown');
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
-        const firstTreeInForest = action.referenceTreeIdNameList[0];
+        const firstTreeInForest = referenceTreesWithoutBase[0];
         let additionalTreesForForest: { treeId: string; treeName: string }[];
-        if (action.referenceTreeIdNameList.length > 1) {
-          additionalTreesForForest = action.referenceTreeIdNameList.slice(1, action.referenceTreeIdNameList.length);
+        if (referenceTreesWithoutBase.length > 1) {
+          additionalTreesForForest = referenceTreesWithoutBase.slice(1, referenceTreesWithoutBase.length);
         }
 
         const customerForest = `${this.WBS_CUSTOMER_KEY}_${action.customerId}`;
@@ -178,7 +183,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                    referenceTreeIdNameList: referenceTreesWithoutBase,
                   })
                 );
               }
@@ -206,7 +211,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                    referenceTreeIdNameList: referenceTreesWithoutBase,
                   })
                 );
               }
@@ -251,33 +256,58 @@ export class WbsEffects {
   loadReferenceDataSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadWbsReferenceDataSuccess),
-      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$),
-      switchMap(([_, companySettings, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-        if (featureProFixedWBS) {
-          tier = Tier.Pro;
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([_, companySettings, featureProFixedWBS, featureEstimateLevelWBS]) => {
+        if(!featureEstimateLevelWBS) {
+          let tier = Tier.Base;
+          if (featureProFixedWBS) {
+            tier = Tier.Pro;
+          }
+  
+          return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier).pipe(
+            take(1),
+            map((data: WbsReferenceData[]) => {
+              if (data != null) {
+                const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
+                  treeId: string;
+                  treeName: string;
+                }>((item) => {
+                  return { treeId: item.treeId, treeName: item.treeName };
+                });
+                return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
+              } else {
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                  ),
+                });
+              }
+            })
+          );
         }
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier).pipe(
-          take(1),
-          map((data: WbsReferenceData[]) => {
-            if (data != null) {
-              const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
-                treeId: string;
-                treeName: string;
-              }>((item) => {
-                return { treeId: item.treeId, treeName: item.treeName };
-              });
-              return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
-            } else {
-              return WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
-                ),
-              });
-            }
-          })
-        );
+        else {
+          return this.wbsFacade.getRegionalWbsReferenceData(companySettings.region).pipe(
+            take(1),
+            map((data: WbsReferenceData[]) => {
+              if (data != null) {
+                const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
+                  treeId: string;
+                  treeName: string;
+                }>((item) => {
+                  return { treeId: item.treeId, treeName: item.treeName };
+                });
+                debugger;
+                return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
+              } else {
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                  ),
+                });
+              }
+            })
+          );
+        }
       })
     )
   );
@@ -463,6 +493,9 @@ export class WbsEffects {
             map((result) => {
               action.referenceTreeIdNameList.forEach((referenceTree) => {
                 if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
+                  if(referenceTree.treeName == 'Work Breakdown') {
+                    return;
+                  }
                   treesToCreate.push(referenceTree);
                 }
               });
