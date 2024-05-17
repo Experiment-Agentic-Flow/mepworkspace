@@ -14,7 +14,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CommonModule } from '@angular/common';
 import { WbsTagsService } from '../../services/wbs-tags.service';
-import { TestScheduler } from 'rxjs/testing';
 
 describe('CompanyTagsComponent', () => {
   @Component({
@@ -142,6 +141,15 @@ describe('CompanyTagsComponent', () => {
           allowFiltering: false,
         },
       ];
+      const paging = {
+        enabled: true,
+        pageSize: 100
+      };
+      const scrolling = <any>{
+        mode: 'virtual',
+        showScrollbar: 'onHover',
+        rowRenderingMode: 'virtual'
+      };
       const companyTagsGridConfig: CompanyTagsGridConfig = TestBed.inject(CompanyTagsGridConfig);
       companyTagsGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
         columns: columns,
@@ -153,6 +161,8 @@ describe('CompanyTagsComponent', () => {
           items: [],
         },
         dataSource: <any>{},
+        scrolling: scrolling,
+        paging: paging
       });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
@@ -166,6 +176,8 @@ describe('CompanyTagsComponent', () => {
       expect(companyTagsGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.columns.length).toEqual(columns.length);
       expect(component.gridOptions.columns).toEqual(columns);
+      expect(component.gridOptions.scrolling).toEqual(scrolling);
+      expect(component.gridOptions.paging).toEqual(paging);
     });
 
     it('should load the store with the sorted tags list from wbsNodes$', () => {

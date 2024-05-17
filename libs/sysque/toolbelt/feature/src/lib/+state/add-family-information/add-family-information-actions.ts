@@ -5,7 +5,8 @@
 import { createAction, props } from "@ngrx/store";
 import { AddFamilyInformationActionsNames } from "./add-family-information-action-names";
 import { AddFamilyInformationReturnCodes, InputData } from "../../models/family-information-model";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
+
 
 export const GetAddFamilyInformationDialogType = createAction(
     AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
@@ -19,7 +20,7 @@ export const GetAddFamilyInformationDialogTypeSuccess = createAction(
 
 export const SaveFamilyInformationInXml = createAction(
     AddFamilyInformationActionsNames.SaveFamilyInformationInXml(),
-    props<{ item: Item }>()
+    props<{ item: IFamilyInformationItem }>()
 );
 
 export const SaveFamilyInformationInXmlSuccess = createAction(

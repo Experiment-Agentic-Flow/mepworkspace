@@ -1,4 +1,4 @@
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -42,8 +42,8 @@ export const createDefinitionSuccess = createAction(
   props<{ psetParams: PsetParams }>()
 );
 export const createDefinitionError = createAction(ModelsActionTypes.CreateDefinitionError, props<{ error: any }>());
-export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: Model3D }>());
-export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ model: Model3D }>());
+export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
+export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ model: AddModelDetails }>());
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
 export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
 export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());

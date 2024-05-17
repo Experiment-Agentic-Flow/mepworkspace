@@ -137,11 +137,6 @@
   },
   "drawingCompare": {
     "title": "Tekening vergelijken",
-    "savedOverlays": "Opgeslagen overlays",
-    "overlaySettings": "Overlay instellingen",
-    "color": "Kleur",
-    "hide": "Verbergen",
-    "transparency": "Transparantie",
     "compareButton": "Vergelijken",
     "cancelButton": "Annuleren",
     "exitButton": "Verlaten",
@@ -183,18 +178,11 @@
     "noSavedOverlays": "Geen opgeslagen overlays",
     "noSavedOverlaysPrompt": "Vergelijk tekeningen om een ​​nieuwe overlay op te slaan",
     "compareDrawings": "Tekeningen vergelijken",
-    "view": "Weergave",
     "exportOverlay": "Overlay exporteren",
     "selectOverlayToDelete": "Overlay selecteren om te verwijderen",
     "overlayShownAlert": {
       "message": "Waarschuwing: Alle bestaande en nieuwe annotaties worden geassocieerd met de actieve tekening en niet met de overlay",
       "closeButton": "Overlay sluiten"
-    },
-    "exportOverlayPopup": {
-      "title": "Overlay exporteren",
-      "description": "Hieronder vindt u een lijst met alle overlays in deze job, selecteer één of meerdere overlays om te exporteren.",
-      "exportButton": "Exporteren",
-      "cancelButton": "Annuleren"
     }
   },
   "quantityPopup": {
