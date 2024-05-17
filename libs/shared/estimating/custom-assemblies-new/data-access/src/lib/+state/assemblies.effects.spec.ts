@@ -96,6 +96,10 @@ describe('AssembliesEffects', () => {
           provide: CustomAssembliesApi,
           useValue: customAssembliesApi,
         },
+        {
+          provide: StateService,
+          useValue: stateService,
+        },
       ],
     });
   });
