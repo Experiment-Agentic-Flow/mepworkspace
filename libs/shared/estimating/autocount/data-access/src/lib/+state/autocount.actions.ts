@@ -1,5 +1,4 @@
 import {
-  AutocountContextType,
   Count,
   MatchSelection,
   PatternSearchArea,
@@ -198,3 +197,18 @@ export const drawResults = createAction(
 );
 
 export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In Grid');
+
+export const runAIForSelectedDrawings = createAction(
+  '[AutoCount] Run AI For Selected Drawings',
+  (payload: { estimateId: string; drawingsPngPath: string[]; categoriesIds: string[] }) => payload
+);
+
+export const runAIForSelectedDrawingsSuccess = createAction(
+  '[AutoCount] Run AI For Selected Drawings Success',
+  (payload: { drawingsPngPath: string[] }) => payload
+);
+
+export const runAIForSelectedDrawingsError = createAction(
+  '[AutoCount] Run AI For Selected Drawings Error',
+  (payload: { error: any }) => payload
+);

@@ -1,4 +1,5 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -17,6 +18,7 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
@@ -25,7 +27,6 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -45,7 +46,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   newDrawingName: string;
   oldDrawingName: string;
   newDrawingVersionText: string;
-  oldDrawingVersionText: string;  
+  oldDrawingVersionText: string;
   scalesData: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
@@ -94,6 +95,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
 
+  enableAutomateTakeoff = false;
+  isRunAIForSelectedDrawingsShowPopup = false;
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
@@ -114,10 +118,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.addDrawingsMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((mode) => {
       this.addDrawingsMode = mode;
     });
+
+    this.stateService.featureFlags$.pipe(takeUntilDestroyed()).subscribe((featureFlags) => {
+      this.enableAutomateTakeoff = featureFlags.TruEst_LC_2DCanvas_AutomateTakeoff;
+    });
   }
 
   dialogFns: DialogFnsType = { alert, custom };
- 
+
   ngOnInit(): void {
     this.configureGridOptions();
 
@@ -214,24 +222,24 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map(drawing => { 
-      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
-      gridRowDrawing.previousVersions  = {
-        expanded: this.expandedRows.includes(gridRowDrawing.id), 
-        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) 
+    const gridRowDrawings = drawings.map((drawing) => {
+      const gridRowDrawing = { ...drawing } as GridRowDrawing;
+      gridRowDrawing.previousVersions = {
+        expanded: this.expandedRows.includes(gridRowDrawing.id),
+        hasPreviousDrawings: drawings.some((d) => d.activeVersionId === gridRowDrawing.id),
       };
 
       return gridRowDrawing;
     });
 
-    return gridRowDrawings.filter(d => !d.activeVersionId);
+    return gridRowDrawings.filter((d) => !d.activeVersionId);
   }
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.masterDetail = {
       enabled: false,
-      template: 'previousVersionsTemplate'
+      template: 'previousVersionsTemplate',
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
@@ -301,6 +309,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
     });
+
     if (this.batchDrawingVersioningIsEnabled) {
       this.gridOptions.toolbarOptions.items.unshift({
         ...defaultCustomButtonToolbarItem,
@@ -309,7 +318,25 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
         imageSrc: 'assets/estimation/images/version-drawings.svg',
       });
-    };
+    }
+
+    if (this.enableAutomateTakeoff) {
+      this.gridOptions.toolbarOptions.items.splice(
+        this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
+        0,
+        {
+          ...defaultCustomButtonToolbarItem,
+          id: 'runAIForDrawingsMenuButton',
+          disableItem$: this.noDigitalDrawingsSelected$,
+          imageSrc: 'assets/shared/images/stars.svg',
+          tooltipText: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`),
+          text: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.runAI`),
+          itemClicked: () => {
+            this.isRunAIForSelectedDrawingsShowPopup = !this.isRunAIForSelectedDrawingsShowPopup;
+          },
+        }
+      );
+    }
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -321,7 +348,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellPrepared(e: any) {
-    if (!!e.row && e.row.data.previousVersions.expanded === true){
+    if (!!e.row && e.row.data.previousVersions.expanded === true) {
       const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
       selectedRow.classList.add('row-expanded');
     }
@@ -463,8 +490,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         e.row.data.previousVersions.expanded = false;
         this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
         e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
-      }
-      else if (e.row.data.previousVersions.hasPreviousDrawings){
+      } else if (e.row.data.previousVersions.hasPreviousDrawings) {
         e.row.data.previousVersions.expanded = true;
         e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
@@ -473,7 +499,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
   }
-  
+
   getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
@@ -707,5 +733,5 @@ export interface GridRowDrawing extends Drawing {
   previousVersions: {
     hasPreviousDrawings: boolean;
     expanded: boolean;
-  }
+  };
 }

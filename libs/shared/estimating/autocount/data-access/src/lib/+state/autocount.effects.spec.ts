@@ -42,8 +42,8 @@ describe('AutocountEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -654,6 +654,119 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.updateSubSearch$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.updateSubSearchFailure({ error: 'error' }),
+        })
+      );
+    });
+  });
+
+  describe('runAIForSelectedDrawings$', () => {
+    it('should dispatch runAIForSelectedDrawingsSuccess on success', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      autocountFacade.pendingAIDetections$ = of(['drawing-png-path']);
+      autocountFacade.doneAIDetections$ = of([]);
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsPngPath: ['drawing-png-path1', 'drawing-png-path2'],
+          categoriesIds: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawingsPngPath: ['drawing-png-path1', 'drawing-png-path2'],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith(
+        'estimateId',
+        ['drawing-png-path1', 'drawing-png-path2'],
+        ['category1', 'category2']
+      );
+    });
+
+    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is already running for selected drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      autocountFacade.pendingAIDetections$ = of(['drawing-png-path']);
+      autocountFacade.doneAIDetections$ = of([]);
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsPngPath: ['drawing-png-path'],
+          categoriesIds: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawingsPngPath: [],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is already done for selected drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of(['drawing-png-path']);
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsPngPath: ['drawing-png-path'],
+          categoriesIds: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawingsPngPath: [],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should dispatch runAIForSelectedDrawingsFailure on error', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
+
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([]);
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsPngPath: ['drawing-png-path'],
+          categoriesIds: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsError({ error: 'error' }),
         })
       );
     });

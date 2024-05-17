@@ -29,6 +29,7 @@ import {
   rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
+  runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
   toggleListingResults,
@@ -52,6 +53,8 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  pendingAIDetections: string[];
+  doneAIDetections: string[];
 }
 
 export interface AutocountPartialState {
@@ -70,6 +73,9 @@ export const initialState: AutocountState = {
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
+
+  pendingAIDetections: [],
+  doneAIDetections: [],
 };
 
 const reducer = createReducer(
@@ -414,6 +420,16 @@ const reducer = createReducer(
       activeDrawingSearches: updatedSearchResults,
     };
 
+    return state;
+  }),
+  on(runAIForSelectedDrawingsSuccess, (state, action) => {
+    const pendingAIDetections = new Set(state.pendingAIDetections);
+    action.drawingsPngPath.forEach((drawingPngPath) => pendingAIDetections.add(drawingPngPath));
+
+    state = {
+      ...state,
+      pendingAIDetections: [...pendingAIDetections],
+    };
     return state;
   })
 );

@@ -7,8 +7,10 @@ import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
@@ -41,7 +43,7 @@ import {
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
+import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
@@ -50,12 +52,11 @@ import { DrawingSelectionComponent } from './components/drawing-selection/drawin
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
+import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
-import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -118,6 +119,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
     PreviousDrawingsComponent,
+    AutomateSearchCategoryComponent,
   ],
   exports: [
     DrawingRotationComponent,

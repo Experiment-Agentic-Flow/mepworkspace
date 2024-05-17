@@ -12,6 +12,7 @@ import {
   SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import cloneDeep from 'lodash/cloneDeep';
 import {
   closeContext,
   createPatternSearch,
@@ -33,6 +34,7 @@ import {
   rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
+  runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
   toggleListingResults,
@@ -41,7 +43,6 @@ import {
   updateSubSearchSuccess,
 } from './autocount.actions';
 import { AutocountState, autocountReducer, initialState } from './autocount.reducer';
-import cloneDeep from 'lodash/cloneDeep';
 
 describe('Autocount Reducer', () => {
   let state: AutocountState;
@@ -1265,6 +1266,38 @@ describe('Autocount Reducer', () => {
         layerId: 'subSearch2-layerId_1',
         styleId: 'subSearch2-styleId_1',
       } as SearchResult);
+    });
+  });
+
+  describe('on runAIForSelectedDrawingsSuccess', () => {
+    it('should set pendingAIDetections list', () => {
+      const state = {
+        pendingAIDetections: [],
+      } as AutocountState;
+
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url'] }));
+
+      expect(result.pendingAIDetections).toEqual(['test-url']);
+    });
+
+    it('should not add duplicate drawingsPngPath to pendingAIDetections list', () => {
+      const state = {
+        pendingAIDetections: ['test-url'],
+      } as AutocountState;
+
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url'] }));
+
+      expect(result.pendingAIDetections).toEqual(['test-url']);
+    });
+
+    it('should add multiple drawingsPngPath to pendingAIDetections list', () => {
+      const state = {
+        pendingAIDetections: ['test-url'],
+      } as AutocountState;
+
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url2'] }));
+
+      expect(result.pendingAIDetections).toEqual(['test-url', 'test-url2']);
     });
   });
 });

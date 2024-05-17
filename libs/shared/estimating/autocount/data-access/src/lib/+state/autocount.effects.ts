@@ -189,8 +189,7 @@ export class AutocountEffects {
               return AutocountActions.updateCountsSuccess({
                 searchResults: result.data,
               });
-            }
-            else{
+            } else {
               return AutocountActions.updateCountsFailure({ error: result.message });
             }
           }),
@@ -298,6 +297,35 @@ export class AutocountEffects {
             return of(AutocountActions.updateSubSearchFailure(error));
           })
         );
+      })
+    )
+  );
+
+  runAIForSelectedDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.runAIForSelectedDrawings),
+      withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
+      concatMap(([action, pendingAIDetection, doneAIDetections]) => {
+        const filteredDrawingsPngPath = action.drawingsPngPath.filter(
+          (drawingPngPath) =>
+            pendingAIDetection.indexOf(drawingPngPath) === -1 && doneAIDetections.indexOf(drawingPngPath) === -1
+        );
+
+        if (filteredDrawingsPngPath.length === 0) {
+          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawingsPngPath: [] }));
+        }
+
+        return this.autocountService
+          .runAIForSelectedDrawings(action.estimateId, filteredDrawingsPngPath, action.categoriesIds)
+          .pipe(
+            take(1), // delete this when call the server
+            map(() => {
+              return AutocountActions.runAIForSelectedDrawingsSuccess({ drawingsPngPath: action.drawingsPngPath });
+            }),
+            catchError((error) => {
+              return of(AutocountActions.runAIForSelectedDrawingsError(error));
+            })
+          );
       })
     )
   );

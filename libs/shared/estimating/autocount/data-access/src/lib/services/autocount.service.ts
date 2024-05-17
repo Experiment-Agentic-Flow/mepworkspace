@@ -114,4 +114,8 @@ export class AutocountService {
       requestData
     );
   }
+
+  runAIForSelectedDrawings(estimateId: string, drawingsPngPath: string[], categoryIds: string[]): Observable<any> {
+    return of({});
+  }
 }

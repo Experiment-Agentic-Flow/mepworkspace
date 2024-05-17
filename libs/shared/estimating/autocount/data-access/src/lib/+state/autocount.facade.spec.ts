@@ -14,6 +14,7 @@ import {
   SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, Observable, of } from 'rxjs';
@@ -21,7 +22,6 @@ import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 import { AutocountPartialState, initialState } from './autocount.reducer';
 import * as AutocountSelectors from './autocount.selectors';
-import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
@@ -321,7 +321,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('patchSearch()', () => {
+  describe('updateSubSearch()', () => {
     it('should dispatch update sub-Search action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       const subSearchModel: UpdateSubSearchModel = {
@@ -370,6 +370,22 @@ describe('AutocountFacade', () => {
       autocountFacade.reviewSymbolsInGrid();
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewSymbolsInGrid());
+    });
+  });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should dispatch run AI for selected drawings action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.runAIForSelectedDrawings('estimateId', ['drawingPngPath'], ['categoryId']);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsPngPath: ['drawingPngPath'],
+          categoriesIds: ['categoryId'],
+        })
+      );
     });
   });
 });
