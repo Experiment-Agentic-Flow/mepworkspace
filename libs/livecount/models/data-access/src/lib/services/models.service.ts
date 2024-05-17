@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
@@ -44,7 +44,7 @@ export class ModelsService {
     );
   }
 
-  addOrUpdateModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+  addOrUpdateModel(model3D: AddModelDetails | Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
     return this.httpClient.patch<TC.ServiceResponse<PSetResponse>>(
       `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
       this.psetToCreate(model3D)
@@ -57,7 +57,7 @@ export class ModelsService {
     );
   }
 
-  add3DModelTakeoffItems(model3D: Model3D): Observable<boolean> {
+  add3DModelTakeoffItems(model3D: AddModelDetails): Observable<boolean> {
     return this.httpClient.post<boolean>(
       `${this.model3DquantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
@@ -136,7 +136,7 @@ export class ModelsService {
     return payload;
   }
 
-  private psetToCreate(model3D: Model3D): PSetRequest {
+  private psetToCreate(model3D: AddModelDetails | Model3D): PSetRequest {
     let modelToAdd: PSetRequest = {};
     modelToAdd.props = {
       id: model3D.id,
@@ -165,13 +165,14 @@ export class ModelsService {
       .toPromise();
   }
 
-  private add3DModelTakeoffItemsInput(model3D: Model3D): add3DModelTakeoffItemsInput {
+  private add3DModelTakeoffItemsInput(model3D: AddModelDetails): add3DModelTakeoffItemsInput {
     let model3DInput: add3DModelTakeoffItemsInput = {
       instanceId: model3D.id,
       referenceId: model3D.connectFileId,
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
       fileName: model3D.name,
+      itemTypes: model3D.itemTypes,
     };
     return model3DInput;
   }

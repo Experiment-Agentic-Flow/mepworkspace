@@ -72,7 +72,8 @@ const clearStateActionTypes = [
   CoreTakeoffAction.takeoffCommitSuccess.type,
   CoreTakeoffAction.takeoffEditSuccess.type,
   TakeoffPanelAction.panelCancelled.type,
-  TakeoffPanelAction.panelDestroyed.type
+  TakeoffPanelAction.panelDestroyed.type,
+  TakeoffPanelAction.panelClosed.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {

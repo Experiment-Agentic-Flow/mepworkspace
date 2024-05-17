@@ -8,3 +8,4 @@ export * from './lib/components/distributionboard-noofways/distributionboard-noo
 export * from './lib/components/distributionboard-diversity/distributionboard-diversity.component';
 export * from './lib/components/distributionboard-demandthreshold/distributionboard-demandthreshold.component';
 export * from './lib/components/distributionboard-voltagedropreserve/distributionboard-voltagedropreserve.component';
+export * from './lib/components/distributionboard-circuitlist/distributionboard-circuitlist.component';

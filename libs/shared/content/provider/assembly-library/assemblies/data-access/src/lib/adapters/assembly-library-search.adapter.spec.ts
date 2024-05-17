@@ -88,7 +88,23 @@ describe('AssemblyLibrarySearchAdapter', () => {
   });
 
   describe('runPagedSearchQuery', () => {
-    it('should execute a paged search using filtercategories', () => {
+    it('should execute a paged search using no filtercategories', () => {
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const filters = [] as SearchFilterCategory[];
+      const pageNumber = 1;
+      const pageSize = 50;
+      spyOn(assemblySearchService, 'getAssemblies').and.returnValue(of({ items: [] } as any));
+
+      const emits = [];
+      subject
+        .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
+        .subscribe((searchResults) => emits.push(searchResults));
+
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize);
+    });
+
+    it('should execute a paged search using one filtercategory', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
@@ -104,7 +120,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
       expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
     });
 
-    it('should execute a paged search using filtercategories and pop last filterKey', () => {
+    it('should execute a paged search using last element in filtercategories', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
       const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];

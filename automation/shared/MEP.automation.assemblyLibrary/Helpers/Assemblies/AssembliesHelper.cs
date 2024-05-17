@@ -29,6 +29,8 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void AddAssembly(int index)
     {
+      _waitHelper.PowerNap("large");
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _assembliesPage.SelectFolderByIndex(index);
       _assembliesPage.WaitUntilNoAssemblyCardIsVisible();
       _assembliesPage.ClickCreateAssembly();
@@ -139,7 +141,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
     {
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      var count = _assembliesPage.GetFolderElements().Count;
+      var count = _assembliesPage.GetFolderCount();
 
       for (int i = 0; i < count; i++)
       {

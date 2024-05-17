@@ -18,15 +18,21 @@ export class ContentListEffects {
 
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentListActions.loadLists),
-      withLatestFrom(this.store.select(ContentListSelectors.getContentListTreeStatesByCategory)),
-      switchMap(([action, contentListTreeStatesByCategory]) => {
+      ofType(ContentListActions.loadLists, ContentListActions.listDeletedSuccess, ContentListActions.listMovedSuccess),
+      withLatestFrom(
+        this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
+        this.store.select(ContentListSelectors.getCategories),
+        this.store.select(ContentListSelectors.getExpandedListIds)
+      ),
+      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds]) => {
         const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(action.categories));
-        const expandedListIds = contentListTreeStatesByCategory[action.categories.join()]?.expandedListIds;
-        if (expandedListIds) {
-          expandedListIds.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(action.categories, id))
+        loadListsCalls.push(this.contentListManagementService.loadLists(categories));
+        //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
+        const expandedLists =
+          expandedListIds?.length > 0 ? expandedListIds : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
+        if (expandedLists) {
+          expandedLists.forEach((id) =>
+            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id))
           );
         }
         return forkJoin(loadListsCalls);
@@ -103,7 +109,9 @@ export class ContentListEffects {
           this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.deleteList(action.listId).pipe(
             map(() => {
-              return ContentListActions.listDeletedSuccess();
+              return ContentListActions.listDeletedSuccess({
+                listId: action.listId,
+              });
             }),
             catchError(() => {
               return of(ContentListActions.listDeletedFailure());
@@ -122,7 +130,9 @@ export class ContentListEffects {
           this.existingCategoryEffectsCancelled$,
           this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
             map(() => {
-              return ContentListActions.listMovedSuccess();
+              return ContentListActions.listMovedSuccess({
+                listId: action.sourceListId,
+              });
             }),
             catchError((serviceError) => {
               const errorResponse = serviceError.error as UpdateResponse;
@@ -156,28 +166,6 @@ export class ContentListEffects {
                 return of(ContentListActions.listRenamedDuplicateNameFailure());
               }
               return of(ContentListActions.listRenamedFailure());
-            })
-          )
-        )
-      )
-    )
-  );
-
-  listsReloaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ContentListActions.listDeletedSuccess, ContentListActions.listMovedSuccess),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([_, categories]) =>
-        race(
-          this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.loadLists(categories).pipe(
-            map((lists) => {
-              return ContentListActions.listsReloadedSuccess({
-                loadedLists: lists,
-              });
-            }),
-            catchError(() => {
-              return of(ContentListActions.listsReloadedFailure());
             })
           )
         )
