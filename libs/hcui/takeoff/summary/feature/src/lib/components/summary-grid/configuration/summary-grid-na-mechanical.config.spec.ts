@@ -69,6 +69,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'drawingId',
       'itemDescription',
       'sizeString',
+      'componentProperties.installationType',
       'manufacturer',
       'componentProperties.material',
       'componentProperties.color',

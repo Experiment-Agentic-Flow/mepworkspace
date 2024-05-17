@@ -12,6 +12,7 @@ import {
   defaultLinkWithImageToolbarItem,
   defaultLabelToolbarItem,
   getPrimaryToolbarItem,
+  getSecondaryToolbarItem,
   getDeleteToolbarItem,
   getEditToolbarItem,
   getAddToolbarItem,
@@ -34,9 +35,29 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getPrimaryToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
     });
-  })
+  });
+
+  describe('getSecondaryToolbarItem', () => {
+    it('should return a secondary button toolbar item', () => {
+      const toolbarItem = getSecondaryToolbarItem({});
+
+      expect(toolbarItem.template).toEqual(defaultSecondaryButtonToolbarItem.template);
+    });
+
+    it('should return the item configured with specified options', () => {
+      const options = {
+        id: 'id',
+        isDisabled: signal(true),
+        tooltip: signal('tooltip'),
+        isVisible: signal(false),
+      };
+      const toolbarItem = getSecondaryToolbarItem(options);
+
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+    });
+  });
 
   describe('getDeleteToolbarItem', () => {
     it('should return a delete toolbar item', () => {
@@ -54,9 +75,9 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getDeleteToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
     });
-  })
+  });
 
   describe('getEditToolbarItem', () => {
     it('should return an edit toolbar item', () => {
@@ -74,9 +95,9 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getEditToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
     });
-  })
+  });
 
   describe('getAddToolbarItem', () => {
     it('should return an add toolbar item', () => {
@@ -94,9 +115,9 @@ describe('MEPToolbarItem', () => {
       };
       const toolbarItem = getAddToolbarItem(options);
 
-      expect(toolbarItem).toEqual(jasmine.objectContaining({...options}));
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
     });
-  })
+  });
 
   it('should provide default configuration for toolbar item', () => {
     const item = createToolbarItem();
@@ -172,5 +193,3 @@ describe('MEPToolbarItem', () => {
     expect(item.template).toEqual('labelToolbarItem');
   });
 });
-
-
