@@ -98,9 +98,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     estimateId: undefined,
     authorizationToken: undefined,
   };
-  supplierPricingEnabled$: Observable<boolean>;
-  supplierPricingUKEnabled$: Observable<boolean>;
-  supplierPricingNAMechEnabled$: Observable<boolean>;
   workBreakdownTrees: WorkBreakdownTree[] = [];
   isGridLoadPanelDisabled = true;
   isBusy = false;
@@ -109,7 +106,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   selectedRows$ = new BehaviorSubject<any[]>([]);
 
   hideNotifications$: Observable<boolean>;
-  hideGetPriceButton$: Observable<boolean>;
   disableGetPriceButton$: Observable<boolean>;
   tooltipTextGetPriceButton$: Observable<string>;
   private missingLaborItemsFiltered$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
@@ -172,10 +168,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.selectedEstimate$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimate) => (this.estimate = estimate));
-
-    this.supplierPricingEnabled$ = stateService.isSupplierPricingEnabled$;
-    this.supplierPricingUKEnabled$ = stateService.isSupplierPricingUKEnabled$;
-    this.supplierPricingNAMechEnabled$ = stateService.isSupplierPricingNAMechEnabled$;
   }
 
   ngOnInit() {
@@ -262,7 +254,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.mepGrid.dxGrid?.instance.refresh();
+        this.isGridLoadPanelDisabled = false;
+        this.cd.detectChanges();
+
+        this.mepGrid.dxGrid?.instance.refresh().then(() => {
+          this.isGridLoadPanelDisabled = true;
+          this.cd.detectChanges();
+        });
       });
   }
 
@@ -614,7 +612,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       {
         ...defaultCustomButtonToolbarItem,
         disableItem$: this.disableGetPriceButton$,
-        hideItem$: this.hideGetPriceButton$,
         id: 'summary-get-supplier-prices',
         itemClicked: () => {
           this.onGetPricesClicked();
@@ -872,27 +869,6 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private setupGetPriceButtonOptions() {
-    this.hideGetPriceButton$ = combineLatest([
-      this.stateService.contentViewType$,
-      this.supplierPricingEnabled$,
-      this.supplierPricingUKEnabled$,
-      this.supplierPricingNAMechEnabled$,
-    ]).pipe(
-      map(([viewType, isSupplierPricingEnabled, isSupplierPricingUKEnabled, isSupplierPricingNAMechEnabled]) => {
-        switch (viewType) {
-          case ContentViewType.NAElectrical:
-            return !isSupplierPricingEnabled;
-          case ContentViewType.NAMechanical:
-            return !isSupplierPricingNAMechEnabled;
-          case ContentViewType.UK:
-            return !isSupplierPricingUKEnabled;
-          default:
-            return true;
-        }
-      }),
-      takeUntil(this.unsubscribe$)
-    );
-
     this.disableGetPriceButton$ = this.selectedRows$.asObservable().pipe(
       map((rows) => {
         return !(this.filterSupplierPricingItems(rows).length > 0);
