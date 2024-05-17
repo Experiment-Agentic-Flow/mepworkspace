@@ -19,6 +19,8 @@
                                  [orderLines]="orderLines"
                                  [isSendToERPEnabled]="isSendToERPEnabled"
                                  [syncToERPButtonEnabled]="isOrdered"
+                                 (editingChanged)="onOrderLineEditingChanged($event)"
+                                 (orderLineChanged)="onOrderLineChanged()"
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
                                  (validationChanged)="onOrderDetailsValidationChanged($event)"
                                  (saveOrderBtnClick)="onSaveOrderBtnClick()"

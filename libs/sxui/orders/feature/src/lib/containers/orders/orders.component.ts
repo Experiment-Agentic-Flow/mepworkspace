@@ -175,6 +175,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   onOrderDetailsChanged(order: OrderResponse) {
     this.ordersFacade.orderDetailsChanged(order);
     this.hasUnsavedChanges$.next(true);
+    if (this.orderItemsCardComponent) {
+      this.orderItemsCardComponent.enableSaveBtn();
+    }
   }
 
   onOrderLineChanged() {

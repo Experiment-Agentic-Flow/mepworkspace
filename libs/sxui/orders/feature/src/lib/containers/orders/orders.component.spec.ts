@@ -3110,4 +3110,27 @@ describe('OrdersComponent', () => {
       expect(component.erpJobCode).toEqual('1234');
     });
   });
+
+  describe('onOrderDetailsChanged', () => {
+    it('should enable save button from orderItemsCardComponent', () => {
+      fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
+      const orderItemsCardComponent = fixture.debugElement
+        .query(By.directive(OrderItemsCardComponent))
+        .injector.get(OrderItemsCardComponent);
+      component.orderItemsCardComponent = orderItemsCardComponent;
+      const enableSaveBtnSpy = spyOn(component.orderItemsCardComponent, 'enableSaveBtn');
+
+      component.onOrderDetailsChanged(mockOrder);
+
+      expect(orderDetailsChangedSpy).toHaveBeenCalled();
+      expect(enableSaveBtnSpy).toHaveBeenCalled();
+    });
+  });
+
 });
