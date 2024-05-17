@@ -31,7 +31,11 @@ describe('ContentListContainerComponent', () => {
   function setupFixture() {
     fixture = TestBed.createComponent(ContentListContainerComponent);
     component = fixture.componentInstance;
-    component.options = createContentListOptions({});
+    component.options = createContentListOptions({
+      listItemOptions: {
+        columnOptions: [{ caption: 'caption', dataField: 'dataField' }],
+      },
+    });
   }
 
   it('should create', () => {
@@ -48,6 +52,14 @@ describe('ContentListContainerComponent', () => {
     it('should throw an error if no options were provided', () => {
       setupFixture();
       component.options = null;
+
+      // Act
+      expect(() => fixture.detectChanges()).toThrow();
+    });
+
+    it('should throw an error if the list item options are missing column options', () => {
+      setupFixture();
+      component.options.listItemOptions.columnOptions = null;
 
       // Act
       expect(() => fixture.detectChanges()).toThrow();
@@ -169,7 +181,11 @@ describe('ContentListContainerComponent', () => {
     it('should be configured from the specified options', () => {
       setupFixture();
       const searchConfigs = [{ providerName: 'providerName' } as ContentSearchProviderConfig];
-      component.options.listItemOptions = { searchConfigs: searchConfigs } as ListItemOptions;
+      const columnOptions = [{ caption: 'caption', dataField: 'dataField' }];
+      component.options.listItemOptions = {
+        searchConfigs: searchConfigs,
+        columnOptions: columnOptions,
+      } as ListItemOptions;
       fixture.detectChanges();
 
       const addListItemComponent = addListItemViewQuery();
@@ -212,6 +228,17 @@ describe('ContentListContainerComponent', () => {
       // Assert
       const addListItemComponent = addListItemViewQuery();
       expect(addListItemComponent.isOpen).toBeTruthy();
+    });
+  });
+
+  describe('Import Items', () => {
+    it('should emit importItemsClicked event when the import items button is clicked', () => {
+      setupFixture();
+      fixture.detectChanges();
+
+      const emitSpy = jest.spyOn(component.importItemsClicked, 'emit');
+      component.onImportItemsClicked();
+      expect(emitSpy).toHaveBeenCalled();
     });
   });
 });

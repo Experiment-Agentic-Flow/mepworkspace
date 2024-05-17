@@ -1,4 +1,4 @@
-<div class="selector-container">
+<div class="selector-container" *ngIf="showSelectorFilter()">
     <modus-accordion class="selector-accordion">
         <modus-accordion-item expanded [headerText]=header class="selector-accordion">
             <mat-list [id]="filterId" role="list" class="selector-list">
