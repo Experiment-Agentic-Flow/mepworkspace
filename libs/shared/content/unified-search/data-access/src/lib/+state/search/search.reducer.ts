@@ -112,12 +112,17 @@ const reducer = createReducer<SearchState>(
       isSearching: true,
     };
   }),
-  on(ResultFilterActions.clearFiltersApplied, ResultFilterActions.clearSelectedFilter, (state) => {
-    return {
-      ...state,
-      pageNumber: 1,
-    };
-  })
+  on(
+    ResultFilterActions.resultFiltersApplied,
+    ResultFilterActions.clearFiltersApplied,
+    ResultFilterActions.clearSelectedFilter,
+    (state) => {
+      return {
+        ...state,
+        pageNumber: 1,
+      };
+    }
+  )
 );
 
 export function searchReducer(state: SearchState | undefined, action: Action) {

@@ -7,6 +7,7 @@ import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitPrimaryDrawingButtonComponent } from './components/split-primary-drawing-button/split-primary-drawing-button.component';
@@ -35,6 +36,7 @@ export const splitRoutes: Route[] = [
     DxTooltipModule,
     HcuiSplitPrimaryDrawingDataAccessModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
     RouterModule.forChild(splitRoutes),
