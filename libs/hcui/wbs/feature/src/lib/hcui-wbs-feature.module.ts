@@ -33,6 +33,7 @@ import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.com
 import { featureScopeFactory } from '@hcworkspace/shared/estimating/wbs/feature';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
+import { EstimateWbsGuard } from './services/estimate-wbs.guard';
 
 export const companyWbsRoutes: Route[] = [
   {
@@ -90,10 +91,14 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
     data: {
       featureFlagGuard: {
         name: 'TruEst_DEV_EstimateLevelWBS',
+        redirectTo: '/all-estimates',
+        useDefaultRedirect: false,
+      },
+      estimateWbsGuard: {
         redirectTo: '/all-estimates',
         useDefaultRedirect: false,
       },
@@ -103,11 +108,11 @@ export const estimateWbsRoutes: Route[] = [
         label: (breadcrumb, activatedRouteSnapshot) => {
           return activatedRouteSnapshot.data.breadcrumbData;
         },
-        showBreadcrumb: true
+        showBreadcrumb: true,
       },
     },
     resolve: {
-      breadcrumbData: EstimateWbsBreadcrumbResolver
+      breadcrumbData: EstimateWbsBreadcrumbResolver,
     },
   },
   {
@@ -131,7 +136,7 @@ export const estimateWbsRoutes: Route[] = [
     },
     resolve: {
       WbsNodesResolverService,
-      breadcrumbData: EstimateWbsBreadcrumbResolver
+      breadcrumbData: EstimateWbsBreadcrumbResolver,
     },
   },
 ];
@@ -171,7 +176,9 @@ export const estimateWbsRoutes: Route[] = [
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
   ],
-  providers: [{
+  providers: [
+    EstimateWbsGuard,
+    {
     provide: TRANSLOCO_SCOPE,
     useFactory: featureScopeFactory,
     multi: true,
