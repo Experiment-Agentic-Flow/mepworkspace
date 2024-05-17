@@ -30,6 +30,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
+  featureBatchDrawingVersioning$: Observable<boolean>;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -52,6 +53,7 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
+    this.featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

@@ -1,11 +1,11 @@
-<div id="overlayContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
-  <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('savedOverlays') }}</h3>
+<div id="overlayContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.savedOverlays'">
+  <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('title') }}</h3>
   <div class="header-row">
     <div id="nameHeader" class="list-header">{{ t('name') }}</div>
     <div id="useAsBackgroundHeader" class="list-header">{{ t('view') }}</div>
   </div>
 
-  <div class="list-container" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+  <div class="list-container">
     <dx-list
       #savedOverlaysList
       [dataSource]="overlaysForDrawing"
