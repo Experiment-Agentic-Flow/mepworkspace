@@ -100,6 +100,9 @@ describe('ProjectsComponent', () => {
         remoteOperations: false,
         wordWrapEnabled: false,
         hoverStateEnabled: false,
+        sorting: {
+          mode: ''
+        }
       };
     },
   };
@@ -343,6 +346,16 @@ describe('ProjectsComponent', () => {
         jasmine.objectContaining({
           paging: {
             pageSize: 100,
+          },
+        })
+      );
+    });
+
+    it('should allow sorting on single columns', () => {
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          sorting: {
+            mode: 'single',
           },
         })
       );
