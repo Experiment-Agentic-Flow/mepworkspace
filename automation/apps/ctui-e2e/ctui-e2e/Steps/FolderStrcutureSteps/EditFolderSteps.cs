@@ -2,6 +2,7 @@ using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
 
 namespace ctui_e2e
@@ -13,12 +14,14 @@ namespace ctui_e2e
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
     private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
+    private WaitHelper _waitHelper;
 
     public EditFolderSteps(WebDriverManager webDriverManager, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
     {
       _webDriverManager = webDriverManager;
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
+      _waitHelper = new WaitHelper(_webDriverManager);
     }
 
     [Given(@"the estimator adds a folder")]
@@ -30,6 +33,8 @@ namespace ctui_e2e
     [Given(@"the estimator selects a folder")]
     public void GivenTheEstimatorSelectsAFolder()
     {
+      _waitHelper.PowerNap("large");
+      _webDriverManager.WebDriver.Navigate().Refresh();
       _assembliesHelper.SelectFolder(0);
     }
 

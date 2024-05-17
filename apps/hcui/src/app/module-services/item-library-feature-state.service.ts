@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/item-library/feature';
-import { Observable, map } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryFeatureStateService extends StateService {
-  region$: Observable<Region>;
+  featureMigrateLegacyItems$: Observable<boolean>;
 
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {
+  constructor(private licenseFacade: LicenseFacade) {
     super();
 
-    this.region$ = this.applicationSettingsFacade.applicationSettings$.pipe(map((settings) => settings.region));
+    this.featureMigrateLegacyItems$ = this.licenseFacade.featureMigrateLegacyItems$;
   }
 }
