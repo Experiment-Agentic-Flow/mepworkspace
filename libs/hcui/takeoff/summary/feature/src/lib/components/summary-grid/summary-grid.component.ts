@@ -254,7 +254,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        this.mepGrid.dxGrid?.instance.refresh();
+        this.isGridLoadPanelDisabled = false;
+        this.cd.detectChanges();
+
+        this.mepGrid.dxGrid?.instance.refresh().then(() => {
+          this.isGridLoadPanelDisabled = true;
+          this.cd.detectChanges();
+        });
       });
   }
 
