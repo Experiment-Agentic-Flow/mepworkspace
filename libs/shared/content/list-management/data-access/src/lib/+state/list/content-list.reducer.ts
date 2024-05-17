@@ -70,12 +70,17 @@ export const contentListReducer = createReducer<ContentListState>(
     expandedListIds: [...state.expandedListIds, action.listId],
   })),
   on(ContentListActions.expandedListsLoadedSuccess, (state, action) => {
-    const lists = [...state.lists, ...action.loadedLists];
-    const contentListTreeState = state.contentListTreeStatesByCategory[state.categories.join()];
-    const selectedList = contentListTreeState
-      ? lists.find((list) => list.id === contentListTreeState.selectedListId)
-      : state.selectedList;
-    const expandedListIds = contentListTreeState ? contentListTreeState.expandedListIds : state.expandedListIds;
+    const lists = [...action.loadedLists];
+    let expandedListIds = [...state.expandedListIds];
+    let selectedList = lists.find((list) => list.id === state.selectedList?.id);
+    if (expandedListIds.length === 0 && selectedList === undefined) {
+      //current state was reset(loadLists action was dispatched)
+      const contentListTreeState = state.contentListTreeStatesByCategory[state.categories.join()];
+      if (contentListTreeState) {
+        selectedList = lists.find((list) => list.id === contentListTreeState.selectedListId);
+        expandedListIds = contentListTreeState.expandedListIds;
+      }
+    }
 
     return {
       ...state,
@@ -131,11 +136,23 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     isSpinnerVisible: true,
   })),
-  on(ContentListActions.listDeletedSuccess, (state) => ({
-    ...state,
-    selectedList: undefined,
-    isSpinnerVisible: false,
-  })),
+  on(ContentListActions.listDeletedSuccess, (state, action) => {
+    const deletedList = state.lists.find((list) => list.id === action.listId);
+    const descendants = getDescendants(state.lists, deletedList.id);
+    let expandedListIds = state.expandedListIds.filter(
+      (id) => !descendants.find((descendant) => descendant.id === id) && id !== deletedList.id
+    );
+    if (state.lists.filter((list) => list.parentId === deletedList.parentId).length === 1) {
+      expandedListIds = expandedListIds.filter((id) => id !== deletedList.parentId);
+    }
+
+    return {
+      ...state,
+      expandedListIds: expandedListIds,
+      selectedList: undefined,
+      isSpinnerVisible: true,
+    };
+  }),
   on(ContentListActions.listDeletedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
@@ -144,6 +161,19 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     isSpinnerVisible: true,
   })),
+  on(ContentListActions.listMovedSuccess, (state, action) => {
+    const movedList = state.lists.find((list) => list.id === action.listId);
+    const expandedListIds =
+      state.lists.filter((list) => list.parentId === movedList.parentId).length === 1
+        ? state.expandedListIds.filter((id) => id !== movedList.parentId)
+        : state.expandedListIds;
+
+    return {
+      ...state,
+      expandedListIds: expandedListIds,
+      isSpinnerVisible: true,
+    };
+  }),
   on(ContentListActions.listMovedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
@@ -173,17 +203,6 @@ export const contentListReducer = createReducer<ContentListState>(
     isSpinnerVisible: false,
   })),
   on(ContentListActions.listRenamedFailure, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
-  })),
-  on(ContentListActions.listsReloadedSuccess, (state, action) => ({
-    // TODO: selectedList and expandedListIds should be cleared,
-    // otherwise when loadLists will be called again an inconsistent state of the lists will be stored in contentListTreeStatesByCategory
-    ...state,
-    lists: action.loadedLists,
-    isSpinnerVisible: false,
-  })),
-  on(ContentListActions.listsReloadedFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   }))

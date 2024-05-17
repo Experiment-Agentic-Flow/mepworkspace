@@ -10,7 +10,6 @@ import {
   ListCategories,
   ReplaceAssemblyRequest,
   ItemSourceType,
-  AssemblyItemUpdate,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -360,7 +359,30 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.searchForItems({ assemblyItems: assemblyItems }));
   });
 
-  
+  it('updateAssemblyItems should dispatch updateAssemblyItems action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyItems: AssemblyItemUi[] = [
+      {
+        id: '1',
+        itemDescription: 'Item 1',
+        sourceId: 'sourceId1',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
+        quantity: 1,
+        frequency: 2,
+        size: 'small',
+        price: 10,
+        labor: 5,
+        priceUnit: 2,
+        laborUnit: 1
+      }
+    ];
+
+    subject.updateAssemblyItems(assemblyItems);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItems({ assemblyItems: assemblyItems }));
+  });
 
   describe('deleteAssemblyItem', () => {
     it('should dispatch an action to delete assembly item', () => {
@@ -380,22 +402,6 @@ describe('AssembliesFacade', () => {
       subject.updateAssemblyItem('1', 10);
 
       expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItem({ id: '1', quantity: 10 }));
-    });
-  });
-
-  describe('updateAssemblyItemNew', () => {
-    it(`should dispatch an action to update item quantity `, () => {
-      const subject = TestBed.inject(AssembliesFacade);
-      const assemblyUpdate : AssemblyItemUpdate = {
-        id: '1',
-        quantity: 10.23,
-        frequency: 1.23,
-        calculationBase: CalculationBaseType.Absolute,
-      };
-
-      subject.updateAssemblyItemNew(assemblyUpdate);
-
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.updateAssemblyItemNew({assemblyItemUpdate: assemblyUpdate}));
     });
   });
 
