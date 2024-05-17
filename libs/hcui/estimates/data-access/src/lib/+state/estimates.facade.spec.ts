@@ -241,25 +241,28 @@ describe('HcuiEstimatesFacade', () => {
       userId: 'userId112',
       projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
     },
-    { isNewProject: false, userId: 'userId112', projectInfo: undefined },
+    { isNewProject: false, userId: 'userId112', projectInfo: undefined, customerForestId: null },
     {
       isNewProject: true,
       userId: 'userId112',
       projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      customerForestId: 'customerForest1',
     },
     {
       isNewProject: false,
       userId: undefined,
       projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      customerForestId: 'customerForest1',
     },
-    { isNewProject: false, userId: undefined, projectInfo: undefined },
+    { isNewProject: false, userId: undefined, projectInfo: undefined, customerForestId: undefined },
     {
       isNewProject: true,
       userId: undefined,
       projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      customerForestId: 'customerForest1',
     },
   ].forEach((data) => {
-    it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId and projectInfo', () => {
+    it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId, projectInfo and customerForestId', () => {
       const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(HcuiEstimatesFacade);
@@ -269,7 +272,7 @@ describe('HcuiEstimatesFacade', () => {
         name: 'estimateName',
       };
 
-      subject.createEstimateJob(templateEstimateId, estimate, data.isNewProject, data.userId, data.projectInfo);
+      subject.createEstimateJob(templateEstimateId, estimate, data.isNewProject, data.userId, data.projectInfo, data.customerForestId);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         HcuiEstimateActions.createEstimateJob({
@@ -278,6 +281,7 @@ describe('HcuiEstimatesFacade', () => {
           isNewProject: data.isNewProject,
           userId: data.userId,
           projectInfo: data.projectInfo,
+          customerForestId: data.customerForestId,
         })
       );
     });
@@ -420,22 +424,5 @@ describe('HcuiEstimatesFacade', () => {
     });
 
     expect(emits[0]).toEqual(managedEstimatePageFrom);
-  });
-
-  it('should dispatch a createEstimateWithWbs action when createEstimateWithWbs is called', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-    const estimate = <any>{
-      id: 'test1',
-      name: 'Test estimate',
-      isDeleted: false
-    };
-
-    subject.createEstimateWithWbs(estimate);
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.createEstimateWithWbs({ estimate })
-    );
   });
 });

@@ -173,8 +173,9 @@ describe('HcuiEstimatesEffects', () => {
         isNewProject: false,
         projectInfo: { projectId: '11' },
         userId: '123',
+        customerForestId: null
       },
-      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' }, userId: '123' },
+      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' }, userId: '123', customerForestId: 'customerForest1' },
     ].forEach((data) => {
       it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successfully', () => {
         const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
@@ -192,12 +193,13 @@ describe('HcuiEstimatesEffects', () => {
             isNewProject: data.isNewProject,
             projectInfo: data.projectInfo,
             userId: data.userId,
+            customerForestId: data.customerForestId
           }),
         });
 
         expect(subject.createEstimateJob$).toBeObservable(cold(''));
         expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
-        expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+        expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo, data.customerForestId);
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
       });
     });
@@ -220,7 +222,7 @@ describe('HcuiEstimatesEffects', () => {
       });
 
       expect(subject.createEstimateJob$).toBeObservable(cold(''));
-      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, false, undefined);
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, false, undefined, undefined);
     });
 
     it('should call estimate data service and return createEstimateFailed in case of an error', () => {
