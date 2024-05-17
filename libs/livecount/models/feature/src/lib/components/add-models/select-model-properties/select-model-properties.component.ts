@@ -1,6 +1,4 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -42,10 +40,6 @@ export class SelectModelPropertiesComponent {
 
   onContinueToAddProperties() {
     this.continue.emit(this.selectedProperties);
-  }
-
-  addModels() {
-    this.close.emit();
   }
 
   propertyChanged(property, event) {
