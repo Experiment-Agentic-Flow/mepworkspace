@@ -58,8 +58,8 @@ export class WbsEffects {
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, featureNewCompanyWBSPage]) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
         if(!featureNewCompanyWBSPage) {
           return this.organizerService.listTrees(customerForestId).pipe(
@@ -97,7 +97,7 @@ export class WbsEffects {
                 const treesToCreate: { treeId: string; treeName: string }[] = [];
                 action.referenceTreeIdNameList.forEach((referenceTree) => {
                   if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
-                    if(referenceTree.treeName == 'Work Breakdown') {
+                    if(featureEstimateLevelWBS && referenceTree.treeName == 'Work Breakdown') {
                       return;
                     }
                     treesToCreate.push(referenceTree);
@@ -140,17 +140,17 @@ export class WbsEffects {
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, featureNewCompanyWBSPage]) => {
-        //exclude the "Work Breakdown" tree from the list of trees to be created
-        const referenceTreesWithoutBase = action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown');
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {    
+        //exclude the "Work Breakdown" tree from the list of trees to be created if the featureEstimateLevelWBS is enabled
+        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown'): action.referenceTreeIdNameList ;
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
-        const firstTreeInForest = referenceTreesWithoutBase[0];
+        const firstTreeInForest = referenceTrees[0];
         let additionalTreesForForest: { treeId: string; treeName: string }[];
-        if (referenceTreesWithoutBase.length > 1) {
-          additionalTreesForForest = referenceTreesWithoutBase.slice(1, referenceTreesWithoutBase.length);
+        if (referenceTrees.length > 1) {
+          additionalTreesForForest = referenceTrees.slice(1, referenceTrees.length);
         }
 
         const customerForest = `${this.WBS_CUSTOMER_KEY}_${action.customerId}`;
@@ -183,7 +183,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: referenceTreesWithoutBase,
+                    referenceTreeIdNameList: referenceTrees,
                   })
                 );
               }
@@ -211,7 +211,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: referenceTreesWithoutBase,
+                    referenceTreeIdNameList: referenceTrees,
                   })
                 );
               }
@@ -453,8 +453,8 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, companySettings, featureNewCompanyWBSPage]) => {
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, companySettings, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         const treesToCreate: { treeId: string; treeName: string }[] = [];
         if(!featureNewCompanyWBSPage) {
           return this.organizerService.listTrees(action.forestId).pipe(
@@ -493,7 +493,7 @@ export class WbsEffects {
             map((result) => {
               action.referenceTreeIdNameList.forEach((referenceTree) => {
                 if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
-                  if(referenceTree.treeName == 'Work Breakdown') {
+                  if(featureEstimateLevelWBS && referenceTree.treeName == 'Work Breakdown') {
                     return;
                   }
                   treesToCreate.push(referenceTree);
