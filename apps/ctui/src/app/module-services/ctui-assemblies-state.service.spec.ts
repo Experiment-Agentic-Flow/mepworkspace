@@ -5,8 +5,8 @@ import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
-import { CtuiAssembliesStateServiceOld as CtuiAssembliesStateService } from './ctui-assemblies-state.service';
-import { ContentProviderFactoryOld } from '../services/factories/content-provider-old.factory';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { CtuiAssembliesStateService } from './ctui-assemblies-state.service';
 
 describe('CtuiAssembliesStateService', () => {
   let licenseFacade: LicenseFacade;
@@ -29,7 +29,7 @@ describe('CtuiAssembliesStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         CtuiAssembliesStateService,
-        { provide: ContentProviderFactoryOld, useValue: {} },
+        { provide: ContentProviderFactory, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         { provide: LicenseFacade, useValue: licenseFacade },
