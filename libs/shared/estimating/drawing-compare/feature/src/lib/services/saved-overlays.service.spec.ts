@@ -15,7 +15,7 @@ describe('SavedOverlaysService', () => {
   });
 
   it('closeOverlayClicked should emit up', () => {
-    spyOn(savedOverlaysService.notifyOverlayClosed$, 'next');
+    jest.spyOn(savedOverlaysService.notifyOverlayClosed$, 'next');
 
     savedOverlaysService.closeOverlayClicked();
 

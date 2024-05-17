@@ -63,7 +63,6 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
-import { DistributorsGuard } from './services/guards/distributors.guard';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -296,7 +295,7 @@ const appRoutes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, DistributorsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
       distributorGuard: {

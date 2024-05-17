@@ -8,7 +8,7 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, of } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
@@ -30,6 +30,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
+  featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
 
   constructor(
     private licenseFacade: LicenseFacade,
