@@ -51,13 +51,19 @@ export class CompanyWbsComponent {
       this.wbsStateService.companySettings$,
       this.wbsStateService.featureProFixedWBS$,
       this.wbsStateService.featureHvacIndustry$,
+      this.wbsStateService.featureEstimateLevelWBS$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
     ]).pipe(
       takeUntilDestroyed(),
-      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled]) => {
-        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
+      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled, featureEstimateLevelWBS]) => {
+        if(!featureEstimateLevelWBS) {
+          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
 
         return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
+        }
+        else{
+          return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled))
+        }   
       })
     ).subscribe((companyCategories) => {
       this.isTranslationLoaded$ = of(true);
