@@ -115,9 +115,9 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
-    }
+      const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
+    } 
     if (dialogConstants.includes(item.itemName)) {
       let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);

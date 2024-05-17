@@ -6,12 +6,10 @@ import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
-import { Observable, of } from 'rxjs';
-import {
-  AddFamilyInformationReturnCodes,
-  InputData,
-} from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Observable, of } from "rxjs";
+import { AddFamilyInformationReturnCodes, InputData } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+
 
 @Injectable({
   providedIn: 'root',
@@ -24,10 +22,10 @@ export class FamilyInformationService {
     return of('OK');
   }
 
-  public saveFamilyInformationInXml(item: Item): Observable<AddFamilyInformationReturnCodes> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]);
-    return of(result as AddFamilyInformationReturnCodes);
-  }
+    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+        const result = this.messageHandler.sendRequest(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]);
+        return of(result as AddFamilyInformationReturnCodes);
+    }
 
   public changeDialogDimensions(height: number): Observable<string> {
     this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [height]);

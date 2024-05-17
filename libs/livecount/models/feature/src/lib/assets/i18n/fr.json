@@ -20,6 +20,11 @@
       "cancel": "Annuler",
       "close": "Fermer",
       "delete": "Supprimer",
+      "continue": "Continuer",
+      "selectItemTypes":{
+        "title": "Sélectionnez les types d'éléments",
+        "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
+      }, 
       "selectContextMenu": {
         "all": "Tous"
       },

@@ -39,6 +39,7 @@ import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -293,13 +294,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Edit: {
-        item.isFromEdit = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromEdit = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
-        item.isFromDuplicate = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromDuplicate = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Delete: {

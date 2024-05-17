@@ -155,7 +155,7 @@ describe('ElectricalToolbeltComponent', () => {
 
     expect(spy).toHaveBeenCalledWith(item.itemName, dockedState.selectedSystem);
   });
-  
+
   it('should show SysquePopup for other item names', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
