@@ -13,6 +13,7 @@ import { DeleteItemReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/mode
 import { AddFamilyInformationTypeDialog} from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { SysqueElectricalState } from "libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state";
 import { DockableDrawingObject } from "libs/sysque/toolbelt/feature/src/lib/models/dockable-drawing-object";
+import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 
 export interface ICategoryScopeFacade {
     windowKey : BehaviorSubject<string>;
@@ -29,7 +30,7 @@ export interface ICategoryScopeFacade {
     updateLocalStorage(key:string,value:any): void;
     getLocalStorageUpdateForCopiedItems(): string[];
     deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes;
-    getAddFamilyInformationDialogType(item: Item): void
+    getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
     createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
     sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
 }

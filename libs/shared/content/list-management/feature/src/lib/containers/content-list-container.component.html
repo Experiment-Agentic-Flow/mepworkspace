@@ -1,6 +1,6 @@
 <div class="content-list-container">
   <as-split direction="horizontal" class="horizontal-splitter-container">
-    <as-split-area [size]="25" [minSize]="25">
+    <as-split-area [size]="20" [minSize]="20">
       <as-split direction="vertical">
         <as-split-area>
           <mep-content-list-tree class="content-list-tree"
@@ -12,13 +12,14 @@
       </as-split>
     </as-split-area>
 
-    <as-split-area [size]="75" [minSize]="25">
+    <as-split-area [size]="80" [minSize]="50">
       <mep-content-list-items-grid
         (addItemClicked)="onAddListItemClicked()"
         id="contentListGrid"
         class="content-list-grid"
         [listItemOptions]="options.listItemOptions"
         (itemEditingChanged)="onItemEditingChanged($event)"
+        (importItemsClicked)="onImportItemsClicked()"
       ></mep-content-list-items-grid>
     </as-split-area>
   </as-split>

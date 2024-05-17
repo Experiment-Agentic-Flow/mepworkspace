@@ -1,0 +1,31 @@
+<div class="content-wrapper" *transloco="let t; read: 'itemLibrary.importItems'">
+  <div class="description-area">
+    {{ t('description') }}
+  </div>
+  <div class="upload-area">
+    <div id="dropZone" class="dropZone-upload-area">
+      <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
+      <div id="dropZoneMessageArea">
+        <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
+        <span class="upload-area-browse-message">{{ t('uploadAreaBrowseMessage') }}</span>
+        <span>{{ t('uploadAreaUploadMessage') }}</span>
+      </div>
+    </div>
+    <dx-file-uploader
+      #fileUploader
+      dialogTrigger="#dropZone"
+      dropZone="#dropZone"
+      [multiple]="false"
+      accept=".json"
+      [visible]="false"
+    ></dx-file-uploader>
+  </div>
+  <div class="buttons-area">
+    <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
+      {{ t('cancel') }}
+    </button>
+    <button id="import" class="theme-button-primary btn-primary" [disabled]="true">
+      {{ t('import') }}
+    </button>
+  </div>
+</div>

@@ -1,19 +1,4 @@
 <div id="models-container" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="small" mepSpinnerPosition="centre">
-  <dx-popup
-    *transloco="let t; read: 'modelsFeature'"
-    id="addModelsModalId"
-    [(visible)]="isAddModelsModalVisible"
-    [width]="'700px'"
-    [height]="'auto'"
-    [dragEnabled]="false"
-    [showCloseButton]="false"
-    [hideOnOutsideClick]="false"
-    [showTitle]="true"
-    title="{{ t('newModelList.addModel') }}"
-    [wrapperAttr]="{ class: 'add-model-dialog' }"
-  >
-    <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()"></mep-add-models>
-  </dx-popup>
-
+  <mep-add-models *ngIf="isAddModelsModalVisible" (close)="toggleAddModelModal()"></mep-add-models>
   <mep-grid id="newModelListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>

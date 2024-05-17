@@ -5,7 +5,6 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { MenuDefinition } from './menu-definition';
 
@@ -17,7 +16,6 @@ export class MenuProjectsConfig {
   constructor(
     private menuDefinition: MenuDefinition,
     private projectsFacade: ProjectsFacade,
-    private myDistributorsMenuService: MyDistributorsMenuService,
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService
   ) {
@@ -45,15 +43,14 @@ export class MenuProjectsConfig {
       estimatesLink$,
       attachmentsLink$,
       this.allEstimatesService.allEstimatesManagement$,
-      this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
-      map(([estimates, attachments, allEstimates, distributorManagement, myContentManagement]) => {
+      map(([estimates, attachments, allEstimates, myContentManagement]) => {
         const menuTopItems: Menu[] = [].concat(allEstimates, projects, estimates, attachments);
 
         const menuBottomItems: Menu[] = [].concat(
           myContentManagement,
-          distributorManagement,
+          this.menuDefinition.myDistributors(),
           this.menuDefinition.contacts()
         );
 

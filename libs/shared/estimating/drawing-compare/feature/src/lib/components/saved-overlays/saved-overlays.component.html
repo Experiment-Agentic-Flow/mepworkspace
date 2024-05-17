@@ -1,0 +1,34 @@
+<div id="overlayContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.savedOverlays'">
+  <h3 class="subtitle" id="drawingComparePanelHeaderSubtitle">{{ t('title') }}</h3>
+  <div class="header-row">
+    <div id="nameHeader" class="list-header">{{ t('name') }}</div>
+    <div id="useAsBackgroundHeader" class="list-header">{{ t('view') }}</div>
+  </div>
+
+  <div class="list-container">
+    <dx-list
+      #savedOverlaysList
+      [dataSource]="overlaysForDrawing"
+      (onSelectionChanged)="onSelectionChanged($event)"
+      [selectionMode]="single"
+      [activeStateEnabled]="true"
+      itemTemplate="item"
+      [(selectedItemKeys)]="selectedKeys"
+    >
+      <div *dxTemplate="let item of 'item'">
+        <div class="saved-overlay">
+          <div>{{ item.name }}</div>
+          <mep-toggle-button
+            id="{{ 'savedOverlayToggle_' + item.id }}"
+            class="overlay-toggle-button"
+            [value]="item.id === currentToggledOnId"
+            (valueChanged)="onToggleValueChanged($event, item.id)"
+            (toggleClick)="onToggleClick($event, item.id)"
+          >
+          <!-- [value]="item.useAsBackground" -->
+          </mep-toggle-button>
+        </div>
+      </div>
+    </dx-list>
+  </div>
+</div>

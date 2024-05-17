@@ -88,6 +88,7 @@ describe('CoreTakeoffReducer', () => {
       TakeoffPanelAction.panelCancelled,
       CoreTakeoffAction.takeoffCommitSuccess,
       CoreTakeoffAction.takeoffEditSuccess,
+      TakeoffPanelAction.panelClosed,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = generatePopulateState(state);
