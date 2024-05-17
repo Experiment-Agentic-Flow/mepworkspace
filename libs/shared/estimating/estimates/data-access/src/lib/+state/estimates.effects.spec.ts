@@ -16,11 +16,11 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { Action } from '@ngrx/store';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { Action } from '@ngrx/store';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<Action>;
@@ -60,6 +60,7 @@ describe('EstimatesEffects', () => {
 
     projectsFacade = MockService(ProjectsFacade);
     spyOnAllFunctions(projectsFacade);
+    projectsFacade.allUserProjects$ = of([] as ProjectResponse[]);
 
     projectsApi = MockService(ProjectsApi, {
       deletedProjectsIds$: of([]),
@@ -594,6 +595,142 @@ describe('EstimatesEffects', () => {
       );
     });
 
+    it('should not set projectName if the selectedEstimateProjectId is the same as the projectId of the editEstimate action', () => {
+      const editedEstimateResponse = of({
+        id: 'estimate-id-1',
+        name: 'name',
+        projectId: 'project-id-1',
+        projectName: 'project1',
+        hasAccessToProject: false,
+      } as Estimate);
+      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      projectsFacade.allUserProjects$ = of([
+        {
+          id: 'project-id-1',
+          name: 'projectName',
+        } as ProjectResponse,
+      ] as ProjectResponse[]);
+      estimatesFacade.selectedEstimate$ = of({ projectId: 'project-id-1' } as Estimate);
+
+      effects = TestBed.inject(EstimatesEffects);
+
+      actions$ = of(
+        EstimateActions.editEstimate({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+          } as Estimate,
+        })
+      );
+
+      const emits = [];
+      effects.editEstimate$.subscribe((res) => emits.push(res));
+      expect(emits[0]).toEqual(
+        EstimateActions.editEstimateSuccess({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+            projectId: 'project-id-1',
+            projectName: 'project1',
+            hasAccessToProject: false,
+          } as Estimate,
+        })
+      );
+    });
+
+    it('should add projectName and set hasAccessToProject on true if the project related to the edited estimate belongs to the user', () => {
+      const editedEstimateResponse = of({
+        id: 'estimate-id-1',
+        name: 'name',
+        projectId: 'project-id-1',
+        projectName: 'project-name-11',
+        hasAccessToProject: false,
+      } as Estimate);
+      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      projectsFacade.allUserProjects$ = of([
+        {
+          id: 'project-id-1',
+          name: 'project-name-1',
+        },
+        {
+          id: 'project-id-2',
+          name: 'project-name-2',
+        },
+      ] as ProjectResponse[]);
+      estimatesFacade.selectedEstimate$ = of({ projectId: 'selected-project-id' } as Estimate);
+
+      effects = TestBed.inject(EstimatesEffects);
+
+      actions$ = of(
+        EstimateActions.editEstimate({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+          } as Estimate,
+        })
+      );
+      const emits = [];
+      effects.editEstimate$.subscribe((res) => emits.push(res));
+      expect(emits[0]).toEqual(
+        EstimateActions.editEstimateSuccess({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+            projectId: 'project-id-1',
+            projectName: 'project-name-1',
+            hasAccessToProject: true,
+          } as Estimate,
+        })
+      );
+    });
+
+    it(`should add translated projectName 'notInvitedToProject' and set access to project on false if the project related to the updated estimate does not belong to the user`, () => {
+      const editedEstimateResponse = of({
+        id: 'estimate-id-1',
+        name: 'name',
+        projectId: 'project-id-1',
+        hasAccessToProject: false,
+      } as Estimate);
+      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      projectsFacade.allUserProjects$ = of([
+        {
+          id: 'project-id-2',
+          name: 'project-name-2',
+        },
+      ] as ProjectResponse[]);
+      estimatesFacade.selectedEstimate$ = of({ projectId: 'selected-project-id' } as Estimate);
+      effects = TestBed.inject(EstimatesEffects);
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate')
+        .withArgs('mepEstimates.notInvitedToProject')
+        .and.returnValue('Not Invited to Project');
+
+      actions$ = of(
+        EstimateActions.editEstimate({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+            projectId: 'project-id-1',
+            hasAccessToProject: false,
+          } as Estimate,
+        })
+      );
+
+      const emits = [];
+      effects.editEstimate$.subscribe((res) => emits.push(res));
+      expect(emits[0]).toEqual(
+        EstimateActions.editEstimateSuccess({
+          estimate: {
+            id: 'estimate-id-1',
+            name: 'name',
+            projectId: 'project-id-1',
+            projectName: 'Not Invited to Project',
+            hasAccessToProject: false,
+          } as Estimate,
+        })
+      );
+    });
+
     it('should emit an error action when there has been error editing an estimate', () => {
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(estimateDataService, 'updateEstimate').and.returnValue(createEstimateResponse);
@@ -796,110 +933,6 @@ describe('EstimatesEffects', () => {
       effects.deleteEstimate$.subscribe();
 
       expect(serviceSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('addProjectDetailsToEditedEstimate$', () => {
-    it('should do nothing if the estimatesFacade.selectedEstimateProjectId is the same as the projectId of the estimate from EstimateActions.editEstimateSuccess', () => {
-      projectsFacade.allUserProjects$ = of([] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('project-id-1');
-
-      const subject = TestBed.inject(EstimatesEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(cold('-'));
-    });
-
-    it('should add projectName and set hasAccessToProject on true if the project related to the updated estimate belongs to the user', () => {
-      projectsFacade.allUserProjects$ = of([
-        {
-          id: 'project-id-1',
-          name: 'project-name-1',
-        },
-        {
-          id: 'project-id-2',
-          name: 'project-name-2',
-        },
-      ] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-
-      const subject = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(
-        hot('a', {
-          a: EstimateActions.addProjectDetailsToEditedEstimate({
-            estimate: {
-              id: 'estimate-id-1',
-              name: 'name',
-              projectId: 'project-id-1',
-              projectName: 'project-name-1',
-              hasAccessToProject: true,
-            } as Estimate,
-          }),
-        })
-      );
-    });
-
-    it(`should add translated projectName 'notInvitedToProject' and set access to project on false if the project related to the updated estimate does not belong to the user`, () => {
-      projectsFacade.allUserProjects$ = of([
-        {
-          id: 'project-id-2',
-          name: 'project-name-2',
-        },
-      ] as ProjectResponse[]);
-      estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
-      const subject = TestBed.inject(EstimatesEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
-
-      actions$ = hot('a', {
-        a: EstimateActions.editEstimateSuccess({
-          estimate: {
-            id: 'estimate-id-1',
-            name: 'name',
-            projectId: 'project-id-1',
-          } as Estimate,
-        }),
-      });
-
-      expect(subject.addProjectDetailsToEditedEstimate$).toBeObservable(
-        hot('a', {
-          a: EstimateActions.addProjectDetailsToEditedEstimate({
-            estimate: {
-              id: 'estimate-id-1',
-              name: 'name',
-              projectId: 'project-id-1',
-              projectName: 'Not Invited to Project',
-              hasAccessToProject: false,
-            } as Estimate,
-          }),
-        })
-      );
     });
   });
 });

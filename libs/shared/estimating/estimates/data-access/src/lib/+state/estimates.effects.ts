@@ -32,7 +32,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             if (projects && projects.length > 0) {
               allEstimates = this.updateProjectDetailsForEstimates(estimatesList, projects);
             }
-
+            
             return EstimateActions.loadAllEstimatesInfoSuccess({ estimates: allEstimates });
           }),
           catchError((error) => {
@@ -89,11 +89,20 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$),
-      switchMap(([action, selectedEstimate]) => {
+      withLatestFrom(
+        this.estimatesFacade.selectedEstimate$,
+        this.projectsFacade.allUserProjects$,
+      ),
+      switchMap(([action, selectedEstimate, allUserProjects]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
           mergeMap((estimate: Estimate) => {
-            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate })];
+            let updatedEstimate = estimate;
+            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate.projectId) {
+              let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
+              updatedEstimate = { ...estimate, ...projectEstimate };
+            }
+
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: updatedEstimate })];
             if (
               action.estimate.region === 'US' &&
               action.estimate.industry === DiscriminatorIndustry.Mechanical &&
@@ -118,19 +127,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             return of(EstimateActions.editEstimateFailure({ error }));
           })
         );
-      })
-    )
-  );
-
-  addProjectDetailsToEditedEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.editEstimateSuccess),
-      withLatestFrom(this.projectsFacade.allUserProjects$, this.estimatesFacade.selectedEstimateProjectId$),
-      filter(([action, _, selectedEstimateProjectId]) => action.estimate.projectId !== selectedEstimateProjectId),
-      map(([action, allUserProjects, _]) => {
-        let estimateWithProjectDetails = this.setProjectDetailsOnEstimate(action.estimate, allUserProjects);
-
-        return EstimateActions.addProjectDetailsToEditedEstimate({ estimate: estimateWithProjectDetails });
       })
     )
   );

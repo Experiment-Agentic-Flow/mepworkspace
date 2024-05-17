@@ -161,15 +161,6 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-  on(EstimateActions.addProjectDetailsToEditedEstimate, (state, action) => {
-    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
-      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
-    );
-    return {
-      ...state,
-      allEstimatesInfo: updatedAllEstimatesInfo,
-    };
-  }),
   on(EstimateActions.selectPhysicalDrawing, (state, action) => ({
     ...state,
     selectedPhysicalDrawingId: action.drawingId,
