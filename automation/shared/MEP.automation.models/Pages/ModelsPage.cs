@@ -14,25 +14,29 @@ namespace liveCount_e2e.Pages.Models
 
     #region // By Locators
 
-    private By _byAddModelsButton = By.Id("add-models-button");
-    private By _byAddModelsConfirmButton = By.Id("add-models-confirm");
-    private By _byModelFilesAddModelsDialog = By.CssSelector("label[class=\"file-item-label\"]");
+    private By _byAddModelButton = By.Id("add-models-button");
+    private By _byAddModelConfirmButton = By.Id("add-models-confirm");
+    private By _byAddModelContinueButton = By.Id("continue-confirm");
+    private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
-    private By _byRootFolderAddModelsDialog = By.ClassName("root-folder");
+    private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
+
 
     #endregion // By Locators
 
     #region // Methods
 
-    public void ClickAddModelsButton() => ActionsHelper.Click(_byAddModelsButton);
+    public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
 
-    public void ClickAddModelsConfirmButton() => ActionsHelper.Click(_byAddModelsConfirmButton);
+    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
+
+    public void ClickAddModelContinueButton() => ActionsHelper.Click(_byAddModelContinueButton);
 
     public string ReturnModelName(int index) => ActionsHelper.ReturnText(_byModelNameCell, index);
 
-    public void SelectAModelFileFromAddModelsDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelsDialog, index);
+    public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
 
-    public void SelectRootFolderAddModelsDialog() => ActionsHelper.Click(_byRootFolderAddModelsDialog);
+    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
 
     public void WaitForModelNameToBeVisible(string modelName)
     {

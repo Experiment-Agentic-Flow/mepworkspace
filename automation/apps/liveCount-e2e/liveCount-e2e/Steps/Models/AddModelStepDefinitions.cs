@@ -49,13 +49,13 @@ namespace liveCount_e2e.Steps.Models
     public void GivenCreatedAJobWithinANewlyCreatedProjectAndUploadedAModelFileToTheDocumentManager()
     {
       //_projectHelper.DeleteAllProjects();
-      _modelsSetupHelper.CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(_modelFiles.ElementTest);
+      _modelsSetupHelper.CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(_modelFiles.RevitBasicSampleProject);
     }
 
     [Then(@"the model is added to the Job")]
     public void ThenTheModelIsAddedToTheJob()
     {
-      Assert.Equal(_modelFiles.ElementTest + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
+      Assert.Equal(_modelFiles.RevitBasicSampleProject + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
     }
 
     [Then(@"the toast message is displayed")]
@@ -64,22 +64,23 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects the model file from the Document Manager, and clicks the Add Models button in the Add Models dialog")]
-    public void WhenSelectsTheModelFileFromTheDocumentManagerAndClicksTheAddModelsButtonInTheAddModelsDialog()
+    [When(@"selects a model file, chooses the Item Types, and clicks the Continue button in the Add Model dialog")]
+    public void WhenSelectsAModelFileSelectsTheItemTypesAndClicksTheContinueButtonInTheAddModelDialog()
     {
-      // Select the model file from the Document Manager
+      // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
-      _modelsPage.SelectRootFolderAddModelsDialog();
-      _modelsPage.SelectAModelFileFromAddModelsDialog(0);
+      _modelsPage.SelectRootFolderAddModelDialog();
+      _modelsPage.SelectAModelFileFromAddModelDialog(0);
 
-      // Click the Confirm button
+      // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
-      _modelsPage.ClickAddModelsConfirmButton();
-      _toastsPage.WaitForVisibilityOfToastMessage();
+      _modelsPage.ClickAddModelContinueButton();
+
+      //_toastsPage.WaitForVisibilityOfToastMessage();
     }
 
-    [When(@"the estimator opens the recently created Job, and clicks the Add Models button in the Models page")]
-    public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelsButtonInTheModelsPage()
+    [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
+    public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
     {
       // Navigate to Jobs page and open the first job
       _webDriverManager.WebDriver.Navigate().Back();
@@ -87,7 +88,7 @@ namespace liveCount_e2e.Steps.Models
 
       // Navigate to Models page and click the Add Models button
       _modelsSetupHelper.ClickModelsLink();
-      _modelsPage.ClickAddModelsButton();
+      _modelsPage.ClickAddModelButton();
     }
   }
 }
