@@ -74,6 +74,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
+  customerForest?: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -167,6 +168,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
+
+    this.estimateStateService.customerForest$.pipe(take(1)).subscribe((customerForest) => this.customerForest = customerForest);
   }
 
   private storeSelectedIndustry() {
@@ -334,8 +337,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+
+    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+    }
   }
 
   mapViewModelToFormFields() {
@@ -554,12 +560,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
+    let customerForestId: string = undefined;
+    if(this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      customerForestId = this.customerForest;
+    }
+
     this.estimateFacade.createEstimateJob(
       this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,
-      projectInfo
+      projectInfo,
+      customerForestId
     );
 
     this.storeSelectedIndustry();

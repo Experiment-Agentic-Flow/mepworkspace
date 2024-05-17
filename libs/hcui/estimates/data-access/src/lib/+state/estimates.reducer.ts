@@ -122,7 +122,11 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-  on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
+  on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({
+    ...state,
+    loaded: false,
+    isSpinnerVisible: false
+  })),
   on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({
     ...state,
     allEstimatesInfo: action.allEstimates,
@@ -169,18 +173,13 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
     const loadedEstimates = [action.estimate];
-
     return {
       ...state,
       loadedEstimates: [...loadedEstimates],
       selectedEstimateLoaded: true,
     };
   }),
-  on(HcuiEstimateActions.createEstimateWithWbs, (state, action) => ({
-    ...state,
-    isSpinnerVisible: true
-  })),
-  on(HcuiEstimateActions.failedEstimateWithWbsCreation, (state, action) => ({
+  on(HcuiEstimateActions.loadEstimatesByProjectId, (state) => ({
     ...state,
     isSpinnerVisible: false
   })),
