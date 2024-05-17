@@ -65,6 +65,7 @@ describe('SummaryGridUkConfig', () => {
       'drawingId',
       'itemDescription',
       'sizeString',
+      'componentProperties.installationType',
       'manufacturer',
       'componentProperties.material',
       'componentProperties.color',
