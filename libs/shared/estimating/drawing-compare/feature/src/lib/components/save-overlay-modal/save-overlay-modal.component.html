@@ -1,4 +1,4 @@
-<div id="modalContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+<div id="modalContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.saveOverlayModal'">
   <form id="modalForm">
     <div id="modalBody">
       <div class="form-group">
@@ -17,7 +17,7 @@
           [sourceListToCompare]="data.existingOverlays$"
           [ignoreInitialItemName]="true"
         />
-        <div *ngIf="overlayName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
+        <div *ngIf="overlayName?.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
           {{ t('saveOverlayUniqueName') }}
       </div>
       </div>
@@ -29,14 +29,14 @@
         class="btn btn-secondary modalButton"
         (click)="data.secondaryCallback(data)"
       >
-        {{ data.cancel }}
+        {{ data?.cancel }}
       </button>
       <button
         id="modalSubmit"
         type="submit"
         class="btn btn-primary modalButton"
         (click)="data.primaryCallback(data)"
-        [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName.errors"
+        [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName?.errors"
       >
         {{ data.submit }}
       </button>

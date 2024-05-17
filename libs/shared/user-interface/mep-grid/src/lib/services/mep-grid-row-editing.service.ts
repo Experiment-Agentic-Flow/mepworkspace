@@ -79,7 +79,7 @@ export class MepGridRowEditingService {
   }
 
   onFocusedCellChanging(e: FocusedCellChangingEvent) {
-    if (e.rows[e.newRowIndex].isNewRow && this.editingOptions.newRowHasExclusivity) {
+    if (e.rows[e.newRowIndex]?.isNewRow && this.editingOptions.newRowHasExclusivity) {
       e.component.deselectAll();
     }
   }

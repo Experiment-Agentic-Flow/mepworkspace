@@ -177,7 +177,7 @@ describe('ContentListItemsGridComponent', () => {
       initializeComponent();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/estimation/images/no-items.svg`);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
     });
 
     it('should have a translated no data infographic title', () => {
