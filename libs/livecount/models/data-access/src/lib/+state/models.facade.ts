@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.loadModels({ psetParams }));
   }
 
-  addModel(model: Model3D) {
+  addModel(model: AddModelDetails) {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 

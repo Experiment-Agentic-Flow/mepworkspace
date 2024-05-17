@@ -5,8 +5,7 @@
   background: $col_white;
 }
 
-#noSelectedContentListContainer,
-#noItemsContainer {
+#noSelectedContentListContainer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,8 +13,7 @@
   width: 100%;
 }
 
-#noSelectedContentListCard,
-#noItemsCard {
+#noSelectedContentListCard {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -30,11 +28,7 @@
 }
 
 #noSelectedContentListCard {
-  background-image: url('/assets/estimation/images/no-selected-folder.svg');
-}
-
-#noItemsCard {
-  background-image: url('/assets/estimation/images/sad-faces.svg');
+  background-image: url('/assets/shared/images/no-selected-folder.svg');
 }
 
 .no-items-content {

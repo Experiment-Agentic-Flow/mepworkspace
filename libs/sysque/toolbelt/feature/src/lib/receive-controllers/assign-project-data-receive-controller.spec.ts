@@ -5,8 +5,9 @@
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { AssignProjectDataReceiveController } from './assign-project-data-receive-controller';
 import { ProjectDataReturnCodes } from '../models/project-data-return-codes';
-import { ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ParamSize } from '../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../constants/global-constants';
+
 
 describe('AssignProjectDataReceiveController', () => {
   let controller: AssignProjectDataReceiveController;
