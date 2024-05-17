@@ -18,14 +18,7 @@
       "executor": "@nx/jest:jest",
       "options": {
         "tsConfig": "libs/shared/estimating/annotation-styles/feature/tsconfig.spec.json",
-        "jestConfig": "libs/shared/estimating/annotation-styles/feature/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "jestConfig": "libs/shared/estimating/annotation-styles/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotation-styles-feature"]
     }
