@@ -6,12 +6,14 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { ModelsFeatureStateService } from './models-feature-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
 describe('ModelsFeatureStateService', () => {
   let customerFacade: CustomerFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let projectsFacade: ProjectsFacade;
   let estimatesFacade: EstimatesFacade;
+  let modelsFacade: ModelsFacade;
 
   beforeEach(() => {
     customerFacade = MockService(CustomerFacade, {
@@ -32,6 +34,10 @@ describe('ModelsFeatureStateService', () => {
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimate$: EMPTY,
+    });
+
+    modelsFacade = MockService(ModelsFacade, {
+      model3DProperties$: EMPTY,
     });
     spyOnAllFunctions(estimatesFacade);
 
@@ -73,6 +79,13 @@ describe('ModelsFeatureStateService', () => {
     const subject = TestBed.inject(ModelsFeatureStateService);
 
     subject.selectedProject$.subscribe((project) => expect(project).toEqual(<any>{ id: 'project-id' }));
+  });
+  
+  it('model3DProperties should provide value from ModelsFacade', () => {
+    modelsFacade.model3DProperties$ = of(<any>{ id: 'model-id' });
+    const subject = TestBed.inject(ModelsFeatureStateService);
+
+    subject.model3DProperties$.subscribe((project) => expect(project).toEqual(<any>{ id: 'model-id' }));
   });
 
   it('filesAndFolders$ should provide value from ProjectsFacade', () => {
