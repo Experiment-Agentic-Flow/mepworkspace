@@ -290,4 +290,17 @@ describe('AutocountService', () => {
       req.flush({ data: true });
     });
   });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should return empty object', (done) => {
+      const estimateId = 'estimateId';
+      const drawingsPngPath = ['path1', 'path2'];
+      const categoryIds = ['cat1', 'cat2'];
+
+      autocountService.runAIForSelectedDrawings(estimateId, drawingsPngPath, categoryIds).subscribe((result: any) => {
+        expect(result).toEqual({});
+        done();
+      });
+    });
+  });
 });
