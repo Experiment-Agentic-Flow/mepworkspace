@@ -35,11 +35,12 @@ describe('ModelsFeatureStateService', () => {
     estimatesFacade = MockService(EstimatesFacade, {
       selectedEstimate$: EMPTY,
     });
+    spyOnAllFunctions(estimatesFacade);
 
     modelsFacade = MockService(ModelsFacade, {
       model3DProperties$: EMPTY,
     });
-    spyOnAllFunctions(estimatesFacade);
+    spyOnAllFunctions(modelsFacade);
 
     TestBed.configureTestingModule({
       providers: [
@@ -48,6 +49,7 @@ describe('ModelsFeatureStateService', () => {
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: ModelsFacade, useValue: modelsFacade}
       ],
     });
   });

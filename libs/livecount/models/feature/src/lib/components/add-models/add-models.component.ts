@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Output, Renderer2, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output} from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails } from '@hcworkspace/livecount/models/model';
@@ -10,7 +10,6 @@ import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
-  @ViewChild('selectModel') selectModel: ElementRef;
 
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
@@ -27,7 +26,7 @@ export class AddModelsComponent {
   };
   selectedItemTypes: string[] = [];
 
-  constructor(private modelsFacade: ModelsFacade, private renderer: Renderer2) {}
+  constructor(private modelsFacade: ModelsFacade) {}
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;

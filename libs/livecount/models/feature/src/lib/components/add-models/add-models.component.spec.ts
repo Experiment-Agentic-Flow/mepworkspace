@@ -112,7 +112,7 @@ describe('AddModelsComponent', () => {
     }));
   });
 
-  it('should continue To Add Item Types popup on click of continue button on Add Model popup', async () => {
+  it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();
     component.continueToAddItemTypes({
       allFilesPromises: [],

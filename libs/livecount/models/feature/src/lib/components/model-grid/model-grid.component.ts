@@ -26,8 +26,6 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
   private readonly addModelsButtonId = 'add-models-button';
   private readonly deleteModelsButtonId = 'delete-models-button';
   isAddModelsModalVisible = false;
-  isSelectItemTypesModalVisible = false;
-  isSelectPropertiesModalVisible = false;
   disableDeleteModelsButton$ = new BehaviorSubject(true);
   private unsubscribe$ = new Subject<void>();
   isSpinnerVisible$: Observable<boolean> = of(false);

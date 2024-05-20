@@ -29,7 +29,8 @@ export class SelectModelPropertiesComponent {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
-        this.properties = properties;
+        let propertyUnsortedList = [...properties];
+        this.properties = propertyUnsortedList.sort();
       });
   }
 

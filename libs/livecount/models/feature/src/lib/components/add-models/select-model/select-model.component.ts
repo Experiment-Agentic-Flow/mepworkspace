@@ -118,8 +118,8 @@ export class SelectModelComponent {
       )
       .subscribe((selectedFiles) => {
         allFilesPromises = selectedFiles.map((file) => {
+          this.modelsFacade.loadModelProperties(file.id);
           const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
-            this.modelsFacade.loadModelProperties(file.id)
             return { blob, fileName: file.name, connectFileId: file.id };
           });
           return filePromise;
