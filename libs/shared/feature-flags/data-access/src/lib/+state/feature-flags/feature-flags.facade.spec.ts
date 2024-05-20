@@ -98,40 +98,6 @@ describe('FeatureFlagsFacade', () => {
     })
   });
 
-  [{ featureFlagData: { CX_Distributor_Management: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDistributorManagement$ should return whether the current user has the CX_Distributor_Management feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDistributorManagement$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
-  [{ featureFlagData: { CX_Distributor_Management_UK: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDistributorManagementUK$ should return whether the current user has the CX_Distributor_Management_UK feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDistributorManagementUK$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
   [{ featureFlagData: { TruEst_LMP: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
       const mockStore = TestBed.inject(Store);
@@ -178,57 +144,6 @@ describe('FeatureFlagsFacade', () => {
 
       const emits = [];
       facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
-  [{ featureFlagData: { TruEst_CX_Supplier_Pricing: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
-  [{ featureFlagData: { TruEst_CX_Supplier_Pricing_UK: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureTruEstCXSupplierPricingUK$ should return whether the current user has the TruEst_CX_Supplier_Pricing_UK feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureTruEstCXSupplierPricingUK$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    })
-  });
-
-  [{ featureFlagData: { TruEst_CX_Supplier_Pricing_NAMech: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureTruEstCXSupplierPricingNAMech$ should return whether the current user has the TruEst_CX_Supplier_Pricing_NAMech feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureTruEstCXSupplierPricingNAMech$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     })
@@ -432,22 +347,6 @@ describe('FeatureFlagsFacade', () => {
 
       const emits = [];
       facade.featureTruEstDevTopazPriceUpdateMock$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { CX_Distributor_Management_NAMech: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDistributorManagementNAMech$ should return CX_Distributor_Management_NAMech FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });

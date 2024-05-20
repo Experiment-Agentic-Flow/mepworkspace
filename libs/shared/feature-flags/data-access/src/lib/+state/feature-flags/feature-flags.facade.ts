@@ -20,14 +20,8 @@ export class FeatureFlagsFacade {
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail ?? false));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS ?? false));
   featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments ?? false));
-  featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management ?? false));
-  featureDistributorManagementUK$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management_UK ?? false));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP ?? false));
-  featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing ?? false));
-  featureTruEstCXSupplierPricingUK$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing_UK ?? false));
-  featureTruEstCXSupplierPricingNAMech$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_CX_Supplier_Pricing_NAMech ?? false)
-  );
+
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings ?? false));
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement ?? false));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites ?? false));
@@ -42,9 +36,6 @@ export class FeatureFlagsFacade {
   featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly ?? false));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts ?? false));
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock ?? false));
-  featureDistributorManagementNAMech$ = this.featureFlagData$.pipe(
-    map((data) => data.CX_Distributor_Management_NAMech ?? false)
-  );
 
   featureItemLibraryNew$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ItemLibraryNew ?? false));
   featureNewCompanyWBSPage$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NewCompanyWBSPage ?? false));
