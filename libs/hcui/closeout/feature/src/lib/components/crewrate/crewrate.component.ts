@@ -7,6 +7,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-crewrate',
@@ -97,6 +98,14 @@ export class CrewrateComponent implements OnInit, OnDestroy {
         args.element.querySelector('.dx-texteditor-input').select();
       }
     }
+  }
+
+  addLabor() {
+    this.updatedLaborPayload.crewItemList.unshift(new NewLaborCrewItemModel({
+      id: Guid.create().toString(),
+      description: '--'
+    }));
+    this.saveLabor.emit(this.updatedLaborPayload);
   }
 
   ensureValidCost = (newData, newValue) => {

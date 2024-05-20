@@ -1,0 +1,81 @@
+using MEP.automation.core;
+using MEP.automation.core.Values;
+using OpenQA.Selenium;
+using System.Collections.Generic;
+
+namespace hcui_e2e.Pages.Closeout
+{
+  public class IndirectLaborPage : BasePageModel
+  {
+    public IndirectLaborPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    {
+    }
+
+    #region By locators
+    private By _byIndirectLaborContent = By.ClassName("indirect-labor-content");
+    private By _byAddIndirectLaborButton = By.Id("btnAddLabor");
+    private By _byDescription = By.CssSelector("[data-test-field='description']");
+    private By _byDescriptionTxtbox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
+    private By _byHoursTxtbox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
+    private By _byCostTxtbox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
+    private By _byBurdenTxtbox = By.CssSelector("[aria-colindex = '4'] [class='dx-texteditor-input']");
+    private By _byFringeTxtbox = By.CssSelector("[aria-colindex = '5'] [class='dx-texteditor-input']");
+    private By _byHourlyCost = By.CssSelector("[data-test-field=\"hourlyCost\"]");
+    private By _byTotalIndirectLaborHours = By.CssSelector(".closeout-footer-value");
+    private By _byTotalIndirectLaborCost = By.CssSelector(".closeout-footer-value");
+    private By _byBackToLaborLink = By.CssSelector("#estimateCloseout #btnBackToLabor");
+    private By _bySelectRowIndex = By.CssSelector("[data-test-field=\"description\"]");
+    private By _byDeleteIndirectLaborIcon = By.Id("deleteIndirectLaborImage");
+    #endregion By locators
+
+    #region methods
+    public void WaitUntilIndirectLaborContentIsVisible() => ActionsHelper.IsElementVisible(_byIndirectLaborContent);
+    public void ClickAddIndirectLaborButton() => ActionsHelper.Click(_byAddIndirectLaborButton);
+    public void EnterDescription(string description) => ActionsHelper.SendKeys(_byDescriptionTxtbox, description + Keys.Tab);
+    public void EditDescription(string editDescription, int index)
+    {
+      ActionsHelper.Click(_bySelectRowIndex, index);
+      ActionsHelper.IsElementVisible(_byDescriptionTxtbox, index);
+      ActionsHelper.SendKeys(_byDescriptionTxtbox, editDescription + Keys.Tab);
+    }
+    public void EnterHours(string hours, int index)
+    {
+      ActionsHelper.IsElementVisible(_byHoursTxtbox, index);
+      ActionsHelper.SendKeys(_byHoursTxtbox, hours + Keys.Tab);
+    }
+    public void EnterCost(string cost, int index)
+    {
+      ActionsHelper.IsElementVisible(_byCostTxtbox, index);
+      ActionsHelper.SendKeys(_byCostTxtbox, cost + Keys.Tab);
+    }
+    public void EnterBurden(string burden, int index)
+    {
+      ActionsHelper.IsElementVisible(_byBurdenTxtbox, index);
+      ActionsHelper.SendKeys(_byBurdenTxtbox, burden + Keys.Tab);
+    }
+    public void EnterFringe(string fringe, int index)
+    {
+      ActionsHelper.IsElementVisible(_byFringeTxtbox, index);
+      ActionsHelper.SendKeys(_byFringeTxtbox, fringe + Keys.Enter);
+    }
+    public string ReturnHourlyCost()
+    {
+      List<string> hourlyCost = ActionsHelper.ReturnTextFromWebElementsCollection(_byHourlyCost);
+      return hourlyCost[3];
+    }
+    public string ReturnTotalIndirectLaborHours()
+    {
+      List<string> totalIndirectLaborHours = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalIndirectLaborHours);
+      return totalIndirectLaborHours[0];
+    }
+    public string ReturnTotalIndirectLaborCost()
+    {
+      List<string> totalIndirectLaborCost = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotalIndirectLaborCost);
+      return totalIndirectLaborCost[1];
+    }
+    public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
+    public void ClickDeleteIndirectLaborIcon(int index) => ActionsHelper.Click(_byDeleteIndirectLaborIcon, index);
+    public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byDescription, Times.TEN_SECONDS);
+    #endregion methods
+  }
+}

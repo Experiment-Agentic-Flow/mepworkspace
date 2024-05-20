@@ -10,6 +10,7 @@ import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/fea
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
@@ -46,6 +47,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     TranslocoLocaleModule,
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,

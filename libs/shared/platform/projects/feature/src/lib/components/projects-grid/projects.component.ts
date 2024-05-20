@@ -119,6 +119,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.width = '100%';
+    this.gridOptions.sorting.mode = 'single';
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
