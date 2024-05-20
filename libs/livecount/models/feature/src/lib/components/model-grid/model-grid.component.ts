@@ -123,23 +123,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   toggleAddModelModal() {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-  }
-
-
-  toggleSelectItemTypesModal() {
-    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
-  }
-
-  toggleSelectPropertiesModal() {
-    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
-  }
-
-  onContinue(){
-    this.toggleAddModelModal();
-    this.toggleSelectItemTypesModal();
-    this.toggleSelectPropertiesModal();
-  }
-  
+  }  
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];

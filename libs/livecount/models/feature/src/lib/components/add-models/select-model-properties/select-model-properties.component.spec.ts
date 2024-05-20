@@ -85,12 +85,6 @@ describe('AddModelsComponent', () => {
     expect(component.selectedProperties).toEqual([]);
   });
 
-  // it('should not add property to selected properties if already exists', () => {
-  //   createComponent();
-  //   component.selectedProperties = ['Class,Tekla Common']
-  //   component.propertyChanged('Class,Tekla Common', { target: { checked: true } });
-  //   expect(component.selectedProperties).toEqual(['Class,Tekla Common']);
-  // });
 
   it('should not remove property from selected properties if not exists', () => {
     createComponent();

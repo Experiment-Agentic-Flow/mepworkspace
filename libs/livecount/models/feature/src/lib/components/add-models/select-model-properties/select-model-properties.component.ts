@@ -23,7 +23,6 @@ export class SelectModelPropertiesComponent {
   }
 
   ngOnInit() {
-    debugger;
     this.stateService.model3DProperties$
       .pipe(
         filter((data) => data !== undefined),
