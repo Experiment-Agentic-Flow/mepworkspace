@@ -42,8 +42,6 @@ export class GlobalConstants {
   public static SELECTED_TAB_CURATE_SEARCH: string = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW: string = 'Tree View';
   public static SYSTEM_INFO: string = 'systemInfo';
-  public static DOCKED_SYSTEM_STATE: string = 'dockedSystemState';
-  public static ADD_FITTING_SYSTEM_STATE: string = 'addFittingSystemState';
   public static ADD_FITTING_INFO: string = 'addToSystemResponse';
   public static MANAGE_MODE_SYSTEM_STATE: string = 'manageModeSystemState';
   public static SYSTEM_CREATION_SUCCESS: string = 'systemCreationSuccess';
@@ -57,6 +55,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';

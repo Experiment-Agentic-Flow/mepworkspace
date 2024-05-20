@@ -123,6 +123,7 @@
     "ngx-trim-directive": "2.0.0",
     "pdfjs-dist": "3.11.174",
     "powerbi-client": "2.19.1",
+    "powerbi-client-angular": "3.0.5",
     "rxjs": "7.8.1",
     "signalr": "2.4.2",
     "svg2pdf.js": "2.2.0",
