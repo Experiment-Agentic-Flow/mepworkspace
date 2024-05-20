@@ -21,6 +21,7 @@ import { RotateElementDirection } from '../../models/rotate-element-direction';
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
   let store: MockStore<ToolBeltState>;
+  let receiveMessageHandlerMock: any;
   let backendService: BackendService;
   let actions$: Observable<any>;
   let localStorageService: LocalStorageService;
@@ -50,10 +51,18 @@ describe('ToolbeltFacade', () => {
     dockVariables: [false, false],
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
-    isProcessFittingsOnly: ''
+    isProcessFittingsOnly: '',
   };
 
   beforeEach(() => {
+    backendService = {
+      messageHandler: { sendRequest: jest.fn() },
+      onShowWindow: jest.fn(() => of(true)),
+    } as unknown as BackendService;
+
+    receiveMessageHandlerMock = {
+      registerController: jest.fn(),
+    };
     localStorage.getStorage = jest.fn().mockReturnValue('test');
 
     TestBed.configureTestingModule({
@@ -63,13 +72,13 @@ describe('ToolbeltFacade', () => {
         provideMockActions(() => actions$),
         {
           provide: LocalStorageService,
-          useValue: localStorage
+          useValue: localStorage,
         },
-        provideMockStore({ initialState })
-      ]
+        provideMockStore({ initialState }),
+      ],
     });
     store = TestBed.inject(MockStore);
-    facade = new ToolbeltFacade(store, backendService, localStorageService);
+    facade = new ToolbeltFacade(receiveMessageHandlerMock, store, backendService, localStorageService);
 
     state = {
       accordionGroups: [],
@@ -101,13 +110,6 @@ describe('ToolbeltFacade', () => {
       projects: [],
     };
     store.setState(state);
-  });
-  beforeEach(() => {
-    backendService = {
-      messageHandler: { sendRequest: jest.fn() },
-      onShowWindow: jest.fn(() => of(true)),
-    } as unknown as BackendService;
-    facade = new ToolbeltFacade(store, backendService, localStorageService);
   });
 
   it('should rotate element', () => {

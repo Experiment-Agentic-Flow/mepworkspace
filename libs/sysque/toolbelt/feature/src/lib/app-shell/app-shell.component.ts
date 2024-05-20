@@ -138,13 +138,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
    * @param returnCode The emitted return code after the event of the rotation of an element
    */
   public emitRotateElementReturnCode(returnCode: RotateElementReturnCodes): void {
-    if (returnCode === RotateElementReturnCodes.AssemblySelected) {
-      this.elementMovementDialog = GlobalConstants.AssemblySelected;
-      this.showElementMovement = true;
-    } else if (returnCode === RotateElementReturnCodes.IncorrectStructure) {
-      this.elementMovementDialog = GlobalConstants.RotateElementIncorrectStructure;
-      this.showElementMovement = true;
+    switch (returnCode) {
+      case RotateElementReturnCodes.AssemblySelected:
+        this.elementMovementDialog = GlobalConstants.AssemblySelected;
+        break;
+      case RotateElementReturnCodes.IncorrectStructure:
+        this.elementMovementDialog = GlobalConstants.RotateElementIncorrectStructure;
+        break;
+      case RotateElementReturnCodes.InvalidSelection:
+        this.elementMovementDialog = GlobalConstants.RotateElementInvalidSelection;
+        break;
     }
+    this.showElementMovement = true;
   }
 
   /**

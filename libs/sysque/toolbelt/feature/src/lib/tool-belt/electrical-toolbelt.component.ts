@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { MenuItem, ToolGroup, ToolItem } from '../models/tool-item-group';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
+  TOOLBELT_FACADE_TOKEN
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -33,9 +33,6 @@ export class ElectricalToolbeltComponent implements OnInit {
   rotationValue: number;
   infoDialogVisible = false;
   itemName: string;
-  selectionExists$: Observable<boolean>;
-  selectionExists: boolean;
-  selectionExistsSubscription: Subscription;
   processStatus: boolean;
   processOnlyStatus: Subscription;
   processStatus$: Observable<BooleanObject>;
@@ -44,7 +41,8 @@ export class ElectricalToolbeltComponent implements OnInit {
   public showNonStandard = false;
   public processFittings = false;
   public selectedItem: ToolItem;
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade) {
+  public selectionExist = false;
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -59,16 +57,26 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   public handleStorageEvent(event: StorageEvent): void {
     const result = JSON.parse(event.newValue);
-    if (event.key === GlobalConstants.SHOW_NON_STANDARD_RESPONSE) {
-      this.showNonStandard = result;
-    } else if (event.key === GlobalConstants.ROTATE_ELEMENT_RESPONSE) {
-      if (result !== RotateElementReturnCodes.Success) {
-        this.emitRotateElementReturnCode.emit(result);
-      }
-    } else if (event.key === GlobalConstants.SHIFT_SEGMENT_RESPONSE) {
-      if (result !== ShiftSegmentReturnCodes.Success) {
-        this.emitShiftElementReturnCode.emit(result);
-      }
+    switch (event.key) {
+      case GlobalConstants.SHOW_NON_STANDARD_RESPONSE:
+        this.showNonStandard = result;
+        break;
+      case GlobalConstants.ROTATE_ELEMENT_RESPONSE:
+        if (result !== RotateElementReturnCodes.Success) {
+          this.emitRotateElementReturnCode.emit(result);
+        }
+        break;
+      case GlobalConstants.SHIFT_SEGMENT_RESPONSE:
+        if (result !== ShiftSegmentReturnCodes.Success) {
+          this.emitShiftElementReturnCode.emit(result);
+        }
+        break;
+      case GlobalConstants.ELEMENT_SELECTION_STATUS:
+        this.selectionExist = event.newValue === 'true';
+        this.cdr.detectChanges();
+        break;
+      default:
+        return;
     }
   }
 
@@ -154,8 +162,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
     if (dialogConstants.includes(item.itemName)) {
       let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -173,13 +180,12 @@ export class ElectricalToolbeltComponent implements OnInit {
   }
 
   isItemDisabled(item: MenuItem) {
-    let selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
       let shouldBeDisabled = true;
 
-      if (selectionExists && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
+      if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
         shouldBeDisabled = false;
       }
 

@@ -493,6 +493,7 @@ export class GlobalConstants {
   public static AssemblySelected: string =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure: string = 'Please select proper structure for rotation.';
+  public static RotateElementInvalidSelection: string = 'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected: string = "Can't move FieldFabConduit.";
 
   //Keys for messages for Apply Panel/Circuit Data from toolbelt
