@@ -199,7 +199,7 @@
     "cancel": "Cancel",
     "continue": "Proceed"
   },
-  "unsavedSubmittedOrderChangesWarningDialog": {
+  "savedChangesPendingDialog": {
     "title": "Saved changes pending",
     "message": "There are pending changes made to your order that have not been saved. Would you like to save them now?",
     "cancel": "Go back",

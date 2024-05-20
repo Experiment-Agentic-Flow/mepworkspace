@@ -301,7 +301,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   handleUnsavedSubmittedOrderChanges() {
-    const unsavedChangesKey = 'orders.unsavedSubmittedOrderChangesWarningDialog';
+    const unsavedChangesKey = 'orders.savedChangesPendingDialog';
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(`${unsavedChangesKey}.title`),
       message: this.translocoService.translate(`${unsavedChangesKey}.message`),

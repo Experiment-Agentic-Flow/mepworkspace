@@ -2704,7 +2704,7 @@ describe('OrdersComponent', () => {
 
         component.onOrderSelected('1');
 
-        const translationKey = `${featureScopeName}.unsavedSubmittedOrderChangesWarningDialog.`;
+        const translationKey = `${featureScopeName}.savedChangesPendingDialog.`;
         expect(dialogService.customDialog).toHaveBeenCalledWith({
           title: translationKey + 'title',
           message: translationKey + 'message',
