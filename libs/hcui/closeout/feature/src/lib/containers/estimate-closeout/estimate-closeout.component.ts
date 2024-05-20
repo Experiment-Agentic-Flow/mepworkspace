@@ -124,6 +124,10 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     this.stateService.exportEstimate(this.selectedEstimate);
   }
 
+  generateQuotation(){
+    this.router.navigateByUrl('/reports');
+  }
+
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
     this.closeoutFacade.updateTotalsUsingLineItemData(this.finalPricingPayloadModel);
