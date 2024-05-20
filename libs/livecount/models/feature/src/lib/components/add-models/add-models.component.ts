@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Output, Renderer2, ViewChild } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails } from '@hcworkspace/livecount/models/model';
@@ -10,6 +10,7 @@ import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 })
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
+  @ViewChild('selectModel') selectModel: ElementRef;
 
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
@@ -26,7 +27,7 @@ export class AddModelsComponent {
   };
   selectedItemTypes: string[] = [];
 
-  constructor(private modelsFacade: ModelsFacade) {}
+  constructor(private modelsFacade: ModelsFacade, private renderer: Renderer2) {}
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
@@ -51,19 +52,6 @@ export class AddModelsComponent {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
-    let modelId: any;
-    Promise.all(this.selectedModelDetails.allFilesPromises).then((files) => {
-      if (files.length > 0) {
-        files.forEach((file) => {
-          const fileReader = new FileReader();
-          fileReader.readAsDataURL(file.blob);
-          fileReader.onloadend = () => {
-            modelId = file.connectFileId;
-            this.modelsFacade.loadModelProperties(modelId);
-          };
-        });
-      }
-    });
   }
 
   addModel(selectedProperties: string[]) {
@@ -104,6 +92,8 @@ export class AddModelsComponent {
     this.toggleSelectItemTypesModal();
     this.toggleSelectPropertiesModal();
     this.selectedItemTypes = selectedItemTypes;
+    const selectModelElement = this.selectModel.nativeElement;
+    this.renderer.addClass(selectModelElement,'stepper-opacity')
   }
   toggleSelectPropertiesModal() {
     this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
