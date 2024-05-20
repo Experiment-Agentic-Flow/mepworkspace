@@ -20,7 +20,7 @@ import { Tier } from '@hcworkspace/hcui/wbs/model';
 })
 export class MenuEstimatesConfig {
   menuOptions$: Observable<MenuOptions>;
-  companyWbsList: { id: string }[];
+  companyWbsList: { id: string, name: string }[];
 
   constructor(
     private menuDefinition: MenuDefinition,
@@ -112,7 +112,8 @@ export class MenuEstimatesConfig {
           );
           companyCategories.subscribe((res) =>
             this.companyWbsList = res.map((category) => ({
-              id: category.id
+              id: category.id,
+              name: category.name
           })));
 
           const hcuiEstimate = estimate as HcuiEstimate;

@@ -119,7 +119,7 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
     data: {
       featureFlagGuard: {
         name: 'TruEst_DEV_EstimateLevelWBS',

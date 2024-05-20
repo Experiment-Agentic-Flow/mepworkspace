@@ -52,7 +52,7 @@ export class EstimateWbsGuard {
           hcuiEstimate.workBreakdownTreeList &&
           hcuiEstimate.workBreakdownTreeList.some((wbs) => companyWbsList.some((cWbs) => cWbs.id == wbs.id));
         if (isEstimateWithCompanyEstimateWbs ) {
-          this.buildTree(next.data?.estimateWbsGuard?.redirectTo);
+          return this.buildTree(next.data?.estimateWbsGuard?.redirectTo);
         }
         return of(true);
       })
