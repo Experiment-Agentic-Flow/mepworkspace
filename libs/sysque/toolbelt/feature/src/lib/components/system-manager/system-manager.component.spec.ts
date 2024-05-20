@@ -541,10 +541,10 @@ describe('SystemManagerComponent', () => {
 
     component.deleteSystemLogic(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
@@ -565,10 +565,10 @@ describe('SystemManagerComponent', () => {
 
     component.renameSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
@@ -618,10 +618,10 @@ describe('SystemManagerComponent', () => {
 
     component.duplicateSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,

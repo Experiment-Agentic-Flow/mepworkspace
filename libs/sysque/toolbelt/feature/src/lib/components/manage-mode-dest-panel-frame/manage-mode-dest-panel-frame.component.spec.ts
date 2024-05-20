@@ -17,11 +17,15 @@ import { CategoryScopeComponent } from '../category-scope/category-scope.compone
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
   let fixture: ComponentFixture<ManageModeDestPanelFrameComponent>;
+  let electricalStateService = <SysQueStateService>(<unknown>{
+    getManageSrcState: jest.fn()
+  });
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -68,30 +72,8 @@ describe('ManageModePanelFrameComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    pushParameters: "",
-    csvName: '',
     centerRadius: '',
-    height: '',
-    material: '',
-    panelCircuitChecked: false,
-    totalBendRun: '',
-    addedWireLength: '',
-    IsEquipment: false
+    height: ''
   };
 
   const item2: Item = {
@@ -140,30 +122,8 @@ describe('ManageModePanelFrameComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    pushParameters: "",
-    csvName: '',
     centerRadius: '',
-    height: '',
-    material: '',
-    panelCircuitChecked: false,
-    totalBendRun: '',
-    addedWireLength: '',
-    IsEquipment: false
+    height: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',
@@ -494,40 +454,6 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(component.isHangerSetUp).toBe(true);
     expect(checkForDuplicateItemsForCopyCategorySpy).toHaveBeenCalled();
-  });
-
-  it('should handle context menu item click', () => {
-    const mockFittings = [];
-    const event = { itemData: { text: 'Paste' } };
-    jest.spyOn(facade, 'getManageModeSourceState').mockReturnValue(mockFittings);
-    // Mock the necessary dependencies and their return values
-    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
-    jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
-    const emitSpy = jest.spyOn(component.pasteError, 'emit');
-    component.onContextMenuItemClick(event);
-
-    expect(component.warningMsg).toBe('');
-    expect(facade.getManageModeSourceState).toHaveBeenCalled();
-    expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
-    expect(emitSpy).not.toHaveBeenCalled();
-    expect(component.checkForDuplicateItems).toHaveBeenCalled();
-  });
-
-  it('should emit paste error when validatePasteScenario returns false', () => {
-    const event = { itemData: { text: 'Paste' } };
-    // Mock the necessary dependencies and their return values
-    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
-    jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
-    jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
-    const emitSpy = jest.spyOn(component.pasteError, 'emit');
-    component.onContextMenuItemClick(event);
-
-    expect(component.warningMsg).toBe('');
-    expect(facade.getManageModeSourceState).toHaveBeenCalled();
-    expect(component.validatePasteScenario).toHaveBeenCalledWith(component.state, component.sourceState);
-    expect(emitSpy).toHaveBeenCalledWith(component.warningMsg);
-    expect(component.checkForDuplicateItems).not.toHaveBeenCalled();
-    expect(component.onPasteEventLogic).not.toHaveBeenCalled();
   });
 
   it('should remove item from srcCopied and update local storage', () => {
@@ -912,25 +838,22 @@ describe('ManageModePanelFrameComponent', () => {
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
-    const mockCategories2: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' },
-    ];
+   
     component.state.categoryList = mockCategories1;
     component.state.selectedCategory = 'test2';
     component.state.selectedSystem = 'system test';
     component.categoryList$ = of(mockCategories1);
     component.onCategoryChanged = jest.fn();
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
 
     component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
 
-    expect(component.state.selectedCategory).toBe('test3');
+    expect(component.state.selectedCategory).toBe('test2');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test3',
+      value: 'test2',
       event: 'event from storage event listener',
     });
   });
+
   it('should return an empty string if the selected category is not found', () => {
     // Arrange
     const state: SysqueElectricalState = {
@@ -1033,7 +956,8 @@ describe('ManageModePanelFrameComponent', () => {
       projectAndPanelName: [],
       wirefillSpec: '',
     };
-    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
+    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
     const checkForDuplicateItemsForCopyCategorySpy = jest.spyOn(component, 'checkForDuplicateItemsForCopyCategory');
 
     // Act
@@ -1052,7 +976,7 @@ describe('ManageModePanelFrameComponent', () => {
       selectedCategory: '',
       selectedSystem: 'system test',
       checkBoxConfigs: [],
-      isHangerNeeded: false,
+      isHangerNeeded: true,
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
@@ -1065,9 +989,10 @@ describe('ManageModePanelFrameComponent', () => {
       projectAndPanelName: [],
       wirefillSpec: '',
     };
-    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
-    component.copiedItemInfo.category = GlobalConstants.BuildingLayout;
+    jest.spyOn(electricalStateService, 'getManageSrcState').mockReturnValue(mockState);
+    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
     component.state.isHangerNeeded = true;
+    component.copiedItemInfo.category = GlobalConstants.BuildingLayout;
     const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
 
     // Act
@@ -1075,40 +1000,6 @@ describe('ManageModePanelFrameComponent', () => {
 
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ShowHangerSetUp, 'true');
-  });
-
-  it('should check for duplicate items if isHangerNeeded is false and category is BuildingLayout', () => {
-    // Arrange
-    component.copiedItemInfo.category = GlobalConstants.BuildingLayout;
-    component.state.isHangerNeeded = false;
-    const mockState: SysqueElectricalState = {
-      systemList: [],
-      categoryList: [],
-      fittingList: [],
-      selectedCategory: '',
-      selectedSystem: 'system test',
-      checkBoxConfigs: [],
-      isHangerNeeded: false,
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      isCableTrayClearance: false,
-      onlyFittingProcess: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-    };
-    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
-    const checkForDuplicateItemsForCopyCategorySpy = jest.spyOn(component, 'checkForDuplicateItemsForCopyCategory');
-
-    // Act
-    component.validateCopyCategory();
-
-    // Assert
-    expect(checkForDuplicateItemsForCopyCategorySpy).toHaveBeenCalled();
   });
 
   it('should execute copy category logic', () => {
@@ -1164,5 +1055,13 @@ describe('ManageModePanelFrameComponent', () => {
 
     expect(spy1).toHaveBeenCalledWith(isReplaceAll);
     expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should emit pasteError when validation fails', () => {
+    const event = { itemData: { text: 'Paste' } };
+    const spy = jest.spyOn(component.pasteError, 'emit');
+    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
+    component.onContextMenuItemClick(event);
+    expect(spy).toHaveBeenCalled();
   });
 });

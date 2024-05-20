@@ -13,16 +13,11 @@ import { LocalizationUtilities } from './localization-utilities';
 export default class Calculate {
   constructor(private localizationUtilities: LocalizationUtilities) {}
 
-  static getMagnitudeBetweenPoints(x1: number, y1: number, x2: number, y2: number): number {
-    return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
-  }
-
   static getLineCenterPoint(x1: number, y1: number, x2: number, y2: number) {
-    var point = { x: 0, y: 0 };
-
-    point.x = (x1 + x2) / 2;
-    point.y = (y1 + y2) / 2;
-
+    const point = {
+      x: (x1 + x2) / 2,
+      y: (y1 + y2) / 2,
+    };
     return point;
   }
 
@@ -77,7 +72,7 @@ export default class Calculate {
   }
 
   static getLineLength(x1: number, y1: number, x2: number, y2: number) {
-    var length = Math.sqrt(Math.pow(x2 * 1 - x1 * 1, 2) + Math.pow(y2 * 1 - y1 * 1, 2));
+    let length = Math.sqrt(Math.pow(x2 * 1 - x1 * 1, 2) + Math.pow(y2 * 1 - y1 * 1, 2));
     length = Math.round(length * 10000) / 10000;
     return length;
   }
@@ -100,13 +95,10 @@ export default class Calculate {
   }
 
   static lineAngle(x1: number, y1: number, x2: number, y2: number) {
-    var angle,
-      x,
-      y = 0;
+    const x = x2 - x1;
+    const y = y2 - y1;
 
-    x = x2 - x1;
-    y = y2 - y1;
-
+    let angle: number;
     if (x === 0) {
       angle = y === 0 ? 0 : y > 0 ? Math.PI / 2 : (Math.PI * 3) / 2;
     } else if (y === 0) {
@@ -124,9 +116,9 @@ export default class Calculate {
     }
     // http://www.wikihow.com/Calculate-the-Area-of-a-Polygon
 
-    var polygonCenter = polygon.getCenterPoint();
+    const polygonCenter = polygon.getCenterPoint();
 
-    var translatedPoints = polygon.get('points')?.map(function (p: any) {
+    const translatedPoints = polygon.get('points')?.map(function (p: any) {
       return {
         x: polygonCenter.x + p.x,
         y: polygonCenter.y + p.y,
@@ -139,16 +131,16 @@ export default class Calculate {
     // create array of x and y points, we get this for free
     // add first point to the end
 
-    var calcPoints = translatedPoints;
+    const calcPoints = translatedPoints;
     calcPoints?.push(translatedPoints[0]);
-    var sum1 = 0;
-    var sum2 = 0;
-    var area = 0;
+    let sum1 = 0;
+    let sum2 = 0;
+    let area = 0;
     // Multiply the x coordinate of each vertex by the y coordinate of the next vertex. Add the results.
     // Multiply the y coordinate of each vertex by the x coordinate of the next vertex.
-    for (var i = 0; i < calcPoints.length - 1; i++) {
-      var p1 = calcPoints[i];
-      var p2 = calcPoints[i + 1];
+    for (let i = 0; i < calcPoints.length - 1; i++) {
+      const p1 = calcPoints[i];
+      const p2 = calcPoints[i + 1];
       sum1 += p1.x * p2.y;
       sum2 += p1.y * p2.x;
     }
@@ -185,13 +177,13 @@ export default class Calculate {
       return;
     }
 
-    var polygonCenter = polygon.getCenterPoint();
-    var rawLength = 0;
-    var calcLength = 0;
+    const polygonCenter = polygon.getCenterPoint();
+    let rawLength = 0;
+    let calcLength = 0;
 
-    for (var i = 0; i < polygon.points.length - 1; i++) {
-      var p1 = polygon.points[i];
-      var p2 = polygon.points[i + 1];
+    for (let i = 0; i < polygon.points.length - 1; i++) {
+      const p1 = polygon.points[i];
+      const p2 = polygon.points[i + 1];
       rawLength += Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
     }
 
@@ -229,18 +221,18 @@ export default class Calculate {
   }
 
   static setRectangleDimensions(rectangle: any, width: number, height: number) {
-    var multiplier = Config.SCALEMULTIPLIER;
+    let multiplier = Config.SCALEMULTIPLIER;
 
     if (rectangle.detailScaleMultiplier) {
       multiplier = rectangle.detailScaleMultiplier;
     }
-    var scaledWidth = width * multiplier;
-    var scaledHeight = height * multiplier;
+    const scaledWidth = width * multiplier;
+    const scaledHeight = height * multiplier;
 
-    var rawLength = scaledWidth * 2 + scaledHeight * 2;
-    var calcLength = Math.round(rawLength * 1e2) / 1e2;
+    const rawLength = scaledWidth * 2 + scaledHeight * 2;
+    const calcLength = Math.round(rawLength * 1e2) / 1e2;
 
-    var area = scaledWidth * scaledHeight;
+    let area = scaledWidth * scaledHeight;
 
     area = Math.round(area * 1e2) / 1e2;
     rectangle
@@ -254,93 +246,36 @@ export default class Calculate {
   }
 
   static getRectanglePerimeterAndArea(width: number, height: number, detailScaleMultiplier: number) {
-    var multiplier = Config.SCALEMULTIPLIER;
-
+    let multiplier = Config.SCALEMULTIPLIER;
     if (detailScaleMultiplier) {
       multiplier = detailScaleMultiplier;
     }
-    var scaledWidth = width * multiplier;
-    var scaledHeight = height * multiplier;
-    var area = scaledWidth * scaledHeight;
-    var rawLength = scaledWidth * 2 + scaledHeight * 2;
-    var calcLength = Math.round(rawLength * 1e2) / 1e2;
+
+    const scaledWidth = width * multiplier;
+    const scaledHeight = height * multiplier;
+
+    const area = scaledWidth * scaledHeight;
+    const rawLength = scaledWidth * 2 + scaledHeight * 2;
+    const calcLength = Math.round(rawLength * 1e2) / 1e2;
     return { rawLength, calcLength, area };
   }
 
   static setCircleDimensions(circle: any, radius: number) {
-    var multiplier = Config.SCALEMULTIPLIER;
+    let multiplier = Config.SCALEMULTIPLIER;
     if (circle.detailScaleMultiplier) {
       multiplier = circle.detailScaleMultiplier;
     }
 
-    var rawLength = 2 * Math.PI * radius;
-    var calcLength = rawLength * multiplier;
+    const rawLength = 2 * Math.PI * radius;
+    let calcLength = rawLength * multiplier;
     calcLength = Math.round(calcLength * 10000) / 10000;
 
-    var area = Math.PI * Math.pow(radius, 2);
+    let area = Math.PI * Math.pow(radius, 2);
 
     area = area * multiplier;
     area = area * multiplier;
     area = Math.round(area * 1e2) / 1e2;
     circle.set('radius', radius).set('rawLength', rawLength).set('length', calcLength).set('area', area);
-  }
-
-  static angleFromHorizontal(x: number, y: number) {
-    // Avoid divide by 0
-    if (x === 0) {
-      if (y >= 0) {
-        return Math.PI * 0.5;
-      } else {
-        return Math.PI * 1.5;
-      }
-    }
-    if (y === 0) {
-      if (x >= 0) {
-        return 0;
-      } else {
-        return Math.PI;
-      }
-    }
-
-    var quadrant, opposite, adjacent;
-    if (y >= 0) {
-      if (x >= 0) {
-        quadrant = 0;
-        opposite = y;
-        adjacent = x;
-      } else {
-        quadrant = 0.5;
-        opposite = x;
-        adjacent = y;
-      }
-    } else {
-      if (x < 0) {
-        quadrant = 1;
-        opposite = y;
-        adjacent = x;
-      } else {
-        quadrant = 1.5;
-        opposite = x;
-        adjacent = y;
-      }
-    }
-
-    return Math.abs(Math.atan(opposite / adjacent)) + quadrant * Math.PI;
-  }
-
-  // roundDecimal turns numbers into strings...
-  static roundDecimal(value: any) {
-    value = +value;
-
-    if (isNaN(value)) return NaN;
-
-    // Shift
-    value = value.toString().split('e');
-    value = Math.round(+(value[0] + 'e' + (value[1] ? +value[1] + 2 : 2)));
-
-    // Shift back
-    value = value.toString().split('e');
-    return (+(value[0] + 'e' + (value[1] ? +value[1] - 2 : -2))).toFixed(2);
   }
 
   static getScaleMultiplier(scale: any): number {
@@ -355,37 +290,14 @@ export default class Calculate {
     return 1; //default scale multiplier
   }
 
-  static getOriginOffsetFlipY(x: number, y: number) {
-    var coords = {
-      x: x,
-      y: 0,
-    };
-
-    coords.y = Config.CANVAS_DIMENSIONS.height - y;
-    return coords;
-  }
-
-  static getOriginOffsetCenterToTopLeft(x: number, y: number, width: number, height: number) {
-    var coords = {
-      x: x - width / 2,
-      y: Config.CANVAS_DIMENSIONS.height - (y - height / 2), //TODO verify self.canvas.height same as config.CANVAS_DIMENSIONS.height
-    };
-
-    return coords;
-  }
-
-  static calculatePolarAngle(startX: number, startY: number, pointerx: number, pointery: number) {
-    var x2 = pointerx - startX;
-    var y2 = pointery - startY;
+  static calculatePolarAngle(startX: number, startY: number, pointerX: number, pointerY: number) {
+    const x2 = pointerX - startX;
+    const y2 = pointerY - startY;
 
     //math up current angle
-    var r = Math.sqrt(x2 * x2 + y2 * y2);
-    var angle = (Math.atan2(y2, x2) / Math.PI) * 180;
+    const r = Math.sqrt(x2 * x2 + y2 * y2);
+    let angle = (Math.atan2(y2, x2) / Math.PI) * 180;
     angle = (angle % 360) + 180;
-
-    //added default snapAngles to config
-    //snapAngles should be populated with the angles to stop at, this should be done prior to this step, when the user saves their userSettings
-    //if (!Config.snapAngles) Config.snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
 
     //find closest angle from user defined settings or defaults
     angle = findClosestAngle(angle, Config.snapAngles);
@@ -394,32 +306,32 @@ export default class Calculate {
     angle -= 180;
 
     //math up the end x and y
-    var cosx = r * Math.cos((angle * Math.PI) / 180);
-    var sinx = r * Math.sin((angle * Math.PI) / 180);
+    const cosX = r * Math.cos((angle * Math.PI) / 180);
+    const sinX = r * Math.sin((angle * Math.PI) / 180);
 
-    var endPoints = {
-      x2: cosx + startX,
-      y2: sinx + startY,
+    const endPoints = {
+      x2: cosX + startX,
+      y2: sinX + startY,
     };
     return endPoints;
 
     //given number and array of numbers find closest match
     //not efficient, but also not large sample size
-    function findClosestAngle(num: number, arr: any) {
-      var curr = arr[0];
-      var diff = Math.abs(num - curr);
-      for (var val = 0; val < arr.length; val++) {
-        var newdiff = Math.abs(num - arr[val]);
-        if (newdiff < diff) {
-          diff = newdiff;
-          curr = arr[val];
+    function findClosestAngle(num: number, arr: number[]) {
+      let curr = arr[0];
+      let diff = Math.abs(num - curr);
+      for (let val of arr) {
+        const newDiff = Math.abs(num - val);
+        if (newDiff < diff) {
+          diff = newDiff;
+          curr = val;
         }
       }
       return curr;
     }
   }
 
-  public static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
+  static getCanvasCoordsFromPatternCoords(patternX: number, patternY: number) {
     const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const vectorRasterDpiRatio = PNG_CONVERSION_DPI / CanvasBackgroundManager.getDpi();
@@ -517,48 +429,32 @@ export default class Calculate {
   }
 
   // TODO: consider removing this. If needed, use the top and left values from determineBoundingBox()
-  public static determineTopLeft(imgCoordinates: any) {
+  static determineTopLeft(imgCoordinates: ReturnType<fabric.Image['calcACoords']>) {
     //top left is always a value with both x and y being a negative number
-    const aCoords: any = Object.values(imgCoordinates);
+    const aCoords = Object.values(imgCoordinates);
     const topLeft = aCoords.find((point) => point.x < 0 && point.y < 0);
     return topLeft ?? imgCoordinates.tl;
   }
 
-  public static determineBoundingBox(imgCoordinates: any) {
+  static determineBoundingBox(imgCoordinates: any) {
     const { bl, br, tl, tr } = imgCoordinates;
     const boundingBox = (fabric.util as any).makeBoundingBoxFromPoints([bl, br, tl, tr]);
     return boundingBox;
   }
 
-  public static is90DegreesRotation(rotation: number): boolean {
+  static is90DegreesRotation(rotation: number): boolean {
     return rotation % 360 !== 0 && rotation % 180 !== 0 && rotation % 90 === 0;
-  }
-
-  static getCoordinatesWithOriginTopLeft(left: number, top: number, imageName) {
-    const objects = ActiveCanvas.backgroundCanvas.getObjects();
-    const image = objects.find((obj) => obj?.name === imageName);
-
-    const imageWidth = image.width;
-    const imageHeight = image.height;
-
-    const halfImageWidth = imageWidth / 2;
-    const x = halfImageWidth - left;
-
-    const halfImageHeight = imageHeight / 2;
-    const y = halfImageHeight + top;
-
-    return { x, y };
   }
 
   static isPointInPolygon(point: { x: number; y: number }, polygonPoints: Array<{ x: number; y: number }>) {
     let isInside = false;
-    let minX = polygonPoints[0].x,
-      maxX = polygonPoints[0].x,
-      minY = polygonPoints[0].y,
-      maxY = polygonPoints[0].y;
+    let minX = polygonPoints[0].x;
+    let maxX = polygonPoints[0].x;
+    let minY = polygonPoints[0].y;
+    let maxY = polygonPoints[0].y;
 
-    for (var n = 1; n < polygonPoints.length; n++) {
-      var q = polygonPoints[n];
+    for (let n = 1; n < polygonPoints.length; n++) {
+      const q = polygonPoints[n];
       minX = Math.min(q.x, minX);
       maxX = Math.max(q.x, maxX);
       minY = Math.min(q.y, minY);

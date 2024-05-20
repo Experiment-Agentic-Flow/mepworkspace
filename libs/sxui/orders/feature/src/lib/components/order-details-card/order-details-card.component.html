@@ -120,18 +120,18 @@
             </div>
           </div>
         </div>
-        <div class="pair" id="internalNotes">
+        <div class="pair" id="internalNotesWrapper">
           <div class="pair-label" id="internalNotesLabel" data-test-label="internal-notes">{{ t('internalNotes') }}</div>
-          <div class="pair-value" id="internalNotesValue">
+          <div class="pair-value" id="internalNotes">
             {{ getInternalNotes() }}
             <ng-container *ngIf="showMoreVisible()">
               <mep-show-more [showMore]="showMore" (click)="showMoreClick()"></mep-show-more>
             </ng-container>
           </div>
         </div>
-        <div class="pair" id="contactEmail">
+        <div class="pair" id="contactEmailWrapper">
           <div class="pair-label" id="contactEmailLabel" data-test-label="contact-emails">{{ t('contactEmail') }}</div>
-          <div class="pair-value" id="contactEmailValue">{{ getContactEmails() }}</div>
+          <div class="pair-value" id="contactEmail">{{ getContactEmails() }}</div>
         </div>
       </div>
     </div>

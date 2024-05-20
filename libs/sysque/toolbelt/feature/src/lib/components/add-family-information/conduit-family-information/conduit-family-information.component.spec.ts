@@ -6,6 +6,10 @@ import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 
+import { of } from 'rxjs';
+import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { IFamilyInformationItem } from '../add-family-information-types';
+
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
   let fixture: ComponentFixture<ConduitFamilyInformation>;
@@ -69,7 +73,7 @@ describe('ConduitFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: ''
-  };
+  } as IFamilyInformationItem;
 
   const response = {
     Data: {
@@ -250,9 +254,81 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 }, { id: 2, isChecked: 0 }]);
   });
 
-  it('should not call saveFamilyInformationInXml when validateInput returns false', () => {
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    component.item.name = '';
     component.doneClick();
-    expect(addFamilyInformationFacade.saveFamilyInformationInXml).not.toHaveBeenCalled();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME);
   });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    component.item.name = 'test';
+    component.isLengthVisible = true;
+    component.item.length = '0';
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.IdError));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    component.validateInput = jest.fn().mockReturnValue(true);
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
+  });
+
+  it('should handle error response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+  });
+
 
 });

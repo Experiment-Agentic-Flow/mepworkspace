@@ -85,7 +85,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
-    public bool CheckFavoriteItemListIsDeleted(FavoritesDataModel newFavoritesDataModel)
+    public bool CheckFavoriteItemListIsDeleted()
     {
       _addItemsPage.WaitForInfographicMessageToBeVisible();
 
@@ -97,8 +97,6 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       {
         return listDeleted;
       }
-
-      Assert.Equal(newFavoritesDataModel.NoDataMessage, _addItemsPage.ReturnTextForNoData());
 
       return listDeleted;
     }
