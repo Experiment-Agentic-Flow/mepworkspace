@@ -23,16 +23,12 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { MockService } from 'ng-mocks';
+import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
   let featureFlagsMock: FeatureFlagsFacade;
-  const applicationSpecificFeatureFlags: string[] = [
-    'CT_TrimbleCreatorReplacement',
-    'TruEst_HVAC',
-    'TruEst_UKLicense'
-  ];
 
   beforeEach(() => {
     const router: Router = {
@@ -196,7 +192,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
         b: AssembliesActionsOld.createFolderStructure(),
       })
     );
@@ -207,7 +203,7 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: applicationSpecificFeatureFlags }) }));
+    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }) }));
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
