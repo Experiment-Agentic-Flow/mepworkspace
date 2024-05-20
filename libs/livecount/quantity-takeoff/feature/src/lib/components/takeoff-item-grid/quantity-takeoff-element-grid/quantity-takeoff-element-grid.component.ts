@@ -18,6 +18,8 @@ import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import ArrayStore from 'devextreme/data/array_store';
+import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -39,7 +41,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() id: any;
   @Input() gridState: any;
   @Input() set quantityElementsList(value: any[]) {
-    console.log('row data', value);
     this._quantityElementsData = value;
     if (this.elementGrid.dxGrid && this.elementGrid.dxGrid.dataSource instanceof DataSource) {
       this.elementGrid.dxGrid.dataSource = this.buildStore();
@@ -55,23 +56,18 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private quantityTakeoffService: QuantityTakeoffService,
-    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping
+    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
+    private stateService: StateService,
+    private translocoService: TranslocoService,
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
 
   ngOnInit(): void {
     this.setUpGridOptions();
-    console.log('table id', this.id);
   }
 
   ngAfterViewInit(): void {
-    console.log(
-      'grid state',
-      this.gridState,
-      this._quantityElementsData,
-      this.elementGrid.dxGrid.instance.getVisibleColumns()
-    );
     this.elementGrid.dxGrid?.instance.state(this.gridState);
     this.elementGrid.dxGrid?.instance.refresh();
     this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
@@ -104,9 +100,23 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.loadCellLookupData,
       takeoffQuantityCellLookupData: this.takeoffQuantityCellLookupData,
+      highlightText: () => false,
+      customCellDisplayValue: this.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
   }
+
+  getCustomCellDisplayValue = (cell) => {
+    switch (cell.column.dataField) {
+      case this.takeoffItemGridColumnDefinition.itemType.dataField:
+        if (!cell.value || typeof cell.value !== 'string') return '';
+        return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${cell.value}`);
+      case this.takeoffItemGridColumnDefinition.documentName.dataField:
+        const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
+        return documentNames.find((details) => details.id === cell.data.instanceId)?.name;
+    }
+    return cell.value;
+  };
 
   private buildStore() {
     return new DataSource({

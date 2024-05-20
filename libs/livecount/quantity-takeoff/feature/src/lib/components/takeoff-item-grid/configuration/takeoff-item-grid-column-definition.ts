@@ -5,6 +5,7 @@ import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-templ
 import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
 import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { StateService } from '../../../application-services/state.service';
+import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -20,6 +21,10 @@ export class TakeoffItemGridColumnDefinition {
     cssClass: 'item-description-class',
     allowFixing: true,
     fixed: true,
+    customCellTemplate: {
+      templateName: 'customCellTemplate',
+      component: CustomCellTemplateComponent,
+    },
     validationRules: [
       createRequiredRule({
         type: 'required',
@@ -38,7 +43,10 @@ export class TakeoffItemGridColumnDefinition {
     fixed: true,
     cssClass: 'item-type-class',
     allowFixing: true,
-    customizeText: this.itemTypeDisplayValue.bind(this),
+    customCellTemplate: {
+      templateName: 'customCellTemplate',
+      component: CustomCellTemplateComponent,
+    },
     customEditCellTemplate: {
       templateName: 'itemTypeLookupTemplate',
       component: ItemTypeCellTemplateComponent,
@@ -55,6 +63,10 @@ export class TakeoffItemGridColumnDefinition {
     allowSearch: true,
     visible: true,
     visibleIndex: 3,
+    customCellTemplate: {
+      templateName: 'customCellTemplate',
+      component: CustomCellTemplateComponent,
+    },
   });
 
   documentName = createColumnOptions({
@@ -62,16 +74,14 @@ export class TakeoffItemGridColumnDefinition {
     name: 'documentName',
     dataType: 'string',
     filterOperations: ['contains'],
-    calculateDisplayValue: this.getDocumentName.bind(this),
     calculateFilterExpression: this.documentNameFilterExpression.bind(this),
     caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.documentName'),
     allowFiltering: true,
+    customCellTemplate: {
+      templateName: 'customCellTemplate',
+      component: CustomCellTemplateComponent,
+    },
   });
-
-  itemTypeDisplayValue(data) {
-    if (!data.value || typeof data.value !== 'string') return '';
-    return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${data.value}`);
-  }
 
   getDefaultColumnDefinitions(field: string, caption: string) {
     return createColumnOptions({
@@ -93,11 +103,6 @@ export class TakeoffItemGridColumnDefinition {
         component: CellValidationEditTemplateComponent,
       },
     });
-  }
-
-  getDocumentName(data) {
-    const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
-    return documentNames.find((details) => details.id === data.instanceId)?.name;
   }
 
   documentNameFilterExpression(value) {
