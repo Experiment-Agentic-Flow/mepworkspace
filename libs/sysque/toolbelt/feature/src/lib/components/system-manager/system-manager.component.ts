@@ -37,6 +37,7 @@ export class SystemManagerComponent implements OnInit {
   //#region Public members
 
   public systemsChecked: string[] = [];
+  public systemsSwitched: string[] = [];
   public isChecked = false;
   public exportButtonClicked = false;
   public title = GlobalConstants.AllSystemKey;
@@ -47,11 +48,12 @@ export class SystemManagerComponent implements OnInit {
   public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
   public menuItems: SystemManagerSystemsType[] = [];
-  public alertHeight = 800;
-  public nonAlertHeight = 750;
+  public alertHeight = 820;
+  public nonAlertHeight = 780;
   public deletedSystemName = '';
   public duplicateSystemShape = '';
   public allSystemsSelected = true;
+  public selectedItem = GlobalConstants.AllSystemKey;
 
   //#endregion
 
@@ -131,7 +133,7 @@ export class SystemManagerComponent implements OnInit {
   public get importSystemsButtonValues(): ITextButton<void> {
     return {
       name: this.data.importButton,
-      width: '100%',
+      width: '25%',
       imageSrc: 'assets/img/import_system_icon.png',
       click: () => {
         this.onImportClick();
@@ -154,6 +156,52 @@ export class SystemManagerComponent implements OnInit {
     if (!detail && this.systemsChecked.includes(label)) {
       this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
     }
+
+    // For the system that was checked, the selected flag will be updated to true
+    if (this.allSystemsSelected) {
+      const system = this.visibleInvisibleSystems.find((system) => system.label === label);
+      system.selected = this.systemsChecked.includes(label);
+    } else {
+      const system = this.specificMenuSystems.find((system) => system.label === label);
+      system.selected = this.systemsChecked.includes(label);
+    }
+  }
+
+  /**
+   * Manages the switch change event
+   * @param label - The label of the system
+   */
+  public onSwitchChange(label: string): void {
+    // Add or remove the system from the systemsSwitched array
+    // When switch on, the system will be added to the systemsSwitched array
+    // When switch off, the system will be removed from the systemsSwitched array
+    if (this.systemsSwitched?.includes(label)) {
+      this.systemsSwitched = this.systemsSwitched.filter((system) => system !== label);
+    } else {
+      this.systemsSwitched.push(label);
+    }
+
+    if (this.allSystemsSelected) {
+      const index = this.visibleInvisibleSystems.findIndex((system) => system.label === label);
+      // All the systems will be unselected
+      this.resetSelectedSystems();
+      //Switch value will be updated and the selected flag will be updated to true
+      this.visibleInvisibleSystems[index] = {
+        ...this.visibleInvisibleSystems[index],
+        selected: true,
+        switchValue: !this.visibleInvisibleSystems[index].switchValue,
+      };
+    } else {
+      const index = this.specificMenuSystems.findIndex((system) => system.label === label);
+      // All the systems will be unselected
+      this.resetSelectedSystems();
+      //Switch value will be updated and the selected flag will be updated to true
+      this.specificMenuSystems[index] = {
+        ...this.specificMenuSystems[index],
+        selected: true,
+        switchValue: !this.specificMenuSystems[index].switchValue,
+      };
+    }
   }
 
   /**
@@ -167,6 +215,11 @@ export class SystemManagerComponent implements OnInit {
         rowTemplate.contextMenu.hideContextMenu();
       }
     });
+
+    // The system for which the context menu is opened will be selected
+    this.allSystemsSelected
+      ? this.toggleSelected(this.visibleInvisibleSystems.find((system) => system.label === label).index)
+      : this.toggleSelected(this.specificMenuSystems.find((system) => system.label === label).index);
   }
 
   /**
@@ -239,7 +292,13 @@ export class SystemManagerComponent implements OnInit {
 
   //#endregion
 
+  /**
+   * Handles the click event of the item from the left panel
+   * @param event - The event emitted by the item click with the name of the item clicked
+   */
   public handleItemClick(event: { itemData: { name: string } }): void {
+    this.selectedItem = event.itemData.name;
+
     // This will handle the event click of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
 
@@ -248,8 +307,15 @@ export class SystemManagerComponent implements OnInit {
       this.title = GlobalConstants.AllSystemKey;
       this.specificItems = false;
 
+      // All the systems will be unselected
+      this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false }));
+
       // If the item clicked is 'All systems' the allSystemsSelected flag will be set to true
       this.allSystemsSelected = true;
+
+      // The switch value of the system will be updated based on the systemsSwitched array
+      this.setSwitchValue();
+
       return;
     }
 
@@ -269,14 +335,27 @@ export class SystemManagerComponent implements OnInit {
         (event.itemData.name === GlobalConstants.ContainmentKey &&
           Object.values(ContainmentTypes).includes(system.shape as ContainmentTypes))
       ) {
-        this.pushToTemporaryMenuSystems(temporaryMenuSystems, system);
+        this.pushToTemporaryMenuSystems(temporaryMenuSystems, { ...system });
       }
     });
 
     this.specificMenuSystems = temporaryMenuSystems;
+
+    // All the systems will be unselected
+    this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false }));
+
+    // The switch value of the system will be updated based on the systemsSwitched array
+    this.setSwitchValue();
   }
 
+  /**
+   * Handles the click event of the sub item from the left panel
+   * @param event - The event emitted by the sub item click
+   * @param item - The sub item clicked
+   */
   public handleSubItemClick(event: Event, item: string): void {
+    this.selectedItem = item;
+
     // This will handle the event click of a sub item of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
 
@@ -289,11 +368,17 @@ export class SystemManagerComponent implements OnInit {
     this.specificItems = true;
     this.visibleInvisibleSystems.forEach((system) => {
       if (item === system.shape) {
-        this.pushToTemporaryMenuSystems(temporaryMenuSystems, system);
+        this.pushToTemporaryMenuSystems(temporaryMenuSystems, { ...system });
       }
     });
 
     this.specificMenuSystems = temporaryMenuSystems;
+
+    // All the systems will be unselected
+    this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false }));
+
+    // The switch value of the system will be updated based on the systemsSwitched array
+    this.setSwitchValue();
   }
 
   /**
@@ -362,10 +447,14 @@ export class SystemManagerComponent implements OnInit {
     }
   }
 
+  /**
+   * This method is used to handle the click event of the export button
+   */
   public onExportClick(): void {
     // Check if the export button is clicked for the first time
     if (!this.exportButtonClicked) {
       this.exportButtonClicked = true;
+      this.resetSelectedSystems();
       return;
     }
 
@@ -373,25 +462,54 @@ export class SystemManagerComponent implements OnInit {
     this.systemManagerFacade.onExportClick(this.systemsChecked).subscribe((response) => {
       if (response === SystemManagerExportReturnCodes.Success) {
         this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+        this.resetSelectedSystems();
+        this.systemsChecked = [];
       } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
         this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
       }
     });
   }
 
+  /**
+   * This method is used to handle the click event of the cancel request button
+   */
   public onCancelRequestClick(): void {
     this.exportButtonClicked = false;
+
+    // All the systems will be unselected
+    this.resetSelectedSystems();
   }
 
+  /**
+   * Select or unselect all systems
+   * @param event - The event emitted by the checkbox column change
+   */
   public onCheckboxChange(event: Event): void {
     this.isChecked = (event.target as HTMLInputElement).checked;
+
+    // All systems will be selected or unselected
+    this.allSystemsSelected
+      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({
+          ...system,
+          selected: this.isChecked,
+        })))
+      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({
+          ...system,
+          selected: this.isChecked,
+        })));
   }
 
+  /**
+   * This method is used to handle the click event of the close button
+   */
   public closeWindow(): void {
     // Method used to emit the close event
     this.close.emit();
   }
 
+  /**
+   * This method is used to get the shapes for the left panel
+   */
   public getShapes(): void {
     // This method is used to get the shapes for the left panel
     const itemMap = new Map<string, SystemManagerSystemsType>();
@@ -426,12 +544,20 @@ export class SystemManagerComponent implements OnInit {
     });
   }
 
+  /**
+   * This method is used to handle the click event of the dismiss button from the alert message
+   */
   public onDismissClick(): void {
     this.systemManagerFacade.onWindowResize(this.nonAlertHeight);
     this.warningMessage = '';
     this.showWarning = false;
   }
 
+  /**
+   * Show an alert message
+   * @param message - The message to be shown
+   * @param alertType - The type of the alert
+   */
   public showAlert(message: string, alertType: string): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
@@ -439,8 +565,7 @@ export class SystemManagerComponent implements OnInit {
     this.alertType = alertType;
 
     setTimeout(() => {
-      this.warningMessage = '';
-      this.showWarning = false;
+      this.onDismissClick();
     }, 5000);
   }
 
@@ -451,6 +576,7 @@ export class SystemManagerComponent implements OnInit {
     // If the discard changes button is clicked,
     // The visible and invisible systems will be updated to the original state
     this.getVisibleInvisibleSystems();
+    this.resetSelectedSystems();
   }
 
   /**
@@ -465,6 +591,8 @@ export class SystemManagerComponent implements OnInit {
     const result = this.systemManagerFacade.saveReorderedSystems(systems);
     if (result === SystemOptionsReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+      // All the systems will be unselected
+      this.resetSelectedSystems();
     } else {
       this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
     }
@@ -509,6 +637,63 @@ export class SystemManagerComponent implements OnInit {
         }
         break;
     }
+  }
+
+  /**
+   * Check if the system is the last element in the list
+   * @param order - The order (id) of the system
+   * @returns - True if the system is the last element in the list, false otherwise
+   */
+  public isInLastThreeElements(order: string): boolean {
+    // Check the last element from the visibleInvisibleSystems or specificMenuSystems
+    // If the allSystemsSelected flag is true, the last element will be check from the visibleInvisibleSystems
+    // If the allSystemsSelected flag is false, the last element will be check from the specificMenuSystems
+    return this.allSystemsSelected
+      ? this.visibleInvisibleSystems.slice(-3).some((system) => system.order === order)
+      : this.specificMenuSystems.slice(-3).some((system) => system.order === order);
+  }
+
+  /**
+   * Enable or disable the selected systems for drag and drop
+   * @param index - The index of the system
+   */
+  public toggleSelected(index: string): void {
+    // If the allSystemsSelected flag is true, the selected system will be checked from the visibleInvisibleSystems
+    // If the allSystemsSelected flag is false, the selected system will be checked from the specificMenuSystems
+    if (this.allSystemsSelected && !this.exportButtonClicked) {
+      this.visibleInvisibleSystems.forEach((system) => {
+        if (system.index !== index) {
+          // If the system is not the selected one, it will be unselected
+          system.selected = false;
+        } else {
+          // If the system is selected, it will be unselected and otherwise
+          system.selected = !system.selected;
+        }
+      });
+    } else if (!this.allSystemsSelected && !this.exportButtonClicked) {
+      this.specificMenuSystems.find((system) => {
+        if (system.index !== index) {
+          // If the system is not the selected one, it will be unselected
+          system.selected = false;
+        } else {
+          // If the system is selected, it will be unselected and otherwise
+          system.selected = !system.selected;
+        }
+      });
+    }
+  }
+
+  /**
+   * Get the position of the system in the list
+   * @param index - The index of the system
+   * @returns - The position of the system in the list
+   */
+  public getPosition(index: string): number {
+    // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
+    // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
+    return this.allSystemsSelected
+      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
+      : this.specificMenuSystems.findIndex((system) => system.index === index);
   }
 
   //#endregion
@@ -634,40 +819,74 @@ export class SystemManagerComponent implements OnInit {
    */
   private dragAndDropFromBottomToTop(startIndex: number, endIndex: number): void {
     let selectedItems: SystemManagerRowVm[] = [];
-      let allSystems = this.visibleInvisibleSystems;
-      // Get the selected items
-      selectedItems = allSystems.slice(endIndex, startIndex + 1);
+    let allSystems = this.visibleInvisibleSystems;
+    // Get the selected items
+    selectedItems = allSystems.slice(endIndex, startIndex + 1);
 
-      // Check if there are no selected items
-      if (selectedItems.length === 0) {
-        return;
-      }
+    // Check if there are no selected items
+    if (selectedItems.length === 0) {
+      return;
+    }
 
-      // Get the last item
-      const lastItem = selectedItems.pop();
-      const lastIndex = lastItem.index;
-      const lastOrder = lastItem.order;
+    // Get the last item
+    const lastItem = selectedItems.pop();
+    const lastIndex = lastItem.index;
+    const lastOrder = lastItem.order;
 
-      // Update last item with index and order from first item
-      lastItem.index = selectedItems[0].index;
-      lastItem.order = selectedItems[0].order;
+    // Update last item with index and order from first item
+    lastItem.index = selectedItems[0].index;
+    lastItem.order = selectedItems[0].order;
 
-      // Update the rest of the items
-      const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
-      for (let index = 0; index < selectedItems.length - 1; index++) {
-        selectedItems[index].index = selectedItemsCopy[index + 1].index;
-        selectedItems[index].order = selectedItemsCopy[index + 1].order;
-      }
+    // Update the rest of the items
+    const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
+    for (let index = 0; index < selectedItems.length - 1; index++) {
+      selectedItems[index].index = selectedItemsCopy[index + 1].index;
+      selectedItems[index].order = selectedItemsCopy[index + 1].order;
+    }
 
-      // Update last but one item with index and order from last item
-      selectedItems[selectedItems.length - 1].index = lastIndex;
-      selectedItems[selectedItems.length - 1].order = lastOrder;
+    // Update last but one item with index and order from last item
+    selectedItems[selectedItems.length - 1].index = lastIndex;
+    selectedItems[selectedItems.length - 1].order = lastOrder;
 
-      // Add the updated first item to the end of the array
-      selectedItems.unshift(lastItem);
+    // Add the updated first item to the end of the array
+    selectedItems.unshift(lastItem);
 
-      // Update the visibleInvisibleSystems array
-      this.visibleInvisibleSystems.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
+    // Update the visibleInvisibleSystems array
+    this.visibleInvisibleSystems.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
+  }
+
+  /**
+   * Reset the selected systems to false
+   */
+  private resetSelectedSystems(): void {
+    this.allSystemsSelected
+      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false })))
+      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false })));
+  }
+
+  /**
+   * Set the switch value of the system based on the systemsSwitched array
+   * @param label - The label of the system
+   */
+  private setSwitchValue(): void {
+    // Set the switch value of the system based on the systemsSwitched array
+    // If the system is in the systemsSwitched array, the switch value will be true
+    // If the system is not in the systemsSwitched array, the switch value will be false
+    if (this.allSystemsSelected) {
+      this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => {
+        return {
+          ...system,
+          switchValue: this.systemsSwitched.includes(system.label),
+        };
+      });
+    } else {
+      this.specificMenuSystems = this.specificMenuSystems.map((system) => {
+        return {
+          ...system,
+          switchValue: this.systemsSwitched.includes(system.label),
+        };
+      });
+    }
   }
 
   //#endregion
