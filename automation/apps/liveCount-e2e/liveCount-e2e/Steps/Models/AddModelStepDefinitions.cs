@@ -78,9 +78,9 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.ClickAddModelContinueButton();
 
       // Deselect all the selected item types
-      _modelsPage.SelectOrDeselectAllItemTypesCheckBox();
+      _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
       ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
-      _modelsPage.SelectOrDeselectItemTypesCheckBoxesByValue(itemTypesToSelect);
+      _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }

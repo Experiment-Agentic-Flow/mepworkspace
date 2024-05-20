@@ -44,37 +44,29 @@ namespace liveCount_e2e.Pages.Models
       WaitHelper.WaitUntilElementIsVisible(modelNameCell, Times.MINUTE);
     }
 
-    public int GetCountOfItemTypesCheckbox()
+    public int GetCountOfItemTypeCheckboxes()
     {
       return ActionsHelper.ReturnCount(_byItemTypesCheckbox);
     }
 
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypesCheckbox, itemType.ToString());
+
     public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypesCheckbox, index);
 
-    public void SelectOrDeselectAllItemTypesCheckBox()
+    public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
-      int count = GetCountOfItemTypesCheckbox();
+      int count = GetCountOfItemTypeCheckboxes();
       for (int i = 0; i <= count - 1; i++)
       {
         SelectOrDeselectItemTypeCheckboxByIndex(i);
       }
     }
 
-    public void SelectOrDeselectItemTypesCheckBoxesByValue(ItemType[] itemTypes)
+    public void SelectOrDeselectItemTypesByTheirValues(ItemType[] itemTypes)
     {
-      int count = GetCountOfItemTypesCheckbox();
-
-      for (int i = 0; i <= count - 1; i++)
+      for (int i = 0; i < itemTypes.Length; i++)
       {
-        string checkboxText = ActionsHelper.ReturnText(_byItemTypesCheckbox, i);
-        foreach (ItemType itemType in itemTypes)
-        {
-          if (checkboxText.Equals(itemType.ToString()))
-          {
-            SelectOrDeselectItemTypeCheckboxByIndex(i);
-            break;
-          }
-        }
+        SelectOrDeselectAItemTypeCheckboxByValue(itemTypes[i]);
       }
     }
 
