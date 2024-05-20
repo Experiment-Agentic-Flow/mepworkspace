@@ -79,6 +79,8 @@ namespace liveCount_e2e.Steps.Models
 
       // Deselect all the selected item types
       _modelsPage.SelectOrDeselectAllItemTypeCheckBoxes();
+
+      // Selects the Stair and Window item types
       ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
       _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
 
