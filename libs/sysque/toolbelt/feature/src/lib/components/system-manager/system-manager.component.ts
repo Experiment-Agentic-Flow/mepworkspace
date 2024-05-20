@@ -231,8 +231,8 @@ export class SystemManagerComponent implements OnInit {
     const state = this.systemManagerFacade.getState();
     state.selectedSystem = item;
     this.deletedSystemName = item;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
@@ -254,8 +254,8 @@ export class SystemManagerComponent implements OnInit {
     const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
     state.selectedSystem = system;
     state.selectedCategory = systemRow?.shape;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
@@ -277,8 +277,8 @@ export class SystemManagerComponent implements OnInit {
     const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
     state.selectedSystem = system;
     state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration

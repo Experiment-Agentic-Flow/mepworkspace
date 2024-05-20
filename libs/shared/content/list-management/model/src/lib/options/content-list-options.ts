@@ -22,8 +22,9 @@ export interface ContentListOptions {
 // Create nested partial types for the overrides
 // To make nested properties partial we have to omit the original property and replace with the partial
 type PartialListItemOptions = Partial<ListItemOptions>;
-type PartialContentListOptions = Partial<Omit<ContentListOptions, 'listItemOptions'>> & { listItemOptions?: PartialListItemOptions };
-
+type PartialContentListOptions = Partial<Omit<ContentListOptions, 'listItemOptions'>> & {
+  listItemOptions?: PartialListItemOptions;
+};
 
 export const defaultContentListOptions: ContentListOptions = {
   scope: '',
@@ -31,6 +32,7 @@ export const defaultContentListOptions: ContentListOptions = {
   listItemOptions: {
     isCreateItemEnabled: signal(true),
     isAddItemEnabled: signal(false),
+    isImportItemsEnabled: signal(false),
     columnOptions: [],
     searchConfigs: [],
   },

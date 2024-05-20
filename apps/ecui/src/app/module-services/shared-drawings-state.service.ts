@@ -12,6 +12,7 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
+  featureBatchDrawingVersioning$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -53,6 +54,7 @@ export class SharedDrawingsStateService extends StateService {
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.isMetric$ = of(false);
+    this.featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

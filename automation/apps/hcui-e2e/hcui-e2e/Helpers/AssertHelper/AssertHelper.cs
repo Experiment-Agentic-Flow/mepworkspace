@@ -44,7 +44,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       _projectHelper.DeleteAllProjects();
     }
 
-    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex)
+    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS")
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
@@ -70,6 +70,10 @@ namespace hcui_e2e.Helpers.AssertHelper
       if (!string.IsNullOrEmpty(estimateLineItemData.WorkBreakdown))
       {
         Assert.Equal(estimateLineItemData.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+      }
+      if (companyWBS)
+      {
+        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
       Assert.Equal(estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));

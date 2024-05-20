@@ -20,6 +20,18 @@
       letter-spacing: 0.021px;
     }
 
+    &-erp-sync {
+      margin-left: auto;
+     }
+
+    .vertical-divider {
+      width: 2px;
+      height: 24px;
+      background-color: $col_neutral_gray_2;
+      display: inline-block;
+      margin: 0 20px;
+    }
+
     ::ng-deep .dx-datagrid-total-footer > .dx-datagrid-content {
       padding: 0;
     }
@@ -31,7 +43,7 @@
     ::ng-deep .dx-toolbar-before {
       position: absolute;
       top: -47px;
-      left: 130px;
+      left: 150px;
     }
   }
 }
