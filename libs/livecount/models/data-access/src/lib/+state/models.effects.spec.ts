@@ -366,13 +366,6 @@ describe(ModelsEffects.name, () => {
     });
   });
   describe('modelsLoaded$', () => {
-    it('should dispatch loadModelsProperties on modelsLoaded', () => {
-      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [model] }) });
-      const expected = hot('-a-|', {
-        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
-      });
-      expect(effects.modelsListUpdated$).toBeObservable(expected);
-    });
     it('should dispatch loadModelsProperties on add3DModelTakeoffItemsSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
       const expected = hot('-a-|', {

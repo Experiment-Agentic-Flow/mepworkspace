@@ -85,7 +85,6 @@ describe('AddModelsComponent', () => {
     expect(component.selectedProperties).toEqual([]);
   });
 
-
   it('should not remove property from selected properties if not exists', () => {
     createComponent();
     component.selectedProperties = ['Weight,Tekla Quantity']
