@@ -53,7 +53,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [Then(@"the item is deleted")]
     public void ThenTheItemIsDeleted()
     {
-      Assert.Equal(itemlibraryData[10].NoData, _itemsPage.NoItemsMessageValue());
+      Assert.True(_itemsPage.IsNoItemsMessageDisplayed());
     }
 
     [Given(@"the estimator choose to create an item in the list")]

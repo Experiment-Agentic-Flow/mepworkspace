@@ -10,8 +10,6 @@ namespace hcui_e2e.Steps.DrawingSteps
   [Binding]
   public sealed class ContinueWithDrawingSteps
   {
-    // For additional details on SpecFlow step definitions see https://go.specflow.org/doc-stepdef
-
     private WebDriverManager _webDriverManager;
     private TakeoffOptionsPage _takeoffOptionsPage;
 

@@ -811,15 +811,15 @@ describe('OrdersComponent', () => {
         ordersFacade.saveOrder = jasmine.createSpy('saveOrder');
         const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
         stateService.sessionToken$ = of<SessionToken>({"name": "Trimble Tech"} as SessionToken);
-        
+
         initComponent();
         component['setupToolbar']();
-      
+
         component.orderDetailsComponent.isBillingValid = true;
         component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
         component.onOrderLineEditingChanged(false);
-       
+
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked(null);
         fixture.detectChanges();
@@ -1037,6 +1037,41 @@ describe('OrdersComponent', () => {
 
           expect(toastService.success).toHaveBeenCalledWith(`Save ${phaseType} Success`, null, 1000);
         });
+
+        it('should stop showing syncChangesToast', () => {
+          const toastService = TestBed.inject(MepToastService);
+          toastService.success = jasmine.createSpy('success');
+
+          mockTranslateObject(`orders.save${phaseType}Success`, `Save ${phaseType} Success`);
+
+          initComponent();
+          component['setupToolbar']();
+
+          component.showSyncChangesToast = true;
+          component.orderDetailsComponent.isBillingValid = true;
+          component.orderDetailsComponent.isDeliveryValid = true;
+          component.onOrderDetailsValidationChanged({ isValid: true });
+          component.onOrderLineEditingChanged(false);
+          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+
+          component.saveOrder();
+
+          // Act
+          saveSuccessSubject.next(true);
+          fixture.detectChanges();
+
+          expect(toastService.success).not.toHaveBeenCalled();
+          expect(component.showSyncChangesToast).toBeFalse();
+        });
+      });
+
+      it('should handle SaveOrderBtnClick', () => {
+        const saveOrderSpy = spyOn(component.saveOrder$, 'next');
+        initComponent();
+
+        component.onSaveOrderBtnClick();
+
+        expect(component.showSyncChangesToast).toBeTrue();
       });
 
       it('should set isOrderSaved to true when order was successfully saved', () => {
@@ -3075,4 +3110,27 @@ describe('OrdersComponent', () => {
       expect(component.erpJobCode).toEqual('1234');
     });
   });
+
+  describe('onOrderDetailsChanged', () => {
+    it('should enable save button from orderItemsCardComponent', () => {
+      fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      fixture.detectChanges();
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const orderDetailsChangedSpy = spyOn(ordersFacade, 'orderDetailsChanged');
+      const orderItemsCardComponent = fixture.debugElement
+        .query(By.directive(OrderItemsCardComponent))
+        .injector.get(OrderItemsCardComponent);
+      component.orderItemsCardComponent = orderItemsCardComponent;
+      const enableSaveBtnSpy = spyOn(component.orderItemsCardComponent, 'enableSaveBtn');
+
+      component.onOrderDetailsChanged(mockOrder);
+
+      expect(orderDetailsChangedSpy).toHaveBeenCalled();
+      expect(enableSaveBtnSpy).toHaveBeenCalled();
+    });
+  });
+
 });
