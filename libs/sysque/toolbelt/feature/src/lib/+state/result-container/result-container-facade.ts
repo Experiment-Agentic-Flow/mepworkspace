@@ -6,7 +6,10 @@ import { Store } from '@ngrx/store';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
-import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import {
+  ADD_FITTING_TAB_FACADE_TOKEN,
+  IAddFittingTabFacade,
+} from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { IResultContainerFacade } from '../../../../../data-access/src/lib/domain/facades-models/result-container-facade-interface';
 import { selectCurateSearchResult, selectLastCurateSearchQuery } from '../curate-search/curate-search-selector';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -25,8 +28,14 @@ export class ResultContainerFacade implements IResultContainerFacade {
   result$: Observable<ResultInformation[]>;
   notifySelectorChange$: BehaviorSubject<string> = new BehaviorSubject<string>('curateSearch');
 
-  constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade, private localStorageService: LocalStorageService, 
-  private stateManager: SystemStateManager, private messageHandler: DotNetRequestMessageService, private readonly receiveMessageHandler: ReceiveMessageHandler) {
+  constructor(
+    private store: Store,
+    @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
+    private localStorageService: LocalStorageService,
+    private stateManager: SystemStateManager,
+    private messageHandler: DotNetRequestMessageService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler
+  ) {
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {
         this.result$ = this.selectTreeVewResult();
@@ -36,7 +45,9 @@ export class ResultContainerFacade implements IResultContainerFacade {
       }
       this.notifySelectorChange$.next(data);
     });
-    this.receiveMessageHandler.registerController(new AddToSystemReceiveController(this.localStorageService));
+    this.receiveMessageHandler.registerController(
+      new AddToSystemReceiveController(this.localStorageService)
+    );
   }
 
   selectTreeVewResult(): Observable<ResultInformation[]> {
@@ -72,7 +83,17 @@ export class ResultContainerFacade implements IResultContainerFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  addToSystem(itemInfo: ResultItemInformation, selectedSystem: string, selectedCategory: string, isCustomContent: string): void{
-    this.messageHandler.sendRequest('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent]) as AddToSystemReturnCodes;
+  addToSystem(
+    itemInfo: ResultItemInformation,
+    selectedSystem: string,
+    selectedCategory: string,
+    isCustomContent: string
+  ): void {
+    this.messageHandler.sendRequest('AddToSystem', [
+      itemInfo,
+      selectedSystem,
+      selectedCategory,
+      isCustomContent,
+    ]) as AddToSystemReturnCodes;
   }
 }
