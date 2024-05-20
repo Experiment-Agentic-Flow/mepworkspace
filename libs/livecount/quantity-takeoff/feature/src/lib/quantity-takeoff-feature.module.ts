@@ -45,6 +45,7 @@ import { SharedUserInterfaceMepDynamicFormModule } from '@hcworkspace/shared/use
 import { QuantityTakeoffUiModule } from '@hcworkspace/livecount/quantity-takeoff/ui';
 import { QuantityTakeoffDataAccessModule } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quantity-takeoff-element-grid/quantity-takeoff-element-grid.component';
+import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 
 
 export const takeoffRoutes: Route[] = [
@@ -105,7 +106,8 @@ export const takeoffRoutes: Route[] = [
     AddTakeoffItemQuantitiesComponent,
     CellValidationComponent,
     CellValidationEditTemplateComponent,
-    TakeoffElementGridComponent
+    TakeoffElementGridComponent,
+    CustomCellTemplateComponent
   ],
   providers: [
     {
