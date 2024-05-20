@@ -1,0 +1,52 @@
+@import 'trimbleThemes/theme.scss';
+
+.description-area {
+  font-size: $font-size-14;
+  margin-bottom: 32px;
+}
+
+.upload-area,
+#dropZone,
+#dropZoneMessageArea {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#dropZone {
+  background-color: $col_neutral_gray_light;
+  border: 2px dashed $col_neutral_gray_6;
+  cursor: pointer;
+  height: 270px;
+  width: 70%;
+}
+
+.uploadIcon {
+  height: $spacing-06;
+  opacity: 0.6;
+}
+
+#dropZoneMessageArea {
+  display: flex;
+  flex-direction: row;
+  gap: 7px;
+  pointer-events: none;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 30px;
+}
+
+.upload-area-browse-message {
+  font-weight: 600;
+  color: $col_blue;
+  text-decoration: underline;
+}
+
+.buttons-area {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $spacing-02;
+  margin-top: 32px;
+}

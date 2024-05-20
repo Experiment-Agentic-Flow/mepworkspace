@@ -47,6 +47,7 @@ import { OrderDetailsCardComponent } from "./components/order-details-card/order
 import { OrderItemsCardComponent } from "./components/order-items-card/order-items-card.component";
 import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
 import { ShowMoreComponent } from "./components/show-more/show-more.component";
+import { SyncChangesComponent } from "./components/sync-changes-component/sync-changes.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -124,7 +125,9 @@ export const ordersFeatureRoutes: Route[] = [
     OrderErpSyncStatusCellTemplateComponent,
     OrderTotalCostCellTemplateComponent,
     ComparisonItemComponent,
-    ShowMoreComponent
+    ComponentNameCellTemplateComponent,
+    ShowMoreComponent,
+    SyncChangesComponent,
   ],
   exports: [
     OrderListGridComponent,

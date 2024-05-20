@@ -192,7 +192,7 @@ describe('ResultContainerComponent', () => {
     const event = new StorageEvent('storage', { key: 'addToSystemResponse', newValue: JSON.stringify(AddToSystemReturnCodes.Success) });
     component.handleStorageEvent(event);
     expect(component.addFittingState.fittingList.length).toBe(1);
-    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
+    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.addFittingState);
   });
 
   it('should update local storage for each AddToSystemReturnCodes case', () => {
@@ -273,30 +273,8 @@ describe('ResultContainerComponent', () => {
       specId: '',
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      pushParameters: "",
-      csvName: '',
       centerRadius: '',
-      height: '',
-      material: '',
-      panelCircuitChecked: false,
-      totalBendRun: '',
-      addedWireLength: '',
-      IsEquipment: false
+      height: ''
     };
 
     const item = component.setItemProperties();

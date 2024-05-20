@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ProjectDataService } from '../../../../../utils/src';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Param, ParamSize } from '../../components/add-family-information/add-family-information-types';
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';

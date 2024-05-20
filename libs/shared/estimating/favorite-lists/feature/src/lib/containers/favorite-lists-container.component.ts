@@ -30,6 +30,7 @@ export class FavoriteListsContainerComponent {
               listItemOptions: {
                 isCreateItemEnabled: signal(false),
                 isAddItemEnabled: signal(true),
+                isImportItemsEnabled: signal(false),
                 columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
               },
