@@ -14,6 +14,7 @@ using liveCount_e2e.Pages.Models;
 using MEP.automation.documentManager.Pages;
 using MEP.automation.quantityTakeoff.Pages;
 using liveCount_e2e.Pages.Toasts;
+using MEP.automation.quantityTakeoff.Configs;
 
 namespace liveCount_e2e.Steps.Models
 {
@@ -75,6 +76,11 @@ namespace liveCount_e2e.Steps.Models
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
       _modelsPage.ClickAddModelContinueButton();
+
+      // Deselect all the selected item types
+      _modelsPage.SelectOrDeselectAllItemTypesCheckBox();
+      ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
+      _modelsPage.SelectOrDeselectItemTypesCheckBoxesByValue(itemTypesToSelect);
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }
