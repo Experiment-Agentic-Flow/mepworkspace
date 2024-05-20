@@ -3,7 +3,7 @@
  */
 
 import { Component, EventEmitter, Output } from '@angular/core';
-import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 
 @Component({
   selector: 'sysque-shift-segment',

@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ShiftSegmentComponent } from './shift-segment.component';
 import { DxButtonModule } from 'devextreme-angular';
-import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 
 describe('ShiftSegmentComponent', () => {
   let component: ShiftSegmentComponent;

@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RotateElementComponent } from './rotate-element.component';
 import { DxButtonModule, DxNumberBoxModule } from 'devextreme-angular';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 
 describe('RotateSegmentComponent', () => {
   let component: RotateElementComponent;
@@ -33,7 +33,7 @@ describe('RotateSegmentComponent', () => {
   });
 
   it('should call emitRotationValue with the rotationValue and direction when emitRotationCommand is called', () => {
-    const direction = RotationDirection.Left;
+    const direction = RotateElementDirection.Left;
     component.emitRotationCommand(direction);
     expect(component.emitRotationValue).toHaveBeenCalledWith(90, direction);
   });

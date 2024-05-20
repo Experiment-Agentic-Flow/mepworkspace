@@ -23,9 +23,9 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
-import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
-import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -140,25 +140,25 @@ describe('AppShellComponent', () => {
   });
 
   it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with AssemblySelected', () => {
-    component.emitRotateElementReturnCode(RotationElementReturnCodes.AssemblySelected);
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.AssemblySelected);
     expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
     expect(component.showElementMovement).toBe(true);
   });
 
   it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with IncorrectStructure', () => {
-    component.emitRotateElementReturnCode(RotationElementReturnCodes.IncorrectStructure);
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.IncorrectStructure);
     expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementIncorrectStructure);
     expect(component.showElementMovement).toBe(true);
   });
 
   it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with AssemblySelected', () => {
-    component.emitShiftElementReturnCode(ShiftElementReturnCodes.AssemblySelected);
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.AssemblySelected);
     expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
     expect(component.showElementMovement).toBe(true);
   });
 
   it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with FieldFabSelected', () => {
-    component.emitShiftElementReturnCode(ShiftElementReturnCodes.FieldFabSelected);
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.FieldFabSelected);
     expect(component.elementMovementDialog).toBe(GlobalConstants.ShiftElementFieldFabSelected);
     expect(component.showElementMovement).toBe(true);
   });

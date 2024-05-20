@@ -4,7 +4,7 @@
 
 import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
 import { MenuItem, ToolGroup, ToolItem } from '../models/tool-item-group';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
@@ -15,9 +15,9 @@ import {
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 import { BooleanObject } from '../models/boolean-object';
-import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
-import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
-import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -50,6 +50,26 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeProcessOnlyStatus();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+  }
+
+  ngOnDestroy(): void {
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+  }
+
+  public handleStorageEvent(event: StorageEvent): void {
+    const result = JSON.parse(event.newValue);
+    if (event.key === GlobalConstants.SHOW_NON_STANDARD_RESPONSE) {
+      this.showNonStandard = result;
+    } else if (event.key === GlobalConstants.ROTATE_ELEMENT_RESPONSE) {
+      if (result !== RotateElementReturnCodes.Success) {
+        this.emitRotateElementReturnCode.emit(result);
+      }
+    } else if (event.key === GlobalConstants.SHIFT_SEGMENT_RESPONSE) {
+      if (result !== ShiftSegmentReturnCodes.Success) {
+        this.emitShiftElementReturnCode.emit(result);
+      }
+    }
   }
 
   private initializeProcessOnlyStatus() {
@@ -74,9 +94,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.selectedCategory = this.dockedState.selectedCategory;
       this.facade.updateOnlyFitting(this.selectedCategory, event[1] as boolean);
     } else if (event[0] === GlobalConstants.ShowNonStandard && event[1] !== undefined) {
-      this.facade.showNonStandard(event[1]).subscribe((response) => {
-        this.showNonStandard = response;
-      });
+      this.facade.showNonStandard(event[1]);
     } else if (event[0] === GlobalConstants.ProcessEnabled) {
       this.facade.processEnable(event[1]);
       this.processingEnabled = event[1];
@@ -89,22 +107,16 @@ export class ElectricalToolbeltComponent implements OnInit {
    * @param value The value of the rotation angle
    * @param direction The direction of the rotation
    */
-  public emitRotationValue(value: number, direction: RotationDirection): void {
-    const result = this.facade.rotateElement(value, direction);
-    if (result !== RotationElementReturnCodes.Success) {
-      this.emitRotateElementReturnCode.emit(result);
-    }
+  public emitRotationValue(value: number, direction: RotateElementDirection): void {
+    this.facade.rotateElement(value, direction);
   }
 
   /**
    * Handle the shift action
    * @param shiftDirection The shift direction
    */
-  public emitShiftValue(shiftDirection: ShiftElementDirections) {
-    const result = this.facade.shiftElement(shiftDirection);
-    if (result !== ShiftElementReturnCodes.Success) {
-      this.emitShiftElementReturnCode.emit(result);
-    }
+  public emitShiftValue(shiftDirection: ShiftElementDirections): void {
+    this.facade.shiftElement(shiftDirection);
   }
 
   private toggleNestedMenu(item: ToolItem): void {
@@ -145,7 +157,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.itemName === GlobalConstants.AddDataParameters) {
       const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
-    } 
+    }
     if (dialogConstants.includes(item.itemName)) {
       let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
