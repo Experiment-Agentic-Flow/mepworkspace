@@ -246,6 +246,18 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("medium");
     }
 
+    private void DrawPrimaryAutoCountResultsAtConfidence(int index)
+    {
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
+      _waitHelper.PowerNap("large");
+
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      _waitHelper.PowerNap("medium");
+    }
+
     private void RunPrimaryAutoCountSearch(
       string searchNameAutoCount,
       string rotationOption,
