@@ -10,15 +10,10 @@ import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/e
 import { FeatureFlagsActions, FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-
-  private applicationSpecificFeatureFlags: string[] = [
-    'CT_TrimbleCreatorReplacement',
-    'TruEst_HVAC',
-    'TruEst_UKLicense'
-  ]
 
   constructor(
     private actions$: Actions,
@@ -53,7 +48,7 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: this.applicationSpecificFeatureFlags }))
+      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }))
     )
   );
 
@@ -80,7 +75,7 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
       mergeMap((action) => [
-        FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: this.applicationSpecificFeatureFlags }),
+        FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
         AssembliesActionsOld.createFolderStructure(),
       ])
     )
