@@ -216,7 +216,7 @@ export class SystemManagerComponent implements OnInit {
       }
     });
 
-    // The system for which the context menu is opened will be selected
+    // The system for which the context menu is opened will be set as selected
     this.allSystemsSelected
       ? this.toggleSelected(this.visibleInvisibleSystems.find((system) => system.label === label).index)
       : this.toggleSelected(this.specificMenuSystems.find((system) => system.label === label).index);
@@ -297,6 +297,7 @@ export class SystemManagerComponent implements OnInit {
    * @param event - The event emitted by the item click with the name of the item clicked
    */
   public handleItemClick(event: { itemData: { name: string } }): void {
+    // The name of the item clicked will be set as the selected item
     this.selectedItem = event.itemData.name;
 
     // This will handle the event click of an item from the left panel
@@ -354,6 +355,7 @@ export class SystemManagerComponent implements OnInit {
    * @param item - The sub item clicked
    */
   public handleSubItemClick(event: Event, item: string): void {
+    // The name of the sub item clicked will be set as the selected item
     this.selectedItem = item;
 
     // This will handle the event click of a sub item of an item from the left panel
@@ -454,7 +456,10 @@ export class SystemManagerComponent implements OnInit {
     // Check if the export button is clicked for the first time
     if (!this.exportButtonClicked) {
       this.exportButtonClicked = true;
+      
+      // All the systems will be unselected
       this.resetSelectedSystems();
+
       return;
     }
 
@@ -462,6 +467,8 @@ export class SystemManagerComponent implements OnInit {
     this.systemManagerFacade.onExportClick(this.systemsChecked).subscribe((response) => {
       if (response === SystemManagerExportReturnCodes.Success) {
         this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+
+        // All the systems will be unselected and unchecked
         this.resetSelectedSystems();
         this.systemsChecked = [];
       } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
@@ -640,9 +647,9 @@ export class SystemManagerComponent implements OnInit {
   }
 
   /**
-   * Check if the system is the last element in the list
+   * Check if the system is one of the last three elements in the list
    * @param order - The order (id) of the system
-   * @returns - True if the system is the last element in the list, false otherwise
+   * @returns - True if the system is one of the last three elements in the list, false otherwise
    */
   public isInLastThreeElements(order: string): boolean {
     // Check the last element from the visibleInvisibleSystems or specificMenuSystems
@@ -654,7 +661,7 @@ export class SystemManagerComponent implements OnInit {
   }
 
   /**
-   * Enable or disable the selected systems for drag and drop
+   * Set clicked system as selected and unselect the rest of the systems
    * @param index - The index of the system
    */
   public toggleSelected(index: string): void {
@@ -859,6 +866,7 @@ export class SystemManagerComponent implements OnInit {
    * Reset the selected systems to false
    */
   private resetSelectedSystems(): void {
+    // All the systems will be unselected
     this.allSystemsSelected
       ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false })))
       : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false })));
