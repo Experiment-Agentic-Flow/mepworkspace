@@ -1,6 +1,4 @@
 {
   // Model file name
-  "ElementTest": "ElementTest",
-  "OneSlab": "TeklaOneSlab",
-  "OneWall": "TeklaOneWall"
+  "RevitBasicSampleProject": "RevitBasicSampleProject"
 }
