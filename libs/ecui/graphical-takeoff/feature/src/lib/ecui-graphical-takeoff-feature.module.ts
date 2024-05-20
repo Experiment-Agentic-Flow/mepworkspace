@@ -7,6 +7,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -27,6 +28,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedAnnotationsFeatureModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,

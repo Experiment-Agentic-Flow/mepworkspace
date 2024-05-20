@@ -140,11 +140,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
       int[] xyCoords = {
-       -390, 95
+       535, 501
       };
 
       DrawPrimaryAutoCountResults(0);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -196,8 +196,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       )
     {
       int[] primarySearchxyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
+        510, 459,
+        558, 543,
       };
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
