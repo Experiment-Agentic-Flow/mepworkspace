@@ -149,7 +149,7 @@ export class CableTraySystemComponent implements OnInit {
   }
 
   applySelection(): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.selectedItem = {
       selectedProjectName: this.dockedState.projectName,
       selectedPanelName: '',

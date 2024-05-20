@@ -7,7 +7,6 @@
   <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="isGridLoadPanelDisabled"></mep-grid>
 
   <mep-pricing-status
-    *ngIf="supplierPricingEnabled$ | async"
     data-test="pricing-status"
     (hidden)="onPricingStatusHidden($event)"
   >

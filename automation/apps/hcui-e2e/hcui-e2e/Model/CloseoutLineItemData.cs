@@ -11,12 +11,14 @@ namespace hcui_e2e.Model
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
 
-    //Direct Labor - Average Crew Rate,General Expenses
+    //Direct Labor - Average Crew Rate,General Expenses,Indirect Labor
     public string Cost { get; set; }
 
-    //Direct Labor - Average Crew Rate
+    //Direct Labor - Average Crew Rate,Indirect Labor
     public string Burden { get; set; }
     public string Fringe { get; set; }
+
+    //Direct Labor - Average Crew Rate
     public string AvgRatePerManHour { get; set; }
     public string TotalHours { get; set; }
     public string TotalLaborCost { get; set; }
@@ -44,6 +46,13 @@ namespace hcui_e2e.Model
     public string Tax { get; set; }
     public string Overhead { get; set; }
     public string Markup { get; set; }
+
+    //Indirect Labor
+    public string Description { get; set; }
+    public string Hours { get; set; }
+    public string HourlyCost { get; set; }
+    public string TotalIndirectLaborHours { get; set; }
+    public string TotalIndirectLaborCost { get; set; }
 
     //Footer
     public string TotalLaborHours { get; set; }

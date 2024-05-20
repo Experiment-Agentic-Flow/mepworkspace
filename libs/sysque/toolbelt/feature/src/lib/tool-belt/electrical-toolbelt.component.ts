@@ -75,11 +75,10 @@ export class ElectricalToolbeltComponent implements OnInit {
   private initializeProcessOnlyStatus() {
     this.facade.getProcessStatus();
     this.processStatus$ = this.facade.selectProcessFitting();
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
     this.processStatus$.subscribe((response) => {
       this.processStatus = response.value;
       this.dockedState.onlyFittingProcess = response.value;
-      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
 
@@ -89,7 +88,7 @@ export class ElectricalToolbeltComponent implements OnInit {
    */
   public onProcessToggleChange(event: any) {
     if (event[0] === GlobalConstants.ProcessFittingsOnlyKey) {
-      this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+      this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.processFittings = event[1];
       this.selectedCategory = this.dockedState.selectedCategory;
       this.facade.updateOnlyFitting(this.selectedCategory, event[1] as boolean);
@@ -159,7 +158,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
     }
     if (dialogConstants.includes(item.itemName)) {
-      let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+      let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
@@ -175,7 +174,7 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   isItemDisabled(item: MenuItem) {
     let selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
-    let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
       let shouldBeDisabled = true;
