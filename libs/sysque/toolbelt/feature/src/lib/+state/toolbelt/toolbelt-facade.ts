@@ -10,11 +10,11 @@ import { BackendService, LocalStorageService } from '../../../../../../../sysque
 import { Observable, of } from 'rxjs';
 import { selectProcessFittStatus } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
-import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
-import { ShiftElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
+import { RotateElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { ShiftSegmentReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
-import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-directions';
-import { RotationDirection } from '../../models/rotation-direction';
+import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
+import { RotateElementDirection } from '../../models/rotate-element-direction';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
@@ -56,12 +56,12 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.store.select(selectProcessFittStatus) as Observable<BooleanObject>;
   }
 
-  public rotateElement(rotateValue: number, rotateDirection: RotationDirection): RotationElementReturnCodes {
+  public rotateElement(rotateValue: number, rotateDirection: RotateElementDirection): RotateElementReturnCodes {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.RotateElement, [rotateValue, rotateDirection]);
   }
 
-  public shiftElement(shiftDirection: ShiftElementDirections): ShiftElementReturnCodes {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ShiftElement, [shiftDirection]);
+  public shiftElement(shiftDirection: ShiftElementDirections): ShiftSegmentReturnCodes {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ShiftSegment, [shiftDirection]);
   }
 
   public processEnable(isEnabled: boolean): void {

@@ -3,7 +3,7 @@
  */
 
 import { Component, Input } from '@angular/core';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 
 @Component({
   selector: 'sysque-rotate-element',
@@ -13,8 +13,8 @@ import { RotationDirection } from '../models/rotation-direction';
 export class RotateElementComponent {
   @Input() emitRotationValue;
 
-  public LEFT = RotationDirection.Left;
-  public RIGHT = RotationDirection.Right;
+  public LEFT = RotateElementDirection.Left;
+  public RIGHT = RotateElementDirection.Right;
   public rotationValue = 90;
 
   constructor() {
@@ -25,7 +25,7 @@ export class RotateElementComponent {
     this.rotationValue = e.value;
   }
 
-  public emitRotationCommand(direction: RotationDirection): void {
+  public emitRotationCommand(direction: RotateElementDirection): void {
     this.emitRotationValue(this.rotationValue, direction);
   }
 }

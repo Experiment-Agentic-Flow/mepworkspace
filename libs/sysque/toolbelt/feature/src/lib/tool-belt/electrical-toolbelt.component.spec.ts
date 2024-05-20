@@ -16,7 +16,7 @@ import { RotateElementComponent } from '../rotate-element/rotate-element.compone
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { RotationDirection } from '../models/rotation-direction';
+import { RotateElementDirection } from '../models/rotate-element-direction';
 import { Store } from '@ngrx/store';
 import { ToolBeltState } from '../+state/tool-belt.reducer';
 import {
@@ -27,9 +27,9 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { MenuItem, ToolItem } from '../models/tool-item-group';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
-import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
-import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
-import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-element-directions';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 
 const initialState = {
   toolItemGroups: [],
@@ -110,42 +110,42 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should call rotateElement with Left when direction is Left', () => {
     const value = 90;
-    const direction = RotationDirection.Left;
-    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
+    const direction = RotateElementDirection.Left;
+    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.Success);
     component.emitRotationValue(value, direction);
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
   it('should call rotateElement with Left when direction is Right', () => {
     const value = 90;
-    const direction = RotationDirection.Right;
-    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.Success);
+    const direction = RotateElementDirection.Right;
+    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.Success);
     component.emitRotationValue(value, direction);
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
   it('should emit return code when rotateElement does not return Success', () => {
     const value = 90;
-    const direction = RotationDirection.Left;
+    const direction = RotateElementDirection.Left;
     const spy = jest.spyOn(component.emitRotateElementReturnCode, 'emit');
-    jest.spyOn(facade, 'rotateElement').mockReturnValue(RotationElementReturnCodes.IncorrectRotationValue);
+    jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.IncorrectRotationValue);
     component.emitRotationValue(value, direction);
     expect(spy).toHaveBeenCalledWith(
-      RotationElementReturnCodes.IncorrectRotationValue
+      RotateElementReturnCodes.IncorrectRotationValue
     );
   });
 
   it('should call shiftElement with the provided direction', () => {
-    const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.Success);
+    const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftSegmentReturnCodes.Success);
     component.emitShiftValue(ShiftElementDirections.MoveLeft);
     expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeft);
   });
 
   it('should emit return code when shiftElement does not return Success', () => {
     const spy = jest.spyOn(component.emitShiftElementReturnCode, 'emit');
-    jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftElementReturnCodes.FieldFabSelected);
+    jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftSegmentReturnCodes.FieldFabSelected);
     component.emitShiftValue(ShiftElementDirections.MoveLeft);
-    expect(spy).toHaveBeenCalledWith(ShiftElementReturnCodes.FieldFabSelected);
+    expect(spy).toHaveBeenCalledWith(ShiftSegmentReturnCodes.FieldFabSelected);
   });
 
   it('should not reset selection if selectedItem is null', () => {

@@ -26,8 +26,8 @@ import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
-import { ShiftElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-element-return-codes';
-import { RotationElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -137,11 +137,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
    * Handle the emitted return code
    * @param returnCode The emitted return code after the event of the rotation of an element
    */
-  public emitRotateElementReturnCode(returnCode: RotationElementReturnCodes): void {
-    if (returnCode === RotationElementReturnCodes.AssemblySelected) {
+  public emitRotateElementReturnCode(returnCode: RotateElementReturnCodes): void {
+    if (returnCode === RotateElementReturnCodes.AssemblySelected) {
       this.elementMovementDialog = GlobalConstants.AssemblySelected;
       this.showElementMovement = true;
-    } else if (returnCode === RotationElementReturnCodes.IncorrectStructure) {
+    } else if (returnCode === RotateElementReturnCodes.IncorrectStructure) {
       this.elementMovementDialog = GlobalConstants.RotateElementIncorrectStructure;
       this.showElementMovement = true;
     }
@@ -151,11 +151,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
    * Handle the emitted return code
    * @param returnCode The emitted return code after the event of the shifting of an element
    */
-  public emitShiftElementReturnCode(returnCode: ShiftElementReturnCodes): void {
-    if (returnCode === ShiftElementReturnCodes.AssemblySelected) {
+  public emitShiftElementReturnCode(returnCode: ShiftSegmentReturnCodes): void {
+    if (returnCode === ShiftSegmentReturnCodes.AssemblySelected) {
       this.elementMovementDialog = GlobalConstants.AssemblySelected;
       this.showElementMovement = true;
-    } else if (returnCode === ShiftElementReturnCodes.FieldFabSelected) {
+    } else if (returnCode === ShiftSegmentReturnCodes.FieldFabSelected) {
       this.elementMovementDialog = GlobalConstants.ShiftElementFieldFabSelected;
       this.showElementMovement = true;
     }

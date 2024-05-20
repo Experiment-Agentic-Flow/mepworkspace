@@ -15,8 +15,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { GlobalConstants } from '../../constants/global-constants';
-import { ShiftElementDirections } from '../../../../../../shared/ui/src/lib/enums/shift-element-directions';
-import { RotationDirection } from '../../models/rotation-direction';
+import { ShiftElementDirections } from '../../../../../../shared/ui/src/lib/enums/shift-segment-directions';
+import { RotateElementDirection } from '../../models/rotate-element-direction';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
@@ -112,14 +112,14 @@ describe('ToolbeltFacade', () => {
 
   it('should rotate element', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
-    facade.rotateElement(90, RotationDirection.Left);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.RotateElement, [90, RotationDirection.Left]);
+    facade.rotateElement(90, RotateElementDirection.Left);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.RotateElement, [90, RotateElementDirection.Left]);
   });
 
   it('should shift element', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     facade.shiftElement(ShiftElementDirections.MoveRight);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShiftElement, [ShiftElementDirections.MoveRight]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShiftSegment, [ShiftElementDirections.MoveRight]);
   });
 
   it('should process enable', () => {

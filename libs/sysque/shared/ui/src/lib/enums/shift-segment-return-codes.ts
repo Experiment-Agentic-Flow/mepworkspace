@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export enum ShiftElementReturnCodes {
+export enum ShiftSegmentReturnCodes {
   Success = 0,
   AssemblySelected = 1,
   FieldFabSelected = 2,

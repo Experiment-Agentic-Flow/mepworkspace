@@ -57,7 +57,6 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
   public static SYSTEM_DELETED_SUCCESS: string = 'systemDeletedSuccess';
@@ -75,7 +74,10 @@ export class GlobalConstants {
   public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
-  static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  public static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  public static SHOW_NON_STANDARD_RESPONSE: string = 'showNonStandardResponse';
+  public static ROTATE_ELEMENT_RESPONSE: string = 'rotateElementResponse';
+  public static SHIFT_SEGMENT_RESPONSE: string = 'shiftSegmentResponse';
 
   //#region Annotation Settings data
 
@@ -385,7 +387,7 @@ export class GlobalConstants {
   public static ExportExcelClick: string = 'ExportExcelClick';
   public static SaveReorderedSystems = 'SaveReorderedSystems';
   public static RotateElement = 'OnRotateElement';
-  public static ShiftElement = 'OnShiftElement';
+  public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
 
@@ -484,7 +486,7 @@ export class GlobalConstants {
     'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition: string = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
-  public static ProcessEnabledStop: string = 'To resume, toggle Processing Enabled in your Toolbelt';
+  public static ProcessEnabledStop: string = 'To resume, toggle "Processing Enabled" in your Toolbelt';
   public static ProcessEnabledTitle: string = 'Processing is paused';
   public static AssemblySelected: string =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';

@@ -5,10 +5,10 @@
 import { InjectionToken } from '@angular/core';
 import { BooleanObject } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
-import { RotationElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotation-element-return-codes';
-import { ShiftElementReturnCodes } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-return-codes';
-import { RotationDirection } from 'libs/sysque/toolbelt/feature/src/lib/models/rotation-direction';
-import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-element-directions';
+import { RotateElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { ShiftSegmentReturnCodes } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementDirection } from 'libs/sysque/toolbelt/feature/src/lib/models/rotate-element-direction';
+import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
 
 export interface IToolbeltFacade {
   sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void
@@ -19,8 +19,8 @@ export interface IToolbeltFacade {
   getProcessStatus(): void;
   updateOnlyFitting(categoryName: string, isChecked: boolean): void;
   showNonStandard(isShowNonStandard: boolean): Observable<boolean>;
-  rotateElement(rotateValue: number, rotateDirection: RotationDirection): RotationElementReturnCodes;
-  shiftElement(shiftDirection: ShiftElementDirections): ShiftElementReturnCodes;
+  rotateElement(rotateValue: number, rotateDirection: RotateElementDirection): RotateElementReturnCodes;
+  shiftElement(shiftDirection: ShiftElementDirections): ShiftSegmentReturnCodes;
   processEnable(isEnable: boolean): void;
   updateLocalStorage(key: string, value: any): any;
   getLocalStorage(key: string): any;
