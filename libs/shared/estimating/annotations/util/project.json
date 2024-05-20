@@ -17,14 +17,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "passWithNoTests": true, 
         "jestConfig": "libs/shared/estimating/annotations/util/jest.config.ts"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotations-util"]
     }
