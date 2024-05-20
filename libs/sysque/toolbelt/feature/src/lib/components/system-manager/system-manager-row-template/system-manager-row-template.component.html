@@ -16,7 +16,13 @@
       checked
     ></modus-checkbox>
   </div>
-  <modus-switch (click)="onSwitchChange()" checked="{{ rowVm.switchValue }}" label="" size="small" class="switch-sc"></modus-switch>
+  <modus-switch
+    (click)="onSwitchChange()"
+    checked="{{ rowVm.switchValue }}"
+    label=""
+    size="small"
+    class="switch-sc"
+  ></modus-switch>
   <div class="desc-sc">
     <span class="desc-t">{{ rowVm.label }}</span>
   </div>

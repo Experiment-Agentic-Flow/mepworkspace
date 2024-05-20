@@ -199,7 +199,7 @@ describe('SystemManagerComponent', () => {
         index: '0',
         shape: 'Conduit',
         selected: false,
-      }
+      },
     ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;
@@ -219,8 +219,8 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-        selected: true
-      }
+        selected: true,
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -243,8 +243,8 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-        selected: true
-      }
+        selected: true,
+      },
     ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;
@@ -264,8 +264,8 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-        selected: true
-      }
+        selected: true,
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -306,8 +306,8 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-        selected: true
-      }
+        selected: true,
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -541,7 +541,10 @@ describe('SystemManagerComponent', () => {
 
     component.deleteSystemLogic(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
@@ -565,7 +568,10 @@ describe('SystemManagerComponent', () => {
 
     component.renameSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
@@ -618,7 +624,10 @@ describe('SystemManagerComponent', () => {
 
     component.duplicateSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
@@ -708,7 +717,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '',
         shape: 'Conduit',
-        selected: true
+        selected: true,
       },
       {
         label: 'system 2',
@@ -716,7 +725,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '',
         shape: 'Conduit',
-        selected: false
+        selected: false,
       },
     ];
     jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
@@ -736,7 +745,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '',
         shape: 'Conduit',
-        selected: true
+        selected: true,
       },
     ];
     jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Success);
@@ -1100,7 +1109,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '0',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -1120,7 +1129,7 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
-      }
+      },
     ];
     component.systemsSwitched = ['test'];
     component.allSystemsSelected = true;
@@ -1141,7 +1150,7 @@ describe('SystemManagerComponent', () => {
         switchValue: true,
         index: '0',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;

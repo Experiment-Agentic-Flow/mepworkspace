@@ -25,7 +25,7 @@ export class SystemManagerRowTemplateComponent {
   @Output() renameSystem = new EventEmitter<string>();
   @Output() duplicateSystem = new EventEmitter<string>();
   @ViewChild(SysQueContextMenuComponent) contextMenu: SysQueContextMenuComponent;
-  
+
   public menuItems = [
     { label: GlobalConstants.DuplicateMenuItem, disabled: false, imageSrc: 'assets/img/Duplicate.png' },
     { label: GlobalConstants.RenameMenuItem, disabled: false, imageSrc: 'assets/img/Rename.png' },
@@ -41,6 +41,9 @@ export class SystemManagerRowTemplateComponent {
     this.checkedChange.emit({ label: this.rowVm.label, detail: event.detail });
   }
 
+  /**
+   * Emit event to switch the system
+   */
   public onSwitchChange(): void {
     this.switchChange.emit(this.rowVm.label);
   }
