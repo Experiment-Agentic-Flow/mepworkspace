@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, of } from 'rxjs';
-import { Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Param, ParamSize } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Injectable({

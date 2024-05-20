@@ -350,6 +350,7 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
 
@@ -652,6 +653,7 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
+    ReportsComponent
   ],
   bootstrap: [AppComponent],
 })

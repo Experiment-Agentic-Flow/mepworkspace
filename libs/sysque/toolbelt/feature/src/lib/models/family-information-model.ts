@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../components/add-family-information/add-family-information-types";
 
 export class InputData {
     itemType: string;
@@ -11,16 +11,20 @@ export class InputData {
     systemName: string;
     itemPath: string;
     length: string;
+    fittingType: string;
+    offSetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
-    constructor(item: Item) {
+    constructor(item: IFamilyInformationItem) {
         this.itemType = item.itemType;
         this.shape = item.shape;
         this.isHanger = item.isHanger;
         this.systemName = item.systemName;
         this.itemPath = item.itemPath;
         this.length = item.length;
+        this.fittingType = item.fittingType;
+        this.offSetType = item.offSetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -36,8 +40,7 @@ export enum AddFamilyInformationTypeDialog {
     KickAddHandAndMachineBendFamilyInformationDialog = 5,
     AddJunctionBoxFamilyInformationDialog = 6,
     AddDeviceEquipmentFamilyInformationDialog = 7,
-    CableTrayHangerSpecificationDialog = 8,
-    ConduitHangerSpecificationDialog = 9
+    HangerSpecificationDialog = 8
 
 }
 

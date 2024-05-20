@@ -15,6 +15,7 @@ import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
+// import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -55,7 +56,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
-    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
+    // private service: SysQueStateService
   ) {}
 
   public ngOnInit(): void {
@@ -77,8 +79,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   public validateApply(): void {
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
-    console.log('windowType', this.windowType);
-    if (this.data.buttonLabel === GlobalConstants.ApplyButton || this.data.buttonLabel === GlobalConstants.DuplicateButton) {
+    if (
+      this.data.buttonLabel === GlobalConstants.ApplyButton ||
+      this.data.buttonLabel === GlobalConstants.DuplicateButton
+    ) {
       this.selectedCategory = this.systemState?.selectedCategory;
       this.categoryIndex = this.categories.findIndex((cat) => cat.text.trim() === this.selectedCategory.trim());
       if (this.categoryIndex > -1) {
@@ -272,7 +276,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
   public requestSystemOptions(): Observable<SystemOptionsReturnCodes> {
     switch (this.data.buttonLabel) {
-      case GlobalConstants.CreateButton: 
+      case GlobalConstants.CreateButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
           GlobalConstants.OnCreateSystemDialogClick,
           this.systemOrCategoryName,
@@ -286,8 +290,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
           this.oldSystemName
         );
       case GlobalConstants.DuplicateButton:
-        return this.systemCategoryOptionsFacade
-        .requestSystemOptions(
+        return this.systemCategoryOptionsFacade.requestSystemOptions(
           GlobalConstants.DuplicateSystemRequestName,
           this.systemOrCategoryName,
           this.oldSystemName

@@ -19,6 +19,9 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
+import { DxoItemDraggingProperties } from './system-manager-types';
+import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
+import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 // This component contains the implementation of the System Manager dialog
 @Component({
   selector: 'system-manager',
@@ -41,12 +44,14 @@ export class SystemManagerComponent implements OnInit {
   public specificMenuSystems: SystemManagerRowVm[] = [];
   public alertType: string;
   public warningMessage = '';
+  public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
   public menuItems: SystemManagerSystemsType[] = [];
   public alertHeight = 800;
   public nonAlertHeight = 750;
   public deletedSystemName = '';
   public duplicateSystemShape = '';
+  public allSystemsSelected = true;
 
   //#endregion
 
@@ -136,6 +141,104 @@ export class SystemManagerComponent implements OnInit {
 
   //#endregion
 
+  //#region System Manager Row Template methods
+
+  /**
+   * Called when the row checked value is changed
+   * @param param0 - The emitted event
+   */
+  public onRowCheckedChange({ label, detail }): void {
+    if (detail && !this.systemsChecked.includes(label)) {
+      this.systemsChecked.push(label);
+    }
+    if (!detail && this.systemsChecked.includes(label)) {
+      this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
+    }
+  }
+
+  /**
+   * Handles the context menu visibility
+   * @param label The label of the system
+   */
+  public handleContextMenuVisibility(label: string): void {
+    // When a context menu is opened, all the other context menus will be closed
+    this.rowTemplates.forEach((rowTemplate) => {
+      if (rowTemplate.rowVm.label !== label) {
+        rowTemplate.contextMenu.hideContextMenu();
+      }
+    });
+  }
+
+  /**
+   * Deletes a system
+   * @param item - The system to be deleted
+   */
+  public deleteSystemLogic(item: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    state.selectedSystem = item;
+    this.deletedSystemName = item;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
+   * Renames a system
+   * @param system - The system to be renamed
+   */
+  public renameSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
+   * Duplicates a system
+   * @param system - The system to be duplicated
+   */
+  public duplicateSystem(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  //#endregion
+
   public handleItemClick(event: { itemData: { name: string } }): void {
     // This will handle the event click of an item from the left panel
     let temporaryMenuSystems: SystemManagerRowVm[] = [];
@@ -144,8 +247,14 @@ export class SystemManagerComponent implements OnInit {
     if (event.itemData.name === GlobalConstants.AllSystemKey) {
       this.title = GlobalConstants.AllSystemKey;
       this.specificItems = false;
+
+      // If the item clicked is 'All systems' the allSystemsSelected flag will be set to true
+      this.allSystemsSelected = true;
       return;
     }
+
+    // If the item clicked is not 'All systems' the allSystemsSelected flag will be set to false
+    this.allSystemsSelected = false;
 
     // For the rest of the items a temporary object is created
     // it will contain all of the systems that have the system shape equal to item name clicked
@@ -187,103 +296,23 @@ export class SystemManagerComponent implements OnInit {
     this.specificMenuSystems = temporaryMenuSystems;
   }
 
-  //#region System Manager Row Template methods
-
   /**
-   * Called when the row checked value is changed
-   * @param param0 - The emitted event
+   * Reorder the systems after drag and drop
+   * @param e - The event emitted by the sortable component
    */
-  public onRowCheckedChange({ label, detail }): void {
-    if (detail && !this.systemsChecked.includes(label)) {
-      this.systemsChecked.push(label);
+  public reorderLogic: DxoItemDraggingProperties['onReorder'] = (e) => {
+    // Get the start and end index of the dragged item
+    const startIndex = e.fromIndex;
+    const endIndex = e.toIndex;
+
+    if (startIndex < endIndex) {
+      // Update list of visible and invisible systems after drag and drop from top to bottom
+      this.dragAndDropFromTopToBottom(startIndex, endIndex);
+    } else {
+      // Update list of visible and invisible systems after drag and drop from bottom to top
+      this.dragAndDropFromBottomToTop(startIndex, endIndex);
     }
-    if (!detail && this.systemsChecked.includes(label)) {
-      this.systemsChecked = this.systemsChecked.filter((system) => system !== label);
-    }
-  }
-
-  /**
-   * Handles the context menu visibility
-   * @param label The label of the system
-   */
-  public handleContextMenuVisibility(label: string): void {
-    // When a context menu is opened, all the other context menus will be closed
-    this.rowTemplates.forEach((rowTemplate) => {
-      if (rowTemplate.rowVm.label !== label) {
-        rowTemplate.contextMenu.hideContextMenu();
-      }
-    });
-  }
-
-  /**
-   * Deletes a system
-   * @param item - The system to be deleted
-   */
-  public deleteSystemLogic(item: string): void {
-    // Get the state, update selected system and update the local storage
-    const state = this.systemManagerFacade.getState();
-    state.selectedSystem = item;
-    this.deletedSystemName = item;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
-    let sysquePopupConfig = new SysquePopupConfig();
-
-    // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
-  }
-
-  /**
-   * Renames a system
-   * @param system - The system to be renamed
-   */
-  public renameSystem(system: string): void {
-    // Get the state, update selected system and update the local storage
-    const state = this.systemManagerFacade.getState();
-    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
-    state.selectedSystem = system;
-    state.selectedCategory = systemRow?.shape;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
-    let sysquePopupConfig = new SysquePopupConfig();
-
-    // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
-    this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG),
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
-  }
-
-  /**
-   * Duplicates a system
-   * @param system - The system to be duplicated
-   */
-  public duplicateSystem(system: string): void {
-    // Get the state, update selected system and update the local storage
-    const state = this.systemManagerFacade.getState();
-    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
-    state.selectedSystem = system;
-    state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
-    let sysquePopupConfig = new SysquePopupConfig();
-
-    // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
-    this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG),
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
-  }
-
-  //#endregion
+  };
 
   /**
    * This method is used to handle the click event of the import button
@@ -400,12 +429,45 @@ export class SystemManagerComponent implements OnInit {
   public onDismissClick(): void {
     this.systemManagerFacade.onWindowResize(this.nonAlertHeight);
     this.warningMessage = '';
+    this.showWarning = false;
   }
 
   public showAlert(message: string, alertType: string): void {
     this.systemManagerFacade.onWindowResize(this.alertHeight);
     this.warningMessage = message;
+    this.showWarning = true;
     this.alertType = alertType;
+
+    setTimeout(() => {
+      this.warningMessage = '';
+      this.showWarning = false;
+    }, 5000);
+  }
+
+  /**
+   * This method is used to handle the click event of the discard changes button
+   */
+  public onDiscardChangesClick(): void {
+    // If the discard changes button is clicked,
+    // The visible and invisible systems will be updated to the original state
+    this.getVisibleInvisibleSystems();
+  }
+
+  /**
+   * This method is used to handle the click event of the save changes button
+   */
+  public onSaveChangesClick(): void {
+    // If the save changes button is clicked,
+    // The visible and invisible systems will be updated to the new state
+    const systems: SystemInfo[] = this.getListOfSystemInfo();
+
+    // Call the facade to save the reordered systems
+    const result = this.systemManagerFacade.saveReorderedSystems(systems);
+    if (result === SystemOptionsReturnCodes.Success) {
+      this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+    } else {
+      this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+    }
   }
 
   /**
@@ -498,6 +560,114 @@ export class SystemManagerComponent implements OnInit {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       return `dialog/${routingKey}`;
     }
+  }
+
+  /**
+   * Converts the list of visible and invisible systems to a list of system info
+   * @returns - The list of system info
+   */
+  private getListOfSystemInfo(): SystemInfo[] {
+    let systems: SystemInfo[] = [];
+    this.visibleInvisibleSystems.forEach((system) => {
+      systems.push({
+        name: system.label,
+        id: system.order,
+        unitType: '',
+        inVisibility: '',
+        systemShape: system.shape,
+        isHangerEnabled: false,
+        isClearance: false,
+      });
+    });
+
+    return systems;
+  }
+
+  /**
+   * Update the visibleInvisibleSystems array after drag and drop from top to bottom
+   * @param startIndex start index of the dragged item
+   * @param endIndex end index of the dragged item
+   */
+  private dragAndDropFromTopToBottom(startIndex: number, endIndex: number): void {
+    let selectedItems: SystemManagerRowVm[] = [];
+    let allSystems = this.visibleInvisibleSystems;
+
+    // Get the selected items
+    selectedItems = allSystems.slice(startIndex, endIndex + 1);
+
+    // Check if there are no selected items
+    if (selectedItems.length === 0) {
+      return;
+    }
+
+    // Get the first item
+    const firstItem = selectedItems.shift();
+    const firstIndex = firstItem.index;
+    const firstOrder = firstItem.order;
+
+    // Update first item with index and order from last item
+    firstItem.index = selectedItems[selectedItems.length - 1].index;
+    firstItem.order = selectedItems[selectedItems.length - 1].order;
+
+    // Update the rest of the items
+    const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
+    for (let index = 1; index < selectedItems.length; index++) {
+      selectedItems[index].index = selectedItemsCopy[index - 1].index;
+      selectedItems[index].order = selectedItemsCopy[index - 1].order;
+    }
+
+    // Update second item with index and order from first item
+    selectedItems[0].index = firstIndex;
+    selectedItems[0].order = firstOrder;
+
+    // Add the updated first item to the end of the array
+    selectedItems.push(firstItem);
+
+    // Update the visibleInvisibleSystems array
+    this.visibleInvisibleSystems.splice(startIndex, endIndex - startIndex + 1, ...selectedItems);
+  }
+
+  /**
+   * Update the visibleInvisibleSystems array after drag and drop from bottom to top
+   * @param startIndex start index of the dragged item
+   * @param endIndex end index of the dragged item
+   */
+  private dragAndDropFromBottomToTop(startIndex: number, endIndex: number): void {
+    let selectedItems: SystemManagerRowVm[] = [];
+      let allSystems = this.visibleInvisibleSystems;
+      // Get the selected items
+      selectedItems = allSystems.slice(endIndex, startIndex + 1);
+
+      // Check if there are no selected items
+      if (selectedItems.length === 0) {
+        return;
+      }
+
+      // Get the last item
+      const lastItem = selectedItems.pop();
+      const lastIndex = lastItem.index;
+      const lastOrder = lastItem.order;
+
+      // Update last item with index and order from first item
+      lastItem.index = selectedItems[0].index;
+      lastItem.order = selectedItems[0].order;
+
+      // Update the rest of the items
+      const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
+      for (let index = 0; index < selectedItems.length - 1; index++) {
+        selectedItems[index].index = selectedItemsCopy[index + 1].index;
+        selectedItems[index].order = selectedItemsCopy[index + 1].order;
+      }
+
+      // Update last but one item with index and order from last item
+      selectedItems[selectedItems.length - 1].index = lastIndex;
+      selectedItems[selectedItems.length - 1].order = lastOrder;
+
+      // Add the updated first item to the end of the array
+      selectedItems.unshift(lastItem);
+
+      // Update the visibleInvisibleSystems array
+      this.visibleInvisibleSystems.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
   }
 
   //#endregion

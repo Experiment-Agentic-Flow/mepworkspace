@@ -99,8 +99,9 @@
 
 <div *dxTemplate="let action of 'secondaryButtonAction'" id="secondaryButtonContainer">
   <button
-    *ngIf="!(action.hideItem$ | async)"
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id }}"
+    [disabled]="action.isDisabled ? action.isDisabled() : (action.disableItem$ | async)"
     attr.data-product-button="{{ action.dataProductAttribute }}"
     class="btn btn-secondary action-button"
     type="button"
