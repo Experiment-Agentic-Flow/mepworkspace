@@ -2686,6 +2686,76 @@ describe('OrdersComponent', () => {
 
       expect(ordersFacade.orderSelected).toHaveBeenCalledWith('1');
     });
+
+    [true, false].forEach(afterClosed => {
+      it('should show unsaved changes dialog for submitted order', () => {
+        const dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(afterClosed) });
+
+        initComponent();
+        component.order = mockOrder;
+        component.isSubmitted = true;
+        fixture.detectChanges();
+
+        const orderDetailsCardComponent = fixture.debugElement
+          .query(By.directive(OrderDetailsCardComponent))
+          .injector.get(OrderDetailsCardComponent);
+        orderDetailsCardComponent.detailsChanged.emit();
+
+        component.onOrderSelected('1');
+
+        const translationKey = `${featureScopeName}.unsavedSubmittedOrderChangesWarningDialog.`;
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: translationKey + 'title',
+          message: translationKey + 'message',
+          primaryButtonText: translationKey + 'continue',
+          secondaryButtonText: translationKey + 'cancel',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
+      });
+    });
+
+    it('should saveSubmittedOrder when the user confirmed unsaved changes dialog', () => {
+      initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const toastService = TestBed.inject(MepToastService);
+      const toastServiceSpy = toastService.success = jasmine.createSpy('success');
+      const saveSuccessSubject = new Subject<any>();
+      spyOn(ordersFacade, 'saveOrder');
+      ordersFacade.isSaveOrderSuccess$ = saveSuccessSubject.asObservable();
+
+      component.saveSubmittedOrder();
+      saveSuccessSubject.next(true);
+      fixture.detectChanges();
+
+      expect(component.isBusy).toBe(false);
+      expect(component.isOrderSaved).toBe(true);
+      expect(toastServiceSpy).toHaveBeenCalledWith('orders.saveOrderSuccess', null, 1000);
+    });
+
+    it('should show saveOrderFailure message when the user confirmed unsaved changes dialog and the error occurred', () => {
+      initComponent();
+      component.order = mockOrder;
+      component.isSubmitted = true;
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const toastService = TestBed.inject(MepToastService);
+      const toastServiceSpy = toastService.error = jasmine.createSpy('error');
+      const isSaveOrderFailureSubject = new Subject<any>();
+      spyOn(ordersFacade, 'saveOrder');
+      ordersFacade.isSaveOrderFailure$ = isSaveOrderFailureSubject.asObservable();
+
+      component.saveSubmittedOrder();
+      isSaveOrderFailureSubject.next(true);
+      fixture.detectChanges();
+
+      expect(component.isBusy).toBe(false);
+      expect(toastServiceSpy).toHaveBeenCalledWith('orders.saveOrderFailure', null, 1000);
+    });
   });
 
   describe('onItemSelected', () => {

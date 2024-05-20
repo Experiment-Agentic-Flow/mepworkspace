@@ -322,7 +322,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     );
   }
 
-  async saveSubmittedOrder() {
+  saveSubmittedOrder() {
     this.isBusy = true;
     this.ordersFacade.orderDetailsChanged({
       ...this.order,
