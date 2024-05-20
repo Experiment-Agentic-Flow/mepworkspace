@@ -24,6 +24,7 @@ import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
@@ -1702,6 +1703,70 @@ describe('DrawingGridComponent', () => {
         runAIButton.itemClicked(undefined);
 
         expect(component.isRunAIForSelectedDrawingsShowPopup).toEqual(true);
+      });
+
+      it('should disable the button when no drawings are selected', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: boolean;
+        runAIButton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should enable the button when drawings are selected', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: boolean;
+        runAIButton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should display the tooltip when the button is disabled', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: string;
+        runAIButton.tooltipText$.subscribe((showTooltip) => (expected = showTooltip));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`);
+      });
+
+      it('should not display the tooltip when the button is enabled', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: string;
+        runAIButton.tooltipText$.subscribe((showTooltip) => (expected = showTooltip));
+        component.noDigitalDrawingsSelected$.next(false);
+
+        expect(expected).toBeFalsy();
       });
     });
   });
