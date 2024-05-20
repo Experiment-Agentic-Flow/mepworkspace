@@ -329,7 +329,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           id: 'runAIForDrawingsMenuButton',
           disableItem$: this.noDigitalDrawingsSelected$,
           imageSrc: 'assets/shared/images/stars.svg',
-          tooltipText: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`),
+          tooltipText$: this.noDigitalDrawingsSelected$.pipe(
+            takeUntil(this.unsubscribe$),
+            map((noDigitalDrawingsSelected) =>
+              noDigitalDrawingsSelected
+                ? this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`)
+                : ''
+            )
+          ),
           text: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.runAI`),
           itemClicked: () => {
             this.isRunAIForSelectedDrawingsShowPopup = !this.isRunAIForSelectedDrawingsShowPopup;
