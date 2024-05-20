@@ -116,42 +116,62 @@ describe('ElectricalToolbeltComponent', () => {
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
-  it('should call rotateElement with Left when direction is Right', () => {
-    const value = 90;
-    const direction = RotateElementDirection.Right;
-    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.Success);
-    component.emitRotationValue(value, direction);
-    expect(spy).toHaveBeenCalledWith(value, direction);
-  });
-
-  it('should emit return code when rotateElement does not return Success', () => {
-    const value = 90;
-    const direction = RotateElementDirection.Left;
-    const spy = jest.spyOn(component.emitRotateElementReturnCode, 'emit');
-    jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.IncorrectRotationValue);
-    component.emitRotationValue(value, direction);
-    expect(spy).toHaveBeenCalledWith(
-      RotateElementReturnCodes.IncorrectRotationValue
-    );
-  });
-
   it('should call shiftElement with the provided direction', () => {
     const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftSegmentReturnCodes.Success);
     component.emitShiftValue(ShiftElementDirections.MoveLeft);
     expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeft);
   });
-
-  it('should emit return code when shiftElement does not return Success', () => {
-    const spy = jest.spyOn(component.emitShiftElementReturnCode, 'emit');
-    jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftSegmentReturnCodes.FieldFabSelected);
-    component.emitShiftValue(ShiftElementDirections.MoveLeft);
-    expect(spy).toHaveBeenCalledWith(ShiftSegmentReturnCodes.FieldFabSelected);
-  });
-
+  
   it('should not reset selection if selectedItem is null', () => {
     const item: ToolItem = { itemName: 'Test Item', itemIcon: 'Test Item Icon', items: [] };
     component.resetSelection();
     expect(item.isSelected).toBeUndefined();
+  });
+
+  it('should handle SHOW_NON_STANDARD_RESPONSE event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_NON_STANDARD_RESPONSE,
+      newValue: JSON.stringify(true),
+    });
+
+    component.handleStorageEvent(event);
+    expect(component.showNonStandard).toBe(true);
+  });
+
+  it('should handle ROTATE_ELEMENT_RESPONSE event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ROTATE_ELEMENT_RESPONSE,
+      newValue: JSON.stringify('test'),
+    });
+
+    component.emitRotateElementReturnCode.subscribe((value) => {
+      expect(value).toBe('test');
+    });
+
+    component.handleStorageEvent(event);
+  });
+
+  it('should handle SHIFT_SEGMENT_RESPONSE event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHIFT_SEGMENT_RESPONSE,
+      newValue: JSON.stringify('test'),
+    });
+
+    component.emitShiftElementReturnCode.subscribe((value) => {
+      expect(value).toBe('test');
+    });
+
+    component.handleStorageEvent(event);
+  });
+
+  it('should handle ELEMENT_SELECTION_STATUS event', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ELEMENT_SELECTION_STATUS,
+      newValue: 'true',
+    });
+
+    component.handleStorageEvent(event);
+    expect(component.selectionExist).toBe(true);
   });
 
   it('should show SysquePopup for "Add Data Parameters"', () => {
@@ -160,12 +180,11 @@ describe('ElectricalToolbeltComponent', () => {
       itemIcon: 'Add Data ParametersIcon',
       items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: false }],
     };
-    const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
+    component.selectionExist = true;
 
     component.showSysquePopup(item);
 
-    expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
     expect(item.items[0].disabled).toBe(false);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
@@ -177,12 +196,11 @@ describe('ElectricalToolbeltComponent', () => {
       itemIcon: 'Add Data ParametersIcon',
       items: [{ itemName: 'Add Data SubMenu', itemIcon: 'Add Data SubMenu Icon', disabled: true }],
     };
-    const sendRequestSpy = jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
+    component.selectionExist = false;
 
     component.showSysquePopup(item);
 
-    expect(sendRequestSpy).toHaveBeenCalledWith('SelectionExists');
     expect(item.items[0].disabled).toBe(true);
     expect(component.itemName).toBe(item.itemName);
     expect(sendPopupRoutingActionSpy).not.toHaveBeenCalled();
@@ -236,7 +254,7 @@ describe('ElectricalToolbeltComponent', () => {
   it('should not disable item if selection and selected system exist', () => {
     const dockedState = new SysqueElectricalState();
     dockedState.selectedSystem = 'test';
-    jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
+    component.selectionExist = true;
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const item: MenuItem = {
       itemName: 'Convert System',

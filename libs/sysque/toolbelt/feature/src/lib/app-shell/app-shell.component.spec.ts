@@ -151,6 +151,12 @@ describe('AppShellComponent', () => {
     expect(component.showElementMovement).toBe(true);
   });
 
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with InvalidSelection', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.InvalidSelection);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementInvalidSelection);
+    expect(component.showElementMovement).toBe(true);
+  });
+
   it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with AssemblySelected', () => {
     component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.AssemblySelected);
     expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);

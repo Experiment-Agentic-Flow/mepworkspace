@@ -15,14 +15,21 @@ import { ShiftSegmentReturnCodes } from '../../../../../../shared/ui/src/lib/enu
 import { GlobalConstants } from '../../constants/global-constants';
 import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
 import { RotateElementDirection } from '../../models/rotate-element-direction';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
   constructor(
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
     public store: Store,
     public backendService: BackendService,
     private localStorageService: LocalStorageService
-  ) {}
+  ) {
+    this.receiveMessageHandler.registerController(
+      new DockableReceiveController(this.localStorageService)
+    );
+  }
 
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);

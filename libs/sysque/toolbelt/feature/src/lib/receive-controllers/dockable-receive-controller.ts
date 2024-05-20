@@ -13,10 +13,7 @@ export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService) {}
 
   public UpdateSelectionChangesStatus(response: boolean): void {
-    this.localStorageService.updateDispatchLocalStorage(
-      GlobalConstants.ELEMENT_SELECTION_STATUS,
-      JSON.stringify(response)
-    );
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
   }
 
   public ApplyPanelDataStatus(response: PanelCircuitDataReturnCodes, fittingCount: number): void {
