@@ -18,8 +18,8 @@
     (continue)="continueToAddItemTypes($event)"
   ></mep-select-model>
   <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
-    <span #selectModel><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
-    <span class="stepper-number">2</span>{{ t('newModelList.selectProperties.title') }}
+    <span [ngClass]="{'stepper-opacity':!isSelectItemTypesModalVisible}"><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
+    <span [ngClass]="{'stepper-opacity':!isSelectPropertiesModalVisible}"><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
   </div>
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
