@@ -1,0 +1,45 @@
+{
+  "name": "hcui-shared-reports-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/hcui/shared/reports/feature/src",
+  "prefix": "mep",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/hcui-shared-reports-feature"],
+      "options": {
+        "jestConfig": "libs/hcui/shared/reports/feature/jest.config.ts",
+        "tsConfig": "libs/hcui/shared/reports/feature/tsconfig.spec.json",
+        "passWithNoTests": true,
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/hcui/shared/reports/feature/**/*.ts",
+          "libs/hcui/shared/reports/feature/**/*.html"
+        ]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    },
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:hcui", "type:feature"]
+}

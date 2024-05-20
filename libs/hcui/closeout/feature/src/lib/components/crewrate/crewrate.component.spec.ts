@@ -304,4 +304,19 @@ describe('CrewrateComponent', () => {
     expect(validSpy).toHaveBeenCalledWith(newValue);
     expect(mockData.fringe).toEqual(newValue);
   });
+
+  it('addLabor() should add a new item in crewItemList', () => {
+    // Arrange
+    const expectedNumberOfItems = dummyPayload.crewItemList.length + 1;
+    spyOn(component.saveLabor, 'emit');
+
+    // Act
+    component.addLabor();
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.updatedLaborPayload.crewItemList.length).toEqual(expectedNumberOfItems);
+    expect(component.updatedLaborPayload.crewItemList[0].description).toEqual('--');
+    expect(component.saveLabor.emit).toHaveBeenCalledOnceWith(component.updatedLaborPayload);
+  });
 });
