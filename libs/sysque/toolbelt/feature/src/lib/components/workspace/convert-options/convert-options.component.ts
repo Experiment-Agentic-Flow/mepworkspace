@@ -58,7 +58,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getButtonContent();
-    this.dockedState = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.systemName = this.dockedState?.selectedSystem ?? '';
     this.ValidateSelection();
     this.showAlert();

@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { FilterOption, FilterOptions, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { DeviceData, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { DeviceData, FamiliesByManufacturer, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -40,9 +40,14 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   lastAddedPage: number | undefined;
 
   action: PdSelectorAction;
+  PdSelectorAction = PdSelectorAction;
 
   manufacturerFilterOpts: FilterOptions<string> | undefined;
   selectedManufacturerOpts: Array<string> | undefined;
+
+  familyFilterOpts: FilterOptions<string> | undefined;
+  selectedFamilyOpts: Array<string> | undefined;
+  familiesByManufacturer: FamiliesByManufacturer | undefined;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
@@ -58,7 +63,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       pageIndex: 0,
       pageSize: 100,
       manufacturers: this.selectedManufacturerOpts
-    };
+    } as GetFilteredRequest;
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
@@ -73,7 +78,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
         switch (this.action) {
           case PdSelectorAction.Initialization:
-          case PdSelectorAction.ModifyFilter:
+          case PdSelectorAction.ModifyManufacturerFilter:
+          case PdSelectorAction.ModifyFamilyFilter:
             console.log("PdSelectorAction: " + PdSelectorAction[this.action]);
             this.selectionItems = this.convertDeviceDataToSelectionDevice(getFilteredResponse.items);
             break;
@@ -120,27 +126,35 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   updateFilters(getFilteredResponse: GetFilteredResponse): void {
-    this.manufacturerFilterOpts = {
+    this.manufacturerFilterOpts = this.updateFilter(this.selectedManufacturerOpts, getFilteredResponse.options.manufacturers);
+    this.familyFilterOpts = this.updateFilter(this.selectedFamilyOpts, getFilteredResponse.options.families);
+
+    this.familiesByManufacturer = getFilteredResponse.options.familiesByManufacturer;
+  }
+
+  updateFilter(selectedOpts: string[] | undefined, responseOpts: string[]): FilterOptions<string> {
+    let filterOpts = {
       options: new Array<FilterOption<string>>
     }
 
-    if (this.selectedManufacturerOpts === undefined) {
-      getFilteredResponse.options.manufacturers.forEach(man =>
-        this.manufacturerFilterOpts?.options.push({ displayValue: man, isSelected: false, value: man })
+    if (selectedOpts === undefined) {
+      responseOpts.forEach(opt =>
+        filterOpts.options.push({ displayValue: opt, isSelected: false, value: opt })
       );
     }
     else {
-      getFilteredResponse.options.manufacturers.forEach(man => {
-        let isSelected = this.selectedManufacturerOpts!.includes(man);
-        this.manufacturerFilterOpts?.options.push({ displayValue: man, isSelected: isSelected, value: man })
+      responseOpts.forEach(opt => {
+        let isSelected = selectedOpts.includes(opt);
+        filterOpts.options.push({ displayValue: opt, isSelected: isSelected, value: opt })
       }
       );
     }
+
+    return filterOpts;
   }
 
   showProtectiveDeviceSelector(): boolean {
-    return this.selectionItems !== undefined && this.selectionItems !== null &&
-      this.manufacturerFilterOpts !== undefined;
+    return this.selectionItems !== undefined && this.selectionItems !== null;
   }
 
   select(selectionDevice: SelectionDevice): void {
@@ -159,35 +173,72 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       regulation: Regulation.UkAmendment2,
       pageIndex: this.lastAddedPage! + 1,
       pageSize: 100,
-      manufacturers: this.selectedManufacturerOpts
-    }
+      manufacturers: this.selectedManufacturerOpts,
+      families: this.selectedFamilyOpts
+    } as GetFilteredRequest;
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
-  onManFilterUpdated(manFilterOpts: FilterOptions<string>): void {
-    // console.log("Received Manufacturer filter options");
-    // manFilterOpts.options.forEach(x =>
-    //   console.log(`DisplayValue: ${x.displayValue}; Value: ${x.value}; IsSelected: ${x.isSelected}`)
-    // );
-
-    this.action = PdSelectorAction.ModifyFilter;
+  onFilterUpdated(filterOpts: FilterOptions<string>, action: PdSelectorAction): void {
+    this.action = action;
 
     this.lastAddedPage = 0;
 
+    switch (this.action) {
+      case PdSelectorAction.ModifyManufacturerFilter:
+        this.onManFilterUpdated(filterOpts);
+        break;
+      case PdSelectorAction.ModifyFamilyFilter:
+        this.onFamilyFilterUpdated(filterOpts);
+        break;
+      default:
+        break;
+    }
+
+    let getFilteredRequest = {
+      regulation: Regulation.UkAmendment2,
+      pageIndex: this.lastAddedPage,
+      pageSize: 100,
+      manufacturers: this.selectedManufacturerOpts,
+      families: this.selectedFamilyOpts
+    } as GetFilteredRequest;
+    this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+  }
+
+  onManFilterUpdated(filterOpts: FilterOptions<string>): void {
     this.selectedManufacturerOpts = new Array<string>;
-    manFilterOpts.options.forEach(x => {
+    filterOpts.options.forEach(x => {
       if (x.isSelected) {
         this.selectedManufacturerOpts!.push(x.value);
       }
     }
     );
 
-    let getFilteredRequest = {
-      regulation: Regulation.UkAmendment2,
-      pageIndex: this.lastAddedPage,
-      pageSize: 100,
-      manufacturers: this.selectedManufacturerOpts
-    };
-    this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+    this.selectedFamilyOpts = new Array<string>;
+    this.familyFilterOpts!.options.forEach(x => {
+      if (x.isSelected) {
+        let manKey = this.getKeyByContainsInValue(this.familiesByManufacturer!, x.displayValue);
+        console.log("manKey is:" + manKey);
+
+        if (manKey != undefined && filterOpts.options.some(opt => opt.isSelected && opt.displayValue === manKey)) {
+          this.selectedFamilyOpts!.push(x.value);
+        }
+      }
+    }
+    );
+  }
+
+  getKeyByContainsInValue(object: FamiliesByManufacturer, value: string): string | undefined {
+    return Object.keys(object).find(key => object[key].find(item => item === value));
+  }
+
+  onFamilyFilterUpdated(filterOpts: FilterOptions<string>): void {
+    this.selectedFamilyOpts = new Array<string>;
+    filterOpts.options.forEach(x => {
+      if (x.isSelected) {
+        this.selectedFamilyOpts!.push(x.value);
+      }
+    }
+    );
   }
 }

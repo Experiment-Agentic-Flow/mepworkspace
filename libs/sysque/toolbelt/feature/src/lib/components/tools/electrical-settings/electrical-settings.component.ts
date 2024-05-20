@@ -271,12 +271,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   updateDockState() {
     this.dockedState =
-      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
+      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) ?? new SysqueElectricalState();
     this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(
       this.dockedState.selectedSystem,
       this.dockedState.selectedCategory
     );
-    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation) {
