@@ -124,7 +124,7 @@ import {
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { CompareDrawingsListComponent, DrawingCompareSidePanelComponent, SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 
@@ -393,8 +393,10 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
         MockComponent(CanvasLayoutComponent),
+        MockComponent(CompareDrawingsListComponent),
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(DebugToolsPanelComponent),
+        MockComponent(DrawingCompareSidePanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(HoverPanelComponent),
