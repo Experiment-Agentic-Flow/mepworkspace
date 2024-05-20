@@ -92,8 +92,6 @@ export class AddModelsComponent {
     this.toggleSelectItemTypesModal();
     this.toggleSelectPropertiesModal();
     this.selectedItemTypes = selectedItemTypes;
-    const selectModelElement = this.selectModel.nativeElement;
-    this.renderer.addClass(selectModelElement,'stepper-opacity')
   }
   toggleSelectPropertiesModal() {
     this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
