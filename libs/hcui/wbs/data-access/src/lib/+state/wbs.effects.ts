@@ -61,11 +61,11 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
       switchMap(([action, featureNewCompanyWBSPage]) => {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
-        if(!featureNewCompanyWBSPage) {
+        const treesToCreate: { treeId: string; treeName: string }[] = [];
+        if (!featureNewCompanyWBSPage) {
           return this.organizerService.listTrees(customerForestId).pipe(
             map((result) => {
               if (result.data.items.length > 0) {
-                const treesToCreate: { treeId: string; treeName: string }[] = [];
                 action.referenceTreeIdNameList.forEach((referenceTree) => {
                   if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
                     treesToCreate.push(referenceTree);
@@ -91,21 +91,31 @@ export class WbsEffects {
             })
           );
         } else {
-          return this.wbsService.listCategories(customerForestId).pipe(
+          const loadTreesRequests: Observable<WbsTreeResponse>[] = [];
+
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
+            let tree = this.wbsService.getCategory(
+              treeInformation.treeId,
+              customerForestId);
+
+            treesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            loadTreesRequests.push(tree);
+          });
+
+          return zip(...loadTreesRequests).pipe(
             map((result) => {
-              if (result.length > 0) {
-                const treesToCreate: { treeId: string; treeName: string }[] = [];
-                action.referenceTreeIdNameList.forEach((referenceTree) => {
-                  if (result.find((tree) => tree.id === referenceTree.treeId) == null) {
-                    treesToCreate.push(referenceTree);
+                let existingTrees = [];
+
+                result.forEach((tree) => {
+                  if (!!tree) {
+                    const treeIndex = treesToCreate.findIndex((treeToRemove) => treeToRemove.treeId === tree.id);
+                    treesToCreate.splice(treeIndex, 1);
+                    existingTrees.push(tree);
                   }
                 });
-                const existingTrees = result.map((tree) => {
-                  const wbsTree = <WbsTreeResponse>tree;
-                  wbsTree.forestId = customerForestId;
-                  return wbsTree;
-                });
 
+                
+              if (treesToCreate.length > 0) {
                 return WbsActions.updateWbsForestAndTrees({
                   forestId: customerForestId,
                   additionalTreeIdNameList: treesToCreate,
