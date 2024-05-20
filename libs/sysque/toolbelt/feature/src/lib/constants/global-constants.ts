@@ -57,6 +57,8 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
   public static SYSTEM_DELETED_SUCCESS: string = 'systemDeletedSuccess';
