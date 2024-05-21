@@ -73,7 +73,6 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
-  summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   toolsURI: '',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:

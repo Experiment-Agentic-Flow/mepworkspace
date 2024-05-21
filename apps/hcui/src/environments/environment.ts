@@ -143,11 +143,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
   },
-
-  get summaryV2_URI() {
-    return 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary';
-    //return 'http://localhost:49792/takeoffs/v2/summary';
-  },
   get toolsURI() {
     return '';
   },

@@ -691,7 +691,7 @@ describe('AssemblySearchService', () => {
       subject.assemblyClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${topazAssembliesURI}/AssemblyClassifications?classifyBy=classification&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+      const expectedURL = `${topazAssembliesURI}/AssemblyClassifications?classifyBy=classification&pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <ClassificationsResponse>{};
       testRequest.flush(expectedResult);
