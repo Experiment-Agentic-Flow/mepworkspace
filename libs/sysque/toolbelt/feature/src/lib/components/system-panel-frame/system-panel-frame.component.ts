@@ -167,7 +167,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.selectedItems = [];
     this.updateLocalStorageCopy();
 
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
