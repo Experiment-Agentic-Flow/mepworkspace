@@ -9,7 +9,7 @@ import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '..
 import { Observable, Subscription } from 'rxjs';
 import {
   APPLY_ID_FACADE_TOKEN,
-  IApplyIdFacade
+  IApplyIdFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
 
 @Component({
@@ -28,17 +28,15 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   validSelectionSubscription: Subscription;
   alertType: string;
   warningMessage: string;
-  alertHeight = 264;
-  nonAlertHeight = 208;
+  alertHeight = 334;
+  nonAlertHeight = 242;
   alertWidth = 416;
-  nonAlertWidth = 320;
+  nonAlertWidth = 350;
 
-  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {
-    this.verifySelection();
-  }
+  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {}
 
   ngOnInit(): void {
-    this.applyIdFacade.showWindow();
+    this.verifySelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

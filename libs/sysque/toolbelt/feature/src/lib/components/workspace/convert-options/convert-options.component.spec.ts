@@ -191,10 +191,8 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = {};
-    jest.spyOn(component.service, 'onShowWindow');
     jest.spyOn(component, 'initializeData');
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 
@@ -226,10 +224,8 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = 'other response';
-    component.service.onShowWindow = jest.fn();
     component.initializeData = jest.fn();
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 

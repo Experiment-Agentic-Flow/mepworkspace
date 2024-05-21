@@ -72,4 +72,18 @@ describe('CtuiAssembliesStateService', () => {
       })
     );
   });
+  
+  describe('assemblyItemsEnhancements$', () => {
+    [true, false].forEach((value) =>
+      it('should be true or false based on the feature flag data', () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_AssemblyItemsEnhancements: value } });
+        const subject = TestBed.inject(CtuiAssembliesStateService);
+
+        subject.assemblyItemsEnhancements$.subscribe((result) => {
+          expect(result).toEqual(value);
+        });
+      })
+    );
+  });
 });
