@@ -351,7 +351,6 @@ export class GlobalConstants {
   public static ChangeHeightAndWidth = 'ChangeHeightAndWidth';
   public static OnApplyButtonClick: string = 'OnApplyButtonClick';
   public static OnToolBeltItemClick: string = 'OnToolBeltItemClick';
-  public static ShowWindow: string = 'ShowWindow';
   public static OnCloseWindow: string = 'OnCloseWindow';
   public static OnClosePopupAction: string = 'OnClosePopupAction';
   public static GetCurateGroups: string = 'GetCurateGroups';
