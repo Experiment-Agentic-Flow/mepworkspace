@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { FilterOption, FilterOptions, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { DeviceData, FamiliesByManufacturer, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { FilterDictionary, DeviceData, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -47,7 +47,15 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   familyFilterOpts: FilterOptions<string> | undefined;
   selectedFamilyOpts: Array<string> | undefined;
-  familiesByManufacturer: FamiliesByManufacturer | undefined;
+  familiesByManufacturer: FilterDictionary | undefined;
+
+  typeFilterOpts: FilterOptions<string> | undefined;
+  selectedTypeOpts: Array<string> | undefined;
+  typesByFamily: FilterDictionary | undefined;
+
+  protectionFilterOpts: FilterOptions<string> | undefined;
+  selectedProtectionOpts: Array<string> | undefined;
+  protectionsByType: FilterDictionary | undefined;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
@@ -61,8 +69,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     let getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: 0,
-      pageSize: 100,
-      manufacturers: this.selectedManufacturerOpts
+      pageSize: 100
     } as GetFilteredRequest;
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
@@ -80,6 +87,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
           case PdSelectorAction.Initialization:
           case PdSelectorAction.ModifyManufacturerFilter:
           case PdSelectorAction.ModifyFamilyFilter:
+          case PdSelectorAction.ModifyTypeFilter:
+          case PdSelectorAction.ModifyProtectionFilter:
             console.log("PdSelectorAction: " + PdSelectorAction[this.action]);
             this.selectionItems = this.convertDeviceDataToSelectionDevice(getFilteredResponse.items);
             break;
@@ -128,8 +137,12 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   updateFilters(getFilteredResponse: GetFilteredResponse): void {
     this.manufacturerFilterOpts = this.updateFilter(this.selectedManufacturerOpts, getFilteredResponse.options.manufacturers);
     this.familyFilterOpts = this.updateFilter(this.selectedFamilyOpts, getFilteredResponse.options.families);
+    this.typeFilterOpts = this.updateFilter(this.selectedTypeOpts, getFilteredResponse.options.types);
+    this.protectionFilterOpts = this.updateFilter(this.selectedProtectionOpts, getFilteredResponse.options.protections);
 
     this.familiesByManufacturer = getFilteredResponse.options.familiesByManufacturer;
+    this.typesByFamily = getFilteredResponse.options.typesByFamily;
+    this.protectionsByType = getFilteredResponse.options.protectionsByType;
   }
 
   updateFilter(selectedOpts: string[] | undefined, responseOpts: string[]): FilterOptions<string> {
@@ -174,8 +187,10 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       pageIndex: this.lastAddedPage! + 1,
       pageSize: 100,
       manufacturers: this.selectedManufacturerOpts,
-      families: this.selectedFamilyOpts
-    } as GetFilteredRequest;
+      families: this.selectedFamilyOpts,
+      types: this.selectedTypeOpts,
+      protections: this.selectedProtectionOpts,
+    };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
@@ -186,10 +201,16 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     switch (this.action) {
       case PdSelectorAction.ModifyManufacturerFilter:
-        this.onManFilterUpdated(filterOpts);
+        this.onManufacturerFilterUpdated(filterOpts);
         break;
       case PdSelectorAction.ModifyFamilyFilter:
         this.onFamilyFilterUpdated(filterOpts);
+        break;
+      case PdSelectorAction.ModifyTypeFilter:
+        this.onTypeFilterUpdated(filterOpts);
+        break;
+      case PdSelectorAction.ModifyProtectionFilter:
+        this.onProtectionFilterUpdated(filterOpts);
         break;
       default:
         break;
@@ -200,45 +221,68 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       pageIndex: this.lastAddedPage,
       pageSize: 100,
       manufacturers: this.selectedManufacturerOpts,
-      families: this.selectedFamilyOpts
-    } as GetFilteredRequest;
+      families: this.selectedFamilyOpts,
+      types: this.selectedTypeOpts,
+      protections: this.selectedProtectionOpts,
+    };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
-  onManFilterUpdated(filterOpts: FilterOptions<string>): void {
-    this.selectedManufacturerOpts = new Array<string>;
-    filterOpts.options.forEach(x => {
-      if (x.isSelected) {
-        this.selectedManufacturerOpts!.push(x.value);
+  onManufacturerFilterUpdated(manufacturerFilterOpts: FilterOptions<string>): void {
+    this.selectedManufacturerOpts = this.updateSelectedOptions(manufacturerFilterOpts);
+
+    this.selectedFamilyOpts = this.updateSelectedOptionsWithKey(this.familyFilterOpts!, this.familiesByManufacturer!, this.selectedManufacturerOpts!);
+    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
+    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
+  }
+
+  updateSelectedOptions(filterOpts: FilterOptions<string>): Array<string> {
+    let selectedOpts = new Array<string>;
+    filterOpts.options.forEach(opt => {
+      if (opt.isSelected) {
+        selectedOpts.push(opt.value);
       }
     }
     );
 
-    this.selectedFamilyOpts = new Array<string>;
-    this.familyFilterOpts!.options.forEach(x => {
-      if (x.isSelected) {
-        let manKey = this.getKeyByContainsInValue(this.familiesByManufacturer!, x.displayValue);
-        console.log("manKey is:" + manKey);
+    return selectedOpts;
+  }
 
-        if (manKey != undefined && filterOpts.options.some(opt => opt.isSelected && opt.displayValue === manKey)) {
-          this.selectedFamilyOpts!.push(x.value);
+  updateSelectedOptionsWithKey(filterOpts: FilterOptions<string>, filterDictionary: FilterDictionary, selectedKeyOpts: string[]): Array<string> {
+    let selectedOpts = new Array<string>;
+    filterOpts.options.forEach(opt => {
+      if (opt.isSelected) {
+        let key = this.getKeyByContainsInValue(filterDictionary, opt.value);
+        //console.log("key is:" + key);
+
+        if (key != undefined && selectedKeyOpts.some(selectedKey => selectedKey === key)) {
+          selectedOpts.push(opt.value);
         }
       }
     }
     );
+
+    return selectedOpts;
   }
 
-  getKeyByContainsInValue(object: FamiliesByManufacturer, value: string): string | undefined {
-    return Object.keys(object).find(key => object[key].find(item => item === value));
+  getKeyByContainsInValue(filterDictionary: FilterDictionary, value: string): string | undefined {
+    return Object.keys(filterDictionary).find(key => filterDictionary[key].find(item => item === value));
   }
 
-  onFamilyFilterUpdated(filterOpts: FilterOptions<string>): void {
-    this.selectedFamilyOpts = new Array<string>;
-    filterOpts.options.forEach(x => {
-      if (x.isSelected) {
-        this.selectedFamilyOpts!.push(x.value);
-      }
-    }
-    );
+  onFamilyFilterUpdated(familyFilterOpts: FilterOptions<string>): void {
+    this.selectedFamilyOpts = this.updateSelectedOptions(familyFilterOpts);
+
+    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
+    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
+  }
+
+  onTypeFilterUpdated(typeFilterOpts: FilterOptions<string>): void {
+    this.selectedTypeOpts = this.updateSelectedOptions(typeFilterOpts);
+
+    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
+  }
+
+  onProtectionFilterUpdated(protectionFilterOpts: FilterOptions<string>): void {
+    this.selectedProtectionOpts = this.updateSelectedOptions(protectionFilterOpts);
   }
 }

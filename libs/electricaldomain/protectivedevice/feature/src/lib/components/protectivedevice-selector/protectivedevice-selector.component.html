@@ -25,6 +25,14 @@
                             filterId="FamilyFilter" [filterOptions]=familyFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyFamilyFilter)">
                         </mep-electricaldomain-selector-filter>
+                        <mep-electricaldomain-selector-filter [header]="t('pd.selector.type')"
+                            filterId="TypeFilter" [filterOptions]=typeFilterOpts!
+                            (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyTypeFilter)">
+                        </mep-electricaldomain-selector-filter>
+                        <mep-electricaldomain-selector-filter [header]="t('pd.selector.protection')"
+                            filterId="ProtectionFilter" [filterOptions]=protectionFilterOpts!
+                            (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyProtectionFilter)">
+                        </mep-electricaldomain-selector-filter>
                     </div>
                     <!-- 2nd column -->
                     <div class="col">

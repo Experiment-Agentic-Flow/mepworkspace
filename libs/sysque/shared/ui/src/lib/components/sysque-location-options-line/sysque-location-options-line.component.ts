@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'sysque-location-options-line',

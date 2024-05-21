@@ -52,7 +52,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     @Output() saveOrderBtnClick = new EventEmitter<boolean>();
     @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
     @Output() editingChanged = new EventEmitter<boolean>();
-    @Output() orderLineChanged = new EventEmitter<string>();
+    @Output() orderLineChanged = new EventEmitter<boolean>();
     readonly translationBaseSelector = 'orders.orderItems';
     gridOptions: MEPGridOptions;
     private unsubscribe$ = new Subject<void>();
@@ -196,6 +196,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             });
             this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
             this.validationChanged.emit({ isValid: true });
+            this.orderLineChanged.emit();
             this.enableSaveBtn();
         }
     };
