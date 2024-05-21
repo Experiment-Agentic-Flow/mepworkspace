@@ -672,4 +672,21 @@ describe('WbsFacade', () => {
       expect(emits[0]).toEqual([]);
     });
   });
+
+  it('getRegionalWbsReferenceData should return WbsReferenceData list by region', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const treeName = 'Wbs test tree';
+    const region = 'UK';
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsByRegion) {
+        return of([<any>{ treeName: treeName, region: region }]);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getRegionalWbsReferenceData(region).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
+  });
 });
