@@ -102,6 +102,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.updateOnlyFitting(this.selectedCategory, event[1] as boolean);
     } else if (event[0] === GlobalConstants.ShowNonStandard && event[1] !== undefined) {
       this.facade.showNonStandard(event[1]);
+      this.showNonStandard = event[1];
     } else if (event[0] === GlobalConstants.ProcessEnabled) {
       this.facade.processEnable(event[1]);
       this.processingEnabled = event[1];

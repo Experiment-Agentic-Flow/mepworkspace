@@ -48,7 +48,6 @@ export class CircuitParameterContainerComponent implements OnInit {
 
   ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.specFacade.showWindow();
     this.showAlert('This is a warning message', AlertType.Warning);
     this.getProjectList();
   }
