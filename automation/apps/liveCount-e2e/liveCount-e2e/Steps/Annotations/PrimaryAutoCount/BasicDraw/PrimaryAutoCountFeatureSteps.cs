@@ -33,12 +33,14 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     private static AutoCountProperties _customRotation80Confidence;
     private static AutoCountProperties _customRotation80ConfidenceDrawnCount;
+    private static AutoCountProperties _drawnCountWorkspace;
     private static AutoCountProperties _expectedAutoCountData;
     private static AutoCountProperties _expectedDrawnCount;
     private static AutoCountProperties _ninetyRotation70Confidence;
     private static AutoCountProperties _ninetyRotation70ConfidenceDrawnCount;
     private static AutoCountProperties _originalRotation50Confidence;
     private static AutoCountProperties _originalRotation50ConfidenceDrawnCount;
+    private static AutoCountProperties _returnedCountWorkspace;
     private static List<AutoCountProperties> data = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
     private AutoCountProperties rotationOption = data[6];
 
@@ -130,6 +132,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _originalRotation50ConfidenceDrawnCount = data[4];
       _ninetyRotation70ConfidenceDrawnCount = data[14];
       _customRotation80ConfidenceDrawnCount = data[15];
+      _returnedCountWorkspace = data[20];
+      _drawnCountWorkspace = data[21];
     }
 
     #endregion Constructor
@@ -158,8 +162,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
       int[] xyCoords = { 535, 501 };
-      DrawPrimaryAutoCountResultsAtConfidence(0);
-      //DrawPrimaryAutoCountResults(0);
+      DrawPrimaryAutoCountResults(0);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
@@ -169,7 +172,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the returned primary search result count")]
     public void ThenTheEstimatorValidatesTheReturnedPrimarySearchResultCount()
     {
-      //_assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
+      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
     }
 
     [When(@"the estimator creates a primary Auto Count with custom rotation")]
@@ -240,8 +243,9 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         180, 45,
         180, 300,
         -425, 300 };
-      _expectedAutoCountData = _originalRotation50Confidence; // count = 9/9
-      _expectedDrawnCount = _originalRotation50ConfidenceDrawnCount;
+
+      _expectedAutoCountData = _returnedCountWorkspace;
+      _expectedDrawnCount = _drawnCountWorkspace;
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       if (annotationType == "RectangularWorkspace")
@@ -257,15 +261,15 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
     }
 
-    //private void DrawPrimaryAutoCountResults(int index)
-    //{
-    //  _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
-    //  _waitHelper.PowerNap("large");
-    //  _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-    //  _waitHelper.PowerNap("large");
-    //  _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-    //  _waitHelper.PowerNap("medium");
-    //}
+    private void DrawPrimaryAutoCountResults(int index)
+    {
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      _waitHelper.PowerNap("medium");
+    }
 
     private void DrawPrimaryAutoCountResultsAtConfidence(int index, int confidenceSliderValue = 0)
     {

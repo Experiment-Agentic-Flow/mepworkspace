@@ -122,6 +122,17 @@
     //19
     // Scenario : Count of secondary search points drawn with original rotation
     "secondaryAutoCountSearchCount": "874 of 874"
+  },
+  {
+    //20
+    // Polygon Rect WS returned count
+    "primaryAutoCountSearchName": "A1 Original 50%",
+    "primaryAutoCountSearchCount": "9/9"
+  },
+  {
+    //21
+    // Polygon Rect WS drawn count
+    "primaryAutoCountSearchCount": "5 of 5"
   }
 
 ]
