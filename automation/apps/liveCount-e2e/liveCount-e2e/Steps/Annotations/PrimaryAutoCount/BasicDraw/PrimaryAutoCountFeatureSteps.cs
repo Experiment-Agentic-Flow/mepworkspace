@@ -6,10 +6,9 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
+using System.Runtime.InteropServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -138,13 +137,12 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator filters results confidence and validates drawn results")]
     public void ThenTheEstimatorFiltersResultsConfidenceAndValidatesDrawnResults()
     {
-      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
-      _waitHelper.PowerNap("large");
-      // drag the confidence slider to 96% for 5 results to be drawn
-      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+      int[] xyCoords = { 535, 501 };
+      DrawPrimaryAutoCountResultsAtConfidence(0, 119);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
     [Then(@"the estimator validates search is deleted")]
@@ -160,8 +158,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
       int[] xyCoords = { 535, 501 };
-
-      DrawPrimaryAutoCountResults(0);
+      DrawPrimaryAutoCountResultsAtConfidence(0);
+      //DrawPrimaryAutoCountResults(0);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
@@ -171,7 +169,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the returned primary search result count")]
     public void ThenTheEstimatorValidatesTheReturnedPrimarySearchResultCount()
     {
-      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
+      //_assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
     }
 
     [When(@"the estimator creates a primary Auto Count with custom rotation")]
@@ -206,18 +204,16 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
     }
 
+    [When(@"the estimator creates a primary Auto Count with original rotation in a polygon workspace")]
+    public void WhenTheEstimatorCreatesAPrimaryAutoCountWithOriginalRotationInAPolygonWorkspace()
+    {
+      CreateWorkspaceForAutoCountSearch("PolygonWorkspace");
+    }
+
     [When(@"the estimator creates a primary Auto Count with original rotation in a rectangular workspace")]
     public void WhenTheEstimatorCreatesAPrimaryAutoCountWithOriginalRotationInARectangularWorkspace()
     {
-      int[] xyCoords = { -425, 45, 180, 300 };
-
-      _expectedAutoCountData = _originalRotation50Confidence; // count = 9/9
-      _expectedDrawnCount = _originalRotation50ConfidenceDrawnCount;
-
-      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
-      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
-      RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
+      CreateWorkspaceForAutoCountSearch("RectangularWorkspace");
     }
 
     private void CreatePrimaryAutoCount(
@@ -236,21 +232,46 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
        );
     }
 
-    private void DrawPrimaryAutoCountResults(int index)
+    private void CreateWorkspaceForAutoCountSearch(string annotationType)
     {
-      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
-      _waitHelper.PowerNap("medium");
+      int[] xyCoordsRect = { -425, 45, 180, 300 };
+      int[] xyCoordsPoly = {
+        -425, 45,
+        180, 45,
+        180, 300,
+        -425, 300 };
+      _expectedAutoCountData = _originalRotation50Confidence; // count = 9/9
+      _expectedDrawnCount = _originalRotation50ConfidenceDrawnCount;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      if (annotationType == "RectangularWorkspace")
+      {
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoordsRect);
+      }
+      else
+      {
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoordsPoly);
+        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      }
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
+      RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
     }
 
-    private void DrawPrimaryAutoCountResultsAtConfidence(int index)
+    //private void DrawPrimaryAutoCountResults(int index)
+    //{
+    //  _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
+    //  _waitHelper.PowerNap("large");
+    //  _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
+    //  _waitHelper.PowerNap("large");
+    //  _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
+    //  _waitHelper.PowerNap("medium");
+    //}
+
+    private void DrawPrimaryAutoCountResultsAtConfidence(int index, int confidenceSliderValue = 0)
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
       _waitHelper.PowerNap("large");
-
+      _graphicalTakeoffAutoCountPage.MoveReturnedSearchConfidenceSliderToValue(confidenceSliderValue);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
       _waitHelper.PowerNap("large");

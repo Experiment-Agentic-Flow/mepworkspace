@@ -35,7 +35,7 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   @CreateDrawPrimaryAutoCount @Workspace
   Scenario: Create and Draw primary Auto Count in a Polygon Workspace
   Given the estimator for LcSelenium has logged in
-  #When the estimator creates a primary Auto Count with original rotation in a polygon workspace
+  When the estimator creates a primary Auto Count with original rotation in a polygon workspace
   Then the estimator validates the returned primary search result count
   And the estimator filters results confidence and validates drawn results
   
