@@ -5,22 +5,18 @@
   height: 100%;
 }
 
-@mixin border-mixin {
-  border-left: 3.5px solid #217cbb;
-  margin-top: -1px;
-  border-top: none;
-  border-bottom: none;
-  margin-left: -1.5px;
-}
-
 :host #takeoff-item-element-container {
-  //Headers in the Element grid will be visible for now
   ::ng-deep .dx-datagrid-headers {
-    @include border-mixin;
-    //   display: none;
+    display: none;
   }
 
   ::ng-deep .dx-datagrid-rowsview {
-    @include border-mixin;
+    margin-top: -2px;
+  }
+
+  ::ng-deep .row-selector.read-only-cell {
+    border-left: 3.5px solid #217cbb;
+    border-top: none;
+    border-bottom: none;
   }
 }
