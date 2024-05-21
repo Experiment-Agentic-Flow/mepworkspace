@@ -223,6 +223,7 @@
     "supportedFilesText": "Supported File Types: Microsoft Excel™ (.xlsx or .xls), Tab-delimited text (.txt or .tsv), Comma-separated values (.csv)",
     "createBom": "Create BOM",
     "cancel": "Cancel",
+    "emptyFile": "The file is empty",
     "uploadError": "Error initiating file upload.",
     "processError": "Error processing BOM file.",
     "uploadComplete": "BOM created."
