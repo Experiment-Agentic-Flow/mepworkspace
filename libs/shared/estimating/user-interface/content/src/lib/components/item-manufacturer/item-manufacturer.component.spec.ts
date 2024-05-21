@@ -12,8 +12,8 @@ describe('ItemManufacturerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ItemManufacturerComponent],
@@ -74,7 +74,7 @@ describe('ItemManufacturerComponent', () => {
     expect(inputElement.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemManufacturer.placeholder');
   });
 
-  it('should ONLY display the manufacturer as a label when isEditable is false', () => {
+  it('should ONLY display the manufacturer as a label when isEditable is false', async () => {
     const fixture = setupFixture();
     fixture.componentInstance.itemManufacturer = 'itemManufacturer';
     const component = fixture.componentInstance;
@@ -83,7 +83,7 @@ describe('ItemManufacturerComponent', () => {
 
     let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemManufacturer']`))
       .nativeElement as HTMLDivElement;
-    expect(textElement.innerText).toEqual('itemManufacturer');
+    expect(textElement.textContent).toEqual('itemManufacturer');
 
     textElement = fixture.debugElement.query(By.css(`[id='itemManufacturerInput']`))?.nativeElement;
     expect(textElement).not.toBeDefined();
@@ -106,7 +106,7 @@ describe('ItemManufacturerComponent', () => {
     });
 
     it('should fire the onChange event when manufacturer text is input', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
@@ -117,15 +117,15 @@ describe('ItemManufacturerComponent', () => {
     });
 
     it('should fire the onTouch event when manufacturer input is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
       const componentInstance = fixture.componentInstance;
       componentInstance.isEditable = false;
-      
+
       fixture.componentInstance.onItemManufacturerFocused();
-      
+
       expect(onTouchSpy).toHaveBeenCalled();
     });
   });

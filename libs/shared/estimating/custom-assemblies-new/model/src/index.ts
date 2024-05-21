@@ -1,7 +1,6 @@
 export * from './lib/models/assembly';
 export * from './lib/models/assembly-item-response';
 export * from './lib/models/assembly-item-ui';
-export * from './lib/models/assembly-item-update';
 export * from './lib/models/assembly-list-response';
 export * from './lib/models/assembly-response';
 export * from './lib/models/calculation-base-type';

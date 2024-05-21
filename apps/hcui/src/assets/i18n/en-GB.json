@@ -399,6 +399,7 @@
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
       "fringeRequired": "Fringe is a required value",
+      "addDirectLabor": "Add Direct Labour",
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labour",
         "description": "Description",

@@ -112,7 +112,7 @@ describe('AddModelsComponent', () => {
     }));
   });
 
-  it('should continue To Add Item Types popup on click of continue button', () => {
+  it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
     createComponent();
     component.continueToAddItemTypes({
       allFilesPromises: [],
@@ -123,4 +123,26 @@ describe('AddModelsComponent', () => {
     expect(component.isSelectModelModalVisible).toBeFalse();
     expect(component.isSelectItemTypesModalVisible).toBeTrue();
   });
+
+  it('should exit on clicking cancel button on select properties modal', () => {
+    createComponent();
+    component.isSelectPropertiesModalVisible = true;
+    component.toggleSelectPropertiesModal();
+    expect(component.isSelectPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
+    createComponent();
+    component.continueToAddProperties(['other','beam','column']);
+    component.isSelectItemTypesModalVisible = true;
+    component.isSelectPropertiesModalVisible = false;
+    component.toggleSelectItemTypesModal();
+    expect(component.isSelectItemTypesModalVisible).toBeFalse();
+    component.toggleSelectPropertiesModal();
+    expect(component.isSelectPropertiesModalVisible).toBeTrue();
+    component.selectedItemTypes = ['other','beam','column'];
+  })
+
+  
 });

@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 using System.Collections.Generic;
@@ -27,7 +28,7 @@ namespace hcui_e2e.Pages.WBS
       ActionsHelper.Click(_byNewRow);
       ActionsHelper.SendKeys(_byNewRow, tagName + Keys.Enter);
     }
-    public bool IsTagDisplayedInGrid(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title='" + tagName + "']"));
+    public bool IsTagDisplayedInGrid(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("[title=\"" + tagName + "\"]"), Times.FIVE_SECONDS);
     public bool IsNoTagsFoundPlaceholderDisplayed() => ActionsHelper.IsElementDisplayed(By.CssSelector(".infographic-container"));
     public void ClickOnWBSTagName(string tagName) => ActionsHelper.Click(By.CssSelector("div[title='" + tagName + "']"));
   }

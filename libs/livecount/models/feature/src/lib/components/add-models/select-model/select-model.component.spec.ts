@@ -350,10 +350,12 @@ describe('SelectModelComponent', () => {
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         expect(selFileIds).toEqual(['file_Id']);
       });
-
+    
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledTimes(1);
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
       expect(component.continue.emit).toHaveBeenCalled();
+      expect(modelsFacade.loadModelProperties).toHaveBeenCalledWith('file_Id');
+      
     }));
   });
 

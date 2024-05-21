@@ -19,10 +19,10 @@ describe('ItemDescriptionComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        ReactiveFormsModule
+        ReactiveFormsModule,
       ],
       declarations: [ItemDescriptionComponent],
     }).compileComponents();
@@ -83,7 +83,7 @@ describe('ItemDescriptionComponent', () => {
 
       let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemDescription']`))
         .nativeElement as HTMLDivElement;
-      expect(textElement.innerText).toEqual('item-description');
+      expect(textElement.textContent.trim()).toEqual('item-description');
 
       textElement = fixture.debugElement.query(By.css(`[id='itemDescriptionInput']`))?.nativeElement;
       expect(textElement).not.toBeDefined();
@@ -319,7 +319,7 @@ describe('ItemDescriptionComponent', () => {
     });
 
     it('should fire the onChange event when description text is input', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
@@ -330,7 +330,7 @@ describe('ItemDescriptionComponent', () => {
     });
 
     it('should fire the onTouch event when description input is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
@@ -348,7 +348,7 @@ describe('ItemDescriptionComponent', () => {
     component.isEditable = true;
     component.isMultiLine = true;
     fixture.detectChanges();
-    const descriptionTextAreaFocusSpy = spyOn(component.descriptionTextArea.nativeElement, 'focus');
+    const descriptionTextAreaFocusSpy = jest.spyOn(component.descriptionTextArea.nativeElement, 'focus');
 
     component.ngAfterViewInit();
     tick(1000);
@@ -363,7 +363,7 @@ describe('ItemDescriptionComponent', () => {
     component.isMultiLine = false;
     fixture.detectChanges();
 
-    const descriptionInputFocusSpy = spyOn(component.descriptionInput.nativeElement, 'focus');
+    const descriptionInputFocusSpy = jest.spyOn(component.descriptionInput.nativeElement, 'focus');
 
     component.ngAfterViewInit();
     tick(1000);

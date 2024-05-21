@@ -2,14 +2,13 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
-  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType,
-  CalculationBaseType
+  AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
 import { AssembliesService } from '../services/assemblies.service';
@@ -24,9 +23,6 @@ import { AssembliesHelper } from './assemblies.helper';
 export class AssembliesEffects {
 
   private readonly Topaz_Query_Limit = 100;
-
-  assemblyItemsEnhancements: boolean = false;
-
   constructor(
     private readonly actions$: Actions,
     private toastService: MepToastService,
@@ -36,12 +32,7 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-  ) { 
-    this.customAssembliesService.assemblyItemsEnhancements$
-      .subscribe((assemblyItemsEnhancements) => {
-        this.assemblyItemsEnhancements = assemblyItemsEnhancements
-      });
-  }
+  ) { }
 
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
@@ -283,11 +274,7 @@ export class AssembliesEffects {
             contentItems = [].concat(...contentItems);
             const modifiedItems = contentListManagerItems.map((item) => {
               const matchingContentItem = contentItems.find((topazItem) => topazItem.id === item.sourceId);
-              let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-              if(!this.assemblyItemsEnhancements){
-                assemblyItem.calculationBase = CalculationBaseType.Count;
-              }
-              return assemblyItem;
+              return AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
             });
             return modifiedItems;
           }));
@@ -298,11 +285,7 @@ export class AssembliesEffects {
             const topazResponses = items.map((item) => AssembliesHelper.convertToTopazData(item));
             const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
-              let assemblyItem = AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
-              if(!this.assemblyItemsEnhancements){
-                assemblyItem.calculationBase = CalculationBaseType.Count;
-              }
-              return assemblyItem;
+              return AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
             });
             return modifiedItems;
           }));

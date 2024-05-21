@@ -7,6 +7,7 @@
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-content"],
       "options": {
         "lintFilePatterns": [
           "libs/shared/estimating/user-interface/content/**/*.ts",
@@ -15,19 +16,23 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/user-interface/content/src/test.ts",
-        "tsConfig": "libs/shared/estimating/user-interface/content/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/user-interface/content/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/user-interface/content/jest.config.ts",
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-user-interface-content"]
-    }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:estimating", "type:ui"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "generators": {
+      "@schematics/angular:component": {
+        "style": "scss"
+      }
+    },
+    "tags": ["scope:estimating", "type:ui"]
+  }
 }
