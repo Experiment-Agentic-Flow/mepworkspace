@@ -351,6 +351,8 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -532,6 +534,8 @@ import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+      // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
+    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
   ],
   imports: [
     AppEndpointModule,

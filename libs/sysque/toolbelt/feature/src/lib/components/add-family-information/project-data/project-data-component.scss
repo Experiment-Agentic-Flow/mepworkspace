@@ -18,7 +18,6 @@
   font-size: 14px;
   color: rgba(0, 0, 0, 0.9);
   font-family: $primary-font;
-  height: 500px;
   border-width: 1px;
 }
 
@@ -58,10 +57,11 @@
 
 .window-alert {
   width: 100%;
-  margin-top: -70px;
+  margin-top: 25px;
   padding-left: 10px;
   padding-right: 12px;
 }
+
 ::ng-deep .sysque-alert-text {
   font-family: $primary-font;
   color: rgba(0, 0, 0, 0.9);
@@ -72,6 +72,7 @@
   margin-top: 20px;
   margin-left: -44px;
 }
+
 ::ng-deep .alert-name {
   margin-top: -20px !important;
   font-family: $primary-font;
@@ -223,6 +224,10 @@
   color: rgba(0, 0, 0, 0.9);
   height: 30px;
   font-size: 12px;
+}
+
+.clickable {
+  pointer-events: none;
 }
 
 .form-group {

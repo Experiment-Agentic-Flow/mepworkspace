@@ -2,33 +2,50 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Store } from "@ngrx/store";
-import { ApplyData, GetAnnotationSettingsFromXMLFile, GetDisplayUnits, GetTagLocationPath, IsCurrentSelectionValid, SaveAnnotationSettingsToXmlFile } from "./annotation-settings-actions";
-import { selectAnnotationSettings, selectDisplayUnits, selectCurrentSelectionResult, selectTagLocationPath } from "./annotation-settings-selector";
-import { Injectable } from "@angular/core";
+import { Store } from '@ngrx/store';
+import {
+  ApplyData,
+  GetAnnotationSettingsFromXMLFile,
+  GetDisplayUnits,
+  GetTagLocationPath,
+  IsCurrentSelectionValid,
+  SaveAnnotationSettingsToXmlFile,
+} from './annotation-settings-actions';
+import {
+  selectAnnotationSettings,
+  selectDisplayUnits,
+  selectCurrentSelectionResult,
+  selectTagLocationPath,
+} from './annotation-settings-selector';
+import { Injectable } from '@angular/core';
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
-import { Observable } from "rxjs";
-import { Annotation, AnnotationSettings, AnnotationSettingsTabType, CurrentSelectionResult, DisplayUnit, TagsState } from "../../models/annotation-settings";
-import { IAnnotationSettingsFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { Observable } from 'rxjs';
+import {
+  Annotation,
+  AnnotationSettings,
+  AnnotationSettingsTabType,
+  CurrentSelectionResult,
+  DisplayUnit,
+  TagsState,
+} from '../../models/annotation-settings';
+import { IAnnotationSettingsFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { AnnotationSettingsReceiveController } from "../../receive-controllers/annotation-settings-receive-controller";
-import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
-import { AnnotationSettingsLabelsManager } from "../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager";
+import { AnnotationSettingsReceiveController } from '../../receive-controllers/annotation-settings-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
-  constructor(private store: Store,
+  constructor(
+    private store: Store,
     private localStorageService: LocalStorageService,
     private annotationSettingsService: AnnotationSettingsService,
     private readonly receiveMessageService: ReceiveMessageHandler,
-    private readonly annotationSettingsLabelsManager: AnnotationSettingsLabelsManager) {
+    private readonly annotationSettingsLabelsManager: AnnotationSettingsLabelsManager
+  ) {
     this.receiveMessageService.registerController(new AnnotationSettingsReceiveController(localStorageService));
-  }
-
-  showWindow(): void {
-    this.annotationSettingsService.onShowWindow();
   }
 
   getAnnotationSettings(): Observable<AnnotationSettings> {
@@ -50,11 +67,11 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
 
   getTagLocationPath(): Observable<string> {
     this.store.dispatch(GetTagLocationPath());
-    return this.store.select(selectTagLocationPath)
-  };
+    return this.store.select(selectTagLocationPath);
+  }
 
   isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
-    this.store.dispatch(IsCurrentSelectionValid())
+    this.store.dispatch(IsCurrentSelectionValid());
     return this.store.select(selectCurrentSelectionResult);
   }
 
@@ -86,8 +103,18 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
     return this.annotationSettingsService.getTagsStateFromStorageByTabName(tabName);
   }
 
-  setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation: Annotation, tabName: string, annotationName: string, selectionName: string): void {
-    this.annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(currentXmlAnnotation, tabName, annotationName, selectionName);
+  setDefaultSelectionToStorageByTabNameAndAnnotationName(
+    currentXmlAnnotation: Annotation,
+    tabName: string,
+    annotationName: string,
+    selectionName: string
+  ): void {
+    this.annotationSettingsService.setDefaultSelectionToStorageByTabNameAndAnnotationName(
+      currentXmlAnnotation,
+      tabName,
+      annotationName,
+      selectionName
+    );
   }
 
   getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
@@ -107,7 +134,11 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   }
 
   getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
-    return this.annotationSettingsService.getDataToLoadByTabAndAnnonationName(tabName, annotationName, dataSelectionName);
+    return this.annotationSettingsService.getDataToLoadByTabAndAnnonationName(
+      tabName,
+      annotationName,
+      dataSelectionName
+    );
   }
 
   setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
@@ -145,5 +176,4 @@ export class AnnotationSettingsFacade implements IAnnotationSettingsFacade {
   loadImageByTabAndState(tabName: string, tagState: TagsState, data: Annotation[]): void {
     this.annotationSettingsLabelsManager.loadImageByTabAndState(tabName, tagState, data);
   }
-
 }
