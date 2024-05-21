@@ -10,7 +10,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, exhaustMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
 import { AssembliesService } from '../services/assemblies.service';
 import { ROUTE_PATHS } from '../util/constants';
@@ -19,6 +18,8 @@ import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AssembliesHelper } from './assemblies.helper';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
 
 @Injectable()
 export class AssembliesEffects {
@@ -36,8 +37,9 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
+    private stateService: StateService, 
   ) { 
-    this.customAssembliesService.assemblyItemsEnhancements$
+    this.stateService.assemblyItemsEnhancements$
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
       });

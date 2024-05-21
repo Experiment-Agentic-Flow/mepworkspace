@@ -35,11 +35,22 @@ import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: (options) => {
+      return options;
+    },
+  };
+});
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let customAssembliesApi: CustomAssembliesApi;
+  let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
@@ -51,7 +62,8 @@ describe('AssembliesEffects', () => {
   };
 
   beforeEach(() => {
-    customAssembliesApi = MockService(CustomAssembliesApi, {
+    customAssembliesApi = MockService(CustomAssembliesApi);
+    stateService = MockService(StateService, {
       assemblyItemsEnhancements$: of(false)
     });
     assembliesFacade = MockService(AssembliesFacade);
@@ -92,6 +104,10 @@ describe('AssembliesEffects', () => {
         {
           provide: CustomAssembliesApi,
           useValue: customAssembliesApi,
+        },
+        {
+          provide: StateService,
+          useValue: stateService,
         },
       ],
     });
@@ -818,7 +834,7 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch addTopazItem on success of Search For Items - assemblyItemsEnhancements is true', () => {
-      customAssembliesApi.assemblyItemsEnhancements$ = of(true);
+      stateService.assemblyItemsEnhancements$ = of(true);
       const topazItems = [
         {
           componentId: '1',

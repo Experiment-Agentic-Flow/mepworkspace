@@ -15,11 +15,11 @@ import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
+import { StateService } from '../../application-services/state.service';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyContentSearchComponent } from '../../components/assembly-content-search/assembly-content-search.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 @Component({
   selector: 'mep-assembly-builder',
@@ -68,16 +68,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   constructor(
     private assembliesFacade: AssembliesFacade,
-    private customAssembliesApi: CustomAssembliesApi,
+    private stateService: StateService,
     private router: Router,
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
   ) {
-    this.customAssembliesApi.selectedCustomerId$
+    this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
-      this.customAssembliesApi.assemblyItemsEnhancements$
+      this.stateService.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -106,6 +106,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
+      //TODO - Remove after the feature flag will be enabled
+      //Overwrite the default splitter config 
       if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
         this.config.columns[0].size = 29;
         this.config.columns[0].minSize = 29;
@@ -122,8 +124,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     let dataGrid;
+    //TODO - Remove after the feature flag will be enabled
     //Prevent accessing a non existing component
-    //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
     } else {

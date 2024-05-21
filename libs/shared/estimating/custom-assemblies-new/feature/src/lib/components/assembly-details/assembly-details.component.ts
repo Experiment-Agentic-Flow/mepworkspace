@@ -8,7 +8,7 @@ import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { take } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-details',
@@ -44,9 +44,9 @@ export class AssemblyDetailsComponent implements OnInit {
   assemblyItemsEnhancements: boolean = false;
 
   constructor(private formBuilder: FormBuilder,
-    private customAssembliesService: CustomAssembliesApi
+    private stateService: StateService
   ) { 
-    this.customAssembliesService.assemblyItemsEnhancements$
+    this.stateService.assemblyItemsEnhancements$
     .pipe(take(1))
     .subscribe((assemblyItemsEnhancements) => {
       this.assemblyItemsEnhancements = assemblyItemsEnhancements;
