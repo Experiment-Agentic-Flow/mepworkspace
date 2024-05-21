@@ -10,8 +10,19 @@ import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { PanelDataService } from '../../../../../utils/src/lib/sysque-backend/panel-data.service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ApplyPanelDataState } from './panel-data-reducer';
-import { ChangeApplyPanelDialogSize, InitializeCircuitData, InitializePanelData, InitializeProjectData, ValidatePanelCircuitData } from './panel-data-actions';
-import { selectCircuitList, selectPanelList, selectProjectList, selectValidElementSelection } from './panel-data-selector';
+import {
+  ChangeApplyPanelDialogSize,
+  InitializeCircuitData,
+  InitializePanelData,
+  InitializeProjectData,
+  ValidatePanelCircuitData,
+} from './panel-data-actions';
+import {
+  selectCircuitList,
+  selectPanelList,
+  selectProjectList,
+  selectValidElementSelection,
+} from './panel-data-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
 
@@ -23,10 +34,10 @@ export class PanelDataFacade implements IPanelDataFacade {
     private panelStore: Store<ApplyPanelDataState>,
     private panelDataService: PanelDataService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private localStorageService: LocalStorageService,
+    private localStorageService: LocalStorageService
   ) {
     this.receiveMessageHandler.registerController(new ApplyPanelDataReceiveController(this.localStorageService));
-   }
+  }
 
   applyPanelData(item: SelectedPanelDataItem): Observable<any> {
     return this.panelDataService.ApplyPanelData(item);
@@ -66,9 +77,5 @@ export class PanelDataFacade implements IPanelDataFacade {
   getCircuitData(projectName: string, panelName: string) {
     this.panelStore.dispatch(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
     return this.panelStore.select(selectCircuitList(projectName, panelName));
-  }
-
-  showWindow() : void {
-   this.panelDataService.onShowWindow();
   }
 }
