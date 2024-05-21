@@ -35,14 +35,13 @@ export class GlobalConstants {
   public static ALIGN_COUPLINGS_DIALOG: string = 'Align Couplings';
   public static OBJECT_UNITE_DIALOG: string = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
+  public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
 
   //local storage keys
   public static SYSTEM_STATE: string = 'systemState';
   public static SELECTED_TAB_CURATE_SEARCH: string = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW: string = 'Tree View';
   public static SYSTEM_INFO: string = 'systemInfo';
-  public static DOCKED_SYSTEM_STATE: string = 'dockedSystemState';
-  public static ADD_FITTING_SYSTEM_STATE: string = 'addFittingSystemState';
   public static ADD_FITTING_INFO: string = 'addToSystemResponse';
   public static MANAGE_MODE_SYSTEM_STATE: string = 'manageModeSystemState';
   public static SYSTEM_CREATION_SUCCESS: string = 'systemCreationSuccess';
@@ -56,6 +55,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
@@ -75,6 +75,8 @@ export class GlobalConstants {
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
   static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  static PROJECT_PARAMS: string = 'projectParams';
+  static UPDATE_PROJECT_PARAMS_SIZES: string = 'updateAssignParametersSizesState';
 
   //#region Annotation Settings data
 
@@ -220,6 +222,7 @@ export class GlobalConstants {
   public static SAVE_FAMILY_INFORMATION_IN_XML: string = 'SaveFamilyInformationInXml';
 
   public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
+  public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';
   public static INPUT_DATA_FROM_ITEM: string = 'inputDataFromItem';
   public static FAMILY_INFORMATION_RESPONSE: string = 'familyInformationResponse';
   public static FAMILY_INFORMATION_DIALOG_WAS_CREATED: string = 'addFamilyInformationDialogWasCreated';
@@ -230,16 +233,29 @@ export class GlobalConstants {
   public static ELECTRICAL_TYPE_ITEMS: string = 'ElectricalTypeItems';
   public static ADD_DEFAULT_ITEM: string = 'AddDefaultItem';
   public static METRIC: string = 'Metric';
+  public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
+  public static PARAMETER_TEXT_MULTIPLE_VALUES: string = 'Multiple values';
+
 
   //family information messages
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
   public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
   public static CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM: string =
-    'Cable Tray Name already exists in another system.';
+    'Cable Tray Name already exists in another system. Please enter another name.';
+  public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM: string =
+    'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT: string = 'Cable tray name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM: string = 'This family is already added in system.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO: string = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME: string = 'Please enter Cable Tray Name.';
+  public static FAILED_TO_IMPORT: string = 'Failed to import.';
+  public static EXPORTED_SUCCESSFULLY: string = 'Successfully exported ';
+  public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
+  public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
+  public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
+  public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
+  public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
+  public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
 
   //#endregion
 
@@ -291,6 +307,7 @@ export class GlobalConstants {
   public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
+  public static HandleWpfDialogs: string = "HandleWPpfDialogs";
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
   public static DrawingCommand: string = 'OnDrawingCommand';
   public static CheckCustomContentFamilies: string = 'CheckIfMissingCustomFamilies';
@@ -339,7 +356,6 @@ export class GlobalConstants {
   public static ChangeHeightAndWidth = 'ChangeHeightAndWidth';
   public static OnApplyButtonClick: string = 'OnApplyButtonClick';
   public static OnToolBeltItemClick: string = 'OnToolBeltItemClick';
-  public static ShowWindow: string = 'ShowWindow';
   public static OnCloseWindow: string = 'OnCloseWindow';
   public static OnClosePopupAction: string = 'OnClosePopupAction';
   public static GetCurateGroups: string = 'GetCurateGroups';
@@ -368,8 +384,12 @@ export class GlobalConstants {
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
   public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-    public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
-    public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
+  public static ReadParametersFromDocument: string = 'ReadParametersFromDocument';
+  public static OnModifyMenuItemClick: string = 'OnModifyMenuItemClick';
+  public static ImportExcelClick: string = 'ImportExcelClick';
+  public static ExportExcelClick: string = 'ExportExcelClick';
+  public static SaveReorderedSystems = 'SaveReorderedSystems';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -531,6 +551,8 @@ export class GlobalConstants {
   public static AllSystemKey: string = 'All Systems';
   public static DialogName: string = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
+  public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
+  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel: string = 'Current path';
@@ -599,7 +621,7 @@ export const dialogMap = new Map<string, string>([
   ['specification-settings-dialog', GlobalConstants.SPECIFICATION_SETTINGS_DIALOG],
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
-  ["conduit-family-information-dialog", GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
@@ -610,4 +632,5 @@ export const dialogMap = new Map<string, string>([
   ['align-couplings', GlobalConstants.ALIGN_COUPLINGS_DIALOG],
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
+  ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
 ]);

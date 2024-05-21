@@ -25,7 +25,6 @@ describe('RemoveSystemCategoryComponent', () => {
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));
-  facade.showWindow = jest.fn();
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
@@ -48,14 +47,6 @@ describe('RemoveSystemCategoryComponent', () => {
     data.msgSystemName = msgSystemName;
     component.data = data;
     fixture.detectChanges();
-  });
-
-  it('should call showWindow method on ngOnInit', () => {
-    jest.spyOn(facade, 'showWindow');
-
-    component.ngOnInit();
-
-    expect(facade.showWindow).toHaveBeenCalled();
   });
 
   it('should get systemState from localStorage on ngOnInit', () => {

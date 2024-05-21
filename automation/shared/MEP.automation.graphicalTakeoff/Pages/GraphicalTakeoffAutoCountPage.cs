@@ -22,7 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
-    private By _byClickCloseAutoCountSidePanelButton = By.CssSelector("[class=\"ticons ticons-content_close\"]");
+    private By _byClickCloseAutoCountSidePanelButton = By.CssSelector("#autoCountSlider #closePanel");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.Id("createSearchConfidence");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
@@ -30,6 +30,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
     private By _byCustomRotationStartSlider = By.CssSelector("[aria-label='From']");
     private By _byDeleteAutoCountButton = By.CssSelector(".searchItemDelete");
+    private By _byDeleteSecondaryAutoCountButton = By.CssSelector("[class=\"ticons ticons-trash_outline searchItemDelete\"]");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
     private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
@@ -60,7 +61,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
-    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, index: 2);
+    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton);
 
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount);
 
@@ -73,6 +74,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
       catch (System.Exception)
       {
         ActionsHelper.Click(_byDeleteAutoCountButton);
+      }
+    }
+
+    public void ClickDeleteSecondaryCountButton()
+    {
+      try
+      {
+        ActionsHelper.Click(_byDeleteSecondaryAutoCountButton, index: 1);
+      }
+      catch (System.Exception)
+      {
+        ActionsHelper.Click(_byDeleteSecondaryAutoCountButton, index: 1);
       }
     }
 
@@ -91,6 +104,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
       catch (StaleElementReferenceException)
       {
         ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+      }
+    }
+
+    public void ClickOnReturnedSecondarySearchResult(int index)
+    {
+      try
+      {
+        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+      }
+      catch (StaleElementReferenceException)
+      {
+        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
       }
     }
 

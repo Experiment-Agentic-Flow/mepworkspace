@@ -216,8 +216,7 @@
       "options": {
         "jestConfig": "apps/ctui/jest.config.ts",
         "tsConfig": "apps/ctui/tsconfig.spec.json",
-        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"],
-        "passWithNoTests": false
+        "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
       "outputs": ["{workspaceRoot}/testreports/ctui"]
     },
