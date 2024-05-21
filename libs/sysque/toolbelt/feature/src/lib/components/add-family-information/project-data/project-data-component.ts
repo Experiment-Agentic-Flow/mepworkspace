@@ -37,6 +37,8 @@ export class ProjectDataComponent implements OnInit {
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
+  //#region Public methods
+
   /**
    * Initializes the component.
    * This method is called after the component has been created and initialized.
@@ -50,35 +52,6 @@ export class ProjectDataComponent implements OnInit {
     this.resetData();
     this.updateLocalParams();
     this.fillParams();
-  }
-
-  /**
-   * Updates the local parameters based on the editFamilyItem parameters.
-   * If the editFamilyItem parameters is an array, it iterates through each element,
-   * assigns the index and adds it to the localParams array.
-   * Finally, it updates the local storage with the updated localParams.
-   */
-  private updateLocalParams(): void {
-    if (Array.isArray(this.editFamilyItem.parameters)) {
-      this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
-        element.index = i;
-        this.projectParameters.push(element);
-      });
-      this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
-    }
-  }
-
-  /**
-   * Resets the data for the project data component.
-   * Sets the visibility of the push checkbox based on the item type.
-   * Clears the revitDocParameterList, projectParameterList, and localParams arrays.
-   * Calls the fillParams method to populate the arrays with new data.
-   */
-  private resetData(): void {
-    this.isPushCheckBoxVisible = this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
-    this.revitDocParameterList = [];
-    this.projectParameterList = [];
-    this.projectParameters = [];
   }
 
   /**
@@ -152,38 +125,6 @@ export class ProjectDataComponent implements OnInit {
       this.revitDocParameterList = data;
       this.isParameterDropDownOpen = false;
     });
-  }
-
-  /**
-   * Gets the category for electrical type items based on the shape of the item.
-   */
-  private getCategoryForElectricalTypeItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-        this.currentCategory = 'Cable Trays';
-        break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduits';
-        break;
-    }
-  }
-
-  /**
-   * Gets the category for adding default items based on the shape of the item.
-   */
-  private getCategoryForAddDefaultItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-        this.currentCategory = 'Cable Tray Fittings';
-        break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduit Fittings';
-        break;
-    }
   }
 
   /**
@@ -263,35 +204,6 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
-   * Updates the project parameter value at the specified index with the provided event data.
-   *
-   * @param projectParameter - The project parameter to update.
-   * @param index - The index of the project parameter in the list.
-   * @param event - The event data containing the updated value.
-   */
-  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
-    if (index >= 0) {
-      this.projectParameterList.splice(index, 1, {
-        name: event.value.name,
-        value: '',
-        type: event.value.type,
-        category: event.value.category,
-        group: event.value.group,
-        groupParameterUnder: event.value.groupParameterUnder,
-        isInstance: event.value.isInstance,
-        isShared: event.value.isShared,
-        lstSizes: projectParameter.lstSizes,
-        isPushOption: this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
-        index: index,
-      });
-      if (projectParameter.name == '') {
-        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
-        this.projectParameterList[index].lstSizes = [];
-      }
-    }
-  }
-
-  /**
    * Checks if the given project parameter is included in the push parameters of the item.
    * @param projectParameter - The project parameter to check.
    * @returns True if the project parameter is included in the push parameters, false otherwise.
@@ -351,20 +263,6 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
-   * Get the route for the dialog
-   * @param route - The route to be checked
-   * @returns - The route for the dialog
-   */
-  private getDialogRoute(route: string): string {
-    const values = Array.from(dialogMap.values());
-    const keys = Array.from(dialogMap.keys());
-    if (values.filter((v) => v === route).length > 0) {
-      const routingKey = keys.find((key) => dialogMap.get(key) === route);
-      return `dialog/${routingKey}`;
-    }
-  }
-
-  /**
    * Saves the data by validating it, saving project parameters data, and closing the window.
    */
   public saveData(): void {
@@ -393,16 +291,6 @@ export class ProjectDataComponent implements OnInit {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
       return this.getWarningInfo();
     }
-  }
-
-  /**
-   * Gets the warning information.
-   * Sets the alert type to Warning and changes the dialog dimensions.
-   */
-  private getWarningInfo(): void {
-    this.alertType = AlertType.Warning;
-    this.facade.changeDialogDimensions(650);
-    return;
   }
 
   /**
@@ -457,6 +345,58 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
+   * Sets the class for the multiple value text based on the provided event parameter.
+   * @param event - The event parameter containing the value to be checked.
+   * @returns A boolean indicating whether the event value is equal to GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES.
+   */
+  public setClassForMultipleValueText(event: Param): boolean {
+    return event.value === GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
+  }
+
+  //#end region
+
+  //#region Private methods
+
+  /**
+   * Updates the project parameter value at the specified index with the provided event data.
+   *
+   * @param projectParameter - The project parameter to update.
+   * @param index - The index of the project parameter in the list.
+   * @param event - The event data containing the updated value.
+   */
+  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
+    if (index >= 0) {
+      this.projectParameterList.splice(index, 1, {
+        name: event.value.name,
+        value: '',
+        type: event.value.type,
+        category: event.value.category,
+        group: event.value.group,
+        groupParameterUnder: event.value.groupParameterUnder,
+        isInstance: event.value.isInstance,
+        isShared: event.value.isShared,
+        lstSizes: projectParameter.lstSizes,
+        isPushOption: this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
+        index: index,
+      });
+      if (projectParameter.name == '') {
+        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
+        this.projectParameterList[index].lstSizes = [];
+      }
+    }
+  }
+
+  /**
+   * Gets the warning information.
+   * Sets the alert type to Warning and changes the dialog dimensions.
+   */
+  private getWarningInfo(): void {
+    this.alertType = AlertType.Warning;
+    this.facade.changeDialogDimensions(650);
+    return;
+  }
+
+  /**
    * Returns an array of duplicate `Param` objects based on the `name` property.
    * @param array - The array of `Param` objects to check for duplicates.
    * @returns An array of duplicate `Param` objects.
@@ -466,4 +406,81 @@ export class ProjectDataComponent implements OnInit {
       return self.map((item) => item.name).indexOf(value.name) !== index;
     });
   }
+
+  /**
+   * Get the route for the dialog
+   * @param route - The route to be checked
+   * @returns - The route for the dialog
+   */
+  private getDialogRoute(route: string): string {
+    const values = Array.from(dialogMap.values());
+    const keys = Array.from(dialogMap.keys());
+    if (values.filter((v) => v === route).length > 0) {
+      const routingKey = keys.find((key) => dialogMap.get(key) === route);
+      return `dialog/${routingKey}`;
+    }
+  }
+
+  /**
+   * Updates the local parameters based on the editFamilyItem parameters.
+   * If the editFamilyItem parameters is an array, it iterates through each element,
+   * assigns the index and adds it to the localParams array.
+   * Finally, it updates the local storage with the updated localParams.
+   */
+  private updateLocalParams(): void {
+    if (Array.isArray(this.editFamilyItem.parameters)) {
+      this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
+        element.index = i;
+        this.projectParameters.push(element);
+      });
+      this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
+    }
+  }
+
+  /**
+   * Resets the data for the project data component.
+   * Sets the visibility of the push checkbox based on the item type.
+   * Clears the revitDocParameterList, projectParameterList, and localParams arrays.
+   * Calls the fillParams method to populate the arrays with new data.
+   */
+  private resetData(): void {
+    this.isPushCheckBoxVisible = this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.revitDocParameterList = [];
+    this.projectParameterList = [];
+    this.projectParameters = [];
+  }
+
+  /**
+   * Gets the category for electrical type items based on the shape of the item.
+   */
+  private getCategoryForElectricalTypeItems(): void {
+    switch (this.editFamilyItem.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Trays';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduits';
+        break;
+    }
+  }
+
+  /**
+   * Gets the category for adding default items based on the shape of the item.
+   */
+  private getCategoryForAddDefaultItems(): void {
+    switch (this.editFamilyItem.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+        this.currentCategory = 'Cable Tray Fittings';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduit Fittings';
+        break;
+    }
+  }
+
+  //#end region
 }
