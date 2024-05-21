@@ -73,6 +73,7 @@
     "showPreviousVersions": "Vorige versies tonen",    
     "hidePreviousVersions": "Vorige versies verbergen",      
     "uploadDrawing": "Tekening uploaden",
+    "hideAddedDrawings": "Toegevoegde tekeningen verbergen",
     "addDrawings": "Tekeningen toevoegen",
     "addDrawingsModalTitle": "Tekeningen toevoegen",
     "addFromFile": "Documentmanager",
