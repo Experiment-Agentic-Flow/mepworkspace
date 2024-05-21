@@ -58,7 +58,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getButtonContent();
-    this.dockedState = this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.systemName = this.dockedState?.selectedSystem ?? '';
     this.ValidateSelection();
     this.showAlert();
@@ -205,7 +205,6 @@ export class ConvertOptionsComponent implements OnInit {
         this.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
         break;
       default:
-        this.service.onShowWindow();
         this.initializeData();
     }
   }

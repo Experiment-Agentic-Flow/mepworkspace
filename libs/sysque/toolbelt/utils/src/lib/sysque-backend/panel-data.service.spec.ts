@@ -4,7 +4,6 @@
 
 import { TestBed } from '@angular/core/testing';
 import { PanelDataService } from './panel-data.service';
-import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../../../../feature/src/lib/models/panel-circuit-data-return-codes';
 import { SelectedPanelDataItem } from '../../../../feature/src/lib/models/selected-panel-data-item';
 import { of } from 'rxjs';
@@ -13,8 +12,7 @@ describe('PanelDataService', () => {
   let service: PanelDataService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-    });
+    TestBed.configureTestingModule({});
 
     service = TestBed.inject(PanelDataService);
   });
@@ -23,14 +21,13 @@ describe('PanelDataService', () => {
     expect(service).toBeTruthy();
   });
 
-
   it('should return panel data', () => {
     const projectName = 'Test Project';
     const initialize = true;
     const panelList = [
       { panelName: 'Panel 1', id: 1 },
       { panelName: 'Panel 2', id: 2 },
-      { panelName: 'Panel 3', id: 3 }
+      { panelName: 'Panel 3', id: 3 },
     ];
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(panelList);
 
@@ -45,7 +42,7 @@ describe('PanelDataService', () => {
     const circuitList = [
       { circuitName: 'Circuit 1', isSelected: true },
       { circuitName: 'Circuit 2', isSelected: false },
-      { circuitName: 'Circuit 3', isSelected: true }
+      { circuitName: 'Circuit 3', isSelected: true },
     ];
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(circuitList);
 
@@ -58,19 +55,13 @@ describe('PanelDataService', () => {
     const projectList = [
       { projectName: 'Project 1', id: 1 },
       { projectName: 'Project 2', id: 2 },
-      { projectName: 'Project 3', id: 3 }
+      { projectName: 'Project 3', id: 3 },
     ];
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(projectList);
 
     service.getProjectData().subscribe((data) => {
       expect(data).toEqual(projectList);
     });
-  });
-
-  it('should send request to show window', () => {
-    jest.spyOn(service['messageHandler'], 'sendRequest');
-    const result = service.onShowWindow();
-    expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith(GlobalConstants.ShowWindow);
   });
 
   it('should validate panel circuit data', () => {
@@ -101,11 +92,12 @@ describe('PanelDataService', () => {
   it('should apply panel data', () => {
     const circuitList = [{ circuitName: 'Circuit 1', isSelected: true }];
     const item: SelectedPanelDataItem = {
-      selectedPanelName: 'Panel 1', selectedCircuitLists: circuitList,
+      selectedPanelName: 'Panel 1',
+      selectedCircuitLists: circuitList,
       selectedProjectName: '',
       selectedSystemName: '',
       selectedCategory: '',
-      selectedWireFillSpec: ''
+      selectedWireFillSpec: '',
     };
     const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
     jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
@@ -115,5 +107,4 @@ describe('PanelDataService', () => {
       expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('ApplyPanelData', [item]);
     });
   });
-
 });
