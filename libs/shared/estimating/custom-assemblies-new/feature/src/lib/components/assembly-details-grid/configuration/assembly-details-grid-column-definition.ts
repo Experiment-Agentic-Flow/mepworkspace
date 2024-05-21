@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { createColumnOptions, createCustomRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
+import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 
 @Injectable()
-export class AssemblyDetailsGridColumnDefinition {  
+export class AssemblyDetailsGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {
- 
   }
 
   itemDescription = createColumnOptions({
@@ -31,7 +31,7 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 90,
   });
 
-  base = createColumnOptions({
+  baseOld = createColumnOptions({
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     cssClass: 'read-only-cell',
@@ -42,21 +42,86 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 100,
   });
 
-  get quantity(): MEPColumnOptions {
-  return createColumnOptions({
-    dataField: 'quantity',
-    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
-    allowResizing: false,
+  base = createColumnOptions({
+    dataField: 'calculationBase',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     allowSorting: false,
+    allowResizing: false,
+    allowSearch: false,
     allowFiltering: false,
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-    width: 90,
-    customCellTemplate: {
-      templateName: 'quantityCellTemplate',
-      component: QuantityCellTemplateComponent,
+    width: 100,
+    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
     },
-    validationRules:  this.getQuantityValidations(),
+  });
+
+  get frequency(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'frequency',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0.01, showClearButton: true },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'frequencyCellTemplate',
+        component: FrequencyCellTemplateComponent,
+      },
+      validationRules: [
+        createRangeRule({
+          min: 0.01,
+          max: 999.99,
+          message: this.translocoService.translate(
+            'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
+          ),
+        }),
+      ],
+    });
+  }
+
+  get quantityOld(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quantity',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'quantityCellTemplate',
+        component: QuantityCellTemplateComponent,
+      },
+      validationRules: this.getQuantityValidations(),
+    });
+  }
+
+  get quantity(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'quantity',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'quantityCellTemplate',
+        component: QuantityCellTemplateComponent,
+      },
+      validationRules: this.getQuantityValidations(),
     });
   }
 
@@ -77,8 +142,18 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     );
 
+    validationRules.push(
+      createRangeRule({
+        min: 0.01,
+        max: 999.99,
+        message: this.translocoService.translate(
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
+        ),
+      }));
+
     return validationRules;
   }
+
 
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
@@ -91,4 +166,34 @@ export class AssemblyDetailsGridColumnDefinition {
     }
     return true;
   }
+
+  baseCalculateDisplayValue(item) {
+    switch (item.calculationBase) {
+      case CalculationBaseType.Count:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+      case CalculationBaseType.Length:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.length');
+      case CalculationBaseType.Absolute:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute');
+      default: //fallback to count
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+    }
+  }
+
+  getBaseValues = () => {
+    return [
+      {
+        baseKey: "Count",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.count'),
+      },
+      {
+        baseKey: "Length",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.length'),
+      },
+      {
+        baseKey: "Absolute",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute'),
+      },
+    ];
+  };
 }
