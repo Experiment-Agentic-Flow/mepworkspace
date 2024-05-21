@@ -192,7 +192,7 @@ describe('ResultContainerComponent', () => {
     const event = new StorageEvent('storage', { key: 'addToSystemResponse', newValue: JSON.stringify(AddToSystemReturnCodes.Success) });
     component.handleStorageEvent(event);
     expect(component.addFittingState.fittingList.length).toBe(1);
-    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
+    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.addFittingState);
   });
 
   it('should update local storage for each AddToSystemReturnCodes case', () => {
