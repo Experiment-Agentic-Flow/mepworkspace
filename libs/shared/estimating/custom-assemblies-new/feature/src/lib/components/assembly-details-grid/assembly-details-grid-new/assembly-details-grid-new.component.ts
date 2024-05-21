@@ -94,6 +94,8 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onCellPrepared = this.onCellPrepared;
+    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
   }
 
   private deleteSelectedAssemblyItem(id: string) {
@@ -131,9 +133,8 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     const updateAssemblyItem = event.data as AssemblyItemUi;
-    if(event.data.calculationBase === CalculationBaseType.Absolute) {
+    if (event.data.calculationBase === CalculationBaseType.Absolute) {
       updateAssemblyItem.frequency = 1.00;
-      this.mepGrid.dxGrid.instance.columnOption('frequency', 'allowEditing', false);
     }
     this.assembliesFacade.updateAssemblyItemNew({
       id: updateAssemblyItem.id,
@@ -143,6 +144,28 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     } as AssemblyItemUpdate
     );
   };
+
+  onCellPrepared(event) {
+    if (event.rowType === 'data' && event.column.dataField === 'frequency') {
+      if (event.data.calculationBase === 'Absolute') {
+        event.cellElement.classList.add('read-only-cell');
+      } else {
+        event.cellElement.classList.remove('read-only-cell');
+      }
+    }
+  }
+
+  onEditorPreparing(e) {
+    if(e.parentType === "dataRow" && e.dataField === "frequency"){
+      if (e.row.data.calculationBase === 'Absolute') {
+        e.editorOptions.readOnly = true;
+        e.allowEditing = false;
+      } else {
+        e.editorOptions.readOnly = false;
+        e.allowEditing = true;
+      }
+    }
+  }
 
   onKeyDown(e) {
     if (e.event.key === 'Escape') {
