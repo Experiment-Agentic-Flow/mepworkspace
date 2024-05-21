@@ -15,7 +15,7 @@
     </div>
 
     <div class="footer-generate-quotation" *ngIf="hasQuotationbyAreaReportEnabled">
-      <button class="t-button" type="button" id="generateQuotationButton">
+      <button class="t-button" type="button" id="generateQuotationButton" (click)="generateQuotation()">
         {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
       </button>
     </div>

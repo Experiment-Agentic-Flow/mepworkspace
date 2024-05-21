@@ -390,4 +390,17 @@ describe('EstimateCloseoutComponent', () => {
       });
     });
   });
+
+  it('should navigate to /reports on generateQuotation call', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigateByUrl');
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.generateQuotation();
+
+    expect(routerSpy).toHaveBeenCalledWith('/reports');
+  });
+
 });

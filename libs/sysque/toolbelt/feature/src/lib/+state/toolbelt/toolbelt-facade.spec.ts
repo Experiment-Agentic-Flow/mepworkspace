@@ -105,7 +105,6 @@ describe('ToolbeltFacade', () => {
   beforeEach(() => {
     backendService = {
       messageHandler: { sendRequest: jest.fn() },
-      onShowWindow: jest.fn(() => of(true)),
     } as unknown as BackendService;
     facade = new ToolbeltFacade(store, backendService, localStorageService);
   });
@@ -130,12 +129,6 @@ describe('ToolbeltFacade', () => {
     facade.sendPopupRoutingWpfDialogs(itemName, selectedName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleWpfDialogs, [itemName, selectedName]);
-  });
-
-  it('should dispatch show window when is called', () => {
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should call sendRequest on messageHandler with the correct message', () => {
