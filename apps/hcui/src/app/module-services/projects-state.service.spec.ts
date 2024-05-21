@@ -19,8 +19,8 @@ describe('ProjectsFeatureStateService', () => {
     estimatesForProjectStatus$: of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject() {},
     clearSelectedEstimate() {},
-    duplicateEstimateHubConnection() {},
-    disconnectDuplicateEstimateHub() {}
+    createEstimateHubConnection() {},
+    disconnectCreateEstimateHub() {}
   };
 
   beforeEach(() => {
@@ -68,19 +68,6 @@ describe('ProjectsFeatureStateService', () => {
     });
   });
 
-  describe('hasEstimatesWithoutAProject$', () => {
-    it('should return the status of if there are any estimates without a projectId assigned', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-      estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
-      const subject = TestBed.inject(ProjectsFeatureStateService);
-      const emits = [];
-
-      subject.hasEstimatesWithoutAProject$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toEqual(true);
-    });
-  });
-
   describe('userId$', () => {
     it('should provide the userId$', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
@@ -90,25 +77,25 @@ describe('ProjectsFeatureStateService', () => {
     });
   });
 
-  it('should call estimatesFacade.duplicateEstimateHubConnection', () => {
+  it('should call estimatesFacade.createEstimateHubConnection', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-    const duplicateEstimateHubConnectionSpy = spyOn(estimatesFacade, 'duplicateEstimateHubConnection');
+    const createEstimateHubConnectionSpy = spyOn(estimatesFacade, 'createEstimateHubConnection');
     const subject = TestBed.inject(ProjectsFeatureStateService);
 
     const userId = '112';
-    subject.duplicateEstimateHubConnection(userId);
+    subject.createEstimateHubConnection(userId);
 
-    expect(duplicateEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
-  it('should call estimatesFacade.disconnectDuplicateEstimateHub', () => {
+  it('should call estimatesFacade.disconnectCreateEstimateHub', () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
-    const disconnectDuplicateEstimateHubSpy = spyOn(estimatesFacade, 'disconnectDuplicateEstimateHub');
+    const disconnectCreateEstimateHubSpy = spyOn(estimatesFacade, 'disconnectCreateEstimateHub');
     const subject = TestBed.inject(ProjectsFeatureStateService);
 
     const userId = '112';
-    subject.disconnectDuplicateEstimateHub(userId);
+    subject.disconnectCreateEstimateHub(userId);
 
-    expect(disconnectDuplicateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
+    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 });

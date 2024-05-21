@@ -11,6 +11,7 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
 import { SummaryWbsGroupingTemplateComponent } from '../templates/summary-wbs-grouping-template/summary-wbs-grouping-template.component';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
+import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
@@ -115,11 +116,43 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get installationType(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.installationType',
+      caption: this.translocoService.translate(`${featureScopeName}.grid.installationType`),
+      allowFiltering: true,
+    });
+  }
+
   get manufacturer(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'manufacturer',
       caption: this.translocoService.translate('summary.grid.manufacturer'),
+      allowFiltering: true,
       allowGrouping: true,
+    });
+  }
+
+  get material(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.material',
+      caption: this.translocoService.translate('summary.grid.material'),
+      allowFiltering: true,
+    });
+  }
+
+  get color(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.color',
+      caption: this.translocoService.translate('summary.grid.color'),
+      allowFiltering: true,
+    });
+  }
+
+  get finish(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'componentProperties.finish',
+      caption: this.translocoService.translate('summary.grid.finish'),
       allowFiltering: true,
     });
   }

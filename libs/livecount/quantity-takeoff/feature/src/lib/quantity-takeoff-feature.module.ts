@@ -32,10 +32,10 @@ import { CellValidationComponent } from './components/takeoff-item-grid/template
 import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
-import { customItemTypeGroupingTemplateComponent } from './components/takeoff-item-grid/templates/custom-group-template/custom-item-type-group-template.component';
 import { ConnectViewerFeatureModule } from '@hcworkspace/livecount/connect-viewer/feature';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -82,6 +82,7 @@ export const takeoffRoutes: Route[] = [
       },
     }),
     SharedEstimatingGraphicalTakeoffFeatureModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedLegacyUiModule,
     SharedAnnotationsFeatureModule,
     ConnectViewerFeatureModule,
@@ -102,7 +103,6 @@ export const takeoffRoutes: Route[] = [
     AddTakeoffItemQuantitiesComponent,
     CellValidationComponent,
     CellValidationEditTemplateComponent,
-    customItemTypeGroupingTemplateComponent,
   ],
   providers: [
     {

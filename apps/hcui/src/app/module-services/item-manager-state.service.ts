@@ -44,7 +44,7 @@ export class ItemManagerStateService extends StateService {
     this.improveFavoritesFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
     this.hvacFeatureEnabled$ = featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
     this.assembliesContentProviders$ = this.contentProviderFactory.assembliesContentProviders$;
-    this.customerId$ = this.customerFacade.selectedCustomer$.pipe(map((data) => data.accountId));
+    this.customerId$ = this.customerFacade.customer$.pipe(map((data) => data.accountId));
     this.contentViewType$ = this.contentViewTypeService.viewType$;
   }
 

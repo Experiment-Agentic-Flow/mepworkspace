@@ -246,7 +246,7 @@ describe('CompareDrawingsListComponent', () => {
   describe('Unmanaged Drawings Link', () => {
     it('should show the unmanaged drawings link if unmanagedDrawings is greater than 0', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.unmanagedDrawings$ = of(<any>[{id: "123"}]);
+      drawingsFacade.unmanagedActiveDrawings$ = of(<any>[{id: "123"}]);
       
       const fixture = TestBed.createComponent(CompareDrawingsListComponent);
       fixture.detectChanges();
@@ -258,7 +258,7 @@ describe('CompareDrawingsListComponent', () => {
 
     it('should hide the unmanaged drawings link if unmanagedDrawings is 0', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.unmanagedDrawings$ = of(<any>[]);
+      drawingsFacade.unmanagedActiveDrawings$ = of(<any>[]);
       
       const fixture = TestBed.createComponent(CompareDrawingsListComponent);
       fixture.detectChanges();

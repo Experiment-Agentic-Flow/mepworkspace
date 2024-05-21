@@ -89,7 +89,7 @@ import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '..
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { ToolsProvider } from '../../services/tools.provider';
 
 @Component({
@@ -113,7 +113,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
-  @Input() drawingViewToolbarPosition = 'center';
   @Input() hasBottomPanel: boolean;
   @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
@@ -233,8 +232,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  filterAndViewsPanelTitleText: string;
-  isFilterAndViewsPanelOpen = false;
+  leftCanvasPanelTitleText: string;
   showViewsPanel = false;
   showFiltersPanel = false;
 
@@ -435,8 +433,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
-    this.prepareAutoRenameSnapshotAreaSelected();
-    this.prepareAutoRenameSnapshotSelectionCancelled();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
   }
 
@@ -504,8 +500,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
         this.isIsometric = !!this.activeDrawing.scaleId && this.activeDrawing.scale?.scaleType === ScaleType.NoScale;
 
-        if (this.isFilterAndViewsPanelOpen && !this.activeDrawing.isDigitalDrawing) {
-          this.closeFilterAndViewsPanel();
+        if (!this.activeDrawing.isDigitalDrawing) {
+          this.closeLeftCanvasPanel();
         }
       });
 
@@ -907,7 +903,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isRenameDrawingActive = !command.state;
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
-      this.cancelAutoRename();
+      this.autoRenameApi.cancelAutoRename();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
@@ -1023,40 +1019,54 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onFilterSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+  onFilterSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
 
-    this.showFiltersPanel = event;
+    this.resetLeftCanvasPanel();
+
+    this.showFiltersPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
+  }
+
+  onViewsSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
+
+    this.resetLeftCanvasPanel();
+
+    this.showViewsPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
+  }
+
+  onDrawingsSelected(show: boolean) {
+    if (!show) {
+      this.closeLeftCanvasPanel();
+      return;
+    }
+
+    this.resetLeftCanvasPanel();
+
+    this.showDrawingsPanel = true;
+    this.leftCanvasPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+  }
+
+  closeLeftCanvasPanel() {
+    this.resetLeftCanvasPanel();
+    this.drawingViewToolbarComponent?.deselectFiltersAndViews();
+  }
+
+  private resetLeftCanvasPanel() {
+    this.showFiltersPanel = false;
     this.showViewsPanel = false;
     this.showDrawingsPanel = false;
-  }
+    this.isDebugToolsPanelOpen = false;
 
-  onViewsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-
-    this.showViewsPanel = event;
-    this.showFiltersPanel = false;
-    this.showDrawingsPanel = false;
-  }
-
-  onDrawingsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-
-    this.showDrawingsPanel = event;
-    this.showFiltersPanel = false;
-    this.showViewsPanel = false;
-  }
-
-  onFilterAndViewsPanelClose() {
-    this.closeFilterAndViewsPanel();
-  }
-
-  closeFilterAndViewsPanel() {
-    this.isFilterAndViewsPanelOpen = false;
-    this.drawingViewToolbarComponent.deselectFiltersAndViews();
+    this.leftCanvasPanelTitleText = undefined;
   }
 
   onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
@@ -1546,7 +1556,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCancelled(): void {
     this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.resetActiveTool();
       this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
     });
   }
@@ -1558,25 +1567,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private prepareAutoRenameSnapshotAreaSelected(): void {
-    this.autoRenameApi.snapshotSelectionStarted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.activateAutoRenameDrawingTool();
-    });
-  }
-
-  private prepareAutoRenameSnapshotSelectionCancelled(): void {
-    this.autoRenameApi.snapshotSelectionCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.resetActiveTool();
-    });
-  }
-
-  private cancelAutoRename(): void {
-    this.resetActiveTool();
-    this.autoRenameApi.cancelAutoRename();
-  }
-
   private toggleDebugToolsPanel() {
-    this.isDebugToolsPanelOpen = !this.isDebugToolsPanelOpen;
+    const show = !this.isDebugToolsPanelOpen;
+
+    this.closeLeftCanvasPanel();
+
+    if (show) {
+      this.isDebugToolsPanelOpen = true;
+      this.leftCanvasPanelTitleText = 'Debug';
+    }
   }
 
   drawAutocountSearch(secondarySearchArea?: SecondarySearchArea) {
@@ -1593,11 +1592,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
     }
     this.processCommand(autoCountSearchTool);
-  }
-
-  activateAutoRenameDrawingTool(): void {
-    const autoRenameDrawingTool = this.toolsProvider.autoRenameDrawing;
-    this.processCommand(autoRenameDrawingTool);
   }
 
   activateMultiPageRun(runInfo: MultiPageRunInfo): void {
@@ -1760,11 +1754,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
     this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      if (selectedSearch.isAutomated) {
-        this.autocountFacade.reviewOnDrawing();
-      } else {
-        this.autocountFacade.reviewSymbolsInGrid();
-      }
+      this.autocountFacade.reviewSymbolsInGrid();
     });
   }
 

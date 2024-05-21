@@ -12,18 +12,14 @@ export class SystemManagerDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = SystemManagerComponent;
     sysquePopupConfig.data = new SystemManagerInfo();
-    (sysquePopupConfig.data as SystemManagerInfo).importButton = GlobalConstants.ImportButton;
+    (sysquePopupConfig.data as SystemManagerInfo).importButton = GlobalConstants.ImportSystemsButton;
     (sysquePopupConfig.data as SystemManagerInfo).columnsName = GlobalConstants.ColumnsName;
     (sysquePopupConfig.data as SystemManagerInfo).addButton = GlobalConstants.AddSystemButton;
     (sysquePopupConfig.data as SystemManagerInfo).exportButton = GlobalConstants.ExportButton;
     (sysquePopupConfig.data as SystemManagerInfo).cancelRequestButton = GlobalConstants.CancelRequestButton;
-    sysquePopupConfig.dragEnabled = true;
-    sysquePopupConfig.visible = true;
     sysquePopupConfig.width = 900;
-    sysquePopupConfig.height = 750;
+    sysquePopupConfig.height = 780;
     sysquePopupConfig.componentTitle = GlobalConstants.SYSTEM_MANAGER_DIALOG;
-    sysquePopupConfig.hideOnOutsideClick = false;
-    sysquePopupConfig.showCloseButton = true;
     sysquePopupConfig.visible = true;
   }
 }

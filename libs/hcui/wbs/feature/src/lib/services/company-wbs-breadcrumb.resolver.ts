@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
+import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -16,20 +17,25 @@ export class CompanyWbsBreadcrumbResolver {
   ) {
   }
 
-  resolve() {
+  resolve(route: ActivatedRouteSnapshot) {
     const result$ = combineLatest([this.wbsFacade.selectedCategory$, this.translocoService.selectTranslate('grid.name', {}, this.translationScopes.find((x) => x.scope === featureScopeName))]).pipe(
       filter(selectedCategory => selectedCategory != null),
-      map(([selectedCategory,_]) => {
+      map(([selectedCategory, _]) => {
         const categoryBreadcrumb: BreadcrumbData = {
           path: '/mycontent/companywbs',
           name: this.translocoService.translate('wbs.companyCategoryBreadcrumb')
         };
 
-        const tagBreadcrumb: BreadcrumbData = {
-          path: '/mycontent/companywbs',
-          name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),
-        };
-        return [categoryBreadcrumb, tagBreadcrumb];
+        if (route.routeConfig.path === ':companyWbsCategory') {
+          const tagBreadcrumb: BreadcrumbData = {
+            path: '/mycontent/companywbs',
+            name: this.translocoService.translate('wbs.treeNames.' + selectedCategory.treeName),
+          };
+
+          return [categoryBreadcrumb, tagBreadcrumb];
+        }
+
+        return [categoryBreadcrumb];
       }),
       take(1)
     );

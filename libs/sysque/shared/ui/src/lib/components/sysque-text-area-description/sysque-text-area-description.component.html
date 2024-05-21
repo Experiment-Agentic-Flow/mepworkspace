@@ -4,7 +4,8 @@
         <dx-text-area class="text-area" 
             width="{{width}}" 
             height="{{height}}" 
-            value={{description}}>
+            value={{description}}
+            (onValueChanged)="onValueChanged($event.value)">
         </dx-text-area>
     </div>
 </div>

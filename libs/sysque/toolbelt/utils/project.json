@@ -3,21 +3,15 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sysque/toolbelt/utils/src",
   "prefix": "hcworkspace",
-  "tags": [],
   "projectType": "library",
+  "tags": [],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-utils"],
       "options": {
         "jestConfig": "libs/sysque/toolbelt/utils/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "tsConfig": "libs/sysque/toolbelt/utils/tsconfig.spec.json"
       }
     }
   }

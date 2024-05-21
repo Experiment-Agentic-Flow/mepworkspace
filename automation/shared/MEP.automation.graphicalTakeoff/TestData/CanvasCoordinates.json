@@ -1,162 +1,206 @@
 [
   {
+    //
     // xy85CanvasCoordinates
-    "xCoord": 85,
-    "yCoord": 85
+    "xCoord": -840,
+    "yCoord": -320
   },
   {
+    //1
     // xy100CanvasCoordinates
-    "xCoord": 100,
-    "yCoord": 100
+    "xCoord": -825,
+    "yCoord": -305
   },
   {
+    //2
     // xy200CanvasCoordinates
-    "xCoord": 200,
-    "yCoord": 200
+    "xCoord": -725,
+    "yCoord": -205
   },
   {
+    //3
     // xy250CanvasCoordinates
-    "xCoord": 250,
-    "yCoord": 250
+    "xCoord": -675,
+    "yCoord": -155
   },
   {
+    //4
     // xy300CanvasCoordinates
-    "xCoord": 300,
-    "yCoord": 300
+    "xCoord": -625,
+    "yCoord": -105
   },
   {
+    //5
     // xy150CanvasCoordinates
-    "xCoord": 150,
-    "yCoord": 150
+    "xCoord": -775,
+    "yCoord": -255
   },
   {
+    //6
     // xy290CanvasCoordinates
-    "xCoord": 290,
-    "yCoord": 290
+    "xCoord": -635,
+    "yCoord": -115
   },
   {
+    //7
     // xy325CanvasCoordinates
-    "xCoord": 325,
-    "yCoord": 325
+    "xCoord": -600,
+    "yCoord": -80
   },
   {
+    //8
     // xy350CanvasCoordinates
-    "xCoord": 350,
-    "yCoord": 350
+    "xCoord": -575,
+    "yCoord": -55
   },
   {
+    //9
     // xy360CanvasCoordinates
-    "xCoord": 360,
-    "yCoord": 360
+    "xCoord": -565,
+    "yCoord": -45
   },
   {
+    //10
     // xy80CanvasCoordinates
-    "xCoord": 80,
-    "yCoord": 80
+    "xCoord": -845,
+    "yCoord": -325
   },
   {
+    //11
     // xy90CanvasCoordinates
-    "xCoord": 90,
+    "xCoord": -835,
+    "yCoord": -315
+  },
+  {
+    //12
+    // xy105CanvasCoordinates
+    "xCoord": -820,
+    "yCoord": -300
+  },
+  {
+    //13
+    // xy500 Coordinates
+    "xCoord": -425,
     "yCoord": 90
   },
   {
-    // xy105CanvasCoordinates
-    "xCoord": 105,
-    "yCoord": 105
-  },
-  {
-    // xy500 Coordinates
-    "xCoord": 500,
-    "yCoord": 500
-  },
-  {
+    //14
     // xy550 Coordinates
-    "xCoord": 550,
-    "yCoord": 550
+    "xCoord": -375,
+    "yCoord": 145
   },
   {
+    //15
     // xy450 Coordinates
-    "xCoord": 450,
-    "yCoord": 450
+    "xCoord": -475,
+    "yCoord": 45
   },
   {
+    //16
     // xy700 Coordinates
-    "xCoord": 700,
-    "yCoord": 700
+    "xCoord": -225,
+    "yCoord": 295
   },
   {
+    //17
     // xy900 Coordinates
-    "xCoord": 900,
-    "yCoord": 900
+    "xCoord": -25,
+    "yCoord": 495
   },
   {
+    //18
     // xy1200 Coordinates
-    "xCoord": 1200,
-    "yCoord": 1200
+    "xCoord": 275,
+    "yCoord": 795
   },
   {
+    //19
     //"xy513" "Coordinates"
-    "xCoord": 513,
-    "yCoord": 513
+    "xCoord": -412,
+    "yCoord": 108
   },
   {
+    //20
     //"xy462" "Coordinates"
-    "xCoord": 462,
-    "yCoord": 462
+    "xCoord": -463,
+    "yCoord": 57
   },
   {
+    //21
     //"xy555" "Coordinates"
-    "xCoord": 555,
-    "yCoord": 555
+    "xCoord": -370,
+    "yCoord": 150
   },
   {
+    //22
     //"xy543" "Coordinates"
-    "xCoord": 543,
-    "yCoord": 543
+    "xCoord": -382,
+    "yCoord": 138
   },
   {
+    //23
     //"xy118" "Coordinates"
-    "xCoord": 118,
-    "yCoord": 118
+    "xCoord": -807,
+    "yCoord": -287
   },
   {
+    //24
     // xy130CanvasCoordinates
-    "xCoord": 130,
-    "yCoord": 130
+    "xCoord": -795,
+    "yCoord": -275
   },
   {
+    //25
     // xy155CanvasCoordinates
-    "xCoord": 155,
-    "yCoord": 155
+    "xCoord": -770,
+    "yCoord": -250
   },
   {
+    //26
     // xy530CanvasCoordinates
-    "xCoord": 530,
-    "yCoord": 530
+    "xCoord": -375,
+    "yCoord": 125
   },
   {
+    //27
     // xy730CanvasCoordinates
-    "xCoord": 730,
-    "yCoord": 730
+    "xCoord": -175,
+    "yCoord": 325
   },
   {
+    //28
     // xy900CanvasCoordinates
-    "xCoord": 900,
-    "yCoord": 900
+    "xCoord": -25,
+    "yCoord": 495
   },
   {
+    //29
     // xy1080CanvasCoordinates
-    "xCoord": 1080,
-    "yCoord": 1080
+    "xCoord": 155,
+    "yCoord": 675
   },
   {
+    // 30
     // xy534CanvasCoordinates
-    "xCoord": 534,
-    "yCoord": 534
+    "xCoord": -391,
+    "yCoord": 129
   },
   {
+    // 31
     // xy650CanvasCoordinates
-    "xCoord": 650,
-    "yCoord": 650
+    "xCoord": -275,
+    "yCoord": 245
+  },
+  {
+    //32
+    // xy65CanvasCoordinates
+    "xCoord": -860,
+    "yCoord": -340
+  },
+  {
+    //33
+    // xy115CanvasCoordinates
+    "xCoord": -810,
+    "yCoord": -290
   }
 ]

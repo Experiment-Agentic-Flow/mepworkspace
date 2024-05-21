@@ -22,10 +22,8 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureTruEstCXSupplierPricing$: EMPTY,
-      featureTruEstCXSupplierPricingUK$: EMPTY,
       featureFlagData$: EMPTY,
-      featureTruEstCXSupplierPricingNAMech$: EMPTY,
+      isTopazDiscoveryNaMechEnabled$: EMPTY,
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -223,13 +221,13 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(ContentViewType.NAElectrical);
   });
 
-  it('should set "selectedCustomer" to value of "selectedCustomer" in the content view type service', () => {
+  it('should set "customer" to value of "customer" in the content view type service', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.selectedCustomer$ = of(<any>{ accountId: 'Account Id' });
+    customerFacade.customer$ = of(<any>{ accountId: 'Account Id' });
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.selectedCustomer$.subscribe((e) => emits.push(e));
+    subject.customer$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ accountId: 'Account Id' });
   });
@@ -298,35 +296,13 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(expectedDate);
   });
 
-  it('should set "isSupplierPricingEnabled$" to value of "featureTruEstCXSupplierPricing$" from the license facade', () => {
+  it('should set "isTopazDiscoveryNaMechEnabled$" to value of "featureDevTopazDiscoveryNAMech$" from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTruEstCXSupplierPricing$ = of(true);
+    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isSupplierPricingEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should set "isSupplierPricingUKEnabled$" to value of "featureTruEstCXSupplierPricingUK$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTruEstCXSupplierPricingUK$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isSupplierPricingUKEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
-  });
-
-  it('should set "isSupplierPricingNaMechEnabled$" to value of "featureTruEstCXSupplierPricingNAMech$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureTruEstCXSupplierPricingNAMech$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isSupplierPricingNAMechEnabled$.subscribe((e) => emits.push(e));
+    subject.isTopazDiscoveryNaMechEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
   });

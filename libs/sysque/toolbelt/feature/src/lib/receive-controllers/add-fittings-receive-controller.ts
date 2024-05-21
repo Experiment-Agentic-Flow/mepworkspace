@@ -1,0 +1,29 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { GlobalConstants } from '../constants/global-constants';
+import { FamilyInformationItem } from '../models/family-information-model';
+import { SysQueStateService } from '../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+
+export class AddFittingsReceiveController {
+  constructor(private localStorageService: LocalStorageService, private sysqueStateService: SysQueStateService) {}
+
+  public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public CloseAction(): void {
+    // This method will be used to update the electrical state with the data from the manage mode/add fittings
+    // when the window will be closed by clicking on the 'X' button
+    this.localStorageService.updateDispatchLocalStorage(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      this.sysqueStateService.getElectricalState()
+    );
+  }
+}

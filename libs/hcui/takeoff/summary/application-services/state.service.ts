@@ -21,15 +21,13 @@ export abstract class StateService {
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isContactsPanelVisible$: Observable<boolean>;
   abstract isContactsSpinnerVisible$: Observable<boolean>;
-  abstract selectedCustomer$: Observable<Customer>;
+  abstract customer$: Observable<Customer>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract isSupplierPricingEnabled$: Observable<boolean>;
-  abstract isSupplierPricingUKEnabled$: Observable<boolean>;
-  abstract isSupplierPricingNAMechEnabled$: Observable<boolean>;
+  abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;

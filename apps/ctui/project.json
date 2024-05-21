@@ -4,6 +4,7 @@
   "sourceRoot": "apps/ctui/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -187,44 +188,37 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "ctui:build"
+        "buildTarget": "ctui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "ctui:build:dev"
+          "buildTarget": "ctui:build:dev"
         },
         "stg": {
-          "browserTarget": "ctui:build:stg"
+          "buildTarget": "ctui:build:stg"
         },
         "prod": {
-          "browserTarget": "ctui:build:prod"
+          "buildTarget": "ctui:build:prod"
         },
         "prod-eu": {
-          "browserTarget": "ctui:build:prod-eu"
+          "buildTarget": "ctui:build:prod-eu"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "ctui:build"
+        "buildTarget": "ctui:build"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/ctui/jest.config.ts",
+        "tsConfig": "apps/ctui/tsconfig.spec.json",
         "assets": ["apps/ctui/src/favicon.ico", "apps/ctui/src/assets"]
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/ctui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/ctui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -232,6 +226,5 @@
         "lintFilePatterns": ["apps/ctui/**/*.ts", "apps/ctui/**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

@@ -295,7 +295,12 @@ describe('Projects Reducer', () => {
       initialState.selectedProjectId = undefined;
       initialState.selectedProject = undefined;
 
-      const expectedSelectedProject = { id: '123456', name: undefined, rootId: undefined, access: "NO_ACCESS" } as ProjectResponse;
+      const expectedSelectedProject = {
+        id: '123456',
+        name: undefined,
+        rootId: undefined,
+        access: 'NO_ACCESS',
+      } as ProjectResponse;
 
       const action = ProjectsActions.setProjectWithoutAccess('123456');
       const newState = projectsReducer(initialState, action);
@@ -402,7 +407,10 @@ describe('Projects Reducer', () => {
     it('should add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is not found in the deletedProjectsIds list', () => {
       initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id3' });
+      const action = ProjectsActions.getProjectFailure({
+        errorMessage: { error: { errorcode: 'PROJECT_DELETED' } },
+        projectId: 'id3',
+      });
       const newState = projectsReducer(initialState, action);
 
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2', 'id3']);
@@ -411,7 +419,10 @@ describe('Projects Reducer', () => {
     it('should not add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is found in the deletedProjectsIds list', () => {
       initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'PROJECT_DELETED'} }, projectId: 'id1' });
+      const action = ProjectsActions.getProjectFailure({
+        errorMessage: { error: { errorcode: 'PROJECT_DELETED' } },
+        projectId: 'id1',
+      });
       const newState = projectsReducer(initialState, action);
 
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
@@ -420,7 +431,10 @@ describe('Projects Reducer', () => {
     it('should not add the projectId to the deletedProjectsIds list if  USER_NOT_IN_PROJECT error is received when retrieving the project from Connect', () => {
       initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({ errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT'} }, projectId: 'id3' });
+      const action = ProjectsActions.getProjectFailure({
+        errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT' } },
+        projectId: 'id3',
+      });
       const newState = projectsReducer(initialState, action);
 
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
@@ -439,6 +453,8 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(
         {
           ...initialState,
+          selectedProjectId: 'selected-project-id',
+          permissionDeniedProjectsIds: ['other-project-id'],
           filesAndFolders: [],
         },
         action
@@ -449,6 +465,108 @@ describe('Projects Reducer', () => {
         { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
         { id: 'file1-id', nm: 'file1', tp: 'FILE' },
       ]);
+
+      // should retain other project id, we only know we have permissions for selected
+      expect(newState.permissionDeniedProjectsIds).toEqual(['other-project-id']);
+    });
+
+    it('should reset permission denied for selecterd project', () => {
+      // Act
+      const action = ProjectsActions.getFilesAndFoldersSuccess({
+        filesAndFolders: [
+          { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+          { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+        ] as FSObject[],
+      });
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'selected-project-id',
+          permissionDeniedProjectsIds: ['selected-project-id', 'other-project-id'],
+          filesAndFolders: [],
+        },
+        action
+      );
+
+      // Assert
+      expect(newState.filesAndFolders).toEqual([
+        { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
+        { id: 'file1-id', nm: 'file1', tp: 'FILE' },
+      ]);
+
+      // should remove 'selected-project-id', we know we have permissions now
+      expect(newState.permissionDeniedProjectsIds).toEqual(['other-project-id']);
+    });
+  });
+
+  describe('getFilesAndFoldersFailure', () => {
+    it('should retain project id as permission denied if error has code "PERMISSION_DENIED"', () => {
+      const permissionDeniedProjectsIds = ['id1', 'id2'];
+
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'id3',
+          permissionDeniedProjectsIds,
+        },
+        ProjectsActions.getFilesAndFoldersFailure({
+          error: { error: { errorcode: 'PERMISSION_DENIED' } },
+        })
+      );
+
+      expect(newState.permissionDeniedProjectsIds).toEqual(['id1', 'id2', 'id3']);
+    });
+
+    it('should not set a different "permissionDeniedProjectsIds" array, if the selected project is already remembered', () => {
+      const permissionDeniedProjectsIds = ['id1', 'id2', 'id3'];
+
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'id3',
+          permissionDeniedProjectsIds,
+        },
+        ProjectsActions.getFilesAndFoldersFailure({
+          error: { error: { errorcode: 'PERMISSION_DENIED' } },
+        })
+      );
+
+      expect(newState.permissionDeniedProjectsIds).toBe(permissionDeniedProjectsIds);
+      expect(newState.permissionDeniedProjectsIds).toEqual(['id1', 'id2', 'id3']);
+    });
+
+    it('should not throw if error is undefined', () => {
+      const permissionDeniedProjectsIds = ['id1', 'id2', 'id3'];
+
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'id3',
+          permissionDeniedProjectsIds,
+        },
+        ProjectsActions.getFilesAndFoldersFailure({
+          error: undefined,
+        })
+      );
+
+      expect(newState.permissionDeniedProjectsIds).toBe(permissionDeniedProjectsIds);
+    });
+
+    it('should not throw if error.error is undefined', () => {
+      const permissionDeniedProjectsIds = ['id1', 'id2', 'id3'];
+
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'id3',
+          permissionDeniedProjectsIds,
+        },
+        ProjectsActions.getFilesAndFoldersFailure({
+          error: { error: undefined },
+        })
+      );
+
+      expect(newState.permissionDeniedProjectsIds).toBe(permissionDeniedProjectsIds);
     });
   });
 

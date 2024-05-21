@@ -19,9 +19,9 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   @Output() drawingSelectedForComparison = new EventEmitter<Drawing>();
   
   private readonly unsubscribe$ = new Subject<void>();
-  drawingsFilesOrFolders$ = this.drawingsFacade.drawingsFilesAndFolders$;
+  activeDrawingsFilesAndFolders$ = this.drawingsFacade.activeDrawingsFilesAndFolders$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  unmanagedDrawings$ = this.drawingsFacade.unmanagedDrawings$;
+  unmanagedActiveDrawings$ = this.drawingsFacade.unmanagedActiveDrawings$;
   currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
 
   constructor(

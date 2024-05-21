@@ -29,6 +29,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { ColorPickerModule } from 'ngx-color-picker';
@@ -39,25 +40,25 @@ import { CanvasContextMenuComponent } from './components/canvas-context-menu/can
 import { CanvasNavigationToolbarComponent } from './components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
+import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
 import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
-import { ExportOverlayPopupComponent } from './components/export-overlay-popup/export-overlay-popup.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
-import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
-import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
 import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
 
 @NgModule({
   imports: [
@@ -67,11 +68,13 @@ import { featureScopeFactory } from './transloco.scope';
     ColorPickerModule,
     FormsModule,
     ReactiveFormsModule,
+    AngularSplitModule,
     DxPopupModule,
     DxListModule,
     DxContextMenuModule,
     DxTooltipModule,
     NgSelectModule,
+    SharedEstimatingDrawingCompareFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,
@@ -109,6 +112,7 @@ import { featureScopeFactory } from './transloco.scope';
     AddImageWithoutConnectComponent,
     CanvasComponent,
     CanvasContextMenuComponent,
+    CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
     CanvasToolbarComponent,
     CompareDrawingsComponent,
@@ -118,16 +122,12 @@ import { featureScopeFactory } from './transloco.scope';
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingCompareSidePanelComponent,
     DrawingsListPanelComponent,
-    ExportOverlayPopupComponent,
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffComponent,
     MainGraphicalTakeoffToolbarComponent,
-    OverlaySettingsComponent,
     RenameDrawingComponent,
     RenameDrawingMenuComponent,
-    SavedOverlaysComponent,
-    SaveOverlayModalComponent,
   ],
   exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
   providers: [
@@ -137,6 +137,7 @@ import { featureScopeFactory } from './transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: SharedEstimatingGraphicalTakeoffFeatureApi, useExisting: SharedEstimatingGraphicalTakeoffFeatureApiService },
   ],
 })
 export class SharedEstimatingGraphicalTakeoffFeatureModule {}

@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {
   IPanelDataFacade,
-  PANEL_DATA_FACADE_TOKEN,
+  PANEL_DATA_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
@@ -22,13 +22,7 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
 })
 export class ApplyPanelDataComponent implements OnInit {
   @Input() data: any;
-  @Input() visible: boolean = false;
-  @Input() applicationTitle: string;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
   @Output() close = new EventEmitter();
   projectList: string[];
   panelList: string[];
@@ -68,7 +62,6 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.isValid) {
       this.initializeProjectData();
       this.handleProjectList();
-      this.panelDataFacade.showWindow();
     }
   }
 
@@ -179,14 +172,12 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   closeWindow() {
-    this.visible = false;
     this.panelDataFacade.closeWindow();
     this.close.emit();
   }
 
   windowResize(alertHeight: number) {
     this.panelDataFacade.windowResize(alertHeight);
-    this.height = alertHeight;
   }
 
   onProjectValueChanged(event: any) {
@@ -329,14 +320,11 @@ export class ApplyPanelDataComponent implements OnInit {
     this.validSelection$ = this.panelDataFacade.validateSelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response: string) => {
       if (response == PanelCircuitDataReturnCodes.ValidSelection.toString()) {
-        this.visible = true;
         this.isValid = true;
       } else if (response == PanelCircuitDataReturnCodes.SelectionMismatch.toString()) {
         this.isValid = false;
-        this.visible = false;
         this.showAlert(response);
       } else if (response == PanelCircuitDataReturnCodes.NoSelection.toString()) {
-        this.visible = false;
         this.isValid = false;
         this.showAlert(response);
       }

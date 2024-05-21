@@ -1,6 +1,6 @@
 namespace liveCount_e2e.TestData.WorkspaceData
 {
-  internal class WorkspaceData
+  public class WorkspaceData
   {
     public string calibratedWorkspaceScale { get; set; }
     public string totalLength { get; set; }

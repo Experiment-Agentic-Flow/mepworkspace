@@ -8,18 +8,17 @@ namespace hcui_e2e.Model
     public string RentalLength { get; set; }
     public string RateType { get; set; }
     public string RentalRate { get; set; }
-    public string Tax { get; set; }
-    public string Overhead { get; set; }
-    public string Markup { get; set; }
     public string EquipCostInFooter { get; set; }
     public string TotalCostInFooter { get; set; }
 
-    //Direct Labor - Average Crew Rate,General Expenses
+    //Direct Labor - Average Crew Rate,General Expenses,Indirect Labor
     public string Cost { get; set; }
 
-    //Direct Labor - Average Crew Rate
+    //Direct Labor - Average Crew Rate,Indirect Labor
     public string Burden { get; set; }
     public string Fringe { get; set; }
+
+    //Direct Labor - Average Crew Rate
     public string AvgRatePerManHour { get; set; }
     public string TotalHours { get; set; }
     public string TotalLaborCost { get; set; }
@@ -36,7 +35,25 @@ namespace hcui_e2e.Model
     public string UnfactoredLaborHours { get; set; }
     public string TotalLaborFactor { get; set; }
     public string TotalLaborHoursFactoringFooter { get; set; }
-  
+
+    //Sub-Contractors
+    public string SubContractorGroup { get; set; }
+    public string SubContractorName { get; set; }
+    public string Lumpsum { get; set; }
+    public string TotalCostSubgroup { get; set; }
+
+    //Rental Equipments and Sub-Contractors
+    public string Tax { get; set; }
+    public string Overhead { get; set; }
+    public string Markup { get; set; }
+
+    //Indirect Labor
+    public string Description { get; set; }
+    public string Hours { get; set; }
+    public string HourlyCost { get; set; }
+    public string TotalIndirectLaborHours { get; set; }
+    public string TotalIndirectLaborCost { get; set; }
+
     //Footer
     public string TotalLaborHours { get; set; }
     public string ProjectTotal { get; set; }

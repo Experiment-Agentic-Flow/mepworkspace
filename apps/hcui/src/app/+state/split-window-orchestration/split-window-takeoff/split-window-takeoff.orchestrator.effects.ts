@@ -37,6 +37,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
               estimateLineItemId: takeoffStarted.id,
               measureType: action.details.measureType,
               isAssembly: action.details.isAssembly,
+              mode: takeoffStarted.mode
             })
           );
         })
@@ -221,5 +222,17 @@ export class SplitWindowTakeOffOrchestratorEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  isPrimaryDrawingLoaded$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded),
+        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        map(([action, _]) => {
+          return EstimateTakeoffActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: action.isPrimaryDrawingLoaded })
+        })
+      ),
   );
 }

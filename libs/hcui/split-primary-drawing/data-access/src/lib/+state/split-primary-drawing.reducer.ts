@@ -1,4 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
 import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
@@ -12,6 +13,7 @@ export interface PrimaryDrawingState {
     measureType: ItemMeasureType;
     itemDescription: string;
     isAssembly: boolean;
+    mode: TakeoffMode;
   };
 }
 

@@ -9,6 +9,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 export class SysqueElectricalState {
+  [key: string]: any;
   systemList: SystemInfo[] = [];
   categoryList: TabDescription[] = [];
   fittingList: Item[] = [];

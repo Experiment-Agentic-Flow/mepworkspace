@@ -68,11 +68,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   selectedProjectId: string;
   createNewProjectOption: ProjectResponse;
   private selectedIndustries = [];
-  selectedEstimateForCopy: EstimateInfo;
+  selectedTemplateEstimateInfo: EstimateInfo;
   projectDropdownPosition: string = 'top';
   doNotCopyFromEstimateOption: EstimateInfo;
   trimbleConnectLicenseId: string;
-  lastDuplicateEstimateId: string;
+  lastCreatedEstimateId: string;
   userId: string;
 
   constructor(
@@ -252,14 +252,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedProject = this.createNewProjectOption;
     }
 
-    this.lastDuplicateEstimateId = localStorage.getItem('lastDuplicateEstimateId-' + this.userId);
+    this.lastCreatedEstimateId = localStorage.getItem('lastCreatedEstimateId-' + this.userId);
 
-    if (this.lastDuplicateEstimateId) {
-      this.selectedEstimateForCopy = <any>{
-        id: this.lastDuplicateEstimateId,
+    if (this.lastCreatedEstimateId) {
+      this.selectedTemplateEstimateInfo = <any>{
+        id: this.lastCreatedEstimateId,
       };
     } else {
-      this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+      this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
     }
   }
 
@@ -334,10 +334,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    if(!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
-    }
+    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -403,11 +401,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedEstimateForCopy != null && this.selectedEstimateForCopy.id != null;
+    let isTemplateEstimateSelected = this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
+      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+        this.handleCreateEstimateFromTemplate();
+        return;
+      }
+
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
@@ -420,9 +423,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (this.isNewEstimate) {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.featureFlags.TruEst_DEV_EstimateLevelWBS ?
-          this.estimateFacade.createEstimateWithWbs(this.estimateViewModel)
-          : this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateFacade.createEstimate(this.estimateViewModel);
       } else if (this.isEstimateFromAllEstimatesPage) {
         this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
@@ -523,11 +524,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onEstimateSelectionChanged(event) {
-    this.selectedEstimateForCopy = event;
+    this.selectedTemplateEstimateInfo = event;
   }
 
   onDoNotCopyFromEstimateOptionClicked() {
-    this.selectedEstimateForCopy = this.doNotCopyFromEstimateOption;
+    this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
   }
 
   private getTreeListForCurrentIndustry() {
@@ -553,8 +554,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    this.estimateFacade.duplicateEstimate(
-      this.selectedEstimateForCopy.id,
+    this.estimateFacade.createEstimateJob(
+      this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,

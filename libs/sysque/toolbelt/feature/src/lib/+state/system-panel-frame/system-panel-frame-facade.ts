@@ -158,7 +158,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     systemList$.subscribe((data) => {
       const state = this.stateManager.getDockedModeState();
       state.systemList = data;
-      this.stateManager.setDockedState(state);
     });
     return systemList$;
   }

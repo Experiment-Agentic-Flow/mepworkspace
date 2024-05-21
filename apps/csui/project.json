@@ -4,6 +4,7 @@
   "sourceRoot": "apps/csui/src",
   "projectType": "application",
   "prefix": "mep",
+  "tags": [],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -174,44 +175,37 @@
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
       "options": {
-        "browserTarget": "csui:build"
+        "buildTarget": "csui:build"
       },
       "configurations": {
         "dev": {
-          "browserTarget": "csui:build:dev"
+          "buildTarget": "csui:build:dev"
         },
         "stg": {
-          "browserTarget": "csui:build:stg"
+          "buildTarget": "csui:build:stg"
         },
         "prod": {
-          "browserTarget": "csui:build:prod"
+          "buildTarget": "csui:build:prod"
         },
         "prod-eu": {
-          "browserTarget": "csui:build:prod-eu"
+          "buildTarget": "csui:build:prod-eu"
         }
       }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
       "options": {
-        "browserTarget": "csui:build"
+        "buildTarget": "csui:build"
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/csui/jest.config.ts",
+        "tsConfig": "apps/csui/tsconfig.spec.json",
         "assets": ["apps/csui/src/favicon.ico", "apps/csui/src/assets"]
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/csui"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/csui"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -219,6 +213,5 @@
         "lintFilePatterns": ["apps/csui/**/*.ts", "apps/csui/**/*.html"]
       }
     }
-  },
-  "tags": []
+  }
 }

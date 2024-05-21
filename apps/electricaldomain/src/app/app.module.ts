@@ -9,7 +9,8 @@ import { projectConfig } from './module-configs/controlpanel-data-access.config'
 import { cableConfig } from './module-configs/cable-data-access.config';
 import { loadConfig } from './module-configs/load-data-access.config';
 import { singlelinediagramConfig } from './module-configs/singlelinediagram-data-access.config';
-import { dbConfig } from './module-configs/db-data-access.config';
+import { dbConfig } from './module-configs/db-data-access.config'; 
+import { protectivedeviceConfig } from './module-configs/protectivedevice-data-access.config'; 
 import {
   ElectricaldomainSupplyDataAccessModule,
   ElectricalDomainAuthInterceptor
@@ -33,6 +34,7 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoRootModule } from './transloco-root.module';
 import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @NgModule({
   declarations: [AppComponent, RedirectGuard],
@@ -46,6 +48,7 @@ import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/
      ElectricaldomainLoadDataAccessModule.forRoot(loadConfig),
      ElectricaldomainSinglelinediagramDataAccessModule.forRoot(singlelinediagramConfig),
      ElectricaldomainDistributionBoardDataAccessModule.forRoot(dbConfig),
+     ElectricaldomainProtectivedeviceDataAccessModule.forRoot(protectivedeviceConfig),
      StoreModule.forRoot(reducers, {
        metaReducers,
        runtimeChecks: {
@@ -57,7 +60,7 @@ import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/
      }),
      EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
      StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
-     !env.environment.production ? StoreDevtoolsModule.instrument() : [],
+     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
 
      SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
        HttpClientModule,

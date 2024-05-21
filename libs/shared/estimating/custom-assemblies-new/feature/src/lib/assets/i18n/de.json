@@ -22,7 +22,8 @@
     "permanentlyDeleteAssembly": "Bestätigen Sie, dass Sie diese Baugruppe löschen möchten",
     "assemblyMovedSuccess": "Baugruppe wurde erfolgreich verschoben",
     "assemblyMovedFailure": "Baugruppe wurde nicht erfolgreich verschoben",
-    "disabledSaveButtonTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
+    "disabledSaveButtonNoNameTooltip": "Der Name der Baugruppe und mindestens ein Artikel sind in der Baugruppe erforderlich",
+    "disabledSaveButtonLimitTooltip": "[Assembly cannot have more than {{limit}} items]",
     "saveButton": "Speichern",
     "closeButton": "Schliessen",
     "listMovedSuccess": "Ordner wurde erfolgreich verschoben",
@@ -37,10 +38,15 @@
     "itemDescription": "Artikelbeschreibung",
     "size": "Abmessung",
     "base": "Basis",
-    "qty": "Menge",
+    "qty": "Menge", 
+    "howMany": "Wie viele",
+    "howOften": "Wie oft",
+    "count": "Anzahl",
+    "length": "Länge",
+    "absolute": "[Absolute]",
     "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
-    "assembly3DQuantityMessage": "[Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.]",
     "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
+    "assemblyHowOftenMessage": "[Value must be between .01 and 999.99]",
     "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",
     "failureDeleteItem": "Artikel wurde nicht aus der Baugruppe gelöscht"
   },
@@ -56,7 +62,8 @@
     "addButtonTooltip": "Element zur Baugruppe hinzufügen",
     "addButtonDisabledTooltip": "Wählen Sie einen Artile zum Hinzufügen zur Baugruppe aus",
     "successAddItem": "Element erfolgreich zur Baugruppe hinzugefügt",
-    "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden"
+    "failureAddItem": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+    "addItemFailMessage":"[Item was not added.  Maximum number of items in an assembly is {{limit}}.]"
   },
   "assemblyDetails": {
     "nameLabel": "Baugruppenname",

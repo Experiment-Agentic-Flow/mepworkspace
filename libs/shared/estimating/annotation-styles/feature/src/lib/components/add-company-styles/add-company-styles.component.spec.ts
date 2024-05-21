@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddCompanyStylesComponent } from './add-company-styles.component';
+import { DxListModule } from 'devextreme-angular';
 
 describe('AddCompanyStylesComponent', () => {
   let component: AddCompanyStylesComponent;
@@ -110,6 +111,7 @@ describe('AddCompanyStylesComponent', () => {
              defaultLang: 'en',
           }
         }),
+        DxListModule
       ],
       declarations: [AddCompanyStylesComponent],
       providers: [
@@ -119,6 +121,8 @@ describe('AddCompanyStylesComponent', () => {
       ],
     }).compileComponents();
   });
+
+  afterEach(() => jest.restoreAllMocks());
 
   function createComponent() {
     fixture = TestBed.createComponent(AddCompanyStylesComponent);
@@ -162,7 +166,7 @@ describe('AddCompanyStylesComponent', () => {
   describe('onClose', () => {
     it('should call toggleAddCompanyStylesDialog() on style facade when user clicks on cancel', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
+      const expectedSpy = jest.spyOn(stylesFacade, 'toggleAddCompanyStylesDialog');
 
       createComponent();
       component.onClose();
@@ -174,7 +178,7 @@ describe('AddCompanyStylesComponent', () => {
   describe('onAddCompanyStyles', () => {
     it('should add company styles to job', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'addCompanyStylesToJob');
+      jest.spyOn(stylesFacade, 'addCompanyStylesToJob');
 
       createComponent();
       component.selectedIds = ['id'];
@@ -188,14 +192,13 @@ describe('AddCompanyStylesComponent', () => {
   describe('onContentReady', () => {
     it('should get correct translation for Select All text', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('stylesFeature.style.selectAll')
-        .and.returnValue('translated text');
+
+      translocoService.translate = jest.fn()
+        .mockReturnValue('translate')
+        .mockReturnValue('translated text');
 
       const event = <any>{ component: { option() {} } };
-      const contentSpy = spyOn(event.component, 'option');
+      const contentSpy = jest.spyOn(event.component, 'option');
 
       createComponent();
       fixture.componentInstance.onContentReady(event);

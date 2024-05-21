@@ -11,7 +11,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -47,16 +47,15 @@ export class ElectricalToolbeltComponent implements OnInit {
   private initializeProcessOnlyStatus() {
     this.facade.getProcessStatus();
     this.processStatus$ = this.facade.selectProcessFitting();
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
     this.processStatus$.subscribe((response) => {
       this.processStatus = response.value;
       this.dockedState.onlyFittingProcess = response.value;
-      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
 
   onProcessToggleChange(event: any) {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (this.dockedState.selectedCategory == '') {
       this.selectedCategory = GlobalConstants.Conduit;
     } else {
@@ -66,7 +65,7 @@ export class ElectricalToolbeltComponent implements OnInit {
 
     this.facade.selectOnlyUpdatedFitting().subscribe((response) => {
       this.dockedState.onlyFittingProcess = response.value;
-      this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
 
@@ -91,15 +90,23 @@ export class ElectricalToolbeltComponent implements OnInit {
 
   public resetSelection(): void {
     if (this.toolItems) {
-      this.toolItems.forEach(tool => {
+      this.toolItems.forEach((tool) => {
         if (tool.items) {
-          tool.items.forEach(item => item.isSelected = false);
+          tool.items.forEach((item) => (item.isSelected = false));
         }
       });
     }
   }
 
   public showSysquePopup(item: ToolItem): void {
+    const dialogConstants = [
+      GlobalConstants.FIELDFAB_MARKS_DIALOG,
+      GlobalConstants.CONDUITRUN_EDIT_DIALOG,
+      GlobalConstants.ALIGN_COUPLINGS_DIALOG,
+      GlobalConstants.OBJECT_UNITE_DIALOG,
+      GlobalConstants.SPECIFICATION_SETTINGS_DIALOG,
+      GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
+    ];
     if (this.isItemDisabled(item)) {
       return;
     }
@@ -107,21 +114,27 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.toggleNestedMenu(item);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
-      const selectionExist = this.facade.sendRequest(GlobalConstants.SelectionExists);
-      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExist));
+      const selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
+      item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !selectionExists));
+    } 
+    if (dialogConstants.includes(item.itemName)) {
+      let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+      this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
+      return;
     }
+
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
     if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
-      this.resetSelection()
+      this.resetSelection();
     }
   }
 
   isItemDisabled(item: MenuItem) {
     let selectionExists = this.facade.sendRequest(GlobalConstants.SelectionExists);
-    let dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
       let shouldBeDisabled = true;

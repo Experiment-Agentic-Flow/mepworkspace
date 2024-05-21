@@ -105,13 +105,13 @@ export const modelsReducer = createReducer<ModelsState>(
       modelsList: [...updatedModelsList, action.model],
     };
   }),
-  on(ModelsActions.loadModelsProperties, (state, action) => {
+  on(ModelsActions.loadModelProperties, (state, action) => {
     return {
       ...state,
       properties: undefined,
     };
   }),
-  on(ModelsActions.modelsPropertiesLoaded, (state, action) => ({
+  on(ModelsActions.modelPropertiesLoaded, (state, action) => ({
     ...state,
     properties: action.properties,
   }))

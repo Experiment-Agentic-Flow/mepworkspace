@@ -6,12 +6,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RemoveSystemCategoryComponent } from './remove-system-category.component';
 import { FormsModule } from '@angular/forms';
 import { RemoveSystem } from '../models/remove-system';
-import { SysQuePopupComponent } from '../../../../../shared/ui/src/lib/components/sysque-popup/sysque-popup.component';
 import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
   IRemoveSystemCategoryFacade,
-  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN
 } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
@@ -26,12 +25,11 @@ describe('RemoveSystemCategoryComponent', () => {
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.removeSystem = jest.fn().mockReturnValue(of('test'));
-  facade.showWindow = jest.fn();
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     await TestBed.configureTestingModule({
-      declarations: [RemoveSystemCategoryComponent, SysQuePopupComponent],
+      declarations: [RemoveSystemCategoryComponent],
       imports: [FormsModule, DxPopupModule, DxButtonModule],
       providers: [
         {
@@ -51,14 +49,6 @@ describe('RemoveSystemCategoryComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should call showWindow method on ngOnInit', () => {
-    jest.spyOn(facade, 'showWindow');
-
-    component.ngOnInit();
-
-    expect(facade.showWindow).toHaveBeenCalled();
-  });
-
   it('should get systemState from localStorage on ngOnInit', () => {
     jest.spyOn(localStorage, 'getStorage').mockReturnValue('test');
 
@@ -76,7 +66,6 @@ describe('RemoveSystemCategoryComponent', () => {
     component.closeWindow();
   
     // Assert
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
   
