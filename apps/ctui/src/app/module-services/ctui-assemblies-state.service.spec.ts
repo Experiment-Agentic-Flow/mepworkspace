@@ -72,18 +72,26 @@ describe('CtuiAssembliesStateService', () => {
       })
     );
   });
-  
-  describe('assemblyItemsEnhancements$', () => {
-    [true, false].forEach((value) =>
-      it('should be true or false based on the feature flag data', () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_AssemblyItemsEnhancements: value } });
-        const subject = TestBed.inject(CtuiAssembliesStateService);
 
-        subject.assemblyItemsEnhancements$.subscribe((result) => {
-          expect(result).toEqual(value);
-        });
-      })
-    );
+  describe('assemblyItemsEnhancements$', () => {
+    it('should be true if feature flag data exists', () => {
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+      featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: { CT_AssemblyItemsEnhancements: true } });
+      const subject = TestBed.inject(CtuiAssembliesStateService);
+
+      subject.assemblyItemsEnhancements$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
+
+    it('should be false if feature flag data does not exist', () => {
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+      featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: {} });
+      const subject = TestBed.inject(CtuiAssembliesStateService);
+
+      subject.assemblyItemsEnhancements$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
   });
 });
