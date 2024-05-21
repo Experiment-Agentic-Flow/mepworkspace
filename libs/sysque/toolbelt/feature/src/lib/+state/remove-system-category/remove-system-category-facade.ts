@@ -50,8 +50,4 @@ export class RemoveSystemCategoryFacade implements IRemoveSystemCategoryFacade {
     const scope = this.localStorageService.getStorage('scope');
     return this.localStorageService.getStorage(scope);
   }
-
-  showWindow() {
-    this.backendService.onShowWindow();
-  }
 }

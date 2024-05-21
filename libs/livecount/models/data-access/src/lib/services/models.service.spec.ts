@@ -179,11 +179,11 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('loadModelsProperties', () => {
+  describe('loadModelProperties', () => {
     it('should load models properties', () => {
       const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI);
       const subject: ModelsService = TestBed.inject(ModelsService);
-      subject.loadModelsProperties('connectFileId').subscribe();
+      subject.loadModelProperties('connectFileId').subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const request = httpTestingController.expectOne(
         `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
