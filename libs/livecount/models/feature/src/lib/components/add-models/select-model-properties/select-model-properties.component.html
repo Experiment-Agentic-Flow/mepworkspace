@@ -1,0 +1,27 @@
+<div id="selectPropertiesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+      <div id="selectPropertiesDescription">
+        <label [innerHtml]="description"></label>
+      </div>
+      <div id="properties-container">
+        <dx-scroll-view showScrollbar=true height="55vh">
+          <div id="properties" *ngFor="let property of properties">
+            <label class="properties-label">
+              <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property)"
+                (change)="propertyChanged(property,$event)" />
+              {{ property.split(',')[0] }}
+            </label>
+          </div>
+        </dx-scroll-view>
+      </div>
+      <div class="buttons-section">
+        <button id="selectProperties-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1"
+          (click)="onContinueToAddProperties()" *ngIf="activeTabId === addFromFileTabId">
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+  </ng-container>
+</div>
