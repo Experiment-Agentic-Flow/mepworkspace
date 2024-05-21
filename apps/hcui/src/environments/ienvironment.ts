@@ -55,8 +55,6 @@ export interface IEnvironment {
   readonly summaryV2_URI: string;
   readonly termsCommonTag: string;
   readonly toolsURI: string;
-  readonly topazAssembliesURI: string;
-  readonly topazDiscoveryURI: string;
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
@@ -137,8 +135,6 @@ export class IEnvironmentTest implements IEnvironment {
   summaryV2_URI = null;
   termsCommonTag = null;
   toolsURI = null;
-  topazAssembliesURI = null;
-  topazDiscoveryURI = null;
   topazURI = null;
   trimbleEcom = null;
   viewsURI = null;

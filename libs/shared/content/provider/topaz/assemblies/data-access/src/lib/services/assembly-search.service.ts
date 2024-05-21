@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
-import { AssembliesDataAccessConfig } from '../config/assemblies-data-access.config';
 import {
   SearchResponse,
   LengthCountAssemblyDetail,
@@ -16,17 +15,18 @@ import {
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { TOPAZ_ASSEMBLIES_URI } from '@hcworkspace/shared/content/provider/topaz/tokens'
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblySearchService {
-  constructor(private config: AssembliesDataAccessConfig, private httpClient: HttpClient, private discoverySearchService: DiscoverySearchService) {}
+  constructor(@Inject(TOPAZ_ASSEMBLIES_URI) private topazAssembliesURI, private httpClient: HttpClient, private discoverySearchService: DiscoverySearchService) {}
 
   assemblyClassifications(classification: string, searchOptions: AssemblySearchFilter) {
     const pageNumber = 1;
     const pageSize = 1000;
-    const url = `${this.config.topazAssembliesURI}/AssemblyClassifications?classifyBy=${classification}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    const url = `${this.topazAssembliesURI}/AssemblyClassifications?classifyBy=${classification}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
   }
 
@@ -38,7 +38,7 @@ export class AssemblySearchService {
     // API restrictions:
     // Max 50 results per page.
     pageSize = pageSize > 50 ? 50 : pageSize;
-    const url = `${this.config.topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+    const url = `${this.topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
     return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, { filters });
   }
 
@@ -50,12 +50,12 @@ export class AssemblySearchService {
     // API restrictions:
     // Max 50 results per page.
     pageSize = pageSize > 50 ? 50 : pageSize;
-    const url = `${this.config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+    const url = `${this.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
     return this.httpClient.post<SearchResponse<LengthCountAssemblyDetail>>(url, searchOptions);
   }
 
   searchLengthCountAssembly(assemblyId): Observable<LengthCountAssemblyDetail> {
-    const url = `${this.config.topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+    const url = `${this.topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
     return this.httpClient.get<LengthCountAssemblyDetail>(url);
   }
 

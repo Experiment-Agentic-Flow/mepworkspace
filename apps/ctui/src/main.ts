@@ -1,5 +1,5 @@
 import { AppEndpointModule } from './app/app-endpoint.module';
-import { enableProdMode, importProvidersFrom } from '@angular/core';
+import { Inject, enableProdMode, importProvidersFrom } from '@angular/core';
 import { BrowserModule, bootstrapApplication } from '@angular/platform-browser';
 import { CommonModule, DatePipe } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -49,7 +49,7 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
 import {
   AssembliesConfigService as AssembliesConfigServiceOld,
   AssetManagerConfig as AssetManagerConfigOld,
-  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld, 
+  SharedAssembliesDataAccessModule as SharedAssembliesDataAccessModuleOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
@@ -66,13 +66,15 @@ import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
 import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { assembliesConfigOld } from './app/module-configs/assemblies.config';
-import { discoveryDataAccessConfig } from './app/module-configs/discovery-data-access.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as AppSettingsDataAccessStateServiceInterface } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { StateService as SharedAssembliesDataAccessStateServiceInterfaceOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { CustomAssembliesApiService, SharedAssembliesDataAccessModule  } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import {
+  CustomAssembliesApiService,
+  SharedAssembliesDataAccessModule,
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 
 import {
   AssembliesGuard as AssembliesGuardOld,
@@ -93,13 +95,14 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import {AssembliesDataAccessStateServiceOld } from "./app/module-services/assemblies-data-access-state.service";
+import { AssembliesDataAccessStateServiceOld } from './app/module-services/assemblies-data-access-state.service';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import {
   StateService as UtilsCommonStateServiceInterface,
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 
 if (environment.production) {
   enableProdMode();
@@ -108,7 +111,7 @@ if (environment.production) {
 bootstrapApplication(AppComponent, {
   providers: [
     AssembliesGuardOld,
-    RedirectGuard, 
+    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -136,7 +139,7 @@ bootstrapApplication(AppComponent, {
       CommonModule,
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-      !environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+      !environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
       SharedMepLicenseFeatureModule,
       SharedEstimatingUserInterfaceIndustryToolbarModule,
       SharedUserInterfaceMepDialogModule,
@@ -155,7 +158,7 @@ bootstrapApplication(AppComponent, {
       SharedPlatformGainsightUtilModule,
       SharedAssembliesDataAccessModuleOld.forRoot(assembliesConfigOld),
       SharedAssembliesDataAccessModule,
-      SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+      SharedContentProviderTopazDiscoveryDataAccessModule,
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
@@ -176,7 +179,7 @@ bootstrapApplication(AppComponent, {
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {
@@ -199,7 +202,8 @@ bootstrapApplication(AppComponent, {
     },
     {
       provide: AssetManagerConfigOld,
-      useFactory: () => new AssetManager(environment.assetURI, environment.topazDiscoveryURI),
+      useFactory: (topazDiscoveryURI: string) => new AssetManager(environment.assetURI, topazDiscoveryURI),
+      deps: [new Inject(TOPAZ_DISCOVERY_URI).token],
     },
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: CtuiAssembliesStateServiceOld },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },

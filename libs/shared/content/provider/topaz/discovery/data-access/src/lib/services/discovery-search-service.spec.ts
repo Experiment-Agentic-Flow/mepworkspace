@@ -7,16 +7,14 @@ import {
   DiscoverySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 import { DiscoverySearchService } from './discovery-search.service';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 
 describe('DiscoverySearchService', () => {
   let mockDiscoveryItemResponse: DiscoveryItemResponse;
   let mappedDiscoveryViewModel: any;
 
   beforeEach(() => {
-    const config: DiscoveryDataAccessConfig = <any>{};
-
     mockDiscoveryItemResponse = {
       componentId: 'foo1',
       componentName: 'big hammer',
@@ -98,7 +96,7 @@ describe('DiscoverySearchService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DiscoverySearchService, { provide: DiscoveryDataAccessConfig, useFactory: () => config }],
+      providers: [DiscoverySearchService, { provide: TOPAZ_DISCOVERY_URI, useFactory: () => 'http://topaz.discovery.uri' }],
     });
   });
 
@@ -125,14 +123,13 @@ describe('DiscoverySearchService', () => {
           text: 'steel',
         },
       };
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryURI';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
       subject.search(1, 60, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=60`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=60`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
       testRequest.flush(expectedResult);
@@ -160,14 +157,13 @@ describe('DiscoverySearchService', () => {
           text: 'steel',
         },
       };
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryURI';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
       subject.search(1, 105, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=100`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=1&pageSize=100`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <SearchResponse<DiscoveryItemResponse>>{};
       testRequest.flush(expectedResult);
@@ -181,8 +177,7 @@ describe('DiscoverySearchService', () => {
 
   describe('getResultFilters()', () => {
     it('should send request to get item details', () => {
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryURI';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
       const searchOptions = {
@@ -192,7 +187,7 @@ describe('DiscoverySearchService', () => {
       subject.getResultFilters(['itemType'], searchOptions).subscribe((details) => emits.push(details));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/componentFilters?fields=${['itemType']}`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/componentFilters?fields=${['itemType']}`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = {} as DiscoveryResultFilterResponse;
       testRequest.flush(expectedResult);
@@ -206,14 +201,13 @@ describe('DiscoverySearchService', () => {
 
   describe('getItemDetails()', () => {
     it('should send request to get item details', () => {
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryURI';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
       subject.getItemDetails('1').subscribe((details) => emits.push(details));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/Components/1`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/Components/1`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <DiscoveryItemResponse>{};
       testRequest.flush(expectedResult);
@@ -226,8 +220,7 @@ describe('DiscoverySearchService', () => {
 
   describe('getMultipleItemsDetails()', () => {
     it('should send a POST request to the component endpoint and return a list of DiscoveryItemResponse items', () => {
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryUri';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
 
       const itemIds = ['abc', '123'];
@@ -235,7 +228,7 @@ describe('DiscoverySearchService', () => {
       subject.getMultipleItemsDetails(itemIds).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/Components`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/Components`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = [];
       testRequest.flush({ items: expectedResult });
@@ -356,15 +349,14 @@ describe('DiscoverySearchService', () => {
           },
         ],
       };
-      const config = TestBed.inject(DiscoveryDataAccessConfig);
-      config.topazDiscoveryURI = 'https://discoveryURI';
+      const topazDiscoveryURI = TestBed.inject(TOPAZ_DISCOVERY_URI);
       const subject = TestBed.inject(DiscoverySearchService);
       const emits = [];
 
       subject.componentClassifications('classification', 1000, searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=classification&pageSize=1000`;
+      const expectedURL = `${topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=classification&pageSize=1000`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <ClassificationsResponse>{};
       testRequest.flush(expectedResult);
