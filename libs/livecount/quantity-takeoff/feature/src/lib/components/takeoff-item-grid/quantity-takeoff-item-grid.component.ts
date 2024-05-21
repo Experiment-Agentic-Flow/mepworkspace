@@ -451,6 +451,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       });
     }
     this.currentGridStateInfo = gridState;
+    this.currentGridStateInfo.columns.forEach((col) => {
+      col.visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField).visibleWidth;
+    });
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 
