@@ -17,7 +17,7 @@ describe('Projects Selectors', () => {
     address: 'address',
     city: 'city',
     country: 'country',
-    postalCode: 'postalCode'
+    postalCode: 'postalCode',
   } as AddressResponse;
 
   beforeEach(() => {
@@ -33,6 +33,7 @@ describe('Projects Selectors', () => {
         address: undefined,
         loaded: false,
         deletedProjectsIds: [],
+        permissionDeniedProjectsIds: [],
       },
     };
   });
@@ -100,9 +101,18 @@ describe('Projects Selectors', () => {
   });
 
   it('getDeletedProjectsIds should return deletedProjectsIds', () => {
-    const deletedProjects = ['id1', 'id2']
+    const deletedProjects = ['id1', 'id2'];
     storeState.projects.deletedProjectsIds = deletedProjects;
     const result = projectsQuery.getDeletedProjectsIds(storeState);
     expect(result).toEqual(deletedProjects);
+  });
+
+  it('getDeletedProjectsIds should return deletedProjectsIds', () => {
+    const permissionDeniedProjectsIds = ['id1', 'id2'];
+    storeState.projects.permissionDeniedProjectsIds = permissionDeniedProjectsIds;
+
+    const result = projectsQuery.getPermissionDeniedProjectsIds(storeState);
+
+    expect(result).toEqual(permissionDeniedProjectsIds);
   });
 });

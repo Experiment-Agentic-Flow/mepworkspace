@@ -19,6 +19,9 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
+import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
+import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -38,7 +41,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedUserInterfaceMepSpinnerModule,
     LivecountModelsDataAccessModule
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {

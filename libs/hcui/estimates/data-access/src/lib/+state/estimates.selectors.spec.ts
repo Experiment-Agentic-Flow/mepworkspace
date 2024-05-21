@@ -107,7 +107,6 @@ describe('Hcui Estimates Selectors', () => {
         estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
         pendingEstimate: null,
         pendingEstimateMode: null,
-        hasEstimatesWithoutProject: false,
         managedEstimate: null
       },
     };
@@ -118,14 +117,6 @@ describe('Hcui Estimates Selectors', () => {
       const result = hcuiEstimatesQuery.getEstimatesForProjectStatus(storeState);
 
       expect(result).toBe(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
-    });
-
-    describe('getHasEstimatesWithoutAProject()', () => {
-      it('should return the current status of hasEstimatesWithoutProject', () => {
-        const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
-
-        expect(result).toBeFalse();
-      });
     });
 
     describe('getWbsTreeList()', () => {
@@ -172,12 +163,12 @@ describe('Hcui Estimates Selectors', () => {
       });
     });
 
-    it('should return the duplicateEstimateInformation from state', () => {
-      const duplicateEstimateInformation = { success: true };
-      storeState.estimates.duplicateEstimateInformation = duplicateEstimateInformation;
-      const result = hcuiEstimatesQuery.getDuplicateEstimateInformation(storeState);
+    it('should return the createEstimateInformation from state', () => {
+      const createEstimateInfo = { success: true };
+      storeState.estimates.createEstimateInformation = createEstimateInfo;
+      const result = hcuiEstimatesQuery.getCreateEstimateInformation(storeState);
 
-      expect(result).toEqual(duplicateEstimateInformation);
+      expect(result).toEqual(createEstimateInfo);
     });
 
     it('should return the estimate from state', () => {

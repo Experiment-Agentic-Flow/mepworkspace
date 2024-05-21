@@ -174,7 +174,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = [];
         this.isLoading = false;
       } else {
-        this.gridOptions.dataSource = response?.items;
+        this.gridOptions.dataSource = [...(this.gridOptions.dataSource as []), ...response?.items];
         this.totalBoms = response?.totalItems;
 
         if(response.pageNumber === response.totalPages) {

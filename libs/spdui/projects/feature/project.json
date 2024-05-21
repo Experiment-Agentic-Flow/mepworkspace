@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/spdui/projects/feature/src",
   "prefix": "mep",
+  "tags": ["scope:spdui", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -14,23 +20,10 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/spdui/projects/feature/jest.config.ts"
+        "jestConfig": "libs/spdui/projects/feature/jest.config.ts",
+        "tsConfig": "libs/spdui/projects/feature/tsconfig.spec.json"
       },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
-      },
-      "outputs": [
-        "{workspaceRoot}/testreports/spdui-projects-feature"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/spdui-projects-feature"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:spdui", "type:feature"]
+  }
 }

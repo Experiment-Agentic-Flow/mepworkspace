@@ -1,1 +1,19 @@
 @import '../../../../../../common/styles/common.styles.scss';
+
+div.table {
+    display: table;
+}
+
+div.row {
+    display: table-row;
+}
+
+div.col {
+    display: table-cell;
+}
+
+.col-centre-align {
+    width: 1200px;
+    display: table-cell;
+    text-align: center;
+}

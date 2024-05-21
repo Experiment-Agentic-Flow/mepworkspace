@@ -73,12 +73,12 @@ function getDefaultConfigAssemblyBuilder(): SplitterConfig {
     name: 'AssemblyBuilder',
     columns: [
       {
-        size: 25,
-        minSize: 25,
+        size: 25, //29 when the AssemblyItemsEnhancements will be enabled
+        minSize: 25, // 29 when the AssemblyItemsEnhancements will be enabled
         rows: [],
       },
       {
-        size: 75,
+        size: 75, //71 when the AssemblyItemsEnhancements will be enabled
         minSize: 25,
         rows: [
           {
@@ -334,6 +334,7 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       selectedList: action.selectedList,
+      selectedAssembly: null // Reset selected assembly when the folder/list has changed
     };
   }),
   on(AssembliesActions.selectAssembly, (state, action) => ({
@@ -372,10 +373,17 @@ const assembliesReducer = createReducer(
       assemblyItems: updatedItems,
     };
   }),
-  on(AssembliesActions.updateAssemblyItems, (state, action) => {
+  on(AssembliesActions.updateAssemblyItemNew, (state, action) => {
+    const updatedItems = state.assemblyItems.map((item) =>
+      item.id === action.assemblyItemUpdate.id ? 
+    { ...item,
+      calculationBase: action.assemblyItemUpdate.calculationBase,
+      quantity: action.assemblyItemUpdate.quantity,
+      frequency: action.assemblyItemUpdate.frequency } : item
+    );
     return {
       ...state,
-      assemblyItems: action.assemblyItems,
+      assemblyItems: updatedItems,
     };
   }),
   on(
@@ -411,10 +419,13 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, (state) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
+  on(
+    AssembliesActions.saveAssembly,
+    AssembliesActions.saveNewAssembly,
+    (state) => ({
+      ...state,
+      isSpinnerVisible: true,
+    })),
   on(AssembliesActions.saveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,

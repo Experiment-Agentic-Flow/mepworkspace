@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild, computed, signal } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -35,6 +35,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   contentListTreeDataSource: DataSource;
   noDataText: string;
   selectedList: ContentList;
+  selectedRowKeys: string[] = [];
   toolbarItems = [];
   isManageListPopUpVisible = false;
   isEditModeEnabled = false;
@@ -67,6 +68,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
       this.selectedList = selectedList;
       this.isListSelected.set(!!selectedList);
       this.isListReadOnly.set(selectedList?.isSeeded);
+      this.selectedRowKeys = [selectedList?.id];
     });
 
     this.contentListFacade.expandedListIds$.pipe(takeUntilDestroyed()).subscribe((expandedListIds) => {
@@ -174,7 +176,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   onListEdited(e: listEditedEvent) {
-    this.contentListFacade.listRenamed(this.selectedList.id, e.description);
+    this.contentListFacade.listRenamed(this.selectedList?.id, e.description);
   }
 
   onAdd(e) {
@@ -215,6 +217,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     return cell.data.description === this.trimbleRecommendationsListDescription
       ? this.translocoService.translate(`${featureScopeName}.contentListsTree.trimbleRecommendations`)
       : cell.text;
+  }
+
+  customDescriptionSortValue(rowData: ContentList) {
+    return rowData.isSeeded ? 0 : rowData.description;
   }
 
   private setupToolbarItems() {
@@ -311,7 +317,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedList.id);
+        this.contentListFacade.listDeleted(this.selectedList?.id);
       }
     });
   }

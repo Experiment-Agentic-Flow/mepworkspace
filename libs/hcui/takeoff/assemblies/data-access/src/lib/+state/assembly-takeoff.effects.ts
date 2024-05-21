@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -36,7 +36,7 @@ export class AssemblyTakeoffEffects {
   recommendedAssemblyTakeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
-      map((action) => CoreTakeoffAction.contentLoadingForLinking({ catalog: action.catalog, itemId: action.itemId }))
+      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
 
@@ -50,7 +50,9 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((assemblyContent) => {
-              return AssemblyAction.assemblyLoaded({ assembly: this.assemblyMapperService.mapContentItemToAssembly(assemblyContent) });
+              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
+              if (action.assemblyName) assembly.description = action.assemblyName;
+              return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -92,9 +94,8 @@ export class AssemblyTakeoffEffects {
           .pipe(
             map((itemContent) => {
               return AssemblyItemAction.assemblyItemDetailsLoaded(
-                { 
-                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent), 
-                  inEditOrLinkingMode: action.inEditOrLinkingMode 
+                {
+                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
                 });
             }),
             catchError((error) => {
@@ -113,6 +114,7 @@ export class AssemblyTakeoffEffects {
           count: action.assembly.count,
           length: action.assembly.length,
           isLinked: !!action.assembly.annotationGroupId,
+          isLengthAndCount: action.assembly.assemblyType === AssemblyType.LengthAndCount,
           details: {
             catalog: action.assembly.catalog,
             description: action.assembly.description,
@@ -127,7 +129,7 @@ export class AssemblyTakeoffEffects {
 
   loadAssemblyForEdit$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       concatMap((action) =>
         this.assemblyTakeoffService.getAssemblyContents(action.assembly.estimateId, action.assembly.id).pipe(
           map((content) => {
@@ -144,7 +146,7 @@ export class AssemblyTakeoffEffects {
 
   assemblyLoadingForEdit$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyTakeoffAction.assemblySelectedForEdit), 
+      ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       map((action) => CoreTakeoffAction.contentLoadingForEdit({ id: action.assembly.id }))
     )
   );
@@ -155,7 +157,7 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
       map(([_, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> = 
+        const line: Partial<EstimateLineItem> =
         {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
@@ -165,7 +167,7 @@ export class AssemblyTakeoffEffects {
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true
         };
-        
+
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
       })
     )
@@ -177,7 +179,7 @@ export class AssemblyTakeoffEffects {
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
       map(([_, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> = 
+        const line: Partial<EstimateLineItem> =
         {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
@@ -198,12 +200,12 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyTakeoffAction.assemblySelectedForEdit),
       map((action) =>
-        CoreTakeoffAction.priceAndLaborCalculated({           
-          price: action.assembly.unitPrice,           
-          priceQuantity: action.assembly.priceQuantity,           
-          priceTotal: action.assembly.priceTotal,           
-          labor: action.assembly.labor,           
-          laborQuantity: action.assembly.laborQuantity,           
+        CoreTakeoffAction.priceAndLaborCalculated({
+          price: action.assembly.unitPrice,
+          priceQuantity: action.assembly.priceQuantity,
+          priceTotal: action.assembly.priceTotal,
+          labor: action.assembly.labor,
+          laborQuantity: action.assembly.laborQuantity,
           laborTotal: action.assembly.laborTotal
         })
       )

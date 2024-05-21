@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'sysque-location-options-line',
@@ -17,11 +16,11 @@ export class SysqueLocationOptionsLineComponent {
   @Output() getPath = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  onClick() {
+  public onClick(): void {
     this.getPath.emit();
   }
 
-  onValueChanged($event: string) {
+  public onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 }

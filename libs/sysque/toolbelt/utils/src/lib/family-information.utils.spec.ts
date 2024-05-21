@@ -2,16 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString } from './family-information.utils';
+import { connectorDescription } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 
 describe('Family Information Utils', () => {
 
     it('should convert a string to SysqueSizeRangeVM array', () => {
-        const inputString = '10x20,30x40';
+        const inputString = '10x20,30x40*';
         const expectedOutput: SysqueSizeRangeItemsVM[] = [
-            { id: 0, Width1: 10, Height1: 20 },
-            { id: 1, Width1: 30, Height1: 40 },
+            { id: 0, isChecked: 1, Width1: 10, Height1: 20 },
+            { id: 1, isChecked: 0, Width1: 30, Height1: 40 },
         ];
 
         expect(convertCableTrayStringToSysqueSizeRangeVM(inputString)).toEqual(expectedOutput);
@@ -19,11 +20,110 @@ describe('Family Information Utils', () => {
 
     it('should convert a SysqueSizeRangeVM array to a string', () => {
         const input: SysqueSizeRangeItemsVM[] = [
-            { id: 0, Width1: 10, Height1: 20 },
-            { id: 1, Width1: 30, Height1: 40 },
+            { id: 0, isChecked: 1, Width1: 10, Height1: 20 },
+            { id: 1, isChecked: 0, Width1: 30, Height1: 40 },
         ];
-        const expectedOutput = '10x20,30x40';
+        const expectedOutput = '10x20,30x40*';
 
         expect(convertCableTraySysqueSizeRangeVMToString(input)).toEqual(expectedOutput);
     });
+
+    it('should return cable tray connectors', () => {
+        const expectedOutput = [{
+            connector: 'Plain End',
+            connectsTo: 'Female End',
+            notation: 200
+        },
+        {
+            connector: 'Female End',
+            connectsTo: 'Plain End',
+            notation: 201
+        },
+        {
+            connector: 'Flanged End',
+            connectsTo: 'Flanged End',
+            notation: 202
+        }
+
+        ] as connectorDescription[];
+
+        expect(getCableTrayConnectors()).toEqual(expectedOutput);
+    });
+
+    it('should convert a string to SysqueSizeRangeVM array', () => {
+        const inputString = '10x20,30x40*';
+        const expectedOutput: SysqueSizeRangeItemsVM[] = [
+            { id: 0, isChecked: 1, Diameter1: 10, Diameter2: 20 },
+            { id: 1, isChecked: 0, Diameter1: 30, Diameter2: 40 }
+        ];
+
+        expect(convertConduitStringToSysqueSizeRangeVM(inputString)).toEqual(expectedOutput);
+    });
+
+    it('should convert a SysqueSizeRangeVM array to a string', () => {
+        const input: SysqueSizeRangeItemsVM[] = [
+            { id: 0, isChecked: 1, Diameter1: 10, Diameter2: 20 },
+            { id: 1, isChecked: 0, Diameter1: 30, Diameter2: 40 }
+        ];
+        const expectedOutput = '10x20,30x40*';
+
+        expect(convertConduitSysqueSizeRangeVMToString(input)).toEqual(expectedOutput);
+    });
+
+    it('should return conduit connectors', () => {
+        const expectedOutput =  [{
+            connector: 'Male Threads',
+            connectsTo: 'Female Threads',
+            notation: 100
+          },
+          {
+            connector: 'Female Threads',
+            connectsTo: 'Male Threads',
+            notation: 101
+          },
+          {
+            connector: 'Compression Male',
+            connectsTo: 'Compression Female',
+            notation: 102
+          },
+          {
+            connector: 'Compression Female',
+            connectsTo: 'Compression Male',
+            notation: 103
+          },
+          {
+            connector: 'PVC Plain',
+            connectsTo: 'PVC Socket',
+            notation: 104
+          },
+          {
+            connector: 'PVC Socket',
+            connectsTo: 'PVC Plain',
+            notation: 105
+          },
+          {
+            connector: 'Plain',
+            connectsTo: 'Bell',
+            notation: 106
+          },
+          {
+            connector: 'Bell',
+            connectsTo: 'Plain',
+            notation: 107
+          },
+          {
+            connector: 'Knockout Male',
+            connectsTo: 'Knockout Female',
+            notation: 108
+          },
+          {
+            connector: 'Knockout Female',
+            connectsTo: 'Knockout Male',
+            notation: 109
+          }
+          ] as connectorDescription[];
+
+        expect(getConduitConnectors()).toEqual(expectedOutput);
+    });
+
 });

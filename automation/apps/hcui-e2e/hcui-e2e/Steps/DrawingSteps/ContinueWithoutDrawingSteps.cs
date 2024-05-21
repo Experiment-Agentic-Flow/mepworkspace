@@ -2,7 +2,6 @@ using hcui_e2e.Pages.TakeoffOptions;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
-using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -33,10 +32,10 @@ namespace hcui_e2e.Steps.DrawingSteps
     public void ThenTheFullscreenTakeoffPageIsDisplayed()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("audit-trail");
+      waitHelper.WaitUntilUrlContains("estimate-takeoff");
 
       string URL = _webDriverManager.WebDriver.Url;
-      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff/audit-trail", URL);
+      Assert.Equal(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff", URL);
       _projectHelper.DeleteAllProjects();
     }
   }

@@ -18,17 +18,18 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class ImportScheduleFacade implements IImportScheduleFacade {
-  constructor(private store: Store<ImportScheduleState>,  public backendService: BackendService, private readonly receiveMessageService: ReceiveMessageHandler, localStorage: LocalStorageService) {
+  constructor(
+    private store: Store<ImportScheduleState>,
+    public backendService: BackendService,
+    private readonly receiveMessageService: ReceiveMessageHandler,
+    localStorage: LocalStorageService
+  ) {
     this.receiveMessageService.registerController(new ImportScheduleReceiveController(localStorage));
   }
 
   importSchedule(scheduleName: string): void {
     localStorage.setItem('applyScheduleResult', '');
     this.store.dispatch(ImportScheduleClick({ scheduleName: scheduleName }));
-  }
-
-  showWindow(): void {
-    this.backendService.onShowWindow();
   }
 
   windowResize(height: number): void {

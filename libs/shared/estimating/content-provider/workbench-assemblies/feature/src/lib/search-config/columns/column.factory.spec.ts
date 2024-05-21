@@ -5,13 +5,23 @@ import {
   TranslocoTestingModule,
   TRANSLOCO_SCOPE,
 } from '@ngneat/transloco';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { ColumnFactory } from './column.factory';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('ColumnFactory', () => {
+  let stateService: StateService;
+
   beforeEach(() => {
+    stateService = MockService(StateService, {
+      featureFlag_CT_TrimbleCreatorReplacement$: of(false),
+    });
+
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -19,13 +29,14 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: StateService, useValue: stateService }
       ],
     });
   });
@@ -52,6 +63,25 @@ describe('ColumnFactory', () => {
         expect(actualHeading).toEqual(testCase.expectedHeading);
       });
     });
+  });
+
+  describe('Columns', () => {
+    const testCases = [{ ff: false, length: 2 }, { ff: true, length: 1 }];
+    testCases.forEach((testCase) => {
+      it(`should show columns when featureFlag is: ${testCase}`, () => {
+        stateService.featureFlag_CT_TrimbleCreatorReplacement$ = of(testCase.ff);
+        const subject = TestBed.inject(ColumnFactory);
+
+        expect(subject.providerColumns.length).toEqual(testCase.length);
+      });
+    });
+
+    // it('should set featureFlag', () => {
+    //   const subject = TestBed.inject(ColumnFactory);
+    //   subject.lifeatureFlag_CT_TrimbleCreatorReplacement = testCase.ff;
+    //   expect(subject.providerColumns.length).toEqual(testCase.length);
+    // });
+
   });
 
   it(`should not leave active translation subscriptions`, () => {

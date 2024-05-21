@@ -27,10 +27,6 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract isSupplierPricingEnabled$: Observable<boolean>;
-  abstract isSupplierPricingUKEnabled$: Observable<boolean>;
-  abstract isSupplierPricingNAMechEnabled$: Observable<boolean>;
-  abstract isTopazExtendedAttributesEnabled$: Observable<boolean>;
   abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;

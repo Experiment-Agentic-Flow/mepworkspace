@@ -1,6 +1,6 @@
 {
   "Environment": {
-    "BaseUrl": "http://localhost:4200",
+    "BaseUrl": "http://localhost:4300",
     "Logins": [
       {
         "RegionIndustryId": "LcSelenium",

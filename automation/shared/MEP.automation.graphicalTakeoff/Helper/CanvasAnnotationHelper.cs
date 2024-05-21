@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Extensions;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using OpenQA.Selenium;
@@ -40,6 +41,23 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void ClickAndDragMouseFromTopLeftLocationToAnother(int[] xyCoords)
+    {
+      //wait to be saved drawed annotations
+      _waitHelper.PowerNap("large");
+
+      _actions.Reset();
+      _actions
+        .MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1])
+        .ClickAndHold()
+        .MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[2], xyCoords[3])
+        .Release()
+        .Perform();
+
+      // wait to be saved annotations after moving
+      _waitHelper.PowerNap("large");
+    }
+
     public void DeleteAnnotationWithDelete(int[] xyCoords)
     {
       _actions.Reset();
@@ -70,6 +88,17 @@ namespace MEP.automation.graphicalTakeoff.Helper
       for (int i = 0; i < xyCoords.Length; i += 2)
       {
         _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[i], xyCoords[i + 1]).Click().Build();
+      }
+
+      _actions.Perform();
+    }
+
+    public void MoveMouseToXYCoordsFromTopLeftClick(int[] xyCoords)
+    {
+      _actions.Reset();
+      for (int i = 0; i < xyCoords.Length; i += 2)
+      {
+        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[i], xyCoords[i + 1]).Click().Build();
       }
 
       _actions.Perform();

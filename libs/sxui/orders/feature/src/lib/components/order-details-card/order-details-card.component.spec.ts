@@ -182,27 +182,81 @@ describe('OrderDetailsCardComponent', () => {
         });
 
         it('should return value', () => {
-            const address: string = component.getValue(component.order.billing.address1) as string;
+            const address: string = component.getValue(component.order.billing.address1);
 
             expect(component.order.billing.address1).toBe(address);
         });
 
         it('should return dashes', () => {
-            const dashes: string = component.getValue('') as string;
+            const dashes: string = component.getValue('');
 
             expect(dashes).toBe('--');
         });
     });
 
-    it('should getRequiredByDate', () => {
-        component.order = {
+    ['delivery', 'billing'].forEach(addressType => {
+
+      describe(`should return address values or dashes for ${addressType} address`, () => {
+
+        it(`should return ${addressType} address values`, () => {
+          component.order = mockOrder;
+          const address: string = component.getAddress(addressType);
+          expect(address).toBe('address-1 address-2 city state postalCode country');
+        });
+
+        [null, undefined].forEach(val => {
+          it(`should return dashes when ${addressType} address is ${val}`, () => {
+            component.order = {
+              ...mockOrder,
+              [addressType]: val
+            };
+            const address: string = component.getAddress(addressType);
+            expect(address).toBe('--');
+          });
+        });
+
+        it(`should return dashes when ${addressType} address properties are empty`, () => {
+          component.order = {
             ...mockOrder,
-            requiredByDate: new Date('2024-03-25T18:00:00Z')
+            [addressType]: {
+              address1: '',
+              address2: undefined,
+              stateProvince: '',
+              city: null,
+              postalCode: '',
+              country: null,
+            }
+          };
+          const address: string = component.getAddress(addressType);
+          expect(address).toBe('--');
+        });
+      });
+    });
+
+    [
+      {
+        value: new Date('2024-03-25T18:00:00Z'),
+        expected: '03/25/2024'
+      },
+      {
+        value: null,
+        expected: '--'
+      },
+      {
+        value: undefined,
+        expected: '--'
+      },
+    ].forEach(item => {
+      it(`should return expected value when requiredByDate is ${item.value}`, () => {
+        component.order = {
+          ...mockOrder,
+          requiredByDate: item.value
         };
         const translocoService = TestBed.inject(TranslocoService);
         spyOn(translocoService, 'translate').and.returnValue('MM/dd/yyyy');
         const requiredByDate = component.getRequiredByDate(component.order.requiredByDate);
-        expect(requiredByDate).toEqual('03/25/2024');
+        expect(requiredByDate).toEqual(item.expected);
+      });
     });
 
     describe('Order RequiredByDate', () => {
@@ -220,6 +274,45 @@ describe('OrderDetailsCardComponent', () => {
             })
 
         });
+    });
+
+    describe('get Internal Notes and Contact Emails', () => {
+      const mockOrder = {
+        contactEmails: ['contact-email-1'],
+        internalNotes: 'internal-notes-1',
+      } as OrderResponse;
+
+      const notes = 'Lorem ipsum dolor sit amet, consectetur adipisicing elit. Amet ipsa, iste nihil possimus sunt unde! Ad adipisci at dignissimos fugit minima necessitatibus nulla obcaecati rerum voluptas voluptatum? Assumenda, quidem, quo.';
+      [
+        {internalNotes: notes, result: notes, showMore: false, case: ' < 250 characters'},
+        {internalNotes: notes + notes, result: notes + notes.slice(0, 29) + '...', showMore: true, case: ' > 250 characters'},
+      ].forEach((data) => {
+        it(`should slice the text when it's ${data.case}`, () => {
+          mockOrder.internalNotes = data.internalNotes;
+          component.order = mockOrder;
+          component.showMore = data.showMore;
+          expect(notes.length).toEqual(221);
+          expect(component.getInternalNotes()).toEqual(data.result);
+        })
+      });
+
+      [
+        {order: mockOrder, result: 'contact-email-1'},
+        {order: {...mockOrder, contactEmails: []}, result: '--'},
+        {order: {...mockOrder, contactEmails: null}, result: '--'},
+        {order: {...mockOrder, contactEmails: undefined}, result: '--'},
+      ].forEach((data) => {
+        it(`should return ${data.result} on getContactEmails when contactEmails is ${data.order.contactEmails}`, () => {
+          component.order = data.order;
+          expect(component.getContactEmails()).toBe(data.result);
+        });
+      });
+    });
+
+    it('should change value on showMoreClick', () => {
+      component.showMore = false;
+      component.showMoreClick();
+      expect(component.showMore).toBeTrue();
     });
 
     it('should changeGlCodeVisible', () => {

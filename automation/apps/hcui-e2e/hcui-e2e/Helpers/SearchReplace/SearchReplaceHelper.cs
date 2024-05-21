@@ -37,10 +37,10 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void FirstCommonStepsBeforeReplace(string contentSource)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickLibraryLink();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickContentSourcesDropdownArrow();
       _searchAndReplacePage.SelectContentSource(contentSource);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
@@ -128,7 +128,7 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void SearchAndSelectFavoriteItem(int index)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickFavoritesLink();
       _searchAndReplacePage.ClickItemListName(index);
       _searchAndReplacePage.ClickFirstDataRow();

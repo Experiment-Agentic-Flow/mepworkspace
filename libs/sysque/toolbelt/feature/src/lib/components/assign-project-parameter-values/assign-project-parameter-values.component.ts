@@ -2,56 +2,185 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input } from '@angular/core';
+import { Component, Inject, Input, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import {
+  IProjectDataFacade,
+  PROJECT_DATA_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
+import { GlobalConstants } from '../../constants/global-constants';
+import { IFamilyInformationItem, Param, ParamSize } from '../add-family-information/add-family-information-types';
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
   styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
-export class AssignProjectParameterValuesComponent {
+export class AssignProjectParameterValuesComponent implements OnInit {
+  @Input() componentTitle: string;
   public alertType = AlertType.Warning;
-  public warningMessage = `test message for add project Parameter dialog`;
+  public warningMessage = '';
+  public projectParameters: ParamSize[];
+  public paramName = '';
+  public paramIndex = -1;
+  public item: IFamilyInformationItem;
+  public localParams: Param[];
 
-  public projectParameterValues: AssignProjectParameterValuesVm[];
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
-  constructor() {
-    // generate 6 mock values
-    this.projectParameterValues = new Array<AssignProjectParameterValuesVm>(6).fill({ size: 'A', value: 'Text' });
+  /**
+   * Initializes the component after Angular has initialized all data-bound properties.
+   * It sets up a storage event listener, retrieves project parameters from storage,
+   * and initializes the component's properties.
+   */
+  public ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
+    const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param[];
+    this.paramName = projectParam[0].name;
+    this.paramIndex = projectParam[0].index;
+    this.item = this.facade.getFamilyInformationResponse();
+
+    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    this.initializeProjectParameters(projectParam[0]);
   }
 
-  public onParameterNameValueChange(newValue: string, item: AssignProjectParameterValuesVm): void {
-    // to do
-    item.value = newValue;
+  /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It removes the event listener for the 'storage' event.
+   */
+  public ngOnDestroy(): void {
+    window.removeEventListener('storage', this.storageEventListener.bind(this));
   }
 
+  /**
+   * Initializes the project parameters based on the provided `projectParam`.
+   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
+   * the `projectParameters` will be set to `projectParam.lstSizes`.
+   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
+   * created from the `item.sizeRange` property.
+   * @param projectParameter The project parameter to initialize.
+   */
+  private initializeProjectParameters(projectParameter: Param): void {
+    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
+    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
+    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
+      this.projectParameters = validParamSizes;
+    } else {
+      this.projectParameters = [];
+      this.item.sizeRange
+        .split(',')
+        .filter((x) => !x.includes('*'))
+        .forEach((element) => {
+          const paramSize: ParamSize = {
+            id: element,
+            value: '',
+          };
+          this.projectParameters.push(paramSize);
+        });
+    }
+  }
+
+  /**
+   * Handles the storage event and updates the project parameters based on the event data.
+   * @param event - The storage event object.
+   */
+  public storageEventListener(event: StorageEvent): void {
+    if (
+      event &&
+      event.key === GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE &&
+      event.newValue !== event.oldValue &&
+      event.newValue !== null
+    ) {
+      const data = JSON.parse(event.newValue);
+      switch (data.response) {
+        case 1:
+          this.facade.changeDialogDimensions(660);
+          this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
+          break;
+        case 2:
+          this.facade.changeDialogDimensions(660);
+          this.alertType = AlertType.Success;
+          this.warningMessage = GlobalConstants.EXPORTED_SUCCESSFULLY + this.item.name + '.xls.';
+          break;
+        case 3:
+          this.facade.changeDialogDimensions(660);
+          this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
+          break;
+        case 4:
+          this.projectParameters = [];
+          data.paramSizes.forEach((element) => {
+            this.projectParameters.push({ id: element.Id, value: element.Value });
+          });
+          this.facade.changeDialogDimensions(660);
+          this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
+          this.alertType = AlertType.Success;
+          break;
+      }
+    }
+    this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
+  }
+
+  /**
+   * Handles the click event when the dismiss button is clicked.
+   */
+  public onDismissClick(): void {
+    this.facade.changeDialogDimensions(625);
+    this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
+    this.warningMessage = '';
+  }
+
+  public onParameterNameValueChange(newSizeValue: string, parameterSize: ParamSize): void {
+    const index = this.projectParameters.findIndex((x) => x.id === parameterSize.id);
+    if (index === 0) {
+      this.projectParameters.forEach((x) => (x.value = newSizeValue));
+    } else {
+      this.projectParameters[index].value = newSizeValue;
+    }
+  }
+
+  /**
+   * Gets the import button values.
+   * @returns The import button values.
+   */
   public get importButtonValues(): ITextButton<void> {
     return {
       name: 'Import from Excel',
       width: '100%',
       isBordered: false,
+      imageSrc: 'assets/img/addCircle.png',
       click: () => {
-        console.log('Button clicked');
+        this.facade.importExcelClick(this.projectParameters);
       },
     };
   }
 
+  /**
+   * Gets the configuration for the export button.
+   * @returns The configuration object for the export button.
+   */
   public get exportButtonValues(): ITextButton<void> {
     return {
       name: 'Export',
       width: '100%',
       isBordered: false,
+      imageSrc: 'assets/img/addCircle.png',
       click: () => {
-        console.log('Button clicked');
+        this.facade.exportExcelClick(this.projectParameters, this.item.name);
       },
     };
   }
-}
 
-// please move this to a separate file
-// when we have a model for project parameter values
-export class AssignProjectParameterValuesVm {
-  size: string;
-  value: string;
+  /**
+   * Saves the data by updating the project parameter values and closing the window.
+   */
+  public saveData(): void {
+    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    this.localParams[this.paramIndex].lstSizes = this.projectParameters;
+    this.localParams[this.paramIndex].value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
+
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.localParams);
+    this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
+
+    this.facade.closeWindow();
+  }
 }

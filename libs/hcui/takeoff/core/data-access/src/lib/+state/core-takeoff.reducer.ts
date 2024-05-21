@@ -1,4 +1,4 @@
-import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
+import { TakeoffMode as TakeoffMode, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
 import { Action, ActionReducer, combineReducers, createFeatureSelector, createReducer, INIT, on } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
 import * as CoreTakeoffAction from './core-takeoff.actions';
@@ -20,9 +20,25 @@ export interface TakeoffIdState {
   value: string;
 }
 
+export interface TakeoffModeState {
+  value: TakeoffMode;
+}
+
+export const takeoffModeReducer = createReducer(
+  { value: undefined },
+  on(CoreTakeoffAction.contentLoading, (state) => ({
+    ...state,
+    value: TakeoffMode.Add
+  })),
+  on(CoreTakeoffAction.contentLoadingForEdit, (state, action) => ({
+    ...state,
+    value: TakeoffMode.Edit
+  })),
+);
+
 export const takeoffIdReducer = createReducer(
   { value: undefined },
-  on(CoreTakeoffAction.contentLoading, CoreTakeoffAction.contentLoadingForLinking, (state) => ({
+  on(CoreTakeoffAction.contentLoading, (state) => ({
     ...state,
     value: Guid.create().toString(),
   })),
@@ -34,6 +50,7 @@ export const takeoffIdReducer = createReducer(
 
 export interface CoreTakeoffState {
   id: TakeoffIdState;
+  mode: TakeoffModeState,
   detail: TakeoffDetail;
   labor: TakeoffLaborState;
   measure: TakeoffMeasureState;
@@ -43,6 +60,7 @@ export interface CoreTakeoffState {
 
 export const coreTakeoffReducer = combineReducers<CoreTakeoffState>({
   id: takeoffIdReducer,
+  mode: takeoffModeReducer,
   detail: takeoffDetailReducer,
   labor: takeoffLaborReducer,
   measure: takeoffMeasureReducer,
@@ -54,7 +72,8 @@ const clearStateActionTypes = [
   CoreTakeoffAction.takeoffCommitSuccess.type,
   CoreTakeoffAction.takeoffEditSuccess.type,
   TakeoffPanelAction.panelCancelled.type,
-  TakeoffPanelAction.panelDestroyed.type
+  TakeoffPanelAction.panelDestroyed.type,
+  TakeoffPanelAction.panelClosed.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {

@@ -33,6 +33,8 @@ import { SummaryGridConfigFactory } from './configuration/summary-grid-config-fa
 import { SummaryGridComponent } from './summary-grid.component';
 import DataSource from 'devextreme/data/data_source';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { featureScopeName } from '../../transloco.scope';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -79,9 +81,6 @@ describe('SummaryGridComponent', () => {
       estimateWbsTrees$: EMPTY,
       userId$: EMPTY,
       isProcurementEnabled$: EMPTY,
-      isSupplierPricingEnabled$: EMPTY,
-      isSupplierPricingUKEnabled$: EMPTY,
-      isSupplierPricingNAMechEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
       getWorkBreakdownTreeIdColors() {
@@ -132,6 +131,8 @@ describe('SummaryGridComponent', () => {
 
     const toastServiceStub = MockService(MepToastService);
 
+    const dialogServiceStub = MockService(MepDialogService);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -162,6 +163,7 @@ describe('SummaryGridComponent', () => {
         { provide: MepToastService, useFactory: () => toastServiceStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
         { provide: ManufacturerPriceUpdateFacade, useFactory: () => manufacturerPriceUpdateFacadeStub },
+        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         provideTranslocoLocale(),
       ],
     })
@@ -1501,20 +1503,6 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Supplier Pricing', () => {
-    beforeEach(() => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = of(true);
-    });
-
-    it('should not configure the supplier pricing status when the functionality is disabled', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = of(false);
-
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const pricingStatus = fixture.debugElement.query(By.css('[data-test="pricing-status"'));
-      expect(pricingStatus).toBeNull();
-    });
-
     [
       { isSuccess: true, isPartialSuccess: false, isFinal: true },
       { isSuccess: false, isPartialSuccess: true, isFinal: true },
@@ -1556,25 +1544,6 @@ describe('SummaryGridComponent', () => {
       component.onPricingStatusHidden({ isSuccess: true, isPartialSuccess: false, isFinal: true });
 
       expect(toastService.success).toHaveBeenCalledWith('translated-success-message');
-    });
-
-    it('should reactivate the grid spinner when pricing request completes successfully', () => {
-      const fixture = TestBed.createComponent(SummaryGridComponent);
-      const component = fixture.componentInstance;
-      component.isGridLoadPanelDisabled = true;
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          refresh() {},
-        },
-      };
-
-      const pricingStatusComponent = fixture.debugElement
-        .query(By.directive(PricingStatusComponent))
-        .injector.get(PricingStatusComponent);
-      pricingStatusComponent.hidden.emit({ isSuccess: true, isPartialSuccess: false, isFinal: true });
-
-      expect(component.isGridLoadPanelDisabled).toEqual(false);
     });
 
     it('should NOT refresh the grid when the pricing request completes unsuccessfully', () => {
@@ -1645,20 +1614,11 @@ describe('SummaryGridComponent', () => {
   describe('Get Supplier Prices', () => {
     let fixture: ComponentFixture<SummaryGridComponent>;
     let getPricesToolbarItem: MEPToolbarItem;
-    let supplierPricingEnabledSubject: BehaviorSubject<boolean>;
-    let supplierPricingUKEnabledSubject: BehaviorSubject<boolean>;
-    let supplierPricingNAMechEnabledSubject: BehaviorSubject<boolean>;
     let contentViewTypeSubject: BehaviorSubject<ContentViewType>;
 
     beforeEach(() => {
-      supplierPricingEnabledSubject = new BehaviorSubject(true);
-      supplierPricingUKEnabledSubject = new BehaviorSubject(true);
-      supplierPricingNAMechEnabledSubject = new BehaviorSubject(false);
       contentViewTypeSubject = new BehaviorSubject(ContentViewType.NAMechanical);
       const stateService = TestBed.inject(StateService);
-      stateService.isSupplierPricingEnabled$ = supplierPricingEnabledSubject.asObservable();
-      stateService.isSupplierPricingUKEnabled$ = supplierPricingUKEnabledSubject.asObservable();
-      stateService.isSupplierPricingNAMechEnabled$ = supplierPricingNAMechEnabledSubject.asObservable();
       stateService.contentViewType$ = contentViewTypeSubject.asObservable();
       stateService.selectedEstimate$ = of(<any>{ id: 'estimate-id-1' });
       stateService.selectedEstimateId$ = of('estimate-id-1');
@@ -1669,71 +1629,6 @@ describe('SummaryGridComponent', () => {
         (i) => i.id === 'summary-get-supplier-prices'
       );
     });
-
-    [
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: false,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: true,
-      },
-      {
-        region: ContentViewType.NAElectrical,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: false,
-        expected: true,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: false,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-      {
-        region: ContentViewType.UK,
-        isSupplierPricingEnabled: true,
-        isSupplierPricingUKEnabled: true,
-        expected: false,
-      },
-    ].forEach((testCase) =>
-      it(`should ${testCase.expected ? 'hide' : 'show'} get prices button when SupplierPricing feature flag is ${
-        testCase.isSupplierPricingEnabled ? 'enabled' : 'not enabled'
-      }, SupplierPricingUK feature flag is ${testCase.isSupplierPricingUKEnabled ? 'enabled' : 'not enabled'} for ${
-        testCase.region
-      }`, () => {
-        let isGetPriceButtonHidden: boolean;
-        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
-        supplierPricingEnabledSubject.next(testCase.isSupplierPricingEnabled);
-        supplierPricingUKEnabledSubject.next(testCase.isSupplierPricingUKEnabled);
-        contentViewTypeSubject.next(testCase.region);
-
-        expect(isGetPriceButtonHidden).toEqual(testCase.expected);
-      })
-    );
 
     it('should get grid columns', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -1767,17 +1662,21 @@ describe('SummaryGridComponent', () => {
       expect(emit).toEqual(false);
     });
 
-    it('should disable get prices button if all the selected items are custom items in the grid', () => {
+    it('should disable get prices button if unsupported supplier pricing items selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+        selectedRowsData: [
+          { id: 1, catalog: 'Custom' },
+          { id: 2, catalog: Catalog.BuildingData },
+          { id: 3, catalog: Catalog.ItemLibrary },
+        ],
       });
 
       expect(emit).toEqual(true);
     });
 
-    it('should enable get prices button if atleast one non custom item selected in the grid', () => {
+    it('should enable get prices button if atleast one supported supplier pricing item selected in the grid', () => {
       let emit: boolean;
       getPricesToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
@@ -1796,18 +1695,22 @@ describe('SummaryGridComponent', () => {
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
 
-    it('should show disabled tooltip text of get prices button if only custom items are selected from the grid', () => {
+    it('should show disabled tooltip text of get prices button if unsupported supplier pricing items selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(<any>{
-        selectedRowsData: [{ id: 1, catalog: 'Custom' }],
+        selectedRowsData: [
+          { id: 1, catalog: 'Custom' },
+          { id: 2, catalog: Catalog.BuildingData },
+          { id: 3, catalog: Catalog.ItemLibrary },
+        ],
       });
 
       expect(translocoService.translate).toHaveBeenCalledWith('newSummary.pricing.selectToGetPrice');
     });
 
-    it('should show enabled tooltip text of get prices button if there is atleast one non custom item row selected in the grid', () => {
+    it('should show enabled tooltip text of get prices button if atleast one supported supplier pricing item selected in the grid', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate');
       getPricesToolbarItem.tooltipText$.subscribe();
@@ -1883,10 +1786,6 @@ describe('SummaryGridComponent', () => {
 
         [
           {
-            item: { id: ['3', '4'], itemId: 'luckins-001', catalog: Catalog.Luckins },
-            expected: { componentInstanceIds: ['3', '4'], identifier: 'luckins-001', source: IdentifierSource.TOPAZID },
-          },
-          {
             item: {
               id: ['5', '6'],
               itemId: 'topaz-001',
@@ -1932,7 +1831,9 @@ describe('SummaryGridComponent', () => {
           });
         });
 
-        it(`custom items and building data items should be omitted from publishing for distributor pricing`, () => {
+        it(`should show warning dialog when publishing unsupported supplier items`, () => {
+          const dialogService = TestBed.inject(MepDialogService);
+          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: EMPTY });
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
@@ -1940,81 +1841,75 @@ describe('SummaryGridComponent', () => {
               { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
               { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
               { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
             ],
           });
 
           // Act
           getPricesToolbarItem.itemClicked({});
 
-          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-            jasmine.anything(),
-            jasmine.anything(),
-            [
-              jasmine.objectContaining({
-                identifier: 'item-id1',
-              }),
-            ]
-          );
-          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalledWith(
-            jasmine.anything(),
-            jasmine.anything(),
-            [
-              jasmine.objectContaining([
-                {
-                  identifier: 'item-id2',
-                },
-                { identifier: 'item-id3' },
-              ]),
-            ]
+          const unsupportedItemsWarning = `${featureScopeName}.grid.supplierPrices.unsupportedItemsWarning`;
+          const title = `${unsupportedItemsWarning}.title`;
+          const message = `${unsupportedItemsWarning}.message`;
+          const continueButtonText = `${unsupportedItemsWarning}.continue`;
+          const cancelButtonText = `${unsupportedItemsWarning}.cancel`;
+          expect(dialogService.customDialog).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              title,
+              message,
+              primaryButtonText: continueButtonText,
+              secondaryButtonText: cancelButtonText,
+              dialogWidth: '600px',
+            })
           );
         });
 
-        it(`should default the the identifier and source for items that originate from an unmapped catalog`, () => {
-          const stateService = TestBed.inject(StateService);
-          spyOn(stateService, 'publishItemsForDistributorPricing').withArgs(
-            jasmine.anything(),
-            jasmine.anything(),
-            jasmine.arrayContaining([
-              jasmine.objectContaining({
-                identifier: 'item-id',
-                source: IdentifierSource.TOPAZID,
-              }),
-            ])
-          );
-          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
-            selectedRowsData: [{ id: ['1'], itemId: 'item-id', catalog: Catalog.ItemLibrary }],
-          });
-
-          // Act
-          getPricesToolbarItem.itemClicked({});
-
-          expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalled();
-        });
-
-        it('should publish selected items for distributor pricing while clicking get prices button', () => {
+        it(`custom items, building data items, item library items should be omitted from publishing for distributor pricing`, () => {
+          const dialogService = TestBed.inject(MepDialogService);
+          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
           const stateService = TestBed.inject(StateService);
           spyOn(stateService, 'publishItemsForDistributorPricing');
           fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
             selectedRowsData: [
-              {
-                id: ['1'],
-                itemId: '1',
-                itemDescription: 'Description 1',
-                quantity: 10,
-                sizeString: '1x1',
-                catalog: Catalog.BuildingData,
-                priceTotal: 100,
-              },
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
             ],
           });
 
+          // Act
           getPricesToolbarItem.itemClicked({});
 
           expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-            'mep',
-            'estimate-id-1',
-            jasmine.anything()
+            jasmine.anything(),
+            jasmine.anything(),
+            [
+              jasmine.objectContaining({
+                identifier: 'item-id4',
+              }),
+            ]
           );
+        });
+
+        it(`should not publish the items for supplier pricing when unsupported supplier items dialog get cancelled`, () => {
+          const dialogService = TestBed.inject(MepDialogService);
+          spyOn(dialogService, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+          const stateService = TestBed.inject(StateService);
+          spyOn(stateService, 'publishItemsForDistributorPricing');
+          fixture.componentInstance.gridOptions.onSelectionChanged(<any>{
+            selectedRowsData: [
+              { id: ['1'], itemId: 'item-id1', catalog: Catalog.ItemLibrary },
+              { id: ['2'], itemId: 'item-id2', catalog: Catalog.Custom },
+              { id: ['3'], itemId: 'item-id3', catalog: Catalog.BuildingData },
+              { id: ['4'], itemId: 'item-id4', catalog: Catalog.TopazComponent },
+            ],
+          });
+
+          // Act
+          getPricesToolbarItem.itemClicked({});
+
+          expect(stateService.publishItemsForDistributorPricing).not.toHaveBeenCalled();
         });
       });
     });
@@ -2059,21 +1954,6 @@ describe('SummaryGridComponent', () => {
       getPricesToolbarItem.itemClicked({});
 
       expect(toastService.error).toHaveBeenCalledWith('error');
-    });
-
-    [true, false].forEach((isSupplierPricingNAMechEnabled) => {
-      it(`should ${
-        isSupplierPricingNAMechEnabled ? '' : 'not'
-      } show get prices button for mechanical estimate if na mech supplier pricing is ${
-        isSupplierPricingNAMechEnabled ? 'enabled' : 'disabled'
-      }`, () => {
-        let isGetPriceButtonHidden: boolean;
-        getPricesToolbarItem.hideItem$.subscribe((result) => (isGetPriceButtonHidden = result));
-        supplierPricingNAMechEnabledSubject.next(isSupplierPricingNAMechEnabled);
-        contentViewTypeSubject.next(ContentViewType.NAMechanical);
-
-        expect(isGetPriceButtonHidden).toEqual(!isSupplierPricingNAMechEnabled);
-      });
     });
   });
 
@@ -2509,19 +2389,69 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('pricingUpdateStatus$', () => {
-    it('should refresh the grid once the price update got success', () => {
+    it('should refresh the grid once the price update got success', fakeAsync(() => {
       const pricingUpdateStatusSubject = new Subject<any>();
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
       manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
       const fixture = TestBed.createComponent(SummaryGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => {} } };
-      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+      component.mepGrid.dxGrid = <any>{ instance: { refresh: () => Promise<void> } };
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh').and.returnValue(Promise.resolve());
 
       pricingUpdateStatusSubject.next({ progress: 100 });
+      tick();
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
-    });
+    }));
+
+    it('should show spinner while grid refresh after price update got success', fakeAsync(() => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: () => new Promise((resolve) => {
+            setTimeout(() => {
+              resolve('');
+            }, 100);
+          }),
+        },
+      };
+
+      pricingUpdateStatusSubject.next({ progress: 100 });
+      tick(50);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.isLoadPanelDisabled).toBeFalsy();
+      tick(50);
+    }));
+
+    it('should hide spinner after grid refresh', fakeAsync(() => {
+      const pricingUpdateStatusSubject = new Subject<any>();
+      const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
+      manufacturerPriceUpdateFacade.pricingUpdateStatus$ = pricingUpdateStatusSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: {
+          refresh: () => new Promise((resolve) => {
+            setTimeout(() => {
+              resolve('');
+            }, 100);
+          }),
+        },
+      };
+
+      pricingUpdateStatusSubject.next({ progress: 100 });
+      tick(100);
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.isLoadPanelDisabled).toBeTruthy();
+    }));
   });
 });

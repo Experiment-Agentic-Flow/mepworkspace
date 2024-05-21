@@ -43,10 +43,6 @@ export class SummaryFeatureStateService extends StateService {
   userEmail$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
-  isSupplierPricingEnabled$: Observable<boolean>;
-  isSupplierPricingUKEnabled$: Observable<boolean>;
-  isSupplierPricingNAMechEnabled$: Observable<boolean>;
-  isTopazExtendedAttributesEnabled$: Observable<boolean>;
   isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   isProcurementEnabled$: Observable<boolean>;
   isPublishItemsForDistributorPricingSuccess$: Observable<any>;
@@ -74,10 +70,6 @@ export class SummaryFeatureStateService extends StateService {
       })
     );
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
-    this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
-    this.isSupplierPricingUKEnabled$ = licenseFacade.featureTruEstCXSupplierPricingUK$;
-    this.isSupplierPricingNAMechEnabled$ = licenseFacade.featureTruEstCXSupplierPricingNAMech$;
-    this.isTopazExtendedAttributesEnabled$ = licenseFacade.featureTopazExtendedAttributes$;
     this.isTopazDiscoveryNaMechEnabled$ = licenseFacade.featureDevTopazDiscoveryNAMech$;
     this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;

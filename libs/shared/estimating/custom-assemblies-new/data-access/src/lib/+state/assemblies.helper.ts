@@ -1,6 +1,6 @@
 import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { AssemblyItemUi, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+import { AssemblyItemUi, CalculationBaseType, ContentListItem, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 
 export class AssembliesHelper {
@@ -23,6 +23,32 @@ export class AssembliesHelper {
     return topazData;
   }
 
+  static convertContentListItemToAssemblyItemUi(contentListItem: ContentListItem, item: AssemblyItemUi): AssemblyItemUi {
+    return {
+      ...item,
+      id:item.id,
+      itemDescription: contentListItem.description,
+      measureType: contentListItem.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length,
+      size: contentListItem.itemProps.size,
+      price: contentListItem.itemProps.unitPrice, 
+      labor: contentListItem.itemProps.laborHours, 
+      priceUnit:contentListItem.itemProps.priceQuantity,
+      laborUnit: contentListItem.itemProps.laborQuantity,
+    };
+  }
+
+  static convertTopaztemToAssemblyItemUi(topazItem: TopazItem, item: AssemblyItemUi): AssemblyItemUi {
+    return {
+      ...item,
+      itemDescription: topazItem.itemDescription,
+      measureType: topazItem.measureType,
+      size: topazItem.size,
+      price: topazItem.price,
+      labor: topazItem.labor,
+      priceUnit: topazItem.priceUnit,
+      laborUnit: topazItem.laborUnit,
+    };
+  }
 
   static computeItemRequests(updatedAssemblyItems: AssemblyItemUi[], trackingAssemblyItems: AssemblyItemUi[]): ItemRequest[] {
     let createdItems: AssemblyItemUi[] = []; // Newly created items

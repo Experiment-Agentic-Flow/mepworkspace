@@ -236,7 +236,7 @@ describe('Orchestration effects', () => {
       expect(subject.createWbsForEstimates$).toBeObservable(
         hot('a', {
           a: WbsActions.saveWbsForEstimate({
-            wbsEstimateFilter: {
+            wbsFilter: {
               industry: DiscriminatorIndustry.Electrical,
               region: 'US',
               customerForestId: CUSTOMER_FOREST_ID,
@@ -794,30 +794,41 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it(`should dispatch ${LayersActions.initializeEstimateTree}
-        and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-        and ${ItemManagerActions.clearSelectedFavorite}
-        actions on ${HcuiEstimateActions.duplicateEstimateSuccess}`, () => {
-    actions$ = hot('a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+  it(`should dispatch ${LayersActions.initializeEstimateTree},
+        ${AnnotationsActions.updateCurrentAdderOrElevationValue},
+        ${ItemManagerActions.clearSelectedFavorite}
+        and ${ProjectsActions.selectProject}
+        actions on ${HcuiEstimateActions.createEstimateJobSuccess}`, () => {
+    const projectId = 'proj1';
+    actions$ = hot('a', {
+      a: HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: <any>{ estimate: <any>{ projectId: projectId } },
+      }),
+    });
     const subject = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.duplicateEstimateSuccess$).toBeObservable(
-      cold('(abc)', {
+    expect(subject.createEstimateJobSuccess$).toBeObservable(
+      cold('(abcd)', {
         a: LayersActions.initializeEstimateTree(),
         b: AnnotationsActions.updateCurrentAdderOrElevationValue(null),
         c: ItemManagerActions.clearSelectedFavorite(),
+        d: ProjectsActions.selectProject(projectId),
       })
     );
   });
 
-  it('should redirect to takeoff-options when the duplicateEstimateSuccess action is dispatched', () => {
+  it('should redirect to takeoff-options when the createEstimateJobSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: HcuiEstimateActions.duplicateEstimateSuccess({ duplicateEstimateInformation: <any>{} }) });
+    actions$ = hot('--a', {
+      a: HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: <any>{ estimate: <any>{ projectId: '12' } },
+      }),
+    });
 
     const subject = TestBed.inject(OrchestrationEffects);
-    subject.duplicateEstimateSuccess$.subscribe();
+    subject.createEstimateJobSuccess$.subscribe();
     getTestScheduler().flush();
 
     expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });

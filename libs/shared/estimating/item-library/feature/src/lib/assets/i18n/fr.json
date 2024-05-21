@@ -1,4 +1,13 @@
 {
+  "importItems": {
+    "title": "Importer des articles",
+    "description": "Importer des éléments externes dans la bibliothèque d'éléments. Un seul fichier est autorisé.",
+    "uploadAreaDragFileHereMessage": "Faites glisser un fichier ici ou ",
+    "uploadAreaBrowseMessage": "parcourez-le",
+    "uploadAreaUploadMessage": " pour le télécharger",
+    "cancel": "Annuler",
+    "import": "Importation"
+  },
   "columns": {
     "description": {
       "caption": "Description de l'article",
@@ -8,7 +17,10 @@
     "itemType": "Type d'article",
     "size": "Taille",
     "manufacturer": "Fabricant",
-    "price": "Prix",
+    "price": {
+      "caption": "Prix",
+      "maxRangeError": "Le prix doit être compris entre 0.00 et 99999.00"
+    },
     "laborHours": "Main d'œuvre",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {

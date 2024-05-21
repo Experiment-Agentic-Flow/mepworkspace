@@ -26,8 +26,8 @@ import {
 } from 'devextreme-angular';
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
-import { DxoLabelModule } from 'devextreme-angular/ui/nested';
-import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
+import { DxoItemDraggingModule, DxoLabelModule } from 'devextreme-angular/ui/nested';
+import { RotateElementComponent } from './rotate-element/rotate-element.component';
 import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
@@ -94,8 +94,11 @@ import { AddNewSpecificationComponent } from './components/add-new-specification
 import { ProjectDataComponent } from './components/add-family-information/project-data/project-data-component';
 import { SysqueTextButtonModule } from '../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button.module';
 import { AssignProjectParameterValuesComponent } from './components/assign-project-parameter-values/assign-project-parameter-values.component';
+import { ConduitHangerTabComponent } from './components/conduit-hanger/conduit-hanger-tab.component';
+import { ConduitHangerAttributesComponent } from './components/conduit-hanger/conduit-hanger-attributes/conduit-hanger-attributes.component';
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
-
+import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
+import { ConduitFamilyInformation } from './components/add-family-information/conduit-family-information/conduit-family-information.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -125,13 +128,14 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     DxDataGridModule,
     DxListModule,
     DxRadioGroupModule,
-    SysqueTextButtonModule
+    SysqueTextButtonModule,
+    DxoItemDraggingModule
   ],
   declarations: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
     ElectricalToolbeltComponent,
-    RotateSegmentComponent,
+    RotateElementComponent,
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,
@@ -175,7 +179,7 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     ConduitSettingsElevationTagComponent,
     ConduitSettingsItemNumberTagComponent,
     ConduitSettingsSizeTagComponent,
-    ConduitSettingsSpoolTagComponent,    
+    ConduitSettingsSpoolTagComponent,
     CircuitParameterContainerComponent,
     CircuitFilterComponent,
     ConduitFilterComponent,
@@ -190,13 +194,17 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
+    ConduitHangerTabComponent,
+    ConduitHangerAttributesComponent,
     AddProjectParameterComponent,
+    ImportSystemsComponent,
+    ConduitFamilyInformation
   ],
   exports: [
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
     ElectricalToolbeltComponent,
-    RotateSegmentComponent,
+    RotateElementComponent,
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,
@@ -250,7 +258,10 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
-    AddProjectParameterComponent
+    AddProjectParameterComponent,
+    ConduitHangerTabComponent,
+    ConduitHangerAttributesComponent,
+    ImportSystemsComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

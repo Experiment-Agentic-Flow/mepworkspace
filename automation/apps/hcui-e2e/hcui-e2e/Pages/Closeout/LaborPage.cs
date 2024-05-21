@@ -13,6 +13,7 @@ namespace hcui_e2e.Pages.Closeout
     #region By locators
     private By _byDirectLaborButton = By.Id("crewRateBtn");
     private By _byBreakdownFactoringButton = By.Id("breakBtn");
+    private By _byIndirectLaborButton = By.Id("btnIndirectLaborStart");
     #endregion By locators
 
     #region methods 
@@ -27,6 +28,12 @@ namespace hcui_e2e.Pages.Closeout
       WaitHelper.WaitUntilElementToBeClickable(_byBreakdownFactoringButton);
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byBreakdownFactoringButton);
+    }
+    public void ClickIndirectLabor()
+    {
+      WaitHelper.WaitUntilElementToBeClickable(_byIndirectLaborButton);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byIndirectLaborButton);
     }
     public bool IsDirectLaborButtonVisible() => ActionsHelper.IsElementVisible(_byDirectLaborButton);
 

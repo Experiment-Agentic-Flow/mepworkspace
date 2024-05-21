@@ -14,11 +14,9 @@ export interface IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
@@ -36,23 +34,18 @@ export interface IFeatureToggle {
   Twine_LaborRate: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
-  CX_Distributor_Management_UK: boolean;
-  TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
-  CX_Distributor_Management_NAMech: boolean;
-  TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -61,11 +54,13 @@ export interface IFeatureToggle {
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
-  TruEst_DEV_TopazExtendedAttributes: boolean;
   TruEst_LC_DrawingVersioning: boolean;
+  TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
+  TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -85,11 +80,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_AddersElevation: boolean;
   TruEst_LineItemAttachments: boolean;
   TruEst_LC_SymbolPoints: boolean;
-  CX_Distributor_Management: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_LC_AreaAnnotation: boolean;
-  TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_LC_MultiPageRuns: boolean;
@@ -109,8 +102,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_Alternates: boolean;
-  CX_Distributor_Management_UK: boolean;
-  TruEst_CX_Supplier_Pricing_UK: boolean;
   TruEst_HCUI_ClearLocalStorage: boolean;
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
@@ -121,7 +112,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LiveCount_Models: boolean;
-  TruEst_DEV_Alternates: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
@@ -129,8 +119,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
-  CX_Distributor_Management_NAMech: boolean;
-  TruEst_CX_Supplier_Pricing_NAMech: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
@@ -139,11 +127,13 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   CT_TrimbleCreatorReplacement: boolean;
-  TruEst_DEV_TopazExtendedAttributes: boolean;
   TruEst_LC_DrawingVersioning: boolean;
+  TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
+  TruEst_DEV_MigrateLegacyItems: boolean;
+  TruEst_Calculations_State_Machine: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -163,11 +153,9 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_AddersElevation: false,
   TruEst_LineItemAttachments: false,
   TruEst_LC_SymbolPoints: false,
-  CX_Distributor_Management: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_LC_AreaAnnotation: false,
-  TruEst_CX_Supplier_Pricing: false,
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_LC_MultiPageRuns: false,
@@ -187,8 +175,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_Alternates: false,
-  CX_Distributor_Management_UK: false,
-  TruEst_CX_Supplier_Pricing_UK: false,
   TruEst_HCUI_ClearLocalStorage: false,
   SX_DEV_CreateBOM: false,
   SX_DistributorPortal: false,
@@ -199,7 +185,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
   LiveCount_Models: false,
-  TruEst_DEV_Alternates: false,
   TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
@@ -207,8 +192,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
   TruEst_DEV_SaveEditedAssembly: false,
-  CX_Distributor_Management_NAMech: false,
-  TruEst_CX_Supplier_Pricing_NAMech: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
@@ -217,9 +200,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ItemLibraryNew: false,
   TruEst_DEV_NewCompanyWBSPage: false,
   CT_TrimbleCreatorReplacement: false,
-  TruEst_DEV_TopazExtendedAttributes: false,
   TruEst_LC_DrawingVersioning: false,
+  TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
+  TruEst_DEV_MigrateLegacyItems: false,
+  TruEst_Calculations_State_Machine: false
 };

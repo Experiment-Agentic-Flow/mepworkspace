@@ -21,10 +21,17 @@ import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
   let fixture: ComponentFixture<AddFittingPanelFrameComponent>;
+  let electricalStateService = <SysQueStateService>(<unknown>{
+    updateSrcProperty: jest.fn(),
+    updateProperty: jest.fn(),
+    setElectricalState: jest.fn(),
+    electricalState$: of({}).pipe(() => of({})),
+  });
   let mockFacade = {
     getAddFittingState: jest.fn().mockReturnValue(new SysqueElectricalState()),
     updateLocalStorage: jest.fn(),
@@ -43,12 +50,19 @@ describe('AddFittingPanelFrameComponent', () => {
     checkIfClearanceTypeMatchForBothSystems: jest.fn().mockReturnValue(false),
     checkForDuplicateItems: jest.fn().mockReturnValue([]),
     getReplaceItemsUpdate: jest.fn().mockReturnValue([]),
+    getTooltipItemInfo: jest.fn(),
+    getDockedState: jest.fn(),
   };
   let mockSelectSystemFacade = {
     selectManageMode: jest.fn().mockReturnValue(of(false)),
     getSystemState: jest.fn().mockReturnValue({ selectedSystem: 'test' }),
   };
-  let mockCategoryScopeFacade = {};
+  let mockCategoryScopeFacade = {
+    windowKey: {
+      next: jest.fn(),
+    },
+    registerControllers: jest.fn(),
+  };
   let cdr = {
     detectChanges: jest.fn(),
   };
@@ -99,6 +113,8 @@ describe('AddFittingPanelFrameComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    centerRadius: '',
+    height: '',
   };
 
   const item2: Item = {
@@ -147,6 +163,8 @@ describe('AddFittingPanelFrameComponent', () => {
     descriptionType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    centerRadius: '',
+    height: '',
   };
 
   beforeEach(async () => {
@@ -166,29 +184,11 @@ describe('AddFittingPanelFrameComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AddFittingPanelFrameComponent);
     component = fixture.componentInstance;
-    component.defaultCategory = 'test';
+    component.selectedCategory = 'test';
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should update local storage on value change', () => {
-    component.menuItems = [
-      { label: 'test', disabled: false },
-      { label: 'test', disabled: false },
-      { label: 'test', disabled: false },
-    ];
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
-    component.onValueChanged({ value: 'test', event: { key: 'test' } });
-    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.ADD_FITTING_SYSTEM_STATE,
-      component.addFittingState
-    );
   });
 
   it('should update local storage on beforeunload', () => {
@@ -208,39 +208,103 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(mockFacade.resetFittingModeState).toHaveBeenCalled();
   });
 
-  it('should not update state if value is empty', () => {
-    component.onCategoryChanged({ value: undefined, event: undefined });
-    expect(component.addFittingState.selectedCategory).toBe('');
-    expect(component.addFittingState.fittingList).toEqual([]);
+  it('should not update fittings list or selected category if e.value or e.event is undefined', () => {
+    const event = { value: undefined, event: {} };
+    component.addFittingState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: false,
+      showNonStandard: false,
+      cableTrayNumberText: [], 
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    component.categoryMenuItems = [{}, { disabled: false }];
+    component.electricalCategoryNames = ['category'];
+    component.updateState = jest.fn();
+
+    component.onCategoryChanged(event);
+
+    expect(mockFacade.notifyGetFittingsListAction).not.toHaveBeenCalled();
+    expect(electricalStateService.updateProperty).not.toHaveBeenCalled();
+    expect(component.updateState).not.toHaveBeenCalled();
   });
 
-  it('should update state and get fittings list if value is defined', () => {
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
-    const testValue = 'test';
-    const testFittingsList = [];
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
-    component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
-    expect(mockFacade.notifyGetFittingsListAction).toHaveBeenCalledWith(
-      component.addFittingState.selectedSystem,
-      testValue
-    );
-    expect(component.addFittingState.selectedCategory).toEqual(testValue);
-    expect(component.addFittingState.fittingList).toEqual(testFittingsList);
+  it('should disable category menu item if selected category is in electricalCategoryNames', () => {
+    const event = { value: 'category', event: {} };
+    const fittingsList = ['fitting1', 'fitting2'];
+    component.addFittingState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: false,
+      showNonStandard: false,
+      cableTrayNumberText: [], 
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    component.categoryMenuItems = [{}, { disabled: false }];
+    component.electricalCategoryNames = ['category'];
+    component.updateState = jest.fn();
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
+
+    component.onCategoryChanged(event);
+
+    expect(component.categoryMenuItems[1].disabled).toBe(true);
   });
 
-  it('should update tooltipItems for each item in fittings list', () => {
-    const testValue = 'test';
-    const testFittingsList = [{ tooltipItems: ['item1', 'item2'] }, { tooltipItems: ['item1', 'item2'] }];
-    const testTooltipItems = ['item1', 'item2'];
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(testFittingsList);
-    component.onCategoryChanged({ value: testValue });
-    testFittingsList.forEach((item) => {
-      expect(item.tooltipItems).toEqual(testTooltipItems);
-    });
+  it('should not disable category menu item if selected category is not in electricalCategoryNames', () => {
+    const event = { value: 'newCategory', event: {} };
+    const fittingsList = ['fitting1', 'fitting2'];
+    component.addFittingState = {
+      selectedSystem: 'system',
+      selectedCategory: 'categoryTest',
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: false,
+      showNonStandard: false,
+      cableTrayNumberText: [], 
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    component.categoryMenuItems = [{}, { disabled: false }];
+    component.electricalCategoryNames = ['category'];
+    component.updateState = jest.fn();
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
+
+    component.onCategoryChanged(event);
+
+    expect(component.categoryMenuItems[1].disabled).toBe(false);
   });
 
   it('should handle "Create Category" category context menu item', () => {
@@ -334,9 +398,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,        
+        isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
       {
         isCancel: false,
@@ -346,9 +410,9 @@ describe('AddFittingPanelFrameComponent', () => {
         srcSystemName: 'System1',
         destSystemName: 'System2',
         category: 'Ladder Cable Tray',
-        isDuplicate: false,        
+        isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const testEvent = new StorageEvent('storage', {
@@ -370,7 +434,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should update addFittingState if event key matches', () => {
     const state = new SysqueElectricalState();
     const testEvent = new StorageEvent('storage', {
-      key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify(state),
     });
     component.storageEventListener(testEvent);
@@ -379,7 +443,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
     const mockEvent = new StorageEvent('storage', {
-      key: GlobalConstants.ADD_FITTING_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify({ test: 'test' }),
     });
 
@@ -417,6 +481,7 @@ describe('AddFittingPanelFrameComponent', () => {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
     systemActions.forEach((action) => {
@@ -431,83 +496,6 @@ describe('AddFittingPanelFrameComponent', () => {
     });
   });
 
-  it('should set default category and fitting list', (done) => {
-    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
-    const mockFittings = [];
-    component.categoryList$ = of(mockCategories);
-    component.facade.getFittings = jest.fn().mockReturnValue(mockFittings);
-    const spy = jest.spyOn(component.facade, 'updateLocalStorage');
-
-    component.setDefaultCategoryAndFittingList();
-
-    setTimeout(() => {
-      expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
-      expect(component.addFittingState.selectedCategory).toEqual(mockCategories[0].tabName);
-      expect(component.facade.getFittings).toHaveBeenCalledWith(
-        component.addFittingState.selectedSystem,
-        component.addFittingState.selectedCategory
-      );
-      expect(component.addFittingState.fittingList).toEqual(mockFittings);
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, []);
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
-      done();
-    });
-  });
-
-  it('should add storage event listener on ngOnInit', () => {
-    const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
-    const spy = jest.spyOn(component.facade, 'updateLocalStorage');
-
-    component.ngOnInit();
-
-    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
-    expect(component.selectedItems).toEqual([]);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
-    addEventListenerSpy.mockRestore();
-  });
-
-  it('should call getAddFittingState on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(mockFacade.getAddFittingState).toHaveBeenCalled();
-  });
-
-  it('should set systemInfo$ to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.systemInfo$).toBeUndefined();
-  });
-
-  it('should set fittingsList$ to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.fittingsList$).toBeUndefined();
-  });
-
-  it('should set categoryList$ to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.categoryList$).toBeUndefined();
-  });
-
-  it('should set fittingsList to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.fittingsList).toBeUndefined();
-  });
-
-  it('should set system to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.system).toBeUndefined();
-  });
-
-  it('should set defaultCategory to undefined on ngOnInit', () => {
-    component.ngOnInit();
-
-    expect(component.defaultCategory).toBeUndefined();
-  });
   it('show in enclosing folder', () => {
     const item = { id: '1' } as Item;
 
@@ -554,22 +542,18 @@ describe('AddFittingPanelFrameComponent', () => {
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
-    const mockCategories2: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' },
-    ];
+
     component.addFittingState.categoryList = mockCategories1;
     component.addFittingState.selectedCategory = 'category1';
     component.addFittingState.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories1);
     component.onCategoryChanged = jest.fn();
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
 
     component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
 
-    expect(component.addFittingState.selectedCategory).toBe('test3');
+    expect(component.addFittingState.selectedCategory).toBe('category1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test3',
+      value: 'category1',
       event: 'event from storage event listener',
     });
   });
@@ -579,7 +563,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.srcSelectedSystem = 'selectedSystem1';
     component.addFittingState.selectedSystem = 'selectedSystem2';
     const event = new MouseEvent('contextmenu', { bubbles: true });
-    Object.defineProperty(event, 'target', {value: { tagName: 'IMG1' }, enumerable: true});
+    Object.defineProperty(event, 'target', { value: { tagName: 'IMG1' }, enumerable: true });
 
     component.onRightClick(event);
 
@@ -658,7 +642,7 @@ describe('AddFittingPanelFrameComponent', () => {
         category: 'Ladder Cable Tray',
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
@@ -784,7 +768,7 @@ describe('AddFittingPanelFrameComponent', () => {
         category: 'Ladder Cable Tray',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     component.srcSelectedSystem = 'System1';
