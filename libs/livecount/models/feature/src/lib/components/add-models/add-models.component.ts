@@ -1,18 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { StateService } from '../../application-services/state.service';
-import { BehaviorSubject, combineLatest } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
-import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
-import { MODEL_3D_ACCEPTED_FILE_EXTENSIONS, Model3D } from '@hcworkspace/livecount/models/model';
+import { Component, EventEmitter, Output} from '@angular/core';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import {
-  excludeFilesAndEmptyFoldersAndSortByName,
-  mapToConnectFileOrFolderItems,
-} from '@hcworkspace/shared/platform/project-files/util';
-import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -22,128 +11,89 @@ import { featureScopeName } from '../../transloco.scope';
 export class AddModelsComponent {
   @Output() close = new EventEmitter();
 
-  readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
-  readonly activeFolderId$ = new BehaviorSubject<string>('');
-  readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
-  selectedEstimateId: string;
-  selectedEstimateName: string;
-  selectedProjectId: string;
-  selectedCustomerId: string;
-  rootFolderId: string;
-  fileName: string;
+  isSelectModelModalVisible: boolean = true;
+  isSelectItemTypesModalVisible = false;
+  isSelectPropertiesModalVisible: boolean = false;
+  selectedModelDetails: {
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  };
+  selectedItemTypes: string[] = [];
 
-  readonly modelsFilesOrFolders$ = combineLatest([
-    this.stateService.filesAndFolders$,
-    this.stateService.selectedProject$,
-  ]).pipe(
-    map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+  constructor(private modelsFacade: ModelsFacade) {}
 
-      const rootFolder = <ConnectFileOrFolderItem>{
-        id: selectedProject.rootId,
-        name: selectedProject.name,
-        parentId: undefined,
-        type: FOLDER_TYPE,
-        selected: false,
-        icon: './assets/shared/images/folder-project.svg',
-        expanded: true,
-      };
-      fileOrFolderItems.push(rootFolder);
+  toggleAddModelModal() {
+    this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
+    this.close.emit();
+  }
 
-      const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
-        if (fileOrFolder.type === FILE_TYPE) {
-          const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
-          return MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
-        } else {
-          return true;
+  toggleSelectItemTypesModal() {
+    this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
+    this.close.emit();
+  }
+
+  continueToAddItemTypes(selectedModelDetails: {
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  }) {
+    this.toggleAddModelModal();
+    this.toggleSelectItemTypesModal();
+    this.selectedModelDetails = selectedModelDetails;
+  }
+
+  addModel(selectedProperties: string[]) {
+    this.toggleSelectItemTypesModal();
+    Promise.all(this.selectedModelDetails.allFilesPromises)
+      .then((files) => {
+        if (files.length > 0) {
+          files.forEach((file) => {
+            let base64data: string;
+            const fileReader = new FileReader();
+            fileReader.readAsDataURL(file.blob);
+            fileReader.onloadend = () => {
+              base64data = fileReader.result as string;
+              const model: AddModelDetails = {
+                id: Guid.create().toString(),
+                connectFileId: file.connectFileId,
+                name: file.fileName,
+                thumbnailPath: base64data,
+                status: '0',
+                createdDate: new Date().toUTCString(),
+                estimateId: this.selectedModelDetails.selectedEstimateId,
+                projectId: this.selectedModelDetails.selectedProjectId,
+                customerId: this.selectedModelDetails.selectedCustomerId,
+                itemTypes: this.selectedItemTypes,
+                modelProperties: selectedProperties,
+              };
+              this.modelsFacade.addModel(model);
+            };
+          });
         }
+      })
+      .catch((error) => {
+        console.log(error);
       });
-
-      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
-    })
-  );
-
-  constructor(
-    private readonly stateService: StateService,
-    private readonly modelsFacade: ModelsFacade,
-    private readonly modelsService: ModelsService,
-    private translocoService: TranslocoService
-  ) {
-    this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
-
-    this.stateService.customerId$.pipe(take(1)).subscribe((customerId) => {
-      this.selectedCustomerId = customerId;
-    });
-
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      this.selectedEstimateName = selectedEstimate.name;
-      this.selectedEstimateId = selectedEstimate.id;
-    });
-
-    this.stateService.selectedProject$.pipe(takeUntilDestroyed()).subscribe((selectedProject) => {
-      this.selectedProjectId = selectedProject.id;
-      this.stateService.getFilesAndFolders();
-      this.rootFolderId = selectedProject.rootId;
-    });
   }
 
-  onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {
-    const selectedFileIds = files.filter((file) => file.type === FILE_TYPE).map((file) => file.id);
-    this.selectedFileIds$.next(selectedFileIds);
+  continueToAddProperties(selectedItemTypes: string[]) {
+    this.toggleSelectItemTypesModal();
+    this.toggleSelectPropertiesModal();
+    this.selectedItemTypes = selectedItemTypes;
   }
-
-  cancelAddModelsModal() {
+  toggleSelectPropertiesModal() {
+    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
     this.close.emit();
-  }
-
-  addModel() {
-    this.close.emit();
-
-    this.modelsFilesOrFolders$
-      .pipe(
-        withLatestFrom(this.selectedFileIds$),
-        map(([modelsFilesOrFolders, selectedFileIds]) => {
-          return modelsFilesOrFolders.filter((file) => selectedFileIds.includes(file.id));
-        }),
-        take(1),
-        filter((files) => files.length > 0)
-      )
-      .subscribe((selectedFiles) => {
-        const allFilesPromises = selectedFiles.map((file) => {
-          const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
-            return { blob, fileName: file.name, connectFileId: file.id };
-          });
-          return filePromise;
-        });
-
-        Promise.all(allFilesPromises)
-          .then((files) => {
-            if (files.length > 0) {
-              files.forEach((file) => {
-                let base64data: string;
-                const fileReader = new FileReader();
-                fileReader.readAsDataURL(file.blob);
-                fileReader.onloadend = () => {
-                  base64data = fileReader.result as string;
-                  const model: Model3D = {
-                    id: Guid.create().toString(),
-                    connectFileId: file.connectFileId,
-                    name: file.fileName,
-                    thumbnailPath: base64data,
-                    status: '0',
-                    createdDate: new Date().toUTCString(),
-                    estimateId: this.selectedEstimateId,
-                    projectId: this.selectedProjectId,
-                    customerId: this.selectedCustomerId,
-                  };
-                  this.modelsFacade.addModel(model);
-                };
-              });
-            }
-          })
-          .catch((error) => {
-            console.log(error);
-          });
-      });
   }
 }

@@ -1,0 +1,24 @@
+{
+  "saveOverlayModal": {
+    "saveOverlayUniqueName": "Veuillez entrer un nom unique"
+  },
+  "savedOverlays": {
+    "title": "Superpositions enregistrées",
+    "view": "Voir",
+    "name": "Nom"
+  },
+  "overlaySettings": {
+    "title": "Paramètres de superposition",
+    "color": "Couleur",
+    "hide": "Masquer",
+    "transparency": "Transparence"
+  },
+  "exportOverlayPopup": {
+    "title": "Exporter la superposition",
+    "description": "Vous trouverez ci-dessous une liste de TOUTES les superpositions contenues dans ce travail. Sélectionnez-en une ou plusieurs pour les exporter.",
+    "exportErrorMessage": "Une ou plusieurs superpositions n'ont pas pu être téléchargés. Veuillez réessayer.",
+    "exportButton": "Exporter",
+    "cancelButton": "Annuler"
+  }
+}
+

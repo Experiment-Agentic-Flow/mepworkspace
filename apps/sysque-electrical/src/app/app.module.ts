@@ -50,22 +50,8 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import {
-  BackendService,
-  PanelDataService,
-  BuildingDataApiService,
-  CurateSearchService,
-  DataInitializerService,
-  LocalStorageService,
-  SystemStateManager,
-  AnnotationSettingsService,
-  AnnotationSettingsLabelsManager,
-  FittingTreeViewService,
-} from '@hcworkspace/sysque/toolbelt/utils';
-import {
-  ConfigurationLocationKey,
-  ConfigurationLocationReducer,
-} from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService, AnnotationSettingsLabelsManager, FittingTreeViewService,ProjectDataService } from '@hcworkspace/sysque/toolbelt/utils';
+import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
 import { ConfigurationLocationFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-facade';
@@ -122,6 +108,7 @@ import { FamilyInformationService } from 'libs/sysque/toolbelt/utils/src/lib/sys
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
 import { IMPORT_SYSTEMS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-systems/import-systems-facade';
+import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @NgModule({
   declarations: [AppComponent],
@@ -185,6 +172,8 @@ import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state
         AnnotationSettingsLabelsManager,
         FittingTreeViewService,
         FamilyInformationService,
+        ProjectDataService,
+        SysQueStateService,
         { provide: CURATE_SEARCH_FACADE_TOKEN, useClass: CurateSearchFacade },
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useClass: ConfigurationLocationFacade },
         { provide: FITTING_TREE_VIEW_FACADE_TOKEN, useClass: FittingTreeViewFacade },
