@@ -18,7 +18,7 @@ export class SystemManagerDialog implements PopupDialog {
     (sysquePopupConfig.data as SystemManagerInfo).exportButton = GlobalConstants.ExportButton;
     (sysquePopupConfig.data as SystemManagerInfo).cancelRequestButton = GlobalConstants.CancelRequestButton;
     sysquePopupConfig.width = 900;
-    sysquePopupConfig.height = 750;
+    sysquePopupConfig.height = 780;
     sysquePopupConfig.componentTitle = GlobalConstants.SYSTEM_MANAGER_DIALOG;
     sysquePopupConfig.visible = true;
   }
