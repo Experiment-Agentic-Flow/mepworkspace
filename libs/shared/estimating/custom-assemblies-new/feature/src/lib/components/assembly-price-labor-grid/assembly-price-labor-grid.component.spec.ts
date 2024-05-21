@@ -43,6 +43,7 @@ describe('AssemblyPriceLaborGridComponent', () => {
   };
 
   beforeEach(async () => {
+
     await TestBed.configureTestingModule({
       imports: [AssemblyPriceLaborGridComponent],
       providers: [

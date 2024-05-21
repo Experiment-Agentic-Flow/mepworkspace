@@ -31,7 +31,6 @@ describe('SystemManagerFacade', () => {
 
   beforeEach(() => {
     backendService = {
-      onShowWindow: jest.fn(),
       changeDialogHeight: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),

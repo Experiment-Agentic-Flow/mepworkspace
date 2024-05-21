@@ -45,12 +45,6 @@ describe('BackendService', () => {
     expect(service.popupRoutingValue).toEqual('');
   });
 
-  it('should call sendRequest with "ShowWindow" when onShowWindow is called', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.onShowWindow();
-    expect(spy).toHaveBeenCalledWith('ShowWindow');
-  });
-
   it('should send close popup notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.sendClosePopupAction();
