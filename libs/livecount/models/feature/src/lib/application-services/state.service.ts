@@ -10,6 +10,8 @@ export abstract class StateService {
   abstract filesAndFolders$: Observable<FSObject[]>;
   abstract selectedEstimate$: Observable<Estimate>;
   abstract documentManagerRouteLink: string;
+  abstract model3DProperties$: Observable<string[]>;
+
 
   abstract getFilesAndFolders();
 }

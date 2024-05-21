@@ -4,6 +4,16 @@ import { MockService } from 'ng-mocks';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: (options) => {
+      return options;
+    },
+  };
+});
+
+
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
