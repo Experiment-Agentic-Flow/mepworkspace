@@ -75,7 +75,6 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
-  summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
   toolsURI: '',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:

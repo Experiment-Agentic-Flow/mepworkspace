@@ -26,7 +26,7 @@ export class AssemblySearchService {
   assemblyClassifications(classification: string, searchOptions: AssemblySearchFilter) {
     const pageNumber = 1;
     const pageSize = 1000;
-    const url = `${this.topazAssembliesURI}/AssemblyClassifications?classifyBy=${classification}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    const url = `${this.topazAssembliesURI}/AssemblyClassifications?classifyBy=${classification}&pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
     return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
   }
 
