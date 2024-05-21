@@ -9,10 +9,9 @@ import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-cell-validation
+    <mep-custom-cell-template
       [extensionMethods]="extensionMethods"
-      [isGroupingApplied]="isGroupingApplied"
-    ></mep-cell-validation>
+    ></mep-custom-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -24,7 +23,7 @@ class WrapperComponent {
 @Component({ selector: 'svg-icon', template: '' })
 class SvgIconComponentStub {}
 
-describe('CellValidationComponent', () => {
+describe('CustomCellTemplateComponent', () => {
   let component: WrapperComponent;
   let fixture: ComponentFixture<WrapperComponent>;
 
@@ -39,13 +38,11 @@ describe('CellValidationComponent', () => {
           },
         }),
         DxDataGridModule,
-        DxTooltipModule,
       ],
       declarations: [
         CustomCellTemplateComponent,
         DxTemplateTestDoubleDirective,
         WrapperComponent,
-        SvgIconComponentStub,
       ],
     }).compileComponents();
   });

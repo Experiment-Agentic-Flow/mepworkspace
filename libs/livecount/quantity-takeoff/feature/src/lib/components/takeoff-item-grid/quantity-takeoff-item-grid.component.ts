@@ -403,31 +403,34 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.setUpToolbarOptions();
   }
 
-  onCellPrepared(e: any) {
+  private onCellPrepared(e: any) {
+    let rowData = e.row.data;
     if (!!e.row && e.row.isExpanded) {
       if (
         !this.isGetElementsCallTriggered &&
-        (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === e.row.data.id) === -1 ||
-          !e.row.data.elementsList)
+        (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1 ||
+          !rowData.elementsList)
       ) {
-        this.quantityTakeoffItemExpandedList.push({ id: e.row.data.id, isExpanded: true });
+        if (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1) {
+          this.quantityTakeoffItemExpandedList.push({ id: rowData.id, isExpanded: true });
+        }
         this.isGetElementsCallTriggered = true;
         //Takeoff Element Grid Data Fetch Call
-        this.getDataSourceWithParentIdConfiguration(e.row.data.id)
+        this.getDataSourceWithParentIdConfiguration(rowData.id)
           .load()
           .then((data) => {
             this.isGetElementsCallTriggered = false;
-            this.takeoffItems.items().find((item) => item.id === e.row.data.id).elementsList = data;
+            this.takeoffItems.items().find((item) => item.id === rowData.id).elementsList = data;
           });
       } else {
-        this.quantityTakeoffItemExpandedList.find((item) => item.id === e.row.data.id).isExpanded = true;
+        this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = true;
       }
     } else if (
       !!e.row &&
       !e.row.isExpanded &&
-      this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === e.row.data.id) !== -1
+      this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) !== -1
     ) {
-      this.quantityTakeoffItemExpandedList.find((item) => item.id === e.row.data.id).isExpanded = false;
+      this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = false;
     }
   }
 
@@ -591,7 +594,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   };
 
-  updatedCurrentGridStateInfo() {
+  private updatedCurrentGridStateInfo() {
     //update the visible width of the columns in the current grid state Info
     let girdState = { ...this.currentGridStateInfo } as any;
     let modifiedColumns = girdState.columns.map((col) => {
