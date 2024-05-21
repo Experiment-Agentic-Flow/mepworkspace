@@ -38,6 +38,15 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assem
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: (options) => {
+      return options;
+    },
+  };
+});
+
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let customAssembliesApi: CustomAssembliesApi;
