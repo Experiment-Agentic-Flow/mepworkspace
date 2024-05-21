@@ -75,6 +75,8 @@ export class GlobalConstants {
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
   static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  static PROJECT_PARAMS: string = 'projectParams';
+  static UPDATE_PROJECT_PARAMS_SIZES: string = 'updateAssignParametersSizesState';
 
   //#region Annotation Settings data
 
@@ -251,6 +253,9 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
   public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
   public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
+  public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
+  public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
+  public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
 
   //#endregion
 
