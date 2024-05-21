@@ -1051,56 +1051,6 @@ describe('SystemManagerComponent', () => {
     expect(component.specificMenuSystems[1].selected).toBeTruthy();
   });
 
-  it('should get position from visibleInvisibleSystems when allSystemsSelected is true', () => {
-    const systems: SystemManagerRowVm[] = [
-      {
-        label: 'system 1',
-        order: '1',
-        switchValue: false,
-        index: '0',
-        shape: 'Conduit',
-      },
-      {
-        label: 'system 2',
-        order: '2',
-        switchValue: false,
-        index: '1',
-        shape: 'Conduit',
-      },
-    ];
-    component.allSystemsSelected = true;
-    component.visibleInvisibleSystems = systems;
-
-    const position = component.getPosition('1');
-
-    expect(position).toBe(1);
-  });
-
-  it('should get position from specificMenuSystems when allSystemsSelected is false', () => {
-    const systems: SystemManagerRowVm[] = [
-      {
-        label: 'system 1',
-        order: '1',
-        switchValue: false,
-        index: '0',
-        shape: 'Conduit',
-      },
-      {
-        label: 'system 2',
-        order: '2',
-        switchValue: false,
-        index: '1',
-        shape: 'Conduit',
-      },
-    ];
-    component.allSystemsSelected = false;
-    component.specificMenuSystems = systems;
-
-    const position = component.getPosition('0');
-
-    expect(position).toBe(0);
-  });
-
   it('should set selected and switchValue properties of system in visibleInvisibleSystems to true', () => {
     const systems: SystemManagerRowVm[] = [
       {
@@ -1159,5 +1109,91 @@ describe('SystemManagerComponent', () => {
 
     expect(component.specificMenuSystems[0].selected).toBeTruthy();
     expect(component.specificMenuSystems[0].switchValue).toBeFalsy();
+  });
+
+  it('should return "banded-background-selected" when position is odd and row is selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    const result = component.getRowClass({ index: '1', selected: true });
+
+    expect(result).toBe('banded-background-selected');
+  });
+
+  it('should return "banded-background-unselected" when position is odd and row is not selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    const result = component.getRowClass({ index: '1', selected: false });
+
+    expect(result).toBe('banded-background-unselected');
+  });
+
+  it('should return "unbanded-background-selected" when position is even and row is selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    const result = component.getRowClass({ index: '2', selected: true });
+
+    expect(result).toBe('unbanded-background-selected');
+  });
+
+  it('should return "unbanded-background-unselected" when position is even and row is not selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    const result = component.getRowClass({ index: '2', selected: false });
+
+    expect(result).toBe('unbanded-background-unselected');
   });
 });
