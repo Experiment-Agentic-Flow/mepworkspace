@@ -20,10 +20,11 @@ describe('ItemSizeComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        FormsModule, ReactiveFormsModule
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [ItemSizeComponent, MockComponent(NgSelectComponent), NgOptionStubComponent],
     }).compileComponents();
@@ -178,7 +179,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when the selected size is set', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.selectedSize = 'size-a';
       fixture.componentInstance.registerOnChange(onChangeSpy);
@@ -231,19 +232,13 @@ describe('ItemSizeComponent', () => {
       const sizeThreePlaceholder = fixture.debugElement.query(By.css(`[data-test-input-sizes='sizeThree']`))
         .nativeElement as HTMLTextAreaElement;
 
-      expect(sizeOnePlaceholder.placeholder).toEqual(
-        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
-      );
-      expect(sizeTwoPlaceholder.placeholder).toEqual(
-        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
-      );
-      expect(sizeThreePlaceholder.placeholder).toEqual(
-        'sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder'
-      );
+      expect(sizeOnePlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder');
+      expect(sizeTwoPlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder');
+      expect(sizeThreePlaceholder.placeholder).toEqual('sharedEstimatingUserInterfaceContent.itemSize.sizePlaceholder');
     });
 
     it('should fire the onChange event when sizeOne is added', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = [];
@@ -257,7 +252,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when sizeOne is changed', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-a'];
@@ -271,7 +266,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when sizeTwo is added', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1'];
@@ -285,7 +280,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when sizeTwo is changed', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1', 'size-2'];
@@ -299,7 +294,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when sizeThree is added', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1', 'size-2'];
@@ -313,7 +308,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when sizeThree is changed', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1', 'size-2', 'size-3'];
@@ -327,7 +322,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when clear button for sizeOne is clicked', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1'];
@@ -341,7 +336,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when clear button for sizeTwo is clicked', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1', 'size-2'];
@@ -355,7 +350,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onChange event when clear button for sizeThree is clicked', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.isEditable = true;
       fixture.componentInstance.sizeDimensions = ['size-1', 'size-2', 'size-3'];
@@ -398,7 +393,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onTouch event when size selection is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
@@ -409,7 +404,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onTouch event when sizeOne is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
@@ -420,7 +415,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onTouch event when sizeTwo is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
@@ -431,7 +426,7 @@ describe('ItemSizeComponent', () => {
     });
 
     it('should fire the onTouch event when sizeThree is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
