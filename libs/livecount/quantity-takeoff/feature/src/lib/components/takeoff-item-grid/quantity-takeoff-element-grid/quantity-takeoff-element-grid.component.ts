@@ -34,19 +34,25 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   selectedRow: QuantityTakeoffItem;
   rowSelector: string = 'rowSelector';
   private _quantityElementsData: any[];
+  private _gridState: any;
 
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
-  @Input() gridState: any;
+  @Input() set gridState(state: any) {
+    this._gridState = state;
+    this.elementGrid.dxGrid?.instance.state(state);
+    this.elementGrid.dxGrid?.instance.refresh();
+    state.columns.forEach((col) => {
+      this.elementGrid.dxGrid?.instance.columnOption(col.dataField, "width", col.visibleWidth);
+    });
+  }
   @Input() set quantityElementsList(value: any[]) {
     this._quantityElementsData = value;
     if (this.elementGrid.dxGrid && this.elementGrid.dxGrid.dataSource instanceof DataSource) {
       this.elementGrid.dxGrid.dataSource = this.buildStore();
     }
-    this.elementGrid.dxGrid?.instance.state(this.gridState);
-    this.elementGrid.dxGrid?.instance.refresh();
   }
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -58,7 +64,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     private quantityTakeoffService: QuantityTakeoffService,
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
     private stateService: StateService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -68,14 +74,18 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngAfterViewInit(): void {
-    this.elementGrid.dxGrid?.instance.state(this.gridState);
+    this.elementGrid.dxGrid?.instance.state(this._gridState);
     this.elementGrid.dxGrid?.instance.refresh();
     this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+    this._gridState.columns.forEach((col) => {
+      this.elementGrid.dxGrid?.instance.columnOption(col.dataField, "width", col.visibleWidth);
+    });
   }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
+  
   setUpGridOptions() {
     const gridColumns = this.gridConfig.getGridColumns();
     this.gridOptions = createGridOptions({

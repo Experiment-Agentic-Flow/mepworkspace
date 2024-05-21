@@ -82,8 +82,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isColumnOptionsChangesPending: boolean;
   updatedVisibleColumnsList: { id: string; text: string }[] = [];
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
-  isGetElementsCallTriggered: boolean;
   selectedEstimateId: string;
+  isGetElementsCallTriggered: boolean;
   quantityTakeoffItemExpandedList: { id: string; isExpanded: boolean }[] = [];
 
   columnsToShow: string[];
@@ -410,8 +410,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   onCellPrepared(e: any) {
     if (!!e.row && e.row.isExpanded) {
       if (
-        this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === e.row.data.id) === -1 &&
-        !e.row.data.elementsList
+        !this.isGetElementsCallTriggered &&
+        (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === e.row.data.id) === -1 ||
+          !e.row.data.elementsList)
       ) {
         this.quantityTakeoffItemExpandedList.push({ id: e.row.data.id, isExpanded: true });
         this.isGetElementsCallTriggered = true;
@@ -425,6 +426,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         //takeoff elements fetch call
         let datasource = this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
         datasource.load().then((data) => {
+          this.isGetElementsCallTriggered = false;
           this.takeoffItems.items().find((item) => item.id === e.row.data.id).elementsList = data;
         });
       } else {
@@ -447,6 +449,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       });
     }
     this.currentGridStateInfo = gridState;
+    this.currentGridStateInfo.columns.forEach((col) => {
+      col.visibleWidth = this.mepGrid.dxGrid.instance.columnOption(col.dataField).visibleWidth;
+    });
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
   }
 
@@ -638,6 +643,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   updateGridState() {
     const gridState = this.selectedView.gridConfig;
+    this.currentGridStateInfo = gridState;
     this.quantityTakeoffManagerFacade.setCurrentGridState(gridState);
     this.mepGrid.dxGrid?.instance.state(gridState);
     this.loadVisibleColumnsDetails();
