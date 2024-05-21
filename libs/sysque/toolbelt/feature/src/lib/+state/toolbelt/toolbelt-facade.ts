@@ -40,10 +40,6 @@ export class ToolbeltFacade implements IToolbeltFacade {
     return this.backendService.messageHandler.sendRequest(message);
   }
 
-  showWindow() {
-    this.backendService.onShowWindow();
-  }
-
   getProcessStatus() {
     this.store.dispatch(getProcessFittingStatus());
   }

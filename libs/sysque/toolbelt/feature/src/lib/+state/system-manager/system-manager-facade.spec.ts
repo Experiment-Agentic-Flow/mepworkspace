@@ -31,7 +31,6 @@ describe('SystemManagerFacade', () => {
 
   beforeEach(() => {
     backendService = {
-      onShowWindow: jest.fn(),
       changeDialogHeight: jest.fn(),
       messageHandler: {
         sendRequest: jest.fn(),
@@ -115,7 +114,7 @@ describe('SystemManagerFacade', () => {
 
     facade.getState();
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
 
   it('should call from backendService sendRequest for saveReorderedSystems', () => {

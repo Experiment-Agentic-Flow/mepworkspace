@@ -42,8 +42,6 @@ export class GlobalConstants {
   public static SELECTED_TAB_CURATE_SEARCH: string = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW: string = 'Tree View';
   public static SYSTEM_INFO: string = 'systemInfo';
-  public static DOCKED_SYSTEM_STATE: string = 'dockedSystemState';
-  public static ADD_FITTING_SYSTEM_STATE: string = 'addFittingSystemState';
   public static ADD_FITTING_INFO: string = 'addToSystemResponse';
   public static MANAGE_MODE_SYSTEM_STATE: string = 'manageModeSystemState';
   public static SYSTEM_CREATION_SUCCESS: string = 'systemCreationSuccess';
@@ -57,6 +55,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
@@ -76,6 +75,8 @@ export class GlobalConstants {
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
   static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  static PROJECT_PARAMS: string = 'projectParams';
+  static UPDATE_PROJECT_PARAMS_SIZES: string = 'updateAssignParametersSizesState';
 
   //#region Annotation Settings data
 
@@ -252,6 +253,9 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
   public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
   public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
+  public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
+  public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
+  public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
 
   //#endregion
 
@@ -352,7 +356,6 @@ export class GlobalConstants {
   public static ChangeHeightAndWidth = 'ChangeHeightAndWidth';
   public static OnApplyButtonClick: string = 'OnApplyButtonClick';
   public static OnToolBeltItemClick: string = 'OnToolBeltItemClick';
-  public static ShowWindow: string = 'ShowWindow';
   public static OnCloseWindow: string = 'OnCloseWindow';
   public static OnClosePopupAction: string = 'OnClosePopupAction';
   public static GetCurateGroups: string = 'GetCurateGroups';
