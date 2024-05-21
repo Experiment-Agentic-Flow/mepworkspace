@@ -10,7 +10,7 @@ import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
@@ -23,6 +23,9 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -36,7 +39,6 @@ describe('AppShellComponent', () => {
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
-  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
   const appShellFacade = {
     updateStorage: jest.fn(),
     initializeData: jest.fn(),
@@ -51,7 +53,7 @@ describe('AppShellComponent', () => {
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
-    sendPopupRoutingAction: jest.fn()
+    sendPopupRoutingAction: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -61,18 +63,18 @@ describe('AppShellComponent', () => {
         ElectricalToolbeltComponent,
         SwitchWithLabelVComponent,
         ShiftSegmentComponent,
-        RotateSegmentComponent,
+        RotateElementComponent,
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
-        SysqueAlertComponent
+        SysqueAlertComponent,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade }
-      ]
+        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+      ],
     }).compileComponents();
   });
 
@@ -127,6 +129,44 @@ describe('AppShellComponent', () => {
 
     component.resolvePopupVisibility(new SysquePopupConfig());
     expect(component.config).toBeTruthy();
+  });
+
+  it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
+    component.emitProcessEnable(true);
+    expect(component.processEnabled).toBe(true);
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertName).toBe(GlobalConstants.ProcessEnabledTitle);
+    expect(component.alertMessage).toBe(GlobalConstants.ProcessEnabledStop);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with AssemblySelected', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with IncorrectStructure', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.IncorrectStructure);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementIncorrectStructure);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with InvalidSelection', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.InvalidSelection);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementInvalidSelection);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with AssemblySelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with FieldFabSelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.FieldFabSelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.ShiftElementFieldFabSelected);
+    expect(component.showElementMovement).toBe(true);
   });
 
   it('should call onDoneAction on onDoneClick call', () => {

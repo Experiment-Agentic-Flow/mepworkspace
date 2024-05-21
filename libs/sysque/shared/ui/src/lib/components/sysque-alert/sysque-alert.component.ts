@@ -10,23 +10,19 @@ import { AlertType } from '../../enums/alert-types';
   templateUrl: './sysque-alert.component.html',
   styleUrls: ['./sysque-alert.component.scss'],
 })
-export class SysqueAlertComponent implements OnInit {
+export class SysqueAlertComponent {
   @Input() message: string;
   @Input() isDissmisible: boolean;
   @Input() alertType: string;
   @Input() isShow: boolean;
   @Input() alertName?: string;
   @Input() showAlertName: boolean;
+  @Input() showOnMultiline?: boolean;
+  @Output() closeButtonClicked = new EventEmitter();
 
   public imagePath: string;
   public classList: string;
   public altText: string;
-
-  @Output() closeButtonClicked = new EventEmitter();
-
-  public ngOnInit(): void {
-    this.alertName = '';
-  }
 
   public onCloseButtonClicked(): void {
     this.closeButtonClicked.emit();
@@ -48,7 +44,6 @@ export class SysqueAlertComponent implements OnInit {
   }
 
   public getClassType(): string {
-    this.alertName = '';
     const alertTypeToClassMap = {
       [AlertType.Success]: 'success msg-single',
       [AlertType.Error]: 'error msg-single',
@@ -58,7 +53,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error msg-multi',
       [AlertType.WarningNextLine]: 'warning msg-multi',
       [AlertType.InfoNextLine]: 'info msg-multi',
-      [AlertType.WarningError]: 'warning msg-single'
+      [AlertType.WarningError]: 'warning msg-single',
     };
 
     const alertImageToClassMap = {
@@ -70,7 +65,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'assets/img/Error.png',
       [AlertType.WarningNextLine]: 'assets/img/warning.png',
       [AlertType.InfoNextLine]: 'assets/img/Information.png',
-      [AlertType.WarningError]: 'assets/img/warning.png'
+      [AlertType.WarningError]: 'assets/img/warning.png',
     };
 
     const alertAltToClassMap = {
@@ -82,7 +77,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error',
       [AlertType.WarningNextLine]: 'warning',
       [AlertType.InfoNextLine]: 'info',
-      [AlertType.WarningError]: 'warning'
+      [AlertType.WarningError]: 'warning',
     };
 
     const alertTypeToModifierName = {
@@ -94,7 +89,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'Failure',
       [AlertType.WarningNextLine]: 'Alert',
       [AlertType.InfoNextLine]: 'Hint',
-      [AlertType.WarningError]: 'Error'
+      [AlertType.WarningError]: 'Error',
     };
 
     const classList = alertTypeToClassMap[this.alertType];
@@ -104,10 +99,10 @@ export class SysqueAlertComponent implements OnInit {
     this.imagePath = imageList;
     this.altText = altList;
     this.classList = `sysque-alert-content ${classList}`;
-    if (!this.alertName) {
+    if (this.alertName === undefined) {
       this.alertName = alertTypeToModifierName[this.alertType];
     }
-    
+
     return this.classList;
   }
 }
