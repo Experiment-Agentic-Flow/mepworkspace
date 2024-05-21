@@ -8,9 +8,8 @@ import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/com
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
 
-export interface IAddFamilyInformationFacade {
-
-    convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
+export interface IAddFamilyInformationFacade {  
+  convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
     convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
     convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
     convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
@@ -23,4 +22,6 @@ export interface IAddFamilyInformationFacade {
     sendClosePopupAction(): void;
 }
 
-export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>('ADD_FAMILY_INFORMATION_FACADE_TOKEN');
+export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(
+  'ADD_FAMILY_INFORMATION_FACADE_TOKEN'
+);

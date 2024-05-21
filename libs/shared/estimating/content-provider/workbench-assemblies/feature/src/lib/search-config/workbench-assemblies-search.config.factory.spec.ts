@@ -1,29 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  ProviderScope,
-  TranslocoService,
-  TranslocoTestingModule,
-  TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { featureScopeName } from '../transloco.scope';
-import { ColumnFactory } from './columns/column.factory';
-import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
+import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import {
+  ProviderScope,
+  TRANSLOCO_SCOPE,
+  TranslocoService,
+  TranslocoTestingModule,
+} from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { featureScopeName } from '../transloco.scope';
+import { ColumnFactory } from './columns/column.factory';
+import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
+
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
-  let licenseFacade: LicenseFacade;
+  let stateService: StateService;
 
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
+    stateService = MockService(StateService, {
+      featureFlag_CT_TrimbleCreatorReplacement$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -32,7 +33,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -49,7 +50,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: LicenseFacade, useValue: licenseFacade }
+        { provide: StateService, useValue: stateService }
       ],
     });
   });
