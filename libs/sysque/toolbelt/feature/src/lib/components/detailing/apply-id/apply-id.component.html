@@ -7,10 +7,11 @@
         placeholder="{{ data.textId }}"
         [disabled]="invalidSelection"
         class="id-input"
+        [ngStyle]="{ width: invalidSelection ? '80%' : '60%' }"
         (input)="onUserInputChanged()"
       />
     </div>
-    <div style="margin-top: 20px; width: 100%">
+    <div style="margin-top: 30px; width: 75%">
       <sysque-alert
         [alertType]="alertType"
         [message]="warningMessage"

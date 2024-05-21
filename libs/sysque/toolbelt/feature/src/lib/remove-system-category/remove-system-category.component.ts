@@ -32,7 +32,6 @@ export class RemoveSystemCategoryComponent {
     this.windowType = this.componentTitle.includes(GlobalConstants.System)
       ? GlobalConstants.System
       : GlobalConstants.Category;
-    this.removeSystemFacade.showWindow();
     this.systemState = this.removeSystemFacade.getSystemState();
     this.data.msgSystemName =
       this.windowType === GlobalConstants.System

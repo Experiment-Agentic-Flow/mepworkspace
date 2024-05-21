@@ -46,6 +46,7 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
+  index : number
 }
 
 export interface ParamSize {
