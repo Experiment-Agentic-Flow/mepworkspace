@@ -41,7 +41,8 @@
               <td>
                 <div class="form-group">
                   <input
-                    [ngClass]="projectParameter.value === 'Multiple values' ? 'form-control clickable' : 'form-control'"
+                    class="form-control"
+                    [ngClass]="{'clickable': setClassForMultipleValueText(projectParameter)}"
                     type="text"
                     value="{{projectParameter.value}}"
                     (keyup)="onParameterValueChange($event,i)"
