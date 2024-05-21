@@ -170,14 +170,15 @@ describe('EstimatesEffects', () => {
     });
 
     it('should call loadAllEstimatesInfoSuccess and set projectName from userProjects and hasAccessToProject on true for all estimates whose project belongs to the user', () => {
+      const date = new Date();
       const estimates = [
         {
           id: 'id1',
           name: 'estimate1',
           projectId: 'project-id1',
           estimatorName: 'name',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          dueDate: date,
+          createdDate: date,
           status: 'Draft',
         },
         {
@@ -185,8 +186,8 @@ describe('EstimatesEffects', () => {
           name: 'estimate2',
           projectId: 'project-id1',
           estimatorName: 'name',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          dueDate: date,
+          createdDate: date,
           status: 'Draft',
         },
       ] as EstimateInfo[];
@@ -207,8 +208,8 @@ describe('EstimatesEffects', () => {
           projectName: 'project1',
           projectId: 'project-id1',
           estimatorName: 'name',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          dueDate: date,
+          createdDate: date,
           status: 'Draft',
           hasAccessToProject: true,
         },
@@ -218,8 +219,8 @@ describe('EstimatesEffects', () => {
           projectName: 'project1',
           projectId: 'project-id1',
           estimatorName: 'name',
-          dueDate: new Date(),
-          createdDate: new Date(),
+          dueDate: date,
+          createdDate: date,
           status: 'Draft',
           hasAccessToProject: true,
         },
