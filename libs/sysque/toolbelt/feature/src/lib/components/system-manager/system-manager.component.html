@@ -67,12 +67,7 @@
             ></dxo-item-dragging>
             <div *dxTemplate="let rowVm of 'item'">
               <div
-              [ngClass]="{
-                'unbanded-background-selected': getPosition(rowVm.index) % 2 !== 0 && rowVm.selected,
-                'unbanded-background-unselected': getPosition(rowVm.index) % 2 !== 0 && !rowVm.selected,
-                'banded-background-selected': getPosition(rowVm.index) % 2 === 0 && rowVm.selected,
-                'banded-background-unselected': getPosition(rowVm.index) % 2 === 0 && !rowVm.selected
-              }"
+              [ngClass]="getRowClass(rowVm)"
               (click)="toggleSelected(rowVm.index)">
                 <system-manager-row-template
                   [rowVm]="rowVm"

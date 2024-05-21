@@ -691,16 +691,21 @@ export class SystemManagerComponent implements OnInit {
   }
 
   /**
-   * Get the position of the system in the list
-   * @param index - The index of the system
-   * @returns - The position of the system in the list
+   * Get the styling class for the row
+   * @param rowVm - The row for which the class is needed
+   * @returns - The class for the row
    */
-  public getPosition(index: string): number {
-    // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
-    // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
-    return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
-      : this.specificMenuSystems.findIndex((system) => system.index === index);
+  public getRowClass(rowVm: { index: string; selected: boolean }): string {
+    const position = this.getPosition(rowVm.index);
+    if (position % 2 !== 0 && rowVm.selected) {
+      return 'unbanded-background-selected';
+    } else if (position % 2 !== 0 && !rowVm.selected) {
+      return 'unbanded-background-unselected';
+    } else if (position % 2 === 0 && rowVm.selected) {
+      return 'banded-background-selected';
+    } else {
+      return 'banded-background-unselected';
+    }
   }
 
   //#endregion
@@ -895,6 +900,19 @@ export class SystemManagerComponent implements OnInit {
         };
       });
     }
+  }
+
+  /**
+   * Get the position of the system in the list
+   * @param index - The index of the system
+   * @returns - The position of the system in the list
+   */
+  private getPosition(index: string): number {
+    // If the allSystemsSelected flag is true, the position will be taken from the visibleInvisibleSystems
+    // If the allSystemsSelected flag is false, the position will be taken from the specificMenuSystems
+    return this.allSystemsSelected
+      ? this.visibleInvisibleSystems.findIndex((system) => system.index === index)
+      : this.specificMenuSystems.findIndex((system) => system.index === index);
   }
 
   //#endregion
