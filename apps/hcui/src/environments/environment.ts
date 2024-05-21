@@ -151,12 +151,6 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return '';
   },
-  get topazAssembliesURI() {
-    return 'https://stg-topaz.mepdevelopment.net/assembly';
-  },
-  get topazDiscoveryURI() {
-    return 'https://cloud.stage.api.trimblecloud.com/topaz';
-  },
   get topazURI() {
     return 'https://stg-topaz.mepdevelopment.net/consumer/v3';
   },
