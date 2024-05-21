@@ -26,6 +26,10 @@ describe('SelectorFilterComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should showSelectorFilter', () => {
+    expect(component.showSelectorFilter()).toBe(true);
+  });
+
   it('should onUpdateFilterOption', () => {
     let opt = {
       isSelected: false,
