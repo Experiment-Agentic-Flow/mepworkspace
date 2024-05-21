@@ -29,9 +29,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         return convertCableTrayStringToSysqueSizeRangeVM(data);
     }
 
-    public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
-        return convertCableTraySysqueSizeRangeVMToString(data);
-    }
+  public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+    return convertCableTraySysqueSizeRangeVMToString(data);
+  }
 
     public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
         return convertConduitStringToSysqueSizeRangeVM(data);
@@ -45,13 +45,13 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
     }
 
-    public getFamilyInformationResponse(): FamilyInformationItem {
-        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
-    }
+  public getFamilyInformationResponse(): FamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
+  }
 
-    public getCableTrayConnectors(): connectorDescription[] {
-        return getCableTrayConnectors();
-    }
+  public getCableTrayConnectors(): connectorDescription[] {
+    return getCableTrayConnectors();
+  }
 
     public getConduitConnectors(): connectorDescription[] {
         return getConduitConnectors();
@@ -62,12 +62,11 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
         return this.store.select(selectSaveResponse);
     }
 
-    public windowResize(height: number): void {
-        this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
-    }
+  public windowResize(height: number): void {
+    this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
+  }
 
-    public sendClosePopupAction(): void {
-        this.store.dispatch(SendClosePopupAction());
-    }
-
+  public sendClosePopupAction(): void {
+    this.store.dispatch(SendClosePopupAction());
+  }
 }

@@ -9,6 +9,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -20,12 +21,14 @@ export class ModelsFeatureStateService extends StateService {
   filesAndFolders$: Observable<FSObject[]> = this.projectsFacade.filesAndFolders$;
   selectedEstimate$: Observable<Estimate> = this.estimatesFacade.selectedEstimate$;
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
+  model3DProperties$: Observable<string[]> = this.modelsFacade.model3DProperties$;
   
   constructor(
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
     private customerFacade: CustomerFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
+    private modelsFacade: ModelsFacade
   ) {
     super();
   }

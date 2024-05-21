@@ -14,9 +14,10 @@
   }
 
   .stepper-number {
+    text-align: center;
+    display: inline-block;
     width: 24px;
     height: 24px;
-    padding: 2px 0px 0px 7px;
     border-radius: 24px 24px 25px 24px;
     background: #217cbb;
     color: #ffffff;
@@ -29,5 +30,9 @@
     gap: 8px;
     width: 159px;
     height: 32px;
+  }
+
+  .stepper-opacity{
+    opacity: 0.5;
   }
 }

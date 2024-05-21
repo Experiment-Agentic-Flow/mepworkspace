@@ -17,7 +17,9 @@ export class SystemManagerRowTemplateComponent {
   @Input() isChecked: boolean;
   @Input() exportClicked: boolean;
   @Input() allSystemsSelected: boolean;
+  @Input() needUpwardMenu: boolean;
   @Output() checkedChange = new EventEmitter<any>();
+  @Output() switchChange = new EventEmitter<string>();
   @Output() contextMenuVisibility = new EventEmitter<any>();
   @Output() deleteSystem = new EventEmitter<string>();
   @Output() renameSystem = new EventEmitter<string>();
@@ -37,6 +39,13 @@ export class SystemManagerRowTemplateComponent {
    */
   public onCheckedChange(event: any): void {
     this.checkedChange.emit({ label: this.rowVm.label, detail: event.detail });
+  }
+
+  /**
+   * Emit event to switch the system
+   */
+  public onSwitchChange(): void {
+    this.switchChange.emit(this.rowVm.label);
   }
 
   /**
