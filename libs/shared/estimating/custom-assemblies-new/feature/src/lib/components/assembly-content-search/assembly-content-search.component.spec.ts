@@ -15,7 +15,7 @@ import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/c
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+import { StateService } from '../../application-services/state.service';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -25,7 +25,7 @@ describe('AssemblyContentSearchComponent', () => {
   const fakeGuidAsGuid = Guid.parse(fakeGuid);
   jest.spyOn(Guid, 'create').mockReturnValue(fakeGuidAsGuid);
 
-  const customAssembliesApiStub = MockService(CustomAssembliesApi, {
+  const stateServiceStub = MockService(StateService, {
     contentProviders$: EMPTY,
     assemblyItemsEnhancements$: of(false)
   });
@@ -66,8 +66,8 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => toastServiceStub,
         },
         {
-          provide: CustomAssembliesApi,
-          useFactory: () => customAssembliesApiStub,
+          provide: StateService,
+          useFactory: () => stateServiceStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -100,7 +100,7 @@ describe('AssemblyContentSearchComponent', () => {
   });
 
   it('should add the content search configuration for each content provider', () => {
-    const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
+    const stateService: StateService = TestBed.inject(StateService);
     const assemblyItems = [
       {
         id: '1',
@@ -118,7 +118,7 @@ describe('AssemblyContentSearchComponent', () => {
 
     const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of(assemblyItems);
-    customAssembliesApi.contentProviders$ = of(<ContentProvider[]>[
+    stateService.contentProviders$ = of(<ContentProvider[]>[
       { providerKey: "first", contentSearchConfig: { providerName: 'first' } },
       { providerKey: "ItemLibrary", contentSearchConfig: { providerName: 'ItemLibrary' } },
 
@@ -321,8 +321,8 @@ describe('AssemblyContentSearchComponent', () => {
     ].forEach(testCase =>
       it(testCase.message, () => {
 
-        const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
-        customAssembliesApi.assemblyItemsEnhancements$ = of(true);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
@@ -519,8 +519,8 @@ describe('AssemblyContentSearchComponent', () => {
       { expected: expectedAssemblyCustomLenghtItemNoLaborQty, item: customLenghtItemNoLaborQty, message: "should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added" },
     ].forEach(testCase =>
       it(testCase.message, () => {
-        const customAssembliesApi: CustomAssembliesApi = TestBed.inject(CustomAssembliesApi);
-        customAssembliesApi.assemblyItemsEnhancements$ = of(true);
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();

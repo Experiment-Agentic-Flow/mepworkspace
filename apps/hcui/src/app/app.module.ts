@@ -138,6 +138,7 @@ import { CustomAssembliesApiService, SharedAssembliesDataAccessModule} from '@hc
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import {
   AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard,
+  StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import {
   AssetManagerConfig as AssetManagerConfigOld,
@@ -282,7 +283,7 @@ import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import {  AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
-import { AssembliesStateServiceOld } from './module-services/assemblies-state.service';
+import { AssembliesStateService, AssembliesStateServiceOld } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
@@ -349,6 +350,7 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -487,6 +489,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     OrchestrationFacade,
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterfaceOld, useExisting: AssembliesStateServiceOld },
+    { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: SharedAssembliesDataAccessStateServiceInterfaceOld, useExisting: AssembliesDataAccessStateServiceOld },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     {
@@ -646,6 +649,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
+    ReportsComponent
   ],
   bootstrap: [AppComponent],
 })

@@ -4,6 +4,7 @@ import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assembli
 import { AssemblyItemUi, CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { map, take, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -12,7 +13,6 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -40,7 +40,7 @@ export class AssemblyContentSearchComponent implements OnInit {
   private readonly Items_Limit = 100;
 
   constructor(
-    private customAssembliesApi: CustomAssembliesApi,
+    private stateService: StateService,
     private translocoService: TranslocoService,
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
@@ -59,14 +59,14 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    const searchConfigs = this.customAssembliesApi.contentProviders$.pipe(
+    const searchConfigs = this.stateService.contentProviders$.pipe(
       map((providers) =>
         providers
           .filter((provider) => provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies)
           .map((provider) => provider.contentSearchConfig)
       )
     );
-    this.customAssembliesApi.assemblyItemsEnhancements$
+    this.stateService.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -120,7 +120,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase : CalculationBaseType.Count, //The item type should always be count
+      calculationBase: CalculationBaseType.Count, //The item type should always be count
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -133,9 +133,9 @@ export class AssemblyContentSearchComponent implements OnInit {
     };
 
     //Set the correct calculation base if the feature flag is enabled
-    if(this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length 
-      ? CalculationBaseType.Length : CalculationBaseType.Count;
+    if (this.assemblyItemsEnhancements) {
+      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length
+        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;
@@ -174,9 +174,9 @@ export class AssemblyContentSearchComponent implements OnInit {
     }
 
     //Set the correct calculation base if the feature flag is enabled
-    if(this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length 
-      ? CalculationBaseType.Length : CalculationBaseType.Count;
+    if (this.assemblyItemsEnhancements) {
+      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length
+        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;

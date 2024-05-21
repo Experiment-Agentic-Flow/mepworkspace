@@ -11,6 +11,8 @@ export class InputData {
     systemName: string;
     itemPath: string;
     length: string;
+    fittingType: string;
+    offSetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
@@ -21,6 +23,8 @@ export class InputData {
         this.systemName = item.systemName;
         this.itemPath = item.itemPath;
         this.length = item.length;
+        this.fittingType = item.fittingType;
+        this.offSetType = item.offSetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -36,8 +40,7 @@ export enum AddFamilyInformationTypeDialog {
     KickAddHandAndMachineBendFamilyInformationDialog = 5,
     AddJunctionBoxFamilyInformationDialog = 6,
     AddDeviceEquipmentFamilyInformationDialog = 7,
-    CableTrayHangerSpecificationDialog = 8,
-    ConduitHangerSpecificationDialog = 9
+    HangerSpecificationDialog = 8
 
 }
 
