@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import {
@@ -31,16 +30,8 @@ describe('TakeoffItemGridComponent', () => {
   let dataSource: DataSource;
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let stateService: StateService;
-  const router: Router = <any>{
-    navigate() {},
-  };
-  const activatedRouteMock = {
-    paramMap: of({
-      get: () => {
-        return 'modelId';
-      },
-    }),
-  } as any;
+  let quantityTakeoffService: QuantityTakeoffService;
+  let getDataSourceConfigurationSpy;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -121,8 +112,6 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: Router, useFactory: () => router },
-        { provide: ActivatedRoute, useValue: activatedRouteMock },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -137,8 +126,15 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   function createComponent() {
-    const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    const getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration');
+    quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.returnValue(
+      new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [{ id: '1', itemDescription: 'item 1', itemType: 1, origin: OriginType.manual }],
+        }),
+      })
+    );
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
@@ -190,7 +186,23 @@ describe('TakeoffItemGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: {
-        columnOption: jasmine.createSpy('columnOption'),
+        columnOption: jasmine.createSpy('columnOption').and.returnValue({
+          columns: [
+            {
+              visibleIndex: 2,
+              dataField: 'itemType',
+              name: 'itemType',
+              dataType: 'string',
+              visible: true,
+              fixed: true,
+              visibleWidth: undefined,
+            },
+          ],
+          filterValue: null,
+          pageIndex: 0,
+          pageSize: 50,
+          searchText: '',
+        } as any),
         beginUpdate: jasmine.createSpy('beginUpdate'),
         endUpdate: jasmine.createSpy('endUpdate'),
         refresh: jasmine.createSpy('refresh'),
@@ -200,8 +212,8 @@ describe('TakeoffItemGridComponent', () => {
         deleteColumn: jasmine.createSpy('deleteColumn'),
         getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
           { name: 'itemDescription', caption: 'Item Description' },
-          { name: 'itemType', caption: 'Item Type'},
-          { name: 'propertyName,pset', caption: 'propertyName'},
+          { name: 'itemType', caption: 'Item Type' },
+          { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
       },
       _setOption: jasmine.createSpy('_setOption'),
@@ -315,6 +327,21 @@ describe('TakeoffItemGridComponent', () => {
 
       const cell = { column: { dataField: 'itemType' } };
       expect(component.loadCellLookupData(cell)).toEqual(component.itemTypes);
+    });
+  });
+
+  describe('highlightText', () => {
+    it('should hightlihgt the grid item cell value if it is expanded ', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
+      let cell = { data: { id: '1' } };
+      expect(component.highlightText(cell)).toEqual(true);
+
+      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: false }];
+      cell = { data: { id: '1' } };
+      expect(component.highlightText(cell)).toEqual(false);
     });
   });
 
@@ -575,23 +602,30 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
       fixture.detectChanges();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
-            { name: 'itemDescription', caption: 'Item Description' },
-            { name: 'itemType', caption: 'Item Type' },
-            { name: 'propertyName,pset', caption: 'propertyName' },
-          ]),
-        },
-      };
-
       const optionChangedArgs = <any>{
         fullName: 'columns[13].filterValue',
         value: 100,
       };
-      mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      component.currentGridStateInfo = {
+        columns: [
+          {
+            visibleIndex: 2,
+            dataField: 'itemType',
+            name: 'itemType',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+            visibleWidth: '16',
+          },
+        ],
+        filterValue: null,
+        pageIndex: 0,
+        pageSize: 50,
+        searchText: '',
+      } as any;
+      component.mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
+      component.mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
       tick(100);
 
@@ -939,6 +973,7 @@ describe('TakeoffItemGridComponent', () => {
           dataType: 'string',
           visible: true,
           fixed: true,
+          visibleWidth: undefined,
         },
       ],
       filterValue: null,
@@ -956,6 +991,7 @@ describe('TakeoffItemGridComponent', () => {
           dataType: 'string',
           visible: true,
           fixed: true,
+          visibleWidth: undefined,
         },
       ],
       filterValue: null,
@@ -1047,62 +1083,6 @@ describe('TakeoffItemGridComponent', () => {
       mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
       expect(component.isGridEdited).toBeTruthy();
     });
-
-    // it('should show edited tag and update groupKeys on group index change', () => {
-    //   createComponent();
-    //   fixture.detectChanges();
-
-    //   expect(component.isGridLoaded).toBeTruthy();
-    //   expect(component.isGridEdited).toBeFalsy();
-
-    //   const columnName = 'itemType';
-    //   const onGroupingAppliedEmitSpy = spyOn(component.viewHiddenColumnInfo, 'emit');
-
-    //   const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    //   let optionChangedArgs = <any>{
-    //     fullName: 'columns[0]',
-    //     value: 100,
-    //     previousValue: 10,
-    //     component: {
-    //       getController: jasmine.createSpy('getController').and.returnValue({
-    //         getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
-    //           name: columnName,
-    //         }),
-    //       }),
-    //     },
-    //   };
-    //   mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
-    //   expect(component.isGridEdited).toBeTruthy();
-    //   expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ hiddenColumnInfo: [] });
-    // });
-
-    // it("should show not edited tag and update groupKeys if there isn't any change", () => {
-    //   createComponent();
-    //   fixture.detectChanges();
-
-    //   expect(component.isGridLoaded).toBeTruthy();
-    //   expect(component.isGridEdited).toBeFalsy();
-
-    //   const columnName = 'itemType';
-    //   const onGroupingAppliedEmitSpy = spyOn(component.viewHiddenColumnInfo, 'emit');
-
-    //   const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    //   let optionChangedArgs = <any>{
-    //     fullName: 'columns[0].groupIndex',
-    //     value: null,
-    //     previousValue: null,
-    //     component: {
-    //       getController: jasmine.createSpy('getController').and.returnValue({
-    //         getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
-    //           name: columnName,
-    //         }),
-    //       }),
-    //     },
-    //   };
-    //   mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
-    //   expect(component.isGridEdited).toBeFalsy();
-    //   expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ hiddenColumnInfo: [] });
-    // });
   });
 
   it('should save the current grid state on save changes', () => {
@@ -1128,31 +1108,6 @@ describe('TakeoffItemGridComponent', () => {
     });
     expect(setGridEditedSpy).toHaveBeenCalledWith(false);
   });
-
-  // it('should update groupKeys if group has been removed from the group panel', () => {
-  //   createComponent();
-
-  //   component.hiddenColumnsList = [{ id: 'origin', text: 'Origin' }];
-
-  //   const onGroupingAppliedEmitSpy = spyOn(component.viewHiddenColumnInfo, 'emit');
-
-  //   const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-  //   let optionChangedArgs = <any>{
-  //     fullName: 'columns[0].groupIndex',
-  //     value: undefined,
-  //     previousValue: null,
-  //     component: {
-  //       getController: jasmine.createSpy('getController').and.returnValue({
-  //         getColumnByPath: jasmine.createSpy('getColumnByPath').and.returnValue({
-  //           name: 'itemType',
-  //         }),
-  //       }),
-  //     },
-  //   };
-  //   mepGrid.gridOptions.onOptionChanged(optionChangedArgs);
-
-  //   expect(onGroupingAppliedEmitSpy).toHaveBeenCalledWith({ hiddenColumnInfo: ['origin'] });
-  // });
 
   describe('Column Options', () => {
     it('should have column options on toolbar items', () => {
@@ -1200,8 +1155,8 @@ describe('TakeoffItemGridComponent', () => {
           columnOption: jasmine.createSpy('columnOption'),
           getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([
             { name: 'itemDescription', caption: 'Item Description' },
-            { name: 'itemType', caption: 'Item Type'},
-            { name: 'propertyName,pset', caption: 'propertyName'},
+            { name: 'itemType', caption: 'Item Type' },
+            { name: 'propertyName,pset', caption: 'propertyName' },
           ]),
           repaint: jasmine.createSpy('repaint'),
         },
@@ -1266,12 +1221,15 @@ describe('TakeoffItemGridComponent', () => {
 
     component.gridOptions.columns = [
       { name: 'itemDescription', caption: 'Item Description' },
-      { name: 'itemType', caption: 'Item type'},
+      { name: 'itemType', caption: 'Item type' },
       { name: 'width', caption: 'width' },
       { name: 'count', caption: 'count' },
     ];
 
-    component.visibleColumnsList = [{ id: 'itemDescription', text: 'Item Description' },{ id: 'itemType', text: 'Item type' }];
+    component.visibleColumnsList = [
+      { id: 'itemDescription', text: 'Item Description' },
+      { id: 'itemType', text: 'Item type' },
+    ];
     component.columnsToShow = ['width', 'count'];
 
     component.getHiddenColumnsList();
@@ -1305,5 +1263,144 @@ describe('TakeoffItemGridComponent', () => {
     const columnNames = ['itemDescription', 'itemType'];
     component.removeColumnConfiguration(columnNames);
     expect(component.mepGrid.dxGrid?.instance?.deleteColumn).toHaveBeenCalled();
+  });
+
+  describe('getCustomCellDisplayValue', () => {
+    it('should return the translated value for the item type', () => {
+      createComponent();
+      let cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        value: 'window',
+      };
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Window';
+      };
+
+      const result = component.getCustomCellDisplayValue(cellData);
+
+      expect(result).toEqual('Window');
+    });
+
+    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
+      createComponent();
+      let cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        value: 1,
+      };
+
+      const result = component.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('');
+    });
+
+    it('should return the document name', () => {
+      createComponent();
+      let cellData = {
+        column: {
+          dataField: 'instanceId',
+          name: 'itemType',
+        },
+        data: {
+          instanceId: '1-1',
+        },
+      };
+      stateService.getAllDocumentNames = () => {
+        return [{ id: '1-1', name: 'Document 1' }];
+      };
+      const result = component.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('Document 1');
+    });
+
+    it('should return the cell value if the column is not Item Type and Document Name', () => {
+      createComponent();
+      let cellData = {
+        column: {
+          dataField: 'count',
+          name: 'Count',
+        },
+        value: 1,
+      };
+
+      const result = component.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual(1);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should get elements list if the item row is expanded', () => {
+      createComponent();
+      let event = {
+        rowType: 'data',
+        row: { isExpanded: true, data: { id: '1' } },
+      };
+      component.quantityTakeoffItemExpandedList = [];
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(0);
+      const expectedRequestOptions = {
+        filterOptions: {
+          estimateId: '1',
+          parentId: '1',
+        },
+      };
+      component.takeoffItems.items =()=>{return  [{ id: '1' }]};
+
+      component.gridOptions.onCellPrepared(event as any);
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
+      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
+      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
+    });
+
+    it('should get elements list if the item row is expanded and element list is not available', () => {
+      createComponent();
+      let event = {
+        rowType: 'data',
+        row: { isExpanded: true, data: { id: '1' } },
+      };
+      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
+      const expectedRequestOptions = {
+        filterOptions: {
+          estimateId: '1',
+          parentId: '1',
+        },
+      };
+      component.takeoffItems.items =()=>{return  [{ id: '1' }]};
+
+      component.gridOptions.onCellPrepared(event as any);
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
+      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
+      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
+    });
+
+    it('should not get elements list if the item row is collapsed', () => {
+      createComponent();
+      let event = {
+        rowType: 'data',
+        row: { isExpanded: false, data: { id: '1' } },
+      };
+      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
+
+      component.gridOptions.onCellPrepared(event as any);
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
+      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: false }]);
+    });
+
+    it('should not get elements list if the row contains it already', () => {
+      createComponent();
+      let event = {
+        rowType: 'data',
+        row: { isExpanded: true, data: { id: '1', elementsList: [{id: '12'}] } },
+      };
+      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
+      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
+
+      component.gridOptions.onCellPrepared(event as any);
+      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
+    });
   });
 });
