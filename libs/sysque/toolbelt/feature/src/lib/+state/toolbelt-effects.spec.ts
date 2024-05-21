@@ -13,13 +13,48 @@ import { BackendService } from '../../../../utils/src/lib/sysque-backend/backend
 import { CurateSearchService } from '../../../../utils/src/lib/sysque-backend/curate-search.service';
 import { initialState } from './tool-belt.reducer';
 import {
-  getCategoryListAction, getCategoryListActionSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeHangerSpecifications,
-  InitializeHangerSpecificationsSuccess, InitializeToolbeltAccordionGroups, InitializeToolbeltAccordionGroupsSuccess, sendClosePopupAction,
-  sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess, getFittingsListAction, getFittingsListActionSuccess,
-  UpdateSystemInfo, InitializeRootPath, initializeProjectList, initializeProjectListSuccess, initializeWireFillList, initializeWireFillListSuccess,
-  getProcessFittingStatus, getProcessFittingStatusSuccess, InitializePanelList, InitializePanelListSuccess, getDockableCircuitList, getDockableCircuitListSuccess, 
-  updateIsHangerNeeded,updateIsHangerNeededSuccess, updateIsClearanceSuccess, updateIsClearance, updateOnlyFittingSuccess, updateOnlyFitting, CheckInvalidShortcuts, 
-  CheckInvalidShortcutsSuccess, checkPanelSystem, checkPanelSystemSuccess, GetConfigurationLocationSuccess, GetConfigurationLocation, GetProjectsList, GetProjectsListSuccess, onAddProjectClickAction, onAddProjectClickActionSuccess,
+  getCategoryListAction,
+  getCategoryListActionSuccess,
+  InitializeSystemInfo,
+  InitializeSystemInfoSuccess,
+  InitializeHangerSpecifications,
+  InitializeHangerSpecificationsSuccess,
+  InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess,
+  sendClosePopupAction,
+  sendClosePopupActionSuccess,
+  sendPopupRoutingAction,
+  sendPopupRoutingActionSuccess,
+  getFittingsListAction,
+  getFittingsListActionSuccess,
+  UpdateSystemInfo,
+  InitializeRootPath,
+  initializeProjectList,
+  initializeProjectListSuccess,
+  initializeWireFillList,
+  initializeWireFillListSuccess,
+  getProcessFittingStatus,
+  getProcessFittingStatusSuccess,
+  InitializePanelList,
+  InitializePanelListSuccess,
+  getDockableCircuitList,
+  getDockableCircuitListSuccess,
+  updateIsHangerNeeded,
+  updateIsHangerNeededSuccess,
+  updateIsClearanceSuccess,
+  updateIsClearance,
+  updateOnlyFittingSuccess,
+  updateOnlyFitting,
+  CheckInvalidShortcuts,
+  CheckInvalidShortcutsSuccess,
+  checkPanelSystem,
+  checkPanelSystemSuccess,
+  GetConfigurationLocationSuccess,
+  GetConfigurationLocation,
+  GetProjectsList,
+  GetProjectsListSuccess,
+  onAddProjectClickAction,
+  onAddProjectClickActionSuccess
 } from './toolbelt.actions';
 import { ToolGroup } from '../models/tool-item-group';
 import { BuildingDataApiService } from '../../../../utils/src/lib/sysque-apis/building-data-api.service';
@@ -36,7 +71,7 @@ describe('ToolbeltEffects', () => {
   const buildingDataApiService = <BuildingDataApiService>{};
 
   backendService.onAddProjectClick = jest.fn(() => of('ok'));
-  
+
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
     of([
       {
@@ -62,12 +97,12 @@ describe('ToolbeltEffects', () => {
     ])
   );
 
-  backendService.getProjectsList = jest.fn(() => 
+  backendService.getProjectsList = jest.fn(() =>
     of([
       {
         project_Name: 'test',
-        id : '1'
-      }
+        id: '1',
+      },
     ])
   );
 
@@ -112,7 +147,7 @@ describe('ToolbeltEffects', () => {
         unitType: 'test',
         id: 'test',
         inVisibility: 'test',
-        systemShape: 'test' ,
+        systemShape: 'test',
         isClearance: false,
         isHangerEnabled: false,
       },
@@ -199,7 +234,7 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
   dataInitializerService.InitializeWireList = jest.fn(() => of([]));
-  dataInitializerService.updateOnlyFitting = jest.fn(() => of({ value: false }));
+  dataInitializerService.onProcessFittingsOnly = jest.fn(() => of('OK'));
 
   backendService.getTreeViewRootDirectory = jest.fn(() =>
     of([
@@ -298,7 +333,7 @@ describe('ToolbeltEffects', () => {
     actions$ = of(GetProjectsList);
     const spy = jest.spyOn(backendService, 'getProjectsList');
     effects.GetProjectsList$.subscribe((res) => {
-      expect(res).toEqual(GetProjectsListSuccess ({ projectList: res.projectList }));
+      expect(res).toEqual(GetProjectsListSuccess({ projectList: res.projectList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
@@ -449,7 +484,7 @@ describe('ToolbeltEffects', () => {
 
   it('should get only fitting update status', () => {
     actions$ = of(updateOnlyFitting);
-    const spy = jest.spyOn(dataInitializerService, 'updateOnlyFitting');
+    const spy = jest.spyOn(dataInitializerService, 'onProcessFittingsOnly');
     effects.UpdateOnlyFittingAction$.subscribe((res) => {
       expect(res).toEqual(updateOnlyFittingSuccess({ isOnlyFittingUpdated: res.isOnlyFittingUpdated }));
       expect(spy).toHaveBeenCalledTimes(1);

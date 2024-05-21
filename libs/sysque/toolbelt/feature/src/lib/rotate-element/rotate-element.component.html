@@ -1,9 +1,7 @@
 <div class="rotate-container">
   <label class="label-title">Rotate</label>
   <div class="shift-container">
-    <dx-button 
-    (onClick)="emitRotationCommand(LEFT)"
-    >
+    <dx-button (onClick)="emitRotationCommand(LEFT)">
       <span>
         <img style="width: 25px" src="assets/img/Area=Rotate, State=Rest, Button=Right, Size=Small.png" />
       </span>
@@ -14,15 +12,13 @@
       [max]="360"
       [min]="0"
       format="#0°"
-      [value]="10"
+      [value]="rotationValue"
       [step]="5"
       [showSpinButtons]="true"
       (onValueChanged)="updateRotationValue($event)"
     ></dx-number-box>
 
-    <dx-button
-    (onClick)="this.emitRotationCommand(RIGHT)"
-    >
+    <dx-button (onClick)="this.emitRotationCommand(RIGHT)">
       <span>
         <img style="width: 25px" src="assets/img/Area=Rotate, State=Rest, Button=Left, Size=Small.png" />
       </span>
