@@ -3,10 +3,11 @@ import { Action, ActionReducer, ActionReducerMap, MetaReducer, State } from '@ng
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 
 import {
-  MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
+  MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 export interface AppState {
@@ -29,7 +30,7 @@ const RECOMPUTE = '@ngrx/store-devtools/recompute';
 
 export class Storage implements Action {
   readonly type = STORAGE;
-  constructor(readonly payload: string) {}
+  constructor(readonly payload: string) { }
 }
 
 const keys = [
@@ -38,6 +39,7 @@ const keys = [
   LICENSE_FEATURE_KEY,
   APPLICATION_SETTINGS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
+  FEATURE_FLAGS_FEATURE_KEY
 ];
 
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
