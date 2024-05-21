@@ -65,7 +65,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       Assert.Equal(estimateItemData.LaborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
     }
 
-    public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData, bool companyWBS = false,string wbsTag= "WBS")
+    public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData, bool companyWBS = false, string wbsTag = "WBS")
     {
       _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -85,14 +85,25 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       }
 
       _createAndTakeoffItemSliderPage.EnterManufacturer(estimateItemData.Manufacturer);
-      
-      if(companyWBS)
+
+      if (companyWBS)
       {
         _wbsHelper.SetWBSTag(wbsTag);
       }
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
+
+      //_createAndTakeoffItemSliderPage.IsCancelButtonEnabled();
+      _createAndTakeoffItemSliderPage.IsCancelButtonVisible();
+      //_createAndTakeoffItemSliderPage.IsCommitButtonEnabled();
+      _createAndTakeoffItemSliderPage.IsCommitButtonVisible();
+
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
+
+      //_createAndTakeoffItemSliderPage.IsCommitButtonEnabled();
+      //_createAndTakeoffItemSliderPage.IsCommitButtonInvisible();
+      //_createAndTakeoffItemSliderPage.IsCancelButtonEnabled();
+      //_createAndTakeoffItemSliderPage.IsCancelButtonInvisible();
 
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
