@@ -72,7 +72,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   ) {}
 
   public ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.sysqueStateService.manageSrc$.pipe(takeUntil(this.closed$)).subscribe((state) => {
       this.state = state;
       this.updateData();
@@ -111,22 +111,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
     this.cd.detectChanges();
-  }
-
-  public ngOnInit(): void {
-    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.state = this.facade.getManageModeSourceState();
-    this.clearFittingsAndCategories();
-    this.categoryList$ = of([]);
-    this.systemInfo$ = of(this.state.systemList);
-    this.fittingsList$ = undefined;
-    this.categoryList$ = undefined;
-    this.fittingsList = undefined;
-    this.defaultCategory = undefined;
-    this.system = undefined;
-    this.state = undefined;
-    this.selectedItems = [];
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;

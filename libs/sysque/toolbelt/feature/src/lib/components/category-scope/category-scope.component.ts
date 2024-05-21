@@ -85,11 +85,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public copiedItemNameList: string[] = [];
   public defaultCategory: string;
 
-  private dialogType$: Observable<AddFamilyInformationTypeDialog>;
   private dialogTypeSubscription: Subscription;
-  private item: Item;
   private dockedState: SysqueElectricalState;
-  private currentParentItem: string;
 
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
@@ -107,12 +104,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     this.categoryFacade.windowKey.next(this.key);
     this.categoryFacade.registerControllers();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   public onItemClick(item: Item): void {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== 'sp') {
+    if (this.key !== GlobalConstants.DockableKey) {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -199,11 +196,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.AddFittingsKey: {
-        this.windowName = GlobalConstants.AddFittingsMode;
+        this.windowName = GlobalConstants.AddFittings;
         break;
       }
       case GlobalConstants.DockableKey: {
-        this.windowName = GlobalConstants.DockedMode;
+        this.windowName = GlobalConstants.Dockable;
         break;
       }
     }

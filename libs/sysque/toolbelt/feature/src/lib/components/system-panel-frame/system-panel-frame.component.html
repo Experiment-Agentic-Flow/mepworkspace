@@ -119,7 +119,8 @@
         [manageMode]="false"
         [categoryList$]="stateCategoryList$"
         [fittingsList]="fittingsList"
-        [defaultCategory]="this.dockedState.selectedCategory"
+        [selectedCategory]="this.dockedState.selectedCategory"
+        (categoryChanged)="onCategoryChanged($event)"
         (categoryChanged)="onCategoryChanged($event)"
         (copiedItemListChanged)="updateCopiedItemList($event)"
       >
@@ -138,9 +139,9 @@
 
     <div
       [ngClass]="{
-  'std-position': addFittingMode ? false : true,
-  'manage-mode-position': addFittingMode || manageMode ? true : false,
-  }"
+'std-position': addFittingMode ? false : true,
+'manage-mode-position': addFittingMode || manageMode ? true : false,
+}"
     >
       <sysque-root-path-selector *ngIf="showRootPath" [manageMode]="false"></sysque-root-path-selector>
     </div>
