@@ -25,8 +25,7 @@ describe('ApplyPanelDataComponent', () => {
     windowResize: jest.fn().mockReturnValue(of(500)),
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
-    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
-    showWindow: jest.fn().mockReturnValue(of(true)),
+    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),    
     resetDropDown: jest.fn(),
   };
 
@@ -54,12 +53,6 @@ describe('ApplyPanelDataComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow method of panelDataFacade on initialization', () => {
-    const spy = jest.spyOn(mockPanelDataFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should dispatch InitializeProjectData on init', () => {

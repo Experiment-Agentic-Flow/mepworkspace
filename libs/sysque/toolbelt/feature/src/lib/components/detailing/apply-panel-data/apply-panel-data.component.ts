@@ -62,7 +62,6 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.isValid) {
       this.initializeProjectData();
       this.handleProjectList();
-      this.panelDataFacade.showWindow();
     }
   }
 
