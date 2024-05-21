@@ -385,7 +385,7 @@ describe('Estimates Reducer', () => {
     });
 
     describe('editEstimateSuccess', () => {
-      it('should update the estimate in all allEstimatesInfo, put isSpinnerVisible on false and isActionResultSuccessfull on true', () => {
+      it('should update the estimate in all allEstimatesInfo, put isSpinnerVisible on false, isActionResultSuccessfull on true and selected estimate', () => {
         const state = {
           allEstimatesInfo: [
             { id: 'id1', name: 'estimate1', projectId: 'project-id' },
@@ -410,6 +410,7 @@ describe('Estimates Reducer', () => {
         expect(result.allEstimatesInfo).toEqual(expectedEstimatesInfo);
         expect(result.isSpinnerVisible).toBeFalsy();
         expect(result.isActionResultSuccessfull).toBeTruthy();
+        expect(result.selectedEstimate).toEqual(updatedEstimate);
       });
 
       it('should reset pending update for edited estimate', () => {

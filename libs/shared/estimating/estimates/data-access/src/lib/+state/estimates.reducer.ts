@@ -149,6 +149,7 @@ const estimatesReducer = createReducer(
 
     return {
       ...state,
+      selectedEstimate: action.estimate,
       allEstimatesInfo: loadedEstimates,
       isSpinnerVisible: false,
       isActionResultSuccessfull: true,
