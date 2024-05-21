@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { ConfigurationLocationFacade } from './configuration-location-facade';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -9,7 +13,6 @@ import { ConfigurationLocationReturnCodes } from '../../models/configuration-loc
 import { provideMockActions } from '@ngrx/effects/testing';
 import { selectFolderPath } from './configuration-location-selector';
 import { GlobalConstants } from '../../constants/global-constants';
-import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 describe('ConfigurationLocationFacade', () => {
   let actions$: Observable<any>;
@@ -21,9 +24,6 @@ describe('ConfigurationLocationFacade', () => {
   const initialState = {
     folderPath: 'test',
     statusCode: ConfigurationLocationReturnCodes.Success,
-  };
-  let backendService = <BackendService><unknown>{
-    onShowWindow: jest.fn()
   };
 
   beforeEach(() => {
@@ -40,29 +40,21 @@ describe('ConfigurationLocationFacade', () => {
         {
           provide: CallsService,
           LocalStorageService,
-          BackendService,
           useValue: backendCallsService,
           localStorage,
-          backendService
         },
         provideMockStore({ initialState }),
       ],
     });
     store = TestBed.inject(MockStore);
 
-    facade = new ConfigurationLocationFacade(store, backendCallsService, localStorage, backendService);
+    facade = new ConfigurationLocationFacade(store, backendCallsService, localStorage);
 
     state = {
       folderPath: 'test',
       statusCode: ConfigurationLocationReturnCodes.Success,
     };
     store.setState(state);
-  });
-
-  it('should show window', () => {
-    const result = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(result).toHaveBeenCalled();
   });
 
   it('should close window', () => {
@@ -96,15 +88,15 @@ describe('ConfigurationLocationFacade', () => {
   });
 
   it('should get local storage', () => {
-    const key = 'test'
+    const key = 'test';
     const spy = jest.spyOn(localStorage, 'getStorage');
     facade.getLocalStorage(key);
     expect(spy).toHaveBeenCalledWith(key);
   });
 
   it('should update local storage', () => {
-    const key = 'test'
-    const value = 'test-1'
+    const key = 'test';
+    const value = 'test-1';
     const spy = jest.spyOn(localStorage, 'updateStorage');
     facade.updateLocalStorage(key, value);
     expect(spy).toHaveBeenCalled();

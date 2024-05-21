@@ -18,6 +18,7 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -34,7 +35,7 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssembliesByKeywordSearch', () => {
-    it('should make a request to the API endpoint with the correct parameters and convert the results to a search response', () => {
+    it('should make a request to the API endpoint and convert the results to a search response', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       config.assetServiceURI = 'https://asset.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -111,7 +112,7 @@ describe('AssemblyLibrarySearchService', () => {
       expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
     });
 
-    it('should make a request to the API endpoint with the correct parameters and convert the multiple results to a search response', () => {
+    it('should make a request to the API endpoint and convert the multiple results to a search response', () => {
       const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
       config.assetServiceURI = 'https://asset.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

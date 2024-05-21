@@ -27,7 +27,7 @@
           <input
             type="checkbox"
             class="include-in-checkbox"
-            [(ngModel)]="!includeInLength"
+            [ngModel]="!includeInLength" (ngModelChange)="includeInLength = $event"
             (change)="onIncludeInLengthChange($event)"
           />
           <span class="include-in-length-text">{{ t('includeInLength') }}</span>
@@ -99,7 +99,7 @@
           <ul>
             <li *ngFor="let adder of adderInfo.adders">
               {{ adder.count | translocoDecimal }}
-              @
+              &#64;
               {{ adder.value | translocoDecimal }}
               {{ annotationLengthUom }}
               =

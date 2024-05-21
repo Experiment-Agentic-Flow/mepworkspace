@@ -4,7 +4,7 @@
 
 import {AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectorRef} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -20,6 +20,7 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-manage-mode-dest-panel-frame',
@@ -58,12 +59,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   public categories = SystemCategories.getSystemCategories().slice(2, 7);
   public IsCopyCategory = false;
   public isHangerSetUp = false;
+  private readonly closed$ = new Subject<void>();
 
   @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private sysqueStateService: SysQueStateService
   ) {}
 
   public ngAfterViewInit(): void {
@@ -82,6 +85,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe(state => {
+      console.log(state)
+    });
     this.menuItems = [
       { label: 'Create System', disabled: false },
       { label: 'Rename System', disabled: this.system === '' },
@@ -119,7 +125,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.warningMsg = '';
       this.IsCopyCategory = false;
       this.copiedItemInfo = new PastedItemsInfo();
-      this.sourceState = this.facade.getManageModeSourceState();
+      this.sourceState = this.sysqueStateService.getManageSrcState();
       if (this.validatePasteScenario(this.state, this.sourceState) === false) {
         this.pasteError.emit(this.warningMsg);
       } else {
@@ -379,6 +385,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
     ];
 
     const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
@@ -429,7 +436,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public storageEventListenerForCategories(key: string): void {
-    this.sourceState = this.facade.getManageModeSourceState();
+    this.sourceState = this.sysqueStateService.getManageSrcState();
     let categoryList: TabDescription[];
     let currentCategory = this.state.selectedCategory;
     this.categoryList$.subscribe((categories) => {
@@ -462,7 +469,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public validateCopyCategory(): void {
-    this.sourceState = this.facade.getManageModeSourceState();
+    this.sourceState = this.sysqueStateService.getManageSrcState();
     this.IsCopyCategory = true;
 
     if (!this.validatePasteScenario(this.state, this.sourceState)) {

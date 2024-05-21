@@ -1,5 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
@@ -44,6 +45,7 @@ export const broadcastSetActiveTakeoff = createAction(
     measureType: ItemMeasureType;
     itemDescription: string;
     isAssembly: boolean;
+    mode: TakeoffMode;
   }) => ({ payload })
 );
 
@@ -127,6 +129,11 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 );
 
 export const broadcastTakeoffFailure = createAction('[Split Primary Drawing Broadcast] Takeoff Commit Failure');
+
+export const broadcastSaveAnnotationGroups = createAction(
+  '[Split Primary Drawing Broadcast] Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
 
 export const broadcastSetIsPrimaryDrawingDisabled = createAction(
   '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })

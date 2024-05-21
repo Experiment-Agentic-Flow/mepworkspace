@@ -154,8 +154,8 @@ describe('ResultContainerComponent', () => {
       Discipline: Discipline.Hangers,
     };
     jest.spyOn(facade, 'getLocalStorageItem').mockReturnValue({
-      categoryList : [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
-      selectedCategory : 'test'
+      categoryList: [{ tabName: 'test', isCustomContent: 'true', tabType: 'custom' }],
+      selectedCategory: 'test'
     });
 
     if (!component.addFittingState) {
@@ -192,9 +192,9 @@ describe('ResultContainerComponent', () => {
     const event = new StorageEvent('storage', { key: 'addToSystemResponse', newValue: JSON.stringify(AddToSystemReturnCodes.Success) });
     component.handleStorageEvent(event);
     expect(component.addFittingState.fittingList.length).toBe(1);
-    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ADD_FITTING_SYSTEM_STATE, component.addFittingState);
+    expect(component.resultContainerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.addFittingState);
   });
-  
+
   it('should update local storage for each AddToSystemReturnCodes case', () => {
     const cases = [
       { code: AddToSystemReturnCodes.BackupFamily, message: GlobalConstants.BACKUP_FAMILY },
@@ -227,7 +227,7 @@ describe('ResultContainerComponent', () => {
     });
   });
 
-  it('should set item properties', ()=> {
+  it('should set item properties', () => {
     component.item = {
       descriptionInstance: 'Test description',
       descriptionType: 'Test description type',
@@ -272,7 +272,9 @@ describe('ResultContainerComponent', () => {
       position: '',
       specId: '',
       imageDescriptionType: ImageDescriptionType.IDS,
-      itemPath: ''
+      itemPath: '',
+      centerRadius: '',
+      height: ''
     };
 
     const item = component.setItemProperties();

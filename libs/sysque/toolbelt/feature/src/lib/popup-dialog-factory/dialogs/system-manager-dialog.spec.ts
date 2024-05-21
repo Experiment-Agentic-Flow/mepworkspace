@@ -33,7 +33,7 @@ describe('SystemManagerDialog', () => {
     it('should set the correct data for SystemManagerInfo', () => {
       dialog.create(config);
       const systemManagerInfo = config.data as SystemManagerInfo;
-      expect(systemManagerInfo.importButton).toEqual(GlobalConstants.ImportButton);
+      expect(systemManagerInfo.importButton).toEqual(GlobalConstants.ImportSystemsButton);
       expect(systemManagerInfo.columnsName).toEqual(GlobalConstants.ColumnsName);
       expect(systemManagerInfo.addButton).toEqual(GlobalConstants.AddSystemButton);
       expect(systemManagerInfo.exportButton).toEqual(GlobalConstants.ExportButton);
@@ -43,7 +43,7 @@ describe('SystemManagerDialog', () => {
     it('should set the correct properties for SysquePopupConfig', () => {
       dialog.create(config);
       expect(config.width).toEqual(900);
-      expect(config.height).toEqual(750);
+      expect(config.height).toEqual(780);
       expect(config.componentTitle).toEqual(GlobalConstants.SYSTEM_MANAGER_DIALOG);
     });
   });

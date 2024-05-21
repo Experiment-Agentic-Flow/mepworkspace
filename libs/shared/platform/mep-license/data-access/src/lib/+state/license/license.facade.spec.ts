@@ -147,36 +147,6 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureDistributorManagement$ should return whether the current user has the CX_Distributor_Management feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ CX_Distributor_Management: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDistributorManagement$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureDistributorManagementUK$ should return whether the current user has the CX_Distributor_Management_UK feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ CX_Distributor_Management_UK: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDistributorManagementUK$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -218,51 +188,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureTruEstCXSupplierPricingUK$ should return whether the current user has the TruEst_CX_Supplier_Pricing_UK feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing_UK: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricingUK$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureTruEstCXSupplierPricingNAMech$ should return whether the current user has the TruEst_CX_Supplier_Pricing_NAMech feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing_NAMech: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricingNAMech$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });
@@ -488,22 +413,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDistributorManagementNAMech$ should return CX_Distributor_Management_NAMech FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ CX_Distributor_Management_NAMech: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureNewCompanyWBSPage$ should return TruEst_DEV_NewCompanyWBSPage FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
@@ -534,15 +443,15 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureTopazExtendedAttributes$ should return TruEst_DEV_TopazExtendedAttributes FF value', () => {
+    it('featureDevTrimbleCreatorReplacement$ should return CT_TrimbleCreatorReplacement FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_TopazExtendedAttributes: value });
+          return of(<FeatureToggleData>{ CT_TrimbleCreatorReplacement: value });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
       const emits = [];
-      facade.featureTopazExtendedAttributes$.subscribe((data) => emits.push(data));
+      facade.featureDevTrimbleCreatorReplacement$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
@@ -558,6 +467,51 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
       const emits = [];
       facade.featureEstimateLevelWBS$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureMigrateLegacyItems$ should return TruEst_DEV_MigrateLegacyItems FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_MigrateLegacyItems: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureMigrateLegacyItems$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureCalculationsStateMachine$ should return TruEst_Calculations_State_Machine FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_Calculations_State_Machine: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureBatchDrawingVersioning$ should return TruEst_LC_BatchDrawingVersioning FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LC_BatchDrawingVersioning: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureBatchDrawingVersioning$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

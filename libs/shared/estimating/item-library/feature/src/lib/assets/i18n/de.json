@@ -1,4 +1,13 @@
 {
+  "importItems": {
+    "title": "Import Items",
+    "description": "Import external items to the item library. Only one file is allowed.",
+    "uploadAreaDragFileHereMessage": "Drag a file here or ",
+    "uploadAreaBrowseMessage": "browse",
+    "uploadAreaUploadMessage": " to upload",
+    "cancel": "Cancel",
+    "import": "Import"
+  },
   "columns": {
     "description": {
       "caption": "Artikelbeschreibung",
@@ -8,7 +17,10 @@
     "itemType": "Artikeltyp",
     "size": "Abmessung",
     "manufacturer": "Hersteller",
-    "price": "Preis",
+    "price": {
+      "caption": "Preis",
+      "maxRangeError": "Price must be between 0.00 and 99999.00"
+    },
     "laborHours": "Arbeit",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {

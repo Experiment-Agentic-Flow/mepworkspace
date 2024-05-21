@@ -3,26 +3,21 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sysque/shared/ui/src",
   "prefix": "sysque",
-  "tags": [],
   "projectType": "library",
+  "tags": [],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/sysque-shared-ui"],
       "options": {
-        "jestConfig": "libs/sysque/shared/ui/jest.config.ts"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "jestConfig": "libs/sysque/shared/ui/jest.config.ts",
+        "tsConfig": "libs/sysque/shared/ui/tsconfig.spec.json"
       }
-    }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
     }
   }
 }

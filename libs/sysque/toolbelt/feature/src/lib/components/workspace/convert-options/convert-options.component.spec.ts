@@ -41,7 +41,7 @@ describe('ConvertOptionsComponent', () => {
   });
 
   it('should create the component', () => {
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.DOCKED_SYSTEM_STATE);
+    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component).toBeTruthy();
   });
 
@@ -191,10 +191,8 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = {};
-    jest.spyOn(component.service, 'onShowWindow');
     jest.spyOn(component, 'initializeData');
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 
@@ -226,16 +224,14 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = 'other response';
-    component.service.onShowWindow = jest.fn();
     component.initializeData = jest.fn();
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 
   it('should get dockable variables', () => {
     const state = new SysqueElectricalState();
-    component.localStorageService.updateStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    component.localStorageService.updateStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     component.localStorageService.getStorage = jest.fn().mockReturnValue(state);
     component.dockedState = state;
     (component.dockedState.selectedSystem = 'Test System'),

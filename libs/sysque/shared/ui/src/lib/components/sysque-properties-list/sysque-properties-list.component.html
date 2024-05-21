@@ -1,7 +1,7 @@
 <div class="properties-list-container">
     <div *ngFor="let item of items">
         <div class="dx-field">
-            <div class="dx-field-label">{{item.label}}</div>
+            <div class="dx-field-label-properties">{{item.label}}</div>
             <div *ngIf="item.isEditable; else elseBlock" class="dx-field-value">
                 <dx-text-box class="dx-text-box"
                     [value]="item.value" 

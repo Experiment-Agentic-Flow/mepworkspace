@@ -25,7 +25,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
     private By _byImportLayerTemplateButton = By.Id("undefinedContainer");
     private By _byLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
+    private By _byToolbarLayerDropdown = By.CssSelector("#canvas-toolbar #layer-selector");
+    private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
     private By _byLayerTemplateComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byLayerTemplateDropdonw = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byManageLayers = By.CssSelector("#manage-layers");
@@ -38,7 +39,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAddNewLayerButton() => ActionsHelper.Click(_byAddNewLayerButton);
 
-    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 8);
+    public void ClickAnnotationPropertiesLayerDropdown() => ActionsHelper.Click(_byAnnotationDetailsLayerDropdown);
 
     public void ClickCloseLayerSliderButton() => ActionsHelper.Click(_byCloseLayerSliderButton);
 
@@ -50,7 +51,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickImportLayerTemplateButton() => ActionsHelper.Click(_byImportLayerTemplateButton);
 
-    public void ClickLayerDropdown() => ActionsHelper.Click(_byLayerDropdown, index: 1);
+    public void ClickLayerDropdown() => ActionsHelper.Click(_byToolbarLayerDropdown);
 
     public void ClickLayerTemplateDropdown() => ActionsHelper.Click(_byLayerTemplateDropdonw);
 
@@ -66,7 +67,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void SendKeysNewLayerNameField(string newLayerNameField) => ActionsHelper.SendKeys(_byNewLayerNameField, newLayerNameField);
 
-    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
+    public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToolbarLayerDropdown);
 
     #endregion Methods
   }

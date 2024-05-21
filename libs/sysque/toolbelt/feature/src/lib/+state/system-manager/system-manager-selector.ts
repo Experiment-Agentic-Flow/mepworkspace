@@ -17,3 +17,5 @@ export const selectVisibleInvisibleSystems = createSelector(selectSystemManagerS
 export const selectExportReturnCodes = createSelector(selectSystemManagerState, (state) => {
   return state.returnCodeExport;
 });
+
+export const selectFileName = createSelector(selectSystemManagerState, (state) => state.fileName);

@@ -1,10 +1,10 @@
-import { Component, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
-import { Observable, Subject } from 'rxjs';
+import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Observable, Subject } from 'rxjs';
+import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
@@ -13,13 +13,14 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   providers: [AssemblyFacade],
 })
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
+  @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
   isDestroyed$ = new Subject<void>();
   currency$: Observable<string>;
   selectedWbsKeys: string[];
 
   @Input() title: string;
   @Input() editItem: EstimateLineItem;
-
+  
   isAssemblyItemSearchVisible = false;
   editAssemblyPanelStorageKey = 'edit-assembly-panel';
   wbsNodes: WbsNode[];
@@ -60,5 +61,14 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed$.next();
+  }
+
+  ngAfterViewInit() {
+    // When an assembly is loaded for editing, we want to force the user to make a change before we allow saving even though the form is valid.
+    // The below is a temporary workaround to resolve this by setting an artifical error after the data has been loaded into state.
+    // It should be removed as part of HON-26268: Rework Editing Assembly Requiring Changes Before Save
+    setTimeout(() => {
+      this.detailComponent.takeoffForm.setErrors({ nochanges: true });
+    }, 100);
   }
 }

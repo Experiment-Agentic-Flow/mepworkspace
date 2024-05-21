@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AlertType } from '../../enums/alert-types';
 
@@ -6,34 +10,30 @@ import { AlertType } from '../../enums/alert-types';
   templateUrl: './sysque-alert.component.html',
   styleUrls: ['./sysque-alert.component.scss'],
 })
-export class SysqueAlertComponent implements OnInit {
+export class SysqueAlertComponent {
   @Input() message: string;
   @Input() isDissmisible: boolean;
   @Input() alertType: string;
   @Input() isShow: boolean;
   @Input() alertName?: string;
   @Input() showAlertName: boolean;
-
-  imagePath: string;
-  classList: string;
-  altText: string;
-
+  @Input() showOnMultiline?: boolean;
   @Output() closeButtonClicked = new EventEmitter();
 
-  ngOnInit() {
-    this.alertName = '';
-  }
+  public imagePath: string;
+  public classList: string;
+  public altText: string;
 
-  onCloseButtonClicked() {
+  public onCloseButtonClicked(): void {
     this.closeButtonClicked.emit();
   }
 
-  onDismissClick() {
+  public onDismissClick(): void {
     this.hideAlert();
     this.closeButtonClicked.emit(true);
   }
 
-  hideAlert() {
+  public hideAlert(): void {
     this.message = '';
     this.imagePath = '';
     this.classList = '';
@@ -43,8 +43,7 @@ export class SysqueAlertComponent implements OnInit {
     this.isDissmisible = false;
   }
 
-  getClassType() {
-    this.alertName = '';
+  public getClassType(): string {
     const alertTypeToClassMap = {
       [AlertType.Success]: 'success msg-single',
       [AlertType.Error]: 'error msg-single',
@@ -54,6 +53,7 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.ErrorNextLine]: 'error msg-multi',
       [AlertType.WarningNextLine]: 'warning msg-multi',
       [AlertType.InfoNextLine]: 'info msg-multi',
+      [AlertType.WarningError]: 'warning msg-single',
     };
 
     const alertImageToClassMap = {
@@ -64,7 +64,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'assets/img/Success.png',
       [AlertType.ErrorNextLine]: 'assets/img/Error.png',
       [AlertType.WarningNextLine]: 'assets/img/warning.png',
-      [AlertType.InfoNextLine]: 'assets/img/Information.png'
+      [AlertType.InfoNextLine]: 'assets/img/Information.png',
+      [AlertType.WarningError]: 'assets/img/warning.png',
     };
 
     const alertAltToClassMap = {
@@ -75,7 +76,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'success',
       [AlertType.ErrorNextLine]: 'error',
       [AlertType.WarningNextLine]: 'warning',
-      [AlertType.InfoNextLine]: 'info'
+      [AlertType.InfoNextLine]: 'info',
+      [AlertType.WarningError]: 'warning',
     };
 
     const alertTypeToModifierName = {
@@ -86,7 +88,8 @@ export class SysqueAlertComponent implements OnInit {
       [AlertType.SuccessNextLine]: 'Success',
       [AlertType.ErrorNextLine]: 'Failure',
       [AlertType.WarningNextLine]: 'Alert',
-      [AlertType.InfoNextLine]: 'Hint'
+      [AlertType.InfoNextLine]: 'Hint',
+      [AlertType.WarningError]: 'Error',
     };
 
     const classList = alertTypeToClassMap[this.alertType];
@@ -96,10 +99,10 @@ export class SysqueAlertComponent implements OnInit {
     this.imagePath = imageList;
     this.altText = altList;
     this.classList = `sysque-alert-content ${classList}`;
-    if (!this.alertName) {
+    if (this.alertName === undefined) {
       this.alertName = alertTypeToModifierName[this.alertType];
     }
-    
+
     return this.classList;
   }
 }

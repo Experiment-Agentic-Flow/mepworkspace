@@ -3,26 +3,21 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/sysque/toolbelt/feature/src",
   "prefix": "sysque",
-  "tags": ["scope:sysque", "type:feature"],
   "projectType": "library",
+  "tags": ["scope:sysque", "type:feature"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js"
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
-        }
+        "jestConfig": "libs/sysque/toolbelt/feature/jest.config.js",
+        "tsConfig": "libs/sysque/toolbelt/feature/tsconfig.spec.json"
       },
       "outputs": ["{workspaceRoot}/testreports/sysque-toolbelt-feature"]
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
+    },
+    "generators": {
+      "@nx/angular:component": {
+        "style": "scss"
+      }
     }
-  }
   }
 }

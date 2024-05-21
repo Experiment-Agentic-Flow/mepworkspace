@@ -1,3 +1,8 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
@@ -16,7 +21,7 @@ export class SysqueDropdownOptionsLineComponent {
   @Input() selectedValue: string;
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
   
-  onValueChanged($event: string) {
+  public onValueChanged($event: string): void {
     this.valueChanged.emit($event);
   }
 

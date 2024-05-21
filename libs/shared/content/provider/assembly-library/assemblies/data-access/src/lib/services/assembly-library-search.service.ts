@@ -9,10 +9,12 @@ import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
+
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
+
   constructor(
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
@@ -27,18 +29,21 @@ export class AssemblyLibrarySearchService {
     return this.getRootFolders(rootFolderPath).pipe(
       switchMap((responses) => {
         let searchAssemblies$: Observable<AssemblyLibrarySearchResponse>[] = responses.map((response) => {
-          const params = new HttpParams()
-            .set('searchString', searchString)
-            .set('size', resultSetsize)
-            .set('verbose', false)
-            .set('rootFolderId', response.id);
+          const searchPathUri = `${this.config.assetServiceURI}/files/search`;
+          const params =
+            new HttpParams()
+              .set('searchString', searchString)
+              .set('size', resultSetsize)
+              .set('verbose', false)
+              .set('rootFolderId', response.id);
           return this.httpClient
-            .get<any>(`${this.config.assetServiceURI}/files/search`, {
+            .get<any>(searchPathUri, {
               params,
             })
             .pipe(
               map((response) => {
-                const searchResponse: AssemblyLibrarySearchResponse = {
+                const searchResponse: AssemblyLibrarySearchResponse =
+                {
                   totalItems: response.count,
                   items: response.files.map((fileItem) => this.mapFileToAssembly(fileItem)),
                 };

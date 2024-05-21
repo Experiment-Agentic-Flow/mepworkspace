@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Fitting } from "./fitting"
 
 export interface SystemDef {

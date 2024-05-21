@@ -1,34 +1,34 @@
-<div id="addModelsContainer" *transloco="let t; read: 'modelsFeature'">
-    <ng-container>
-      <div id="addModelsDescription">
-        {{ t('newModelList.addModelsTo') }} <b>{{ selectedEstimateName }}</b
-        >{{ t('newModelList.canSelectMoreFiles') }}
-      </div>
-
-      <mep-project-files-selector
-        [filesOrFolders]="modelsFilesOrFolders$ | async"
-        [rootFolderId]="rootFolderId"
-        [fileName]="fileName"
-        [documentManagerRouteLink]="documentManagerRouteLink"
-        (selectionChanged)="onFileSelectionChanged($event)"
-      ></mep-project-files-selector>
-
-      <div class="add-models-modal-buttons">
-        <span id="selected-models-counter">
-          {{ (selectedFileIds$ | async).length }} {{ t('newModelList.modelsSelected') }}
-        </span>
-        <button id="add-models-cancel" class="theme-button-outline" (click)="cancelAddModelsModal()">
-          {{ t('newModelList.cancel') }}
-        </button>
-        <button
-          id="add-models-confirm"
-          class="theme-button-primary btn-primary"
-          [disabled]="(selectedFileIds$ | async).length < 1"
-          (click)="addModels()"
-          *ngIf="activeTabId === addFromFileTabId"
-        >
-          {{ t('newModelList.addModels') }}
-        </button>
-      </div>
-    </ng-container>
-</div>
+<dx-popup
+  *transloco="let t; read: 'modelsFeature'"
+  id="addModelsModalId"
+  [visible]="true"
+  [width]="'700px'"
+  [height]="'auto'"
+  [dragEnabled]="false"
+  [showCloseButton]="isSelectItemTypesModalVisible ? true : false"
+  [hideOnOutsideClick]="false"
+  [showTitle]="true"
+  title="{{ t('newModelList.addModel') }}"
+  [wrapperAttr]="{ class: 'add-model-dialog' }"
+  (visibleChange)="close.emit()"
+>
+  <mep-select-model
+    *ngIf="isSelectModelModalVisible"
+    (close)="toggleAddModelModal()"
+    (continue)="continueToAddItemTypes($event)"
+  ></mep-select-model>
+  <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
+    <span [ngClass]="{'stepper-opacity':!isSelectItemTypesModalVisible}"><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
+    <span [ngClass]="{'stepper-opacity':!isSelectPropertiesModalVisible}"><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
+  </div>
+  <mep-select-model-item-types
+    *ngIf="isSelectItemTypesModalVisible"
+    (close)="toggleSelectItemTypesModal()"
+    (continue)="continueToAddProperties($event)"
+  ></mep-select-model-item-types>
+  <mep-select-model-properties
+    *ngIf="isSelectPropertiesModalVisible"
+    (close)="toggleSelectPropertiesModal()"
+    (continue)="addModel($event)"
+  ></mep-select-model-properties>
+</dx-popup>

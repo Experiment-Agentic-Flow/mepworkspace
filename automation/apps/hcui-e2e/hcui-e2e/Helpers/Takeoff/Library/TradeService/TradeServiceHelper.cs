@@ -23,18 +23,17 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
 
     public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
 
     public void DrilldownForTradeService()
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -51,9 +50,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
 
     public void SearchContent(EstimateLineItemData contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
       _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/library/library-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
 
       _contentSearchPage.SelectContentSource(contentRegion.Source);

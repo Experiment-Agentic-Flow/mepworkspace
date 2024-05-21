@@ -59,7 +59,7 @@ describe('ExportService', () => {
       dispose: jasmine.createSpy('overlayImage.dispose') as any,
     } as fabric.Canvas;
 
-    drawingsFacade = MockService(DrawingsFacade, { allActiveDrawings$: of(mockAllDrawings) });
+    drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockAllDrawings) });
     spyOnAllFunctions(drawingsFacade);
 
     exportProcessor = MockService(ExportProcessor);
@@ -112,7 +112,7 @@ describe('ExportService', () => {
       it('should export canvas to jpeg and save the zip when the drawings are not of type pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1', 'drawing-2'], 'test-estimate');
@@ -132,7 +132,7 @@ describe('ExportService', () => {
       it('should export canvas to pdf and save the zip when the drawings are of type pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pdfPath: 'drawing-2.pdf' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -156,7 +156,7 @@ describe('ExportService', () => {
       it('should throw "missing blob output" error when the document cannot return a blob', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         (jsPdfDoc.output as jasmine.Spy).and.returnValue(undefined);
         const service = TestBed.inject(ExportService);
 
@@ -178,7 +178,7 @@ describe('ExportService', () => {
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and save the zip', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -208,7 +208,7 @@ describe('ExportService', () => {
       it('should export canvas to pdf when drawing is of type pdf and export canvas to jpeg when drawing is not of type pdf and not save the zip when zip fails', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
         const drawing2 = { id: 'drawing-2', name: 'drawing-2-name', pngPath: 'drawing-2.png' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1, drawing2] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -244,7 +244,7 @@ describe('ExportService', () => {
     describe('single drawing', () => {
       it('should export canvas to pdf and save the pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const dimensions = { width: 100, height: 100 };
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve(dimensions));
         const annotationsImage = { width: 6300, height: 4500 } as HTMLImageElement;
@@ -262,7 +262,7 @@ describe('ExportService', () => {
 
       it('should export canvas to jpeg and save the pdf', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pngPath: 'drawing-1.png' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
@@ -275,7 +275,7 @@ describe('ExportService', () => {
 
       it('should export canvas to png and save the pdf when pdf export fails', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.reject(Error('💣')));
         const service = TestBed.inject(ExportService);
 
@@ -289,7 +289,7 @@ describe('ExportService', () => {
 
       it('should export canvas to jpeg and save the pdf when drawing rotated', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf', rotation: 15 } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
@@ -307,7 +307,7 @@ describe('ExportService', () => {
           pdfPath: 'drawing-1.pdf',
           transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         const service = TestBed.inject(ExportService);
 
         await service.exportDrawings(['drawing-1'], 'test-estimate');
@@ -318,7 +318,7 @@ describe('ExportService', () => {
 
       it('should export canvas to jpeg and save the pdf when browser is too old ', async () => {
         const drawing1 = { id: 'drawing-1', name: 'drawing-1-name', pdfPath: 'drawing-1.pdf' } as Drawing;
-        drawingsFacade.allActiveDrawings$ = of([drawing1] as Drawing[]);
+        drawingsFacade.allActiveAndInactiveDrawings$ = of([drawing1] as Drawing[]);
         // @ts-ignore overwriting read-only property
         pdfLoader.isSupported = false;
         const service = TestBed.inject(ExportService);
@@ -345,7 +345,7 @@ describe('ExportService', () => {
     });
 
     it('should export canvas to pdf and save the pdf', async () => {
-      drawingsFacade.allActiveDrawings$ = of([
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
         { id: 'drawing-1', name: 'drawing-name', pdfPath: 'drawing-1.pdf' } as Drawing,
       ] as Drawing[]);
       spyOn(pdfUtils, 'getDimensions').and.returnValue(Promise.resolve({ width: 100, height: 100 }));
@@ -360,6 +360,39 @@ describe('ExportService', () => {
       await service.exportDrawingWithAnnotations('drawing-1', [{ id: 'annotation-group-id' } as AnnotationGroup]);
 
       expect(downloadUtils.downloadBlob).toHaveBeenCalledWith(blob, 'drawing-name.pdf');
+    });
+  });
+
+  describe('exportOverlays', () => {
+    it('should call exportOverlay if the number of overlays to export is 1', async () => {
+      const service = TestBed.inject(ExportService);
+      spyOn(service, 'exportOverlay');
+      const overlayMock = <any>[
+        {
+          name: 'test',
+        }
+      ];
+
+      await service.exportOverlays(overlayMock);
+
+      expect(service.exportOverlay).toHaveBeenCalledWith(overlayMock[0]);
+    });
+
+    it('should call exportMultipleOverlays if the number of overlays to export is over 1', async () => {
+      const service = TestBed.inject(ExportService);
+      spyOn(service, 'exportMultipleOverlays');
+      const overlayMock = <any>[
+        {
+          name: 'test',
+        },
+        {
+          name: 'test2',
+        }
+      ];
+
+      await service.exportOverlays(overlayMock);
+
+      expect(service.exportMultipleOverlays).toHaveBeenCalledWith(overlayMock);
     });
   });
 

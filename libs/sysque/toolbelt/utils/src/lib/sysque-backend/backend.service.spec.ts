@@ -45,12 +45,6 @@ describe('BackendService', () => {
     expect(service.popupRoutingValue).toEqual('');
   });
 
-  it('should call sendRequest with "ShowWindow" when onShowWindow is called', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.onShowWindow();
-    expect(spy).toHaveBeenCalledWith('ShowWindow');
-  });
-
   it('should send close popup notification', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.sendClosePopupAction();
@@ -143,6 +137,14 @@ describe('BackendService', () => {
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.changeDialogHeight(0);
     expect(spy).toHaveBeenCalledWith('ChangeHeight', [0]);
+  });
+
+  it('should send ChangeHeight notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.changeHeightAndWidth(10, 10);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ChangeHeightAndWidth, [10, 10]);
   });
 
   it('should send OnBrowseClick notification', () => {

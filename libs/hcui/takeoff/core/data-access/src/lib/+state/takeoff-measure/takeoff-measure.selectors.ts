@@ -9,22 +9,12 @@ export const getTakeoffMeasureState = createSelector(
   (state: CoreTakeoffState) => state.measure
 );
 
-export const getIsTakeoffMeasureReadOnly = createSelector(
+export const getIsTakeoffMeasureLinked = createSelector(
   getTakeoffMeasureState,
-  (state: TakeoffMeasureState) => state.isTakeoffMeasureReadOnly
+  (state: TakeoffMeasureState) => state.isLinked
 );
 
 export const getTakeoffMeasureDetails = createSelector(getTakeoffMeasureState, (state: TakeoffMeasureState) => {
-  const { isTakeoffMeasureReadOnly: isTakeoffMeasureReadOnly, ...measureDetail } = state;
+  const { ...measureDetail } = state;
   return measureDetail as TakeoffMeasure;
 });
-
-export const getIsInEditMode = createSelector(
-  getTakeoffMeasureState,
-  (state: TakeoffMeasureState) => state.isInEditMode
-);
-
-export const getIsInLinkingMode = createSelector(
-  getTakeoffMeasureState,
-  (state: TakeoffMeasureState) => state.isInLinkingMode
-);
