@@ -18,7 +18,6 @@ describe('ElectricalSettingsComponent', () => {
     getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
     getInvalidShortcuts: jest.fn().mockReturnValue(of({})),
     applyPreferences: jest.fn(),
-    showWindow: jest.fn(),
     closeWindow: jest.fn(),
     getLocalStorage: jest.fn().mockReturnValue('test'),
     updateLocalStorage: jest.fn(),

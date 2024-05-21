@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ResultContainerFacade } from './result-container-facade';
@@ -27,6 +31,7 @@ describe('ResultContainerFacade', () => {
     getStorage: jest.fn().mockReturnValue('testValue'),
     updateDispatchLocalStorage: jest.fn()
   }
+  
   let addFittingTabFacade = {
     notifySelectorChange: {
       next: jest.fn().mockReturnValue('treeView'),

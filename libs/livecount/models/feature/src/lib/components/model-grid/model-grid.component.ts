@@ -121,7 +121,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   toggleAddModelModal() {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-  }
+  }  
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
