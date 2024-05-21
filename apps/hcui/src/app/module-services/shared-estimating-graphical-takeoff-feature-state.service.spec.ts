@@ -414,7 +414,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  describe('currentDrcurrentActiveDrawingsawings$', () => {
+  describe('currentActiveDrawings$', () => {
     it('should emit current drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
 

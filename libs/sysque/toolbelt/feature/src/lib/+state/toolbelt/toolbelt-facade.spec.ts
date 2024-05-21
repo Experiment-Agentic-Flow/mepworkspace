@@ -13,15 +13,13 @@ import { BooleanObject } from '../../models/boolean-object';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
   let store: MockStore<ToolBeltState>;
   let backendService: BackendService;
-  let messageService: ReceiveMessageHandler;
   let actions$: Observable<any>;
   let localStorageService: LocalStorageService;
   let state: ToolBeltState;
@@ -53,21 +51,15 @@ describe('ToolbeltFacade', () => {
     updatedIsOnlyFitting: { value: false } as BooleanObject,
     updated: { value: false } as BooleanObject,
   };
+
   beforeEach(() => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        
         ToolbeltFacade,
         provideMockActions(() => actions$),
-                {
-                    provide: ReceiveMessageHandler,
-                    useValue: {
-                        registerController: jest.fn(() => new ApplyIdReceiveController(localStorageService)),
-                    }
-                },
         {
           provide: LocalStorageService,
           useValue: localStorage,
@@ -76,8 +68,7 @@ describe('ToolbeltFacade', () => {
       ],
     });
     store = TestBed.inject(MockStore);
-    messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new ToolbeltFacade(store, backendService, localStorageService,messageService);
+    facade = new ToolbeltFacade(store, backendService, localStorageService);
 
     state = {
       accordionGroups: [],
@@ -114,9 +105,8 @@ describe('ToolbeltFacade', () => {
   beforeEach(() => {
     backendService = {
       messageHandler: { sendRequest: jest.fn() },
-      onShowWindow: jest.fn(() => of(true)),
     } as unknown as BackendService;
-    facade = new ToolbeltFacade(store, backendService, localStorageService,messageService);
+    facade = new ToolbeltFacade(store, backendService, localStorageService);
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -130,10 +120,15 @@ describe('ToolbeltFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   });
 
-  it('should dispatch show window when is called', () => {
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
+  it('should call sendPopupRoutingWpfDialogs', () => {
+    const itemName = 'testItem';
+    const selectedName = 'test';
+
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+
+    facade.sendPopupRoutingWpfDialogs(itemName, selectedName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleWpfDialogs, [itemName, selectedName]);
   });
 
   it('should call sendRequest on messageHandler with the correct message', () => {

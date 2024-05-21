@@ -83,8 +83,8 @@ describe('CanvasSettingsComponent', () => {
   describe('ngOnChanges()', () => {
     it('should create form if data changed', fakeAsync(() => {
       component.canvasSettingsViewModel = canvasData;
-      spyOn(component, 'createFormObject').and.callThrough();
-      spyOn(component.canvasSettingsChanged, 'emit');
+      jest.spyOn(component, 'createFormObject');
+      jest.spyOn(component.canvasSettingsChanged, 'emit');
 
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, undefined) });
       expect(component.createFormObject).toHaveBeenCalled();
@@ -98,7 +98,7 @@ describe('CanvasSettingsComponent', () => {
 
     it('should not create form if data did not change', () => {
       component.canvasSettingsViewModel = canvasData;
-      spyOn(component, 'createFormObject').and.callThrough();
+      jest.spyOn(component, 'createFormObject');
 
       component.ngOnChanges({ canvasSettingsViewModel1: new SimpleChange(true, '', undefined) });
 
@@ -160,7 +160,7 @@ describe('CanvasSettingsComponent', () => {
   });
 
   it('should set stroke width value as viewmodel data if strokeWidth control has error', () => {
-    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    jest.spyOn(component, 'canvasSettingsChangedEmitter');
     component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(0);
 
@@ -171,7 +171,7 @@ describe('CanvasSettingsComponent', () => {
 
   it('should set stroke width value based on form if strokeWidth control has no error', () => {
     component.isShowOutline = false;
-    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    jest.spyOn(component, 'canvasSettingsChangedEmitter');
     component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasData, null) });
     component.canvasSettingsForm.controls['strokeWidth'].setValue(5);
 
@@ -195,11 +195,11 @@ describe('CanvasSettingsComponent', () => {
       maxZoomLevel: 5,
     };
 
-    spyOn(component, 'canvasSettingsChangedEmitter').and.callThrough();
+    jest.spyOn(component, 'canvasSettingsChangedEmitter');
     component.canvasSettingsViewModel = canvasSettings;
     component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });
 
-    spyOn(component.canvasSettingsForm.valueChanges, 'subscribe').and.returnValue(null);
+    jest.spyOn(component.canvasSettingsForm.valueChanges, 'subscribe').mockReturnValue(null);
     component.canvasSettingsForm.patchValue(canvasSettings);
 
     expect(component.canvasSettingsForm.invalid).toEqual(true);

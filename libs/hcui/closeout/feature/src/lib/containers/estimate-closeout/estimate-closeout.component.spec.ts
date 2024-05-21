@@ -14,6 +14,8 @@ import { MockDirective } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
 describe('EstimateCloseoutComponent', () => {
   let routes: Routes;
@@ -30,7 +32,7 @@ describe('EstimateCloseoutComponent', () => {
     updateTotals() { },
     loadBreakdownUsingLineItemData() { },
     updateTotalsUsingLineItemData() { },
-   
+
     get lineItemTotalLaborAndTotalPrice$() {
       return of();
     },
@@ -49,6 +51,10 @@ describe('EstimateCloseoutComponent', () => {
     get isBusy$() {
       return of();
     },
+  };
+
+  const licenseFacadeStub = <LicenseFacade>{
+    featureFlagData$: of({}),
   };
 
   const closeoutStateService = <any>{
@@ -90,6 +96,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -366,4 +373,34 @@ describe('EstimateCloseoutComponent', () => {
 
     expect(container).toBeDefined();
   });
+
+  describe("TruEst_DEV_QuotationbyAreaReport", () => {
+    [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
+      it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of ({
+          TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
+        } as FeatureFlagsData.FeatureToggleData);
+
+        const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+        const subject = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(subject.hasQuotationbyAreaReportEnabled).toEqual(hasQuotationbyAreaReportEnabled);
+      });
+    });
+  });
+
+  it('should navigate to /reports on generateQuotation call', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigateByUrl');
+    const fixture = TestBed.createComponent(EstimateCloseoutComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.generateQuotation();
+
+    expect(routerSpy).toHaveBeenCalledWith('/reports');
+  });
+
 });

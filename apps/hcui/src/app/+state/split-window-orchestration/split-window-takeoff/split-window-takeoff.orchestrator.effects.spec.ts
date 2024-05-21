@@ -5,7 +5,7 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawi
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff, TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
+import { ActiveTakeoff, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -61,6 +61,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       const expectedTakeoffIdValue = '0';
       (coreTakeoffFacade.takeoffStarted$ as BehaviorSubject<ActiveTakeoff>).next({
         id: expectedTakeoffIdValue,
+        mode: TakeoffMode.Add
       } as ActiveTakeoff);
 
       actions$ = hot('a', {
@@ -86,6 +87,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
           estimateLineItemId: expectedTakeoffIdValue,
           measureType: ItemMeasureType.Length,
           isAssembly: false,
+          mode: TakeoffMode.Add
         })
       );
     });
@@ -469,4 +471,36 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       expect(broadcastService.publish).not.toHaveBeenCalled();
     });
   });
+
+  describe('isPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is true`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        const expected = hot('a', {
+          a: EstimateTakeoffActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        expect(effects.isPrimaryDrawingLoaded$).toBeObservable(expected);
+      })
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should not dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is false`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        const emits = [];
+        effects.isPrimaryDrawingLoaded$.subscribe((emit) => emits.push(emit));
+        expect(emits.length).toEqual(0);
+      })
+    });
+  })
 });

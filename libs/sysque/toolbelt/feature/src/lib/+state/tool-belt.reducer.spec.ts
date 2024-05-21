@@ -218,8 +218,10 @@ describe('ToolBelt Reducer', () => {
         defaultFor: '',
         position: '',
         imageDescriptionType: ImageDescriptionType.INN,
-        itemPath: ''
-      },
+        itemPath: '',
+        centerRadius: '',
+        height: ''
+      }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
     const result = toolbeltReducer(state, action);
@@ -288,7 +290,7 @@ describe('ToolBelt Reducer', () => {
     const action = getDockableCircuitListSuccess({ circuitList });
     const result = toolbeltReducer(initialState, action);
     expect(result.circuitList).toEqual(circuitList);
-  }); 
+  });
 
   it('should handle updateIsHangerNeededSuccess', () => {
     const isHangerUpdated: BooleanObject = { value: false };

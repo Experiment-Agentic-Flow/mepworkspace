@@ -180,8 +180,30 @@ describe('AssemblyTakeoffDetailComponent', () => {
         });
       });
 
-      it('should return notUniqueDescription when the catalog changes to EstimateAssembly but the description is same', () => {
+      it('should return notUniqueDescription when the Assemblies catalog changes to EstimateAssembly but the description is same', () => {
         const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const fixture = setupFixture();
+
+        fixture.componentInstance.initialDescription = 'orig descrip';
+        fixture.componentInstance.takeoffForm.controls.description.setValue(
+          fixture.componentInstance.initialDescription,
+          { emitEvent: false }
+        );
+
+        // Act
+        catalogSubject.next(Catalog.EstimateAssembly);
+
+        expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
+          notUniqueDescription: true,
+        });
+      });
+
+      it('should return notUniqueDescription when the AssemblyLibrary catalog changes to EstimateAssembly but the description is same', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.AssemblyLibrary);
         const assemblyFacade = TestBed.inject(AssemblyFacade);
 
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
@@ -387,8 +409,18 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
       assemblyTypeSubject.next(AssemblyType.LengthAndCount);
 
-      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length);
+      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
       expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledTimes(1);
+    });
+
+    it('should allow count values to be specified when the assembly type changes to Length and Count', () => {
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      spyOn(coreTakeoffFacade, 'measureTypeChanged');
+      setupFixture();
+
+      assemblyTypeSubject.next(AssemblyType.LengthAndCount);
+
+      expect(coreTakeoffFacade.measureTypeChanged).toHaveBeenCalledWith(ItemMeasureType.Length, true);
     });
 
     it('should call measureTypeChanged with a measure type of count on the coreTakeoffFacade if the assembly type changes and the type is count', () => {

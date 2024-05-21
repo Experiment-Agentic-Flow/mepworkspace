@@ -188,8 +188,8 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     this.takeoffQuantitiesForm.controls[quantityName]?.reset();
     if (this.currentQuantityTakeoffId && this.currentAnnotationId) {
       this.setQuantityFieldAsReadOnly(quantityName, false);
-      this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.itemQuantitiesFacade.clearCommittedAnnotationGroup(this.currentAnnotationId);
+      this.itemQuantitiesFacade.quantityValueCleared(quantityName);
       this.canvasManager.hideAnnotationsByTakeoffIdsOnCanvas([this.currentQuantityTakeoffId]);
       this.quantityFocusIn(event, quantityName);
     }
@@ -212,9 +212,9 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
         (applicableQuantities.includes(QuantityNames.perimeter) &&
           applicableQuantities.includes(QuantityNames.edgePerimeter) &&
           (quantity === QuantityNames.perimeter || quantity === QuantityNames.edgePerimeter)) ||
-        (applicableQuantities.includes(QuantityNames.netBottomSurfaceArea) &&
-          applicableQuantities.includes(QuantityNames.netTopSurfaceArea) &&
-          (quantity === QuantityNames.netBottomSurfaceArea || quantity === QuantityNames.netTopSurfaceArea)) ||
+        (applicableQuantities.includes(QuantityNames.bottomSurfaceArea) &&
+          applicableQuantities.includes(QuantityNames.topSurfaceArea) &&
+          (quantity === QuantityNames.bottomSurfaceArea || quantity === QuantityNames.topSurfaceArea)) ||
         (applicableQuantities.includes(QuantityNames.holePerimeter) &&
           applicableQuantities.includes(QuantityNames.holeSurfaceArea) &&
           (quantity === QuantityNames.holePerimeter || quantity === QuantityNames.holeSurfaceArea))

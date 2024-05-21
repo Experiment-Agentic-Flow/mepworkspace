@@ -16,7 +16,7 @@ import {
   ViewChildren
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -32,13 +32,14 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { SystemCategories } from '../../models/system-categories';
 import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
 })
-export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
+export class ManageModeSrcPanelFrameComponent implements OnInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
@@ -62,14 +63,28 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   public selectedItems: Item[] = [];
   public categories = SystemCategories.getSystemCategories().slice(2, 7);
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
+  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private sysqueStateService: SysQueStateService
   ) {}
 
-  public ngAfterViewInit(): void {
-    this.state = this.facade.getManageModeDestinationState();
+  public ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
+    this.sysqueStateService.manageSrc$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+      this.state = state;
+      this.updateData();
+    });
+
+    this.clearFittingsAndCategories();
+    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
+    // Call initial updateData
+    this.updateData();
+  }
+
+  private updateData(): void {
     this.system = this.state.selectedSystem;
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
@@ -148,10 +163,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
 
   public onValueChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
-
-    this.state.selectedSystem = e.value;
+    this.sysqueStateService.updateSrcProperty('selectedSystem', e.value);
+    // this.state.selectedSystem = e.value;
     this.system = e.value;
-    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
+    this.sysqueStateService.setManageSrcState(this.state);
+    // this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
     this.categoryList$ = of([]);
@@ -180,7 +196,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   private initializeSystem(selectedSystem: any): void {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
-    this.state.selectedSystem = selectedSystem;
+    this.sysqueStateService.updateSrcProperty('selectedSystem', selectedSystem);
+    // this.state.selectedSystem = selectedSystem;
     this.updateState();
   }
 
@@ -192,7 +209,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
-      this.state.categoryList = categories;
+      this.sysqueStateService.updateSrcProperty('categoryList', categories);
+      // this.state.categoryList = categories;
     });
     this.updateState();
   }
@@ -201,17 +219,19 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
-        this.state.selectedCategory = this.defaultCategory;
+        this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
+        // this.state.selectedCategory = this.defaultCategory;
       }
     });
     this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
-    this.state.fittingList = [];
+    const fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
-        this.state.fittingList.push(item);
+        fittingList.push(item);
       });
-      this.fittingsList = this.state.fittingList;
+      this.sysqueStateService.updateSrcProperty('fittingList', fittingList);
+      this.fittingsList = fittingList;
     });
     this.updateState();
   }
@@ -223,10 +243,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.state.fittingList = { ...result };
+    this.sysqueStateService.updateSrcProperty('fittingList', { ...result });
+    // this.state.fittingList = { ...result };
     this.fittingsList = result;
     this.fittingsList$ = of(result);
-    this.state.selectedCategory = e.value;
+    this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
+    // this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
@@ -319,6 +341,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
     const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
@@ -374,6 +397,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, AfterViewInit {
   }
 
   public updateState(): void {
-    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
+    this.sysqueStateService.setManageSrcState(this.state);
   }
 }

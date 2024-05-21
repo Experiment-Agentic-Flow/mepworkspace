@@ -226,7 +226,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.fittingsList).toEqual([]);
     expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should not handle category changes', () => {
@@ -244,10 +244,10 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onHangertValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(updateHangerNeededSpy).toHaveBeenCalledWith(component.system, event.detail);
     expect(selectHangerNeededSpy).toHaveBeenCalled();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the isCableTrayClearanceNeeded value and local storage', () => {
@@ -259,10 +259,10 @@ describe('SystemPanelFrameComponent', () => {
 
     component.updateIsClearance(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(updateClearanceSpy).toHaveBeenCalledWith(component.system, event);
     expect(selectClearanceSpy).toHaveBeenCalled();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should initialize system type for panel system', () => {
@@ -301,8 +301,8 @@ describe('SystemPanelFrameComponent', () => {
     component.onProjectValueChanged(event);
 
     // Assert
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
     expect(getWireFillListSpy).toHaveBeenCalledWith(event, component.dockedState.selectedCategory);
     expect(selectWireFillListSpy).toHaveBeenCalled();
     expect(component.WireSpecList$).toBeDefined();
@@ -317,9 +317,9 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onWireFillValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.dockedState.wirefillSpec).toBe(event);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the docked state and local storage on text input change', () => {
@@ -329,10 +329,10 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onTextInputChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.numberInput).toContain(event);
     expect(component.dockedState.cableTrayNumberText).toEqual(component.numberInput);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the docked state and local storage on text input change when label already exists', () => {
@@ -345,11 +345,11 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onTextInputChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.numberInput).toContain(event);
     expect(component.numberInput).not.toContain({ label: 'test', value: '123' });
     expect(component.dockedState.cableTrayNumberText).toEqual(component.numberInput);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the docked state and local storage on circuit checkbox change', () => {
@@ -362,10 +362,10 @@ describe('SystemPanelFrameComponent', () => {
 
     component.getUpdatedCircuit(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.checkedCircuit).not.toContain({ label: 'test', checked: true });
     expect(component.dockedState.checkBoxConfigs).toEqual(component.checkedCircuit);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the docked state and local storage on circuit checkbox change when checked', () => {
@@ -375,10 +375,10 @@ describe('SystemPanelFrameComponent', () => {
 
     component.getUpdatedCircuit(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.checkedCircuit).toContain(event);
     expect(component.dockedState.checkBoxConfigs).toEqual(component.checkedCircuit);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should update the docked state and local storage on panel value change', () => {
@@ -390,7 +390,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onPanelValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(getcircuitListSpy).toHaveBeenCalledWith('test panel', 'test project');
     expect(selectCircuitListSpy).toHaveBeenCalled();
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
@@ -400,7 +400,7 @@ describe('SystemPanelFrameComponent', () => {
     ]);
     expect(component.dockedState.projectAndPanelName).toEqual(['test project', 'test panel']);
     expect(component.dockedState.checkBoxConfigs).toEqual([]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should handle context menu item for create', () => {
@@ -440,7 +440,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(true);
   });
 
-  it('should set defaultCategory and notify fitting list action if categories exist', () => {
+  it('should set selectedCategory and notify fitting list action if categories exist', () => {
     const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
     component.categoryList$ = of(mockCategories);
     const spy = jest.spyOn(component.facade, 'updateLocalStorage');
@@ -451,11 +451,11 @@ describe('SystemPanelFrameComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.defaultCategory).toBe('Category1');
+    expect(component.selectedCategory).toBe('Category1');
     expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
     expect(component.dockedState.selectedCategory).toBe('Category1');
     expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.DOCKED_SYSTEM_STATE,
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       component.dockedState
     );
     expect(spy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, []);
@@ -463,7 +463,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
   });
 
-  it('should not set defaultCategory or notify fitting list action if categories are empty', () => {
+  it('should not set selectedCategory or notify fitting list action if categories are empty', () => {
     const mockCategories: TabDescription[] = [];
     component.categoryList$ = of(mockCategories);
 
@@ -474,7 +474,7 @@ describe('SystemPanelFrameComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.defaultCategory).toBeUndefined();
+    expect(component.selectedCategory).toBeUndefined();
   });
 
   it('should call checkIfMissingFamilies return no root path', () => {
@@ -719,7 +719,7 @@ describe('SystemPanelFrameComponent', () => {
 
     it('should update dockedState when event key is DOCKED_SYSTEM_STATE', () => {
       event = new StorageEvent('storage', {
-        key: GlobalConstants.DOCKED_SYSTEM_STATE,
+        key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
         newValue: JSON.stringify({ test: 'test' }),
       });
       jest.spyOn(facade, 'getFittings').mockReturnValue([]);
@@ -743,7 +743,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle storage event and update docked state', () => {
     const event = new StorageEvent('storage', {
-      key: GlobalConstants.DOCKED_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify({ system: 'test' }),
     });
 
@@ -765,9 +765,9 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.showAddFittingBtn).toBeNull();
   });
 
-  it('should update the dockedState when the event key is GlobalConstants.DOCKED_SYSTEM_STATE', () => {
+  it('should update the dockedState when the event key is GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY', () => {
     const event = new StorageEvent('storage', {
-      key: GlobalConstants.DOCKED_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify({}),
     });
 
@@ -779,6 +779,20 @@ describe('SystemPanelFrameComponent', () => {
   it('should call updateSystemList and selectSystems when the event key is in systemActions', () => {
     const event = new StorageEvent('storage', {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
+    });
+
+    const updateSystemListSpy = jest.spyOn(facade, 'updateSystemList');
+    const selectSystemsSpy = jest.spyOn(facade, 'selectSystems').mockReturnValue(of([]));
+
+    component.storageEventListener(event);
+
+    expect(updateSystemListSpy).toHaveBeenCalled();
+    expect(selectSystemsSpy).toHaveBeenCalled();
+  });
+
+  it('should call updateSystemList and selectSystems when the event key is SYSTEM_DUPLICATED_SUCCESS', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     });
 
     const updateSystemListSpy = jest.spyOn(facade, 'updateSystemList');
@@ -828,18 +842,18 @@ describe('SystemPanelFrameComponent', () => {
     component.categoryList$ = of(mockCategories);
     component.fittingsList$ = fittingsList$;
     component.system = 'system';
-    component.defaultCategory = 'category';
+    component.selectedCategory = 'category';
     component.fittingsList = [];
     jest.spyOn(facade, 'notifyGetFittingsListAction');
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
 
     component.setDefaultCategoryAndFittingList();
 
-    expect(component.defaultCategory).toBe('test');
-    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.defaultCategory);
+    expect(component.selectedCategory).toBe('test');
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory);
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.showClearance).toBe(true);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
 
   it('should not update local storage when response is not recognized', () => {

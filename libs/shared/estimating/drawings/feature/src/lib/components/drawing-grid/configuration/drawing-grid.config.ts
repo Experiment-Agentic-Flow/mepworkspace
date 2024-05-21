@@ -1,7 +1,9 @@
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { Injectable } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { map, Observable, of, switchMap, take } from 'rxjs';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -11,23 +13,18 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 })
 export class DrawingGridConfig {
   options: MEPGridOptions;
-  constructor(private columnDefinitions: DrawingGridColumnDefinition) {
+  useDrawingVersioning = false;
+
+  constructor(
+    private columnDefinitions: DrawingGridColumnDefinition,
+    private licenseFacade: LicenseFacade
+  ) {
+    this.licenseFacade.featureFlagData$.subscribe((data) => { this.useDrawingVersioning = data.TruEst_LC_DrawingVersioning });
+
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
-      disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
     });
-  }
-
-  disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
-    let disabled = false;
-    const drawing: Drawing = rowData;
-
-    if (drawing.activeVersionId) {
-      disabled = true;
-    }
-
-    return disabled;
   }
 
   public getGridOptions() {
@@ -35,7 +32,12 @@ export class DrawingGridConfig {
   }
 
   private getGridColumns() {
-    const { selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded } = this.columnDefinitions;
-    return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
+    const {highlighter, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1 } = this.columnDefinitions;
+    
+    if (this.useDrawingVersioning) {
+      return [highlighter, selection, thumbnailPath, name, versionText, hasAnnotations, status, scale, uploaded, showHidePreviousVersions, blank1];
+    } else {
+      return [selection, thumbnailPath, name, hasAnnotations, status, scale, uploaded];
+    }
   }
 }

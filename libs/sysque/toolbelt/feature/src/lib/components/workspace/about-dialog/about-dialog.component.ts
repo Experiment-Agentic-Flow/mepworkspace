@@ -2,23 +2,22 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { AboutInfo } from '../../../models/about-info';
-import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+import {
+  ABOUT_DIALOG_FACADE_TOKEN,
+  IAboutDialogFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 
 @Component({
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
 })
-export class AboutDialogComponent implements OnInit {
+export class AboutDialogComponent {
+  @Input() componentTitle: string;
   @Input() data: AboutInfo;
-  @Input() visible: boolean;
-  @Input() title: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
+
   @Output() close = new EventEmitter();
   showCloseButton = false;
   userEmail: string = 'dummyuser@trimble.com';
@@ -28,13 +27,8 @@ export class AboutDialogComponent implements OnInit {
     this.getInitialData();
   }
 
-  ngOnInit(): void {
-    this.aboutDialogFacade.showWindow();
-  }
-
   closeWindow() {
     this.aboutDialogFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 

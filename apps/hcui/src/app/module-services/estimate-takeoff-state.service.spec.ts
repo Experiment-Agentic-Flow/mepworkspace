@@ -18,6 +18,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
+import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -36,7 +37,6 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 describe('EstimateTakeoffStateService', () => {
   let assembliesFacade: AssembliesFacade;
@@ -58,6 +58,9 @@ describe('EstimateTakeoffStateService', () => {
       get contentProviders$() {
         return EMPTY;
       },
+      get featureDevTopazDiscoveryNAMech$() {
+        return EMPTY;
+      }
     };
     const drawingFacadeStub = <any>{
       get selectedDrawing$() {
@@ -95,7 +98,7 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() {},
+      toggleAttachmentsSlider() { },
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -125,37 +128,37 @@ describe('EstimateTakeoffStateService', () => {
       get allWbsReferenceData$() {
         return EMPTY;
       },
-      getWbsReferenceData() {},
-      loadNodes() {},
-      getTreeIdColors() {},
+      getWbsReferenceData() { },
+      loadNodes() { },
+      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
       get isUnlinkedSuccessfully$() {
         return EMPTY;
       },
-      createLineItemsAnnotations() {},
-      unlinkLineItemAnnotation() {},
+      createLineItemsAnnotations() { },
+      unlinkLineItemAnnotation() { },
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
-      startDeleteTakeoff() {},
+      startDeleteTakeoff() { },
       get linkSuccessResult$() {
         return EMPTY;
       },
-      createTakeoffHubConnection() {},
-      disconnectTakeoffHub() {},
+      createTakeoffHubConnection() { },
+      disconnectTakeoffHub() { },
       get unlinkErrorInformation$() {
         return EMPTY;
       },
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      showLinkLineItemSnackbar() {},
+      showLinkLineItemSnackbar() { },
       get updateScaleInformation$() {
         return EMPTY;
       },
-      deleteLineItem() {},
+      deleteLineItem() { },
     };
 
     const projectsFacadeStub = <any>{
@@ -1061,6 +1064,22 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
+  describe('isTopazDiscoveryNaMechEnabled$', () => {
+    [true, false].forEach((testcase) => {
+      it('should set isTopazDiscoveryNaMechEnabled$ from featureDevTopazDiscoveryNAMech', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(testcase);
+
+        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+        const emit = [];
+        subject.isTopazDiscoveryNaMechEnabled$.subscribe((result) => emit.push(result));
+
+        expect(emit[0]).toEqual(testcase);
+      });
+    });
+  });
+
   [true, false].forEach((testcase) => {
     it('should set featureEstimateLevelWBS$', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
@@ -1073,5 +1092,17 @@ describe('EstimateTakeoffStateService', () => {
 
       expect(emit[0]).toEqual(testcase);
     });
+  });
+
+  it('should return featureRecommendedTakeoff$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevRecommendedTakeoff$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
   });
 });

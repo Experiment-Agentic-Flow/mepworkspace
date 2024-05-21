@@ -16,11 +16,11 @@ import {
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -28,7 +28,7 @@ import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-conn
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { AddDrawingsMode, DrawingGridComponent } from './drawing-grid.component';
+import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -106,6 +106,10 @@ describe('DrawingGridComponent', () => {
   let toastService: ToastService;
 
   const partialExpectedGridOptions = {
+    masterDetail: {
+      enabled: false,
+      template: 'previousVersionsTemplate'
+    },
     keyExpr: 'id',
     sorting: {
       mode: 'multiple',
@@ -129,7 +133,7 @@ describe('DrawingGridComponent', () => {
       activeSort$: EMPTY,
       busy$: of(false),
       convertingDrawings$: EMPTY,
-      currentActiveDrawings$: EMPTY,
+      currentActiveAndInactiveDrawings$: EMPTY,
     });
 
     estimatesFacade = MockService(EstimatesFacade, {
@@ -148,6 +152,7 @@ describe('DrawingGridComponent', () => {
       exportDrawings() {
         return Promise.resolve();
       },
+      featureBatchDrawingVersioning$: of(false),
     });
     spyOnAllFunctions(stateService);
     (stateService.exportDrawings as jasmine.Spy).and.returnValue(Promise.resolve());
@@ -177,6 +182,7 @@ describe('DrawingGridComponent', () => {
         DxContextMenuDoubleComponent,
         DxTemplateTestDoubleDirective,
         MockDirective(SpinnerDirective),
+        MockDirective(MEPTemplateDirective),
       ],
 
       providers: [
@@ -340,6 +346,47 @@ describe('DrawingGridComponent', () => {
     }));
   });
 
+  describe('createGridRowDrawings', () => {
+    it('should return a list of drawings with extra properties for expanded and if has previous versions of the drawing', () => {
+      createComponent();
+      const drawings = <any>[
+        { id: '2', activeVersionId: '1' },
+        { id: '3', activeVersionId: '1' },
+        { id: '4', activeVersionId: '1' },
+        { id: '1', activeVersionId: null },
+        { id: '5', activeVersionId: null },
+      ];
+
+      const result = component.createGridRowDrawings(drawings);
+      
+      expect(result).toEqual(<any>[
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: false }},
+      ]);
+
+    });
+
+    it('should set expanded to true if the drawing row was already expanded', () => {
+      createComponent();
+      component.expandedRows = ['5'];
+      const drawings = <any>[
+        { id: '2', activeVersionId: '1' },
+        { id: '3', activeVersionId: '1' },
+        { id: '4', activeVersionId: '1' },
+        { id: '1', activeVersionId: null },
+        { id: '5', activeVersionId: null },
+      ];
+
+      const result = component.createGridRowDrawings(drawings);
+      
+      expect(result).toEqual(<any>[
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: true }},
+      ]);
+
+    });
+  });
+
   describe('onMenuItemClick', () => {
     it("menu type 'all' should call grid's selectAll method", () => {
       createComponent();
@@ -458,7 +505,7 @@ describe('DrawingGridComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentActiveDrawings$ = <any>(
+      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>(
         of([
           { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
         ])
@@ -489,7 +536,7 @@ describe('DrawingGridComponent', () => {
 
     it('should filter out non physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.currentActiveDrawings$ = <any>of([
+      drawingsFacade.currentActiveAndInactiveDrawings$ = <any>of([
         {
           id: 'drawing-id-1',
           scaleId: NOT_SET_SCALE_ID,
@@ -603,6 +650,25 @@ describe('DrawingGridComponent', () => {
       };
       mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
+      expect(editDrawingSpy).toHaveBeenCalled();
+    });
+
+    it('should save the drawing versionText edit', () => {
+      createComponent();
+      component.newDrawingVersionText = 'drawing versionText';
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = spyOn(drawingsFacade, 'editDrawingVersionText');
+
+      const rowUpdateArgs = <any>{
+        newData: { versionText: 'drawing versionText', id: 1 },
+        oldData: { versionText: 'old drawing versionText', id: 3 },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      expect(component.newDrawingVersionText).toEqual(rowUpdateArgs.newData.versionText);
       mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
     });
@@ -822,7 +888,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of([]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{
         id: '1',
         name: 'drawingId',
@@ -848,7 +914,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true },
     ]);
     createComponent();
@@ -864,7 +930,7 @@ describe('DrawingGridComponent', () => {
     scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.convertingDrawings$ = of([]);
-    drawingsFacade.currentActiveDrawings$ = of([
+    drawingsFacade.currentActiveAndInactiveDrawings$ = of([
       <any>{ id: '1', name: 'drawingId', scale: null, scaleId: null, isDigitalDrawing: true },
       { id: '1', name: 'drawingId', scale: null, scaleId: NOT_SET_SCALE_ID, isDigitalDrawing: true },
     ]);
@@ -1116,6 +1182,33 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('onCellPrepared ', () => {
+    it('should set the class row expanded when the row has previous version and expanded is true', () => {
+      createComponent();
+
+      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
+      const event = <any>{
+        component: {
+          getRowElement(index){}
+        },
+        row: { 
+          data: {
+            previousVersions: {
+              expanded: true,
+            }
+          },
+          rowIndex: 7 
+        },
+      };
+      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      component.onCellPrepared(event);
+
+      expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
+      expect(event.component.getRowElement).toHaveBeenCalledWith(7); 
+    });
+  });
+
+
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
       createComponent();
@@ -1157,6 +1250,60 @@ describe('DrawingGridComponent', () => {
       component.onCellClick(event);
 
       expect(event.column.dataField).toBe('thumbnailPath');
+    });
+
+    it('should collapse the previous drawings view for the drawing when the hide previous versions cell is clicked and remove from the expanded rows list', () => {
+      createComponent();
+      component.expandedRows = ['test123'];
+
+      const event = <any>{
+        component:{
+          collapseRow: jasmine.createSpy('collapseRow'),
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+        },
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: { 
+          data: { 
+            id: 'test123',
+            previousVersions: { expanded: true } 
+          },
+          rowIndex: 7
+        }
+      };
+
+      component.onCellClick(event);
+
+      expect(event.component.collapseRow).toHaveBeenCalledWith('test123');
+      expect(component.expandedRows).toEqual([]);
+    });
+    it(`should expand the previous drawings view for the drawing and add the class row-expanded to the class list when the show previous versions cell is clicked
+    and add the drawing id to the expanded rows list`, () => {
+      createComponent();
+      
+      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
+      const event = <any>{
+        component:{
+          getRowElement(index){},
+          expandRow: jasmine.createSpy('expandRow'),
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+        },
+        rowType: 'data',
+        column: { dataField: 'previousVersions' },
+        row: { 
+          data: { 
+            id: 'test123',
+            previousVersions: { expanded: false, hasPreviousDrawings: true } 
+          },
+          rowIndex: 7
+        }
+      };
+      spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
+      component.onCellClick(event);
+      
+      expect(event.component.expandRow).toHaveBeenCalledWith('test123');
+      expect(selectedRow.classList.add).toHaveBeenCalledWith('row-expanded');
+      expect(component.expandedRows).toEqual(['test123']);
     });
   });
 
@@ -1493,6 +1640,29 @@ describe('DrawingGridComponent', () => {
         expect(expected).toEqual(true);
       });
     });
+
+    describe('Version Drawings button', () => {
+      it('should not display the button when the feature flag is not present', () => {
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeFalsy();
+      });
+
+      it('should display the button when the feature flag is true', () => {
+        stateService.featureBatchDrawingVersioning$ = of(true);
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+
+        expect(versionDrawingsButton).toBeTruthy();
+      });
+    });
   });
 
   describe('download', () => {
@@ -1523,7 +1693,7 @@ describe('DrawingGridComponent', () => {
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -1551,7 +1721,7 @@ describe('DrawingGridComponent', () => {
       createComponent();
       component.drawings = [
         { id: 'drawing-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -1594,7 +1764,7 @@ describe('DrawingGridComponent', () => {
         { id: 'drawing-2', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
         { id: 'drawing-3', isConverting: false, isDigitalDrawing: true, hasAnnotations: true },
         { id: 'drawing-4', isConverting: false, isDigitalDrawing: false, hasAnnotations: true },
-      ] as Drawing[];
+      ] as GridRowDrawing[];
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -1626,7 +1796,7 @@ describe('DrawingGridComponent', () => {
       // and all the functionalities will not work anymore.
       const drawings = Object.freeze([{ name: 'drawing-name' }]) as Drawing[];
       const scales = [{ name: 'scale-name1' }] as Scale[];
-      drawingsFacade.currentActiveDrawings$ = of(drawings);
+      drawingsFacade.currentActiveAndInactiveDrawings$ = of(drawings);
       drawingsFacade.convertingDrawings$ = of([]);
       scalesServiceStub.scales$ = of(scales);
 

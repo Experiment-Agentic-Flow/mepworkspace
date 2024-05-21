@@ -23,6 +23,7 @@
     "assemblyMovedSuccess": "Assembly was successfully moved",
     "assemblyMovedFailure": "Assembly was not moved successfully",
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
+    "disabledSaveButtonLimitTooltip": "Assembly cannot have more than {{limit}} items",
     "saveButton": "Save",
     "closeButton": "Close",
     "listMovedSuccess": "Folder was successfully moved",
@@ -38,9 +39,14 @@
     "size": "Size",
     "base": "Base",
     "qty": "Qty",
+    "howMany": "How Many",
+    "howOften": "How Often",
+    "count": "Count",
+    "length": "Length",
+    "absolute": "Absolute",
     "assemblyQuantityMessage": "This value must be a number greater than 0",
-    "assembly3DQuantityMessage": "Qty for the 3D item cannot be decreased. Select the part in the 3D canvas and then delete it.",
     "assemblyWholeNumberQuantityMessage": "Must be a whole number",
+    "assemblyHowOftenMessage": "Value must be between .01 and 999.99",
     "successDeleteItem": "Item was deleted from assembly",
     "failureDeleteItem": "Item was not deleted from assembly"
   },
@@ -56,7 +62,8 @@
     "addButtonTooltip": "Add Item to Assembly",
     "addButtonDisabledTooltip": "Select item to add to assembly",
     "successAddItem": "Successfully added item to the assembly",
-    "failureAddItem": "Failed to add item to the assembly"
+    "failureAddItem": "Failed to add item to the assembly",
+    "addItemFailMessage":"Item was not added.  Maximum number of items in an assembly is {{limit}}."
   },
   "assemblyDetails": {
     "nameLabel": "Assembly Name",

@@ -1,14 +1,18 @@
-import { Component, HostListener } from '@angular/core';
+import { AfterViewInit, Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   PRIMARY_APPLICATION_WINDOW_NAME,
   SplitPrimaryDrawingFacade,
 } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationGroupType,
+  CrudOperation,
   DrawingCompareConfig,
+  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -25,11 +29,12 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   styleUrls: ['./split-primary-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
 })
-export class SplitPrimaryDrawingComponent {
+export class SplitPrimaryDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
   drawingCompareConfig: DrawingCompareConfig;
+  isPrimaryDrawingDisabled = false;
 
   private selectedLineItemId: string;
   private selectedLineItemDescription: string;
@@ -80,6 +85,7 @@ export class SplitPrimaryDrawingComponent {
 
     this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
       this.activeDrawing = selectedDrawing;
+      this.primaryDrawingFacade.cancelTakeoff();
     });
 
     this.primaryDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -105,9 +111,13 @@ export class SplitPrimaryDrawingComponent {
     this.stateService.selectedEstimateId$
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
+
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$.pipe(takeUntilDestroyed()).subscribe((action) => {
+      this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
+    });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.primaryDrawingFacade.commitTakeoff();
@@ -125,7 +135,50 @@ export class SplitPrimaryDrawingComponent {
         }
         break;
       }
+      case CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack: {
+        const data = e.data as AnnotationGroupSaveObject[];
+        this.saveAnnotationGroups(data);
+
+        break;
+      }
     }
+  }
+
+  private saveAnnotationGroups(allData: AnnotationGroupSaveObject[]) {
+    // save linked groups individually and remember unlinked groups to batch save via primaryDrawingFacade
+    const allUnlinkedData = allData.filter((data) => {
+      const { annotationGroup } = data;
+      if (!annotationGroup.estimateLineItemId) {
+        return true; // unlinked
+      }
+
+      if (data.crudOperation === CrudOperation.save) {
+        this.saveLinkedAnnotationGroup(annotationGroup);
+      } else if (data.crudOperation === CrudOperation.delete) {
+        this.onCanvasAnnotationsDeleted({
+          annotationGroupIdToDelete: annotationGroup.id,
+          itemDescription: annotationGroup.description,
+          itemId: annotationGroup.estimateLineItemId,
+          takeoffIdsToDelete: [],
+        });
+      }
+
+      return false; // linked;
+    });
+
+    if (allUnlinkedData.length > 0) {
+      this.primaryDrawingFacade.saveAnnotationGroups(allUnlinkedData);
+    }
+  }
+
+  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
+    this.updateLineItemAnnotationGroup({
+      annotationGroup: annotationGroup as AnnotationGroup,
+      countedCount: qty.countedCount,
+      countedLength: qty.countedLength,
+      idsToDelete: [],
+    });
   }
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
@@ -175,7 +228,7 @@ export class SplitPrimaryDrawingComponent {
     this.primaryDrawingFacade.activeTakeoff$
       .pipe(
         takeUntilDestroyed(),
-        filter((activeTakeoff) => !!activeTakeoff)
+        filter((activeTakeoff) => !!activeTakeoff && activeTakeoff?.mode === TakeoffMode.Add)
       )
       .subscribe((activeTakeoff) => {
         this.estimateLineItemId = activeTakeoff.estimateLineItemId;
@@ -273,5 +326,10 @@ export class SplitPrimaryDrawingComponent {
     takeoffTool.tool.itemDescription = itemDescription;
 
     return takeoffTool;
+  }
+
+  ngAfterViewInit() {
+    //After the view is initialized we broadcast true to stop the spinner in the primary application
+    this.primaryDrawingFacade.setIsPrimaryDrawingLoaded(true);
   }
 }

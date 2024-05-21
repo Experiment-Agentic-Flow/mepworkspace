@@ -38,16 +38,9 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private selectedSubJob: SubJob;
 
   filterAndViewsPanelTitleText: string;
-  isFilterAndViewsPanelOpen = false;
   selectedEstimateId = null;
   showViewsPanel = false;
   showDrawingsPanel = false;
-  tabs = [
-    {
-      name: 'tab1',
-      selected: true,
-    },
-  ];
   displayCanvasToolbar = false;
   readonly unsubscribe = new Subject<void>();
   isScaleNotSetOrIso = true;
@@ -183,18 +176,20 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingViewerStore.updateSelectedDrawing(selectedDrawing.id);
   };
 
-  onViewsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.views.views');
-    this.showViewsPanel = event;
+  onViewsSelected(show: boolean) {
+    this.filterAndViewsPanelTitleText = show
+      ? this.translocoService.translate('sharedAnnotations.views.views')
+      : undefined;
+    this.showViewsPanel = show;
     this.showDrawingsPanel = false;
   }
 
-  onDrawingsSelected(event) {
-    this.isFilterAndViewsPanelOpen = event;
-    this.filterAndViewsPanelTitleText = this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
+  onDrawingsSelected(show: boolean) {
+    this.filterAndViewsPanelTitleText = show
+      ? this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')
+      : undefined;
 
-    this.showDrawingsPanel = event;
+    this.showDrawingsPanel = show;
     this.showViewsPanel = false;
   }
 
@@ -204,7 +199,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onFilterAndViewsPanelClosed() {
-    this.isFilterAndViewsPanelOpen = false;
+    this.filterAndViewsPanelTitleText = undefined;
     this.drawingViewToolbarComponent.deselectFiltersAndViews();
   }
 

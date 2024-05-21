@@ -52,9 +52,8 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   const coreTakeoffFacadeStub = MockService(CoreTakeoffFacade, {
-    measureReadOnly$: of(false),
-    isInEditMode$: of(false),
-    isInLinkingMode$: of(false),
+    takeoffStarted$: of({} as any),
+    activeTakeoff$: of({} as any),
   });
 
   const licenseFacadeStub = <any>{
@@ -449,15 +448,9 @@ describe('AssemblyItemsGridComponent', () => {
 
   [AssemblyType.Count, AssemblyType.LengthAndCount].forEach((assemblyType) => {
     it('should disable editing for `base` column when annotation has been started', async () => {
-      const measureEditModeSubject = new BehaviorSubject(undefined);
-      const measureReadOnlySubject = new BehaviorSubject(undefined);
+      const takeoffSubject = new BehaviorSubject({} as any);
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
-      coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
-
-      TestBed.inject(AssemblyItemsFacade);
-      TestBed.inject(AssemblyFacade);
-      TestBed.inject(LicenseFacade);
+      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
       assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
       assemblyTypeSubject.next(assemblyType);
@@ -479,9 +472,8 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.mepGrid.dxGrid = dxGridMock as any;
 
-      component.isTakeoffMeasureReadOnly = false;
-      measureReadOnlySubject.next(true);
-      measureEditModeSubject.next(true);
+      component.isLinked = false;
+      takeoffSubject.next({ isLinked: true});
 
       expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
         'measureType',
@@ -498,11 +490,9 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should not disable editing for `base` column without an annotation', async () => {
-    const measureEditModeSubject = new BehaviorSubject(undefined);
-    const measureReadOnlySubject = new BehaviorSubject(undefined);
+    const takeoffSubject = new BehaviorSubject({} as any);
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
-    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+    coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
     TestBed.inject(AssemblyItemsFacade);
     TestBed.inject(AssemblyFacade);
@@ -527,9 +517,8 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = dxGridMock as any;
 
-    component.isTakeoffMeasureReadOnly = true;
-    measureReadOnlySubject.next(false);
-    measureEditModeSubject.next(false);
+    component.isLinked = true;
+    takeoffSubject.next({ isLinked: false});
 
     expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
       'measureType',
@@ -539,11 +528,9 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should not disable editing for `base` column when column does not exist', async () => {
-    const measureEditModeSubject = new BehaviorSubject(undefined);
-    const measureReadOnlySubject = new BehaviorSubject(undefined);
+    const takeoffSubject = new BehaviorSubject({} as any);
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = measureReadOnlySubject.asObservable();
-    coreTakeoffFacade.isInEditMode$ = measureEditModeSubject.asObservable();
+    coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
     TestBed.inject(AssemblyItemsFacade);
     TestBed.inject(AssemblyFacade);
@@ -566,9 +553,8 @@ describe('AssemblyItemsGridComponent', () => {
 
     component.mepGrid.dxGrid = dxGridMock as any;
 
-    component.isTakeoffMeasureReadOnly = false;
-    measureReadOnlySubject.next(true);
-    measureEditModeSubject.next(true);
+    component.isLinked = false;
+    takeoffSubject.next({ isLinked: true});
 
     expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
   });
@@ -580,7 +566,7 @@ describe('AssemblyItemsGridComponent', () => {
     fixture.detectChanges();
 
     const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.measureReadOnly$ = of(true);
+    coreTakeoffFacade.isMeasureLinked$ = of(true);
 
     component.ngOnInit();
 
@@ -893,19 +879,19 @@ describe('AssemblyItemsGridComponent', () => {
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isInLinkingMode = false;
-      component.isTakeoffMeasureReadOnly = false;
+      component.isLinked = false;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = false;
       component.isInLinkingMode = false;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isInLinkingMode = false;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
     });
 
@@ -921,7 +907,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = false;
-      component.isTakeoffMeasureReadOnly = false;
+      component.isLinked = false;
       component.isInLinkingMode = true;
 
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
@@ -935,7 +921,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
 
       component.takeoffHasCountMeasureType = false;
       component.takeoffHasLengthMeasureType = true;
@@ -951,7 +937,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
 
       component.takeoffHasCountMeasureType = true;
       component.hasSingleCountItem = true;
@@ -968,7 +954,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
 
       component.takeoffHasLengthMeasureType = true;
       component.hasSingleLengthItem = true;
@@ -1030,7 +1016,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
       component.isInLinkingMode = true;
 
       const result = component.getItemDeleteTooltipKey(items[1], items);
@@ -1070,7 +1056,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
       component.isInLinkingMode = true;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
@@ -1084,7 +1070,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = false;
-      component.isTakeoffMeasureReadOnly = true;
+      component.isLinked = true;
       component.isInLinkingMode = true;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
@@ -1098,7 +1084,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = false;
+      component.isLinked = false;
       component.isInLinkingMode = true;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
@@ -1112,7 +1098,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
-      component.isTakeoffMeasureReadOnly = false;
+      component.isLinked = false;
       component.isInLinkingMode = false;
 
       const result = component.getItemDeleteIsDisabled(items[1], items);

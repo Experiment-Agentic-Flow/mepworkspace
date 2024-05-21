@@ -4,6 +4,11 @@ export const toolGroupsData = [{
     apps: ['Electrical'],
     items: [
         {
+            itemName: 'Align Couplings',
+            itemIcon: 'AlignCouplings.png',
+            items: []
+        },
+        {
             itemName: 'Apply Equipment Details',
             itemIcon: 'Trade=Electrical, Icon=DeviceDetails, Size=Small, Enabled=True64w.png',
             items: []
@@ -45,6 +50,11 @@ export const toolGroupsData = [{
             ]
         },
         {
+            itemName: 'Conduit Run Edit',
+            itemIcon: 'Conduit_Run_Edit.png',
+            items: []
+        },
+        {
             itemName: 'Convert System',
             itemIcon: 'Trade=All, Icon=SystemConvert, SIze=Small, Enabled=True@2x.png',
             items: []
@@ -55,8 +65,18 @@ export const toolGroupsData = [{
             items: []
         },
         {
+            itemName: 'Field fab',
+            itemIcon: 'Field Fab.png',
+            items: []
+        },
+        {
             itemName: 'Go To System',
             itemIcon: 'Trade=Electrical, Icon=Goto System, Size=Small, Enabled=True64w.png',
+            items: []
+        },
+        {
+            itemName: 'Object Unite',
+            itemIcon: 'Multi-TrimExtend.png',
             items: []
         },
         {

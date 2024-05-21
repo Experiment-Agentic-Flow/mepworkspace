@@ -101,6 +101,9 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "manufacturer": "Manufacturer",
+      "material": "Material",
+      "color": "Colour",
+      "finish": "Finish",
       "vendor": "Supplier",
       "supplier": "Supplier",
       "quoteRequest": "Quote Request",
@@ -396,6 +399,7 @@
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
       "fringeRequired": "Fringe is a required value",
+      "addDirectLabor": "Add Direct Labour",
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labour",
         "description": "Description",
@@ -478,7 +482,8 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton": "Download Estimate"
+      "estimateExportButton": "Download Estimate",
+      "estimateGenerateQuotationButton": "Generate Quotation"
     },
     "grid": {
       "noData": "No data"

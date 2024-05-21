@@ -1,9 +1,13 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
 import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType} from '../../../models/annotation-settings';
 import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
+import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { ANNOTATION_SETTINGS_TOKEN, IAnnotationSettingsInterface } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { of } from 'rxjs';
@@ -85,7 +89,6 @@ describe('AnnotationSettingsComponent', () => {
   ];
 
   const mockAnnotationSettingsFacade = {
-    showWindow: jest.fn(),
     getAnnotationSettings: jest.fn().mockReturnValue(of(new AnnotationSettingsInfo())),
     getDisplayUnits: jest.fn(),
     updateStorage: jest.fn(),
@@ -140,11 +143,6 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow', () => {
-    component.ngOnInit();
-    expect(mockAnnotationSettingsFacade.showWindow).toHaveBeenCalled();
   });
 
   it('should buttonName be apply to selection', () => {
@@ -265,9 +263,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should emit the close event and set the visible property to false', () => {
     jest.spyOn(component.close, 'emit');
-    component.visible = true;
     component.closeWindow();
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 

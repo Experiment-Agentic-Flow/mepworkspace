@@ -66,7 +66,7 @@ export class SystemPanelFrameComponent implements OnInit {
   public isContextMenuVisible: boolean = this.system != '';
   public fittingsList: Item[];
   public tooltipItems: TooltipItem[] = [];
-  public defaultCategory: string;
+  public selectedCategory: string;
   public dockedState = new SysqueElectricalState();
   public projectList$: Observable<string[]>;
   public panelList$: Observable<PanelDetails[]>;
@@ -146,12 +146,12 @@ export class SystemPanelFrameComponent implements OnInit {
     this.system = '';
     this.showApplyBtn = false;
     this.isPanelSystem = false;
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
     this.fittingsList$ = this.facade.selectFitting();
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         this.fittingsList.push(item);
         this.dockedState.fittingList.push(item);
       });
@@ -188,7 +188,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.checkedCircuit = [];
     this.checkIfMissingFamilies();
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
     if (e.value === undefined) {
       return;
@@ -202,37 +202,37 @@ export class SystemPanelFrameComponent implements OnInit {
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public onHangertValueChanged(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isHangerNeeded = event.detail;
     this.facade.updateHangerNeeded(this.system, event.detail as boolean);
     this.isHangerNeed$ = this.facade.selectHangerNeeded();
     this.isHangerNeed$.subscribe((data) => {
       this.isHangerNeed = data.value;
     });
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public updateIsClearance(event: boolean): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isCableTrayClearanceNeeded = event;
     this.facade.updateClearance(this.system, event);
     this.isClearanceNeed$ = this.facade.selectClearance();
     this.isClearanceNeed$.subscribe((data) => {
       this.isClearanceNeed = data.value;
     });
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public onProjectValueChanged(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
     this.facade.getWireFillList(event, this.dockedState.selectedCategory);
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.WireSpecList$ = this.facade.selectWireFillList();
     this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
       this.wireSpecList = response;
@@ -248,9 +248,9 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   public onWireFillValueChanged(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.wirefillSpec = event;
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public checkIfMissingFamilies(): void {
@@ -307,7 +307,7 @@ export class SystemPanelFrameComponent implements OnInit {
               this.buttonOkOrYes = GlobalConstants.Dismiss;
               this.isButtonNoDisabled = true;
             } else {
-              this.onCategoryChanged({ value: this.defaultCategory });
+              this.onCategoryChanged({ value: this.selectedCategory });
             }
             this.isLoading = false;
           }
@@ -321,11 +321,11 @@ export class SystemPanelFrameComponent implements OnInit {
   public onNoClick(): void {
     this.areMissing = false;
     this.isLoading = false;
-    this.onCategoryChanged({ value: this.defaultCategory });
+    this.onCategoryChanged({ value: this.selectedCategory });
   }
 
   public onTextInputChanged(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (this.numberInput.some((item) => item.label === event.label)) {
       this.numberInput = this.numberInput.filter((item) => item.label !== event.label);
       this.dockedState.cableTrayNumberText = [];
@@ -334,7 +334,7 @@ export class SystemPanelFrameComponent implements OnInit {
       this.numberInput.push(event);
     }
     this.dockedState.cableTrayNumberText = this.numberInput;
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public clearFittingsAndCategories(): void {
@@ -367,6 +367,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.dockedState.selectedSystem = selectedSystem;
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.InitializeSystemTypeInfo(selectedSystem);
   }
 
@@ -427,14 +428,14 @@ export class SystemPanelFrameComponent implements OnInit {
   public setDefaultCategoryAndFittingList(): void {
     this.categoryList$.subscribe((categories) => {
       if (categories && categories.length > 0) {
-        this.defaultCategory = categories[0].tabName;
+        this.selectedCategory = categories[0].tabName;
       }
     });
-    if (this.defaultCategory !== undefined) {
-      this.facade.notifyGetFittingsListAction(this.system, this.defaultCategory);
+    if (this.selectedCategory !== undefined) {
+      this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory);
     }
-    this.dockedState.selectedCategory = this.defaultCategory;
-    if (this.defaultCategory == GlobalConstants.Conduit || this.defaultCategory == GlobalConstants.FieldFabConduit) {
+    this.dockedState.selectedCategory = this.selectedCategory;
+    if (this.selectedCategory == GlobalConstants.Conduit || this.selectedCategory == GlobalConstants.FieldFabConduit) {
       this.showClearance = false;
     } else {
       this.showClearance = true;
@@ -442,7 +443,7 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   public getUpdatedCircuit(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (event.checked === false) {
       this.checkedCircuit = this.checkedCircuit.filter((item) => item.label !== event.label);
       if (this.checkedCircuit.length === 0) {
@@ -454,12 +455,12 @@ export class SystemPanelFrameComponent implements OnInit {
       this.disableApplyBtn = selectionExist === GlobalConstants.TRUE.toLocaleLowerCase() ? false : true;
     }
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.cd.detectChanges();
   }
 
   public onPanelValueChanged(event: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
@@ -476,25 +477,25 @@ export class SystemPanelFrameComponent implements OnInit {
 
     this.dockedState.projectAndPanelName = [event.ProjectName, event.PanelName];
     this.dockedState.checkBoxConfigs = [];
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public onCategoryChanged(e: any): void {
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (e.value === undefined) {
       return;
     }
-    this.defaultCategory = e.value;
+    this.selectedCategory = e.value;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);
     this.dockedState.selectedCategory = e.value;
     this.dockedState.fittingList = this.fittingsList;
-    this.facade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   public handleContextMenuItem(item: string): void {
-    this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
@@ -537,9 +538,8 @@ export class SystemPanelFrameComponent implements OnInit {
 
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
-
     switch (event.key) {
-      case GlobalConstants.DOCKED_SYSTEM_STATE:
+      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
@@ -552,6 +552,10 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         this.facade.updateSystemList();
         this.stateSystemInfo$ = this.facade.selectSystems();
+        this.stateSystemInfo$.subscribe((response) =>{
+          this.dockedState.systemList = response;
+          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+        })
         if (event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
           this.categoryList$ = of([]);
           this.fittingsList$ = of([]);
@@ -564,6 +568,10 @@ export class SystemPanelFrameComponent implements OnInit {
         this.retrieveCategories(this.dockedState.selectedSystem);
         this.onCategoryChanged({ value: this.dockedState.selectedCategory });
         break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+        this.facade.updateSystemList();
+        this.stateSystemInfo$ = this.facade.selectSystems();
+        break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
         break;
@@ -571,7 +579,7 @@ export class SystemPanelFrameComponent implements OnInit {
         this.showAlertWindow(event);
         break;
       case GlobalConstants.ADD_FITTING_MODE_CLICKED:
-        this.facade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.dockedState);
+        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
         break;
       case GlobalConstants.CanExecutePasteLogic:
         if (event.newValue === 'true') {
@@ -640,7 +648,7 @@ export class SystemPanelFrameComponent implements OnInit {
 
   public populateSelectedCircuits(): void {
     this.selectedCircuits = [];
-    this.dockedState = this.facade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.checkBoxConfigs.forEach((element) => {
       this.selectedCircuits.push({ circuitName: element.label, isSelected: element.checked });
     });

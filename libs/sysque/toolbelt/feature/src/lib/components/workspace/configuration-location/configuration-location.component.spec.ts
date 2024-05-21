@@ -19,7 +19,6 @@ describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
   const mockConfigurationLocationFacade = {
-    showWindow: jest.fn(),
     folderSelection: jest.fn(),
     setFolderPath: jest.fn(),
     getFolderPath: jest.fn(),
@@ -58,12 +57,6 @@ describe('ConfigurationLocationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockConfigurationLocationFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should get folder path from configurationLocationFacade on initialization', () => {
     const spy = jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath');
     component.ngOnInit();
@@ -98,7 +91,6 @@ describe('ConfigurationLocationComponent', () => {
     const windowResize = jest.spyOn(mockConfigurationLocationFacade, 'windowResize');
     component.onDismissClick();
     expect(windowResize).toHaveBeenCalledWith(282);
-    expect(component.height).toBe(component.nonAlertHeight);
     expect(component.showOrNotShow).toBe(false);
     expect(component.warningMessage).toBe('');
   });

@@ -10,7 +10,7 @@ import {
 import { ContentList, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -20,6 +20,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
+import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -39,6 +40,7 @@ describe('ContentListItemsGridComponent', () => {
       itemUpdatedFailure$: EMPTY,
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
+      itemAddedSuccess$: EMPTY,
     });
 
     const mepDialogService = MockService(MepDialogService, {
@@ -79,8 +81,12 @@ describe('ContentListItemsGridComponent', () => {
           useFactory: () => mepDialogService,
         },
         {
-          provide: MepToastService,
-          useValue: MockService(MepToastService),
+          provide: OperationToastService,
+          useValue: MockService(OperationToastService),
+        },
+        {
+          provide: TooltipProvider,
+          useValue: MockService(TooltipProvider),
         },
       ],
     })
@@ -110,6 +116,7 @@ describe('ContentListItemsGridComponent', () => {
       ],
       isAddItemEnabled: signal(false),
       isCreateItemEnabled: signal(false),
+      isImportLegacyItemsEnabled: signal(false),
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
@@ -170,7 +177,7 @@ describe('ContentListItemsGridComponent', () => {
       initializeComponent();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/estimation/images/no-items.svg`);
+      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
     });
 
     it('should have a translated no data infographic title', () => {
@@ -260,6 +267,22 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
 
+    it('should refresh the grid on itemAddedSuccess', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      const itemAddedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemAddedSuccess$ = itemAddedSuccessSubject;
+
+      initializeComponent();
+      component.mepGrid = <any>{
+        dxGrid: getMockDxDataGrid(),
+      };
+
+      // Act
+      itemAddedSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
     it('should only redraw changes after updates and not refresh the entire grid', () => {
       initializeComponent();
 
@@ -286,32 +309,15 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.addItemClicked.emit).toHaveBeenCalledWith(true);
     });
 
-    it('should set the tooltip text to the correct translation when disabled', () => {
-      const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
-        id: '1234',
-        description: 'test1',
-        isSeeded: true,
-      } as ContentList);
-
-      initializeComponent();
-      const addItemToolbarItem = queryAddToolbarItem();
-      expect(addItemToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.itemReadonlyTooltip`);
-    });
-
-    it('should set the tooltip text to the correct translation when enabled', () => {
-      const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
-        id: '1234',
-        description: 'test1',
-        isSeeded: false,
-      } as ContentList);
+    it('should set the tooltip', () => {
+      const tooltipProvider = TestBed.inject(TooltipProvider);
+      jest.spyOn(tooltipProvider, 'getAddItemTooltip').mockReturnValue('test tooltip');
 
       initializeComponent();
 
       const addItemToolbarItem = queryAddToolbarItem();
 
-      expect(addItemToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.addItem`);
+      expect(addItemToolbarItem.tooltip()).toEqual('test tooltip');
     });
 
     it('should show add item to list button when the option to add items is enabled', () => {
@@ -334,18 +340,52 @@ describe('ContentListItemsGridComponent', () => {
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
     });
+  });
 
-    it('should refresh the grid when isAddListItemOpen is false', () => {
+  describe('Import items', () => {
+    const queryImportItemsButton = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'importItems');
+
+    [
+      { isImportItemsEnabled: true, isVisible: true },
+      { isImportItemsEnabled: false, isVisible: false },
+    ].forEach((testCase) => {
+      it('should show / hide the import items button based on the import items configuration option', () => {
+        initializeComponent(true, {
+          isImportItemsEnabled: signal(testCase.isImportItemsEnabled),
+        });
+
+        const importItemsButton = queryImportItemsButton();
+
+        expect(importItemsButton).toEqual(expect.objectContaining({ template: 'secondaryButtonAction' }));
+        expect(importItemsButton.isVisible()).toBe(testCase.isVisible);
+      });
+    });
+
+    it('should display the button with translated text', () => {
       initializeComponent();
 
-      component.mepGrid = <any>{
-        dxGrid: getMockDxDataGrid(),
-      };
+      const importItemsButton = queryImportItemsButton();
 
-      component.isAddListItemOpen = false;
-      fixture.detectChanges();
+      expect(importItemsButton.text).toEqual('listManagement.contentListsGrid.toolbar.importItems');
+    });
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    it('should set the tooltip', () => {
+      initializeComponent();
+
+      const importItemsButton = queryImportItemsButton();
+
+      expect(importItemsButton.tooltip).toEqual('listManagement.contentListsGrid.toolbar.importItems');
+    });
+
+    it('should emit importItemsClicked event', () => {
+      initializeComponent();
+      jest.spyOn(component.importItemsClicked, 'emit');
+
+      const importItemsButton = queryImportItemsButton();
+      importItemsButton.itemClicked('test');
+
+      expect(component.importItemsClicked.emit).toHaveBeenCalled();
     });
   });
 
@@ -440,39 +480,15 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       describe('Tooltips', () => {
-        it('should display a readonly tooltip when the the button is disabled due to a seed list being selected', () => {
-          const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+        it('should set the tooltip', () => {
+          const tooltipProvider = TestBed.inject(TooltipProvider);
+          jest.spyOn(tooltipProvider, 'getCreateItemTooltip').mockReturnValue('test tooltip');
 
           initializeComponent();
 
           const createButton = queryCreateToolbarItem();
 
-          expect(createButton.tooltip()).toEqual('listManagement.contentListsGrid.toolbar.itemReadonlyTooltip');
-        });
-
-        it('should display a default tooltip when the the button is enabled', () => {
-          const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
-
-          initializeComponent();
-
-          const createButton = queryCreateToolbarItem();
-
-          expect(createButton.tooltip()).toEqual('listManagement.contentListsGrid.toolbar.createItem');
-        });
-
-        it('should display a disabled tooltip when the user is creating a new item already', () => {
-          const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: false } as ContentList);
-
-          initializeComponent();
-          const isNewRowActive = signal(true);
-          component.onGridApiReady({ isNewRowActive });
-
-          const createButton = queryCreateToolbarItem();
-
-          expect(createButton.tooltip()).toEqual('listManagement.contentListsGrid.toolbar.createItemDisabledTooltip');
+          expect(createButton.tooltip()).toEqual('test tooltip');
         });
       });
     });
@@ -531,8 +547,8 @@ describe('ContentListItemsGridComponent', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const createdSuccessSubject = new Subject<any>();
         contentListItemFacade.itemCreatedSuccess$ = createdSuccessSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -543,15 +559,15 @@ describe('ContentListItemsGridComponent', () => {
         createdSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemCreatedSuccess`);
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be created', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const createdFailureSubject = new Subject<any>();
         contentListItemFacade.itemCreatedFailure$ = createdFailureSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -562,7 +578,7 @@ describe('ContentListItemsGridComponent', () => {
         createdFailureSubject.next({});
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemCreatedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });
@@ -635,47 +651,15 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       describe('Tooltips', () => {
-        it('should show a default translated tooltip when the new row is active', () => {
+        it('should set the tooltip', () => {
+          const tooltipProvider = TestBed.inject(TooltipProvider);
+          jest.spyOn(tooltipProvider, 'getDeleteItemTooltip').mockReturnValue('test tooltip');
+
           initializeComponent();
-          const isNewRowActive = signal(false);
-          component.onGridApiReady({ isNewRowActive });
 
           const deleteToolbarItem = queryDeleteToolbarItem();
 
-          // Act
-          isNewRowActive.set(true);
-
-          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
-        });
-
-        it('should show a default translated tooltip when an item is selected', () => {
-          initializeComponent();
-
-          // Act
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
-
-          const deleteToolbarItem = queryDeleteToolbarItem();
-          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltip`);
-        });
-
-        it('should show a translated tooltip when disabled due to no item being selected', () => {
-          initializeComponent();
-
-          const deleteToolbarItem = queryDeleteToolbarItem();
-          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.deleteItemTooltipDisabled`);
-        });
-
-        it('should show a translated tooltip when disabled due to the item belonging to a readonly list', () => {
-          const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
-
-          initializeComponent();
-          component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
-          fixture.detectChanges();
-
-          const deleteToolbarItem = queryDeleteToolbarItem();
-
-          expect(deleteToolbarItem.tooltip()).toEqual(`${translationScope}.toolbar.itemReadonlyTooltip`);
+          expect(deleteToolbarItem.tooltip()).toEqual('test tooltip');
         });
       });
     });
@@ -843,12 +827,12 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Toasts', () => {
-      it('should show success toast when an item has been deleted with success and refresh the grid', () => {
+      it('should show success toast when an item has been deleted with success', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteSuccessSubject = new Subject<any>();
         contentListItemFacade.itemDeletedSuccess$ = deleteSuccessSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -859,16 +843,15 @@ describe('ContentListItemsGridComponent', () => {
         deleteSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemDeletedSuccess`);
-        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be deleted', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const deleteFailureSubject = new Subject<any>();
         contentListItemFacade.itemDeletedFailure$ = deleteFailureSubject;
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -879,7 +862,7 @@ describe('ContentListItemsGridComponent', () => {
         deleteFailureSubject.next({});
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemDeletedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });
@@ -912,13 +895,13 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     describe('Toasts', () => {
-      it('should show success toast when an item has been updated with success without refreshing', () => {
+      it('should show success toast when an item has been updated with success', () => {
         const contentListItemFacade = TestBed.inject(ContentListItemFacade);
         const updateSuccessSubject = new Subject<any>();
         contentListItemFacade.itemUpdatedSuccess$ = updateSuccessSubject;
 
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'success');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationSuccess');
 
         initializeComponent();
         component.mepGrid = <any>{
@@ -929,8 +912,7 @@ describe('ContentListItemsGridComponent', () => {
         updateSuccessSubject.next({});
 
         // Assert
-        expect(toastService.success).toHaveBeenCalledWith(`${translationScope}.itemUpdatedSuccess`);
-        expect(component.mepGrid.dxGrid.instance.refresh).not.toHaveBeenCalled();
+        expect(toastService.toastOnOperationSuccess).toHaveBeenCalled();
       });
 
       it('should show error toast when an item failed to be updated', () => {
@@ -938,15 +920,15 @@ describe('ContentListItemsGridComponent', () => {
         const updateFailureSubject = new Subject<any>();
         contentListItemFacade.itemUpdatedFailure$ = updateFailureSubject;
 
-        const toastService = TestBed.inject(MepToastService);
-        jest.spyOn(toastService, 'error');
+        const toastService = TestBed.inject(OperationToastService);
+        jest.spyOn(toastService, 'toastOnOperationFailure');
         initializeComponent();
 
         // Act
         updateFailureSubject.next({ itemId: 'item-id' });
 
         // Assert
-        expect(toastService.error).toHaveBeenCalledWith(`${translationScope}.itemUpdatedFailure`);
+        expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
       });
     });
   });

@@ -25,8 +25,7 @@ describe('ApplyPanelDataComponent', () => {
     windowResize: jest.fn().mockReturnValue(of(500)),
     localStorageUpdate: jest.fn(),
     closeWindow: jest.fn().mockReturnValue(of(true)),
-    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),
-    showWindow: jest.fn().mockReturnValue(of(true)),
+    applyPanelData: jest.fn().mockReturnValue(of(PanelCircuitDataReturnCodes.Success)),    
     resetDropDown: jest.fn(),
   };
 
@@ -35,10 +34,7 @@ describe('ApplyPanelDataComponent', () => {
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
-      providers: [
-        { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        LocalStorageService
-      ],
+      providers: [{ provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade }, LocalStorageService],
     }).compileComponents();
   });
 
@@ -59,24 +55,11 @@ describe('ApplyPanelDataComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should call showWindow method of panelDataFacade on initialization', () => {
-    const spy = jest.spyOn(mockPanelDataFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should dispatch InitializeProjectData on init', () => {
     const mockData = [{ projectName: 'project1', id: 1 }];
     const spy = jest.spyOn(mockPanelDataFacade, 'initializeProjectData').mockReturnValue(of(mockData));
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('Should save data with update height', () => {
-    component.height = 500;
-    component.saveData();
-
-    expect(component.height).toBe(500);
   });
 
   it('should call windowResize method of panelDataFacade and update height', () => {
@@ -86,7 +69,6 @@ describe('ApplyPanelDataComponent', () => {
     component.windowResize(alertHeight);
 
     expect(windowResizeSpy).toHaveBeenCalledWith(alertHeight);
-    expect(component.height).toBe(alertHeight);
   });
 
   it('should update project, reset panel, checkCircuits and isWarning flags, and call getPanelData', () => {
@@ -138,13 +120,13 @@ describe('ApplyPanelDataComponent', () => {
     jest.spyOn(component.selectBox.instance, 'close');
     // Act
     component.resetDropDown();
-  
+
     // Assert
     expect(component.selectBox.instance.option).toHaveBeenCalledWith('isDirty', false);
     expect(component.selectBox.instance.reset).toHaveBeenCalled();
     expect(component.selectBox.instance.close).toHaveBeenCalled();
   });
-  
+
   it('should close drop down when isDropDownOpened is true', () => {
     // Arrange
     component.isDropDownOpened = true;
@@ -153,13 +135,13 @@ describe('ApplyPanelDataComponent', () => {
     jest.spyOn(component.selectBox.instance, 'option');
     jest.spyOn(component.selectBox.instance, 'reset');
     jest.spyOn(component.selectBox.instance, 'close');
-    
+
     // Act
     component.resetDropDown();
-  
+
     // Assert
     expect(component.selectBox.instance.close).toHaveBeenCalled();
-  });  
+  });
 
   it('should set isDropDownOpened to true when onOpened is called', () => {
     component.isDropDownOpened = false;
@@ -263,9 +245,8 @@ describe('ApplyPanelDataComponent', () => {
       selectedPanelName: component.panel,
       selectedCircuitLists: component.selectedCircuits,
       selectedSystemName: '',
-      selectedCategory: "",
-      selectedWireFillSpec: ""
-
+      selectedCategory: '',
+      selectedWireFillSpec: '',
     });
   });
 
@@ -313,8 +294,14 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionRequired);
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectionStructure);
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(
+      GlobalConstants.MSG_TITLE,
+      GlobalConstants.SelectApplyPanelSelectionRequired
+    );
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(
+      GlobalConstants.MSG_CONTENT,
+      GlobalConstants.SelectApplyPanelSelectionStructure
+    );
   });
 
   it('should show selection mismatch alert when receiving selection mismatch response', () => {
@@ -323,9 +310,14 @@ describe('ApplyPanelDataComponent', () => {
 
     component.showAlert(response);
 
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, GlobalConstants.SelectApplyPanelSelectionMismatch);
     expect(localStorageUpdateSpy).toHaveBeenCalledWith(
-      GlobalConstants.MSG_CONTENT, GlobalConstants.SelectApplyPanelSelectConduit);
+      GlobalConstants.MSG_TITLE,
+      GlobalConstants.SelectApplyPanelSelectionMismatch
+    );
+    expect(localStorageUpdateSpy).toHaveBeenCalledWith(
+      GlobalConstants.MSG_CONTENT,
+      GlobalConstants.SelectApplyPanelSelectConduit
+    );
   });
 
   it('should validate apply selection and set visibility and validity based on response', () => {
@@ -339,14 +331,12 @@ describe('ApplyPanelDataComponent', () => {
 
     // Assert
     expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
-    expect(component.visible).toBe(true);
     expect(component.isValid).toBe(true);
     expect(showAlertSpy).not.toHaveBeenCalled();
   });
 
   it('should close the window and emit the close event', () => {
     // Arrange
-    component.visible = true;
     const closeWindowSpy = jest.spyOn(mockPanelDataFacade, 'closeWindow');
     const emitSpy = jest.spyOn(component.close, 'emit');
 
@@ -354,7 +344,6 @@ describe('ApplyPanelDataComponent', () => {
     component.closeWindow();
 
     // Assert
-    expect(component.visible).toBe(false);
     expect(closeWindowSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalled();
   });
@@ -367,7 +356,6 @@ describe('ApplyPanelDataComponent', () => {
     component.showSysqueAlert(message, AlertType.Warning);
 
     // Assert
-    expect(component.height).toBe(500);
     expect(component.warningMessage).toBe(message);
     expect(component.alertType).toBe(AlertType.Warning);
   });
@@ -398,7 +386,4 @@ describe('ApplyPanelDataComponent', () => {
     expect(mockPanelDataFacade.validateSelection).toHaveBeenCalled();
     expect(showAlertSpy).toHaveBeenCalledWith(response);
   });
-
-
-
 });

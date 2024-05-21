@@ -13,14 +13,22 @@
         "inProgress": "En cours",
         "complete": "Terminé"
       },
-      "addModels": "Ajouter des modèles",
-      "addModelsTo": "Ajouter des modèles du gestionnaire de documents à",
-      "canSelectMoreFiles": ". Vous pouvez sélectionner plusieurs fichiers à la fois.",
+      "addModel": "Ajouter un modèle",
+      "addModelTo": "Ajouter le modèle à",
+      "canSelectMoreFiles": ". Un seul modèle peut être ajouté à la fois.",
       "modelName": "Nom du modèle",
-      "modelsSelected": "modèles sélectionnés",
       "cancel": "Annuler",
       "close": "Fermer",
       "delete": "Supprimer",
+      "continue": "Continuer",
+      "selectItemTypes":{
+        "title": "Sélectionnez les types d'éléments",
+        "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
+      },
+      "selectProperties":{
+        "title": "Sélectionnez les propriétés",
+        "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées."
+      },    
       "selectContextMenu": {
         "all": "Tous"
       },

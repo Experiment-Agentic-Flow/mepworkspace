@@ -7,25 +7,19 @@ import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { Observable, Subscription } from 'rxjs';
-import { APPLY_ID_FACADE_TOKEN, IApplyIdFacade } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import {
+  APPLY_ID_FACADE_TOKEN,
+  IApplyIdFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
 
 @Component({
   selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
 })
-
 export class ApplyIdComponent implements OnInit, OnDestroy {
-  @Input() title: string;
-  @Input() data: ApplyIdInfo
-  @Input() visible: boolean;
-  @Input() applicationTitle: string;
+  @Input() data: ApplyIdInfo;
   @Input() componentTitle: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
   @Output() close = new EventEmitter();
   id: string = '';
   isApplyButtonDisabled: boolean = true;
@@ -34,22 +28,19 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   validSelectionSubscription: Subscription;
   alertType: string;
   warningMessage: string;
-  alertHeight = 264;
-  nonAlertHeight = 208;
+  alertHeight = 334;
+  nonAlertHeight = 242;
   alertWidth = 416;
-  nonAlertWidth = 320;
+  nonAlertWidth = 350;
 
-  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {
-    this.verifySelection();
-  }
+  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {}
 
   ngOnInit(): void {
-    this.applyIdFacade.showWindow();
+    this.verifySelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   closeWindow() {
-    this.visible = false;
     this.close.emit();
   }
 
@@ -82,8 +73,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   showAlert(message: string, alertType: string) {
     this.applyIdFacade.windowResize(this.alertHeight, this.alertWidth);
-    this.width = this.alertWidth;
-    this.height = this.alertHeight;
     this.warningMessage = message;
     this.alertType = alertType;
   }
@@ -91,17 +80,21 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   hideAlert() {
     this.applyIdFacade.windowResize(this.nonAlertHeight, this.nonAlertWidth);
     this.warningMessage = '';
-    this.width = this.nonAlertWidth;
-    this.height = this.nonAlertHeight;  
   }
 
   verifySelection() {
     this.validSelection$ = this.applyIdFacade.validateApplySelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response) => {
-      if (response == ApplyConduitIdReturnCodes.ValidSelection || response == ApplyEquipmentDeviceIdReturnCodes.ValidSelection) {
+      if (
+        response == ApplyConduitIdReturnCodes.ValidSelection ||
+        response == ApplyEquipmentDeviceIdReturnCodes.ValidSelection
+      ) {
         this.hideAlert();
         this.invalidSelection = false;
-      } else if (response == ApplyConduitIdReturnCodes.NoSelection || response == ApplyEquipmentDeviceIdReturnCodes.NoSelection) {
+      } else if (
+        response == ApplyConduitIdReturnCodes.NoSelection ||
+        response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
+      ) {
         this.showAlert('Selection invalid, please select something.', AlertType.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {

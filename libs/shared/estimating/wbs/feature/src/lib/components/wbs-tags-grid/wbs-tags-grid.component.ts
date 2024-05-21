@@ -7,6 +7,7 @@ import {
   SharedUserInterfaceMepGridModule,
   MEPGridComponent,
   MEPToolbarOptions,
+  MepGridApi,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -29,6 +30,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
   readonly createTagDisabled$ = new BehaviorSubject(false);
   readonly disableDeleteTag$ = new BehaviorSubject(true);
   private readonly unsubscribe$ = new Subject<void>();
+  private mepGridApi: MepGridApi;
   isCellEditing = false;
   rowIndex: number;
 
@@ -51,8 +53,22 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     };
   }
 
+  onCellClick(e){
+    if (this.mepGridApi.isNewRowActive() ) {
+      e.event.stopImmediatePropagation();
+      if (e.component.hasEditData()) {
+        e.component.saveEditData();
+      }
+    }
+  }
+
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   onEditCanceled(e) {
     this.createTagDisabled$.next(false);
+    this.disableDeleteTag$.next(true);
     this.isCellEditing = false;
   }
 
@@ -61,7 +77,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
       return;
     }
     this.createTagDisabled$.next(true);
-    this.disableDeleteTag$.next(true);
+    this.disableDeleteTag$.next(false);
     this.isCellEditing = true;
   }
 
@@ -73,6 +89,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
 
   onSaved() {
     this.createTagDisabled$.next(false);
+    this.disableDeleteTag$.next(true);
     this.isCellEditing = false;
   }
 
@@ -107,6 +124,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
           text: this.translocoService.translate('wbs.grid.toolbar.createTag'),
           disableItem$: this.createTagDisabled$,
           itemClicked: (action: MEPToolbarItem) => {
+            this.mepGrid?.dxGrid?.instance?.deselectAll();
             this.mepGrid?.dxGrid?.instance.addRow();
           },
         },
@@ -127,24 +145,29 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaved = () => this.onSaved();
     this.gridOptions.onEditCanceled = (event) => this.onEditCanceled(event);
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
+    this.gridOptions.onCellClick = (event) => this.onCellClick(event);
   }
 
   private deleteTag() {
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate('wbs.deleteTag'),
-      message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
-      primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
-      secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
-      dialogWidth: '445px',
-      useInnerHTML: true,
-    });
+    if (this.mepGridApi.isNewRowActive()) {
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    } else {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate('wbs.deleteTag'),
+        message: this.translocoService.translate('wbs.deleteTagDialogDescription'),
+        primaryButtonText: this.translocoService.translate('wbs.yesDeleteTag'),
+        secondaryButtonText: this.translocoService.translate('wbs.noCancel'),
+        dialogWidth: '445px',
+        useInnerHTML: true,
+      });
 
-    const result = this.dialogService.customDialog(dialogOptions);
-    result.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
-      }
-    });
+      const result = this.dialogService.customDialog(dialogOptions);
+      result.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.mepGrid?.dxGrid?.instance.deleteRow(this.rowIndex);
+        }
+      });
+    }
   }
 
   ngOnDestroy() {

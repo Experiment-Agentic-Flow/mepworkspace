@@ -1,4 +1,4 @@
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -24,8 +24,8 @@ export enum ModelsActionTypes {
   deleteModelError = '[Models] Delete Model Error',
   add3DModelTakeoffItemsSuccess = '[Models] Add 3D Model Takeoff Items Success',
   add3DModelTakeoffItemsError = '[Models] Add 3D Model Takeoff Items Error',
-  LoadModelsProperties = '[Models] Load Models Properties',
-  ModelsPropertiesLoaded = '[Models] Models Properties Loaded',
+  LoadModelProperties = '[Models] Load Model Properties',
+  ModelPropertiesLoaded = '[Models] Model Properties Loaded',
 }
 export const loadModels = createAction(ModelsActionTypes.LoadModels, props<{ psetParams: PsetParams }>());
 export const modelsLoaded = createAction(ModelsActionTypes.ModelsLoaded, props<{ models: Model3D[] }>());
@@ -42,8 +42,8 @@ export const createDefinitionSuccess = createAction(
   props<{ psetParams: PsetParams }>()
 );
 export const createDefinitionError = createAction(ModelsActionTypes.CreateDefinitionError, props<{ error: any }>());
-export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: Model3D }>());
-export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ model: Model3D }>());
+export const addModel = createAction(ModelsActionTypes.addModel, props<{ model: AddModelDetails }>());
+export const addModelSuccess = createAction(ModelsActionTypes.addModelSuccess, props<{ model: AddModelDetails }>());
 export const addModelError = createAction(ModelsActionTypes.addModelError, props<{ error: any }>());
 export const updateModel = createAction(ModelsActionTypes.updateModel, props<{ model: Model3D }>());
 export const updateModelSuccess = createAction(ModelsActionTypes.updateModelSuccess, props<{ model: Model3D }>());
@@ -61,5 +61,5 @@ export const add3DModelTakeoffItemsError = createAction(
   ModelsActionTypes.add3DModelTakeoffItemsError,
   props<{ error: any }>()
 );
-export const loadModelsProperties = createAction(ModelsActionTypes.LoadModelsProperties, props<{ modelIds: string[] }>());
-export const modelsPropertiesLoaded = createAction(ModelsActionTypes.ModelsPropertiesLoaded, props<{ properties: string[] }>());
+export const loadModelProperties = createAction(ModelsActionTypes.LoadModelProperties, props<{ modelId: string }>());
+export const modelPropertiesLoaded = createAction(ModelsActionTypes.ModelPropertiesLoaded, props<{ properties: string[] }>());

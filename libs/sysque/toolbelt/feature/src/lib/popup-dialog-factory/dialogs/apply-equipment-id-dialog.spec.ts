@@ -30,12 +30,8 @@ describe('ApplyEquipmentIdDialog', () => {
 
   it('should set the correct properties for SysquePopupConfig', () => {
     applyEquipmentIdDialog.create(sysquePopupConfig);
-    expect(sysquePopupConfig.dragEnabled).toEqual(true);
-    expect(sysquePopupConfig.visible).toEqual(true);
     expect(sysquePopupConfig.width).toEqual(320);
-    expect(sysquePopupConfig.height).toEqual(208);
+    expect(sysquePopupConfig.height).toEqual(238);
     expect(sysquePopupConfig.componentTitle).toEqual('Apply Equipment / Device ID');
-    expect(sysquePopupConfig.hideOnOutsideClick).toEqual(false);
-    expect(sysquePopupConfig.showCloseButton).toEqual(true);
   });
 });

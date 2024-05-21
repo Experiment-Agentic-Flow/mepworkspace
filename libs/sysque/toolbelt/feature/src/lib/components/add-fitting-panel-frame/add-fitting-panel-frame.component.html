@@ -14,7 +14,7 @@
      ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
-        <modus-button id="system-button" button-style="borderless" (click)="systemContextMenu.showContextMenu($event)">
+        <modus-button id="system-button" button-style="borderless" (click)="systemContextMenu.contextMenuVisibility($event)">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
@@ -36,7 +36,7 @@
     ></sysque-select-category>
     <div class="group-context-menu">
       <div class="group-btn">
-        <modus-button id="category-button" button-style="borderless" (click)="categoryContextMenu.showContextMenu($event)">
+        <modus-button id="category-button" button-style="borderless" (click)="categoryContextMenu.contextMenuVisibility($event)">
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
@@ -60,7 +60,7 @@
       [manageMode]="false"
       [categoryList$]="categoryList$"
       [fittingsList]="fittingsList$ | async"
-      [defaultCategory]="addFittingState.selectedCategory"
+      [selectedCategory]="addFittingState.selectedCategory"
       [key]="'adf'"
       (categoryChanged)="onCategoryChanged($event)"
       (showInEnclosingFolder)="showInEnclosingFolder($event)"

@@ -1,86 +1,127 @@
 [
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using original rotation with 50% confidence - Imperial
+    //0
+    // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
     "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "326/326"
-  },
-  {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using original rotation with 50% confidence - Metric
-    "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "326/326"
+    "primaryAutoCountSearchCount": "199/199"
   },
 
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence - Imperial
+    //1
+    // Scenario : Create a new Primary AutoCount search using 90° rotation with 70% confidence
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "129/129"
-  },
-  {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence - Metric
-    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "129/129"
+    "primaryAutoCountSearchCount": "124/124"
   },
 
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 90° and end slider 120° - Imperial
+    //2
+    // Scenario : Create a new Primary AutoCount search using custom rotation with 80% confidence, start slider 90° and end slider 120°
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "8/8"
+    "primaryAutoCountSearchCount": "123/123"
   },
 
   {
-    // Scenario : Create a new Primary AutoCount search with default layer, style and using custom rotation with 80% confidence, start slider 90° and end slider 120° - Metric
-    "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "8/8"
-  },
-
-  {
+    //3
     // Scenario : Count of de-selected results from review on drawing
     "selectedSearchResultCount": 4
   },
 
   {
-    // Scenario : Count of point for Review on drawing
-    "primaryAutoCountSearchCount": "125 of 125"
+    //4
+    // Scenario : Count of point for search using original rotation with 50% confidence
+    "primaryAutoCountSearchCount": "199 of 199"
   },
 
   {
-    // Scenario : Secondary Search Name
-    "secondaryAutoCountSearchName": "SecondarySearch"
+    //5
+    // Scenario : Secondary Search Original Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "503/503"
   },
+
   {
+    //6
     // Scenario : AutoCount Rotation Options
     "originalRotation": "Original Rotation",
     "ninetyDegreeRotation": "90° Rotations",
     "customRotation": "Custom Rotations"
   },
+
   {
-    // Scenario : Secondary Auto Count expected result count
-    "originalRotation": "104/104",
-    "ninetyDegreeRotation": "104/104",
-    "customRotation": "104/104"
+    //7
+    // Scenario : Secondary Search 90 Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "1205/1205"
   },
+
   {
+    //8
     "automatedTakeoffSearchName": "Duplex - GFCI",
     "automatedTakeoffSearchCount": "21/21"
   },
+
   {
+    //9
     "automatedTakeoffSearchName": "Duplex - Standard",
     "automatedTakeoffSearchCount": "57/57"
   },
+
   {
+    //10
     "automatedTakeoffSearchName": "Duplex - Weatherproof-GFCI",
     "automatedTakeoffSearchCount": "4/4"
   },
+
   {
+    //11
     "automatedTakeoffSearchName": "Quadruplex - Standard",
     "automatedTakeoffSearchCount": "2/2"
   },
+
   {
+    //12
     "automatedTakeoffSearchName": "Singleplex - Standard",
     "automatedTakeoffSearchCount": "1/1"
   },
+
   {
-    // Validate auto count search result name from review panel for scenario: Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence 
+    //13
+    // Validate auto count search result name from review panel for scenario: Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence
     "autoCountSearchResultNameReviewPanel": "A1 90° Rotation 70%"
+  },
+
+  {
+    //14
+    // Scenario : Count of point for search using  90° rotation with 70% confidence
+    "primaryAutoCountSearchCount": "124 of 124"
+  },
+
+  {
+    //15
+    // Scenario : Count of point for search using custom rotation wit 80% confidence, start slider 90° and end slider 120°
+    "primaryAutoCountSearchCount": "123 of 123"
+  },
+
+  {
+    //16
+    // Scenario : Secondary Search Custom Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "874/874"
+  },
+  {
+    //17
+    // Scenario : Count of secondary search points drawn with original rotation
+    "secondaryAutoCountSearchCount": "503 of 503"
+  },
+  {
+    //18
+    // Scenario : Count of secondary search points drawn with 90 rotation
+    "secondaryAutoCountSearchCount": "1,205 of 1,205"
+  },
+  {
+    //19
+    // Scenario : Count of secondary search points drawn with original rotation
+    "secondaryAutoCountSearchCount": "874 of 874"
   }
+
 ]
