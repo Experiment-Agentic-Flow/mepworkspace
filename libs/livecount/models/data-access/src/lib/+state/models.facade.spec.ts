@@ -206,4 +206,25 @@ describe('ModelsFacade', () => {
       expect(actualModelProperties).toEqual(expectedModelProperties);
     });
   });
+  describe('loadModelProperties', () => {
+    it('should dispatch a loadModelProperties action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+      let model: Model3D = {
+        id: '1',
+        name: 'Name',
+        status: '1',
+        createdDate: '',
+        estimateId: '1',
+        thumbnailPath: '',
+        customerId: '1',
+        projectId: '1',
+        connectFileId: '1',
+      };
+      subject.loadModelProperties(model.id);
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(ModelsAction.loadModelProperties({ modelId: model.id }));
+    });
+  });
 });

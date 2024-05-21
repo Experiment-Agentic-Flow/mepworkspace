@@ -10,7 +10,6 @@ export interface IToolbeltFacade {
   sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   sendRequest(arg0: string): any;
-  showWindow(): any;
   selectProcessFitting(): Observable<BooleanObject>;
   getProcessStatus(): void;
   updateOnlyFitting(categoryName: string, isChecked: boolean): void;
