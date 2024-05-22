@@ -81,7 +81,8 @@ describe('ProjectDataComponent', () => {
     centerRadius: '',
     height: '',
     isFromEdit: false,
-    isFromDuplicate: false
+    isFromDuplicate: false,
+    jBoxType: ''
   };
 
   const revitParamList: Param[] = [
@@ -216,7 +217,8 @@ describe('ProjectDataComponent', () => {
       centerRadius: '',
       height: '',
       isFromEdit: false,
-      isFromDuplicate: false
+      isFromDuplicate: false,
+      jBoxType: ''
 
     };
     const familyItem = jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);

@@ -4,7 +4,7 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
@@ -56,6 +56,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     public getConduitConnectors(): connectorDescription[] {
         return getConduitConnectors();
     }
+
+    public getJunctionBoxConnectors(): connectorDescription[] {
+      return getJunctionBoxConnectors();
+  }
 
     public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
         this.store.dispatch(SaveFamilyInformationInXml({ item: item }));

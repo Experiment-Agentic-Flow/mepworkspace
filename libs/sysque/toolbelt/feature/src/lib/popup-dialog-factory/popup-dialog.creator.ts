@@ -28,6 +28,7 @@ import { ImportSystemsDialog } from "./dialogs/import-systems-dialog";
 import { DuplicateSystemCategoryDialog } from "./dialogs/duplicate-system-dialog";
 import { ConduitFamilyInformationDialog } from "./dialogs/conduit-family-information-dialog";
 import { AssignProjectDialog } from './dialogs/assign-project-dialog';
+import { JunctionBoxFamilyInformationDialog } from "./dialogs/junction-box-family-information-dialog";
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -70,9 +71,9 @@ export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
 
 //Create an instance for DuplicateSystemCategoryDialog
 export class DuplicateSystemCategoryDialogCreator extends PopupDialogCreator {
-    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
-        return new DuplicateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
-    }
+  public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+    return new DuplicateSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+  }
 }
 
 //Create an instance for PanelDataDialog
@@ -153,11 +154,19 @@ export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator 
 }
 
 //Create an instance for Conduit Family Information Dialog
-export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {    
+export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {
 
-    public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-        return new ConduitFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
-    }
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new ConduitFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+  }
+}
+
+//Create an instance for Junction Box Family Information Dialog
+export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreator {
+
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+  }
 }
 
 //Create an instance for Field Fab Family Information with diagram Dialog
