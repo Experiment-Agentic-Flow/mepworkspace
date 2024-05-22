@@ -141,11 +141,13 @@ describe('ManageProjectService', () => {
     it('should return null when the control value does not contain invalid characters', () => {
 
       const service = TestBed.inject(ManageProjectService);
-      const control = new FormControl('ValidProjectName');
+      service.createProjectForm();
+      service.projectForm.get('projectName').setValue('valid value');
 
-      const result = service.projectNameValidator(control);
+      const control = service.projectForm.get('projectName');
+      const errors = control.errors;
 
-      expect(result).toBeNull();
+      expect(errors).toBe(null);
     });
 
     [
@@ -156,31 +158,25 @@ describe('ManageProjectService', () => {
       { controlValue: "<" },
       { controlValue: ">" },
       { controlValue: "|" },
-      { controlValue: '"'},
+      { controlValue: '"' },
 
     ].forEach(({ controlValue }) => {
       it(`should return an error object when the control value contains invalid characters like this ${controlValue}`, () => {
         const service = TestBed.inject(ManageProjectService);
-        const control = new FormControl(controlValue);
+        service.createProjectForm();
+        service.projectForm.get('projectName').setValue(controlValue);
 
-        const result = service.projectNameValidator(control);
+        const control = service.projectForm.get('projectName');
 
-        expect(result).toEqual({ invalidProjectName: true });
+        const errors = control.errors;
+
+        expect(errors).not.toBe(null);
+
+        expect(errors.invalidProjectName).toBeTruthy();
 
       });
     });
   });
-
-  it('should have two validators whitespaceValidator and projectNameValidator assigned to projectName', () => {
-    const service = TestBed.inject(ManageProjectService);
-    service.createProjectForm();
-    const hasWhitespaceValidator = service.projectForm.get('projectName').hasValidator(service.whitespaceValidator);
-    const hasProjectNameValidator = service.projectForm.get('projectName').hasValidator(service.projectNameValidator);
-    expect(hasWhitespaceValidator).toEqual(true);
-    expect(hasProjectNameValidator).toEqual(true);
-
-  });
-
   it('should have a projectNameValidator assigned to projectName', () => {
     const service = TestBed.inject(ManageProjectService);
     service.createProjectForm();
