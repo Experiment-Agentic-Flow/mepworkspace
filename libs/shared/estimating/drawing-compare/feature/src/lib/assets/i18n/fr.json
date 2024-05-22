@@ -1,5 +1,6 @@
 {
   "saveOverlayModal": {
+    "title": "Enregistrer une superposition",    
     "name": "Nom",
     "cancelButton": "Annuler",
     "saveButton": "Enregistrer",    
