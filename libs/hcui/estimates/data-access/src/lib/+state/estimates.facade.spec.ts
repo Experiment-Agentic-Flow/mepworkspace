@@ -196,20 +196,20 @@ describe('HcuiEstimatesFacade', () => {
         };
 
         hcuiEstimatesFacade.createEstimateJob(
-          templateEstimateId,
           estimate,
           data.isNewProject,
           data.userId,
-          data.projectInfo
+          data.projectInfo,
+          templateEstimateId
         );
 
         expect(store.dispatch).toHaveBeenCalledWith(
           HcuiEstimateActions.createEstimateJob({
-            templateEstimateId: templateEstimateId,
             estimate: estimate,
             isNewProject: data.isNewProject,
             userId: data.userId,
             projectInfo: data.projectInfo,
+            templateEstimateId: templateEstimateId
           })
         );
       });
