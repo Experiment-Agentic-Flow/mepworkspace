@@ -43,14 +43,14 @@ export class DrawingsApiService implements DrawingsApi {
   }
 
   getDrawingOverlays(estimateId: string) {
-    this.drawingsService.getDrawingOverlays(estimateId);
+    this.drawingsFacade.getDrawingOverlays(estimateId);
   }  
 
   deleteDrawingOverlay(drawingOverlayId: string) {
-    this.drawingsService.deleteDrawingOverlay(drawingOverlayId);
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }  
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
-    this.drawingsService.updateDrawingOverlay(drawingOverlay);
+    this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
   }  
 }
