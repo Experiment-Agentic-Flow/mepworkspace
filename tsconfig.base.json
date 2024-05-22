@@ -426,15 +426,6 @@
       "@hcworkspace/shared/estimating/custom-assemblies-new/tokens": [
         "libs/shared/estimating/custom-assemblies-new/tokens.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
-        "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/feature": [
-        "libs/shared/estimating/custom-assemblies/feature/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/model": [
-        "libs/shared/estimating/custom-assemblies/model/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/data-access": [
         "libs/shared/estimating/drawing-compare/data-access/src/index.ts"

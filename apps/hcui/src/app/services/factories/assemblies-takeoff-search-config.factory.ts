@@ -3,7 +3,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
@@ -30,20 +30,17 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
   getSearchConfigs() {
     this.assembliesContentSearchProvidersConfigs$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
       switchMap(
         ([
           customerRegion,
-          isRootFoldersLoaded,
           selectedEstimate,
         ]) => {
           return forkJoin(
             this.getAssembliesContentSearchProviderConfigs(
               customerRegion,
-              isRootFoldersLoaded,
               selectedEstimate.industry,
             )
           );
@@ -55,7 +52,6 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
 
   private getAssembliesContentSearchProviderConfigs(
     customerRegion: string,
-    isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
@@ -88,9 +84,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
       }
     }
 
-    if (
-      isRootFoldersLoaded &&
-      this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
+    if (this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(regionsIndustries, customerRegion, [
         estimateIndustry,
       ])
     ) {
