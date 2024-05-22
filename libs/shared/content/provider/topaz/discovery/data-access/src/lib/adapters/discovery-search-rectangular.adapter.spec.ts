@@ -3,7 +3,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EMPTY, of, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 import { DiscoverySearchService } from '../services/discovery-search.service';
 import { DiscoverySearchRectangularAdapter } from './discovery-search-rectangular.adapter';
 import { SearchResponse } from '@hcworkspace/shared/content/provider/model';
@@ -20,7 +19,6 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 describe('DiscoverySearchRectangularAdapter', () => {
   let searchOptions: DiscoverySearchFilter;
   beforeEach(() => {
-    const config: DiscoveryDataAccessConfig = <any>{ topazURI: 'testTopaz' };
     const discoverySearchServiceStub = MockService(DiscoverySearchService, {
       search(pageNumber: number, pageSize: number, searchOptions: DiscoverySearchFilter) {
         return EMPTY;
@@ -50,7 +48,6 @@ describe('DiscoverySearchRectangularAdapter', () => {
       imports: [HttpClientTestingModule],
       providers: [
         DiscoverySearchRectangularAdapter,
-        { provide: DiscoveryDataAccessConfig, useFactory: () => config },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],

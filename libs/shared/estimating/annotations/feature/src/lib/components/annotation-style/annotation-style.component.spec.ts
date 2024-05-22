@@ -47,7 +47,7 @@ describe('AnnotationStyleComponent', () => {
     fixture = TestBed.createComponent(AnnotationStyleComponent);
     component = fixture.componentInstance;
 
-    const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationJobStyleChanged');
+    const expectedSpy = jest.spyOn(annotationsFacade, 'selectedAnnotationJobStyleChanged');
 
     component.onSelectedAnnotationStyleChanged('id-1');
     fixture.detectChanges();
