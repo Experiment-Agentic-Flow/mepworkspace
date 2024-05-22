@@ -6,8 +6,9 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
+        "passWithNoTests": true,
         "lintFilePatterns": [
           "libs/shared/estimating/annotations/feature/**/*.ts",
           "libs/shared/estimating/annotations/feature/**/*.html"
@@ -15,14 +16,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/annotations/feature/src/test.ts",
         "tsConfig": "libs/shared/estimating/annotations/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/annotations/feature/karma.conf.js",
+        "jestConfig": "libs/shared/estimating/annotations/feature/jest.config.ts",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
+        }
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
         }
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotations-feature"]

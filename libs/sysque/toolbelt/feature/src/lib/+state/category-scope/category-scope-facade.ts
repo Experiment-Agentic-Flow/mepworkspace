@@ -41,17 +41,13 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private backendService: BackendService,
     private store: Store,
     private sysqueStateService: SysQueStateService
-  ) {
-    this.receiveMessageHandler.registerController(
-      new AddFittingsReceiveController(this.localStorageService, this.sysqueStateService)
-    );
-  }
+  ) {}
 
   registerControllers(): void {
     if (this.windowKey.value === 'adf' || this.windowKey.value === 'src') {
-      this.receiveMessageHandler.registerController(new AddFittingsReceiveController(this.localStorageService, this.sysqueStateService));
-    } else if (this.windowKey.value === 'sp') {
-      this.receiveMessageHandler.registerController(new DockableReceiveController(this.localStorageService));
+      this.receiveMessageHandler.registerController(
+        new AddFittingsReceiveController(this.localStorageService, this.sysqueStateService)
+      );
     }
   }
 
@@ -82,7 +78,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   getFittings(systemName: string, categoryName: string): Item[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
-      categoryName
+      categoryName,
     ]);
   }
 
@@ -121,7 +117,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     item.systemName = selectedSystem;
     const selectedCategory =
       this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).selectedCategory ?? '';
-      item.category = selectedCategory;
+    item.category = selectedCategory;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);
@@ -137,7 +133,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           sendPopupRoutingAction({
             route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG,
             width: sysquePopupConfig.width,
-            height: sysquePopupConfig.height
+            height: sysquePopupConfig.height,
           })
         );
         break;
@@ -147,7 +143,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           sendPopupRoutingAction({
             route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG,
             width: sysquePopupConfig.width,
-            height: sysquePopupConfig.height
+            height: sysquePopupConfig.height,
           })
         );
         break;

@@ -16,7 +16,6 @@ describe('AnnotationSerializer', () => {
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
 
     annotationSerializer = TestBed.configureTestingModule({
       providers: [
@@ -30,7 +29,7 @@ describe('AnnotationSerializer', () => {
 
   describe('serializeObject()', () => {
     it(`should include object's group coords offset`, function () {
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 23, top: 763 });
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 23, top: 763 });
       let result = annotationSerializer.ungroup(
         annotationSerializer.groupRawShapes([
           annotationSerializer.serializeObject({
@@ -42,7 +41,7 @@ describe('AnnotationSerializer', () => {
       expect(result[0].left).toBe(23);
       expect(result[0].top).toBe(763);
 
-      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 0, top: 0 });
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoords').mockReturnValue({ left: 0, top: 0 });
       result = annotationSerializer.ungroup(
         annotationSerializer.groupRawShapes([
           annotationSerializer.serializeObject({
@@ -58,7 +57,7 @@ describe('AnnotationSerializer', () => {
 
   describe('groupObjects()', () => {
     it('should group raw shapes', () => {
-      spyOn(annotationSerializer, 'groupRawShapes');
+      jest.spyOn(annotationSerializer, 'groupRawShapes');
       const objects = [
         {
           rawShape: JSON.stringify({
@@ -170,7 +169,10 @@ describe('AnnotationSerializer', () => {
               angle: testCase.existing,
             }),
           ]);
-          expect(result.annotations[0].angle).toBe(testCase.expected);
+          if (testCase.expected == undefined)
+            expect(result.annotations[0].angle).toBeUndefined();
+          else
+            expect(result.annotations[0].angle).toBeCloseTo(testCase.expected);
         })
       );
     });
@@ -342,7 +344,7 @@ describe('AnnotationSerializer', () => {
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as (UngroupedAnnotation & {
         rawShape: string;
       })[];
-      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+      const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
       });
 
@@ -379,7 +381,7 @@ describe('AnnotationSerializer', () => {
         rawShape: string;
       })[];
       mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
-      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+      const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
       });
 
@@ -416,7 +418,7 @@ describe('AnnotationSerializer', () => {
         rawShape: string;
       })[];
       //mockCanvasObjects[1].rawShape = ;
-      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+      const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
       });
 
@@ -452,7 +454,7 @@ describe('AnnotationSerializer', () => {
         rawShape: string;
       })[];
 
-      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+      const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
       });
 
@@ -497,7 +499,7 @@ describe('AnnotationSerializer', () => {
 
       mockCanvasObjects[1].rawShape = JSON.stringify({ totalIsoLength: 20 });
 
-      const spyGroupObjects = spyOn(annotationSerializer, 'groupObjects').and.returnValue({
+      const spyGroupObjects = jest.spyOn(annotationSerializer, 'groupObjects').mockReturnValue({
         annotations: mockCanvasObjects,
       });
 

@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssignProjectParameterValuesComponent } from './assign-project-parameter-values.component';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information/add-family-information-types';;
+import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information/add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AssignProjectParameterValuesComponent', () => {
@@ -39,6 +39,7 @@ describe('AssignProjectParameterValuesComponent', () => {
       isShared: 'isShared',
       lstSizes: paramSizes,
       isPushOption: true,
+      index: 0,
     },
   ];
 
@@ -55,6 +56,7 @@ describe('AssignProjectParameterValuesComponent', () => {
         isShared: 'isShared',
         lstSizes: [],
         isPushOption: true,
+        index: 0,
       },
     ],
   };
@@ -137,6 +139,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     importExcelClick: jest.fn(),
     closeWindow: jest.fn(),
     exportExcelClick: jest.fn(),
+    updateAssignParametersSizesState: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -260,23 +263,82 @@ describe('AssignProjectParameterValuesComponent', () => {
   });
   it('should update localStorage and close window on saveData call', () => {
     component.paramName = 'name';
-    component.projectParameters = paramSizes;
-
-    item.parameters = paramList;
-    component.item = item;
-    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    component.projectParameters = [{ id: '11', value: 'Size 11' }] as ParamSize[];
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [{ id: '1', value: 'Size 1' }],
+      isPushOption: true,
+      index: 0,
+    };
+    component.localParams = [item];
+    const getStorageSpy = jest.spyOn(mockFacade, 'getStorage').mockReturnValue([item]);
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     component.saveData();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM, component.item);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, component.localParams);
+    expect(getStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS);
     expect(closeWindowSpy).toHaveBeenCalled();
   });
   it('should initialize component properties correctly', () => {
     // Arrange
+    const paramSizes: ParamSize[] = [
+      {
+        id: '1x2',
+        value: '',
+      },
+      {
+        id: '2x3',
+        value: '',
+      },
+      {
+        id: '3x4',
+        value: '',
+      },
+    ];
     const mockFacade = {
-      getStorage: jest.fn().mockReturnValue({ name: 'param', lstSizes: paramSizes }),
+      getStorage: jest.fn().mockReturnValue([{ name: 'param', lstSizes: paramSizes }]),
+      getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
+      updateLocalStorage: jest.fn(),
+      changeDialogDimensions: jest.fn(),
+    };
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.paramName).toBe('param');
+    expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
+    expect(component.projectParameters).toEqual(paramSizes);
+  });
+
+  it('should initialize component properties correctly is parameter size is empty', () => {
+    // Arrange
+    const paramSizes: ParamSize[] = [
+      {
+        id: '1x2',
+        value: '',
+      },
+      {
+        id: '2x3',
+        value: '',
+      },
+      {
+        id: '3x4',
+        value: '',
+      },
+    ];
+    const mockFacade = {
+      getStorage: jest.fn().mockReturnValue([{ name: 'param', lstSizes: [] }]),
       getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
       updateLocalStorage: jest.fn(),
       changeDialogDimensions: jest.fn(),

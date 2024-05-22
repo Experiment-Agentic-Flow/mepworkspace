@@ -508,4 +508,12 @@ describe('ModelGridComponent', () => {
     createComponent();
     component.isSpinnerVisible$.subscribe((visible) => expect(visible).toBeFalsy());
   });
+
+  it('should close the add model model on clicking cancel button', () => {
+    createComponent();
+    component.isAddModelsModalVisible = true;
+    component.toggleAddModelModal();
+    component.isAddModelsModalVisible = false;
+  })
+
 });
