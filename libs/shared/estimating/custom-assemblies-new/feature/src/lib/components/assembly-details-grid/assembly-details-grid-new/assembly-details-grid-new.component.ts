@@ -133,6 +133,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     const updateAssemblyItem = event.data as AssemblyItemUi;
+    //Always set the frequency to 1.00 if the calculation base is Absolute
     if (event.data.calculationBase === CalculationBaseType.Absolute) {
       updateAssemblyItem.frequency = 1.00;
     }
@@ -145,9 +146,10 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     );
   };
 
+  //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
     if (event.rowType === 'data' && event.column.dataField === 'frequency') {
-      if (event.data.calculationBase === 'Absolute') {
+      if (event.data.calculationBase === CalculationBaseType.Absolute) {
         event.cellElement.classList.add('read-only-cell');
       } else {
         event.cellElement.classList.remove('read-only-cell');
@@ -155,9 +157,10 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEditingStart(e) {
-    if(e.data.calculationBase === 'Absolute' && e.column.dataField === "frequency"){
-       e.cancel = true;
+  //Prevent the user from editing the frequency cell when the calculation base is Absolute
+  onEditingStart(event) {
+    if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === "frequency") {
+      event.cancel = true;
     }
   }
 
