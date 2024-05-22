@@ -10,7 +10,7 @@ import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
@@ -23,6 +23,9 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { Item } from '../../../../data-access/src/lib/domain/item';
 import { PastedItemsInfo } from '../models/pasted-items-info';
@@ -39,7 +42,6 @@ describe('AppShellComponent', () => {
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
-  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
   const appShellFacade = {
     updateStorage: jest.fn(),
     initializeData: jest.fn(),
@@ -55,7 +57,7 @@ describe('AppShellComponent', () => {
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
-    updateLocalStorage: jest.fn()
+    updateLocalStorage: jest.fn(),
   };
 
   const item1: Item = {
@@ -105,7 +107,7 @@ describe('AppShellComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(async () => {
@@ -115,7 +117,7 @@ describe('AppShellComponent', () => {
         ElectricalToolbeltComponent,
         SwitchWithLabelVComponent,
         ShiftSegmentComponent,
-        RotateSegmentComponent,
+        RotateElementComponent,
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
@@ -183,6 +185,44 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
+  it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
+    component.emitProcessEnable(true);
+    expect(component.processEnabled).toBe(true);
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertName).toBe(GlobalConstants.ProcessEnabledTitle);
+    expect(component.alertMessage).toBe(GlobalConstants.ProcessEnabledStop);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with AssemblySelected', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with IncorrectStructure', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.IncorrectStructure);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementIncorrectStructure);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with InvalidSelection', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.InvalidSelection);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementInvalidSelection);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with AssemblySelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with FieldFabSelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.FieldFabSelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.ShiftElementFieldFabSelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
   it('should call onDoneAction on onDoneClick call', () => {
     const onDoneActionSpy = jest.spyOn(appShellFacade, 'onDoneAction');
 
@@ -215,11 +255,11 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Unable to download missing families. Please contact administrator');
-    expect(component.dialogTitle).toBe('Unable to download missing families');
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
   });
 
-  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
       .mockReturnValue(DownloadFamiliesReturnCodes.Download);
@@ -237,15 +277,15 @@ describe('AppShellComponent', () => {
     expect(component.alertMessage).toBe('<strong>Downloading</strong>  missing families');
   }));
 
-  it('should set warningMessage to "" when onCloseButtonAlertClicked called', () => {
-    component.warningMessage = 'Some warning message';
+  it('should set alertMessage to "" when onCloseButtonAlertClicked called', () => {
+    component.alertMessage = 'Some warning message';
 
     component.onCloseButtonAlertClicked();
 
-    expect(component.warningMessage).toBe('');
+    expect(component.alertMessage).toBe('');
   });
 
-  it('should set isLoading to false on onNoClick', () => {
+  it('should set isLoading to false on onDisapprovalClick', () => {
     const spy = jest
       .spyOn(appShellFacade, 'checkInvalidShortcuts')
       .mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
@@ -298,14 +338,14 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe('');
   });
 
-  it('should set warningMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
+  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
     jest.useFakeTimers();
     const event = 'Error message';
 
     component.onPasteError(event);
     jest.advanceTimersByTime(3000);
 
-    expect(component.warningMessage).toBe('');
+    expect(component.alertMessage).toBe('');
     expect(component.showDialog).toBe(false);
 
     jest.useRealTimers();
@@ -338,7 +378,7 @@ describe('AppShellComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -370,7 +410,7 @@ describe('AppShellComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -397,7 +437,7 @@ describe('AppShellComponent', () => {
         copiedItem: item1,
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateListIndex = 0;
@@ -425,7 +465,7 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     const mockItem2 = {
       isCancel: true,
@@ -437,7 +477,7 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     component.duplicateItemList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(appShellFacade, 'updateLocalStorage');
@@ -472,7 +512,7 @@ describe('AppShellComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -513,11 +553,11 @@ describe('AppShellComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
-      }
+        isDestCustomContent: 'false',
+      },
     ];
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
-    jest.spyOn(appShellFacade, 'updateLocalStorage')
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
 
     // Act
     component.onReplaceClick();
@@ -541,7 +581,7 @@ describe('AppShellComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
@@ -557,7 +597,7 @@ describe('AppShellComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
 
@@ -587,7 +627,7 @@ describe('AppShellComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateItemList = [
@@ -601,7 +641,7 @@ describe('AppShellComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -631,7 +671,7 @@ describe('AppShellComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
       {
         isReplace: false,
@@ -643,7 +683,7 @@ describe('AppShellComponent', () => {
         category: '',
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
@@ -658,27 +698,26 @@ describe('AppShellComponent', () => {
     expect(executePasteLogicSpy).toHaveBeenCalled();
   });
 
-
   it('should handle storage event for MSG_TITLE', () => {
-    const warningMessage = 'Test warning message';
+    const alertMessage = 'Test warning message';
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_TITLE,
-      newValue: JSON.stringify(warningMessage),
+      newValue: JSON.stringify(alertMessage),
     });
-    jest.spyOn(appShellFacade, 'getStorage').mockReturnValue(warningMessage);
+    jest.spyOn(appShellFacade, 'getStorage').mockReturnValue(alertMessage);
 
     component.handleStorageEvent(event);
 
-    expect(component.msgPopupVisible ).toBeTruthy();
+    expect(component.msgPopupVisible).toBeTruthy();
   });
 
   it('should handle storage event for execute paste logic', () => {
     component.duplicateItemList = [];
     component.duplicateListIndex = 0;
-    const warningMessage = 'Test warning message';
+    const alertMessage = 'Test warning message';
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.DuplicateItemsUpdate,
-      newValue: JSON.stringify(warningMessage),
+      newValue: JSON.stringify(alertMessage),
     });
     jest.spyOn(component, 'onShowDuplicateError');
     jest.spyOn(component, 'executePasteLogic');

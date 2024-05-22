@@ -39,6 +39,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
+    private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
@@ -157,6 +158,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void MoveIntervalDegreesSliderToValue(int intervalSliderValue)
     {
       MoveConfidenceSliderToPercent(_byIntervalSlider, intervalSliderValue);
+    }
+
+    public void MoveReturnedSearchConfidenceSliderToValue(int confidenceSliderValue)
+    {
+      MoveConfidenceSliderToPercent(_byReturnedSearchConfidenceSlider, confidenceSliderValue);
     }
 
     public void MoveToPrimarySearchResultPanel() => ActionsHelper.MoveToElement(_byPrimarySearchResultRow);
