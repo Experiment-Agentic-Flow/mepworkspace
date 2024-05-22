@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { Inject, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   CtuiContentProvidersFeatureModule,
@@ -134,10 +134,15 @@ import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcwork
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { CustomAssembliesApiService, SharedAssembliesDataAccessModule} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import {
+  CustomAssembliesApiService,
+  SharedAssembliesDataAccessModule,
+} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import {
-  AssembliesComponent, AssemblyBuilderComponent, AssemblyBuilderGuard,
+  AssembliesComponent,
+  AssemblyBuilderComponent,
+  AssemblyBuilderGuard,
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import {
@@ -256,12 +261,10 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 import { assembliesConfigOld } from './module-configs/assemblies.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
-import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
@@ -282,7 +285,7 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
-import {  AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
+import { AssembliesDataAccessStateServiceOld } from './module-services/assemblies-data-access-state.service';
 import { AssembliesStateService, AssembliesStateServiceOld } from './module-services/assemblies-state.service';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { TakeoffAssembliesFeatureStateService } from './module-services/assembly-takeoff-feature-state.service';
@@ -351,6 +354,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
 
@@ -496,7 +500,8 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     {
       provide: AssetManagerConfigOld,
-      useFactory: () => new AssetManager(env.environment.assetsURI, env.environment.topazDiscoveryURI),
+      useFactory: (topazDiscoveryURI: string) => new AssetManager(env.environment.assetsURI, topazDiscoveryURI),
+      deps: [new Inject(TOPAZ_DISCOVERY_URI).token],
     },
     { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
@@ -553,7 +558,7 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     SharedDrawingsDataAccessModule,
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
-    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+    SharedContentProviderTopazDiscoveryDataAccessModule,
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
     HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiContentProviderBuildingDataFeatureModule,
@@ -593,7 +598,9 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer , connectInZone: true}) : [],
+    !env.environment.production
+      ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer, connectInZone: true })
+      : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -622,7 +629,7 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedApplicationNavigationFeatureModule,
-    SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
+    SharedContentProviderTopazAssembliesDataAccessModule,
     SharedContentProviderAssemblyLibraryAssembliesDataAccessModule.forRoot(assemblyLibraryDataAccessConfig),
     SharedContentDistributorPricingFeatureModule,
     HcuiProjectsFeatureModule,
@@ -653,10 +660,10 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
-    ReportsComponent
+    ReportsComponent,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }
