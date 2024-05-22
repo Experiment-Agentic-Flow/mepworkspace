@@ -13,6 +13,31 @@ body {
   padding: 0;
 }
 
+sysque-app-shell {
+  sysque-alert.process-alert-container {
+    .sysque-alert-content {
+      position: fixed;
+      top: 25%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      width: 395px;
+      height: 88px;
+      padding: 1px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .alert-title {
+      padding-left: 10px;
+      padding-top: 5px;
+    }
+    .sysque-alert-text {
+      padding-top: 8px; 
+      margin-left: 20px;
+    }
+  }
+}
+
 .sysque-item-container {
   display: flex;
   align-items: center;

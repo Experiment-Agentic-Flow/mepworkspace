@@ -44,8 +44,7 @@ export interface ToolBeltState {
   circuitList: string[];
   isHangerUpdated: BooleanObject;
   isClearanceUpdated: BooleanObject;
-  updatedIsOnlyFitting: BooleanObject;
-  updated: BooleanObject;
+  isProcessFittingsOnly: string;
   invalidShortcut: ElectricalSettingsReturnCodes;
   configurationLocation: string;
   projects: ProjectRecords[];
@@ -75,8 +74,7 @@ export const initialState: ToolBeltState = {
   circuitList: [],
   isHangerUpdated: { value: false } as BooleanObject,
   isClearanceUpdated: { value: false } as BooleanObject,
-  updatedIsOnlyFitting: { value: false } as BooleanObject,
-  updated: { value: false } as BooleanObject,
+  isProcessFittingsOnly: '',
   invalidShortcut: ElectricalSettingsReturnCodes.Success,
   configurationLocation: '',
   projects: [],
@@ -191,7 +189,7 @@ export const toolbeltReducer = createReducer(
 
   on(updateOnlyFittingSuccess, (state, action) => ({
     ...state,
-    updated: action.isOnlyFittingUpdated,
+    isProcessFittingsOnly: action.isOnlyFittingUpdated,
   })),
 
   on(CheckInvalidShortcutsSuccess, (state, action) => ({
