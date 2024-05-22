@@ -9,7 +9,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
@@ -205,6 +204,7 @@ const appRoutes: Routes = [
   {
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -217,7 +217,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -237,7 +236,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -608,6 +606,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },

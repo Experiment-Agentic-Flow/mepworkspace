@@ -1,24 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import {EMPTY, of} from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
-import { DiscoveryDataAccessConfig } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { featureScopeName } from 'libs/sxui/manage-contractors/feature/src/lib/transloco.scope';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import {CompanySettings} from "@hcworkspace/data-models/estimate-models";
-import {provideMockStore} from "@ngrx/store/testing";
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { provideMockStore } from '@ngrx/store/testing';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { MockService } from 'ng-mocks';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { BomLineInterface, BomModel } from '@hcworkspace/sxui/search/model';
+import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
 
 describe('Service: SearchStateService', () => {
-  const config: DiscoveryDataAccessConfig = <any>{};
   let mockBom: BomModel;
   let mockProject: ProjectResponse;
   let mockBoms: Paginated<BomModel>;
@@ -48,7 +47,7 @@ describe('Service: SearchStateService', () => {
       selectProject: () => {},
       bomSelected: () => {},
       addNewBom: () => {},
-      addNewBomLines: () => {}
+      addNewBomLines: () => {},
     });
 
     mockBom = {
@@ -68,7 +67,7 @@ describe('Service: SearchStateService', () => {
       totalPages: 1,
       totalItems: 1,
       pageNumber: 1,
-      pageSize: 100
+      pageSize: 100,
     } as Paginated<BomModel>;
 
     mockProject = {
@@ -77,7 +76,7 @@ describe('Service: SearchStateService', () => {
       size: 1,
       filesCount: 10,
       usersCount: 2,
-      description: 'description'
+      description: 'description',
     } as ProjectResponse;
 
     mockNewBomLine = {
@@ -95,10 +94,10 @@ describe('Service: SearchStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        HttpClientTestingModule
+        HttpClientTestingModule,
       ],
       providers: [
         SearchFeatureStateService,
@@ -106,6 +105,7 @@ describe('Service: SearchStateService', () => {
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectFacadeStub },
+        { provide: SxSearchConfigFactory, useFactory: () => MockService(SxSearchConfigFactory) },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -113,7 +113,6 @@ describe('Service: SearchStateService', () => {
           },
           multi: true,
         },
-        { provide: DiscoveryDataAccessConfig, useFactory: () => config }
       ],
     });
   });
@@ -189,7 +188,7 @@ describe('Service: SearchStateService', () => {
   describe('Bom Lines', () => {
     it('should return success status if new bom line added successfully', () => {
       const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      projectFacade.isAddNewBomLinesSuccess$ = of(<any> true);
+      projectFacade.isAddNewBomLinesSuccess$ = of(<any>true);
 
       const subject = TestBed.inject(SearchFeatureStateService);
       const emits = [];
@@ -200,7 +199,7 @@ describe('Service: SearchStateService', () => {
 
     it('should return failure status if new bom line was not added successfully', () => {
       const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      projectFacade.isAddNewBomLinesFailure$ = of(<any> true);
+      projectFacade.isAddNewBomLinesFailure$ = of(<any>true);
 
       const subject = TestBed.inject(SearchFeatureStateService);
       const emits = [];
@@ -213,7 +212,7 @@ describe('Service: SearchStateService', () => {
   describe('Boms', () => {
     it('should return success status if new bom added successfully', () => {
       const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      projectFacade.isAddNewBomSuccess$ = of(<any> true);
+      projectFacade.isAddNewBomSuccess$ = of(<any>true);
 
       const subject = TestBed.inject(SearchFeatureStateService);
       const emits = [];
@@ -224,7 +223,7 @@ describe('Service: SearchStateService', () => {
 
     it('should return failure status if new bom was not added successfully', () => {
       const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      projectFacade.isAddNewBomFailure$ = of(<any> true);
+      projectFacade.isAddNewBomFailure$ = of(<any>true);
 
       const subject = TestBed.inject(SearchFeatureStateService);
       const emits = [];
@@ -235,7 +234,7 @@ describe('Service: SearchStateService', () => {
 
     it('should return failure status if boms were not loaded successfully', () => {
       const projectFacade = TestBed.inject(SxuiProjectsFacade);
-      projectFacade.isLoadBomsFailure$ = of(<any> true);
+      projectFacade.isLoadBomsFailure$ = of(<any>true);
 
       const subject = TestBed.inject(SearchFeatureStateService);
       const emits = [];
@@ -267,7 +266,7 @@ describe('Service: SearchStateService', () => {
         const emits = [];
         subject.searchOpenedFromBomPage$.subscribe((e) => emits.push(e));
 
-      expect(emits[0]).toEqual(value);
+        expect(emits[0]).toEqual(value);
       })
     );
   });

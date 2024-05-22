@@ -1,7 +1,8 @@
 @import 'trimbleThemes/theme.scss';
 
 #contentListTreeView {
-  height: calc(100% - 51px);
+  flex: 1 1 auto;
+  overflow-y: auto;
   position: relative;
   background-color: $col_white;
 }
@@ -45,10 +46,10 @@
 
   .dx-treelist-rowsview .dx-row-focused.dx-data-row:not(.dx-selection.dx-row) > td:not(.dx-focused) {
     background-color: $col_white;
-    color:$col_trimble_gray;
+    color: $col_trimble_gray;
   }
 
-  .dx-treelist-focus-overlay{
+  .dx-treelist-focus-overlay {
     border-color: $col_white;
   }
 }
@@ -57,8 +58,11 @@
   border-top: 1px solid $col_neutral_gray_1;
 }
 
-:host ::ng-deep #contentListTreeActionToolbar .dx-toolbar-before {
-  width: 60%;
+:host ::ng-deep #contentListTreeActionToolbar {
+  flex: 0 1 auto;
+  .dx-toolbar-before {
+    width: 60%;
+  }
 }
 
 :host ::ng-deep span {
