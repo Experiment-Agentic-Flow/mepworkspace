@@ -195,7 +195,7 @@ export const updateOnlyFitting = createAction(
 
 export const updateOnlyFittingSuccess = createAction(
   ToolbeltActionsNames.updateOnlyFittingSuccess(),
-  props<{ isOnlyFittingUpdated: BooleanObject }>()
+  props<{ isOnlyFittingUpdated: string }>()
 );
 
 export const CheckInvalidShortcuts = createAction(
