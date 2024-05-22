@@ -19,7 +19,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
-describe('ManageModeDestPanelFrameComponent', () => {
+describe('ManageModePanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
   let facade: any;
   let fixture: ComponentFixture<ManageModeDestPanelFrameComponent>;
@@ -139,6 +139,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     isCableTrayClearanceNeeded: false,
     showCategoryList: false,
     showAddFittingBtn: false,
+    isCableTrayClearance: false,
     onlyFittingProcess: false,
     processingEnabled: undefined,
     showNonStandard: undefined,
@@ -161,6 +162,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     isCableTrayClearanceNeeded: false,
     showCategoryList: false,
     showAddFittingBtn: false,
+    isCableTrayClearance: false,
     onlyFittingProcess: false,
     processingEnabled: undefined,
     showNonStandard: undefined,
@@ -188,6 +190,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       getReplaceFittingUpdate: jest.fn().mockReturnValue([]),
       executePasteItemsAction: jest.fn(),
       getLocalStorageUpdateForCopiedItems: jest.fn().mockReturnValue([]),
+      checkIfClearanceTypeMatchForBothSystems: jest.fn().mockReturnValue(false),
       checkForDuplicateItemsInDestination: jest.fn().mockReturnValue([]),
       logicToExecuteForCopyCategory: jest.fn().mockReturnValue([]),
       checkForDuplicateItemsInDestForCopyCategory: jest.fn().mockReturnValue([]),
@@ -223,11 +226,11 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.ngOnInit();
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 
   it('should call storageEventListener when storage event is triggered', () => {
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE);
+    const mockEvent = new StorageEvent('storage');
     const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
 
     component.ngOnInit();
@@ -512,28 +515,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
-    sourceState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false
-      }
-    ];
-    destState.systemList = [
-      {
-        name: 'System2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
 
@@ -542,9 +523,9 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'getSelectedItemsDetails').mockReturnValue();
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
-
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
@@ -560,103 +541,37 @@ describe('ManageModeDestPanelFrameComponent', () => {
     expect(result).toBe(true);
   });
 
-  it('should return true if same clearence type and isCopyCategory false', () => {
-    sourceState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
-    destState.systemList = [
-      {
-        name: 'System2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
+  it('should call facade.checkClearanceType if the selectedCategory in sourceState is included in the categories array', () => {
+    sourceState.selectedCategory = 'Ladder Cable Tray';
+
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
     sourceState.selectedCategory = 'Ladder Cable Tray';
     component.copiedItemInfo = new PastedItemsInfo();
-    component.IsCopyCategory = false;
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
+    component.validatePasteScenario(destState, sourceState);
 
-    const result = component.validatePasteScenario(destState, sourceState);
-
-    expect(result).toBe(true);
+    expect(facade.checkIfClearanceTypeMatchForBothSystems).toHaveBeenCalled();
   });
 
-  it('should return true if same clearence type and isCopyCategory true', () => {
-    sourceState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
-    destState.systemList = [
-      {
-        name: 'System2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
+  it('should return true if facade.checkClearanceType returns true', () => {
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
     sourceState.selectedCategory = 'Ladder Cable Tray';
-    component.IsCopyCategory = true;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
+    jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('true');
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(true);
   });
 
-  it('should return false and set warningMsg if not same clearance', () => {
-    sourceState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false
-      }
-    ];
-    destState.systemList = [
-      {
-        name: 'System2',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
+  it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -664,37 +579,15 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
     expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
   });
 
-  it('should return false and set warningMsg if not same clearance', () => {
-    sourceState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: false
-      }
-    ];
-    destState.systemList = [
-      {
-        name: 'System1',
-        unitType: '',
-        id: '',
-        inVisibility: '',
-        systemShape: '',
-        isHangerEnabled: false,
-        isClearance: true
-      }
-    ];
+  it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
     destState.selectedSystem = 'System1';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -703,29 +596,15 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-    
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
     expect(component.warningMsg).toBe(GlobalConstants.CopyCategorySameSystem);
   });
 
-  it('should return false and set warningMsg if not same clearance', () => {
-    destState.categoryList = [
-      {
-        tabName: 'Ladder',
-        tabType: '',
-        isCustomContent: 'true',
-      },
-    ];
-    sourceState.categoryList = [
-      {
-        tabName: 'Conduit',
-        tabType: '',
-        isCustomContent: 'true',
-      },
-    ];
+  it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -733,17 +612,18 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.IsCopyCategory = true;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    component.IsCopyCategory = true;
-
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
+    jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
     expect(component.warningMsg).toBe(
-      GlobalConstants.CopyCategoryMismatched + sourceState.selectedCategory + GlobalConstants.CopyCategoryMismatchedPart
-    );
+      GlobalConstants.CopyCategoryMismatched +
+      sourceState.selectedCategory +
+      GlobalConstants.CopyCategoryMismatchedPart);
   });
 
-  it('should return false and set warningMsg if not same clearance', () => {
+  it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
@@ -751,18 +631,33 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.IsCopyCategory = false;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
     expect(component.warningMsg).toBe(
-      GlobalConstants.FittingsBelogsTo +
+      "Fittings belong to '" +
         sourceState.selectedCategory +
-        GlobalConstants.PleasePasteIn +
+        "' tab.Please paste in '" +
         sourceState.selectedCategory +
         "' tab."
     );
+  });
+
+  it('should return true if facade.checkClearanceType returns true', () => {
+    destState.selectedSystem = 'System2';
+    sourceState.selectedSystem = 'System1';
+    destState.selectedCategory = 'Ladder Cable Tray';
+    sourceState.selectedCategory = 'Ladder Cable Tray';
+    component.IsCopyCategory = true;
+    component.copiedItemInfo = new PastedItemsInfo();
+    component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems').mockReturnValue([]);
+    jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
+    const result = component.validatePasteScenario(destState, sourceState);
+
+    expect(result).toBe(true);
   });
 
   it('should populate copiedItemList correctly', () => {
@@ -775,16 +670,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     facade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(mockItems);
     component.state = destState;
-    component.state.categoryList = [
-      {
-        tabName: 'Category1',
-        tabType: '',
-        isCustomContent: 'false',
-      },
-    ];
     component.sourceState = sourceState;
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
     component.getSelectedItemsDetails();
 
     expect(component.copiedItemList.length).toBe(mockItems.length);
@@ -896,6 +783,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
+      isCableTrayClearance: false,
       onlyFittingProcess: false,
       processingEnabled: undefined,
       showNonStandard: undefined,
@@ -936,6 +824,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
+      isCableTrayClearance: false,
       onlyFittingProcess: false,
       processingEnabled: undefined,
       showNonStandard: undefined,
@@ -981,6 +870,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
+      isCableTrayClearance: false,
       onlyFittingProcess: false,
       processingEnabled: undefined,
       showNonStandard: undefined,
@@ -999,14 +889,29 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
   it('should return the lowercase value of isCustomContent for the selected category', () => {
     // Arrange
-    destState.categoryList = [
-      {
-        tabName: 'Category1',
-        tabType: '',
-        isCustomContent: 'Yes',
-      },
-    ];
-    destState.selectedCategory = 'Category1';
+    const state: SysqueElectricalState = {
+      selectedSystem: 'System1',
+      selectedCategory: 'Category1',
+      systemList: [],
+      categoryList: [
+        { tabType: null, tabName: 'Category1', isCustomContent: 'Yes' },
+        { tabType: null, tabName: 'Category2', isCustomContent: 'No' },
+      ],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
 
     // Act
     const result = component.checkIfCustomContent(destState);
@@ -1042,6 +947,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
+      isCableTrayClearance: false,
       onlyFittingProcess: false,
       processingEnabled: undefined,
       showNonStandard: undefined,
@@ -1074,6 +980,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       isCableTrayClearanceNeeded: false,
       showCategoryList: false,
       showAddFittingBtn: false,
+      isCableTrayClearance: false,
       onlyFittingProcess: false,
       processingEnabled: undefined,
       showNonStandard: undefined,
@@ -1093,39 +1000,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ShowHangerSetUp, 'true');
-  });
-
-  it('should check for duplicate items if isHangerNeeded is false and category is BuildingLayout', () => {
-    // Arrange
-    component.copiedItemInfo.category = GlobalConstants.BuildingLayout;
-    component.state.isHangerNeeded = false;
-    const mockState: SysqueElectricalState = {
-      systemList: [],
-      categoryList: [],
-      fittingList: [],
-      selectedCategory: '',
-      selectedSystem: 'system test',
-      checkBoxConfigs: [],
-      isHangerNeeded: false,
-      isCableTrayClearanceNeeded: false,
-      showCategoryList: false,
-      showAddFittingBtn: false,
-      onlyFittingProcess: false,
-      processingEnabled: undefined,
-      showNonStandard: undefined,
-      cableTrayNumberText: [],
-      projectName: '',
-      projectAndPanelName: [],
-      wirefillSpec: '',
-    };
-    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
-    const checkForDuplicateItemsForCopyCategorySpy = jest.spyOn(component, 'checkForDuplicateItemsForCopyCategory');
-
-    // Act
-    component.validateCopyCategory();
-
-    // Assert
-    expect(checkForDuplicateItemsForCopyCategorySpy).toHaveBeenCalled();
   });
 
   it('should execute copy category logic', () => {

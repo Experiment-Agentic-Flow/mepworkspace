@@ -100,6 +100,8 @@ describe('SystemPanelFrameFacade', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    centerRadius: '',
+    height: ''
   };
 
   beforeEach(() => {

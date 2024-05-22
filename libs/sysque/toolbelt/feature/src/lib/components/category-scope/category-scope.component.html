@@ -32,6 +32,8 @@
       *ngFor="let item of fittingsList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
       [ngClass]="{
+        'copy-state-div': item.isCopyState,
+        'no-copy-state-div': !item.isCopyState,
         'mds-btn-img': getImageLabel(item).hasDescription,
         'mds-btn-img-none': !imageLabel.hasDescription,
         'disabled-mode': item.isDisabled
@@ -42,8 +44,6 @@
       <div
         class="position-relative cursor-pointer"
         [ngClass]="{
-          'copy-state-div': item.isCopyState,
-          'no-copy-state-div': !item.isCopyState,
           'mds-btn': imageLabel.hasDescription,
           'mds-btn-none': !imageLabel.hasDescription,
           'disabled': item.isDisabled
@@ -55,8 +55,7 @@
         <img
           id="s_{{ item.displayPosition }}-{{ key }}"
           [ngClass]="{
-            'copy-state-img': item.isCopyState,
-            'no-copy-state-img': !item.isCopyState
+            
           }"
           [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
           class="img-borderless"

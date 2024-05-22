@@ -497,6 +497,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const data = JSON.parse(event.newValue);
       this.addFittingState = data;
+      this.fittingsList$ = of(this.addFittingState.fittingList);
       this.cdr.detectChanges();
     }
 

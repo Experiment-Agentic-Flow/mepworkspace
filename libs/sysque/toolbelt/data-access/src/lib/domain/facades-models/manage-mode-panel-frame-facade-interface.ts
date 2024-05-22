@@ -64,6 +64,8 @@ export interface IManageModePanelFrameFacade {
 
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
+  checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
+
   checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
 
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;

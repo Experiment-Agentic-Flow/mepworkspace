@@ -334,6 +334,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
 
     if (panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
+      this.fittingsList$ = of(this.state.fittingList);
       this.cd.detectChanges();
     }
 
