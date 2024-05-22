@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
 using TechTalk.SpecFlow;
 
@@ -9,10 +10,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
   {
     private CommonHelper _commonHelper;
     private NavigationMenuPage _navigationMenuPage;
-    public CloseoutSteps(CommonHelper commonHelper,NavigationMenuPage navigationMenuPage)
+    private LaborPage _laborPage;
+    public CloseoutSteps(CommonHelper commonHelper,NavigationMenuPage navigationMenuPage, LaborPage laborPage)
     {
       _commonHelper = commonHelper;
       _navigationMenuPage = navigationMenuPage;
+      _laborPage = laborPage;
     }
 
     [Given(@"the estimator takeoff an item and navigates to closeout")]
@@ -26,6 +29,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper.CommonStepsToNavigateToCloseout();
       _navigationMenuPage.ClickSubContractorsLink();
     }
-
+    [Given(@"the estimator navigates to closeout indirect labor page")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborPage()
+    {
+      _commonHelper.CommonStepsToNavigateToCloseout();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickIndirectLabor();
+    }
   }
 }

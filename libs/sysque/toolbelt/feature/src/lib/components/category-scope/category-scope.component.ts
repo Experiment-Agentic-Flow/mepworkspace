@@ -115,7 +115,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== 'sp') {
       return;
     }
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
       categorySelected: this.dockedState.selectedCategory,
@@ -227,7 +227,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     let dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,

@@ -12,14 +12,14 @@ import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { StateService } from '../../application-services/state.service';
 
 describe('ColumnFactory', () => {
-  let licenseFacade: LicenseFacade;
-  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
+  let stateService: StateService;
 
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(featureFlags),
+    stateService = MockService(StateService, {
+      featureFlag_CT_TrimbleCreatorReplacement$: of(false),
     });
 
     const scopes = [];
@@ -29,14 +29,14 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
       providers: [
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        { provide: LicenseFacade, useValue: licenseFacade }
+        { provide: StateService, useValue: stateService }
       ],
     });
   });
@@ -66,11 +66,12 @@ describe('ColumnFactory', () => {
   });
 
   describe('Columns', () => {
-    const testCases = [ { ff: false, length: 2}, {ff: true, length: 1}];
+    const testCases = [{ ff: false, length: 2 }, { ff: true, length: 1 }];
     testCases.forEach((testCase) => {
       it(`should show columns when featureFlag is: ${testCase}`, () => {
+        stateService.featureFlag_CT_TrimbleCreatorReplacement$ = of(testCase.ff);
         const subject = TestBed.inject(ColumnFactory);
-        subject.featureFlag_CT_TrimbleCreatorReplacement = testCase.ff;
+
         expect(subject.providerColumns.length).toEqual(testCase.length);
       });
     });

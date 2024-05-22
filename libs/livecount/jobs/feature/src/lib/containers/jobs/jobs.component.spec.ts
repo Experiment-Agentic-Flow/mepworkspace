@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -88,14 +88,14 @@ describe('JobsComponent', () => {
       stateService.hasProjectsFeatureOnLC$ = of(true);
       stateService.selectedProjectId$ = of('projectId');
       stateService.allEstimates$ = of([
-        { projectId: 'projectId' } as Estimate,
-        { projectId: 'otherProjectId' } as Estimate,
-        { projectId: null } as Estimate,
+        { projectId: 'projectId' } as EstimateInfo,
+        { projectId: 'otherProjectId' } as EstimateInfo,
+        { projectId: null } as EstimateInfo,
       ]);
 
       createComponent();
 
-      expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as Estimate]);
+      expect(component.allEstimates).toEqual([{ projectId: 'projectId' } as EstimateInfo]);
     });
 
     it('should filter jobs if the hasProjectsFeatureOnLC is true and the projectId is NO_PROJECT', () => {
@@ -103,14 +103,14 @@ describe('JobsComponent', () => {
       stateService.hasProjectsFeatureOnLC$ = of(true);
       stateService.selectedProjectId$ = of(NO_PROJECT);
       stateService.allEstimates$ = of([
-        { projectId: 'projectId' } as Estimate,
-        { projectId: 'otherProjectId' } as Estimate,
-        { projectId: null } as Estimate,
+        { projectId: 'projectId' } as EstimateInfo,
+        { projectId: 'otherProjectId' } as EstimateInfo,
+        { projectId: null } as EstimateInfo,
       ]);
 
       createComponent();
 
-      expect(component.allEstimates).toEqual([{ projectId: null } as Estimate]);
+      expect(component.allEstimates).toEqual([{ projectId: null } as EstimateInfo]);
     });
 
     it('should not filter jobs if the hasProjectsFeatureOnLC is false', () => {
@@ -119,9 +119,9 @@ describe('JobsComponent', () => {
       stateService.selectedProjectId$ = of('projectId');
 
       const estimates = [
-        { projectId: 'projectId' } as Estimate,
-        { projectId: 'otherProjectId' } as Estimate,
-        { projectId: null } as Estimate,
+        { projectId: 'projectId' } as EstimateInfo,
+        { projectId: 'otherProjectId' } as EstimateInfo,
+        { projectId: null } as EstimateInfo,
       ];
       stateService.allEstimates$ = of(estimates);
 

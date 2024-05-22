@@ -12,8 +12,8 @@ describe('ItemTypeComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ItemTypeComponent],
@@ -83,7 +83,7 @@ describe('ItemTypeComponent', () => {
 
     let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemType']`))
       .nativeElement as HTMLDivElement;
-    expect(textElement.innerText).toEqual('itemType');
+    expect(textElement.textContent).toEqual('itemType');
 
     textElement = fixture.debugElement.query(By.css(`[id='itemTypeInput']`))?.nativeElement;
     expect(textElement).not.toBeDefined();
@@ -106,24 +106,24 @@ describe('ItemTypeComponent', () => {
     });
 
     it('should fire the onChange event when item type text is input', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
-      
+
       fixture.componentInstance.onItemTypeChange('itemType');
-      
+
       expect(onChangeSpy).toHaveBeenCalledWith('itemType');
     });
 
     it('should fire the onTouch event when item type input is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();
       const componentInstance = fixture.componentInstance;
       componentInstance.isEditable = false;
-      
+
       fixture.componentInstance.onItemTypeFocused();
 
       expect(onTouchSpy).toHaveBeenCalled();

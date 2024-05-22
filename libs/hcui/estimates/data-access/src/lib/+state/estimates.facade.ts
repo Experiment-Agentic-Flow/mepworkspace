@@ -1,17 +1,17 @@
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { Store } from '@ngrx/store';
+import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import * as HcuiEstimateActions from './estimates.actions';
 import * as fromEstimates from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE  } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 export const ngrxSignalr = {
   createSignalRHub,
-  stopSignalRHub
+  stopSignalRHub,
 };
 
 @Injectable()
@@ -21,42 +21,37 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
-  managedEstimate$ = this.store.select(hcuiEstimatesQuery.getManagedEstimate);
-  managedEstimatePageFrom$ = this.store.select(hcuiEstimatesQuery.getManagedEstimatePageFrom);
+  isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
 
   constructor(
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE ) private copyJobSagaHub,
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
     super(store);
   }
 
-  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode, managedEstimatePageFrom: ManageEstimatePageFrom ) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode, managedEstimatePageFrom }));
+  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
+    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
   createEstimateWithWbs(estimate: HcuiEstimateViewModel) {
     this.store.dispatch(HcuiEstimateActions.createEstimateWithWbs({ estimate }));
   }
 
-  loadByProjectId(projectId: string) {
-    this.store.dispatch(HcuiEstimateActions.loadEstimatesByProjectId({ projectId: projectId }));
-  }
-
   createEstimateJob(
-    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
     userId?: string,
-    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
+    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
+    templateEstimateId?: string
   ) {
     this.store.dispatch(
       HcuiEstimateActions.createEstimateJob({
-        templateEstimateId: templateEstimateId,
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
-        userId: userId
+        userId: userId,
+        templateEstimateId: templateEstimateId
       })
     );
   }
@@ -78,23 +73,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
   }
 
-  loadCustomerEstimates(userProjects) {
-    this.store.dispatch(HcuiEstimateActions.loadCustomerEstimates({ userProjects }));
-  }
-
-  manageEstimate(id: string) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimate({ id }));
-  }
-
-  clearManagedEstimate() {
-    this.store.dispatch(HcuiEstimateActions.clearManagedEstimate());
-  }
-
-  editEstimateFromAllEstimatesPage(estimate: HcuiEstimateViewModel) {
-    this.store.dispatch(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
-  }
-
-  getEstimateData(id: string) {
-    this.store.dispatch(HcuiEstimateActions.getEstimateData({ id }));
+  setIsOnManageEstimate(isOnManageEstimate: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 }

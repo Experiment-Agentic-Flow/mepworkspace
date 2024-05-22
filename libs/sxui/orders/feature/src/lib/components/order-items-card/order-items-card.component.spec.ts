@@ -285,6 +285,13 @@ describe('OrderItemsCardComponent', () => {
         expect(setupDatasourceSpy).toHaveBeenCalled();
     });
 
+    it('should emit saveOrderBtnClick on saveBtnClicked', () => {
+      component.saveOrderBtnClick.emit = jasmine.createSpy('emit');
+      component.saveBtnClicked();
+
+      expect(component.saveOrderBtnClick.emit).toHaveBeenCalled();
+    });
+
     it('should emit synOrderButtonClicked on syncOrderEvent', () => {
         component.synOrderButtonClicked.emit = jasmine.createSpy('emit');
         component.syncOrderEvent();
