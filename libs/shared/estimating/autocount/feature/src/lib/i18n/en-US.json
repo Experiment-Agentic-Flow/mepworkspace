@@ -4,7 +4,8 @@
     "deleteSearchSuccess": "Auto Count was successfully deleted",
     "deleteSearchFailed": "Failed to delete",
     "oneOrMoreResultsDeleted": "Result(s) deleted",
-    "commitPendingMissedSymbolsSuccess": "Successfully added {{symbolCount}} symbols to the {{searchName}} count"
+    "commitPendingMissedSymbolsSuccess": "Successfully added {{symbolCount}} symbols to the {{searchName}} count",
+    "commitPendingMissedSymbolsFailed": "Failed to add symbols"
   },
   "toast": {
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
