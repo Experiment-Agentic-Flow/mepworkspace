@@ -23,7 +23,6 @@ export class SharedDrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -51,7 +50,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
@@ -82,8 +80,8 @@ export class SharedDrawingsStateService extends StateService {
     this.estimatesFacade.editEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+  selectEstimate(id: string) {
+    this.estimatesFacade.selectEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

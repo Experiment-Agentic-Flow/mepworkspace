@@ -79,13 +79,13 @@ describe('CalibrateDrawingPaneComponent', () => {
   });
 
   it('cancel should emit onCancel', () => {
-    const secondarySpy = spyOn(component.onCancel, 'emit');
+    const secondarySpy = jest.spyOn(component.onCancel, 'emit');
     component.cancel(null);
     expect(secondarySpy).toHaveBeenCalledWith(null);
   });
 
   it('submit should emit onSubmit', () => {
-    const primarySpy = spyOn(component.onSubmit, 'emit');
+    const primarySpy = jest.spyOn(component.onSubmit, 'emit');
     component.submit(null);
     expect(primarySpy).toHaveBeenCalledWith(null);
   });
@@ -198,9 +198,9 @@ describe('CalibrateDrawingPaneComponent', () => {
 
   describe('clearPaneInput', () => {
     it('should call paneForm.reset', () => {
-      const resetSpy = spyOn(component.paneForm, 'reset');
-      spyOn(component.inputChanged, 'emit');
-      spyOn(component, 'onInputReset');
+      const resetSpy = jest.spyOn(component.paneForm, 'reset');
+      jest.spyOn(component.inputChanged, 'emit');
+      jest.spyOn(component, 'onInputReset');
 
       component.clearPaneInput();
 
@@ -208,9 +208,9 @@ describe('CalibrateDrawingPaneComponent', () => {
     });
 
     it('should call inputChanged.emit', () => {
-      spyOn(component.paneForm, 'reset');
-      const emitSpy = spyOn(component.inputChanged, 'emit');
-      spyOn(component, 'onInputReset');
+      jest.spyOn(component.paneForm, 'reset');
+      const emitSpy = jest.spyOn(component.inputChanged, 'emit');
+      jest.spyOn(component, 'onInputReset');
 
       component.clearPaneInput();
 
@@ -218,9 +218,9 @@ describe('CalibrateDrawingPaneComponent', () => {
     });
 
     it('should call onInputReset', () => {
-      spyOn(component.paneForm, 'reset');
-      spyOn(component.inputChanged, 'emit');
-      const inputResetSpy = spyOn(component, 'onInputReset');
+      jest.spyOn(component.paneForm, 'reset');
+      jest.spyOn(component.inputChanged, 'emit');
+      const inputResetSpy = jest.spyOn(component, 'onInputReset');
 
       component.clearPaneInput();
 
@@ -248,5 +248,18 @@ describe('CalibrateDrawingPaneComponent', () => {
 
       expect(component.isSubmitDisabled).toBe(false);
     });
+
+    it('should set isSubmitDisabled if isInputRequired is true and disableSubmit is false and there are errors', () => {
+      component.isInputRequired = true;
+      component.disableSubmit = false;
+      component.isSubmitDisabled = false;
+      component.paneInput.setValue(1);
+      component.paneInput.setErrors({});
+
+      component.ngOnChanges({});
+
+      expect(component.isSubmitDisabled).toBe(true);
+    });
+    
   });
 });

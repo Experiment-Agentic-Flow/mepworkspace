@@ -62,7 +62,7 @@ describe('NotificationsHandler', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
-    estimatesFacade.allEstimates$ = NEVER;
+    estimatesFacade.selectedEstimate$ = NEVER;
     estimatesFacade.nextEstimate$ = NEVER;
     estimatesFacade.selectedEstimateId$ = NEVER;
 
@@ -464,30 +464,8 @@ describe('NotificationsHandler', () => {
     });
 
     describe('updateJob', () => {
-      it('should do nothing if estimates are not loaded', () => {
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job-id',
-            name: 'job_name',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
-        expect(estimatesFacade.updateMeasurementAndIndustry).not.toHaveBeenCalled();
-      });
-
-      it('should not edit estimate if the job is not found by Id', () => {
-        const estimate = {
-          id: 'estimate-id',
-          name: 'estimate_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.allEstimates$ = of([estimate]);
+      it('should update pending for Measurement and Industry if the job is not found', () => {
+        estimatesFacade.selectedEstimate$ = of(null);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
@@ -499,31 +477,6 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        estimatesFacade.allEstimates$.lift;
-        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
-      });
-
-      it('should update pending for Measurement and Industry if the job is not found by Id', () => {
-        const estimate = {
-          id: 'estimate-id',
-          name: 'estimate_name',
-          industry: DiscriminatorIndustry.Electrical,
-          measurementSystem: MeasurementSystem.UsScale,
-        } as Estimate;
-
-        estimatesFacade.allEstimates$ = of([estimate]);
-
-        notificationsHandler.handle({
-          action: NOTIFICATION_COMMANDS.updateJob,
-          actionParams: {
-            id: 'job_id',
-            name: 'job_name_updated',
-            industry: 'Electrical',
-            systemOfMeasurement: 'Imperial',
-          },
-        });
-
-        estimatesFacade.allEstimates$.lift;
         expect(estimatesFacade.updateMeasurementAndIndustry).toHaveBeenCalledWith(
           'job_id',
           MeasurementSystem.UsScale,
@@ -539,7 +492,7 @@ describe('NotificationsHandler', () => {
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
-        estimatesFacade.allEstimates$ = of([estimate]);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
@@ -562,7 +515,7 @@ describe('NotificationsHandler', () => {
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
-        estimatesFacade.allEstimates$ = of([estimate]);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
@@ -590,7 +543,7 @@ describe('NotificationsHandler', () => {
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
-        estimatesFacade.allEstimates$ = of([estimate]);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,
@@ -618,7 +571,7 @@ describe('NotificationsHandler', () => {
           measurementSystem: MeasurementSystem.UsScale,
         } as Estimate;
 
-        estimatesFacade.allEstimates$ = of([estimate]);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         notificationsHandler.handle({
           action: NOTIFICATION_COMMANDS.updateJob,

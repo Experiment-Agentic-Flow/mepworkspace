@@ -34,7 +34,6 @@ describe('AnnotationStyleInputsComponent', () => {
   beforeEach(async () => {
     component = undefined;
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = EMPTY;
     annotationsFacade.selectedAnnotationIds$ = EMPTY;
     annotationsFacade.annotationGroupType$ = EMPTY;
@@ -231,6 +230,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -269,6 +269,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -306,6 +307,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -341,6 +343,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -376,6 +379,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -413,6 +417,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -746,6 +751,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.ngOnInit();
 
       component.onPointStyleChanged({ circleStyle: 'circle_style', symbolPointId: 'symbol_point_id' });

@@ -4,9 +4,13 @@ import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOption
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
+import { Constants } from '../../../util/constants';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
+
+  minQuantityFrequency: number = 0.01;
+  maxQuantityFrequency: number = 999.99;
 
   constructor(private translocoService: TranslocoService) {
   }
@@ -24,7 +28,7 @@ export class AssemblyDetailsGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'size',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.size'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
@@ -34,7 +38,7 @@ export class AssemblyDetailsGridColumnDefinition {
   baseOld = createColumnOptions({
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowSorting: false,
     allowResizing: false,
     allowSearch: false,
@@ -65,13 +69,13 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get frequency(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'frequency',
+      dataField: Constants.FREQUENCY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0.01, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0.01 },
       width: 90,
       customCellTemplate: {
         templateName: 'frequencyCellTemplate',
@@ -79,11 +83,11 @@ export class AssemblyDetailsGridColumnDefinition {
       },
       validationRules: [
         createRangeRule({
-          min: 0.01,
-          max: 999.99,
+          min: this.minQuantityFrequency,
+          max: this.maxQuantityFrequency,
           message: this.translocoService.translate(
-            'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
-          ),
+            'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+            { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
         }),
       ],
     });
@@ -91,13 +95,13 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get quantityOld(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quantity',
+      dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0 },
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -109,13 +113,13 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quantity',
+      dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0 },
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -144,16 +148,15 @@ export class AssemblyDetailsGridColumnDefinition {
 
     validationRules.push(
       createRangeRule({
-        min: 0.01,
-        max: 999.99,
+        min: this.minQuantityFrequency,
+        max: this.maxQuantityFrequency,
         message: this.translocoService.translate(
-          'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
-        ),
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+          { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
       }));
 
     return validationRules;
   }
-
 
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;

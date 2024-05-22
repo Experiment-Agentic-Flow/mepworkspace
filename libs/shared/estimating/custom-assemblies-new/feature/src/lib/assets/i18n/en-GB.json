@@ -46,7 +46,7 @@
     "absolute": "Absolute",
     "assemblyQuantityMessage": "This value must be a number greater than 0",
     "assemblyWholeNumberQuantityMessage": "Must be a whole number",
-    "assemblyHowOftenMessage": "Value must be between .01 and 999.99",
+    "assemblyHowOftenHowManyValidationMessage": "Value must be between {{min}} and {{max}}",
     "successDeleteItem": "Item was deleted from assembly",
     "failureDeleteItem": "Item was not deleted from assembly"
   },
