@@ -47,5 +47,4 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz',
 };

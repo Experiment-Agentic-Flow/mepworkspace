@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import cloneDeep from 'lodash/cloneDeep';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -316,11 +317,8 @@ export class NotificationsHandler {
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    const estimate$ = this.estimatesFacade.allEstimates$.pipe(
-      map((estimates) => estimates.find((estimate) => estimate.id === id))
-    );
-
-    estimate$.pipe(take(1)).subscribe((estimate) => {
+   this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      const estimate = cloneDeep(selectedEstimate);
       const measurementSystem =
         systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
       const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];

@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output} from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 import { Guid } from 'guid-typescript';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -13,6 +13,7 @@ export class AddModelsComponent {
 
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
+  isSelectPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -52,9 +53,8 @@ export class AddModelsComponent {
     this.selectedModelDetails = selectedModelDetails;
   }
 
-  addModel(selectedItemTypes: string[]) {
+  addModel(selectedProperties: string[]) {
     this.toggleSelectItemTypesModal();
-    this.selectedItemTypes = selectedItemTypes;
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -75,6 +75,7 @@ export class AddModelsComponent {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 itemTypes: this.selectedItemTypes,
+                modelProperties: selectedProperties,
               };
               this.modelsFacade.addModel(model);
             };
@@ -84,5 +85,15 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
+  }
+
+  continueToAddProperties(selectedItemTypes: string[]) {
+    this.toggleSelectItemTypesModal();
+    this.toggleSelectPropertiesModal();
+    this.selectedItemTypes = selectedItemTypes;
+  }
+  toggleSelectPropertiesModal() {
+    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
+    this.close.emit();
   }
 }
