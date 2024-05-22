@@ -1,73 +1,62 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, OnDestroy } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Subject, of } from 'rxjs';
-import { catchError, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { aptrinsicConstants } from '../constants/aptrinsic-constants';
 import { EstimateDataService } from './../services/estimate-data.service';
 import * as EstimateActions from './estimates.actions';
 import { EstimatesFacade } from './estimates.facade';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Injectable()
 export class EstimatesEffects implements OnInitEffects, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
-  loadEstimates$ = createEffect(() =>
+  loadAllEstimatesInfo$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.loadEstimates),
-      switchMap(() => {
-        return this.estimateDataService.getEstimates().pipe(
-          map((estimatesList) => {
-            return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
+      ofType(EstimateActions.loadAllEstimatesInfo),
+      switchMap((action) => {
+        return this.estimateDataService.loadCustomerEstimates().pipe(
+          map((estimatesList: EstimateInfo[]) => {
+            let allEstimates = estimatesList;
+            const projects = action.userProjects;
+            if (projects && projects.length > 0) {
+              allEstimates = this.updateProjectDetailsForEstimates(estimatesList, projects);
+            }
+            
+            return EstimateActions.loadAllEstimatesInfoSuccess({ estimates: allEstimates });
           }),
           catchError((error) => {
             console.error('Estimates Load Error', error);
             this.apiErrorRaise(error, 'loadEstimates');
-            return of(EstimateActions.loadEstimatesFailure({ error }));
+            return of(EstimateActions.loadAllEstimatesInfoFailure({ error }));
           })
         );
       })
     )
   );
 
-  loadEstimatesInfo$ = createEffect(() =>
+  selectEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesInfo),
-      switchMap(() => {
-        return this.estimateDataService.getEstimates().pipe(
-          map((estimatesList) => {
-            return EstimateActions.loadEstimatesInfoSuccess({ estimates: estimatesList });
-          }),
-          catchError((error) => {
-            console.error('Estimates Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimatesInfo');
-            return of(EstimateActions.loadEstimatesInfoFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
-  loadEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.loadEstimate),
+      ofType(EstimateActions.selectEstimate),
       switchMap((action) => {
         return this.estimateDataService.getEstimate(action.id).pipe(
-          map((data) => {
-            return EstimateActions.loadEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.selectEstimateSuccess({ estimate });
           }),
           catchError((error) => {
-            console.error('Estimate Load Error', error);
-            this.apiErrorRaise(error, 'loadEstimate');
-            return of(EstimateActions.loadEstimateFailure({ error }));
+            console.error('Estimate Select Error', error);
+            this.apiErrorRaise(error, 'selectEstimate');
+            return of(EstimateActions.selectEstimateFailure({ error }));
           })
         );
       })
@@ -83,8 +72,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
         });
 
         return this.estimateDataService.createEstimate(action.estimate).pipe(
-          map((data) => {
-            return EstimateActions.createEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.createEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.error('Error', error);
@@ -100,25 +89,31 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(this.estimatesFacade.allEstimates$),
-      switchMap(([action, estimates]) => {
+      withLatestFrom(
+        this.estimatesFacade.selectedEstimate$,
+        this.projectsFacade.allUserProjects$,
+      ),
+      switchMap(([action, selectedEstimate, allUserProjects]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          mergeMap((data) => {
-            const emits: Action[] = [
-              EstimateActions.editEstimateSuccess({
-                estimate: data,
-                removeFromActiveEstimates: Boolean(action.removeFromActiveEstimates),
-              }),
-            ];
-            const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
+          mergeMap((estimate: Estimate) => {
+            let updatedEstimate = estimate;
+            if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate.projectId) {
+              let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
+              updatedEstimate = { ...estimate, ...projectEstimate };
+            }
+
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: updatedEstimate })];
             if (
               action.estimate.region === 'US' &&
               action.estimate.industry === DiscriminatorIndustry.Mechanical &&
               action.estimate.version === 2 &&
-              action.estimate.laborUnits !== estimate.laborUnits
+              action.estimate.laborUnits !== selectedEstimate.laborUnits
             ) {
               emits.push(
-                EstimateActions.changeLaborUnits({ estimate: action.estimate, oldLaborUnits: estimate.laborUnits })
+                EstimateActions.changeLaborUnits({
+                  estimate: action.estimate,
+                  oldLaborUnits: selectedEstimate.laborUnits,
+                })
               );
             } else {
               emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
@@ -142,7 +137,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
       switchMap(([_action, selectedEstimate]) => {
         return this.estimateDataService.updateEstimate(selectedEstimate).pipe(
-          map((estimate) => {
+          map((estimate: Estimate) => {
             return EstimateActions.editEstimateSuccess({ estimate });
           }),
           catchError((error) => {
@@ -161,8 +156,8 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       ofType(EstimateActions.revertEditedEstimateLaborUnits),
       switchMap((action) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          map((data) => {
-            return EstimateActions.editEstimateSuccess({ estimate: data });
+          map((estimate: Estimate) => {
+            return EstimateActions.editEstimateSuccess({ estimate });
           }),
           catchError((error) => {
             console.error('Error', error);
@@ -246,6 +241,32 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.estimatesFacade.raiseApiError(this.errorMessage);
+  }
+
+  private updateProjectDetailsForEstimates(estimates: EstimateInfo[], projects: ProjectResponse[]) {
+    const allEstimatesInfo: EstimateInfo[] = [];
+
+    estimates.forEach((estimate) => {
+      allEstimatesInfo.push(this.setProjectDetailsOnEstimate(estimate, projects));
+    });
+
+    return allEstimatesInfo;
+  }
+
+  private setProjectDetailsOnEstimate(estimate: EstimateInfo, projects: ProjectResponse[]): EstimateInfo {
+    let projectMap = new Map(projects.map((project) => [project.id, project.name]));
+    let newEstimate = {
+      ...estimate,
+      hasAccessToProject: true,
+    };
+
+    if (projectMap.has(estimate.projectId)) {
+      newEstimate.projectName = projectMap.get(estimate.projectId);
+    } else if (estimate.projectId) {
+      newEstimate.projectName = this.translocoService.translate('mepEstimates.notInvitedToProject');
+      newEstimate.hasAccessToProject = false;
+    }
+    return newEstimate;
   }
 
   ngOnDestroy(): void {

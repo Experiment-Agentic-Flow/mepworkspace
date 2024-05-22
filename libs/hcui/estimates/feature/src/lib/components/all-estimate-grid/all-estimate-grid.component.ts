@@ -67,38 +67,39 @@ export class HcuiAllEstimateGridComponent implements OnInit {
         this.isDataLoaded = true;
       });
 
-    this.estimatesFacade.managedEstimate$
+    combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
       .pipe(
-        filter((managedEstimate) => !!managedEstimate),
+        filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
       )
-      .subscribe((managedEstimate: HcuiEstimate) => {
-        this.setManageEstimateFormFields(managedEstimate);
+      .subscribe(([selectedEstimate, _]) => {
+        this.setEstimateViewModelAndProjectIdFromSelectedEstimate(selectedEstimate);
         this.isManageEstimatePopUpVisible = true;
-      });
-    this.estimatesFacade.selectedEstimateLoaded$
-      .pipe(
-        filter((selectedEstimateLoaded) => {
-          return selectedEstimateLoaded === true && !!this.selectedEstimateId;
-        }),
-        takeUntilDestroyed(this.destroy)
-      )
-      .subscribe(() => {
-        this.estimatesFacade.selectEstimate(this.selectedEstimateId);
       });
     this.user = this.route.snapshot.data['user'];
 
-    combineLatest([this.projectsApi.deletedProjectsIds$, this.estimatesFacade.selectedEstimateProjectId$])
+    combineLatest([
+      this.projectsApi.deletedProjectsIds$,
+      this.estimatesFacade.selectedEstimateProjectId$,
+      this.estimatesFacade.isOnManageEstimate$,
+    ])
       .pipe(
-        distinctUntilChanged(([prevDeletedProjectsIds, prevSelectedEstimateProjectId], [currDeletedProjectsIds, currSelectedEstimateProjectId]) => {
-          // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
-          return !(
-            prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
-            prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
-            prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
-          );
-        }),
-        filter(([_, selectedEstimateProjectId]) => !!selectedEstimateProjectId),
+        filter(
+          ([_, selectedEstimateProjectId, isOnManageEstimate]) => !!selectedEstimateProjectId && !isOnManageEstimate
+        ),
+        distinctUntilChanged(
+          (
+            [prevDeletedProjectsIds, prevSelectedEstimateProjectId],
+            [currDeletedProjectsIds, currSelectedEstimateProjectId]
+          ) => {
+            // Check if selectedEstimateProjectId is different, the length or content of the deletedProjectsIds array are different
+            return !(
+              prevSelectedEstimateProjectId !== currSelectedEstimateProjectId ||
+              prevDeletedProjectsIds.length !== currDeletedProjectsIds.length ||
+              prevDeletedProjectsIds.some((item, index) => item !== currDeletedProjectsIds[index])
+            );
+          }
+        ),
         takeUntilDestroyed(this.destroy)
       )
       .subscribe(([deletedProjectsIds, selectedEstimateProjectId]) => {
@@ -116,16 +117,18 @@ export class HcuiAllEstimateGridComponent implements OnInit {
   }
 
   onEditEstimate(estimate: HcuiEstimateViewModel) {
-    this.estimatesFacade.manageEstimate(estimate.id);
+    this.estimatesFacade.setIsOnManageEstimate(true);
+    this.estimatesFacade.selectEstimate(estimate.id);
   }
 
   onClosePopup() {
     this.isManageEstimatePopUpVisible = false;
     this.isNewEstimate = false;
-    this.estimatesFacade.clearManagedEstimate();
+    this.estimatesFacade.clearSelectedEstimate();
+    this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  private setManageEstimateFormFields(estimate: HcuiEstimate) {
+  private setEstimateViewModelAndProjectIdFromSelectedEstimate(estimate: HcuiEstimate) {
     const selectedEstimate = cloneDeep(estimate);
     this.estimateViewModel = selectedEstimate;
     this.projectId = selectedEstimate.projectId ?? NO_PROJECT;
@@ -138,7 +141,7 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       this.showEstimateUnavailableDialog();
     } else {
       this.selectedEstimateId = estimate.id;
-      this.estimatesFacade.getEstimateData(estimate.id);
+      this.estimatesFacade.selectEstimate(estimate.id);
     }
   }
 
@@ -150,6 +153,13 @@ export class HcuiAllEstimateGridComponent implements OnInit {
       dialogWidth: '475px',
       useInnerHTML: true,
     });
-    this.mepDialog.customDialog(dialogOptions);
+
+    const estimateUnavailableDialog = this.mepDialog.customDialog(dialogOptions);
+
+    estimateUnavailableDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.estimatesFacade.clearSelectedEstimate();
+      }
+    });
   }
 }
