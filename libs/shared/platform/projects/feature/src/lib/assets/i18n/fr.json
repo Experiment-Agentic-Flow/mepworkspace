@@ -8,6 +8,7 @@
   "projectNameLabel": "Nom",
   "projectNamePlaceholder": "Entrer un nom",
   "projectNameRequired": "Le nom est requis",
+  "projectNameInvalid": "Le nom n'est pas valide, les caractères spéciaux /:* ?\"<>| ne sont pas autorisés.",
   "projectDescription": "Description",
   "projectDescriptionPlaceholder": "Entrer une description",
   "startDate": "Date de début",
