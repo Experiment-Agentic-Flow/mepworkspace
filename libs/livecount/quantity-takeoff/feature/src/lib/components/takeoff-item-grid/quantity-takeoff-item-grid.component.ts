@@ -404,7 +404,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onCellPrepared(e: any) {
-    let rowData = e.row.data;
+    let rowData = e.row?.data;
     if (!!e.row && e.row.isExpanded) {
       if (
         !this.isGetElementsCallTriggered &&
