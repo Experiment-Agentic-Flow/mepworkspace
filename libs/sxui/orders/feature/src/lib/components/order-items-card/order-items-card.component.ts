@@ -189,12 +189,19 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     private onRowUpdating = (event) => {
         if (event.newData.costCode != undefined) {
-            this.orderLines.forEach((orderLines) => {
-                if (orderLines.id === event.oldData.id) {
-                    orderLines.costCode = event.newData.costCode;
+            const orderLines = [];
+            this.orderLines.forEach((orderLine) => {
+                if (orderLine.id === event.oldData.id) {
+                    orderLine.costCode = event.newData.costCode;
+                    orderLines.push({
+                    ...orderLine,
+                    costCode: event.newData.costCode
+                    })
+                } else {
+                    orderLines.push(orderLine);
                 }
             });
-            this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
+            this.ordersFacade.orderLinesDetailsChanged(orderLines);
             this.validationChanged.emit({ isValid: true });
             this.orderLineChanged.emit();
             this.enableSaveBtn();
