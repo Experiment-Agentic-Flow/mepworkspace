@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
   Count,
+  Match,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -12,6 +13,10 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable, of, throwError } from 'rxjs';
+
+export interface AddMatchesRequest {
+  matchesToAdd: Match[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -62,6 +67,13 @@ export class AutocountService {
 
   deletePatternMatchResult(id: string, matchClassnames: string[]) {
     return this.httpClient.post(`${this.patternBaseUri}/pattern/matches/${id}`, matchClassnames);
+  }
+
+  /**
+   * Adds matches to a primary search.
+   */
+  addMatchesToSearch(searchId: string, request: AddMatchesRequest) {
+    return this.httpClient.post<{}>(`${this.patternBaseUri}/pattern/${searchId}/matches`, request);
   }
 
   getUpdatedCounts(url: string, counts: Count[]) {

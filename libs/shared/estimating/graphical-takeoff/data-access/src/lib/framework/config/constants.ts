@@ -17,9 +17,13 @@ export enum CURSORS {
 }
 
 export enum REVIEW_COLOR {
-  yellow = 'rgba(255,255,0,0.4)',
-  green = 'rgba(0,255,0,0.4)',
-  red = 'rgba(255,0,0,0.4)',
+  fillGreen = '#17c91763',
+  borderGreen = '#7ac67a',
+  fillRed = '#c9171763', // TODO: confirm colors
+  borderRed = '#c67a7a', // TODO: confirm colors
+  fillYellow = '#c9c91863', // TODO: confirm colors
+  borderYellow = '#c6c67b', // TODO: confirm colors
+  fillGray = '#171c1e33',
 }
 
 /** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */

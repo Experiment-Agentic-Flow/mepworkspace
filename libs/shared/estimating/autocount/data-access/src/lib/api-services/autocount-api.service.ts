@@ -15,5 +15,15 @@ import { AutocountFacade } from '../+state/autocount.facade';
 export class AutocountApiService implements AutocountApi {
   readonly activeContext$ = this.autocountFacade.activeContext$;
 
+  readonly activeContext = this.autocountFacade.activeContext;
+
   constructor(private autocountFacade: AutocountFacade) {}
+
+  toggleAddingMissedSymbols() {
+    this.autocountFacade.toggleAddingMissedSymbols();
+  }
+
+  pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
+    this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
+  }
 }

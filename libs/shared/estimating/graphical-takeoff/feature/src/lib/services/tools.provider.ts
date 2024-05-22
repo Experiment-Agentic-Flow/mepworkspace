@@ -467,6 +467,17 @@ export class ToolsProvider {
     };
   }
 
+  get missedSymbols(): CanvasCommand {
+    return {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      tool: {
+        name: MiscFabricGroupType.autocountMissedSymbol,
+      },
+    };
+  }
+
   get customSymbolPoint(): CanvasCommand {
     const id = 'canvasToolCustomSymbolPoint';
     return {

@@ -4,12 +4,15 @@ import {
   Match,
   MatchExtended,
   MatchSelection,
+  PendingMissedSymbolsData,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
+import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   closeContext,
+  commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
   defineRepeatSearch,
@@ -26,11 +29,13 @@ import {
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  pendingMissedSymbolsChanged,
   rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
   setSelectedSearchId,
   setTranslationLoaded,
+  toggleAddingMissedSymbols,
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
@@ -50,6 +55,8 @@ export interface AutocountState {
   /** Selection information for every match of the selected search (as defined by `selectedSearchId`) */
   selectedMatches: MatchSelection[];
 
+  pendingMissedSymbolsData: PendingMissedSymbolsData;
+
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
 }
@@ -59,7 +66,7 @@ export interface AutocountPartialState {
 }
 
 export const initialState: AutocountState = {
-  activeContext: { type: AutocountContextType.None },
+  activeContext: { type: AutocountContextType.ListingResults },
   activeDrawingUrl: null,
   activeDrawingSearches: [],
   deletedSearchIds: [],
@@ -67,6 +74,8 @@ export const initialState: AutocountState = {
 
   selectedSearchId: null,
   selectedMatches: [],
+
+  pendingMissedSymbolsData: undefined,
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
@@ -88,6 +97,7 @@ const reducer = createReducer(
     switch (state.activeContext.type) {
       case AutocountContextType.ReviewingInGrid:
       case AutocountContextType.ReviewingOnDrawing:
+      case AutocountContextType.AddingMissedSymbols:
       case AutocountContextType.DrawingPrimarySearch:
       case AutocountContextType.DefiningPrimarySearch:
       case AutocountContextType.DefiningRepeatSearch: {
@@ -329,6 +339,55 @@ const reducer = createReducer(
   }),
   on(reviewOnDrawing, (state) => {
     state = { ...state, activeContext: { type: AutocountContextType.ReviewingOnDrawing } };
+    return state;
+  }),
+  on(toggleAddingMissedSymbols, (state) => {
+    state = {
+      ...state,
+      activeContext:
+        state.activeContext.type === AutocountContextType.AddingMissedSymbols
+          ? { type: AutocountContextType.ReviewingOnDrawing }
+          : { type: AutocountContextType.AddingMissedSymbols },
+    };
+    return state;
+  }),
+  on(pendingMissedSymbolsChanged, (state, action) => {
+    const { search } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
+    if (!search) {
+      // this should never happen, pendingMissedSymbolsChanged should only be dispatched when there is a selected search
+      state = { ...state, pendingMissedSymbolsData: undefined };
+    } else {
+      const { width, height } = search.matches[0];
+      state = {
+        ...state,
+        pendingMissedSymbolsData: {
+          searchId: search.searchId,
+          searchName: search.name,
+          missedSymbols: action.missedSymbols,
+          symbolWidth: width,
+          symbolHeight: height,
+        },
+      };
+    }
+    return state;
+  }),
+  on(commitPendingMissedSymbols, (state, action) => {
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+    const selectedMatches = [...state.selectedMatches]; // TODO: add pending symbols to selected matches
+
+    const { search, searchIndex } = findSearch(activeDrawingSearches, action.pendingMissedSymbols.searchId);
+    if (search) {
+      const searchClone = cloneDeep(search);
+      searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+      activeDrawingSearches[searchIndex] = searchClone;
+    }
+
+    state = {
+      ...state,
+      pendingMissedSymbolsData: undefined,
+      activeDrawingSearches,
+      selectedMatches,
+    };
     return state;
   }),
   on(reviewSymbolsInGrid, (state) => {

@@ -223,7 +223,7 @@ export default class Utilities implements OnDestroy {
       }
     }
 
-    if (object.reviewCircle) {
+    if (object.groupType === MiscFabricGroupType.reviewCircle) {
       object.lockMovementY = object.lockMovementX = true;
     }
 
@@ -250,7 +250,7 @@ export default class Utilities implements OnDestroy {
       isObjectSelectable = false;
     }
 
-    if (object.reviewCircle) {
+    if (object.groupType === MiscFabricGroupType.reviewCircle) {
       isObjectSelectable = false;
     }
 

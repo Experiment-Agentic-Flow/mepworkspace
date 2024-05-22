@@ -67,6 +67,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   LinkType,
+  MiscFabricGroupType,
   MultiPageRunInfo,
   RenameMenuOptions,
   TOOL_CATEGORY,
@@ -272,10 +273,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
-    this.autocountFacade.inReviewOnDrawing$,
+    this.autocountFacade.activeContext$,
   ]).pipe(
-    map(([isDigitalDrawingLoaded, inReviewOnDrawing]) => {
-      return !isDigitalDrawingLoaded || inReviewOnDrawing;
+    map(([isDigitalDrawingLoaded, autocountContext]) => {
+      return (
+        !isDigitalDrawingLoaded ||
+        autocountContext.type === AutocountContextType.ReviewingOnDrawing ||
+        autocountContext.type === AutocountContextType.AddingMissedSymbols
+      );
     })
   );
 
@@ -602,6 +607,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleAutoCountContextChange();
     this.handleAutoCountToolCancelled();
+    this.handleMissedSymbolsToolCancelled();
+
     this.handleSymbolPointToolCancelled();
 
     this.stateService.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
@@ -715,11 +722,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.activeCanvasService.activeTool$
       .pipe(
         pairwise(),
-        filter(
-          ([previousCanvasTool, activeCanvasTool]) =>
-            previousCanvasTool?.source === this.toolsProvider.autoCountSearch.id &&
-            activeCanvasTool?.source !== this.toolsProvider.autoCountSearch.id
-        ),
+        filter(([previousTool, activeTool]) => {
+          const autoCountToolSearchCancelled =
+            previousTool?.source === this.toolsProvider.autoCountSearch.id &&
+            activeTool?.source !== this.toolsProvider.autoCountSearch.id;
+          return autoCountToolSearchCancelled;
+        }),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
@@ -729,6 +737,27 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             context.type === AutocountContextType.DrawingSecondarySearch
           ) {
             this.autocountFacade.closeContext();
+          }
+        });
+      });
+  }
+
+  private handleMissedSymbolsToolCancelled() {
+    this.activeCanvasService.activeTool$
+      .pipe(
+        pairwise(),
+        filter(([previousTool, activeTool]) => {
+          const missedSymbolsToolCancelled =
+            previousTool?.name === MiscFabricGroupType.autocountMissedSymbol &&
+            activeTool?.name !== MiscFabricGroupType.autocountMissedSymbol;
+          return missedSymbolsToolCancelled;
+        }),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
+          if (context.type === AutocountContextType.AddingMissedSymbols) {
+            this.autocountFacade.toggleAddingMissedSymbols();
           }
         });
       });
@@ -756,7 +785,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.snackbarService.toggleAutoCountDraw(false);
       this.snackbarService.toggleAutoCountDrawSecondary(false);
-      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+      if (
+        this.activeCanvasToolName === TOOLS.patternSearch ||
+        this.activeCanvasToolName === MiscFabricGroupType.autocountMissedSymbol
+      ) {
         this.canvasManager.cancelRun(false);
       }
 
@@ -779,6 +811,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
         case AutocountContextType.EditingSearch: {
           this.initEditAutoCountSearchPopup();
+          break;
+        }
+        case AutocountContextType.AddingMissedSymbols: {
+          const tool = this.toolsProvider.missedSymbols;
+          this.processCommand(tool);
           break;
         }
       }
@@ -1688,28 +1725,30 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private annotationFilterChange() {
-    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
-      if (inReviewOnDrawing) {
-        return;
-      }
+    const autocountContextType = this.autocountFacade.activeContext().type;
+    if (
+      autocountContextType === AutocountContextType.ReviewingOnDrawing ||
+      autocountContextType === AutocountContextType.AddingMissedSymbols
+    ) {
+      return;
+    }
 
-      this.cancelMerge();
-      this.cancelSplit();
+    this.cancelMerge();
+    this.cancelSplit();
 
-      this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
-        this.annotationGroups,
-        this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
-      );
+    this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+      this.annotationGroups,
+      this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
+    );
 
-      const objects = this.filteredAnnotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+    const objects = this.filteredAnnotationGroups
+      .map((group) => this.annotationSerializer.ungroup(group))
+      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-      this.activeAnnotations = { objects };
-      this.drawingChanged = false;
-      this.annotationFiltersInUse = this.checkFiltersInUse();
-      this.setCanRotate();
-    });
+    this.activeAnnotations = { objects };
+    this.drawingChanged = false;
+    this.annotationFiltersInUse = this.checkFiltersInUse();
+    this.setCanRotate();
   }
 
   setCanRotate() {
@@ -1753,9 +1792,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
-    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      this.autocountFacade.reviewSymbolsInGrid();
-    });
+    this.autocountFacade.reviewSymbolsInGrid();
   }
 
   onCloseAutoCountSearchResult(): void {

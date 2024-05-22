@@ -3,7 +3,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
 import { Subject } from 'rxjs';
-import { map, takeUntil } from 'rxjs/operators';
+import { debounceTime, map, takeUntil } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
@@ -19,7 +19,8 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
-    map((context) => context.type === AutocountContextType.AddingMissedSymbols)
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
   );
 
   constructor(private autocountFacade: AutocountFacade, private searchResultService: SearchResultService) {}
