@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AutocountContextType, RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -13,11 +14,13 @@ import { AutocountFacade } from './autocount.facade';
 export class AutocountEffects {
   constructor(
     private actions$: Actions,
+    private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private autoCountFacade: AutocountFacade
-  ) {}
+    private translocoService: TranslocoService
+  ) {
+    this.savePendingMissedSymbolsOnContextChange();
+  }
 
   loadSearches$ = createEffect(() =>
     this.actions$.pipe(
@@ -189,8 +192,7 @@ export class AutocountEffects {
               return AutocountActions.updateCountsSuccess({
                 searchResults: result.data,
               });
-            }
-            else{
+            } else {
               return AutocountActions.updateCountsFailure({ error: result.message });
             }
           }),
@@ -301,4 +303,41 @@ export class AutocountEffects {
       })
     )
   );
+
+  commitPendingMissedSymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.commitPendingMissedSymbols),
+      concatMap((action) => {
+        return this.autocountService
+          .addMatchesToSearch(action.pendingMissedSymbols.searchId, action.addMatchesRequest)
+          .pipe(
+            map(() => {
+              const message = this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsSuccess', {
+                symbolCount: action.addMatchesRequest.matchesToAdd.length,
+                searchName: action.pendingMissedSymbols.searchName,
+              });
+              this.toastService.success(message);
+
+              return AutocountActions.commitPendingMissedSymbolsSuccess();
+            }),
+            catchError((error) => {
+              // TODO: refresh on failure: create an action to reload for the active drawing
+              // TODO: red toaster?
+              return of([AutocountActions.commitPendingMissedSymbolsFailure({ error })]);
+            })
+          );
+      })
+    )
+  );
+
+  private savePendingMissedSymbolsOnContextChange() {
+    this.autoCountFacade.activeContext$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((context) => context.type !== AutocountContextType.AddingMissedSymbols)
+      )
+      .subscribe(() => {
+        this.autoCountFacade.commitPendingMissedSymbols();
+      });
+  }
 }

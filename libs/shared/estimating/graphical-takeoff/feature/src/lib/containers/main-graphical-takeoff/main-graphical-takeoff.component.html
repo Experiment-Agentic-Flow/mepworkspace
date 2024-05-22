@@ -147,7 +147,10 @@
 
     <mep-autocount-review-on-drawing-bottom-panel
       id="autocountReviewOnDrawingBottomPanel"
-      [hidden]="(autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing"
+      [hidden]="
+        (autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing &&
+        (autocountContextType$ | async) !== AutocountContextType.AddingMissedSymbols
+      "
     >
     </mep-autocount-review-on-drawing-bottom-panel>
 

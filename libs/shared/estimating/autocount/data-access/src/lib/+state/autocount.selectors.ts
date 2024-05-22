@@ -99,18 +99,24 @@ export const getInReviewOnDrawing = createSelector(
 );
 
 export const getResultsToReviewOnDrawing = createSelector(
-  getInReviewOnDrawing,
+  getActiveContext,
   getExtendedMatches,
   getSelectedSearchId,
-  (inReviewOnDrawing, extendedMatches, selectedSearchId): ResultsToDraw => {
-    if (!inReviewOnDrawing) {
+  (activeContext, extendedMatches, selectedSearchId): ResultsToDraw => {
+    if (
+      activeContext.type !== AutocountContextType.ReviewingOnDrawing &&
+      activeContext.type !== AutocountContextType.AddingMissedSymbols
+    ) {
       return undefined;
     }
 
     const reviewResults: ResultsToDraw = {
       searchId: selectedSearchId,
       matches: extendedMatches,
+      addingMissedSymbols: activeContext.type === AutocountContextType.AddingMissedSymbols,
     };
     return reviewResults;
   }
 );
+
+export const getPendingMissedSymbolsData = createSelector(getAutocountState, (state) => state.pendingMissedSymbolsData);
