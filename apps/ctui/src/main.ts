@@ -103,6 +103,8 @@ import {
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
 import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesFeatureStateService } from './app/module-services/workbench-assemblies-feature-state.service';
 
 if (environment.production) {
   enableProdMode();
@@ -212,5 +214,7 @@ bootstrapApplication(AppComponent, {
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
+    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
   ],
 }).catch((err) => console.error(err));

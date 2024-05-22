@@ -355,6 +355,8 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -537,6 +539,8 @@ import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+      // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
+    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
