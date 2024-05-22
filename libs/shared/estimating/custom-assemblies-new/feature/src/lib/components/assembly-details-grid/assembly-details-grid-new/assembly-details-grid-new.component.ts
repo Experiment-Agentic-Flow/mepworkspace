@@ -95,7 +95,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
     this.gridOptions.onCellPrepared = this.onCellPrepared;
-    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
+    this.gridOptions.onEditingStart = this.onEditingStart;
   }
 
   private deleteSelectedAssemblyItem(id: string) {
@@ -155,15 +155,9 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     }
   }
 
-  onEditorPreparing(e) {
-    if(e.parentType === "dataRow" && e.dataField === "frequency"){
-      if (e.row.data.calculationBase === 'Absolute') {
-        e.editorOptions.readOnly = true;
-        e.allowEditing = false;
-      } else {
-        e.editorOptions.readOnly = false;
-        e.allowEditing = true;
-      }
+  onEditingStart(e) {
+    if(e.data.calculationBase === 'Absolute' && e.column.dataField === "frequency"){
+       e.cancel = true;
     }
   }
 
