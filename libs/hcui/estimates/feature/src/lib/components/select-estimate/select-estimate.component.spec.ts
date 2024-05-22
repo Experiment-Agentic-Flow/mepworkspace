@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectEstimateComponent } from './select-estimate.component';
 import { MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { EMPTY, of } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -161,17 +161,14 @@ describe('SelectEstimateComponent', () => {
       const _localStorage = Object.getPrototypeOf(localStorage);
       (_localStorage.getItem as jasmine.Spy).withArgs('lastCreatedEstimateId-userId1').and.returnValue('id-1');
 
-      component.selectedTemplateEstimate = { id: 'id-1', name: undefined };
+      component.selectedTemplateEstimate = { id: 'id-1', name: undefined } as EstimateInfo;
 
       component.ngOnChanges();
 
       expect(component.selectedTemplateEstimate.name).toEqual('First Estimate');
     });
 
-    [
-      undefined,
-      null,
-    ].forEach((selectedEstimateName) => {
+    [undefined, null].forEach((selectedEstimateName) => {
       it('should remove last created estimate id from localstorage if is not on all estimates', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
@@ -186,7 +183,10 @@ describe('SelectEstimateComponent', () => {
           .and.returnValue('id-not-in-all-estimates');
 
         component.userId = userId;
-        component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: selectedEstimateName };
+        component.selectedTemplateEstimate = {
+          id: 'id-not-in-all-estimates',
+          name: selectedEstimateName,
+        } as EstimateInfo;
 
         component.ngOnChanges();
 
@@ -206,7 +206,7 @@ describe('SelectEstimateComponent', () => {
       stateServiceStub.userId$ = of(userId);
 
       component.userId = userId;
-      component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: undefined };
+      component.selectedTemplateEstimate = { id: 'id-not-in-all-estimates', name: undefined } as EstimateInfo;
 
       component.ngOnChanges();
 
