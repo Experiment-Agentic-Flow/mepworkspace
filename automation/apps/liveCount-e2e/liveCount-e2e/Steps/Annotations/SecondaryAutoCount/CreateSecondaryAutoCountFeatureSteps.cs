@@ -160,7 +160,8 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
 
       //createSecondaryAutoCount
-      int[] secondarySearchxyCoords = { 899, 242, 936, 307 };
+      //int[] secondarySearchxyCoords = { 899, 242, 936, 307 };
+      int[] secondarySearchxyCoords = { -26, -163, 11, -98 };
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, rotationOption);
     }
 
