@@ -1039,14 +1039,18 @@ describe('WbsEffects', () => {
       spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
 
       const wbsServiceStub = TestBed.inject(WbsService);
-      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(null));
+      const referenceTree = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const treeResponse: WbsTreeResponse =
+        <WbsTreeResponse>{
+          id: referenceTree.treeId
+        };
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(null));
 
       const referenceTreeToCreate = { treeId: 'testTree2', treeName: 'Tree 2' };
-
       actions$ = hot('a', {
         a: WbsActions.checkExistingCustomerTrees({
           forestId: 'forestId',
-          referenceTreeIdNameList: [referenceTreeToCreate],
+          referenceTreeIdNameList: [referenceTree, referenceTreeToCreate],
         }),
       });
 
@@ -1058,11 +1062,11 @@ describe('WbsEffects', () => {
             forestId: 'forestId',
             referenceTreeIdNameList: [referenceTreeToCreate],
             customerId: customerId,
-            existingTrees: []
+            existingTrees: [treeResponse]
           }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
     });
 
     it('should return wbsSetupError when there is an error from wbs service on list trees', () => {
