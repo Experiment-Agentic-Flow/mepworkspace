@@ -1,8 +1,30 @@
-import { EstimatesLoaded, EstimateCreated, CreateEstimateError, EstimateSelected, SelectEstimateError, EstimateUpdated, UpdateEstimateError, EstimateDeleted, DeleteEstimateError, ClearDeletedEstimate, ClearEstimatesState, EstimatesLoadError, ClearCreatedEstimate, ClearUpdatedEstimate, OpeningCanvasTab } from './estimates.actions';
+import {
+  EstimatesLoaded,
+  EstimateCreated,
+  CreateEstimateError,
+  EstimateSelected,
+  SelectEstimateError,
+  EstimateUpdated,
+  UpdateEstimateError,
+  EstimateDeleted,
+  DeleteEstimateError,
+  ClearDeletedEstimate,
+  ClearEstimatesState,
+  EstimatesLoadError,
+  ClearCreatedEstimate,
+  ClearUpdatedEstimate,
+  OpeningCanvasTab,
+} from './estimates.actions';
 import { EstimatesState, estimatesReducer, initialEstimatesState } from './estimates.reducer';
 import { MEPEstimateDto } from '../models/dto/estimate';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  MeasurementSystem,
+  EstimateStatus,
+  SubJob,
+  LaborUnits,
+  PhysicalDrawing,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 
 describe('Estimates Reducer', () => {
@@ -21,7 +43,7 @@ describe('Estimates Reducer', () => {
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
     availableLaborUnits: LaborUnits[],
-    priceUpdateAvailable: Boolean,
+    priceUpdateAvailable: boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
     currency: Currency,
@@ -31,10 +53,11 @@ describe('Estimates Reducer', () => {
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,
+    projectName: string,
     firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
-    subJobs?: SubJob[],
+    subJobs?: SubJob[]
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -59,6 +82,7 @@ describe('Estimates Reducer', () => {
     status,
     contentLanguage,
     isModelBased,
+    projectName,
     firstDrawingRotation,
     firstDrawingThumbUri,
     version,
@@ -76,7 +100,68 @@ describe('Estimates Reducer', () => {
   describe('Should check each actions', () => {
     it('should check load, add, update, delete, clear and all error', () => {
       //load
-      const estimates = [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
+      const estimates = [
+        createEstimate(
+          '1',
+          'test',
+          'ABC',
+          new Date(),
+          new Date(),
+          'something',
+          false,
+          '1',
+          '1',
+          new Date(),
+          null,
+          null,
+          [],
+          false,
+          new Date(),
+          [],
+          null,
+          false,
+          null,
+          null,
+          null,
+          '',
+          false,
+          'projectName',
+          1,
+          '',
+          1,
+          []
+        ),
+        createEstimate(
+          '2',
+          'test 1',
+          'XYZ',
+          new Date(),
+          new Date(),
+          'something',
+          false,
+          '2',
+          '1',
+          new Date(),
+          null,
+          null,
+          [],
+          false,
+          new Date(),
+          [],
+          null,
+          false,
+          null,
+          null,
+          null,
+          '',
+          false,
+          'projectName',
+          1,
+          '',
+          1,
+          []
+        ),
+      ];
       const loadAction = new EstimatesLoaded(estimates);
       const loadResult: EstimatesState = estimatesReducer(initialEstimatesState, loadAction);
 
@@ -85,7 +170,7 @@ describe('Estimates Reducer', () => {
       expect(loadResult.estimateList.length).toBe(2);
 
       //load error
-      const loadErrorAction = new EstimatesLoadError({error: 'error'});
+      const loadErrorAction = new EstimatesLoadError({ error: 'error' });
       const loadErrorResult: EstimatesState = estimatesReducer(loadResult, loadErrorAction);
 
       expect(loadErrorResult.error).toBeDefined();
@@ -93,7 +178,38 @@ describe('Estimates Reducer', () => {
       expect(loadErrorResult.error.message).toBe('error');
 
       //create
-      const createAction = new EstimateCreated(createEstimate('3', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []));
+      const createAction = new EstimateCreated(
+        createEstimate(
+          '3',
+          'test 2',
+          'DEF',
+          new Date(),
+          new Date(),
+          'something',
+          false,
+          '3',
+          '1',
+          new Date(),
+          null,
+          null,
+          [],
+          false,
+          new Date(),
+          [],
+          null,
+          false,
+          null,
+          null,
+          null,
+          '',
+          false,
+          'projectName',
+          1,
+          '',
+          1,
+          []
+        )
+      );
       const createResult: EstimatesState = estimatesReducer(loadErrorResult, createAction);
 
       expect(createResult.createdEstimateId).toBe('3');
@@ -108,7 +224,7 @@ describe('Estimates Reducer', () => {
       expect(createErrorResult1.error.message).toBe('estimateAlreadyExists');
 
       //create error 2
-      const createErrorAction2 = new CreateEstimateError({error: 'error'});
+      const createErrorAction2 = new CreateEstimateError({ error: 'error' });
       const createErrorResult2: EstimatesState = estimatesReducer(createErrorResult1, createErrorAction2);
 
       expect(createErrorResult2.error).toBeDefined();
@@ -123,7 +239,7 @@ describe('Estimates Reducer', () => {
       expect(selectResult.selectedEstimate.id).toBe('1');
 
       //select error
-      const selectErrorAction = new SelectEstimateError({error: 'error'});
+      const selectErrorAction = new SelectEstimateError({ error: 'error' });
       const selectErrorResult: EstimatesState = estimatesReducer(selectResult, selectErrorAction);
 
       expect(selectErrorResult.error).toBeDefined();
@@ -147,7 +263,7 @@ describe('Estimates Reducer', () => {
       expect(updateResult.selectedEstimate.name).toBe(updateEstimate.name);
 
       //update error
-      const updateErrorAction = new UpdateEstimateError({error: 'error'});
+      const updateErrorAction = new UpdateEstimateError({ error: 'error' });
       const updateErrorResult: EstimatesState = estimatesReducer(updateResult, updateErrorAction);
 
       expect(updateErrorResult.error).toBeDefined();
@@ -160,7 +276,7 @@ describe('Estimates Reducer', () => {
 
       expect(clearUpdatedResult.updated).toBeUndefined();
       expect(clearUpdatedResult.error).toBeUndefined();
-      
+
       //delete
       const deleteAction = new EstimateDeleted('2');
       const deleteResult: EstimatesState = estimatesReducer(updateErrorResult, deleteAction);
@@ -170,7 +286,7 @@ describe('Estimates Reducer', () => {
       expect(deleteResult.estimateList[1].isDeleted).toBe(true);
 
       //delete error
-      const deleteErrorAction = new DeleteEstimateError({error: 'error'});
+      const deleteErrorAction = new DeleteEstimateError({ error: 'error' });
       const deleteErrorResult: EstimatesState = estimatesReducer(deleteResult, deleteErrorAction);
 
       expect(deleteErrorResult.error).toBeDefined();
@@ -192,7 +308,7 @@ describe('Estimates Reducer', () => {
       expect(clearStateResult.selectedEstimate).toBeUndefined();
       expect(clearStateResult.loaded).toBe(false);
       expect(clearStateResult.estimateList.length).toBe(0);
-    })
+    });
   });
 
   it('should set true to isCanvasTabOpening in the state', () => {
@@ -200,5 +316,5 @@ describe('Estimates Reducer', () => {
     const openingCanvasTabResult: EstimatesState = estimatesReducer(initialEstimatesState, openingCanvasTabAction);
 
     expect(openingCanvasTabResult).toBeTruthy();
-  })
+  });
 });

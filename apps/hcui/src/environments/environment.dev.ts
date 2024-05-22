@@ -75,10 +75,7 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
-  summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
   toolsURI: '',
-  topazAssembliesURI: 'https://stg-topaz.mepdevelopment.net/assembly',
-  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',

@@ -47,8 +47,7 @@ describe('SelectSystemFacade', () => {
     dockVariables: [false, false],
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
-    updatedIsOnlyFitting: { value: false } as BooleanObject,
-    updated: { value: false } as BooleanObject,
+    isProcessFittingsOnly: ''
   };
 
   beforeEach(() => {
@@ -92,8 +91,7 @@ describe('SelectSystemFacade', () => {
       circuitList: [],
       isHangerUpdated: { value: false } as BooleanObject,
       isClearanceUpdated: { value: false } as BooleanObject,
-      updatedIsOnlyFitting: { value: false } as BooleanObject,
-      updated: { value: false } as BooleanObject,
+      isProcessFittingsOnly: '',
       invalidShortcut: ElectricalSettingsReturnCodes.Success,
       configurationLocation: '',
       projects: [],
@@ -128,7 +126,7 @@ describe('SelectSystemFacade', () => {
         inVisibility: 'test3',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'test3',
@@ -137,7 +135,7 @@ describe('SelectSystemFacade', () => {
         inVisibility: 'test3',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
     ];
     const dispatch = jest.spyOn(store, 'dispatch');

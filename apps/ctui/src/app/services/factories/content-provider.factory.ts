@@ -7,11 +7,11 @@ import {
   DiscoveryUKElectricalContentProvider,
   DiscoveryUKMechanicalContentProvider
 } from '@hcworkspace/ctui/content-providers/feature';
-import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade as AssembliesFacadeOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
@@ -22,7 +22,7 @@ export class ContentProviderFactoryOld {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
+    private featureFlagsFacade: FeatureFlagsFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
@@ -31,7 +31,7 @@ export class ContentProviderFactoryOld {
     private assembliesFacade: AssembliesFacadeOld,
   ) {
     this.contentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsFacade.isUkLicenseFlag$,
       this.appSettingsFacade.selectedIndustries$,
       this.assembliesFacade.selectedRootFolderName$,
     ]).pipe(
@@ -87,21 +87,22 @@ export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
-    private licenseFacade: LicenseFacade,
     private discoveryNAProvider: DiscoveryNAContentProvider,
     private discoveryUKProvider: DiscoveryUKContentProvider,
-    private itemLibraryProvider: ItemLibraryContentProvider
+    private itemLibraryProvider: ItemLibraryContentProvider,
+    private featureFlagsFacade: FeatureFlagsFacade,
   ) {
-    this.contentProviders$ = combineLatest([this.licenseFacade.isUkLicenseFlag$, this.licenseFacade.featureFlagData$]).pipe(
+    this.contentProviders$ = combineLatest([this.featureFlagsFacade.isUkLicenseFlag$, this.featureFlagsFacade.featureFlagData$]).pipe(
       take(1),
       map(([isUKLicense, data]) => {
+        const isTrimbleCreatorReplacementEnabled = data.CT_TrimbleCreatorReplacement ?? false;
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
         } else {
           contentProviders.push(this.discoveryNAProvider);
         }
-        if (data.CT_TrimbleCreatorReplacement) {
+        if (isTrimbleCreatorReplacementEnabled) {
           contentProviders.push(this.itemLibraryProvider);
         }
         return contentProviders;

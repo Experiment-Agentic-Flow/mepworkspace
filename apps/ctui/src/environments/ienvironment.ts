@@ -30,7 +30,6 @@ export interface IEnvironment {
   readonly tpassUrl: string;
   readonly type: string;
   readonly topazURI: string;
-  readonly topazDiscoveryURI: string;
   readonly features: IEnvironmentFeatures;
 }
 
@@ -63,7 +62,6 @@ export class IEnvironmentTest implements IEnvironment {
   tpassUrl = null;
   type = null;
   topazURI = null;
-  topazDiscoveryURI = null;
   features = null;
 }
 

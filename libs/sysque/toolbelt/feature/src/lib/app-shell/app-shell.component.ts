@@ -2,11 +2,21 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild, OnDestroy, Inject, NgZone, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  OnDestroy,
+  Inject,
+  NgZone,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import {
   APP_SHELL_FACADE_TOKEN,
   IAppShellFacade,
@@ -16,6 +26,8 @@ import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { SystemPanelFrameComponent } from '../components/system-panel-frame/system-panel-frame.component';
 import { PastedItemsInfo } from '../models/pasted-items-info';
 import { Item } from '../../../../data-access/src/lib/domain/item';
@@ -24,28 +36,34 @@ import { Item } from '../../../../data-access/src/lib/domain/item';
   selector: 'sysque-app-shell',
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
+  public elementMovementDialog = '';
+  public showElementMovement = false;
+  public processEnabled = true;
+  public alertName = '';
   public toolBeltItems$: Observable<ToolGroup[]>;
   public config: SysquePopupConfig = null;
-  public msgPopupVisible = false;
+  public msgPopupVisible: boolean = false;
   public selectSysquePopup$: any;
   public isLoading = false;
   public areMissing = false;
   public isError = false;
   public dialogTitle = '';
   public dialogBody = '';
-  public confirmationButton = '';
-  public disapprovalButton = '';
-  public isDisapprovalButtonDisabled = true;
+  public buttonOkOrYes = '';
+  public isButtonNoDisabled = true;
   public alertType: string;
   public alertMessage: string;
+  public isAlertShown = false;
   public showClose = false;
   public downloadProgress = 10;
   public isInvalidShortcut = false;
-  public warningMessage = '';
+  public confirmationButton = '';
+  public disapprovalButton = '';
+  public isDisapprovalButtonDisabled = true;
 
   //#region Copy/Paste members
 
@@ -106,6 +124,55 @@ export class AppShellComponent implements OnInit, OnDestroy {
       sysquePopupConfig.height
     );
     this.isInvalidShortcut = false;
+  }
+
+  public onShiftValueOk(): void {
+    this.elementMovementDialog = '';
+    this.showElementMovement = false;
+  }
+
+  /**
+   * Handle the emitted process enabled toggle value
+   * @param processEnabled The value of the process enable toggle
+   */
+  public emitProcessEnable(processEnabled: boolean): void {
+    this.processEnabled = processEnabled;
+    this.alertType = AlertType.Warning;
+    this.alertName = GlobalConstants.ProcessEnabledTitle;
+    this.alertMessage = GlobalConstants.ProcessEnabledStop;
+  }
+
+  /**
+   * Handle the emitted return code
+   * @param returnCode The emitted return code after the event of the rotation of an element
+   */
+  public emitRotateElementReturnCode(returnCode: RotateElementReturnCodes): void {
+    switch (returnCode) {
+      case RotateElementReturnCodes.AssemblySelected:
+        this.elementMovementDialog = GlobalConstants.AssemblySelected;
+        break;
+      case RotateElementReturnCodes.IncorrectStructure:
+        this.elementMovementDialog = GlobalConstants.RotateElementIncorrectStructure;
+        break;
+      case RotateElementReturnCodes.InvalidSelection:
+        this.elementMovementDialog = GlobalConstants.RotateElementInvalidSelection;
+        break;
+    }
+    this.showElementMovement = true;
+  }
+
+  /**
+   * Handle the emitted return code
+   * @param returnCode The emitted return code after the event of the shifting of an element
+   */
+  public emitShiftElementReturnCode(returnCode: ShiftSegmentReturnCodes): void {
+    if (returnCode === ShiftSegmentReturnCodes.AssemblySelected) {
+      this.elementMovementDialog = GlobalConstants.AssemblySelected;
+      this.showElementMovement = true;
+    } else if (returnCode === ShiftSegmentReturnCodes.FieldFabSelected) {
+      this.elementMovementDialog = GlobalConstants.ShiftElementFieldFabSelected;
+      this.showElementMovement = true;
+    }
   }
 
   public checkIfMissingFamilies(): void {
@@ -214,7 +281,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public onCloseButtonAlertClicked(): void {
-    this.warningMessage = '';
+    this.isAlertShown = false;
+    this.alertMessage = '';
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -240,12 +308,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
   //#region Copy Paste logic
 
   public onPasteError(event: string): void {
-    this.warningMessage = event;
+    this.alertMessage = event;
     this.alertType = AlertType.Warning;
     this.showDialog = false;
+    this.isAlertShown = true;
 
     setTimeout(() => {
-      this.warningMessage = '';
+      this.alertMessage = '';
+      this.isAlertShown = false;
     }, 3000);
   }
 

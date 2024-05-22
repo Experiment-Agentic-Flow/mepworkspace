@@ -1,6 +1,12 @@
-import { DiscriminatorIndustry, Region } from "@hcworkspace/data-models/estimate-models";
-import { Currency, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { EstimateStatus, LaborUnits, MeasurementSystem, SubJob, PhysicalDrawing } from "@hcworkspace/shared/estimating/estimates/model";
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
+import { Currency, FormatParse } from '@hcworkspace/ecui/utils-common';
+import {
+  EstimateStatus,
+  LaborUnits,
+  MeasurementSystem,
+  SubJob,
+  PhysicalDrawing,
+} from '@hcworkspace/shared/estimating/estimates/model';
 // Shared estimate model
 export class SharedEstimate {
   estimateid: string; // the end user creates this value, it's for their use only and it's not to be confused with an identifier
@@ -10,7 +16,7 @@ export class SharedEstimate {
   measurementSystem: MeasurementSystem;
   laborUnits: LaborUnits;
   availableLaborUnits: LaborUnits[];
-  priceUpdateAvailable: Boolean;
+  priceUpdateAvailable: boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
@@ -28,7 +34,7 @@ export class SharedEstimate {
 export class MEPEstimateDto extends SharedEstimate {
   static constraints = {
     name: { minLength: 1, maxLength: 256 },
-    size: { maxLength: 18 }
+    size: { maxLength: 18 },
   };
   id: string;
   name: string;
@@ -42,14 +48,14 @@ export class MEPEstimateDto extends SharedEstimate {
   //lastModifiedBy: string;
   customPayload: string;
   projectId: string;
-  projectName?: string;  // For non-project estimates page only
+  projectName: string; // For non-project estimates page only
   // TODO: Project size and unit for above?
 }
 
 export class MEPEstimateCustomPayload {
   attributeWbsTypeIds: string[];
   alternateWbsTypeIds: string[];
-  alternateBaseEstimateName: string = "";
+  alternateBaseEstimateName: string = '';
 
   constructor(public projectSize: number = 0, public projectUnit: string = '') {}
 
@@ -85,7 +91,7 @@ export class MEPEstimateCustomPayload {
       projectSize: this.projectSize,
       projectUnit: this.projectUnit,
       attributeWbsTypeIds: this.attributeWbsTypeIds,
-      alternateWbsTypeIds: this.alternateWbsTypeIds
+      alternateWbsTypeIds: this.alternateWbsTypeIds,
     });
   }
 }
