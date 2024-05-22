@@ -1207,6 +1207,7 @@ describe('WbsEffects', () => {
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
     });
+
     it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS is true ', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
@@ -1224,12 +1225,12 @@ describe('WbsEffects', () => {
         <WbsTreeResponse>{
           id: '1',
           name: 'testTree1'
-      };
+        };
       const treeListResponse: WbsTreeResponse[] = [
         <WbsTreeResponse>{
           id: '1',
           name: 'testTree1'
-      }];
+        }];
 
       const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(treeResponse));
 
