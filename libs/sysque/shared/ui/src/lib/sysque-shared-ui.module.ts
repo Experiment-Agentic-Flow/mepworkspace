@@ -29,7 +29,6 @@ import { SysqueCheckBoxContainerComponent } from './components/sysque-check-box-
 import { FormsModule } from '@angular/forms';
 import { SysqueAlertComponent } from './components/sysque-alert/sysque-alert.component';
 import { SysqueTooltipComponent } from './components/sysque-tooltip/sysque-tooltip.component';
-import { SysqueMsgPopupComponent } from './components/sysque-msg-popup/sysque-msg-popup.component';
 import { SysqueTabComponent } from './components/sysque-tab/sysque-tab.component';
 import { SysqueOptionsLineComponent } from './components/sysque-options-line/sysque-options-line.component';
 import { SysqueProgressBarComponent } from './components/sysque-progress-bar/sysque-progress-bar.component';
@@ -76,7 +75,6 @@ import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-s
     SysqueTabComponent,
     SysqueOptionsLineComponent,
     SysqueProgressBarComponent,
-    SysqueMsgPopupComponent,
     SysqueProgressBarComponent,
     SysQueContextMenuComponent,
     SysqueOptionsLineComponent,
@@ -102,7 +100,6 @@ import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-s
     SysqueTooltipComponent,
     SysqueOptionsLineComponent,
     SysqueProgressBarComponent,
-    SysqueMsgPopupComponent,
     DxButtonModule,
     SysqueProgressBarComponent,
     SysQueContextMenuComponent,

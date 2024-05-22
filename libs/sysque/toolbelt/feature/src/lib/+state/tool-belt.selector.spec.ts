@@ -1,10 +1,33 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as toolbeltReducer from './tool-belt.reducer';
-import { selectCategories, selectAddFittingMode, selectElectricalToolBeltState, selectHangerSpecifications, selectHideGetMoreCurateSearchResult, selectManageMode,
-  selectSysquePopup, selectSystemInfo, selectToolBeltItems, selectFittings, selectDockableProjectList, selectDockableWireSpecList, selectProcessFittStatus,
-  selectDockablePanelList, selectSystemType, selectDockableCircuitList, selectHangerNeeded, selectIsClearance, selectOnlyFitting,
-  selectInvalidShortcut, selectConfigurationLocation, getProjectList,
+import {
+  selectCategories,
+  selectAddFittingMode,
+  selectElectricalToolBeltState,
+  selectHangerSpecifications,
+  selectHideGetMoreCurateSearchResult,
+  selectManageMode,
+  selectSysquePopup,
+  selectSystemInfo,
+  selectToolBeltItems,
+  selectFittings,
+  selectDockableProjectList,
+  selectDockableWireSpecList,
+  selectProcessFittStatus,
+  selectDockablePanelList,
+  selectSystemType,
+  selectDockableCircuitList,
+  selectHangerNeeded,
+  selectIsClearance,
+  selectOnlyFitting,
+  selectInvalidShortcut,
+  selectConfigurationLocation,
+  getProjectList
 } from './tool-belt.selector';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
 import { ConfigurationLocationReturnCodes } from '../models/configuration-location-return-codes';
@@ -46,8 +69,7 @@ describe('toolbelt Selectors', () => {
             circuitList: [],
             isHangerUpdated: { value: false } as BooleanObject,
             isClearanceUpdated: { value: false } as BooleanObject,
-            updatedIsOnlyFitting: { value: false } as BooleanObject,
-            updated: { value: false } as BooleanObject,
+            isProcessFittingsOnly: '',
             invalidShortcus: ElectricalSettingsReturnCodes.Success,
             configurationLocation: '',
             projects: [],
@@ -77,7 +99,7 @@ describe('toolbelt Selectors', () => {
 
   it('should select the getProjectList', () => {
     const result = getProjectList.projector(state);
-    
+
     expect(result).toEqual([]);
   });
 
@@ -153,7 +175,7 @@ describe('toolbelt Selectors', () => {
   it('should select the dockableCircuitList', () => {
     const result = selectDockableCircuitList.projector(state);
     expect(result).toEqual(state.circuitList);
-  }); 
+  });
 
   it('should select the hangerNeeded', () => {
     const result = selectHangerNeeded.projector(state);
@@ -167,7 +189,7 @@ describe('toolbelt Selectors', () => {
 
   it('should select the onlyFitting', () => {
     const result = selectOnlyFitting.projector(state);
-    expect(result).toEqual(state.updated);
+    expect(result).toEqual(state.isProcessFittingsOnly);
   });
 
   it('should select the invalid shortcut', () => {

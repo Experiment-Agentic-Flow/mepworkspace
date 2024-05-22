@@ -27,7 +27,7 @@ import {
 import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
 import { DxoItemDraggingModule, DxoLabelModule } from 'devextreme-angular/ui/nested';
-import { RotateSegmentComponent } from './rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from './rotate-element/rotate-element.component';
 import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
@@ -136,7 +136,7 @@ import { JunctionBoxFamilyInformation } from './components/add-family-informatio
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
     ElectricalToolbeltComponent,
-    RotateSegmentComponent,
+    RotateElementComponent,
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,
@@ -206,7 +206,7 @@ import { JunctionBoxFamilyInformation } from './components/add-family-informatio
     ShiftSegmentComponent,
     SwitchWithLabelVComponent,
     ElectricalToolbeltComponent,
-    RotateSegmentComponent,
+    RotateElementComponent,
     AboutDialogComponent,
     AppShellComponent,
     SelectSystemComponent,

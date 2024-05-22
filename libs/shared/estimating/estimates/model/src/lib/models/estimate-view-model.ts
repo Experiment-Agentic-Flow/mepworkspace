@@ -28,7 +28,7 @@ export class EstimateViewModel implements Estimate {
   laborUnits: LaborUnits;
   availableLaborUnits: LaborUnits[];
   datePriceUpdateAvailable: Date;
-  priceUpdateAvailable: Boolean;
+  priceUpdateAvailable: boolean;
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
   mcaaLaborChosen = false;
@@ -40,4 +40,5 @@ export class EstimateViewModel implements Estimate {
   isModelBased: boolean;
   subJobs?: SubJob[];
   projectId: string;
+  projectName: string;
 }

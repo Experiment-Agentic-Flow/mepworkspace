@@ -20,7 +20,6 @@ describe('ImportScheduleComponent', () => {
     importSchedule: jest.fn(),
     windowResize: jest.fn(),
     browseImportSchedule: jest.fn(),
-    showWindow: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -40,12 +39,6 @@ describe('ImportScheduleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockImportScheduleFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should add an event listener for storage events on initialization', () => {
