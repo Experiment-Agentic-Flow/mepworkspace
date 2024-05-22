@@ -181,9 +181,9 @@
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
-      "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/shared/util/breadcrumbs": ["libs/hcui/shared/util/breadcrumbs/src/index.ts"],
+      "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/split-primary-drawing/data-access": [
         "libs/hcui/split-primary-drawing/data-access/src/index.ts"
       ],
@@ -414,9 +414,6 @@
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
         "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [
-        "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/custom-assemblies-new/data-access": [
         "libs/shared/estimating/custom-assemblies-new/data-access/src/index.ts"
       ],
@@ -618,6 +615,7 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [ "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
