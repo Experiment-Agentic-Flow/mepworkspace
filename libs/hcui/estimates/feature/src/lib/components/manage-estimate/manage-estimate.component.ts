@@ -550,11 +550,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     this.estimateFacade.createEstimateJob(
-      this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,
-      projectInfo
+      projectInfo,
+      this.selectedTemplateEstimateInfo?.id
     );
 
     this.storeSelectedIndustry();

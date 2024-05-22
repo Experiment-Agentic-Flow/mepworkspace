@@ -39,19 +39,19 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   }
 
   createEstimateJob(
-    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
     userId?: string,
-    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string }
+    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
+    templateEstimateId?: string
   ) {
     this.store.dispatch(
       HcuiEstimateActions.createEstimateJob({
-        templateEstimateId: templateEstimateId,
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
         userId: userId,
+        templateEstimateId: templateEstimateId
       })
     );
   }
