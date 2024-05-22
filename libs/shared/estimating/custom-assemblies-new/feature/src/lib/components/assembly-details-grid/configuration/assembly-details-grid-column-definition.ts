@@ -8,6 +8,9 @@ import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
 
+  minQuantityFrequency: number = 0.01;
+  maxQuantityFrequency: number = 999.99;
+
   constructor(private translocoService: TranslocoService) {
   }
 
@@ -79,11 +82,11 @@ export class AssemblyDetailsGridColumnDefinition {
       },
       validationRules: [
         createRangeRule({
-          min: 0.01,
-          max: 999.99,
+          min: this.minQuantityFrequency,
+          max: this.maxQuantityFrequency,
           message: this.translocoService.translate(
-            'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage'
-          ),
+            'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+            { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
         }),
       ],
     });
@@ -97,7 +100,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0},
+      editorOptions: { format: '#0.00', step: 0 },
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -115,7 +118,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0},
+      editorOptions: { format: '#0.00', step: 0 },
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -144,11 +147,11 @@ export class AssemblyDetailsGridColumnDefinition {
 
     validationRules.push(
       createRangeRule({
-        min: 0.01,
-        max: 999.99,
+        min: this.minQuantityFrequency,
+        max: this.maxQuantityFrequency,
         message: this.translocoService.translate(
-          'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage'
-        ),
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+          { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
       }));
 
     return validationRules;
