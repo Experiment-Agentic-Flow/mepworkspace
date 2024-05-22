@@ -6,7 +6,6 @@ import { map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operat
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { FeatureFlagsActions, FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -18,8 +17,7 @@ export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade,
-    private featureFlagsFacade: FeatureFlagsFacade
+    private customerFacade: CustomerFacade
   ) { }
 
   sameCustomerSelection$ = createEffect(
@@ -76,28 +74,8 @@ export class LoginOrchestrationEffects {
       ),
       mergeMap((action) => [
         FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
-        AssembliesActionsOld.createFolderStructure(),
       ])
     )
-  );
-
-  // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
-  navigateToHome$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActionsOld.createFolderStructureSuccess),
-        tap(() => {
-          this.featureFlagsFacade.featureFlagData$.pipe(take(1)).subscribe((data) => {
-            const isTrimbleCreatorReplacementEnabled = data.CT_TrimbleCreatorReplacement ?? false;
-            if (!isTrimbleCreatorReplacementEnabled) {
-              this.router.navigate(['assemblies'])
-            } else {
-              this.router.navigate(['assemblies-new'])
-            }
-          });
-        })
-      ),
-    { dispatch: false }
   );
 
   dispatchGainSight$ = createEffect(() =>
