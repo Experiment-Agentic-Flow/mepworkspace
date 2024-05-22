@@ -46,7 +46,7 @@ export class SelectModelComponent {
     this.stateService.selectedProject$,
   ]).pipe(
     map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined, []);
 
       const rootFolder = <ConnectFileOrFolderItem>{
         id: selectedProject.rootId,
@@ -54,6 +54,7 @@ export class SelectModelComponent {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: false,
+        isAdded: false,
         icon: './assets/shared/images/folder-project.svg',
         expanded: true,
       };
