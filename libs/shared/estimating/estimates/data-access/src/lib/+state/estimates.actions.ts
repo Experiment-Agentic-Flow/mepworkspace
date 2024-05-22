@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   EstimateInfo,
@@ -7,46 +7,26 @@ import {
   MeasurementSystem,
   SubJob,
 } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { createAction, props } from '@ngrx/store';
 
 export const estimatesEffectsInit = createAction('[Estimates] Init');
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());
 
-export const loadEstimates = createAction('[Estimates] Load Estimates');
-
-export const loadEstimatesSuccess = createAction(
-  '[Estimates] Load Estimates Success',
-  props<{ estimates: Estimate[] }>()
+export const loadAllEstimatesInfo = createAction(
+  '[Estimates] Load All Estimates Info',
+  props<{ userProjects: ProjectResponse[] }>()
 );
 
-export const loadEstimatesFailure = createAction('[Estimates] Load Estimates Failure', props<{ error: any }>());
-
-export const loadEstimatesInfo = createAction('[Estimates] Load Estimates Info');
-
-export const loadEstimatesInfoSuccess = createAction(
-  '[Estimates] Load Estimates Info Success',
+export const loadAllEstimatesInfoSuccess = createAction(
+  '[Estimates] Load All Estimates Info Success',
   props<{ estimates: EstimateInfo[] }>()
 );
 
-export const loadEstimatesInfoFailure = createAction('[Estimates] Load Estimates InfoInfoFailure', props<{ error: any }>());
-
-export const loadEstimate = createAction('[Estimates] Load Estimate', props<{ id: string }>());
-
-export const loadEstimateSuccess = createAction('[Estimates] Load Estimate Success', props<{ estimate: Estimate }>());
-
-export const loadEstimateFailure = createAction('[Estimates] Load Estimate Failure', props<{ error: any }>());
-
-export const loadEstimateFirstDrawingSuccess = createAction(
-  '[Estimates] Load Estimate First Drawing Success',
-  props<{ drawing: { estimateId: string; thumbnailPath: string; rotation: number } }>()
-);
-
-export const loadThumbNails = createAction('[Estimates] Load Thumbnails', props<{ estimateIds: string[] }>());
-
-export const loadThumbNailsSuccess = createAction(
-  '[Estimates] Load Thumbnails Success',
-  props<{ drawingViews: DrawingView[] }>()
+export const loadAllEstimatesInfoFailure = createAction(
+  '[Estimates] Load All Estimates Info Failure',
+  props<{ error: any }>()
 );
 
 export const createEstimate = createAction('[Estimates] Create Estimate', props<{ estimate: Estimate }>());
@@ -60,6 +40,13 @@ export const createEstimateFailure = createAction('[Estimates] Create Estimate F
 
 export const selectEstimate = createAction('[Estimates] Select Estimate', props<{ id: string }>());
 
+export const selectEstimateSuccess = createAction(
+  '[Estimates] Select Estimate Success',
+  props<{ estimate: Estimate }>()
+);
+
+export const selectEstimateFailure = createAction('[Estimates] Select Estimate Failure', props<{ error: any }>());
+
 export const selectNextEstimate = createAction('[Estimates] Select Next Estimate');
 
 export const deleteEstimate = createAction('[Estimates] Delete Estimate', props<{ id: string }>());
@@ -68,11 +55,11 @@ export const deleteEstimateSuccess = createAction('[Estimates] Delete Estimate S
 
 export const deleteEstimateFailure = createAction('[Estimates] Delete Estimate Failure', props<{ error: any }>());
 
-export const updateEstimates = createAction('[Estimates] Update Estimates', props<{ updatedEstimates: Estimate[] }>());
+export const updateEstimate = createAction('[Estimates] Update Estimate', props<{ updatedEstimate: Estimate }>());
 
-export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate, removeFromActiveEstimates?: boolean }>());
+export const editEstimate = createAction('[Estimates] Edit Estimate', props<{ estimate: Estimate }>());
 
-export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate; removeFromActiveEstimates?: boolean }>());
+export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate }>());
 
 export const editEstimateFailure = createAction('[Estimates] Edit Estimate Failure', props<{ error: any }>());
 
