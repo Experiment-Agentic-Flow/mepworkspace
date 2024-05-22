@@ -4,7 +4,8 @@
     "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
     "deleteSearchFailed": "Fehler beim Löschen",
     "oneOrMoreResultsDeleted": "Ergebnis(se) gelöscht",
-    "commitPendingMissedSymbolsSuccess": "[Successfully added {{symbolCount}} symbols to the {{searchName}} count]"
+    "commitPendingMissedSymbolsSuccess": "[Successfully added {{symbolCount}} symbols to the {{searchName}} count]",
+    "commitPendingMissedSymbolsFailed": "[Failed to add symbols]"
   },
   "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",

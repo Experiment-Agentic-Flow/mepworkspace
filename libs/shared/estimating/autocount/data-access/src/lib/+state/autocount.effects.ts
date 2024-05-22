@@ -312,17 +312,21 @@ export class AutocountEffects {
           .addMatchesToSearch(action.pendingMissedSymbols.searchId, action.addMatchesRequest)
           .pipe(
             map(() => {
-              const message = this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsSuccess', {
-                symbolCount: action.addMatchesRequest.matchesToAdd.length,
-                searchName: action.pendingMissedSymbols.searchName,
-              });
-              this.toastService.success(message);
+              this.toastService.success(
+                this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsSuccess', {
+                  symbolCount: action.addMatchesRequest.matchesToAdd.length,
+                  searchName: action.pendingMissedSymbols.searchName,
+                })
+              );
 
               return AutocountActions.commitPendingMissedSymbolsSuccess();
             }),
             catchError((error) => {
+              this.toastService.error(
+                this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsFailed')
+              );
+
               // TODO: refresh on failure: create an action to reload for the active drawing
-              // TODO: red toaster?
               return of([AutocountActions.commitPendingMissedSymbolsFailure({ error })]);
             })
           );
