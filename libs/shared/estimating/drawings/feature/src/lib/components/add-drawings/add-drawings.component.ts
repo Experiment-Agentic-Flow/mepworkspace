@@ -34,7 +34,7 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedEstimateId: string;
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
-  readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(true);
+  readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
   readonly FILE_TYPE = FILE_TYPE;
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   isDropZoneActive = false;
@@ -73,7 +73,7 @@ export class AddDrawingsComponent implements OnDestroy {
       };
       fileOrFolderItems.push(rootFolder);
 
-      const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
+      const filteredItems = fileOrFolderItems.filter((fileOrFolder) => {
         if (fileOrFolder.type !== FILE_TYPE) {
           return true;
         }
@@ -84,7 +84,7 @@ export class AddDrawingsComponent implements OnDestroy {
         return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
       });
 
-      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
+      return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);;
     })
   );
 
