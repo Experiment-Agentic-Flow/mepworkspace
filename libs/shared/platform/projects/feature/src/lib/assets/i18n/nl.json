@@ -8,6 +8,7 @@
   "projectNameLabel": "Naam",
   "projectNamePlaceholder": "Naam invoeren",
   "projectNameRequired": "Naam is vereist",
+  "projectNameInvalid": "[The name is invalid, special characters /:*?\"<>| are not allowed]",
   "projectDescription": "Beschrijving",
   "projectDescriptionPlaceholder": "Beschrijving invoeren",
   "startDate": "Startdatum",
