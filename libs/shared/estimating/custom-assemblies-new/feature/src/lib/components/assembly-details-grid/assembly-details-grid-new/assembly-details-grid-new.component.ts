@@ -8,11 +8,12 @@ import cloneDeep from 'lodash/cloneDeep';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemUi, AssemblyItemUpdate } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi, AssemblyItemUpdate, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
 
 import { AssemblyDetailsGridColumnDefinition } from '../configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from '../configuration/assembly-details-grid-config';
 import { featureScopeName } from '../../../transloco.scope';
+import { Constants } from '../../../util/constants';
 
 @Component({
   selector: 'mep-assembly-details-grid-new',
@@ -30,6 +31,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject<void>();
+
   private selectedRow = new BehaviorSubject<AssemblyItemUi>(undefined);
   private assemblyItems: AssemblyItemUi[] = [];
   private currentSelection: AssemblyItemUi[];
@@ -94,6 +96,8 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.onRowUpdated = this.onRowUpdated;
+    this.gridOptions.onCellPrepared = this.onCellPrepared;
+    this.gridOptions.onEditingStart = this.onEditingStart;
   }
 
   private deleteSelectedAssemblyItem(id: string) {
@@ -131,6 +135,10 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   onRowUpdated = (event) => {
     const updateAssemblyItem = event.data as AssemblyItemUi;
+    //Always set the frequency to 1.00 if the calculation base is Absolute
+    if (event.data.calculationBase === CalculationBaseType.Absolute) {
+      updateAssemblyItem.frequency = 1.00;
+    }
     this.assembliesFacade.updateAssemblyItemNew({
       id: updateAssemblyItem.id,
       quantity: updateAssemblyItem.quantity,
@@ -139,6 +147,24 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     } as AssemblyItemUpdate
     );
   };
+
+  //Set the styling of the frequency cell when the assembly is changed/opened
+  onCellPrepared(event) {
+    if (event.rowType === 'data' && event.column.dataField === Constants.FREQUENCY) {
+      if (event.data.calculationBase === CalculationBaseType.Absolute) {
+        event.cellElement.classList.add(Constants.READ_ONLY_CELL);
+      } else {
+        event.cellElement.classList.remove(Constants.READ_ONLY_CELL);
+      }
+    }
+  }
+
+  //Prevent the user from editing the frequency cell when the calculation base is Absolute
+  onEditingStart(event) {
+    if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === Constants.FREQUENCY) {
+      event.cancel = true;
+    }
+  }
 
   onKeyDown(e) {
     if (e.event.key === 'Escape') {

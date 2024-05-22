@@ -21,17 +21,20 @@ describe('AllEstimatesComponent', () => {
   let stateServiceStub: Partial<StateService>;
 
   beforeEach(() => {
-    estimateFacadeStub = {
-      disconnectCreateEstimateHub() {},
-      createEstimateHubConnection: () => {},
+    estimateFacadeStub = <HcuiEstimatesFacade>{
+      get isOnManageEstimate$() {
+        return of({});
+      },
+      disconnectCreateEstimateHub(userId: string) {},
+      createEstimateHubConnection(userId: string) {},
     };
 
-    stateServiceStub = {
+    stateServiceStub = <StateService>{
       get isAuthenticated$() {
-        return of(true);
+        return of({});
       },
       get userId$() {
-        return of('userId');
+        return of({});
       },
     };
 
@@ -41,8 +44,8 @@ describe('AllEstimatesComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [AllEstimatesComponent, HcuiAllEstimateGridStubComponent],
@@ -54,38 +57,77 @@ describe('AllEstimatesComponent', () => {
 
     spyOnAllFunctions(stateServiceStub);
     spyOnAllFunctions(estimateFacadeStub);
-    fixture = TestBed.createComponent(AllEstimatesComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture = TestBed.createComponent(AllEstimatesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
-  it('should display the mep-hcui-all-estimate-grid when user is authenticated', () => {
-    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(true));
+  describe('Constructor', () => {
+    it('should display the mep-hcui-all-estimate-grid when user is authenticated', () => {
+      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(true));
 
-    const testFixture = TestBed.createComponent(AllEstimatesComponent);
-    testFixture.detectChanges();
+      fixture = TestBed.createComponent(AllEstimatesComponent);
+      fixture.detectChanges();
 
-    const viewEstimateGridStub: HcuiAllEstimateGridStubComponent = testFixture.debugElement
-      .queryAll(By.directive(HcuiAllEstimateGridStubComponent))
-      .map((e) => e.injector.get(HcuiAllEstimateGridStubComponent))[0];
+      const viewEstimateGridStub: HcuiAllEstimateGridStubComponent = fixture.debugElement
+        .queryAll(By.directive(HcuiAllEstimateGridStubComponent))
+        .map((e) => e.injector.get(HcuiAllEstimateGridStubComponent))[0];
 
-    expect(viewEstimateGridStub).toBeDefined();
+      expect(viewEstimateGridStub).toBeDefined();
+    });
+
+    it('should not display the mep-hcui-all-estimate-grid when user is not authenticated', () => {
+      spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(AllEstimatesComponent);
+      fixture.detectChanges();
+
+      const viewEstimateGridStub: HcuiAllEstimateGridStubComponent = fixture.debugElement
+        .queryAll(By.directive(HcuiAllEstimateGridStubComponent))
+        .map((e) => e.injector.get(HcuiAllEstimateGridStubComponent))[0];
+
+      expect(viewEstimateGridStub).not.toBeDefined();
+    });
   });
 
-  it('should not display the mep-hcui-all-estimate-grid when user is not authenticated', () => {
-    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(of(false));
+  describe('ngOnInit', () => {
+    it('should call createEstimateHubConnection from estimatesFacade', () => {
+      const userId = 'user-id';
+      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
-    const testFixture = TestBed.createComponent(AllEstimatesComponent);
-    testFixture.detectChanges();
+      fixture = TestBed.createComponent(AllEstimatesComponent);
+      fixture.detectChanges();
 
-    const viewEstimateGridStub: HcuiAllEstimateGridStubComponent = testFixture.debugElement
-      .queryAll(By.directive(HcuiAllEstimateGridStubComponent))
-      .map((e) => e.injector.get(HcuiAllEstimateGridStubComponent))[0];
+      expect(estimateFacadeStub.createEstimateHubConnection).toHaveBeenCalledWith(userId);
+    });
 
-    expect(viewEstimateGridStub).not.toBeDefined();
+    [true, false].forEach((isOnManageEstimate) => {
+      it('should set isOnManageEstimate based on value from estimatesFacade', () => {
+        spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+
+        fixture = TestBed.createComponent(AllEstimatesComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
+      });
+    });
+  });
+
+  [true, false].forEach((isOnManageEstimate) => {
+    it('should check if component can be deactivated based on isOnManageEstimate', () => {
+      spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
+
+      fixture = TestBed.createComponent(AllEstimatesComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
+    });
   });
 });

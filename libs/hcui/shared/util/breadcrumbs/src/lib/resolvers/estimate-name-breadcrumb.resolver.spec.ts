@@ -1,29 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { Actions } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of, Subject } from 'rxjs';
+import { Action } from '@ngrx/store';
+import { of, Subject } from 'rxjs';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
 
 describe('EstimateNameBreadcrumbResolver', () => {
   let subject: EstimateNameBreadcrumbResolver;
-  let actions$: Subject<Actions>;
+  let actions$: Subject<Action>;
+  let stateServiceStub: Partial<BreadcrumbsStateService>;
 
   beforeEach(() => {
     actions$ = new Subject();
+    stateServiceStub = <BreadcrumbsStateService>{
+      get selectedEstimate$() {
+        return of({});
+      },
+    };
 
     TestBed.configureTestingModule({
       providers: [
         EstimateNameBreadcrumbResolver,
         {
           provide: BreadcrumbsStateService,
-          useFactory: () =>
-            MockService(BreadcrumbsStateService, {
-              selectedEstimate$: EMPTY,
-            }),
+          useFactory: () => stateServiceStub,
         },
         provideMockActions(() => actions$),
       ],
@@ -33,11 +35,10 @@ describe('EstimateNameBreadcrumbResolver', () => {
   });
 
   it('should load the list of breadcrumbs if selectedEstimate is defined', () => {
-    const estimate: Estimate = {
+    const estimate = {
       name: 'My estimate',
     } as Estimate;
-    const stateService = TestBed.inject(BreadcrumbsStateService);
-    stateService.selectedEstimate$ = of(estimate);
+    spyOnProperty(stateServiceStub, 'selectedEstimate$').and.returnValue(of(estimate));
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: estimate.name,
@@ -48,5 +49,14 @@ describe('EstimateNameBreadcrumbResolver', () => {
     subject.resolve().subscribe((r) => (result = r));
 
     expect(result).toEqual([expectedBreadcrumbsData]);
+  });
+
+  it('should not load list of breadcrumbs if selectedEstimate is not defined', () => {
+    spyOnProperty(stateServiceStub, 'selectedEstimate$').and.returnValue(of(null));
+
+    let result: any;
+    subject.resolve().subscribe((r) => (result = r));
+
+    expect(result).toBeUndefined();
   });
 });
