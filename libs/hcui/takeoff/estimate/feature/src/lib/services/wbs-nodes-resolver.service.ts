@@ -15,18 +15,17 @@ export class WbsNodesResolverService {
   constructor(private stateService: StateService, private actions$: Actions) { }
 
   resolve(_route: ActivatedRouteSnapshot, _state: RouterStateSnapshot): Observable<boolean> {
-    combineLatest([this.stateService.estimateReferenceTrees$, this.stateService.customerForest$, this.stateService.featureEstimateLevelWBS$, this.stateService.estimateWbsTrees$])
+    combineLatest([this.stateService.customerForest$, this.stateService.estimateWbsTrees$])
       .pipe(
         take(1),
         filter(
-          ([estimateReferenceTrees, customerForest, featureEstimateLevelWBS, estimateWbsTrees]) => customerForest != null
+          ([customerForest]) => customerForest != null
         )
       )
-      .subscribe(([companyLevelTrees, customerForest, featureEstimateLevelWBS, estimateLevelTrees]) => {
+      .subscribe(([customerForest, estimateWbsTrees]) => {
         let treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
 
-        if (featureEstimateLevelWBS && companyLevelTrees.length === 0) {
-          treeInformationList = estimateLevelTrees.map(
+          treeInformationList = estimateWbsTrees.map(
             (estimateTree) =>
               <{ forestId: string; treeId: string; deletedNodes: boolean }>{
                 forestId: customerForest,
@@ -34,47 +33,7 @@ export class WbsNodesResolverService {
                 deletedNodes: true,
               }
           );
-        } else {
-          treeInformationList = companyLevelTrees.map(
-            (estimateTree) =>
-              <{ forestId: string; treeId: string; deletedNodes: boolean }>{
-                forestId: customerForest,
-                treeId: estimateTree.treeId,
-                deletedNodes: true,
-              }
-          );
 
-          const systemCategoryBase = companyLevelTrees.find(
-            (estimateTree) =>
-              estimateTree.tier === Tier.Base &&
-              (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
-              estimateTree.industry === DiscriminatorIndustry.Mechanical
-          );
-
-          if (systemCategoryBase != null) {
-            treeInformationList.push({
-              forestId: systemCategoryBase.forestId,
-              treeId: systemCategoryBase.treeId,
-              deletedNodes: false,
-            });
-          }
-
-          const systemCategoryPro = companyLevelTrees.find(
-            (estimateTree) =>
-              estimateTree.tier === Tier.Pro &&
-              (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
-              estimateTree.industry === DiscriminatorIndustry.Mechanical &&
-              estimateTree.treeName === 'WorkBreakdown2'
-          );
-
-          if (systemCategoryPro != null) {
-            treeInformationList.push({
-              forestId: systemCategoryPro.forestId,
-              treeId: systemCategoryPro.treeId,
-              deletedNodes: false,
-            });
-          }
-        }
         return this.stateService.loadNodes(treeInformationList);
       });
 

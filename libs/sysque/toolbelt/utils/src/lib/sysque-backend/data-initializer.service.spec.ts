@@ -18,7 +18,7 @@ describe('DataInitializerService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [DataInitializerService],
+      providers: [DataInitializerService]
     });
     service = TestBed.inject(DataInitializerService);
     dotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
@@ -72,7 +72,7 @@ describe('DataInitializerService', () => {
     service.InitializeRootPath();
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetRootPath);
     done();
-  });  
+  });
 
   it('should send request and return get CircuitList', (done) => {
     const projectName = 'selectedProject';
@@ -94,8 +94,8 @@ describe('DataInitializerService', () => {
     const projectName = 'selectedProject';
     const category = 'selectedCategory';
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.InitializeWireList(projectName,category);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName,category]);
+    service.InitializeWireList(projectName, category);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetWireSpecList, [projectName, category]);
     done();
   });
 
@@ -143,8 +143,8 @@ describe('DataInitializerService', () => {
     const elementShape = 'elementShape';
     const isChecked = true;
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    service.updateOnlyFitting(elementShape, isChecked);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.UpdateIsOnlyFitting, [elementShape, isChecked]);
+    service.onProcessFittingsOnly(elementShape, isChecked);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ProcessFittingsOnly, [isChecked, elementShape]);
     done();
   });
 });

@@ -1,7 +1,7 @@
 import { getDebugNode } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -57,7 +57,7 @@ describe('ManageEstimateComponent', () => {
 
     const stateServiceStub = {
       isUkLicense$: EMPTY,
-      companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
+      companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
         TruEst_DEV_EstimateLevelWBS: false
@@ -73,12 +73,11 @@ describe('ManageEstimateComponent', () => {
       setProjectId(id: string) { },
       trimbleConnectLicenseId$: EMPTY,
       userId$: EMPTY,
-    };
+    }
 
     const estimatesFacadeStub = {
       createEstimate() { },
       editEstimate() {},
-      editEstimateFromAllEstimatesPage() {},
       manageEstimateWithNewProject() {},
       createEstimateJob() {},
       isActionResultSuccessfull$: of(true),
@@ -131,7 +130,7 @@ describe('ManageEstimateComponent', () => {
     ].forEach((value) => {
       it(`should set isMechanicalNA to ${value.result} when industry is ${value.industry} and isUKLicense is ${value.isUKLicense} `, () => {
         const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: value.industry });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: value.industry });
         stateServiceStub.isUkLicense$ = of(value.isUKLicense);
         initComponent();
 
@@ -147,7 +146,7 @@ describe('ManageEstimateComponent', () => {
     ].forEach((value) => {
       it(`should set availableIndustries to the industry property when selectedIndustries is ${value.stringValue} and selectIndustryEnabled is set to ${value.selectIndustryEnabled}`, () => {
         const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           selectedIndustries: value.arrayValue,
@@ -191,7 +190,7 @@ describe('ManageEstimateComponent', () => {
     ].forEach((value) => {
       it(`should set availableIndustries to the industries the customer has selected as used in their organisation, these will appear in the order of the DiscriminatorIndustry enum`, () => {
         const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           selectedIndustries: value.selectedIndustries,
@@ -205,7 +204,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true AND not found in local storage`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
@@ -229,7 +228,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should set currentIndustry to the previously used industry when selectIndustryEnabled is true`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
@@ -258,7 +257,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is true BUT previously used industry isn't available`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
@@ -288,7 +287,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should not allow HVAC if feature flag is false`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [
@@ -309,7 +308,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should allow HVAC if feature flag is true`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [
@@ -333,7 +332,7 @@ describe('ManageEstimateComponent', () => {
 
     it(`should set currentIndustry to the 1st value in availableIndustries when selectIndustryEnabled is false`, () => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
         industry: DiscriminatorIndustry.Electrical,
         selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical],
@@ -590,7 +589,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         initComponent();
 
         const expectedResult = 'UsScale';
@@ -604,7 +603,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
         initComponent();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
@@ -667,7 +666,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(true);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK', industry: 'Mechanical' });
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -684,7 +683,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         initComponent();
         const expectedResult = LaborUnits.MCAALabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -706,7 +705,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Electrical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Electrical' });
         initComponent();
         const expectedResult = LaborUnits.TrimbleLabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
@@ -727,7 +726,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
 
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
         initComponent();
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
@@ -775,7 +774,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should set estimateSelector to last created estimate Id when exist on local storage lastCreatedEstimateId and is copyFromEstimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
@@ -1209,7 +1208,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
@@ -1241,86 +1240,12 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, false);
-      });
-
-      it('should call editEstimate from EstimatesFacade with removeFromActiveEstimates on true if the form is valid and change the project', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false,
-        });
-
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
-
-        initComponent();
-        component.statuses = [
-          { type: 'draft', name: 'Draft' },
-          { type: 'submited', name: 'Submited' },
-        ];
-        component.estimateViewModel = {
-          name: 'EstimatorName',
-          projectId: 'aaa',
-        } as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        component.projectId = 'bbb';
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, true);
-      });
-
-      it('should call editEstimateFromAllEstimatesPage from EstimatesFacade if the form is valid and an estimate from all estimates page is edited', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_DuplicateEstimate: false,
-        });
-
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-        const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
-        const editEstimateFromAllEstimatesPageSpy = spyOn(estimatesFacade, 'editEstimateFromAllEstimatesPage');
-
-        initComponent();
-        component.statuses = [
-          { type: 'draft', name: 'Draft' },
-          { type: 'submited', name: 'Submited' },
-        ];
-        component.estimateViewModel = {
-          name: 'EstimatorName',
-        } as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        component.isEstimateFromAllEstimatesPage = true;
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(createEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateSpy).not.toHaveBeenCalled();
-        expect(editEstimateFromAllEstimatesPageSpy).toHaveBeenCalled();
+        expect(editEstimateSpy).toHaveBeenCalledWith(component.estimateViewModel);
       });
 
       it('should call mapFormFieldsToViewModel() for isNewEstimate', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
@@ -1369,7 +1294,6 @@ describe('ManageEstimateComponent', () => {
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
           PendingEstimateMode.Create,
-          null
         );
       });
 
@@ -1391,7 +1315,6 @@ describe('ManageEstimateComponent', () => {
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
           PendingEstimateMode.Edit,
-          null
         );
       });
 
@@ -1456,7 +1379,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1494,7 +1417,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1535,7 +1458,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         initComponent();
         component.statuses = [
           { type: 'draft', name: 'Draft' },
@@ -1578,7 +1501,7 @@ describe('ManageEstimateComponent', () => {
       ].forEach((testData) => {
         it(`should set currency based on ${testData.region}`, () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
-          stateServiceStub.companySettings$ = of(<any>{ region: testData.region, industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: testData.region, industry: 'Mechanical' });
           initComponent();
 
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -1594,7 +1517,7 @@ describe('ManageEstimateComponent', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
 
-          stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
           initComponent();
 
           component.statuses = [
@@ -1616,7 +1539,7 @@ describe('ManageEstimateComponent', () => {
           const stateServiceStub: StateService = TestBed.inject(StateService);
           stateServiceStub.isUkLicense$ = of(true);
 
-          stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+          stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
           initComponent();
 
           component.statuses = [
@@ -1649,7 +1572,7 @@ describe('ManageEstimateComponent', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
 
-        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: 'Mechanical' });
         stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -1698,7 +1621,7 @@ describe('ManageEstimateComponent', () => {
 
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-      stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: expectedEstimateRegion, industry: 'HVAC' });
       initComponent();
       component.estimateViewModel = {} as HcuiEstimateViewModel;
       component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
@@ -1754,7 +1677,7 @@ describe('ManageEstimateComponent', () => {
             const stateServiceStub: StateService = TestBed.inject(StateService);
 
             stateServiceStub.isUkLicense$ = of(false);
-            stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+            stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'CA', industry: 'Mechanical' });
             initComponent();
             component.isNewEstimate = true;
             fixture.detectChanges();
@@ -1782,7 +1705,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Mechanical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Mechanical });
       initComponent();
       component.estimateForm.setValue({
         id: '1',
@@ -2077,7 +2000,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2090,7 +2013,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show NECA Labor as an option in Labor Units if feature flag is on and Electrical Industry on create', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
       component.isNECAFeatureFlag = true;
@@ -2105,7 +2028,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show NECA Labor options on edit when editing and not set to NECA', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
       component.isNECAFeatureFlag = true;
@@ -2120,7 +2043,7 @@ describe('ManageEstimateComponent', () => {
     it('should show MCAA Labor as an option in Labor Units if NA Mechanical settings on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2134,7 +2057,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show  UKLabour as labor units options on create', () => {
       const expected = DiscriminatorIndustry.Mechanical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2148,7 +2071,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Trimble Labor as an option in Labor Units if NA Electrical settings on create', () => {
       const expected = DiscriminatorIndustry.Electrical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
       initComponent();
 
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
@@ -2161,7 +2084,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA Labor as an option in Labor Units if NA Electrical settings on create', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
       initComponent();
 
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
@@ -2173,7 +2096,7 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2191,7 +2114,7 @@ describe('ManageEstimateComponent', () => {
     it('should show MCAA Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2209,7 +2132,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show UKLabour as labor units options when editing an NA estimate on edit', () => {
       const expected = 'Mechanical';
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2227,7 +2150,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Trimble Labor as an option in Labor Units if editing a NA Electrical estimate on edit', () => {
       const expected = DiscriminatorIndustry.Electrical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
       initComponent();
       component.estimateViewModel = {
         industry: DiscriminatorIndustry.Electrical,
@@ -2244,7 +2167,7 @@ describe('ManageEstimateComponent', () => {
     it('should not show MCAA Labor as an option in Labor Units if editing a NA Electrical estimate on edit', fakeAsync(async () => {
       const expected = DiscriminatorIndustry.Electrical;
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
       initComponent();
       component.estimateViewModel = {
         industry: DiscriminatorIndustry.Electrical,
@@ -2683,7 +2606,7 @@ describe('ManageEstimateComponent', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
+        stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
