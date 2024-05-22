@@ -53,7 +53,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickSecondarySearchIcon();
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(secondarySearchxyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(secondarySearchxyCoords);
       _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(secondarySearchName);
       _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
       _waitHelper.PowerNap("large");
