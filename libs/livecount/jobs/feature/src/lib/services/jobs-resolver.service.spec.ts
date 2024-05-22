@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -10,28 +10,34 @@ import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, Observable, of } from 'rxjs';
 import { JobsResolverService } from './jobs-resolver.service';
+import { Action } from '@ngrx/store';
 
 describe('JobsResolverService', () => {
   let subject: JobsResolverService;
-  let actions$: Observable<any> = <any>{};
+  let actions$: Observable<Action>;
+  let estimatesFacade: EstimatesFacade;
+  let stylesFacadeStub: StylesFacade;
+  let layersFacadeStub: LayersFacade;
+  let drawingsFacadeStub: DrawingsFacade;
+  let router: Router;
 
   beforeEach(() => {
-    const estimatesFacade = MockService(EstimatesFacade, {
+    estimatesFacade = MockService(EstimatesFacade, {
       loaded$: NEVER,
       nextEstimate$: NEVER,
     });
     spyOnAllFunctions(estimatesFacade);
 
-    const stylesFacadeStub = MockService(StylesFacade);
+    stylesFacadeStub = MockService(StylesFacade);
     spyOnAllFunctions(stylesFacadeStub);
 
-    const layersFacadeStub = MockService(LayersFacade);
+    layersFacadeStub = MockService(LayersFacade);
     spyOnAllFunctions(layersFacadeStub);
 
-    const drawingsFacadeStub = MockService(DrawingsFacade);
+    drawingsFacadeStub = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacadeStub);
 
-    const router = MockService(Router);
+    router = MockService(Router);
     spyOnAllFunctions(router);
 
     TestBed.configureTestingModule({
@@ -50,9 +56,7 @@ describe('JobsResolverService', () => {
   });
 
   it('should load the list of jobs', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-
-    const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
+    const estimatesLoaded = EstimateActions.loadAllEstimatesInfoSuccess({ estimates: [] });
     actions$ = hot('a', { a: estimatesLoaded });
 
     estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
@@ -60,8 +64,8 @@ describe('JobsResolverService', () => {
 
     const expected$ = hot('--(d|))', { d: true });
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
+    expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalled();
   });
 
   describe('when next estimate was set', () => {
@@ -72,11 +76,7 @@ describe('JobsResolverService', () => {
         name: 'estimate-name',
       } as EstimateWithCustomerId;
 
-      const router = TestBed.inject(Router);
-
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-
-      const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
+      const estimatesLoaded = EstimateActions.loadAllEstimatesInfoSuccess({ estimates: [] });
       actions$ = hot('a', { a: estimatesLoaded });
 
       estimatesFacade.loaded$ = hot('a', { a: true });
@@ -88,42 +88,36 @@ describe('JobsResolverService', () => {
       });
 
       const expected$ = hot('(a|)', { a: true });
-      expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
+      expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
 
       expect(estimatesFacade.selectNextEstimate).toHaveBeenCalled();
-      expect(estimatesFacade.loadAll).not.toHaveBeenCalled();
+      expect(estimatesFacade.loadAllEstimatesInfo).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['drawings']);
     });
   });
 
   it('should reset the selected style to default', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    subject.resolve(<any>{}, <any>{});
-    expect(stylesFacade.resetActiveStyle).toHaveBeenCalled();
+    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    expect(stylesFacadeStub.resetActiveStyle).toHaveBeenCalled();
   });
 
   it('should clear the job styles', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    subject.resolve(<any>{}, <any>{});
-    expect(stylesFacade.clearJobStyles).toHaveBeenCalled();
+    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    expect(stylesFacadeStub.clearJobStyles).toHaveBeenCalled();
   });
 
   it('should call sort drawings to reset activeSort to name and asc', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    subject.resolve(<any>{}, <any>{});
-    expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
+    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    expect(drawingsFacadeStub.sortDrawings).toHaveBeenCalled();
   });
 
-  it('should reset the selected layer to default', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    subject.resolve(<any>{}, <any>{});
-    expect(layersFacade.resetActiveLayer).toHaveBeenCalled();
+  it('should reset the selected layer to default', () => {    
+    subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot);
+    expect(layersFacadeStub.resetActiveLayer).toHaveBeenCalled();
   });
 
-  it('should emit an error if there is an error loading jobs', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-
-    const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });
+  it('should emit an error if there is an error loading jobs', () => {    
+    const estimatesLoadError = EstimateActions.loadAllEstimatesInfoFailure({ error: Error('error') });
     actions$ = hot('a', { a: estimatesLoadError });
 
     estimatesFacade.loaded$ = hot('-bc', { b: false, c: true });
@@ -131,7 +125,7 @@ describe('JobsResolverService', () => {
 
     const expected$ = hot('#', null, estimatesLoadError);
 
-    expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(subject.resolve({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
+    expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalled();
   });
 });
