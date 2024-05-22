@@ -4,7 +4,7 @@
         <label [innerHtml]="description"></label>
       </div>
       <div id="properties-container">
-        <dx-scroll-view showScrollbar=true height="55vh">
+        <dx-scroll-view showScrollbar=true>
           <div id="properties" *ngFor="let property of properties">
             <label class="properties-label">
               <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property)"
