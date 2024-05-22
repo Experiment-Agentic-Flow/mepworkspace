@@ -4,7 +4,7 @@ import { SharedContentProviderTopazAssembliesDataAccessModule } from './shared-c
 describe('SharedContentProviderTopazAssembliesDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProviderTopazAssembliesDataAccessModule.forRoot(<any>{})]
+      imports: [SharedContentProviderTopazAssembliesDataAccessModule],
     }).compileComponents();
   }));
 
@@ -12,4 +12,3 @@ describe('SharedContentProviderTopazAssembliesDataAccessModule', () => {
     expect(SharedContentProviderTopazAssembliesDataAccessModule).toBeDefined();
   });
 });
-
