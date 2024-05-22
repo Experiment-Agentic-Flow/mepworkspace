@@ -95,7 +95,7 @@ export class ManageProcurementProjectService {
     return { invalidEndDate: true };
   }
 
-  projectNameValidator(control: AbstractControl) {
+  private projectNameValidator(control: AbstractControl) {
     const controlValue = (control?.value?.toString() || '').trim();
     const isWhitespace = controlValue.length === 0;
     const hasInvalidCharacters = /[/:*?"<>|]/.test(controlValue);
