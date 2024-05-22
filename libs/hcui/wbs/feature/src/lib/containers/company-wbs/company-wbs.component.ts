@@ -62,7 +62,8 @@ export class CompanyWbsComponent {
         return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
         }
         else{
-          return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled))
+          const availableIndustry = this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled);
+          return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
         }   
       })
     ).subscribe((companyCategories) => {
