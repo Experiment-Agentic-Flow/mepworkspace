@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ProjectFacade, Project, createProject, deleteProject, initializeMyProjects } from '@hcworkspace/electricaldomain/controlpanel/data-access';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
+import { Observable, of, Subject, BehaviorSubject, Subscription } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 @Component({
@@ -10,7 +10,7 @@ import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/com
   styleUrls: ['./createproject.component.scss'],
 })
 export class CreateProjectComponent implements OnInit, OnDestroy {
-  private sub: any;
+  private subscriptions: Subscription[] = [];
   projectName: string = 'My Project';
   regulations: any[] = [
     { reg: Regulation.Uk, display: "UK" },
@@ -30,21 +30,24 @@ export class CreateProjectComponent implements OnInit, OnDestroy {
       this.myProjectIds$ = new BehaviorSubject(<string[]>[]);
   }
   ngOnDestroy(): void {
-    this.sub.unsubscribe();
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
   }
 
   ngOnInit(): void {
     this.store.dispatch(initializeMyProjects());
-    this.projectFacade.fetchedMyProjects$.pipe().subscribe((projIds) =>{
+    var sub1 = this.projectFacade.fetchedMyProjects$.pipe().subscribe((projIds) =>{
       this.myProjectIds$.next(projIds!);
     });
+    this.subscriptions.push(sub1);
+
     this.regulation = this.regulations[0].display;
-    this.sub = this.projectFacade.createdProject$.pipe().subscribe((created =>{
+    var sub2 = this.projectFacade.createdProject$.pipe().subscribe((created =>{
       if (created !== undefined)
       {
         this.router.navigate(['/project/' + created]);
       }
     }));
+    this.subscriptions.push(sub2);
   }
 
   create(): void {
