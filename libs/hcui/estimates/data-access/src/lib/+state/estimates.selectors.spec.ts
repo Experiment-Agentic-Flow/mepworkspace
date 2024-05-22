@@ -1,11 +1,12 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('Hcui Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -22,30 +23,31 @@ describe('Hcui Estimates Selectors', () => {
     workBreakdownTreeList: WorkBreakdownTree[] = [],
     physicalDrawings: PhysicalDrawing[] = [],
     isModelBased: boolean = true
-  ): HcuiEstimate => ({
-    id,
-    name: name || `name-${id}`,
-    isDeleted: isDeleted,
-    measurementSystem: measurementSystem,
-    projectId: projectId,
-    estimateid: estimateid,
-    estimatorName: estimatorName,
-    dueDate: dueDate,
-    createdDate: null,
-    laborUnits: LaborUnits.TrimbleLabor,
-    availableLaborUnits: [],
-    priceUpdateAvailable: null,
-    datePriceUpdateAvailable: null,
-    physicalDrawings: physicalDrawings,
-    currency: Currency.USD,
-    mcaaLaborChosen: false,
-    region: 'US',
-    industry: DiscriminatorIndustry.Mechanical,
-    status: DRAFT,
-    contentLanguage: 'en',
-    workBreakdownTreeList: workBreakdownTreeList,
-    isModelBased: isModelBased,
-  });
+  ): HcuiEstimate =>
+    ({
+      id,
+      name: name || `name-${id}`,
+      isDeleted: isDeleted,
+      measurementSystem: measurementSystem,
+      projectId: projectId,
+      estimateid: estimateid,
+      estimatorName: estimatorName,
+      dueDate: dueDate,
+      createdDate: null,
+      laborUnits: LaborUnits.TrimbleLabor,
+      availableLaborUnits: [],
+      priceUpdateAvailable: null,
+      datePriceUpdateAvailable: null,
+      physicalDrawings: physicalDrawings,
+      currency: Currency.USD,
+      mcaaLaborChosen: false,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: DRAFT,
+      contentLanguage: 'en',
+      workBreakdownTreeList: workBreakdownTreeList,
+      isModelBased: isModelBased,
+    } as HcuiEstimate);
 
   let storeState;
 
@@ -107,7 +109,6 @@ describe('Hcui Estimates Selectors', () => {
         estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
         pendingEstimate: null,
         pendingEstimateMode: null,
-        managedEstimate: null
       },
     };
   });
@@ -121,7 +122,29 @@ describe('Hcui Estimates Selectors', () => {
 
     describe('getWbsTreeList()', () => {
       it('should return the list of wbs tree, for each estimate', () => {
-        storeState.estimates.selectedId = 'PRODUCT-BBB';
+        const wbsReferenceData = [
+          <WbsReferenceData>{
+            color: 'red',
+            forestId: 'forestId',
+            id: 'id',
+            industry: DiscriminatorIndustry.Electrical,
+            region: 'UK',
+            tier: Tier.Pro,
+            treeId: 'treeId',
+            treeName: 'WorkBreakdown',
+          },
+        ];
+        storeState.estimates.selectedEstimate = {
+          id: 'PRODUCT-BBB',
+          workBreakdownTreeList: [
+            <WorkBreakdownTree>{
+              color: wbsReferenceData[0].color,
+              id: wbsReferenceData[0].treeId,
+              name: wbsReferenceData[0].treeName,
+            },
+          ],
+        } as HcuiEstimate;
+        storeState.estimates.loaded = true;
         const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
 
         expect(result).toEqual([
@@ -163,27 +186,27 @@ describe('Hcui Estimates Selectors', () => {
       });
     });
 
-    it('should return the createEstimateInformation from state', () => {
-      const createEstimateInfo = { success: true };
-      storeState.estimates.createEstimateInformation = createEstimateInfo;
-      const result = hcuiEstimatesQuery.getCreateEstimateInformation(storeState);
+    describe('getCreateEstimateInformation()', () => {
+      it('should return the createEstimateInformation  from state', () => {
+        const createEstimateInfo = { success: true };
+        storeState.estimates.createEstimateInformation = createEstimateInfo;
+        const result = hcuiEstimatesQuery.getCreateEstimateInformation(storeState);
 
-      expect(result).toEqual(createEstimateInfo);
+        expect(result).toEqual(createEstimateInfo);
+      });
     });
 
-    it('should return the estimate from state', () => {
-      const estimate = { id: 'estimate-id' } as HcuiEstimate;
-      storeState.estimates.managedEstimate = estimate;
-      const result = hcuiEstimatesQuery.getManagedEstimate(storeState);
+    describe('getIsOnManageEstimate()', () => {
+      [true, false].forEach((value) => {
+        it('should return the isOnManageEstimate from state', () => {
+          const isOnManageEstimate = value;
+          storeState.estimates.isOnManageEstimate = isOnManageEstimate;
 
-      expect(result).toEqual(estimate);
-    });
+          const result = hcuiEstimatesQuery.getIsOnManageEstimate(storeState);
 
-    it('should return the managedEstimatePageFrom from state', () => {
-      storeState.estimates.managedEstimatePageFrom = ManageEstimatePageFrom.AllEstimates;
-      const result = hcuiEstimatesQuery.getManagedEstimatePageFrom(storeState);
-
-      expect(result).toEqual(ManageEstimatePageFrom.AllEstimates);
+          expect(result).toEqual(isOnManageEstimate);
+        });
+      });
     });
   });
 });

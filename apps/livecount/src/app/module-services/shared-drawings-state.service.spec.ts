@@ -8,7 +8,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
@@ -179,14 +178,14 @@ describe('SharedDrawingsStateService', () => {
     expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
   });
 
-  it('should loadEstimate', () => {
+  it('should selectEstimate', () => {
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const id = 'id';
 
-    subject.loadEstimate(id);
+    subject.selectEstimate(id);
 
-    expect(estimatesFacade.loadEstimate).toHaveBeenCalledWith(id);
+    expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(id);
   });
 
   it('should selectPhysicalDrawing', () => {
@@ -198,7 +197,7 @@ describe('SharedDrawingsStateService', () => {
 
     expect(estimatesFacade.selectPhysicalDrawing).toHaveBeenCalledWith(drawingId);
   });
-  
+
   describe('enableTrimbleConnectProjects$', () => {
     [true, false].forEach((featureFlagValue) =>
       it(`should provide (${featureFlagValue}) based on feature flag`, () => {
