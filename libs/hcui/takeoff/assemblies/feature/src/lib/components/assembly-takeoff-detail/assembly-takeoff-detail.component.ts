@@ -50,8 +50,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         filter((catalog) => !!catalog),
         takeUntil(this.isDestroyed$)
       )
-      .subscribe((catalog) => {
-        if (this.catalog === Catalog.Assemblies && catalog === Catalog.EstimateAssembly) {
+      .subscribe((catalog: Catalog) => {
+        if (
+          (this.catalog === Catalog.Assemblies || this.catalog === Catalog.AssemblyLibrary)
+          && catalog === Catalog.EstimateAssembly
+        ) {
           this.changedToEstimateAssembly = true;
         }
 

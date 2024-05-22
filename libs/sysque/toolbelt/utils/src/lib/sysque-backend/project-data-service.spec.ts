@@ -5,7 +5,8 @@
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { ProjectDataService } from './project-data-service';
-import { ParamSize, Parameters } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ParamSize, Parameters } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+
 const paramList: Parameters = {
   parameters: [
     {
@@ -19,6 +20,7 @@ const paramList: Parameters = {
       isShared: 'isShared',
       lstSizes: [],
       isPushOption: true,
+      index: 0
     },
   ],
 };

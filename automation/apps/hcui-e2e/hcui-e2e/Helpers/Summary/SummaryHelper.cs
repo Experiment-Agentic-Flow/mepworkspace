@@ -33,6 +33,11 @@ namespace hcui_e2e.Helpers.Summary
     {
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForCatalogNumberToBeVisible();
+      _summaryPage.IsColumnGroupingVisible();
+      _summaryPage.IsColumnPickerContainerVisible();
+      _summaryPage.IsNotificationIconEnabled();
+      _summaryPage.IsNotificationIconVisible();
       _summaryPage.ClickNotificationIcon();
       _summaryPage.WaitForMissingLaborButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
@@ -46,8 +51,14 @@ namespace hcui_e2e.Helpers.Summary
     {
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.IsColumnGroupingVisible();
+      _summaryPage.IsColumnPickerContainerVisible();
+      _summaryPage.IsNotificationIconEnabled();
+      _summaryPage.IsNotificationIconVisible();
       _summaryPage.ClickNotificationIcon();
+      _summaryPage.IsMissingPriceViewButtonEnabled();
       _summaryPage.ClickMissingPriceButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -55,7 +66,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyPriceByClickingShowAllRows()
     {
+      _summaryPage.IsMissingPriceViewButtonEnabled();
       _summaryPage.ClickMissingPriceButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -63,7 +76,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyLaborByClickingShowAllRows()
     {
+      _summaryPage.WaitForMissingLaborButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -71,7 +86,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyPriceOrLaborNotificationByClickingClear()
     {
+      _summaryPage.IsClearEmptyItemLinkVisible();
       _summaryPage.ClickClearEmptyItemLink();
+      _summaryPage.IsClearEmptyItemEnabled();
       _waitHelper.PowerNap("large");
     }
 

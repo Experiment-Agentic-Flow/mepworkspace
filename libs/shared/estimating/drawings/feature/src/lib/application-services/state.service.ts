@@ -11,8 +11,8 @@ export abstract class StateService {
   abstract selectedEstimateId$: Observable<string>;
   abstract featureFlags$: Observable<any>;
   abstract selectedEstimateLoaded$: Observable<boolean>;
+  abstract featureBatchDrawingVersioning$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
-  abstract isSelectedEstimateImperial$: Observable<boolean>;
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
@@ -29,7 +29,7 @@ export abstract class StateService {
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
   abstract saveEstimate(estimate);
-  abstract loadEstimate(id: string);
+  abstract selectEstimate(id: string);
   abstract selectPhysicalDrawing(drawingId: string);
   abstract getProject(projectId: string);
   abstract getFilesAndFolders();

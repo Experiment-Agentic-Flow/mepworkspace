@@ -124,6 +124,7 @@
       "cannotDeleteDrawing": "U kunt de geselecteerde tekening(en) niet verwijderen omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Verwijder alle annotaties van de tekening om de tekening te kunnen verwijderen"
     },
     "setScale": "Schaal instellen",
+    "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
       "message": "U kunt de schaal niet instellen voor de geselecteerde tekening(en) omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Deselecteer de tekeningen die annotaties bevatten om de schaal in te stellen voor meerdere tekeningen",
       "OkButtonText": "OK"

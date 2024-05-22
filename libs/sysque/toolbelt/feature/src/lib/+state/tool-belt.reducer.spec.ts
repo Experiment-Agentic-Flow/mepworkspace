@@ -25,7 +25,7 @@ import {
   updateIsClearanceSuccess,
   CheckInvalidShortcutsSuccess,
   GetConfigurationLocationSuccess,
-  GetProjectsListSuccess,
+  GetProjectsListSuccess
 } from './toolbelt.actions';
 import { HangerSpecification } from '../../../../data-access/src/lib/domain/hanger-specification';
 import { ToolGroup } from '../models/tool-item-group';
@@ -59,7 +59,7 @@ describe('ToolBelt Reducer', () => {
         inVisibility: '',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
     ];
     const action = InitializeSystemInfoSuccess({ systemInfo: systemInfo });
@@ -76,7 +76,7 @@ describe('ToolBelt Reducer', () => {
         inVisibility: '',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
     ];
     const action = UpdateSystemInfoSuccess({ systemInfo: systemInfo });
@@ -219,30 +219,8 @@ describe('ToolBelt Reducer', () => {
         position: '',
         imageDescriptionType: ImageDescriptionType.INN,
         itemPath: '',
-        systemName: '',
-        isFromEdit: false,
-        isFromDuplicate: false,
-        electricalType: '',
-        isClearence: false,
-        partType: '',
-        isWall: false,
-        connectorCount: 0,
-        serviceTypeColor: '',
-        lineWeight: '',
-        linePattern: '',
-        length: '',
-        serviceTypes: [],
-        supportDiscipline: '',
-        parameters: undefined,
-        pushParameters: "",
-        csvName: '',
         centerRadius: '',
-        height: '',
-        material: '',
-        panelCircuitChecked: false,
-        totalBendRun: '',
-        addedWireLength: '',
-        IsEquipment: false
+        height: ''
       }
     ];
     const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
@@ -329,10 +307,9 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should handle updateOnlyFittingSuccess', () => {
-    const isOnlyFittingUpdated = { value: true };
-    const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated });
+    const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated: 'true' });
     const result = toolbeltReducer(initialState, action);
-    expect(result.updated).toEqual(isOnlyFittingUpdated);
+    expect(result.isProcessFittingsOnly).toEqual("true");
   });
 
   it('should handle checkInvalidShortcutsSuccess', () => {

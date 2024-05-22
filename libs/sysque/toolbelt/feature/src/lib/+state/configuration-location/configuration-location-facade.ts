@@ -13,7 +13,6 @@ import { UpdateSystemInfo } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { IConfigurationLocationFacade } from '../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { GlobalConstants } from '../../constants/global-constants';
-import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 @Injectable({
   providedIn: 'root',
@@ -22,16 +21,11 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
   constructor(
     private store: Store<ConfigurationLocationState>,
     private backendCallsService: CallsService,
-    private localStorage: LocalStorageService,
-    public backendService: BackendService,
+    private localStorage: LocalStorageService
   ) {}
 
   getLocalStorage(key: string) {
     return this.localStorage.getStorage(key);
-  }
-
-  showWindow() {
-    this.backendService.onShowWindow();
   }
 
   updateLocalStorage(key: string, value: any) {

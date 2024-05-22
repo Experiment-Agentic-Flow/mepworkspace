@@ -1,21 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
 import { MockService } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('ItemLibraryFeatureStateService', () => {
   beforeEach(() => {
-    const applicationSettingsFacadeStub = MockService(ApplicationSettingsFacade, {
-      applicationSettings$: of({ region: 'NA' as Region } as ApplicationSettings),
+    const licenseFacadeStub = MockService(LicenseFacade, {
+      featureMigrateLegacyItems$: EMPTY,
     });
 
     TestBed.configureTestingModule({
-      providers: [
-        ItemLibraryFeatureStateService,
-        { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-      ],
+      providers: [ItemLibraryFeatureStateService, { provide: LicenseFacade, useFactory: () => licenseFacadeStub }],
     });
   });
 
@@ -24,12 +20,19 @@ describe('ItemLibraryFeatureStateService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('applicationSettings$', () => {
-    it('should provide the applicationSettings', () => {
-      const subject = TestBed.inject(ItemLibraryFeatureStateService);
+  [true, false].forEach((featureMigrateLegacyItems) => {
+    it(`should ${
+      featureMigrateLegacyItems ? '' : 'not'
+    } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${featureMigrateLegacyItems}`, () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMigrateLegacyItems$ = of(featureMigrateLegacyItems);
+
       const emits = [];
-      subject.region$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual('NA' as Region);
+      const subject = TestBed.inject(ItemLibraryFeatureStateService);
+      subject.featureMigrateLegacyItems$.subscribe((featureMigrateLegacyItems) =>
+        emits.push(featureMigrateLegacyItems)
+      );
+      expect(emits[0]).toEqual(featureMigrateLegacyItems);
     });
   });
 });

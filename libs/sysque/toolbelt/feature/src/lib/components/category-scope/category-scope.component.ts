@@ -39,6 +39,7 @@ import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -114,7 +115,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     if (this.key !== 'sp') {
       return;
     }
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
       categorySelected: this.dockedState.selectedCategory,
@@ -226,7 +227,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   private contextMenuDrawingOption(optionClicked: { parentId: string; text: string }, item: Item): boolean {
-    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     let dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -293,13 +294,15 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Edit: {
-        item.isFromEdit = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromEdit = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
-        item.isFromDuplicate = true;
-        this.categoryFacade.getAddFamilyInformationDialogType(item);
+        const famInfoItem = item as IFamilyInformationItem;
+        famInfoItem.isFromDuplicate = true;
+        this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Delete: {

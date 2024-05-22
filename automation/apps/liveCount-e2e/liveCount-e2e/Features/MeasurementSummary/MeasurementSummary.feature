@@ -1,4 +1,4 @@
-@DownloadMeasurementSummary @ignore
+@DownloadMeasurementSummary
 Feature: Download Measurement Summary
 
 @DownloadMeasurementSummary

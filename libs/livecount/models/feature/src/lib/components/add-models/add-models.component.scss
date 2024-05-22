@@ -1,77 +1,38 @@
 @import 'trimbleThemes/theme.scss';
 
-#addModelsContainer {
-  height: 100%;
-
-  #addModelsDescription {
+::ng-deep .add-model-dialog {
+  #selectItemTypesTitle {
+    padding-left: 20px;
+    width: auto;
+    font-family: Open Sans;
     font-size: $font-size-14;
-    margin: 18px 0px;
+    font-weight: 600;
+    line-height: 21px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+    color: #0063a3;
   }
 
-  .add-models-modal-buttons {
+  .stepper-number {
+    text-align: center;
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 24px 24px 25px 24px;
+    background: #217cbb;
+    color: #ffffff;
+  }
+  .stepper-layout {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: row;
     align-items: center;
-    gap: $spacing-02;
-    margin-top: $spacing-03;
+    padding: 4px;
+    gap: 8px;
+    width: 159px;
+    height: 32px;
   }
 
-  #models-file-view-container {
-    height: 360px;
-    display: flex;
-
-    dx-scroll-view {
-      flex: 1;
-      max-width: 356px;
-    }
-
-    mep-infographic-compact {
-      margin: auto;
-    }
-  }
-
-  #tree-view-container {
-    height: 385px;
-    width: 300px;
-    padding-left: 8px;
-  }
-
-  #models-table {
-    flex: 1 1 auto;
-    border-left: 1px solid $col_neutral_gray_2;
-  }
-
-  #all-models-checkbox,
-  .model-item-checkbox {
-    accent-color: #217cbb;
-    width: 16px;
-    height: 16px;
-  }
-
-  #all-models-label,
-  .model-item-label {
-    font-size: $font-size-14;
-    display: flex;
-    align-items: center;
-    gap: $spacing-04;
-    border-bottom: 1px solid $col_neutral_gray_2;
-    padding: 14px;
-    margin: 0;
-  }
-
-  #all-models-label {
-    background-color: $col_neutral_gray_light;
-    font-weight: bold;
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-
-  #selected-models-counter {
-    font-size: $font-size-12;
-    margin-right: 10px;
-  }
-
-  .collapse-scroll-view {
-    display: none;
+  .stepper-opacity{
+    opacity: 0.5;
   }
 }
