@@ -115,4 +115,5 @@ export enum COMMAND {
 
 export enum TOOL_ID {
   autoRenameDrawing = 'canvasToolAutoRenameDrawing',
+  autoCountSearch = 'canvasToolAutoCountSearch',
 }

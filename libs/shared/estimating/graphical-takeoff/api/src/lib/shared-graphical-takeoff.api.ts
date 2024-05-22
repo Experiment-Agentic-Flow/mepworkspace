@@ -1,5 +1,7 @@
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { Observable } from 'rxjs';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { BehaviorSubject, Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
   /**
@@ -15,6 +17,16 @@ export abstract class SharedGraphicalTakeoffApi {
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
   abstract get nextTakeoff(): NextTakeoff;
+
+  /**
+   * Emits the current active tool. If defined, it means a tool is active on the canvas.
+   */
+  abstract readonly activeTool$: BehaviorSubject<CanvasTool>;
+
+  /**
+   * Emits the id of the drawing successfully loaded on the canvas.
+   */
+  abstract readonly loadedDrawingId$: Observable<string>;
 
   /**
    * Sets the value of next takeoff, starting a new takeoff process where either:
@@ -45,6 +57,18 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 
   /**
+   * Draws the search results on the canvas.
+   * @param resultsToDraw - The results to be drawn on the canvas.
+   */
+  abstract drawSearchResults(resultsToDraw: ResultsToDraw): void;
+
+  /**
+   * @param countableAnnotations - The countable annotations for which to get the existing counts.
+   * @returns The counts in pattern coords  for the given countable annotations.
+   */
+  abstract getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]>;
+
+  /**
    * Activates the tool for renaming drawings by allowing you to select an area from the canvas.
    * Will call `AutoRenameApi.snapshotTaken` after selecting area from canvas.
    * Will call `AutoRenameApi.canceledAutoRenamed` if the tool is cancelled (reset).
@@ -52,7 +76,18 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract activateAutoRenameDrawingTool(): void;
 
   /**
+   * Activates the tool for AutoCount that allows the user to select an area from the canvas.
+   */
+  abstract activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void;
+
+  /**
+   * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
+   */
+  abstract cancelRun(isExternal: boolean): void;
+
+  /**
    * Resets any active tool.
+   * TODO: Should this be removed leaving just cancelRun?
    */
   abstract resetActiveTool(): void;
 }
