@@ -145,15 +145,6 @@
       (drawingsSelected)="onDrawingsSelected($event)"
     ></mep-canvas-navigation-toolbar>
 
-    <mep-autocount-review-on-drawing-bottom-panel
-      id="autocountReviewOnDrawingBottomPanel"
-      [hidden]="
-        (autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing &&
-        (autocountContextType$ | async) !== AutocountContextType.AddingMissedSymbols
-      "
-    >
-    </mep-autocount-review-on-drawing-bottom-panel>
-
     <mep-hover-panel
       [display]="displayHoverPanel"
       [position]="hoverPanelPosition"
@@ -161,6 +152,8 @@
       (hoverPanelEvent)="onHoverPanelEvent($event)"
     >
     </mep-hover-panel>
+
+    <mep-autocount-container></mep-autocount-container>
   </mep-canvas-layout>
 </div>
 
@@ -223,61 +216,6 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-  <dx-popup
-    id="{{ autoCountSearchPatternPopupId }}"
-    [height]="'auto'"
-    [width]="'800px'"
-    [showTitle]="false"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="false"
-    [visible]="
-      (autocountContextType$ | async) === AutocountContextType.DefiningPrimarySearch ||
-      (autocountContextType$ | async) === AutocountContextType.DefiningSecondarySearch ||
-      (autocountContextType$ | async) === AutocountContextType.EditingSearch
-    "
-    (onContentReady)="onContentReady($event)"
-    (onShown)="onAutocountSearchPopupShown()"
-  >
-    <mep-autocount-search-popup
-      (editSearchArea)="drawAutocountSearch($event)"
-      (close)="onCloseAutoCountSearchPattern()"
-    >
-    </mep-autocount-search-popup>
-  </dx-popup>
-  <dx-popup
-    id="{{ autoCountReviewInGridPopupId }}"
-    [visible]="(autocountContextType$ | async) === AutocountContextType.ReviewingInGrid"
-    [width]="'calc(100% - 56px)'"
-    [height]="'calc(100% - 128px)'"
-    [showTitle]="false"
-    [hideOnOutsideClick]="false"
-    (onContentReady)="onContentReady($event)"
-  >
-    <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
-    <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
-    <mep-autocount-review-in-grid
-      (close)="onCloseAutoCountSearchResult()"
-      (defineSecondarySearchArea)="drawAutocountSearch($event)"
-    >
-    </mep-autocount-review-in-grid>
-  </dx-popup>
-  <dx-popup
-    *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"
-    id="{{ autoCountRepeatSearchPopupId }}"
-    [height]="'auto'"
-    [width]="'800px'"
-    [showTitle]="false"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="false"
-    [visible]="true"
-    (onContentReady)="onContentReady($event)"
-  >
-    <mep-autocount-repeat-search (close)="onCloseAutoCountRepeatSearch()"></mep-autocount-repeat-search>
-  </dx-popup>
 
   <mep-symbol-point-create> </mep-symbol-point-create>
 
@@ -328,15 +266,6 @@
   >
   </mep-annotation-properties>
 
-  <mep-autocount-side-panel
-    [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
-    (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
-    (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-    (newSearchClicked)="drawAutocountSearch()"
-    (repeatSearchClicked)="onShowRepeatSearch()"
-  >
-  </mep-autocount-side-panel>
-
   <mep-drawing-compare-side-panel
     [isOpen]="isDrawingComparePanelOpen"
     (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
@@ -346,18 +275,6 @@
   </mep-drawing-compare-side-panel>
 
   <mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
-
-  <mep-snackbar
-    *ngIf="snackbarService.autoCountDrawConfig"
-    (snackbarCancel)="onPrimaryAutoCountSnackbarCancelled()"
-    [config]="snackbarService.autoCountDrawConfig"
-  ></mep-snackbar>
-
-  <mep-snackbar
-    *ngIf="snackbarService.autoCountDrawSecondaryConfig"
-    (snackbarCancel)="onSecondaryAutoCountSnackbarCancelled()"
-    [config]="snackbarService.autoCountDrawSecondaryConfig"
-  ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunSelectConfig"
@@ -439,19 +356,6 @@
 
   <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
     <mep-snackbar [config]="config"></mep-snackbar>
-  </ng-container>
-
-  <ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
-    <mep-feature-snackbar
-      *transloco="let t; read: 'automateTakeoff'"
-      [config]="featureConfig"
-      (snackbarCancel)="onAutoTakeoffReviewCancelled()"
-      (snackbarOk)="onAutoTakeoffReviewOpened()"
-    >
-      {{ t('toast.autoTakeoffReviewOnDrawingPart1') }}
-      <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('toast.autoTakeoffReviewOnDrawingUM') }}</b>
-      {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
-    </mep-feature-snackbar>
   </ng-container>
 
   <mep-snackbar

@@ -1,4 +1,6 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
 
 export const initSharedGraphicalTakeoff = createAction('[SharedGraphicalTakeoff Page] Init');
@@ -39,8 +41,33 @@ export const selectAnnotationsByGroupIds = createAction(
   props<{ groupIds: string[]; isExternal?: boolean }>()
 );
 
+export const drawSearchResults = createAction(
+  '[SharedGraphicalTakeoff Page] Draw Search Results',
+  props<{ resultsToDraw: ResultsToDraw }>()
+);
+
+export const getExistingCounts = createAction(
+  '[SharedGraphicalTakeoff Page] Get Existing Counts',
+  props<{ countableAnnotations: CountTakeoffAnnotation[] }>()
+);
+export const getExistingCountsResults = createAction(
+  '[SharedGraphicalTakeoff Page] Successfully Calculated Existing Counts',
+  props<{ counts: Count[] }>()
+);
+
 export const activateAutoRenameDrawingTool = createAction(
   '[SharedGraphicalTakeoff Page] Activate Auto Rename Drawing Tool'
 );
+
+export const activateAutoCountTool = createAction(
+  '[SharedGraphicalTakeoff Page] Activate Auto Count Tool',
+  props<{ secondarySearchArea?: SecondarySearchArea }>()
+);
+
+export const activateAutoCountMissedSymbolsTool = createAction(
+  '[SharedGraphicalTakeoff Page] Activate Auto Count Missed Symbols Drawing Tool'
+);
+
+export const cancelRun = createAction('[SharedGraphicalTakeoff Page] Cancel Run', props<{ isExternal: boolean }>());
 
 export const resetActiveTool = createAction('[SharedGraphicalTakeoff Page] Reset Active Tool');

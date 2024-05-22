@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
@@ -18,6 +20,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   get nextTakeoff() {
     return this.activeCanvasService.nextTakeoff;
   }
+
+  activeTool$ = this.activeCanvasService.activeTool$;
+
+  loadedDrawingId$ = this.activeCanvasService.loadedDrawingId$;
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
@@ -39,9 +45,29 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
     this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds(groupIds, isExternal);
   }
-  
+
+  drawSearchResults(resultsToDraw: ResultsToDraw): void {
+    this.sharedGraphicalTakeoffFacade.drawSearchResults(resultsToDraw);
+  }
+
+  getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Promise<Count[]> {
+    return this.sharedGraphicalTakeoffFacade.getExistingCounts(countableAnnotations);
+  }
+
   activateAutoRenameDrawingTool(): void {
     this.sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool();
+  }
+
+  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
+    this.sharedGraphicalTakeoffFacade.activateAutoCountTool(secondarySearchArea);
+  }
+
+  activateAutoCountMissedSymbolsTool(): void {
+    this.sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool();
+  }
+
+  cancelRun(isExternal: boolean): void {
+    this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
   resetActiveTool(): void {
