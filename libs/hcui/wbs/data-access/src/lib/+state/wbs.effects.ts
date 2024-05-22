@@ -501,12 +501,10 @@ export class WbsEffects {
           );
         } else {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+          const referenceTreeWithoutBase = action.referenceTreeIdNameList.filter(tree => tree.treeName != "Work Breakdown")
+          var referenceTreeIdNameList = featureEstimateLevelWBS ? referenceTreeWithoutBase : action.referenceTreeIdNameList;
 
-          action.referenceTreeIdNameList.forEach((treeInformation) => {
-            if(featureEstimateLevelWBS && treeInformation.treeName == 'Work Breakdown') {
-              return;
-            }
-
+          referenceTreeIdNameList.forEach((treeInformation) => {
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               action.forestId);
@@ -520,8 +518,8 @@ export class WbsEffects {
               let existingCategories = result.filter((category) => category != null);
 
               if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                  existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                categoriesToCreate = referenceTreeIdNameList.filter(referenceTree =>
+                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
               }
 
               if (categoriesToCreate.length > 0) {
