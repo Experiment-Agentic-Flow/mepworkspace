@@ -1,5 +1,6 @@
 {
   "saveOverlayModal": {
+    "title": "Save Overlay",    
     "name": "Name",
     "cancelButton": "Cancel",
     "saveButton": "Save",

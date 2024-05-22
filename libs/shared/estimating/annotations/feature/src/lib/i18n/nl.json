@@ -137,6 +137,7 @@
   },
   "drawingCompare": {
     "title": "Tekening vergelijken",
+    "compareButton": "Vergelijken",    
     "deleteExistingOverlayMessage": "Deze overlay bestaat al en het wordt verwijderd wanneer deze nieuwe overlay wordt opgeslagen",
     "deleteAllOverlaysForDrawingMessagePart1": "De vorige versie van deze overlay wordt overschreven door deze nieuwe versie. Andere bestaande overlays gebaseerd op",
     "deleteAllOverlaysForDrawingMessagePart2": "zullen worden verwijderd.",
