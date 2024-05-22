@@ -24,7 +24,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -102,7 +102,6 @@ export class ContentProviderFactory {
 
     this.assembliesContentProviders$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.license$.pipe(
         filter((license) => !!license),
@@ -114,14 +113,12 @@ export class ContentProviderFactory {
       map(
         ([
           customerRegion,
-          isRootFoldersLoaded,
           selectedEstimate,
           isWorkbenchAssembliesEnabled,
           isFavoritesNewUXEnabled,
         ]) => {
           return this.getAssembliesContentProviders(
             customerRegion,
-            isRootFoldersLoaded,
             selectedEstimate.industry,
             isWorkbenchAssembliesEnabled,
             isFavoritesNewUXEnabled
@@ -230,7 +227,6 @@ export class ContentProviderFactory {
 
   private getAssembliesContentProviders(
     customerRegion: string,
-    isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
     isWorkbenchAssembliesEnabled: boolean,
     isFavoritesNewUXEnabled: boolean
@@ -262,7 +258,6 @@ export class ContentProviderFactory {
         contentProviders.push(this.workbenchAssembliesContentProvider);
       } else {
         if (
-          isRootFoldersLoaded &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustries,
             customerRegion,
