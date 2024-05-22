@@ -307,7 +307,6 @@ export class WbsEffects {
                 }>((item) => {
                   return { treeId: item.treeId, treeName: item.treeName };
                 });
-                debugger;
                 return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
               } else {
                 return WbsActions.wbsSetupError({

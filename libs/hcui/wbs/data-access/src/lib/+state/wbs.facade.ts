@@ -132,6 +132,7 @@ export class WbsFacade {
     );
   }
 
+  //get the company categories based on the customer trees  
   getCompanyCategoriesWithoutTier(region: WbsRegion, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
