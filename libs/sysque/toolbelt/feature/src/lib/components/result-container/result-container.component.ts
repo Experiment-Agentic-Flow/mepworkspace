@@ -76,30 +76,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     specId: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    pushParameters: '',
-    csvName: '',
-    parameters: undefined,
     centerRadius: '',
-    height: '',
-    material: '',
-    panelCircuitChecked: false,
-    totalBendRun: '',
-    addedWireLength: '',
-    IsEquipment: false
+    height: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -197,7 +175,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   itemClick(item: ResultInformation) {
-    this.addFittingState = this.resultContainerFacade.getLocalStorageItem(GlobalConstants.ADD_FITTING_SYSTEM_STATE);
+    this.addFittingState = this.resultContainerFacade.getLocalStorageItem(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let isCustomContent: string = '';
 
     const itemInfo: ResultItemInformation = {
@@ -242,7 +220,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     if (result === 0) {
       const itemToAdd = this.setItemProperties();
       this.addFittingState.fittingList.push(itemToAdd);
-      this.resultContainerFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_SYSTEM_STATE, this.addFittingState);
+      this.resultContainerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
     } else {
       this.getWarningMessage(result);
     }
@@ -298,30 +276,8 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       specId: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      pushParameters: "",
-      csvName: '',
       centerRadius: '',
-      height: '',
-      material: '',
-      panelCircuitChecked: false,
-      totalBendRun: '',
-      addedWireLength: '',
-      IsEquipment: false
+      height: ''
     };
     return itemAdedd;
   }

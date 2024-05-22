@@ -20,7 +20,6 @@ describe('AddNewSpecificationComponent', () => {
   facade = {} as IAddNewSpecificationFacade;
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.windowResize = jest.fn();
-  facade.showWindow = jest.fn();
   facade.addProject = jest.fn();
   facade.updateDispatchLocalStorage = jest.fn();
 
@@ -38,14 +37,6 @@ describe('AddNewSpecificationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow on facade', () => {
-    jest.spyOn(facade, 'showWindow');
-
-    component.ngOnInit();
-
-    expect(facade.showWindow).toHaveBeenCalled();
   });
 
   it('should call validateAddButton', () => {

@@ -180,8 +180,30 @@ describe('AssemblyTakeoffDetailComponent', () => {
         });
       });
 
-      it('should return notUniqueDescription when the catalog changes to EstimateAssembly but the description is same', () => {
+      it('should return notUniqueDescription when the Assemblies catalog changes to EstimateAssembly but the description is same', () => {
         const catalogSubject = new BehaviorSubject(Catalog.Assemblies);
+        const assemblyFacade = TestBed.inject(AssemblyFacade);
+
+        assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();
+
+        const fixture = setupFixture();
+
+        fixture.componentInstance.initialDescription = 'orig descrip';
+        fixture.componentInstance.takeoffForm.controls.description.setValue(
+          fixture.componentInstance.initialDescription,
+          { emitEvent: false }
+        );
+
+        // Act
+        catalogSubject.next(Catalog.EstimateAssembly);
+
+        expect(fixture.componentInstance.takeoffForm.controls.description.errors).toEqual({
+          notUniqueDescription: true,
+        });
+      });
+
+      it('should return notUniqueDescription when the AssemblyLibrary catalog changes to EstimateAssembly but the description is same', () => {
+        const catalogSubject = new BehaviorSubject(Catalog.AssemblyLibrary);
         const assemblyFacade = TestBed.inject(AssemblyFacade);
 
         assemblyFacade.assemblyCatalog$ = catalogSubject.asObservable();

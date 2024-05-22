@@ -10,7 +10,7 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Item, Param, ParamSize } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { IFamilyInformationItem, Param, ParamSize } from '../add-family-information/add-family-information-types';
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
@@ -22,7 +22,9 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public warningMessage = '';
   public projectParameters: ParamSize[];
   public paramName = '';
-  public item: Item;
+  public paramIndex = -1;
+  public item: IFamilyInformationItem;
+  public localParams: Param[];
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -33,17 +35,20 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    */
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param;
-    this.paramName = projectParam.name;
+    const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param[];
+    this.paramName = projectParam[0].name;
+    this.paramIndex = projectParam[0].index;
     this.item = this.facade.getFamilyInformationResponse();
-    this.initializeProjectParameters(projectParam);
+
+    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    this.initializeProjectParameters(projectParam[0]);
   }
 
   /**
    * Lifecycle hook that is called when the component is destroyed.
    * It removes the event listener for the 'storage' event.
    */
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
   }
 
@@ -56,17 +61,22 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * @param projectParameter The project parameter to initialize.
    */
   private initializeProjectParameters(projectParameter: Param): void {
-    if (projectParameter.lstSizes?.length > 0 && projectParameter.name !== '') {
-      this.projectParameters = projectParameter.lstSizes;
+    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
+    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
+    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
+      this.projectParameters = validParamSizes;
     } else {
       this.projectParameters = [];
-      this.item.sizeRange.split(',').forEach((element) => {
-        const paramSize: ParamSize = {
-          id: element,
-          value: '',
-        };
-        this.projectParameters.push(paramSize);
-      });
+      this.item.sizeRange
+        .split(',')
+        .filter((x) => !x.includes('*'))
+        .forEach((element) => {
+          const paramSize: ParamSize = {
+            id: element,
+            value: '',
+          };
+          this.projectParameters.push(paramSize);
+        });
     }
   }
 
@@ -164,15 +174,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Saves the data by updating the project parameter values and closing the window.
    */
   public saveData(): void {
-    this.item = this.facade.getFamilyInformationResponse();
-    if (this.item.parameters instanceof Array) {
-      const parameter = this.item.parameters.find((element: Param) => element.name === this.paramName);
-      if (parameter) {
-        parameter.lstSizes = this.projectParameters;
-      }
-    }
+    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    this.localParams[this.paramIndex].lstSizes = this.projectParameters;
+    this.localParams[this.paramIndex].value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
 
-    this.facade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, this.item);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.localParams);
+    this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
+
     this.facade.closeWindow();
   }
 }

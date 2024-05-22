@@ -5,16 +5,10 @@
 import { AddFamilyInformationFacade } from './add-family-information-facade';
 import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 
 describe('AddFamilyInformationFacade', () => {
-  let familyInformationService = <FamilyInformationService><unknown>{
-    messageHandler: {
-      sendRequest: jest.fn(),
-    }
-  };
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
@@ -23,17 +17,12 @@ describe('AddFamilyInformationFacade', () => {
     TestBed.configureTestingModule({
       providers: [
         AddFamilyInformationFacade,
-        provideMockStore(),
-        {
-          provide: FamilyInformationService,
-          useValue: familyInformationService,
-        },
+        provideMockStore()
       ],
     });
-    familyInformationService = TestBed.inject(FamilyInformationService);
     localStorageService = TestBed.inject(LocalStorageService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(localStorageService, familyInformationService, store);
+    facade = new AddFamilyInformationFacade(localStorageService, store);
   });
 
   it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {
@@ -123,5 +112,4 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
-
 });

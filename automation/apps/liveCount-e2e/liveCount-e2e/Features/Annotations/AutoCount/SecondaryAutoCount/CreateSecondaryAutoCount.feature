@@ -1,20 +1,26 @@
-@SecondaryAutoCount @ignore
+@SecondaryAutoCount
 Feature: Secondary Auto Count
 
-@CreateSecondaryAutoCount
-Scenario: Create secondary Auto Count with original rotation 
+@CreateDrawSecondaryAutoCount @OriginalRotation
+Scenario: Create and Draw Secondary Auto Count with original rotation 
   Given the estimator for LcSelenium has logged in
   When the estimator creates a secondary Auto Count with original rotation
-  Then the estimator validates the returned secondary search result for original rotation
+  Then the estimator validates the returned secondary search result
+  And the estimator validates the count of drawn secondary results
+  And the estimator validates secondary search is deleted
 
-@CreateSecondaryAutoCount
-Scenario: Create secondary Auto Count with 90 degree rotation 
+@CreateDrawSecondaryAutoCount @NinetyDegreeRotation
+Scenario: Create and Draw Secondary Auto Count with ninety degree rotation 
   Given the estimator for LcSelenium has logged in
   When the estimator creates a secondary Auto Count with ninety degree rotation
-  Then the estimator validates the returned secondary search result for ninety degree rotation
+  Then the estimator validates the returned secondary search result
+  And the estimator validates the count of drawn secondary results
+  And the estimator validates secondary search is deleted
 
-  @CreateSecondaryAutoCount
-Scenario: Create secondary Auto Count with custom rotation 
+ @CreateDrawSecondaryAutoCount @NinetyDegreeRotation
+Scenario: Create and Draw Secondary Auto Count with custom rotation 
   Given the estimator for LcSelenium has logged in
   When the estimator creates a secondary Auto Count with custom rotation
-  Then the estimator validates the returned secondary search result for custom rotation
+  Then the estimator validates the returned secondary search result
+  And the estimator validates the count of drawn secondary results
+  And the estimator validates secondary search is deleted

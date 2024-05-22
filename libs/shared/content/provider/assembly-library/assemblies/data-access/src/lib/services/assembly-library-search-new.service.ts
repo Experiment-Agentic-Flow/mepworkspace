@@ -10,6 +10,7 @@ import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
+import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 
 // New Workbench Endpoint - delete assemblyLibrarySearchService once completely ready to switch to this new endpoint
 @Injectable({
@@ -29,46 +30,22 @@ export class AssemblyLibrarySearchServiceNew {
     resultSetsize: number,
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
-    return this.getRootFolders().pipe(
-      switchMap((responses) => {
-        let searchAssemblies$: Observable<AssemblyLibrarySearchResponse>[] = responses.map((response) => {
-          const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
-          const params =
-            new HttpParams()
-              .set('description', searchString)
-              .set('pageNumber', pageNumber)
-              .set('pageSize', resultSetsize);
-          return this.httpClient
-            .get<any>(searchPathUri, {
-              params,
-            })
-            .pipe(
-              map((response) => {
-                const searchResponse: AssemblyLibrarySearchResponse =
-                {
-                  totalItems: response.itemCount,
-                  items: response.items.map((item) => this.mapItemToAssembly(item)),
-                };
+    const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
+    const params =
+      new HttpParams()
+        .set('description', searchString)
+        .set('pageNumber', pageNumber)
+        .set('pageSize', resultSetsize);
+        
+    return this.httpClient.get<any>(searchPathUri, { params }).pipe(
+      map((response) => {
+        const searchResponse: AssemblyLibrarySearchResponse =
+        {
+          totalItems: response ? response.itemCount : 0,
+          items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
+        };
 
-                return searchResponse;
-              })
-            );
-        });
-
-        return forkJoin(searchAssemblies$).pipe(
-          map((responses) => {
-            const searchResponse: AssemblyLibrarySearchResponse = responses.reduce(
-              (acc, response) => {
-                acc.totalItems = response.totalItems;
-                acc.items = response.items;
-                return acc;
-              },
-              { totalItems: 0, items: [] }
-            );
-
-            return searchResponse;
-          })
-        );
+        return searchResponse;
       })
     );
   }
@@ -127,12 +104,21 @@ export class AssemblyLibrarySearchServiceNew {
     // Note: Workbench does not allow assembly to have > 100 items
     // If > 100 items is desired, follow AssembliesService paging implementation
     let pageNumber = 1;
-    return this.getAssemblyItems(assemblyId, pageNumber).pipe(
-      switchMap((assemblyItems) => {
+    return forkJoin([this.getAssemblyDetail(assemblyId), this.getAssemblyItems(assemblyId, pageNumber)]).pipe(
+      switchMap(([assemblyDetail, assemblyItems]) => {
+
+        const lengthCountAssemblyDetail = {
+          assemblyId : assemblyDetail.id,
+          name: assemblyDetail.description,
+          items: assemblyItems.items,
+          totalItems: assemblyItems.totalItems,
+          totalPages: assemblyItems.totalPages
+        } as LengthCountAssemblyDetail
+
         if (!assemblyItems || assemblyItems.totalItems == 0) {
-          return of([]);
+          return of(lengthCountAssemblyDetail);
         }
-        return this.loadAssemblyComponentDetails(assemblyItems);
+        return this.loadAssemblyComponentDetails(lengthCountAssemblyDetail);
       })
     );
   }
@@ -162,6 +148,10 @@ export class AssemblyLibrarySearchServiceNew {
         component
       );
     });
+  }
+
+  getAssemblyDetail(assemblyId: string): Observable<AssemblyLibraryDetailResponse> {
+    return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies/${assemblyId}`);
   }
 
   getAssemblyItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<LengthCountAssemblyDetail> {

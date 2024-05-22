@@ -56,6 +56,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -103,6 +104,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
+    SharedMepLicenseDataAccessModule,
   ],
   declarations: [
     DrawingRotationComponent,

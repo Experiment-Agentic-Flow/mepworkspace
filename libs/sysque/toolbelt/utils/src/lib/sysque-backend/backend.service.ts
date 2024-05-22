@@ -28,7 +28,8 @@ import { DeleteItemReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/mode
 import { DisplayUnit } from '@hcworkspace/sysque/toolbelt/feature';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemManagerExportReturnCodes } from '@hcworkspace/sysque/shared/ui';
-import { Param } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Param } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+
 
 @Injectable({
   providedIn: 'root',
@@ -60,11 +61,6 @@ export class BackendService {
   public getDisplayUnits(): Observable<DisplayUnit> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
     return of(result);
-  }
-
-  public onShowWindow() {
-    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-    return of(true);
   }
 
   public onCloseWindow() {
