@@ -142,17 +142,17 @@ describe('HcuiEstimatesEffects', () => {
         const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
         actions$ = hot('a', {
           a: HcuiEstimateActions.createEstimateJob({
-            templateEstimateId: estimateId,
             estimate: estimate,
             isNewProject: data.isNewProject,
             projectInfo: data.projectInfo,
             userId: data.userId,
+            templateEstimateId: estimateId
           }),
         });
 
         expect(subject.createEstimateJob$).toBeObservable(cold(''));
         expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
-        expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, data.isNewProject, data.projectInfo);
+        expect(serviceSpy).toHaveBeenCalledOnceWith(estimate, data.isNewProject, data.projectInfo, estimateId);
         localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
       });
     });
@@ -168,14 +168,14 @@ describe('HcuiEstimatesEffects', () => {
       const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
       actions$ = hot('a', {
         a: HcuiEstimateActions.createEstimateJob({
-          templateEstimateId: estimateId,
           estimate: estimate,
           isNewProject: false,
+          templateEstimateId: estimateId
         }),
       });
 
       expect(subject.createEstimateJob$).toBeObservable(cold(''));
-      expect(serviceSpy).toHaveBeenCalledOnceWith(estimateId, estimate, false, undefined);
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimate, false, undefined, estimateId);
     });
 
     it('should call estimate data service and return createEstimateFailed in case of an error', () => {
@@ -190,9 +190,9 @@ describe('HcuiEstimatesEffects', () => {
 
       actions$ = hot('a', {
         a: HcuiEstimateActions.createEstimateJob({
-          templateEstimateId: '112',
           estimate: estimate,
           isNewProject: false,
+          templateEstimateId: '112'
         }),
       });
 
