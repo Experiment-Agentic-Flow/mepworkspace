@@ -203,7 +203,7 @@
     color: rgba(0, 0, 0, 0.9);
     font-size: 14px;
     font-family: $primary-font;
-    margin-top: 10px;
+    margin-top: 15px;
     max-width: 80%;
     white-space: nowrap;
     overflow: hidden;
@@ -309,15 +309,15 @@
 }
 
 ::ng-deep .dx-context-menu .dx-menu-item .dx-submenu {
-    overflow-y: auto !important;
-    max-width: 100% !important;
-  }
+  overflow-y: auto !important;
+  max-width: 100% !important;
+}
 
-  ::ng-deep .dx-context-menu .dx-menu-items-container {
-    padding: 5px;
-   min-width:  100px !important;
-   max-width: 100% !important;
-  }
+::ng-deep .dx-context-menu .dx-menu-items-container {
+  padding: 5px;
+  min-width: 100px !important;
+  max-width: 100% !important;
+}
 
 .category-container-manage-mode {
   width: 540px;
@@ -333,20 +333,14 @@
   cursor: pointer;
 }
 
-.copy-state-img {
-  opacity: 0.5;
-  border: 2px solid rgb(0, 0, 0, 0.22);
-}
-
-.no-copy-state-img {
+.no-copy-state-div {
+  background-color: transparent;
   border: none;
   opacity: unset;
 }
 
-.no-copy-state-div{
-background-color: transparent;;
-}
-
 .copy-state-div {
   background-color: '#f3f3f3';
+  opacity: 0.5;
+  border: 2px solid rgb(0, 0, 0, 0.22) !important;
 }

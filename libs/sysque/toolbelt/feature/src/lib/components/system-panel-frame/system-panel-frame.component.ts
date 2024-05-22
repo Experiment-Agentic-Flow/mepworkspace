@@ -541,6 +541,7 @@ export class SystemPanelFrameComponent implements OnInit {
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        this.fittingsList = this.dockedState.fittingList;
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.clearFittingsAndCategories();
