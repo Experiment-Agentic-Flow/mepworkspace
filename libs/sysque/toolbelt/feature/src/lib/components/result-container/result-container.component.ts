@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -16,6 +16,7 @@ import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-result-container',
@@ -77,7 +78,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -103,15 +104,81 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     [AddToSystemReturnCodes.JunctionBox, GlobalConstants.JUNCTION_BOX],
     [AddToSystemReturnCodes.BuildingLayoutFamily, GlobalConstants.BUILDING_LAYOUT_FAMILY],
   ]);
-  component: { descriptionInstance: string; descriptionType: string; id: string; isDefault: false; displayPosition: string; image: string; isDisabled: false; tooltipItems: any[]; name: string; fittingType: string; connectors: string; shape: string; lengthTooltip: string; manufacturer: string; sizeRange: string; serviceType: string; serviceColor: string; bendRadius: string; leadLength: string; angle: string; category: string; unit: string; spacing: string; distFromFittings: string; distFromCouplings: string; distFromBeam: string; diameter: string; depth: string; width: string; errorRodLength: string; errorHangerColor: string; rodDiameter: string; noOverride: false; itemType: string; isEditViewSettings: false; isHanger: string; isSysQueConnectOn: false; offSetType: string; bendType: string; defaultFor: string; position: string; specId: string; imageDescriptionType: ImageDescriptionType.IDS; itemPath: string; systemName: string; isFromEdit: false; isFromDuplicate: false; electricalType: string; isClearence: false; partType: string; isWall: false; connectorCount: number; serviceTypeColor: string; lineWeight: string; linePattern: string; length: string; serviceTypes: any[]; supportDiscipline: string; parameters: any; oldMaterial: string; csvName: string; };
+  component: {
+    descriptionInstance: string;
+    descriptionType: string;
+    id: string;
+    isDefault: false;
+    displayPosition: string;
+    image: string;
+    isDisabled: false;
+    tooltipItems: any[];
+    name: string;
+    fittingType: string;
+    connectors: string;
+    shape: string;
+    lengthTooltip: string;
+    manufacturer: string;
+    sizeRange: string;
+    serviceType: string;
+    serviceColor: string;
+    bendRadius: string;
+    leadLength: string;
+    angle: string;
+    category: string;
+    unit: string;
+    spacing: string;
+    distFromFittings: string;
+    distFromCouplings: string;
+    distFromBeam: string;
+    diameter: string;
+    depth: string;
+    width: string;
+    errorRodLength: string;
+    errorHangerColor: string;
+    rodDiameter: string;
+    noOverride: false;
+    itemType: string;
+    isEditViewSettings: false;
+    isHanger: string;
+    isSysQueConnectOn: false;
+    offSetType: string;
+    bendType: string;
+    defaultFor: string;
+    position: string;
+    specId: string;
+    imageDescriptionType: ImageDescriptionType.IDS;
+    itemPath: string;
+    systemName: string;
+    isFromEdit: false;
+    isFromDuplicate: false;
+    electricalType: string;
+    isClearence: false;
+    partType: string;
+    isWall: false;
+    connectorCount: number;
+    serviceTypeColor: string;
+    lineWeight: string;
+    linePattern: string;
+    length: string;
+    serviceTypes: any[];
+    supportDiscipline: string;
+    parameters: any;
+    oldMaterial: string;
+    csvName: string;
+  };
 
   constructor(
-    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade) { }
+    @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
+    private sysqueStateService: SysQueStateService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.subscribeToLocalStorageUpdates();
     this.subscribeToLastCurateSearchQuery();
     this.subscribeToSelectorChanges();
+
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.resultContainerFacade.notifySelectorChange$.subscribe((data) => {
       this.selectedTab = data;
@@ -175,7 +242,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   itemClick(item: ResultInformation) {
-    this.addFittingState = this.resultContainerFacade.getLocalStorageItem(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.addFittingState = this.sysqueStateService.getElectricalState();
     let isCustomContent: string = '';
 
     const itemInfo: ResultItemInformation = {
@@ -220,10 +287,13 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     if (result === 0) {
       const itemToAdd = this.setItemProperties();
       this.addFittingState.fittingList.push(itemToAdd);
-      this.resultContainerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+      this.sysqueStateService.updateProperty('fittingList', this.addFittingState.fittingList);
+      this.sysqueStateService.setElectricalState(this.addFittingState);
+      // this.resultContainerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
     } else {
       this.getWarningMessage(result);
     }
+    localStorage.removeItem(GlobalConstants.ADD_FITTING_INFO);
   }
 
   getWarningMessage(result: number) {
@@ -277,7 +347,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     return itemAdedd;
   }
