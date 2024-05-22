@@ -99,6 +99,7 @@ import { ConduitHangerAttributesComponent } from './components/conduit-hanger/co
 import { AddProjectParameterComponent } from './components/add-project-parameter/add-project-parameter.component';
 import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
 import { ConduitFamilyInformation } from './components/add-family-information/conduit-family-information/conduit-family-information.component';
+import { JunctionBoxFamilyInformation } from './components/add-family-information/junction-box-family-information/junction-box-family-information.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -198,7 +199,8 @@ import { ConduitFamilyInformation } from './components/add-family-information/co
     ConduitHangerAttributesComponent,
     AddProjectParameterComponent,
     ImportSystemsComponent,
-    ConduitFamilyInformation
+    ConduitFamilyInformation,
+    JunctionBoxFamilyInformation
   ],
   exports: [
     ShiftSegmentComponent,

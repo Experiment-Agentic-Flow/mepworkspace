@@ -27,4 +27,8 @@ export class DockableReceiveController {
     public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
         this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
     }
+
+    public JunctionBoxFamilyInformationResult(response: FamilyInformationItem): void {
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+    }
 }

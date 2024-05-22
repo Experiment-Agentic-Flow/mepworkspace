@@ -25,6 +25,7 @@ export class GlobalConstants {
   public static SPECIFICATION_SETTINGS_DIALOG: string = 'Specification Settings';
   public static CABLE_TRAY_FAMILY_INFORMATION_DIALOG: string = 'Cable Tray Family Information';
   public static CONDUIT_FAMILY_INFORMATION_DIALOG: string = 'Conduit Family Information';
+  public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG: string = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG: string = 'Field Fab Family Information';
   public static SYSTEM_MANAGER_DIALOG: string = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG: string = 'Electrical Settings';
@@ -188,7 +189,7 @@ export class GlobalConstants {
   public static CONDUIT_NAME_LABEL: string = 'Conduit Name';
   public static MANUFACTURER_LABEL: string = 'Manufacturer';
   public static MATERIAL_LABEL: string = 'Material';
-  public static ADDED_WIRE_LENGTH_LABEL = 'Added Wire Length';
+  public static ADDED_WIRE_LENGTH_LABEL = 'Additional Wire Length';
   public static ID_LABEL: string = 'Id';
   public static LENGTH_LABEL: string = 'Length';
   public static SERVICE_TYPE_LABEL: string = 'Service Type';
@@ -618,6 +619,7 @@ export const dialogMap = new Map<string, string>([
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
