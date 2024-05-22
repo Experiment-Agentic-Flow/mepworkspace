@@ -13,7 +13,7 @@ export class ManageProjectService {
   createProjectForm(): FormGroup {
     this.projectForm = this.formBuilder.group({
       id: [],
-      projectName: ['', [this.whitespaceValidator]],
+      projectName: ['', [this.whitespaceValidator, this.projectNameValidator]],
       projectDescription: [],
       startDate: [],
       endDate: [],
@@ -53,5 +53,17 @@ export class ManageProjectService {
     const value = control?.value?.toString() || '';
     const isEmpty = value.trim() === '';
     return isEmpty ? { whitespace: true } : null;
+  }
+
+  projectNameValidator(control: AbstractControl) {
+    const controlValue = (control?.value?.toString() || '').trim();
+    const isWhitespace = controlValue.length === 0;
+    const hasInvalidCharacters = /[/:*?"<>|]/.test(controlValue);
+
+    if (!isWhitespace && hasInvalidCharacters) {
+      return { invalidProjectName: true };
+    }
+
+    return null;
   }
 }
