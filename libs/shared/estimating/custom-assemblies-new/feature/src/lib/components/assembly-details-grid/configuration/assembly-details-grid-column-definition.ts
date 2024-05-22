@@ -71,7 +71,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0.01, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0.01 },
       width: 90,
       customCellTemplate: {
         templateName: 'frequencyCellTemplate',
@@ -82,7 +82,7 @@ export class AssemblyDetailsGridColumnDefinition {
           min: 0.01,
           max: 999.99,
           message: this.translocoService.translate(
-            'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
+            'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage'
           ),
         }),
       ],
@@ -97,7 +97,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0},
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -115,7 +115,7 @@ export class AssemblyDetailsGridColumnDefinition {
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
-      editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+      editorOptions: { format: '#0.00', step: 0},
       width: 90,
       customCellTemplate: {
         templateName: 'quantityCellTemplate',
@@ -147,13 +147,12 @@ export class AssemblyDetailsGridColumnDefinition {
         min: 0.01,
         max: 999.99,
         message: this.translocoService.translate(
-          'assemblies.assemblyDetailsGrid.assemblyHowOftenMessage'
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage'
         ),
       }));
 
     return validationRules;
   }
-
 
   validateQuantity(eventArg): boolean {
     return eventArg.value > 0;
