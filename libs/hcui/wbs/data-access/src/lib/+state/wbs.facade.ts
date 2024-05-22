@@ -132,7 +132,7 @@ export class WbsFacade {
     );
   }
 
-  //get the company categories based on the customer trees  
+  //the customer trees are searched in the wbsReferenceData list and the region and industry are mapped to be displayed in the company-wbs grid
   getCompanyCategoriesWithoutTier(region: WbsRegion, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
