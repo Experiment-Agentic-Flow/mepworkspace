@@ -13,6 +13,7 @@ import { AssemblyItemUi, AssemblyItemUpdate, CalculationBaseType } from '@hcwork
 import { AssemblyDetailsGridColumnDefinition } from '../configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from '../configuration/assembly-details-grid-config';
 import { featureScopeName } from '../../../transloco.scope';
+import { Constants } from '../../../util/constants';
 
 @Component({
   selector: 'mep-assembly-details-grid-new',
@@ -30,6 +31,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
   unsubscribe$ = new Subject<void>();
+
   private selectedRow = new BehaviorSubject<AssemblyItemUi>(undefined);
   private assemblyItems: AssemblyItemUi[] = [];
   private currentSelection: AssemblyItemUi[];
@@ -148,18 +150,18 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
-    if (event.rowType === 'data' && event.column.dataField === 'frequency') {
+    if (event.rowType === 'data' && event.column.dataField === Constants.FREQUENCY) {
       if (event.data.calculationBase === CalculationBaseType.Absolute) {
-        event.cellElement.classList.add('read-only-cell');
+        event.cellElement.classList.add(Constants.READ_ONLY_CELL);
       } else {
-        event.cellElement.classList.remove('read-only-cell');
+        event.cellElement.classList.remove(Constants.READ_ONLY_CELL);
       }
     }
   }
 
   //Prevent the user from editing the frequency cell when the calculation base is Absolute
   onEditingStart(event) {
-    if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === "frequency") {
+    if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === Constants.FREQUENCY) {
       event.cancel = true;
     }
   }

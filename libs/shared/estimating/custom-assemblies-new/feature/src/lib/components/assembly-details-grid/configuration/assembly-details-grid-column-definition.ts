@@ -4,6 +4,7 @@ import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOption
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
+import { Constants } from '../../../util/constants';
 
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
@@ -24,7 +25,7 @@ export class AssemblyDetailsGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'size',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.size'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
@@ -34,7 +35,7 @@ export class AssemblyDetailsGridColumnDefinition {
   baseOld = createColumnOptions({
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowSorting: false,
     allowResizing: false,
     allowSearch: false,
@@ -65,7 +66,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get frequency(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'frequency',
+      dataField: Constants.FREQUENCY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
       allowResizing: false,
       allowSorting: false,
@@ -91,7 +92,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get quantityOld(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quantity',
+      dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
       allowResizing: false,
       allowSorting: false,
@@ -109,7 +110,7 @@ export class AssemblyDetailsGridColumnDefinition {
 
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'quantity',
+      dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
       allowResizing: false,
       allowSorting: false,
