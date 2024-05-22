@@ -29,7 +29,7 @@ export class CloseoutEffects {
       fetch({
         run: (action: CloseoutActions.LoadLabor, state: any) => {
           const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getLabor(stateEstimate.selectedId).pipe(
+          return this.closeoutService.getLabor(stateEstimate.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.LaborLoaded(data);
             })
@@ -51,7 +51,7 @@ export class CloseoutEffects {
       fetch({
         run: (action: CloseoutActions.LoadTotalLabor, state: any) => {
           const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
+          return this.closeoutService.getTotalLabor(stateEstimate.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.TotalLaborLoaded(data);
             })
@@ -73,7 +73,7 @@ export class CloseoutEffects {
       fetch({
         run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
           const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedId, action.payload).pipe(
+          return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedEstimate.id, action.payload).pipe(
             map((data) => {
               return new CloseoutActions.TotalLaborLoaded(data);
             })
@@ -95,7 +95,7 @@ export class CloseoutEffects {
       pessimisticUpdate({
         run: (action: CloseoutActions.CreateLaborPayloadModel, state: any) => {
           const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-          action.payload.estimateId = stateEstimates.selectedId;
+          action.payload.estimateId = stateEstimates.selectedEstimate.id;
           return this.closeoutService
             .saveLabor(action.payload)
             .pipe(
@@ -122,7 +122,7 @@ export class CloseoutEffects {
         run: (action: CloseoutActions.StartLabor, state: any) => {
           const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
           const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-          payload.estimateId = stateEstimates.selectedId;
+          payload.estimateId = stateEstimates.selectedEstimate.id;
           switch (action.payload) {
             case LaborSection.Direct: {
               payload.directStarted = true;
@@ -161,7 +161,7 @@ export class CloseoutEffects {
       withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadEquipment, state: any) => {
-          return this.closeoutService.getEquipment(state.estimates.selectedId).pipe(
+          return this.closeoutService.getEquipment(state.estimates.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.EquipmentLoaded(data);
             })
@@ -183,7 +183,7 @@ export class CloseoutEffects {
       pessimisticUpdate({
         run: (action: CloseoutActions.CreateEquipmentPayloadModel, state: any) => {
           const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-          action.payload.estimateId = stateEstimates.selectedId;
+          action.payload.estimateId = stateEstimates.selectedEstimate.id;
           return this.closeoutService
             .saveEquipment(action.payload)
             .pipe(
@@ -210,7 +210,7 @@ export class CloseoutEffects {
       withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
-          return this.closeoutService.getGeneralExpense(state.estimates.selectedId).pipe(
+          return this.closeoutService.getGeneralExpense(state.estimates.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.GeneralExpenseLoaded(data);
             })
@@ -232,7 +232,7 @@ export class CloseoutEffects {
       pessimisticUpdate({
         run: (action: CloseoutActions.CreateGeneralExpensePayloadModel, state: any) => {
           const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-          action.payload.estimateId = stateEstimates.selectedId;
+          action.payload.estimateId = stateEstimates.selectedEstimate.id;
           return this.closeoutService
             .saveGeneralExpense(action.payload)
             .pipe(
@@ -260,7 +260,7 @@ export class CloseoutEffects {
       fetch({
         run: (action: CloseoutActions.LoadSub, state: any) => {
           const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getSub(stateEstimate.selectedId).pipe(
+          return this.closeoutService.getSub(stateEstimate.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.SubLoaded(data);
             })
@@ -282,7 +282,7 @@ export class CloseoutEffects {
       pessimisticUpdate({
         run: (action: CloseoutActions.CreateSubPayloadModel, state: any) => {
           const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
-          action.payload.estimateId = stateEstimates.selectedId;
+          action.payload.estimateId = stateEstimates.selectedEstimate.id;
           return this.closeoutService
             .saveSub(action.payload)
             .pipe(
@@ -372,7 +372,7 @@ export class CloseoutEffects {
       withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadFinalPricing, state: any) => {
-          return this.closeoutService.getFinalPricing(state.estimates.selectedId).pipe(
+          return this.closeoutService.getFinalPricing(state.estimates.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.FinalPricingLoaded(data);
             })
@@ -578,7 +578,7 @@ export class CloseoutEffects {
       withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadBreakdown, state: any) => {
-          return this.closeoutService.getBreakdown(state.estimates.selectedId).pipe(
+          return this.closeoutService.getBreakdown(state.estimates.selectedEstimate.id).pipe(
             map((data) => {
               return new CloseoutActions.BreakdownLoaded(data);
             })

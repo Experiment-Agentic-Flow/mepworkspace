@@ -334,6 +334,9 @@
       "@hcworkspace/shared/content/provider/topaz/discovery/util": [
         "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
       ],
+      "@hcworkspace/shared/content/provider/topaz/tokens": [
+        "libs/shared/content/provider/topaz/tokens.ts"
+      ],
       "@hcworkspace/shared/content/unified-search/data-access": [
         "libs/shared/content/unified-search/data-access/src/index.ts"
       ],

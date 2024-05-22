@@ -42,7 +42,7 @@ export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, 
 
 export const selectIsClearance = createSelector(selectElectricalToolBeltState, (state) => state.isClearanceUpdated);
 
-export const selectOnlyFitting = createSelector(selectElectricalToolBeltState, (state) => state.updated);
+export const selectOnlyFitting = createSelector(selectElectricalToolBeltState, (state) => state.isProcessFittingsOnly);
 
 export const selectInvalidShortcut = createSelector(selectElectricalToolBeltState, (state) => state.invalidShortcut);
 

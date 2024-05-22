@@ -15,6 +15,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -52,7 +53,10 @@ export class DataInitializerService {
   }
 
   InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, category]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+      systemName,
+      category,
+    ]);
     return of(result as Item[]);
   }
 
@@ -60,20 +64,19 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
     return of(result);
   }
-  
 
   getCircuitList(projectName: string, panelName: string) {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);
     return of(result as string[]);
   }
-  
+
   InitializeProjectList(): Observable<string[]> {
     const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList);
     return of(result as string[]);
   }
 
   InitializeWireList(projectName: string, categoryName: string) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName,categoryName]);
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
     return of(result as string[]);
   }
 
@@ -96,14 +99,14 @@ export class DataInitializerService {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
     return of({ value: result });
   }
-  
+
   updateClearance(systemName: string, isChecked: boolean) {
     const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
     return of({ value: result });
   }
 
-  updateOnlyFitting(categoryName: string, isChecked: boolean) {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsOnlyFitting, [categoryName, isChecked]);
-    return of({ value: result });
+  public onProcessFittingsOnly(categoryName: string, isChecked: boolean): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.ProcessFittingsOnly, [isChecked, categoryName]);
+    return of('OK');
   }
 }

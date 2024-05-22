@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClientModule } from "@angular/common/http"
+import { HttpClientModule } from '@angular/common/http';
 
 import { EstimatesConfig } from '../config/estimate.config';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
@@ -8,7 +8,13 @@ import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  MeasurementSystem,
+  EstimateStatus,
+  SubJob,
+  LaborUnits,
+  PhysicalDrawing,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 const estimateURI = 'https://dev-estimateDataTest';
@@ -29,7 +35,7 @@ describe(EstimateService.name, () => {
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
     availableLaborUnits: LaborUnits[],
-    priceUpdateAvailable: Boolean,
+    priceUpdateAvailable: boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
     currency: Currency,
@@ -39,10 +45,11 @@ describe(EstimateService.name, () => {
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,
+    projectName: string,
     firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
-    subJobs?: SubJob[],
+    subJobs?: SubJob[]
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -67,16 +74,19 @@ describe(EstimateService.name, () => {
     status,
     contentLanguage,
     isModelBased,
+    projectName,
     firstDrawingRotation,
     firstDrawingThumbUri,
     version,
     subJobs,
   });
 
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [HttpClientModule, HttpClientTestingModule],
-    providers: [{ provide: ESTIMATE_DATA_BASE_URI, useFactory: () => estimateURI }]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [HttpClientModule, HttpClientTestingModule],
+      providers: [{ provide: ESTIMATE_DATA_BASE_URI, useFactory: () => estimateURI }],
+    })
+  );
 
   it('should be created', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
@@ -88,10 +98,71 @@ describe(EstimateService.name, () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const estimates = [estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), estimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])];
-    service.get().subscribe(result => {
+    const estimates = [
+      estimate(
+        '1',
+        'test',
+        'ABC',
+        new Date(),
+        new Date(),
+        'something',
+        false,
+        '1',
+        '1',
+        new Date(),
+        null,
+        null,
+        [],
+        false,
+        new Date(),
+        [],
+        null,
+        false,
+        null,
+        null,
+        null,
+        '',
+        false,
+        'projectName',
+        1,
+        '',
+        1,
+        []
+      ),
+      estimate(
+        '2',
+        'test 1',
+        'XYZ',
+        new Date(),
+        new Date(),
+        'something',
+        false,
+        '2',
+        '1',
+        new Date(),
+        null,
+        null,
+        [],
+        false,
+        new Date(),
+        [],
+        null,
+        false,
+        null,
+        null,
+        null,
+        '',
+        false,
+        'projectName',
+        1,
+        '',
+        1,
+        []
+      ),
+    ];
+    service.get().subscribe((result) => {
       results.push(result);
-    })
+    });
 
     const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/list`);
     testRequest.flush(estimates);
@@ -108,17 +179,46 @@ describe(EstimateService.name, () => {
     expect(testRequest.request.headers.get('Content-Type')).toEqual('application/json');
     expect(testRequest.request.headers.get('X-Application')).toEqual('EstimationConstruct');
     expect(testRequest.request.headers.get('Accept-Language')).toEqual('en-US');
-  })
+  });
 
   it('should check getById', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const results = [];
-    const est = estimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
-    service.getById('1').subscribe(result => {
+    const est = estimate(
+      '1',
+      'test',
+      'ABC',
+      new Date(),
+      new Date(),
+      'something',
+      false,
+      '1',
+      '1',
+      new Date(),
+      null,
+      null,
+      [],
+      false,
+      new Date(),
+      [],
+      null,
+      false,
+      null,
+      null,
+      null,
+      '',
+      false,
+      'projectName',
+      1,
+      '',
+      1,
+      []
+    );
+    service.getById('1').subscribe((result) => {
       results.push(result);
-    })
+    });
 
     const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
     testRequest.flush(est);
@@ -138,13 +238,15 @@ describe(EstimateService.name, () => {
   it('should check add', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
+    spyOn(localStorage, 'getItem')
+      .withArgs('languageId')
+      .and.returnValue('nl' as any);
 
     const results = [];
     const est = new CreateMEPEstimateDto('user', 'test');
-    service.add(est).subscribe(result => {
+    service.add(est).subscribe((result) => {
       results.push(result);
-    })
+    });
 
     const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
     testRequest.flush(est);
@@ -161,12 +263,14 @@ describe(EstimateService.name, () => {
   it('should check delete', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
+    spyOn(localStorage, 'getItem')
+      .withArgs('languageId')
+      .and.returnValue('nl' as any);
 
     const results = [];
-    service.delete('1').subscribe(result => {
+    service.delete('1').subscribe((result) => {
       results.push(result);
-    })
+    });
 
     const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate/1`);
     testRequest.flush({ isDeleted: true });
@@ -182,13 +286,44 @@ describe(EstimateService.name, () => {
   it('should check updated', () => {
     const service: EstimateService = TestBed.inject(EstimateService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(localStorage, 'getItem').withArgs('languageId').and.returnValue('nl' as any)
+    spyOn(localStorage, 'getItem')
+      .withArgs('languageId')
+      .and.returnValue('nl' as any);
 
     const results = [];
-    const est = estimate('1', 'code', 'ABC', undefined, undefined, 'customPayload', false, '1', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
-    service.update(est).subscribe(result => {
+    const est = estimate(
+      '1',
+      'code',
+      'ABC',
+      undefined,
+      undefined,
+      'customPayload',
+      false,
+      '1',
+      '1',
+      new Date(),
+      null,
+      null,
+      [],
+      false,
+      new Date(),
+      [],
+      null,
+      false,
+      null,
+      null,
+      null,
+      '',
+      false,
+      'projectName',
+      1,
+      '',
+      1,
+      []
+    );
+    service.update(est).subscribe((result) => {
       results.push(result);
-    })
+    });
 
     const testRequest = httpTestingController.expectOne(`${estimateURI}/estimate`);
     testRequest.flush(est);
@@ -206,11 +341,23 @@ describe(EstimateService.name, () => {
 });
 
 export class EstimateServiceStub {
-  static provide() { return { provide: EstimateService, useFactory: () => new EstimateServiceStub() } }
+  static provide() {
+    return { provide: EstimateService, useFactory: () => new EstimateServiceStub() };
+  }
 
-  get() { return of([]) }
-  getById() { return of(undefined) }
-  add() { return of(undefined) }
-  delete() { return of(true) }
-  update() { return of(true) }
+  get() {
+    return of([]);
+  }
+  getById() {
+    return of(undefined);
+  }
+  add() {
+    return of(undefined);
+  }
+  delete() {
+    return of(true);
+  }
+  update() {
+    return of(true);
+  }
 }
