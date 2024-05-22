@@ -104,7 +104,7 @@ describe('AnnotationObjectInfo', () => {
       { expected: false, isTakeoffType: true },
     ].forEach(({ expected, isTakeoffType, takeoffId }) => {
       it(`should return ${expected} when isTakeoffType is ${isTakeoffType} and takeoffId is ${takeoffId}`, () => {
-        const typeSpy = spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(isTakeoffType);
+        const typeSpy = jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoffType);
         const testObject = <any>{ takeoffId: takeoffId };
 
         const result = annotationObjectInfo.isLinked(testObject);
@@ -334,7 +334,7 @@ describe('AnnotationObjectInfo', () => {
 
   describe('getAbsoluteCoords', function () {
     beforeEach(function () {
-      spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.callFake(
+      jest.spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').mockImplementation(
         () => spyResults.annotationObjectInfo.getAbsoluteCoordsOffset
       );
     });
@@ -408,8 +408,8 @@ describe('AnnotationObjectInfo', () => {
     });
 
     it(`should return false if there is a multi-page link`, () => {
-      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      const multiSpy = spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(true);
+      jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+      const multiSpy = jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(true);
       const clickedObject = { id: 'foo42', groupType: AnnotationGroupType.lengthTakeoff };
       const group = [{ id: 'group1', groupType: AnnotationGroupType.lengthTakeoff }] as Annotation[];
 
@@ -422,8 +422,8 @@ describe('AnnotationObjectInfo', () => {
     describe('clicked object is in a point group or search results', () => {
       [undefined, null].forEach((selectedObjects) => {
         it(`should return false when the selected objects (sub group) is ${selectedObjects}`, () => {
-          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+          jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+          jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
           const clickedObject = { id: 'foo42', groupType: 'pointGroup' };
 
           const result = annotationObjectInfo.supportSplit(clickedObject, [], selectedObjects);
@@ -434,8 +434,8 @@ describe('AnnotationObjectInfo', () => {
 
       ['pointGroup', 'searchResults'].forEach((type) => {
         it(`should return false when splitting ${type} and all points in group are selected`, () => {
-          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+          jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+          jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [
             { id: 'foo42', groupType: type },
@@ -454,8 +454,8 @@ describe('AnnotationObjectInfo', () => {
 
       ['pointGroup', 'searchResults'].forEach((type) => {
         it(`should return true when splitting ${type} and NOT all points in group are selected`, () => {
-          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+          jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+          jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [{ id: 'foo42', groupType: type }];
           const group = [
@@ -476,8 +476,8 @@ describe('AnnotationObjectInfo', () => {
         { position: 'last', objId: 'e5' },
       ].forEach(({ position, objId }) => {
         it(`should return false if splitting on ${position} point in line`, () => {
-          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+          jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+          jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
 
           const clickedObject = { id: objId, groupType: AnnotationGroupType.lengthTakeoff, type: 'circle' };
           const selectedObjects = [clickedObject];
@@ -503,8 +503,8 @@ describe('AnnotationObjectInfo', () => {
         { description: 'point', objType: 'circle', objId: 'e5', isIsometric: false },
       ].forEach(({ description, objType, objId, isIsometric }) => {
         it(`should return ${!isIsometric} if splitting on ${description} and isIsometric is ${isIsometric}`, () => {
-          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-          spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+          jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+          jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
 
           const clickedObject = {
             id: objId,
@@ -533,8 +533,8 @@ describe('AnnotationObjectInfo', () => {
 
     describe('clicked object has unknown group type', () => {
       it(`should return false`, () => {
-        spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-        spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+        jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+        jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
         const clickedObject = { id: 'foo42', groupType: 'mahnahmahnah' };
         const selectedObjects = [{ id: 'foo42', groupType: 'mahnahmahnah' }];
         const group = [
@@ -561,15 +561,15 @@ describe('AnnotationObjectInfo', () => {
     });
 
     it('should return false if valid group input and haveNonPendingMultiDrawingLink returns true', () => {
-      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(true);
+      jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+      jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(true);
       const result = annotationObjectInfo.supportMerge([{}]);
       expect(result).toEqual(false);
     });
 
     it('should return false if valid group input but an object with incorrect group type exists', () => {
-      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+      jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+      jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
       const result = annotationObjectInfo.supportMerge([
         { groupType: AnnotationGroupType.polygonWorkspace },
         { groupType: AnnotationGroupType.lengthTakeoff },
@@ -579,8 +579,8 @@ describe('AnnotationObjectInfo', () => {
     });
 
     it('should return true if valid group input and only objects with valid group types exist', () => {
-      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
-      spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').and.returnValue(false);
+      jest.spyOn(AnnotationObjectInfo.prototype, 'isLinked').mockReturnValue(false);
+      jest.spyOn(annotationObjectInfo, 'haveNonPendingMultiDrawingLink').mockReturnValue(false);
       const result = annotationObjectInfo.supportMerge([
         { groupType: AnnotationGroupType.autoCountTakeoff },
         { groupType: AnnotationGroupType.lengthTakeoff },
@@ -741,12 +741,13 @@ describe('AnnotationObjectInfo', () => {
       it('should call canBeLinkedWithEstimating()', () => {
         const groupType = AnnotationGroupType.lengthTakeoff;
         const annotationGroup = { annotations: [{ groupType }] } as AnnotationGroup;
-        spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').and.returnValue(expectedResult);
+        jest.spyOn(annotationObjectInfo, 'canBeLinkedWithEstimating').mockReturnValue(expectedResult);
 
         const result = annotationObjectInfo.canGroupBeLinkedWithEstimating(annotationGroup, groupType);
 
         expect(result).toBe(expectedResult);
-        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledOnceWith(
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledTimes(1);
+        expect(annotationObjectInfo.canBeLinkedWithEstimating).toHaveBeenCalledWith(
           annotationGroup.annotations[0],
           groupType
         );
@@ -754,3 +755,4 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 });
+

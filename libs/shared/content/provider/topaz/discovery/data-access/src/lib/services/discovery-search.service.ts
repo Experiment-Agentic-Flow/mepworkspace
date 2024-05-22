@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ClassificationsResponse, SearchResponse } from '@hcworkspace/shared/content/provider/model';
 import {
   DiscoveryItemResponse,
@@ -7,18 +7,18 @@ import {
   DiscoverySearchFilter,
   TopazMultipleItemResponse,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { DiscoveryDataAccessConfig } from '../config/discovery-data-access.config';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DiscoverySearchService {
-  constructor(private config: DiscoveryDataAccessConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(TOPAZ_DISCOVERY_URI) private topazDiscoveryURI, private httpClient: HttpClient) {}
 
   componentClassifications(classification: string, pageSize: number, searchOptions: DiscoverySearchFilter) {
-    const url = `${this.config.topazDiscoveryURI}/discovery/v3/productClassifications?classifyBy=${classification}&pageSize=${pageSize}`;
+    const url = `${this.topazDiscoveryURI}/v3/productClassifications?classifyBy=${classification}&pageSize=${pageSize}`;
     return this.httpClient.post<ClassificationsResponse>(url, searchOptions);
   }
 
@@ -28,7 +28,7 @@ export class DiscoverySearchService {
     searchOptions: DiscoverySearchFilter
   ): Observable<SearchResponse<DiscoveryItemResponse>> {
     pageSize = pageSize > 100 ? 100 : pageSize;
-    const url = `${this.config.topazDiscoveryURI}/discovery/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    const url = `${this.topazDiscoveryURI}/v3/componentSearches?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.httpClient.post<SearchResponse<DiscoveryItemResponse>>(url, searchOptions);
   }
 
@@ -36,17 +36,17 @@ export class DiscoverySearchService {
     fields: Array<string>,
     searchOptions: DiscoverySearchFilter
   ): Observable<DiscoveryResultFilterResponse> {
-    const url = `${this.config.topazDiscoveryURI}/discovery/v3/componentFilters?fields=${fields}`;
+    const url = `${this.topazDiscoveryURI}/v3/componentFilters?fields=${fields}`;
     return this.httpClient.post<DiscoveryResultFilterResponse>(url, searchOptions);
   }
 
   getItemDetails(itemId: string): Observable<DiscoveryItemResponse> {
-    return this.httpClient.get<DiscoveryItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components/${itemId}`);
+    return this.httpClient.get<DiscoveryItemResponse>(`${this.topazDiscoveryURI}/v3/Components/${itemId}`);
   }
 
   getMultipleItemsDetails(itemIds: string[]): Observable<DiscoveryItemResponse[]> {
     return this.httpClient
-      .post<TopazMultipleItemResponse>(`${this.config.topazDiscoveryURI}/discovery/v3/Components`, { ComponentIds: itemIds })
+      .post<TopazMultipleItemResponse>(`${this.topazDiscoveryURI}/v3/Components`, { ComponentIds: itemIds })
       .pipe(map((multiItemResponse) => multiItemResponse.items));
   }
 
