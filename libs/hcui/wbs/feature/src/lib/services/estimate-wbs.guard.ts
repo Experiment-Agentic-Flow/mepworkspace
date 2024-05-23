@@ -50,7 +50,7 @@ export class EstimateWbsGuard {
         const isEstimateWithCompanyEstimateWbs =
           estimate &&
           hcuiEstimate.workBreakdownTreeList &&
-          hcuiEstimate.workBreakdownTreeList.some((wbs) => companyWbsList.some((cWbs) => cWbs.id == wbs.id));
+          hcuiEstimate.workBreakdownTreeList.some((wbs) => companyWbsList.some((cWbs) => cWbs.id === wbs.id));
         if (isEstimateWithCompanyEstimateWbs ) {
           return this.buildTree(next.data?.estimateWbsGuard?.redirectTo);
         }
