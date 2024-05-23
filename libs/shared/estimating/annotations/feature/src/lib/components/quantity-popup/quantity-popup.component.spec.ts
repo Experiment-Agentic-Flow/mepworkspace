@@ -58,7 +58,7 @@ describe('QuantityPopupComponent', () => {
 
   describe('ngOnChanges()', () => {
     it('should call createQuantityForm', () => {
-      spyOn(component, 'createQuantityForm').and.callThrough();
+      jest.spyOn(component, 'createQuantityForm');
       component.ngOnChanges();
 
       expect(component.createQuantityForm).toHaveBeenCalled();
@@ -67,7 +67,7 @@ describe('QuantityPopupComponent', () => {
 
   describe('onSubmit()', () => {
     it('should emit value of the input control', () => {
-      spyOn(component.quantitySubmitted, 'emit');
+      jest.spyOn(component.quantitySubmitted, 'emit');
       component.quantityForm.controls['quantity'].setValue(12);
       component.onSave();
 
@@ -75,7 +75,7 @@ describe('QuantityPopupComponent', () => {
     });
 
     it('should not emit, if value of the input control is empty', () => {
-      spyOn(component.quantitySubmitted, 'emit');
+      jest.spyOn(component.quantitySubmitted, 'emit');
       component.quantityForm.controls['quantity'].setValue('');
       component.onSave();
 
@@ -85,7 +85,7 @@ describe('QuantityPopupComponent', () => {
 
   describe('cancel()', () => {
     it('should emit quantityCanceled on cancel', () => {
-      spyOn(component.quantityCanceled, 'emit');
+      jest.spyOn(component.quantityCanceled, 'emit');
       component.quantityForm.controls['quantity'].setValue(25);
       component.cancel();
 

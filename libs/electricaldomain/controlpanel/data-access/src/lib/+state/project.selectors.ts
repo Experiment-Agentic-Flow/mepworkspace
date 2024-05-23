@@ -7,6 +7,7 @@ export const getProjectState = createFeatureSelector<ProjectState>(PROJECT_FEATU
 
 export const fetchedProjectId = createSelector(getProjectState, (state: ProjectState) => state.projectId);
 export const fetchedProject = createSelector(getProjectState, (state: ProjectState) => state.project);
+export const fetchedMyProjects = createSelector(getProjectState, (state: ProjectState) => state.myProjectIds);
 
 export const fetchedNetworkCalculations = createSelector(getProjectState, (state: ProjectState) => state.projectCalculation?.NetworkCalculations);
 export const isLoaded = createSelector(getProjectState, (state: ProjectState) => state.loaded);
