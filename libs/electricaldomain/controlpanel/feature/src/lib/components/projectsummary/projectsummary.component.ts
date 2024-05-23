@@ -139,7 +139,9 @@ export class NetworkSummary{
       let component1 = componentDictionary[connection.Component1Id] as ViewComponent;
       let component2 = componentDictionary[connection.Component2Id] as ViewComponent;
 
-      //TODO handle if component1 or component2 don't exist
+      if (component1 === undefined || component2 === undefined){
+        return;
+      }
 
       let network1 = NetworkSummary.findContainingNetwork(result, component1.Id!);
       let network2 = NetworkSummary.findContainingNetwork(result, component2.Id!);

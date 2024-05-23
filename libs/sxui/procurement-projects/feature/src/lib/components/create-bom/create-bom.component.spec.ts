@@ -191,12 +191,11 @@ describe('CreateBomComponent', () => {
       component.createBomForm.patchValue({ bomFormat: 'Accubid Classic' });
       component.createBomForm.patchValue({ assignToProject: '1234' });
       component.createBomForm.patchValue({ costCode: 'Cost Code' });
-
-      component.submit();
     });
 
     it('the bom definition should be succesfully created and dialog closed', () => {
       const closeDialogSpy = spyOn<any>(component, 'closeDialog');
+      component.submit();
       component.showSpinner = true;
       isCreatedBomDefinitionSuccessSubject.next(true);
 
@@ -226,6 +225,7 @@ describe('CreateBomComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const closeDialogSpy = spyOn<any>(component, 'closeDialog');
 
+      component.submit();
       spyOn(translocoService, 'translateObject')
         .withArgs('procurementProjects.createBomFailure' as any, { bomName: 'name' } as any)
         .and.returnValue(<any>'The BOM name was not successfully created');
@@ -251,6 +251,31 @@ describe('CreateBomComponent', () => {
 
       expect(component.showSpinner).toEqual(false);
       expect(toastService.error).toHaveBeenCalledWith('The BOM name was not successfully created', null, 4000);
+      expect(closeDialogSpy).toHaveBeenCalledTimes(0);
+    });
+
+    it('the bom definition should display empty file error message without closing the dialog', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const closeDialogSpy = spyOn<any>(component, 'closeDialog');
+
+      spyOn(translocoService, 'translateObject')
+        .withArgs('procurementProjects.createBomDialog.emptyFile' as any,)
+        .and.returnValue(<any>'The file is empty');
+
+      let event = <any>{
+        value: [{ name: 'fileName', size: 0 }],
+      };
+
+      component.uploadFile(event);
+      expect(component.file.name).toEqual('fileName');
+      expect(component.file.size).toEqual(0);
+      component.submit();
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.createBomDefinition).toHaveBeenCalledTimes(0);
+      expect(component.showSpinner).toEqual(false);
+      expect(toastService.error).toHaveBeenCalledWith('The file is empty');
       expect(closeDialogSpy).toHaveBeenCalledTimes(0);
     });
   });
