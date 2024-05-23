@@ -24,7 +24,6 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -73,7 +72,6 @@ export class ContentProviderFactory {
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
