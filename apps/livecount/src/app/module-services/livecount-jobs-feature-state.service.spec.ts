@@ -18,7 +18,7 @@ describe('LivecountJobsFeatureStateService', () => {
 
   beforeEach(() => {
     estimatesFacade = MockService(EstimatesFacade, {
-      allEstimates$: EMPTY,
+      allEstimatesInfo$: EMPTY,
       isSpinnerVisible$: EMPTY,
     });
 
@@ -67,12 +67,12 @@ describe('LivecountJobsFeatureStateService', () => {
 
   it('should load all estimates', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOn(estimatesFacade, 'loadAll');
+    spyOn(estimatesFacade, 'loadAllEstimatesInfo');
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.loadAllEstimates();
 
-    expect(estimatesFacade.loadAll).toHaveBeenCalled();
+    expect(estimatesFacade.loadAllEstimatesInfo).toHaveBeenCalled();
   });
 
   it('should create Estimate', () => {

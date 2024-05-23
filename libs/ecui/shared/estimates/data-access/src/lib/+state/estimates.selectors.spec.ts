@@ -3,10 +3,15 @@ import { MEPEstimateDto } from '../models/dto/estimate';
 import { EstimateError } from '../models/model';
 import { Currency } from '@hcworkspace/ecui/utils-common';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, EstimateStatus, SubJob, LaborUnits, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import {
+  MeasurementSystem,
+  EstimateStatus,
+  SubJob,
+  LaborUnits,
+  PhysicalDrawing,
+} from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimates Selectors', () => {
-
   let storeState;
 
   const createEstimate = (
@@ -24,7 +29,7 @@ describe('Estimates Selectors', () => {
     measurementSystem: MeasurementSystem,
     laborUnits: LaborUnits,
     availableLaborUnits: LaborUnits[],
-    priceUpdateAvailable: Boolean,
+    priceUpdateAvailable: boolean,
     datePriceUpdateAvailable: Date,
     physicalDrawings: PhysicalDrawing[],
     currency: Currency,
@@ -34,10 +39,11 @@ describe('Estimates Selectors', () => {
     status: EstimateStatus,
     contentLanguage: string,
     isModelBased: boolean,
+    projectName: string,
     firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
-    subJobs?: SubJob[],
+    subJobs?: SubJob[]
   ): MEPEstimateDto => ({
     id,
     name: name || `name-${id}`,
@@ -62,6 +68,7 @@ describe('Estimates Selectors', () => {
     status,
     contentLanguage,
     isModelBased,
+    projectName,
     firstDrawingRotation,
     firstDrawingThumbUri,
     version,
@@ -71,13 +78,74 @@ describe('Estimates Selectors', () => {
   beforeEach(() => {
     storeState = {
       estimates: {
-        estimateList: [createEstimate('1', 'test', 'ABC', new Date(), new Date(), 'something', false, '1', '1', new Date(), MeasurementSystem.MetricScale, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []), createEstimate('2', 'test 1', 'XYZ', new Date(), new Date(), 'something', false, '2', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, [])],
+        estimateList: [
+          createEstimate(
+            '1',
+            'test',
+            'ABC',
+            new Date(),
+            new Date(),
+            'something',
+            false,
+            '1',
+            '1',
+            new Date(),
+            MeasurementSystem.MetricScale,
+            null,
+            [],
+            false,
+            new Date(),
+            [],
+            null,
+            false,
+            null,
+            null,
+            null,
+            '',
+            false,
+            'projectName',
+            1,
+            '',
+            1,
+            []
+          ),
+          createEstimate(
+            '2',
+            'test 1',
+            'XYZ',
+            new Date(),
+            new Date(),
+            'something',
+            false,
+            '2',
+            '1',
+            new Date(),
+            null,
+            null,
+            [],
+            false,
+            new Date(),
+            [],
+            null,
+            false,
+            null,
+            null,
+            null,
+            '',
+            false,
+            'projectName',
+            1,
+            '',
+            1,
+            []
+          ),
+        ],
         error: new EstimateError('add', 'error'),
         loaded: true,
         selectedEstimate: undefined,
         createdEstimateId: undefined,
-        deletedEstimateId: undefined
-      }
+        deletedEstimateId: undefined,
+      },
     };
   });
 
@@ -89,9 +157,9 @@ describe('Estimates Selectors', () => {
     storeState = {
       estimates: {
         ...storeState.estimates,
-        loaded: false
-      }
-    }
+        loaded: false,
+      },
+    };
     results = estimatesQuery.getAllEstimates(storeState);
 
     expect(results.length).toBe(0);
@@ -114,28 +182,57 @@ describe('Estimates Selectors', () => {
     let result = estimatesQuery.getCreatedEstimateId(storeState);
     expect(result).toBeUndefined();
 
-    storeState ={
-      estimates:{
+    storeState = {
+      estimates: {
         ...storeState.estimates,
-        createdEstimateId: '1'
-      }
-    }
+        createdEstimateId: '1',
+      },
+    };
 
     result = estimatesQuery.getCreatedEstimateId(storeState);
     expect(result).toBe('1');
   });
 
   it("getSelectedEstimate() should return the current 'error' storeState", () => {
-    const estimate = createEstimate('1', 'test 2', 'DEF', new Date(), new Date(), 'something', false, '3', '1', new Date(), null, null, [], false, new Date(), [], null, false, null, null, null, '', false, 1, '', 1, []);
+    const estimate = createEstimate(
+      '1',
+      'test 2',
+      'DEF',
+      new Date(),
+      new Date(),
+      'something',
+      false,
+      '3',
+      '1',
+      new Date(),
+      null,
+      null,
+      [],
+      false,
+      new Date(),
+      [],
+      null,
+      false,
+      null,
+      null,
+      null,
+      '',
+      false,
+      'projectName',
+      1,
+      '',
+      1,
+      []
+    );
     let result = estimatesQuery.getSelectedEstimate(storeState);
     expect(result).toBeUndefined();
 
-    storeState ={
-      estimates:{
+    storeState = {
+      estimates: {
         ...storeState.estimates,
-        selectedEstimate: estimate
-      }
-    }
+        selectedEstimate: estimate,
+      },
+    };
 
     result = estimatesQuery.getSelectedEstimate(storeState);
     expect(result).toBe(estimate);
@@ -145,27 +242,27 @@ describe('Estimates Selectors', () => {
     let result = estimatesQuery.getDeletedEstimateId(storeState);
     expect(result).toBeUndefined();
 
-    storeState ={
-      estimates:{
+    storeState = {
+      estimates: {
         ...storeState.estimates,
-        deletedEstimateId: '1'
-      }
-    }
+        deletedEstimateId: '1',
+      },
+    };
 
     result = estimatesQuery.getDeletedEstimateId(storeState);
     expect(result).toBe('1');
   });
 
-  it("getSelectedId() should return the current selectedId storeState", () => {
+  it('getSelectedId() should return the current selectedId storeState', () => {
     let result = estimatesQuery.getSelectedId(storeState);
     expect(result).toBeUndefined();
 
-    storeState ={
-      estimates:{
+    storeState = {
+      estimates: {
         ...storeState.estimates,
-        selectedId: '1'
-      }
-    }
+        selectedId: '1',
+      },
+    };
 
     result = estimatesQuery.getSelectedId(storeState);
     expect(result).toBe('1');
@@ -182,8 +279,8 @@ describe('Estimates Selectors', () => {
       estimates: {
         ...storeState.estimates,
         selectedId: '1',
-      }
-    }
+      },
+    };
     const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
     expect(result).toBe(MeasurementSystem.MetricScale);
   });

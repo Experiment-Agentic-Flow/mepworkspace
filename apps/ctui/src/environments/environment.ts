@@ -37,7 +37,6 @@ export const environment: IEnvironment = {
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_local&response_type=code&redirect_uri=',
   type: 'dev',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
-  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz',
   features: {
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,

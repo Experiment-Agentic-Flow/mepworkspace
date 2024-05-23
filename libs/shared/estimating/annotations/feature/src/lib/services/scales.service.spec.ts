@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -68,38 +68,44 @@ describe('ScalesService', () => {
       stateServiceStub.allCalibratedScales$ = of([]);
     });
 
-    it('should return the new scales', (done) => {
+    it('should return the new scales', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
+      let scales: Scale[] = [];
 
       subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(2);
-        done();
+        scales = e;
       });
+
+      expect(scales.length).toEqual(2);
     });
 
-    it('should return the new scales & drawing scale', (done) => {
+    it('should return the new scales & drawing scale', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
+      let scales: Scale[] = [];
 
       subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(3);
-        done();
+        scales = e;
       });
+
+      expect(scales.length).toEqual(3);
     });
 
-    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', (done) => {
+    it('should return the new scales + calibrated scales when scaleId on the drawing is not set', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: <any>{ id: '132559', name: 'scale-1' } });
 
       const subject = TestBed.inject(ScalesService);
+      let scales: Scale[] = [];
 
       subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(3);
-        done();
+        scales = e;
       });
+
+      expect(scales.length).toEqual(3);
     });
 
     describe('sorting', () => {
@@ -168,7 +174,7 @@ describe('ScalesService', () => {
 
       it('should sort by ascending name if no user customization is found', () => {
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem');
+        jest.spyOn(_localStorage, 'getItem');
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -197,7 +203,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -226,7 +232,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -255,7 +261,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -284,7 +290,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -313,7 +319,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -342,7 +348,7 @@ describe('ScalesService', () => {
           ],
         };
         const _localStorage = Object.getPrototypeOf(localStorage);
-        spyOn(_localStorage, 'getItem').and.returnValue(JSON.stringify(storedGridState));
+        jest.spyOn(_localStorage, 'getItem').mockReturnValue(JSON.stringify(storedGridState));
 
         const subject = TestBed.inject(ScalesService);
         const emits = [];
@@ -462,59 +468,59 @@ describe('ScalesService', () => {
 
   describe('filter by uom', () => {
     const testScalesSortMock = <any[]>[
-      {
-        name: 'Name C',
-        screenLength: 1,
-        screenUnitType: 'Centimeters',
-        drawingLength: 3,
-        drawingUnitType: 'Meters',
-        drawingUoM: { isMetric: true },
-      },
-      {
-        name: 'Name B',
-        screenLength: 4,
-        screenUnitType: 'Inches',
-        drawingLength: 4,
-        drawingUnitType: 'Meters',
-        drawingUoM: { isMetric: true },
-      },
-      {
-        name: 'Name A',
-        screenLength: 3,
-        screenUnitType: 'Centimeters',
-        drawingLength: 2,
-        drawingUnitType: 'Feet',
-        drawingUoM: { isMetric: false },
-      },
-      {
-        name: 'Name D',
-        screenLength: 2,
-        screenUnitType: 'Inches',
-        drawingLength: 1,
-        drawingUnitType: 'Feet',
-        drawingUoM: { isMetric: false },
-      },
+    {
+      name: 'Name C',
+      screenLength: 1,
+      screenUnitType: 'Centimeters',
+      drawingLength: 3,
+      drawingUnitType: 'Meters',
+      drawingUoM: { isMetric: true },
+    },
+    {
+      name: 'Name B',
+      screenLength: 4,
+      screenUnitType: 'Inches',
+      drawingLength: 4,
+      drawingUnitType: 'Meters',
+      drawingUoM: { isMetric: true },
+    },
+    {
+      name: 'Name A',
+      screenLength: 3,
+      screenUnitType: 'Centimeters',
+      drawingLength: 2,
+      drawingUnitType: 'Feet',
+      drawingUoM: { isMetric: false },
+    },
+    {
+      name: 'Name D',
+      screenLength: 2,
+      screenUnitType: 'Inches',
+      drawingLength: 1,
+      drawingUnitType: 'Feet',
+      drawingUoM: { isMetric: false },
+    },
     ];
 
     const testCalibratedScalesMock = <any[]>[
-      {
-        name: 'Calibrated 1',
-        screenLength: 1,
-        screenUnitType: 'Centimeters',
-        drawingLength: 3,
-        drawingUnitType: 'Feet',
-        drawingUoM: { isMetric: false },
-        scaleType: ScaleType.Calibrated,
-      },
-      {
-        name: 'Calibrated 2',
-        screenLength: 4,
-        screenUnitType: 'Inches',
-        drawingLength: 4,
-        drawingUnitType: 'Meters',
-        drawingUoM: { isMetric: true },
-        scaleType: ScaleType.Calibrated,
-      },
+    {
+      name: 'Calibrated 1',
+      screenLength: 1,
+      screenUnitType: 'Centimeters',
+      drawingLength: 3,
+      drawingUnitType: 'Feet',
+      drawingUoM: { isMetric: false },
+      scaleType: ScaleType.Calibrated,
+    },
+    {
+      name: 'Calibrated 2',
+      screenLength: 4,
+      screenUnitType: 'Inches',
+      drawingLength: 4,
+      drawingUnitType: 'Meters',
+      drawingUoM: { isMetric: true },
+      scaleType: ScaleType.Calibrated,
+    },
     ];
 
     beforeEach(() => {
@@ -523,48 +529,50 @@ describe('ScalesService', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{});
     });
 
-    it('should return only the metric scales', (done) => {
+    it('should return only the metric scales', () => {
       stateServiceStub.isMetric$ = of(true);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
-        scale: <any>{ id: '132558', name: 'scale-1', scaleType: ScaleType.NoScale },
+        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: "Meters", scaleType: ScaleType.NoScale },
       });
 
       const subject = TestBed.inject(ScalesService);
+      let scales: Scale[] = [];
 
       subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(4);
-        expect(e.some((scale) => scale.name === 'Name A')).toBe(false);
-        expect(e.some((scale) => scale.name === 'Name B')).toBe(true);
-        expect(e.some((scale) => scale.name === 'Name C')).toBe(true);
-        expect(e.some((scale) => scale.name === 'Name D')).toBe(false);
-        expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(false);
-        expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(true);
-
-        done();
+        scales = e;
       });
+
+      expect(scales.length).toEqual(4);
+      expect(scales.some((scale) => scale.name === 'Name A')).toBe(false);
+      expect(scales.some((scale) => scale.name === 'Name B')).toBe(true);
+      expect(scales.some((scale) => scale.name === 'Name C')).toBe(true);
+      expect(scales.some((scale) => scale.name === 'Name D')).toBe(false);
+      expect(scales.some((scale) => scale.name === 'Calibrated 1')).toBe(false);
+      expect(scales.some((scale) => scale.name === 'Calibrated 2')).toBe(true);
     });
 
-    it('should return only the imperial scales', (done) => {
+    it('should return only the imperial scales', () => {
       stateServiceStub.isMetric$ = of(false);
       stateServiceStub.selectedDrawing$ = of(<any>{
         scaleId: '132558',
-        scale: <any>{ id: '132558', name: 'scale-1', scaleType: ScaleType.NoScale },
+        scale: <any>{ id: '132558', name: 'scale-1', drawingUnitType: "Inches", scaleType: ScaleType.NoScale },
       });
 
       const subject = TestBed.inject(ScalesService);
+      let scales: Scale[] = [];
 
       subject.scales$.subscribe((e) => {
-        expect(e.length).toEqual(4);
-        expect(e.some((scale) => scale.name === 'Name A')).toBe(true);
-        expect(e.some((scale) => scale.name === 'Name B')).toBe(false);
-        expect(e.some((scale) => scale.name === 'Name C')).toBe(false);
-        expect(e.some((scale) => scale.name === 'Name D')).toBe(true);
-        expect(e.some((scale) => scale.name === 'Calibrated 1')).toBe(true);
-        expect(e.some((scale) => scale.name === 'Calibrated 2')).toBe(false);
-
-        done();
+        scales = e;
       });
+
+      expect(scales.length).toEqual(4);
+      expect(scales.some((scale) => scale.name === 'Name A')).toBe(true);
+      expect(scales.some((scale) => scale.name === 'Name B')).toBe(false);
+      expect(scales.some((scale) => scale.name === 'Name C')).toBe(false);
+      expect(scales.some((scale) => scale.name === 'Name D')).toBe(true);
+      expect(scales.some((scale) => scale.name === 'Calibrated 1')).toBe(true);
+      expect(scales.some((scale) => scale.name === 'Calibrated 2')).toBe(false);
     });
   });
 });

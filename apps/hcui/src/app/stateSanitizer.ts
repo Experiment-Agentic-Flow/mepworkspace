@@ -7,7 +7,6 @@ export function stateSanitizer(state: any): any {
     },
     estimates: {
       ...state.estimates,
-      loadedEstimates: undefined,
       allEstimatesInfo: undefined,
     },
     drawings: {

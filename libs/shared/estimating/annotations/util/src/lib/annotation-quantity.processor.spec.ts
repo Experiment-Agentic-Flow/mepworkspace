@@ -17,7 +17,6 @@ describe('AnnotationQuantityProcessor', () => {
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
 
     TestBed.configureTestingModule({
       providers: [{ provide: AnnotationObjectInfo, useValue: annotationObjectInfo }],
@@ -37,7 +36,7 @@ describe('AnnotationQuantityProcessor', () => {
         countedLength: 6,
         totalArea: 0,
       };
-      spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue(mockQuantities);
+      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue(mockQuantities);
       const group = { annotations: [] } as AnnotationGroup;
 
       const result = annotationQuantityProcessor.getGroupQuantities(group);
@@ -97,7 +96,7 @@ describe('AnnotationQuantityProcessor', () => {
       ];
 
       const multiDrawingLink = { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink;
-      (annotationObjectInfo.getValidMultiDrawingLink as jasmine.Spy).and.returnValue(multiDrawingLink);
+      jest.spyOn(annotationObjectInfo, 'getValidMultiDrawingLink').mockReturnValue(multiDrawingLink);
 
       const annotationGroup1 = {
         multiPageId: 'multiPageId',
@@ -176,7 +175,7 @@ describe('AnnotationQuantityProcessor', () => {
 
       const multiDrawingLink = { allCounts: allCounts, linkRevisionId: 'linkId' } as MultiDrawingLink;
 
-      (annotationObjectInfo.getValidMultiDrawingLink as jasmine.Spy).and.returnValue(multiDrawingLink);
+      jest.spyOn(annotationObjectInfo, 'getValidMultiDrawingLink').mockReturnValue(multiDrawingLink);
 
       const annotationGroup = {
         multiPageId: 'multiPageId',
@@ -191,7 +190,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue({
+      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
         totalCount: 5,
         countedCount: 4,
         totalSegments: 7,
@@ -214,7 +213,7 @@ describe('AnnotationQuantityProcessor', () => {
     });
 
     it('should return quantities of currentRun annotations for multi page group that has multilink id but no valid linked annotations', () => {
-      (annotationObjectInfo.getValidMultiDrawingLink as jasmine.Spy).and.returnValue(undefined);
+      jest.spyOn(annotationObjectInfo, 'getValidMultiDrawingLink').mockReturnValue(undefined);
       const annotationGroup = {
         multiPageId: 'multiPageId',
         annotations: [
@@ -224,7 +223,7 @@ describe('AnnotationQuantityProcessor', () => {
         ],
       } as AnnotationGroup;
 
-      spyOn(annotationQuantityProcessor, 'getQuantities').and.returnValue({
+      jest.spyOn(annotationQuantityProcessor, 'getQuantities').mockReturnValue({
         totalCount: 5,
         countedCount: 4,
         totalSegments: 7,
