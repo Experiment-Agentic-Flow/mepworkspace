@@ -3,7 +3,6 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, Subject, combineLatest, forkJoin } from 'rxjs';
 import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
@@ -23,8 +22,7 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
-    private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {}
 
   getSearchConfigs() {
