@@ -24,7 +24,6 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
-  FilterOptions,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
@@ -61,7 +60,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
   private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
-  filter: FilterOptions;
   takeoffItems: DataSource;
   hasAnnotation: boolean;
   selectedView: View;
@@ -83,7 +81,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   updatedVisibleColumnsList: { id: string; text: string }[] = [];
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
-  isGetElementsCallTriggered: boolean;
+  isGetElementsCallTriggered: { id: string; isCallTriggered: boolean }[] = [];
   quantityTakeoffItemExpandedList: { id: string; isExpanded: boolean }[] = [];
 
   columnsToShow: string[];
@@ -125,14 +123,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe((selectedEstimateId) => {
         this.selectedEstimateId = selectedEstimateId;
-        this.filter = {
-          estimateId: selectedEstimateId,
-        };
-        let requestOptions: RequestOptions = {
-          filterOptions: this.filter,
-        };
         //takeoff manager items fetch call
-        this.takeoffItems = this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+        this.takeoffItems = this.getDataSourceConfiguration();
         //grid options set up
         this.setUpGridOptions();
       });
@@ -407,38 +399,58 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let rowData = e.row?.data;
     if (!!e.row && e.row.isExpanded) {
       if (
-        !this.isGetElementsCallTriggered &&
+        (this.isGetElementsCallTriggered.findIndex((item) => item.id === rowData.id) === -1 ||
+          this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered === false) &&
         (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1 ||
           !rowData.elementsList)
       ) {
-        if (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1) {
-          this.quantityTakeoffItemExpandedList.push({ id: rowData.id, isExpanded: true });
-        }
-        this.isGetElementsCallTriggered = true;
-        //Takeoff Element Grid Data Fetch Call
-        this.getDataSourceWithParentIdConfiguration(rowData.id)
-          .load()
-          .then((data) => {
-            this.isGetElementsCallTriggered = false;
-            this.takeoffItems.items().find((item) => item.id === rowData.id).elementsList = data;
-          });
+        this.fetchElementsListForItem(rowData);
       } else {
-        this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = true;
+        this.updateTakeoffItemExpandedList(rowData, true);
       }
     } else if (
       !!e.row &&
       !e.row.isExpanded &&
       this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) !== -1
     ) {
-      this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = false;
+      this.updateTakeoffItemExpandedList(rowData, false);
     }
   }
 
-  private getDataSourceWithParentIdConfiguration(parentId: string): DataSource {
+  private fetchElementsListForItem(rowData: any) {
+    this.updateTakeoffItemExpandedList(rowData, true);
+    if (this.isGetElementsCallTriggered.findIndex((item) => item.id === rowData.id) === -1) {
+      this.isGetElementsCallTriggered.push({ id: rowData.id, isCallTriggered: true });
+    } else {
+      this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered = true;
+    }
+    //show loader on expand
+    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+    //Takeoff Element Grid Data Fetch Call
+    this.getDataSourceConfiguration(rowData.id)
+      .load()
+      .then((data) => {
+        this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered = false;
+        this.takeoffItems.items().find((item) => item.id === rowData.id).elementsList = data;
+        this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+      });
+  }
+
+  updateTakeoffItemExpandedList(rowData: any, isExpanded: boolean) {
+    if (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1) {
+      this.quantityTakeoffItemExpandedList.push({ id: rowData.id, isExpanded: isExpanded });
+    } else {
+      this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = isExpanded;
+    }
+  }
+
+  private getDataSourceConfiguration(parentId?: string): DataSource {
     let filter = {
       estimateId: this.selectedEstimateId,
-      parentId: parentId,
     };
+    if (parentId) {
+      filter['parentId'] = parentId;
+    }
     let requestOptions: RequestOptions = {
       filterOptions: filter,
     };
