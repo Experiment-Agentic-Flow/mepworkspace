@@ -71,10 +71,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getConduitConnectors();
   }
 
-  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-    return this.store.select(selectSaveResponse);
+    public getJunctionBoxConnectors(): connectorDescription[] {
+      return getJunctionBoxConnectors();
   }
+
+    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+        return this.store.select(selectSaveResponse);
+    }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
