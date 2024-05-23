@@ -120,7 +120,7 @@ export class MenuEstimatesConfig {
           const isEstimateWithCompanyWbs =
             estimate &&
             hcuiEstimate.workBreakdownTreeList &&
-            hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id == wbs.id));
+            hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
           if (!isEstimateWithCompanyWbs && featureEstimateLevelWBS) {
             entry.push(this.menuDefinition.estimateWBS());
           }
