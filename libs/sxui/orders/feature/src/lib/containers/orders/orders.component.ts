@@ -60,6 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   isQuote = false;
+  saveDisabled = true;
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendButtonDisabledStatus$: Observable<any>;
@@ -174,14 +175,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsChanged(order: OrderResponse) {
     this.ordersFacade.orderDetailsChanged(order);
-    this.hasUnsavedChanges$.next(true);
-    if (this.orderItemsCardComponent) {
-      this.orderItemsCardComponent.enableSaveBtn();
-    }
+    this.hasUnsavedChanges$.next(true)
+    this.saveDisabled = false;
   }
 
   onOrderLineChanged() {
     this.hasUnsavedChanges$.next(true);
+    this.saveDisabled = false;
   }
 
   onClearOrderChanges() {
@@ -815,6 +815,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   onSaveOrderBtnClick() {
     this.showSyncChangesToast = true;
     this.saveOrder$.next();
+    this.saveDisabled = true;
   }
 
   private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {
