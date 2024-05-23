@@ -2,7 +2,6 @@ import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, CountTakeoffAnnotation, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContextType,
@@ -27,7 +26,6 @@ import { AutoCountSearchPopupComponent } from '../components/autocount-search-po
   selector: 'mep-autocount-container',
   templateUrl: './autocount-container.component.html',
   styleUrls: ['./autocount-container.component.scss'],
-  providers: [AutoRenameDrawingsContainerFacade],
 })
 export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
@@ -324,7 +322,6 @@ export class AutoCountContainerComponent implements OnDestroy {
   }
 
   private handleAutoCountToolCancelled() {
-    //todo move this to state
     this.sharedGraphicalTakeoffApi.activeTool$
       .pipe(
         pairwise(),
