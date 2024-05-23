@@ -30,7 +30,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   itemTypes: ItemType[];
-  isGridLoaded: boolean = false;
   selectedRow: QuantityTakeoffItem;
   rowSelector: string = 'rowSelector';
   private _quantityElementsData: any[];

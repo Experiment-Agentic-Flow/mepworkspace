@@ -186,6 +186,10 @@ describe('TakeoffItemGridComponent', () => {
 
     component.mepGrid.dxGrid = <any>{
       instance: {
+        instance: jasmine.createSpy('instance').and.returnValue({
+          beginCustomLoading: jasmine.createSpy('beginCustomLoading'),
+          endCustomLoading: jasmine.createSpy('endCustomLoading'),
+        }),
         columnOption: jasmine.createSpy('columnOption').and.returnValue({
           columns: [
             {
@@ -1353,6 +1357,7 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
       expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
       expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
+      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
     });
 
     it('should get elements list if the item row is expanded and element list is not available', () => {
@@ -1362,6 +1367,8 @@ describe('TakeoffItemGridComponent', () => {
         row: { isExpanded: true, data: { id: '1' } },
       };
       component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
+      component.isGetElementsCallTriggered = [{ id: '1', isCallTriggered: false }];
+
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
       const expectedRequestOptions = {
         filterOptions: {
@@ -1375,6 +1382,7 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
       expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
       expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
+      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
     });
 
     it('should not get elements list if the item row is collapsed', () => {
