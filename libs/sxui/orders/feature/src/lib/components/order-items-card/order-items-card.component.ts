@@ -48,6 +48,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     @Input() orderLines: OrderLineResponse[];
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
+    @Input() saveDisabled: boolean;
     @Output() synOrderButtonClicked = new EventEmitter<boolean>();
     @Output() saveOrderBtnClick = new EventEmitter<boolean>();
     @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -66,7 +67,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
-    saveDisabled: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -189,21 +189,23 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     private onRowUpdating = (event) => {
         if (event.newData.costCode != undefined) {
-            this.orderLines.forEach((orderLines) => {
-                if (orderLines.id === event.oldData.id) {
-                    orderLines.costCode = event.newData.costCode;
+            const orderLines = [];
+            this.orderLines.forEach((orderLine) => {
+                if (orderLine.id === event.oldData.id) {
+                    orderLine.costCode = event.newData.costCode;
+                    orderLines.push({
+                    ...orderLine,
+                    costCode: event.newData.costCode
+                    })
+                } else {
+                    orderLines.push(orderLine);
                 }
             });
-            this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
+            this.ordersFacade.orderLinesDetailsChanged(orderLines);
             this.validationChanged.emit({ isValid: true });
             this.orderLineChanged.emit();
-            this.enableSaveBtn();
         }
     };
-
-    enableSaveBtn() {
-      this.saveDisabled = false;
-    }
 
 
     private onEditCanceled = (event) => {

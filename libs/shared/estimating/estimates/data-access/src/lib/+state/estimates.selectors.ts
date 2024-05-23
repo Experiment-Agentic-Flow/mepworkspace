@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState, ESTIMATES_FEATURE_KEY } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem, Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 
 // Lookup the 'Estimates' feature state managed by NgRx
@@ -10,25 +10,21 @@ const getLoaded = createSelector(getEstimatesState, (state: EstimatesState) => s
 
 const getError = createSelector(getEstimatesState, (state: EstimatesState) => state.error);
 
-const getAllEstimates = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
-  return isLoaded ? state.loadedEstimates : [];
-});
-
 const getEstimatesInfo = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
   return isLoaded ? state.allEstimatesInfo : [];
 });
 
-const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
+const getSelectedEstimate = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedEstimate);
+
+const getSelectedId = createSelector(getSelectedEstimate, (estimate) => {
+  if (estimate) return estimate.id;
+  else return undefined;
+});
 
 const getSelectedEstimateLoaded = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedEstimateLoaded
 );
-
-const getSelectedEstimate = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const result = estimates.find((it) => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
 
 const getSelectedEstimateProjectId = createSelector(getSelectedEstimate, (estimate) => {
   if (!estimate) {
@@ -51,13 +47,9 @@ const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, 
   else return [];
 });
 
-const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.measurementSystem : undefined;
-});
-
-const getIsSelectedEstimateImperial = createSelector(getSelectedEstimateMeasurementSystem, (uom) => {
-  return uom === MeasurementSystem.UsScale ? true : false;
+const getSelectedEstimateMeasurementSystem = createSelector(getSelectedEstimate, (estimate) => {
+  if (estimate) return estimate.measurementSystem;
+  else return undefined;
 });
 
 const getEstimateLaborChangeSaving = createSelector(getEstimatesState, (state: EstimatesState) => {
@@ -87,16 +79,6 @@ const getSelectedPhysicalDrawing = createSelector(
   }
 );
 
-const getCurrentStatus = createSelector(getAllEstimates, (estimates: Estimate[]) => (id: string) => {
-  const estimate = estimates.find((estimate) => estimate.id === id);
-  return estimate ? estimate.status : '';
-});
-
-const getCurrentLaborUnits = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.laborUnits : undefined;
-});
-
 const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
   const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
   return selectedEstimateRegion;
@@ -111,8 +93,9 @@ const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpi
 
 const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
 
-const getIsMetric = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  return estimates.find((estimate) => estimate.id === id)?.measurementSystem === MeasurementSystem.MetricScale;
+const getIsMetric = createSelector(getSelectedEstimate, (estimate) => {
+  if (estimate) return estimate.measurementSystem === MeasurementSystem.MetricScale;
+  else return false;
 });
 
 const getSubJobs = createSelector(getSelectedEstimate, (estimate: Estimate) => {
@@ -129,7 +112,6 @@ const getNextEstimate = createSelector(getEstimatesState, (state: EstimatesState
 export const estimatesQuery = {
   getLoaded,
   getError,
-  getAllEstimates,
   getEstimatesInfo,
   getSelectedEstimateLoaded,
   getSelectedId,
@@ -138,13 +120,10 @@ export const estimatesQuery = {
   isEstimateLinkedToProject,
   getSelectedEstimatePhysicalDrawings,
   getSelectedEstimateMeasurementSystem,
-  getIsSelectedEstimateImperial,
   getEstimateLaborChangeSaving,
   getCurrency,
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
-  getCurrentStatus,
-  getCurrentLaborUnits,
   getRegion,
   getIndustry,
   getSpinnerState,

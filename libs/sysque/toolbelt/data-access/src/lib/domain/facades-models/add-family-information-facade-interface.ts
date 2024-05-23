@@ -17,6 +17,7 @@ export interface IAddFamilyInformationFacade {
     getFamilyInformationResponse(): FamilyInformationItem;
     getCableTrayConnectors(): connectorDescription[];
     getConduitConnectors(): connectorDescription[];
+    getJunctionBoxConnectors(): connectorDescription[];
     saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes>;
     windowResize(height: number): void;
     sendClosePopupAction(): void;

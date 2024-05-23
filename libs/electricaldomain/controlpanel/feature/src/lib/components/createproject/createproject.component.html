@@ -7,3 +7,19 @@
     </option>
 </select>
 <button (click)="create()">Create</button>
+<table>
+    <tr>
+        <th>Project Id</th>
+        <th>View</th>
+        <th>Delete</th>
+    </tr>
+    <ng-container *ngFor="let projectId of myProjectIds$ | async">
+        <tr>
+            <td>
+                {{projectId}}
+            </td>
+            <td><a [routerLink]="editLink(projectId)"><button>Edit</button></a></td>
+            <td><button (click)="delete(projectId)">Delete</button></td>
+        </tr>
+    </ng-container>
+</table>

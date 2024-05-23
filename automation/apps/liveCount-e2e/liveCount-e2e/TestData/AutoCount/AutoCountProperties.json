@@ -51,7 +51,7 @@
     //7
     // Scenario : Secondary Search 90 Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "1205/1205"
+    "secondaryAutoCountSearchCount": "1110/1110"
   },
 
   {
@@ -106,26 +106,38 @@
     //16
     // Scenario : Secondary Search Custom Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "874/874"
+    "secondaryAutoCountSearchCount": "935/935"
   },
   {
     //17
     // Scenario : Count of secondary search points drawn with original rotation
-    "secondaryAutoCountSearchCount": "503 of 503"
+    "secondaryAutoCountSearchCount": "551 of 551"
   },
   {
     //18
     // Scenario : Count of secondary search points drawn with 90 rotation
-    "secondaryAutoCountSearchCount": "1,205 of 1,205"
+    "secondaryAutoCountSearchCount": "1,110 of 1,110"
   },
   {
     //19
     // Scenario : Count of secondary search points drawn with original rotation
-    "secondaryAutoCountSearchCount": "874 of 874"
+    "secondaryAutoCountSearchCount": "935 of 935"
   },
   {
     //20
-    // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
+    // Polygon Rect WS returned count
+    "primaryAutoCountSearchName": "A1 Original 50%",
+    "primaryAutoCountSearchCount": "9/9"
+  },
+  {
+    //21
+    // Polygon Rect WS drawn count
+    "primaryAutoCountSearchCount": "5 of 5",
+    "secondaryAutoCountSearchCount": "874 of 874"
+  },
+  {
+    //22
+    // Scenario : Repeat Primary and Secondary search to new drawing
     "primaryAutoCountSearchName": "A1 Original 50%",
     "primaryAutoCountSearchCount": "199/199",
     "secondaryAutoCountSearchName": "SecondarySearch",

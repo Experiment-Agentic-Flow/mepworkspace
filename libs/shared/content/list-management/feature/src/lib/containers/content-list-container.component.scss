@@ -5,3 +5,9 @@
   background-color: $col_neutral_gray_light;
   height: 100%;
 }
+
+.content-list-tree {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}

@@ -83,7 +83,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       //_customRotation80ConfidenceDrawnCount = data[15];
       _secondarySearchOriginal = data[5];
       _originalRotation50Confidence = data[0];
-      _repeatedPrimarySecondarySearch = data[20];
+      _repeatedPrimarySecondarySearch = data[22];
     }
 
     [Then(@"the estimator validates the primary and secondary names and counts on the repeat to drawing")]
