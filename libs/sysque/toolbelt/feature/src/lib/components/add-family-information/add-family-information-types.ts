@@ -28,6 +28,7 @@ export interface IFamilyInformationItem extends Item {
   totalBendRun: string;
   addedWireLength: string;
   isEquipment: boolean;
+  jBoxType: string;
 }
 
 //#region Data Project Params
