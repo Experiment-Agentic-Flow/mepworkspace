@@ -109,7 +109,7 @@ export class AppComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(() => {
-        this.aptrinsicService.initializeGainsight(environment.aptrinsicKey, null, { fullDomainCookie: true });
+        this.aptrinsicService.initializeGainsight(environment.aptrinsicKey);
       });
 
     this.logRocketService.initLogRocket();

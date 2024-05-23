@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from './aptrinsic.service';
-import { GainsightUser, GainsightAccount } from '@hcworkspace/shared/platform/gainsight/model';
 
 describe('Aptrinsic Service', () => {
   beforeEach(() =>
@@ -102,7 +102,7 @@ describe('Aptrinsic Service', () => {
       expect(window['aptrinsic'].q).toEqual([jasmine.any(Object)]);
     });
 
-    it(`should set the product key on the aptrinsic and shouldn't set any options`, () => {
+    it('should set the product key on the aptrinsic and should have fullDomainCookie set on true', () => {
       const productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
 
@@ -111,7 +111,8 @@ describe('Aptrinsic Service', () => {
 
       // Assert
       expect(window['aptrinsic'].p).toEqual(productKey);
-      expect(window['aptrinsic'].c).toBeUndefined();
+      expect(window['aptrinsic'].c).toBeDefined();
+      expect(window['aptrinsic'].c.fullDomainCookie).toBeTruthy();
     });
 
     it('should inject the correctly configured gainsight script tag', () => {
@@ -132,16 +133,5 @@ describe('Aptrinsic Service', () => {
         async: true,
       });
     });
-
-    it('should set the options on the aptrinsic', () => {
-      const productKey = 'product-key';
-      const options = { fullDomainCookie: true };
-      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-
-      aptrinsicService.initializeGainsight(productKey, null, options);
-
-      expect(window['aptrinsic'].c).toEqual(options);
-    });
-
   });
 });
