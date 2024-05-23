@@ -143,7 +143,6 @@ describe('MenuEstimatesConfig', () => {
     getCompanyCategories() { return of(companyCategories); },
   };
 
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -538,7 +537,6 @@ describe('MenuEstimatesConfig', () => {
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureEstimateLevelWBS$ = of(true);
-
 
       const subject = TestBed.inject(MenuEstimatesConfig);
 
