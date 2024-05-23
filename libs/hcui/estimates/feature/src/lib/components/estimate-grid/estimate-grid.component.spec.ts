@@ -158,6 +158,7 @@ describe('HcuiEstimateGridComponent', () => {
       ];
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.loaded$ = of(true);
       estimatesFacade.allEstimatesInfo$ = of(estimates);
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -168,6 +169,42 @@ describe('HcuiEstimateGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.allEstimates.length).toEqual(1);
+    });
+
+    it('should not filter allEstimatesInfo based on the selected project if the bool notifying that allEstimatesInfo have been loaded is not true', () => {
+      let estimates: EstimateInfo[] = [
+        {
+          id: 'abc',
+          name: 'ekp',
+          estimateid: 'id1',
+          projectId: '1',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+        {
+          id: 'abcd',
+          name: 'ekp1',
+          estimateid: 'id1',
+          projectId: '2',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+      ];
+
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.loaded$ = of(false);
+      estimatesFacade.allEstimatesInfo$ = of(estimates);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('2');
+
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.allEstimates.length).toEqual(0);
     });
   });
 
@@ -311,6 +348,7 @@ describe('HcuiEstimateGridComponent', () => {
     it('should set hideCreateEstimateButton to true if projectId is set to noproject', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'noproject' }]);
+      estimatesFacade.loaded$ = of(true);
 
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedProjectId$ = of('noproject');
