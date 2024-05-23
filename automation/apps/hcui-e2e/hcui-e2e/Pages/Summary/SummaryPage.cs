@@ -41,7 +41,8 @@ namespace hcui_e2e.Pages.Summary
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _bySupplierGroupHeader = By.CssSelector("[data-test-group-header='supplier']");
     private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
-    private By _byNotificationIcon = By.Id("summary-notifications-toolbar-item");
+    private By _byColumnPickerContainer = By.Id("columnPickerContainer");
+    private By _byNotificationIcon = By.Id("summary-notifications-toolbar-itemContainer");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byQuotes = By.CssSelector("[data-test-field='quotes']");
@@ -81,12 +82,7 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickSelectAllCheckBox() => ActionsHelper.Click(_bySelectAllCheckBox);
 
-    public void ClickClearEmptyItemLink()
-    {
-      _waitHelper.WaitUntilElementIsClickable(_byClearEmptyItem);
-      ActionsHelper.Click(_byClearEmptyItem);
-      _waitHelper.WaitUntilElementIsInvisible(_byClearEmptyItem);
-    }
+    public void ClickClearEmptyItemLink() => ActionsHelper.Click(_byClearEmptyItem);
 
     public void ClickColumnGrouping() => ActionsHelper.Click(_byColumnGrouping);
 
@@ -114,17 +110,17 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickNetPriceTextbox(int index) => ActionsHelper.Click(_byNetPrice, index: index);
 
-    public void ClickNotificationIcon()
-    {
-      _waitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
-      ActionsHelper.Click(_byNotificationIcon);
-    }
+    public void ClickNotificationIcon() => ActionsHelper.Click(_byNotificationIcon);
+
+    public void IsNotificationIconVisible() => ActionsHelper.IsElementVisible(_byNotificationIcon);
 
     public void ClickShowOnlyRowsWithNotification()
     {
       ActionsHelper.MoveToElement(_byShowOnlyRowsWithNotification);
       ActionsHelper.Click(_byShowOnlyRowsWithNotification);
     }
+
+    public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
 
     public void EnterDataInDiscountMultiplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
 
@@ -178,6 +174,14 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
 
+    public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
+
+    public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
+
+    public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
+
+    public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
+
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
@@ -185,6 +189,10 @@ namespace hcui_e2e.Pages.Summary
     public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
 
     public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
+
+    public bool IsColumnGroupingVisible() => ActionsHelper.IsElementVisible(_byColumnGrouping);
+
+    public bool IsColumnPickerContainerVisible() => ActionsHelper.IsElementVisible(_byColumnPickerContainer);
 
     public string ReturnTextForItemDescription(int index)
     {

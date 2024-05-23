@@ -1,14 +1,13 @@
-import { HcuiEstimate, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
-  EstimateActions,
   EstimatesState,
   initialState,
   reducer as sharedEstimatesReducer,
 } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -17,10 +16,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimate?: HcuiEstimate;
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
-  //TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. This managedEstimate should be removed in this refactor HON-25732.
-  managedEstimate?: Estimate;
-  //TODO: this is a hack to edit estimate from the all estimates page. This managedEstimatePageFrom should be removed in this refactor HON-25732.
-  managedEstimatePageFrom?: ManageEstimatePageFrom | null;
+  isOnManageEstimate?: boolean;
 }
 
 export interface EstimatesPartialState {
@@ -33,8 +29,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimate: null,
   pendingEstimateMode: PendingEstimateMode.None,
   createEstimateInformation: null,
-  managedEstimate: null,
-  managedEstimatePageFrom: null,
+  isOnManageEstimate: false,
 };
 
 const estimatesReducer = createReducer(
@@ -45,9 +40,6 @@ const estimatesReducer = createReducer(
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess, (state, action) => ({
     ...state,
-    loadedEstimates: [
-      ...state.loadedEstimates.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
-    ],
     allEstimatesInfo: [...state.allEstimatesInfo.filter((estimate) => estimate.projectId !== action.projectId)],
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
@@ -60,39 +52,13 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: true,
     pendingEstimate: action.pendingEstimate,
     pendingEstimateMode: action.pendingEstimateMode,
-    managedEstimatePageFrom : action.managedEstimatePageFrom,
   })),
   on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
     ...state,
     isSpinnerVisible: false,
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
-    managedEstimatePageFrom: null,
   })),
-  on(EstimateActions.createEstimateSuccess, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
-    pendingEstimate: null,
-    pendingEstimateMode: PendingEstimateMode.None,
-    managedEstimatePageFrom: null,
-    allEstimatesInfo: [
-      ...state.allEstimatesInfo,
-      { id: action.estimate.id, name: action.estimate.name, projectId: action.estimate.projectId },
-    ],
-  })),
-  on(EstimateActions.editEstimateSuccess, (state, action) => {
-    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
-      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
-    );
-    return {
-    ...state,
-    isSpinnerVisible: false,
-    pendingEstimate: null,
-    managedEstimatePageFrom: null,
-    pendingEstimateMode: PendingEstimateMode.None,
-    allEstimatesInfo: updatedAllEstimatesInfo,
-    };
-  }),
   on(HcuiEstimateActions.createEstimateJob, (state) => ({
     ...state,
     createEstimateInformation: undefined,
@@ -101,17 +67,8 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.createEstimateJobSuccess, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
-    loadedEstimates: [...state.loadedEstimates, action.createEstimateInformation.estimate],
-    allEstimatesInfo: [
-      ...state.allEstimatesInfo,
-      {
-        id: action.createEstimateInformation.estimate.id,
-        name: action.createEstimateInformation.estimate.name,
-        projectId: action.createEstimateInformation.estimate.projectId,
-      },
-    ],
-    selectedId: action.createEstimateInformation.estimate.id,
-    selectedProjectId: action.createEstimateInformation.estimate.projectId,
+    allEstimatesInfo: [...state.allEstimatesInfo, action.createEstimateInformation.estimate],
+    selectedEstimate: action.createEstimateInformation.estimate,
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
@@ -122,68 +79,18 @@ const estimatesReducer = createReducer(
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
-  on(HcuiEstimateActions.loadCustomerEstimates, (state) => ({ ...state, loaded: false })),
-  on(HcuiEstimateActions.loadCustomerEstimatesSuccess, (state, action) => ({
+  on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
-    allEstimatesInfo: action.allEstimates,
-    loaded: true,
+    isOnManageEstimate: action.isOnManageEstimate,
   })),
-  on(HcuiEstimateActions.manageEstimateSuccess, (state, action) => ({
-    ...state,
-    managedEstimate: action.managedEstimate,
-  })),
-  on(HcuiEstimateActions.clearManagedEstimate, (state, action) => ({
-    ...state,
-    managedEstimate: null,
-  })),
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPage, (state, action) => ({
-    ...state,
-    managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
-    isActionResultSuccessfull: false,
-  })),
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPageSuccess, (state, action) => {
-    const updatedAllEstimatesInfo = state.allEstimatesInfo.map((item) =>
-      item.id === action.estimate.id ? { ...item, ...action.estimate } : item
-    );
-
-    return {
-      ...state,
-      managedEstimatePageFrom: null,
-      allEstimatesInfo: updatedAllEstimatesInfo,
-      isActionResultSuccessfull: true,
-      isSpinnerVisible: false,
-    };
-  }),
-
-  on(HcuiEstimateActions.editEstimateFromAllEstimatesPageFailure, (state) => ({
-    ...state,
-    managedEstimatePageFrom: null,
-    estimateLaborChangeSaving: false,
-    isSpinnerVisible: false,
-    isActionResultSuccessfull: false,
-  })),
-
-  on(HcuiEstimateActions.getEstimateData, (state, action) => ({
-    ...state,
-    selectedEstimateLoaded: false,
-  })),
-  on(HcuiEstimateActions.getEstimateDataSuccess, (state, action) => {
-    const loadedEstimates = [action.estimate];
-
-    return {
-      ...state,
-      loadedEstimates: [...loadedEstimates],
-      selectedEstimateLoaded: true,
-    };
-  }),
   on(HcuiEstimateActions.createEstimateWithWbs, (state, action) => ({
     ...state,
-    isSpinnerVisible: true
+    isSpinnerVisible: true,
   })),
   on(HcuiEstimateActions.failedEstimateWithWbsCreation, (state, action) => ({
     ...state,
-    isSpinnerVisible: false
-  })),
+    isSpinnerVisible: false,
+  }))
 );
 
 export function reducer(state: HcuiEstimatesState | undefined, action: Action) {

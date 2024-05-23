@@ -135,4 +135,13 @@ export class CreateEventService {
         let url = `${this.env.createEvent_URI}/DisconnectComponents`;
         return this.httpClient.post(url, body);
     }
+
+    deleteProject(projectId: string): Observable<any> {
+        let body = {
+            projectId: projectId
+        };
+
+        let url = `${this.env.createEvent_URI}/DeleteProject`;
+        return this.httpClient.post(url, body);
+    }
 }
