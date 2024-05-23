@@ -17,12 +17,14 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
 
     //private static AutoCountProperties _customRotation80Confidence;
     //private static AutoCountProperties _customRotation80ConfidenceDrawnCount;
-    private static AutoCountProperties _expectedPrimaryAutoCountData;
+    private static AutoCountProperties _expectedAutoCountData;
 
-    private static AutoCountProperties _expectedSecondaryAutoCountData;
+    private static AutoCountProperties _ninetyRotation70Confidence;
 
     //private static AutoCountProperties _expectedDrawnCount;
-    private static AutoCountProperties _ninetyRotation70Confidence;
+    private static AutoCountProperties _originalRotation50Confidence;
+
+    private static AutoCountProperties _repeatedPrimarySecondarySearch;
 
     private static AutoCountProperties _secondarySearchOriginal;
     private static List<AutoCountProperties> data = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
@@ -80,16 +82,17 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       //_ninetyRotation70ConfidenceDrawnCount = data[14];
       //_customRotation80ConfidenceDrawnCount = data[15];
       _secondarySearchOriginal = data[5];
+      _originalRotation50Confidence = data[0];
+      _repeatedPrimarySecondarySearch = data[20];
     }
 
     [Then(@"the estimator validates the primary and secondary names and counts on the repeat to drawing")]
     public void ThenTheEstimatorValidatesThePrimaryAndSecondaryNamesAndCountsOnTheRepeatToDrawing()
     {
-      _expectedPrimaryAutoCountData = _ninetyRotation70Confidence;
-      _expectedSecondaryAutoCountData = _secondarySearchOriginal;
+      _expectedAutoCountData = _repeatedPrimarySecondarySearch;
 
-      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedPrimaryAutoCountData);
-      _assertHelper.AutoCountSecondaryResultsAssertHelper(_expectedSecondaryAutoCountData);
+      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
+      _assertHelper.AutoCountSecondaryResultsAssertHelper(_expectedAutoCountData);
     }
 
     [Then(@"the estimator validates the search names and counts on the repeat to drawings")]
@@ -103,13 +106,13 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       int[] primarySearchxyCoords = { 510, 459, 558, 543, };
       int[] secondarySearchxyCoords = { 899, 242, 936, 307 };
 
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings(); // drawings uploaded are not correct - refer to bit bucket for method with correct drawings
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _rotationOption.ninetyDegreeRotation, _sliderConfidence.seventyPercent);
+      _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _rotationOption.originalRotation, _sliderConfidence.fiftyPercent);
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchButton();
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
@@ -122,17 +125,23 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [When(@"the estimator repeats a primary search to multiple drawings and workspaces")]
     public void WhenTheEstimatorRepeatsAPrimarySearchToMultipleDrawingsAndWorkspaces()
     {
-      // upload multi page drawing
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-
-      // create primary search Drawing 1
       int[] primarySearchxyCoords = { 510, 459, 558, 543, };
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _rotationOption.ninetyDegreeRotation, _sliderConfidence.seventyPercent);
 
-      // create workspace Drawing 2
-      // create workspace drawing 3
-      // return to drawing 1 > repeat search
-      // Check each drawing for the search results name count
+      _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
+
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
+      //create rect WS
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(2);
+      //create poly ws
+      _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _rotationOption.ninetyDegreeRotation, _sliderConfidence.seventyPercent);
+      _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(3);
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(5);
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(6);
+      _graphicalTakeoffAutoCountPage.ClickRepeatSearchButton();
     }
   }
 }

@@ -122,6 +122,14 @@
     //19
     // Scenario : Count of secondary search points drawn with original rotation
     "secondaryAutoCountSearchCount": "874 of 874"
+  },
+  {
+    //20
+    // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
+    "primaryAutoCountSearchName": "A1 Original 50%",
+    "primaryAutoCountSearchCount": "199/199",
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "1520/1520"
   }
 
 ]
