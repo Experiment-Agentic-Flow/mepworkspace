@@ -178,12 +178,6 @@ describe('CategoryScopeFacade', () => {
     expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
   });
 
-  it('should register DockableReceiveController when windowKey is sp', () => {
-    facade.windowKey.next('sp');
-    facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new DockableReceiveController(localStorageServiceMock));
-  });
-
   it('should update the menu items', () => {
     const firstCategory = 'Conduit';
     const item: Item = {

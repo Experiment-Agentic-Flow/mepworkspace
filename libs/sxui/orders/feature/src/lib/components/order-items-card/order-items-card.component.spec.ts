@@ -404,7 +404,7 @@ describe('OrderItemsCardComponent', () => {
                     requestPricing: {quantity: 1},
                 },
             };
-            component.orderLines = mockOrderLine.items;
+            component.orderLines = mockOrderLines.items;
 
             mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
 

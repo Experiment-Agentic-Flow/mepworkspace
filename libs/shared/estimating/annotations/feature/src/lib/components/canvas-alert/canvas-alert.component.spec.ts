@@ -24,7 +24,7 @@ describe('LinkTakeoffComponent', () => {
   });
 
   it('onCloseButtonClicked should emit', () => {
-    spyOn(component.closeButtonClicked, 'emit');
+    jest.spyOn(component.closeButtonClicked, 'emit');
 
     component.onCloseButtonClicked();
 

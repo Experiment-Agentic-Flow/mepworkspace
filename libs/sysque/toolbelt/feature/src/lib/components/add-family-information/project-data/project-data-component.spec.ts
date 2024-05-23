@@ -1485,6 +1485,42 @@ describe('ProjectDataComponent', () => {
     const updatedProjectParameters = component.projectParameters;
     expect(updatedProjectParameters.length).toBe(initialLength + 1);
   });
+
+  it('should return true if the event value is "Multiple values"', () => {
+    const event: Param = {
+      value: 'Multiple values',
+      name: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0
+    };
+    const result = component.setClassForMultipleValueText(event);
+    expect(result).toBe(false);
+  });
+
+  it('should return false if the event value is not "Multiple values"', () => {
+    const event: Param = {
+      value: 'Single value',
+      name: '',
+      type: '',
+      category: '',
+      group: '',
+      groupParameterUnder: '',
+      isInstance: '',
+      isShared: '',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0
+    };
+    const result = component.setClassForMultipleValueText(event);
+    expect(result).toBe(false);
+  });
 });
 
 

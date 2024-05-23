@@ -31,8 +31,18 @@ describe('SystemManagerRowComponent', () => {
   it('should emit checkedChange event', () => {
     const spy = jest.spyOn(component.checkedChange, 'emit');
     const event = { detail: true };
+
     component.onCheckedChange(event);
+
     expect(spy).toHaveBeenCalledWith({ label: component.rowVm.label, detail: event.detail });
+  });
+
+  it('should emit switchChange event', () => {
+    const spy = jest.spyOn(component.switchChange, 'emit');
+
+    component.onSwitchChange();
+
+    expect(spy).toHaveBeenCalledWith(component.rowVm.label);
   });
 
   it('should emit handleContextMenuClosing event', () => {

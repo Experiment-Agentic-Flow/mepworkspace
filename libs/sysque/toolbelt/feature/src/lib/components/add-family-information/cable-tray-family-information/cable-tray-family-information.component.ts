@@ -347,21 +347,7 @@ export class CableTrayFamilyInformation implements OnInit {
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
-  }
-
-  /**
-   * Get the route for the dialog
-   * @param route - The route to be checked
-   * @returns - The route for the dialog
-   */
-  private getDialogRoute(route: string): string {
-    const values = Array.from(dialogMap.values());
-    const keys = Array.from(dialogMap.keys());
-    if (values.filter((v) => v === route).length > 0) {
-      const routingKey = keys.find((key) => dialogMap.get(key) === route);
-      return `dialog/${routingKey}`;
-    }
-  }
+  } 
 
   public doneClick(): void {
     if (!this.validateInput()) {
@@ -463,7 +449,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.panelCircuitChecked = data.PanelCircuitChecked;
   }
 
-  private getModifiedProjectParameters() {
+  private getModifiedProjectParameters(): void{
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters = { parameters: [] };
     }
@@ -472,5 +458,19 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as Parameters;
     this.item.parameters = result["updatedProjectParameters"];
+  }
+
+   /**
+   * Get the route for the dialog
+   * @param route - The route to be checked
+   * @returns - The route for the dialog
+   */
+   private getDialogRoute(route: string): string {
+    const values = Array.from(dialogMap.values());
+    const keys = Array.from(dialogMap.keys());
+    if (values.filter((v) => v === route).length > 0) {
+      const routingKey = keys.find((key) => dialogMap.get(key) === route);
+      return `dialog/${routingKey}`;
+    }
   }
 }

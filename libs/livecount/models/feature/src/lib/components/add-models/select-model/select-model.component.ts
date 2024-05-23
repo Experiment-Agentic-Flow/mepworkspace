@@ -4,7 +4,7 @@ import { BehaviorSubject, combineLatest } from 'rxjs';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModelsService } from '@hcworkspace/livecount/models/data-access';
+import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MODEL_3D_ACCEPTED_FILE_EXTENSIONS } from '@hcworkspace/livecount/models/model';
 import {
   excludeFilesAndEmptyFoldersAndSortByName,
@@ -75,7 +75,8 @@ export class SelectModelComponent {
   constructor(
     private readonly stateService: StateService,
     private readonly modelsService: ModelsService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private modelsFacade: ModelsFacade
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
 
@@ -117,6 +118,7 @@ export class SelectModelComponent {
       )
       .subscribe((selectedFiles) => {
         allFilesPromises = selectedFiles.map((file) => {
+          this.modelsFacade.loadModelProperties(file.id);
           const filePromise = this.modelsService.loadConnectFileThumbnail(file.id).then((blob) => {
             return { blob, fileName: file.name, connectFileId: file.id };
           });

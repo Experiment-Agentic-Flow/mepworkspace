@@ -43,6 +43,8 @@ export class ProjectDataComponent implements OnInit {
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
+  //#region Public methods
+
   /**
    * Initializes the component.
    * This method is called after the component has been created and initialized.
@@ -390,6 +392,10 @@ export class ProjectDataComponent implements OnInit {
     this.warningMessage = '';
   }
 
+  //#end region
+
+  //#region Private methods
+
   /**
    * Gets the category for electrical type items based on the shape of the item.
    */
@@ -500,9 +506,10 @@ export class ProjectDataComponent implements OnInit {
    */
   private updateLocalParams(): void {
     const result = this.facade.getProjectParametersFromStorage();
-    
+
     if (
-      result['name'] !='' &&  result['name'] !=undefined &&
+      result['name'] != '' &&
+      result['name'] != undefined &&
       result['updatedProjectParameters'].length > 0 &&
       this.editFamilyItem.name === result['name']
     ) {
@@ -514,7 +521,7 @@ export class ProjectDataComponent implements OnInit {
           this.projectParameters.push(element);
         });
         console.log(this.projectParameters);
-        console.log("Aaaa");
+        console.log('Aaaa');
         this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
           updatedProjectParameters: this.projectParameters,
           name: this.editFamilyItem.name,
@@ -535,4 +542,6 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameterList = [];
     this.projectParameters = [];
   }
+
+  //#end region
 }

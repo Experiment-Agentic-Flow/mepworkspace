@@ -18,11 +18,10 @@ describe('AnnotationFlyoutComponent', () => {
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
     annotationsFacade.currentAnnotation$ = EMPTY;
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
-    spyOn(annotationQuantityProcessor, 'getGroupQuantities').and.returnValue({
+    jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValue({
       totalCount: 0,
       countedCount: 0,
       totalSegments: 0,
@@ -97,7 +96,7 @@ describe('AnnotationFlyoutComponent', () => {
       });
 
       it('should update quantities', () => {
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+        jest.spyOn(annotationQuantityProcessor, "getGroupQuantities").mockReturnValue({
           totalCount: 10,
           countedCount: 5,
           totalSegments: 7,
