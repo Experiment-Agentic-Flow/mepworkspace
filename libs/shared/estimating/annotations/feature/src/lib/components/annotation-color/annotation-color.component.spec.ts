@@ -19,7 +19,6 @@ describe('AnnotationColorComponent', () => {
       selectedAnnotationGroup$: EMPTY,
       selectedAnnotationIds$: of([]),
     });
-    spyOnAllFunctions(annotationsFacade);
 
     await TestBed.configureTestingModule({
       imports: [MockModule(ColorPickerModule)],
@@ -243,6 +242,7 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.annotationProperty = 'baseFill';
 
       component.onColorPickerChanged('#009AD9');
@@ -273,6 +273,7 @@ describe('AnnotationColorComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
 
       createComponent();
+      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
       component.annotationProperty = 'baseFill';
 
       component.onColorPickerChanged('test-color');
