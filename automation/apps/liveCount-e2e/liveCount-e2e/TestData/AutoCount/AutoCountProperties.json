@@ -34,9 +34,11 @@
 
   {
     //5
-    // Scenario : Secondary Search Name
-    "secondaryAutoCountSearchName": "SecondarySearch"
+    // Scenario : Secondary Search Original Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "551/551"
   },
+
   {
     //6
     // Scenario : AutoCount Rotation Options
@@ -44,51 +46,93 @@
     "ninetyDegreeRotation": "90° Rotations",
     "customRotation": "Custom Rotations"
   },
+
   {
     //7
-    // Scenario : Secondary Auto Count expected result count
-    "originalRotation": "104/104",
-    "ninetyDegreeRotation": "104/104",
-    "customRotation": "104/104"
+    // Scenario : Secondary Search 90 Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "1110/1110"
   },
+
   {
     //8
     "automatedTakeoffSearchName": "Duplex - GFCI",
     "automatedTakeoffSearchCount": "21/21"
   },
+
   {
     //9
     "automatedTakeoffSearchName": "Duplex - Standard",
     "automatedTakeoffSearchCount": "57/57"
   },
+
   {
     //10
     "automatedTakeoffSearchName": "Duplex - Weatherproof-GFCI",
     "automatedTakeoffSearchCount": "4/4"
   },
+
   {
     //11
     "automatedTakeoffSearchName": "Quadruplex - Standard",
     "automatedTakeoffSearchCount": "2/2"
   },
+
   {
     //12
     "automatedTakeoffSearchName": "Singleplex - Standard",
     "automatedTakeoffSearchCount": "1/1"
   },
+
   {
     //13
     // Validate auto count search result name from review panel for scenario: Create a new Primary AutoCount search with default layer, style and using 90° rotation with 70% confidence
     "autoCountSearchResultNameReviewPanel": "A1 90° Rotation 70%"
   },
+
   {
     //14
     // Scenario : Count of point for search using  90° rotation with 70% confidence
     "primaryAutoCountSearchCount": "124 of 124"
   },
+
   {
     //15
     // Scenario : Count of point for search using custom rotation wit 80% confidence, start slider 90° and end slider 120°
     "primaryAutoCountSearchCount": "123 of 123"
+  },
+
+  {
+    //16
+    // Scenario : Secondary Search Custom Rotation
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "935/935"
+  },
+  {
+    //17
+    // Scenario : Count of secondary search points drawn with original rotation
+    "secondaryAutoCountSearchCount": "551 of 551"
+  },
+  {
+    //18
+    // Scenario : Count of secondary search points drawn with 90 rotation
+    "secondaryAutoCountSearchCount": "1,110 of 1,110"
+  },
+  {
+    //19
+    // Scenario : Count of secondary search points drawn with custom rotation
+    "secondaryAutoCountSearchCount": "935 of 935"
+  },
+  {
+    //20
+    // Polygon Rect WS returned count
+    "primaryAutoCountSearchName": "A1 Original 50%",
+    "primaryAutoCountSearchCount": "9/9"
+  },
+  {
+    //21
+    // Polygon Rect WS drawn count
+    "primaryAutoCountSearchCount": "5 of 5"
   }
+
 ]

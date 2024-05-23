@@ -262,6 +262,8 @@ describe('NewStyleComponent', () => {
     stylesFacadeStub.layerNameForNewStyle$ = of(null);
   });
 
+  afterEach(() => jest.restoreAllMocks());
+
   function createComponent() {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
@@ -314,7 +316,7 @@ describe('NewStyleComponent', () => {
   describe('onClose', () => {
     it('should call toggleCreateStyleDialog() on style facade when user clicks on cancel', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      const expectedSpy = jest.spyOn(stylesFacade, 'toggleCreateStyleDialog');
 
       createComponent();
       component.onClose();
@@ -440,9 +442,9 @@ describe('NewStyleComponent', () => {
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
       component.styleLevel = StyleLevel.Company;
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createCompanyStyle');
+      jest.spyOn(stylesFacade, 'createCompanyStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -457,9 +459,9 @@ describe('NewStyleComponent', () => {
       component.styleForm.patchValue(NEW_JOB_STYLE_FORM_DATA_MOCK);
       component.style = null;
       component.styleLevel = StyleLevel.Job;
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createJobStyle');
+      jest.spyOn(stylesFacade, 'createJobStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -474,9 +476,9 @@ describe('NewStyleComponent', () => {
 
       component.styleForm.patchValue(NEW_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = null;
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createCompanyStyleForNewLayer');
+      jest.spyOn(stylesFacade, 'createCompanyStyleForNewLayer');
 
       component.onCreateStyle();
       expect(component.styleForm.invalid).toEqual(false);
@@ -498,9 +500,9 @@ describe('NewStyleComponent', () => {
       component.style = null;
       component.styleLevel = StyleLevel.Job;
 
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createJobStyleForNewLayer');
+      jest.spyOn(stylesFacade, 'createJobStyleForNewLayer');
 
       component.onCreateStyle();
       expect(component.styleForm.invalid).toEqual(false);
@@ -513,9 +515,9 @@ describe('NewStyleComponent', () => {
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
 
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createCompanyStyle');
+      jest.spyOn(stylesFacade, 'createCompanyStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -529,9 +531,9 @@ describe('NewStyleComponent', () => {
       component.styleLevel = StyleLevel.Job;
       component.styleForm.patchValue(EXISTING_JOB_STYLE_FORM_DATA_MOCK);
 
-      spyOnProperty(component.styleForm, 'invalid').and.returnValue(false);
+      jest.spyOn(component.styleForm, 'invalid', 'get').mockReturnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
-      spyOn(stylesFacade, 'createJobStyle');
+      jest.spyOn(stylesFacade, 'createJobStyle');
       component.onCreateStyle();
 
       expect(component.styleForm.invalid).toEqual(false);
@@ -543,7 +545,7 @@ describe('NewStyleComponent', () => {
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'createCompanyStyle');
+      const expectedSpy = jest.spyOn(stylesFacade, 'createCompanyStyle');
 
       component.onCreateStyle();
 
@@ -567,7 +569,7 @@ describe('NewStyleComponent', () => {
       component.styleForm.patchValue(EXISTING_COMPANY_STYLE_FORM_DATA_MOCK);
       component.style = EXISTING_COMPANY_STYLE_MOCK;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'editCompanyStyle');
+      const expectedSpy = jest.spyOn(stylesFacade, 'editCompanyStyle');
 
       component.onEditStyle();
 
@@ -580,7 +582,7 @@ describe('NewStyleComponent', () => {
       component.style = EXISTING_JOB_STYLE_MOCK;
       component.styleLevel = StyleLevel.Job;
       const stylesFacade = TestBed.inject(StylesFacade);
-      const expectedSpy = spyOn(stylesFacade, 'editJobStyle');
+      const expectedSpy = jest.spyOn(stylesFacade, 'editJobStyle');
 
       component.onEditStyle();
 
@@ -590,7 +592,7 @@ describe('NewStyleComponent', () => {
     it('should appear a warning when a company style is edited with the warning flag on', () => {
       createComponent();
 
-      spyOnProperty(component, 'shouldShowWarning').and.returnValue(true);
+      jest.spyOn(component, 'shouldShowWarning', 'get').mockReturnValue(true);
 
       fixture.detectChanges();
 
@@ -600,7 +602,7 @@ describe('NewStyleComponent', () => {
     it('should not appear a warning when a company style is edited with the warning flag off', () => {
       createComponent();
 
-      spyOnProperty(component, 'shouldShowWarning').and.returnValue(false);
+      jest.spyOn(component, 'shouldShowWarning', 'get').mockReturnValue(false);
 
       fixture.detectChanges();
 

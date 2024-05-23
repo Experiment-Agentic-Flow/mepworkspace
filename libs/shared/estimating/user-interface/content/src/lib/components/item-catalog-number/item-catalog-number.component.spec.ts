@@ -12,8 +12,8 @@ describe('ItemCatalogNumberComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ItemCatalogNumberComponent],
@@ -83,7 +83,7 @@ describe('ItemCatalogNumberComponent', () => {
 
     let textElement = fixture.debugElement.query(By.css(`[data-test-info-text='itemCatalogNumber']`))
       .nativeElement as HTMLDivElement;
-    expect(textElement.innerText).toEqual('catalogNumber');
+    expect(textElement.textContent).toEqual('catalogNumber');
 
     textElement = fixture.debugElement.query(By.css(`[id='itemCatalogNumberInput']`))?.nativeElement;
     expect(textElement).not.toBeDefined();
@@ -106,7 +106,7 @@ describe('ItemCatalogNumberComponent', () => {
     });
 
     it('should fire the onChange event when catalog number text is input', () => {
-      const onChangeSpy = jasmine.createSpy('onChange');
+      const onChangeSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnChange(onChangeSpy);
       fixture.detectChanges();
@@ -117,7 +117,7 @@ describe('ItemCatalogNumberComponent', () => {
     });
 
     it('should fire the onTouch event when catalog number input is focused', () => {
-      const onTouchSpy = jasmine.createSpy('onTouch');
+      const onTouchSpy = jest.fn();
       const fixture = setupFixture();
       fixture.componentInstance.registerOnTouched(onTouchSpy);
       fixture.detectChanges();

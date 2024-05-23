@@ -2,9 +2,11 @@
  * Interface for the 'Cable' data
  */
 
-import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
-  SelectionOptions, 
-  SpacingOptions} from "../../../../../common/data-access/src/lib/common.models";
+import {
+  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority,
+  SelectionOptions,
+  SpacingOptions
+} from "../../../../../common/data-access/src/lib/common.models";
 
 export interface CableEntity {
   currentState?: ViewCable | null;
@@ -34,7 +36,8 @@ export interface ViewCable {
   cableNeutralSetting?: CableNeutral;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTime;
   parallelCablesSettings?: ParallelCablesSettings;
-  groupedCablesSettings? : GroupedCablesSettings;
+  groupedCablesSettings?: GroupedCablesSettings;
+  cpc?: Cpc;
 }
 
 export interface CableOptions {
@@ -53,6 +56,7 @@ export interface CableOptions {
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
   parallelCablesSettings?: ParallelCablesSettingsOptions;
   groupedCablesSettings?: GroupedCablesSettingsOptions;
+  cpc?: CpcOptions;
 }
 
 export interface CableType {
@@ -306,13 +310,13 @@ export interface InGroundPropertiesOptions {
   depthOfLay: NumberOptions;
   shouldOverrideCd: BooleanOptions;
   overrideCd: NumberOptions;
-  calculatedCd: number; 
+  calculatedCd: number;
 
   soilThermalResistivity: NumberOptions;
   shouldOverrideCs: BooleanOptions;
   overrideCs: NumberOptions;
   soilThermalResistivitySelOptions: SelectionOptions<number>;
-  calculatedCs: number; 
+  calculatedCs: number;
   showSoilResistivityDropDown: boolean;
 }
 
@@ -320,7 +324,7 @@ export interface CableThermalInsulationOptions {
   distance: NumberOptions;
   shouldOverrideCi: BooleanOptions;
   overrideCi: NumberOptions;
-  calculatedCi: number; 
+  calculatedCi: number;
 }
 
 export interface CableSizeOptions {
@@ -339,7 +343,7 @@ export interface CableSizeSelectionOption {
   available: boolean;
 }
 
-export interface CableThermalPropertiesOptions{
+export interface CableThermalPropertiesOptions {
   temperature?: NumberOptions;
   shouldOverrideCa?: BooleanOptions;
   overrideCa?: NumberOptions;
@@ -414,4 +418,49 @@ export interface CaCalculationRequest extends CableTypeBaseRequest {
 export interface CiCalculationRequest {
   // The distance of the cable run.
   distance: number;
+}
+
+export interface GenericCpcConductor {
+  isUsed: boolean;
+}
+
+export interface GenericCpcConductorOptions {
+  isUsed: BooleanOptions;
+}
+
+export interface IntegralCpcConductorOptions extends GenericCpcConductorOptions {
+  isInteractable: boolean;
+  unInteractableReason: string;
+}
+
+export interface SeparateCpcConductorOptions extends GenericCpcConductorOptions {
+  isInteractable: boolean;
+  unInteractableReason: string;
+  isAuto: BooleanOptions;
+  sizeId: SelectionOptions<number>;
+}
+
+export interface SeparateCpcConductor extends GenericCpcConductor {
+  isAuto: boolean;
+  sizeId: number;
+}
+
+export interface Cpc {
+  integralCondutor?: GenericCpcConductor;
+  separateConductor?: SeparateCpcConductor;
+  armouredConductor?: GenericCpcConductor;
+  earthConductor?: GenericCpcConductor;
+  sheathedConductor?: GenericCpcConductor;
+  metallicTrunking?: GenericCpcConductor;
+  metallicConduit?: GenericCpcConductor;
+}
+
+export interface CpcOptions {
+  integralCondutor?: IntegralCpcConductorOptions;
+  separateConductor?: SeparateCpcConductorOptions;
+  armouredConductor?: GenericCpcConductorOptions;
+  earthConductor?: GenericCpcConductorOptions;
+  sheathedConductor?: GenericCpcConductorOptions;
+  metallicTrunking?: GenericCpcConductorOptions;
+  metallicConduit?: GenericCpcConductorOptions;
 }

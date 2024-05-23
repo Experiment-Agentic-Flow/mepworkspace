@@ -8,21 +8,15 @@ import { CircuitList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-circuit-data-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
-import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
 })
-
 export class PanelDataService {
   projectList: string[] = [];
   panelList: string[] = [];
 
-  constructor(private messageHandler: DotNetRequestMessageService) { }
-
-  onShowWindow(): void{
-    this.messageHandler.sendRequest(GlobalConstants.ShowWindow);
-   }
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
   ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
     const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);

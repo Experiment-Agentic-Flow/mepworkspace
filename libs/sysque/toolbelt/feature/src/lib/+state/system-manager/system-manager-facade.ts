@@ -60,7 +60,7 @@ export class SystemManagerFacade implements ISystemManagerFacade {
   }
 
   public getState(): SysqueElectricalState {
-    return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   }
 
   public saveReorderedSystems(systems: SystemInfo[]): SystemOptionsReturnCodes{

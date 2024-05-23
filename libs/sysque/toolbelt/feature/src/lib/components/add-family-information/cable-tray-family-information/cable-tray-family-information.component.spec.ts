@@ -93,13 +93,13 @@ describe('AddFamilyInformation', () => {
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
-      Length: ''
+      Length: '',
     },
     ReturnCode: 0,
-    DialogType: 0
+    DialogType: 0,
   };
 
-  beforeEach((() => {
+  beforeEach(() => {
     const addFamilyInformationFacadeMock = {
       convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
       convertCableTraySysqueSizeRangeVMToString: jest.fn(),
@@ -108,19 +108,16 @@ describe('AddFamilyInformation', () => {
       getCableTrayConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
       windowResize: jest.fn(),
-      sendClosePopupAction: jest.fn()
+      sendClosePopupAction: jest.fn(),
     };
 
     TestBed.configureTestingModule({
       declarations: [CableTrayFamilyInformation],
-      providers: [
-        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }
-      ]
-    })
-      .compileComponents();
+      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
+    }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CableTrayFamilyInformation);
@@ -135,30 +132,6 @@ describe('AddFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
-  });
-
-  it('should call showWindow on the facade when ngOnInit is called', () => {
-    jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
-      Data: {
-        ServiceTypes: [],
-        ElectricalType: '',
-        IsClearence: false,
-        PartType: '',
-        FittingType: '',
-        Angle: '',
-        IsWall: false,
-        BendType: '',
-        ConnectorCount: 0,
-        ServiceTypeColor: '',
-        LineWeight: '',
-        LinePattern: '',
-        Length: ''
-      },
-      ReturnCode: 1,
-      DialogType: 0
-    });
-    component.ngOnInit();
-    expect(component.alertType).toBe(AlertType.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -176,7 +149,6 @@ describe('AddFamilyInformation', () => {
     expect(component.item.manufacturer).toEqual('value3');
   });
 
-
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
     expect(component.item.id).toEqual('value4');
@@ -188,13 +160,19 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
-    component.item.connectors = 'test x test'
+    component.item.connectors = 'test x test';
     component.onConnectorValueChanged({ value: 'value', label: 'C2' });
     expect(component.item.connectors).toEqual('test x value');
   });
 
   it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
-    component.onWallTypeClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
+    component.onWallTypeClicked({
+      title: 'test',
+      enabled: true,
+      labelForDisabled: 'Off',
+      labelForEnabled: 'On',
+      hasOptionButton: false,
+    } as SysqueSwitchButtonVM);
     expect(component.item.isWall).toEqual(true);
   });
 
@@ -209,11 +187,10 @@ describe('AddFamilyInformation', () => {
       enabled: true,
       labelForEnabled: 'on',
       labelForDisabled: 'off',
-      hasOptionButton: false
+      hasOptionButton: false,
     });
     expect(component.isSupportDisciplineVisible).toBe(true);
   });
-
 
   it('onHangerSwitchChange should set isHanger to false', () => {
     component.onHangerSwitchClicked({
@@ -221,7 +198,7 @@ describe('AddFamilyInformation', () => {
       enabled: false,
       labelForEnabled: 'on',
       labelForDisabled: 'off',
-      hasOptionButton: false
+      hasOptionButton: false,
     });
     expect(component.areConnectorsVisible).toBe(false);
   });
@@ -252,10 +229,16 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
-    const sizeRangeItems = [{ id: 1, isChecked: 0 }, { id: 2, isChecked: 0 }];
+    const sizeRangeItems = [
+      { id: 1, isChecked: 0 },
+      { id: 2, isChecked: 0 },
+    ];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
     component.onSizeRangeSelectedItems([{ id: 1 }]);
-    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 }, { id: 2, isChecked: 0 }]);
+    expect(component.dataGrid.sizeRangeItems).toEqual([
+      { id: 1, isChecked: 1 },
+      { id: 2, isChecked: 0 },
+    ]);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -285,7 +268,9 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.InvalidFamilies)
+    );
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -303,7 +288,9 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem)
+    );
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -312,7 +299,9 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit)
+    );
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -321,7 +310,9 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem)
+    );
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -333,5 +324,4 @@ describe('AddFamilyInformation', () => {
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
   });
-
 });

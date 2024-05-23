@@ -19,7 +19,11 @@
                                  [orderLines]="orderLines"
                                  [isSendToERPEnabled]="isSendToERPEnabled"
                                  [syncToERPButtonEnabled]="isOrdered"
+                                 (editingChanged)="onOrderLineEditingChanged($event)"
+                                 (orderLineChanged)="onOrderLineChanged()"
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
+                                 (validationChanged)="onOrderDetailsValidationChanged($event)"
+                                 (saveOrderBtnClick)="onSaveOrderBtnClick()"
       ></mep-sxui-order-items-card>
     </ng-container>
     <ng-template #orderDetails>
@@ -69,3 +73,9 @@
     &lt;&nbsp;<span class="underline-text">{{ t('return') }}</span>
   </span>
 </ng-template>
+
+<ng-container *ngIf="showSyncChangesToast">
+  <div class="sync-changes-container">
+    <mep-sync-changes></mep-sync-changes>
+  </div>
+</ng-container>

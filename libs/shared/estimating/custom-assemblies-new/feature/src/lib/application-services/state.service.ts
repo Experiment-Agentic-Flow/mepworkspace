@@ -9,4 +9,5 @@ export abstract class StateService {
   abstract applicationSettings$: Observable<ApplicationSettings>;
   abstract accessCraftTableEnabled$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
+  abstract assemblyItemsEnhancements$: Observable<boolean>;
 }
