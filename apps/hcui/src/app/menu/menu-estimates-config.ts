@@ -117,11 +117,11 @@ export class MenuEstimatesConfig {
           })));
 
           const hcuiEstimate = estimate as HcuiEstimate;
-          const isEstimateWithEstimateWbs =
+          const isEstimateWithCompanyWbs =
             estimate &&
             hcuiEstimate.workBreakdownTreeList &&
-            hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id == wbs.id));
-          if (!isEstimateWithEstimateWbs && featureEstimateLevelWBS) {
+            hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
+          if (!isEstimateWithCompanyWbs && featureEstimateLevelWBS) {
             entry.push(this.menuDefinition.estimateWBS());
           }
           return entry;
