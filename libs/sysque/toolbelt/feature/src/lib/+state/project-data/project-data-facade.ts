@@ -28,6 +28,14 @@ export class ProjectDataFacade implements IProjectDataFacade {
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
+  
+  getProjectParametersFromStorage(): Param[] {
+   return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS) ;
+  }
+
+  getEditFamilyItem(): Param[] {
+    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) ;
+  }
 
   public exportExcelClick(parameterSizes: ParamSize[], fileName: string): void {
     this.projectDataService.exportExcelClick(parameterSizes, fileName);

@@ -7,7 +7,7 @@ import { FamilyInformationEffects } from "./add-family-information-effects";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, ClickedToOpenProjectData, ClickedToOpenProjectDataSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
@@ -19,6 +19,7 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(0));
     familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
     familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
+    familyInformationService.onClickedToOpenProjectData = jest.fn(() => of('OK'));
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -106,4 +107,30 @@ describe('FamilyInformationEffects', () => {
         });
     });
     
+    it('should dispatch ClickedToOpenProjectDataSuccess action on successful ClickedToOpenProjectData action', () => {
+        const routePath = 'example-route';
+        const width = 100;
+        const height = 200;
+        actions$ = of(ClickedToOpenProjectData({ routePath, width, height }));
+        const spy = jest.spyOn(familyInformationService, 'onClickedToOpenProjectData');
+        effects.onClickedToOpenProjectData$.subscribe((res) => {
+            expect(res).toEqual(ClickedToOpenProjectDataSuccess({ response: 'OK' }));
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy).toHaveBeenCalledWith(routePath, width, height);
+        });
+    });
+    
+    it('should not dispatch ClickedToOpenProjectDataSuccess action on failed ClickedToOpenProjectData action', () => {
+        const routePath = 'example-route';
+        const width = 100;
+        const height = 200;
+        actions$ = of(ClickedToOpenProjectData({ routePath, width, height }));
+        const spy = jest.spyOn(familyInformationService, 'onClickedToOpenProjectData');
+        familyInformationService.onClickedToOpenProjectData = jest.fn(() => of(null));
+        effects.onClickedToOpenProjectData$.subscribe((res) => {
+            expect(res).toBeUndefined();
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy).toHaveBeenCalledWith(routePath, width, height);
+        });
+    });
 });

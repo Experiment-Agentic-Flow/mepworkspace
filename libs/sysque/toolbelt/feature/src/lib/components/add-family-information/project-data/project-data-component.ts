@@ -20,6 +20,11 @@ import { createDialog } from '../../../popup-dialog-factory/popup-dialog.facade'
   templateUrl: './project-data-component.html',
   styleUrls: ['./project-data-component.scss'],
 })
+
+/**
+ * Represents a component for managing project data.
+ * This component is responsible for displaying and managing project parameters and their values.
+ */
 export class ProjectDataComponent implements OnInit {
   @Input() componentTitle: string;
   public showCloseButton = true;
@@ -34,6 +39,7 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
+  public textValue = '';
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -46,39 +52,10 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
 
-    this.editFamilyItem = this.facade.getFamilyInformationResponse() as IFamilyInformationItem;
+    this.editFamilyItem = this.facade.getFamilyInformationResponse();
     this.resetData();
     this.updateLocalParams();
     this.fillParams();
-  }
-
-  /**
-   * Updates the local parameters based on the editFamilyItem parameters.
-   * If the editFamilyItem parameters is an array, it iterates through each element,
-   * assigns the index and adds it to the localParams array.
-   * Finally, it updates the local storage with the updated localParams.
-   */
-  private updateLocalParams(): void {
-    if (Array.isArray(this.editFamilyItem.parameters)) {
-      this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
-        element.index = i;
-        this.projectParameters.push(element);
-      });
-      this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
-    }
-  }
-
-  /**
-   * Resets the data for the project data component.
-   * Sets the visibility of the push checkbox based on the item type.
-   * Clears the revitDocParameterList, projectParameterList, and localParams arrays.
-   * Calls the fillParams method to populate the arrays with new data.
-   */
-  private resetData(): void {
-    this.isPushCheckBoxVisible = this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
-    this.revitDocParameterList = [];
-    this.projectParameterList = [];
-    this.projectParameters = [];
   }
 
   /**
@@ -102,7 +79,8 @@ export class ProjectDataComponent implements OnInit {
       JSON.parse(event.newValue) === 'true'
     ) {
       this.resetData();
-      this.projectParameters = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+      const result = this.facade.getProjectParametersFromStorage();
+      this.projectParameters = result['updatedProjectParameters'];
       this.fillParams();
       this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'false');
     }
@@ -118,9 +96,6 @@ export class ProjectDataComponent implements OnInit {
    */
   public fillParams(): void {
     this.projectParameters.forEach((element: Param) => {
-      if (element.value == '' && element.lstSizes.length > 0) {
-        element.value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
-      }
       this.projectParameterList.push(element);
     });
     this.onParameterDropDownOpened();
@@ -152,38 +127,6 @@ export class ProjectDataComponent implements OnInit {
       this.revitDocParameterList = data;
       this.isParameterDropDownOpen = false;
     });
-  }
-
-  /**
-   * Gets the category for electrical type items based on the shape of the item.
-   */
-  private getCategoryForElectricalTypeItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-        this.currentCategory = 'Cable Trays';
-        break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduits';
-        break;
-    }
-  }
-
-  /**
-   * Gets the category for adding default items based on the shape of the item.
-   */
-  private getCategoryForAddDefaultItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-        this.currentCategory = 'Cable Tray Fittings';
-        break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduit Fittings';
-        break;
-    }
   }
 
   /**
@@ -223,7 +166,10 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameterList.push(newProjectParam);
     this.projectParameters.push(newProjectParam);
 
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
   }
 
   /**
@@ -263,35 +209,6 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
-   * Updates the project parameter value at the specified index with the provided event data.
-   *
-   * @param projectParameter - The project parameter to update.
-   * @param index - The index of the project parameter in the list.
-   * @param event - The event data containing the updated value.
-   */
-  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
-    if (index >= 0) {
-      this.projectParameterList.splice(index, 1, {
-        name: event.value.name,
-        value: '',
-        type: event.value.type,
-        category: event.value.category,
-        group: event.value.group,
-        groupParameterUnder: event.value.groupParameterUnder,
-        isInstance: event.value.isInstance,
-        isShared: event.value.isShared,
-        lstSizes: projectParameter.lstSizes,
-        isPushOption: this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
-        index: index,
-      });
-      if (projectParameter.name == '') {
-        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
-        this.projectParameterList[index].lstSizes = [];
-      }
-    }
-  }
-
-  /**
    * Checks if the given project parameter is included in the push parameters of the item.
    * @param projectParameter - The project parameter to check.
    * @returns True if the project parameter is included in the push parameters, false otherwise.
@@ -324,7 +241,10 @@ export class ProjectDataComponent implements OnInit {
   public deleteProjectParameter(projectParameter: Param): void {
     this.projectParameterList = this.projectParameterList.filter((x) => x !== projectParameter);
     this.projectParameters = this.projectParameters.filter((x) => x.index !== projectParameter.index);
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
   }
 
   /**
@@ -336,7 +256,7 @@ export class ProjectDataComponent implements OnInit {
     // Create a new popup dialog configuration
     if (projectParameter.name === '') {
       this.facade.changeDialogDimensions(650);
-      this.warningMessage = GlobalConstants.MODIFY_PROJECT_PARAMS_ERROR;
+      this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
     } else {
       let sysquePopupConfig = new SysquePopupConfig();
       this.selectedParameter = projectParameter.name;
@@ -351,24 +271,38 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
-   * Get the route for the dialog
-   * @param route - The route to be checked
-   * @returns - The route for the dialog
+   * Determines whether to set a class for multiple value text.
+   * @param event - The event parameter.
+   * @returns A boolean indicating whether to set the class.
    */
-  private getDialogRoute(route: string): string {
-    const values = Array.from(dialogMap.values());
-    const keys = Array.from(dialogMap.keys());
-    if (values.filter((v) => v === route).length > 0) {
-      const routingKey = keys.find((key) => dialogMap.get(key) === route);
-      return `dialog/${routingKey}`;
+  public setClassForMultipleValueText(event: Param): boolean {
+    if (event.lstSizes != undefined && event.lstSizes.length > 0) {
+      return true;
     }
+    return false;
+  }
+
+  /**
+   * Retrieves the text value of a parameter.
+   * If the parameter has multiple sizes, it returns a constant value.
+   * Otherwise, it returns the value of the parameter.
+   * @param event - The parameter object.
+   * @returns The text value of the parameter.
+   */
+  public getParameterTextValue(event: Param): string {
+    if (event.lstSizes != undefined && event.lstSizes.length > 0) {
+      return (this.textValue = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES);
+    }
+    return (this.textValue = event.value);
   }
 
   /**
    * Saves the data by validating it, saving project parameters data, and closing the window.
    */
   public saveData(): void {
-    this.validateData();
+    if (!this.validateData()) {
+      return;
+    }
     this.saveProjectParametersData();
     this.facade.closeWindow();
   }
@@ -378,7 +312,7 @@ export class ProjectDataComponent implements OnInit {
    * Checks if the project parameter list has any empty names, duplicate parameters, or empty values.
    * Sets the warning message accordingly.
    */
-  public validateData(): void {
+  public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
       return this.getWarningInfo();
@@ -389,20 +323,11 @@ export class ProjectDataComponent implements OnInit {
       return this.getWarningInfo();
     }
 
-    if (this.projectParameterList.some((item) => item.value === '')) {
+    if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
       return this.getWarningInfo();
     }
-  }
-
-  /**
-   * Gets the warning information.
-   * Sets the alert type to Warning and changes the dialog dimensions.
-   */
-  private getWarningInfo(): void {
-    this.alertType = AlertType.Warning;
-    this.facade.changeDialogDimensions(650);
-    return;
+    return true;
   }
 
   /**
@@ -421,14 +346,19 @@ export class ProjectDataComponent implements OnInit {
       }
     });
 
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
   }
 
   /**
    * Saves the project parameters data.
    */
   public saveProjectParametersData(): void {
-    this.projectParameters = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.projectParameters = result['updatedProjectParameters'];
+
     this.projectParameters.forEach((element: Param) => {
       const parameter = this.projectParameterList.find((x) => x.index === element.index);
       if (parameter) {
@@ -445,7 +375,11 @@ export class ProjectDataComponent implements OnInit {
         element.name = parameter.name;
       }
     });
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.projectParameters);
+
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.projectParameters,
+      name: this.editFamilyItem.name,
+    });
   }
 
   /**
@@ -457,6 +391,87 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
+   * Gets the category for electrical type items based on the shape of the item.
+   */
+  private getCategoryForElectricalTypeItems(): void {
+    switch (this.editFamilyItem.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+      case 'Channel Cable Tray':
+      case 'BusWay':
+      case 'WireWay':
+        this.currentCategory = 'Cable Trays';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduits';
+        break;
+    }
+  }
+
+  /**
+   * Gets the category for adding default items based on the shape of the item.
+   */
+  private getCategoryForAddDefaultItems(): void {
+    switch (this.editFamilyItem.shape) {
+      case 'Ladder Cable Tray':
+      case 'Wire Mesh Cable Tray':
+      case 'Channel Cable Tray':
+      case 'BusWay':
+      case 'WireWay':
+        this.currentCategory = 'Cable Tray Fittings';
+        break;
+      case 'Conduits':
+      case 'FieldFabConduit':
+        this.currentCategory = 'Conduit Fittings';
+        break;
+    }
+  }
+
+  /**
+   * Updates the project parameter value at the specified index with the provided event data.
+   *
+   * @param projectParameter - The project parameter to update.
+   * @param index - The index of the project parameter in the list.
+   * @param event - The event data containing the updated value.
+   */
+  private pushUpdatedProjectParameterValue(projectParameter: Param, index: number, event: any): void {
+    if (index >= 0) {
+      this.projectParameterList.splice(index, 1, {
+        name: event.value.name,
+        value: '',
+        type: event.value.type,
+        category: event.value.category,
+        group: event.value.group,
+        groupParameterUnder: event.value.groupParameterUnder,
+        isInstance: event.value.isInstance,
+        isShared: event.value.isShared,
+        lstSizes: projectParameter.lstSizes,
+        isPushOption: this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS,
+        index: index,
+      });
+      if (projectParameter.name == '') {
+        this.projectParameterList[index].value = this.isPushValueChecked(this.projectParameterList[index]) ? '-' : '';
+        this.projectParameterList[index].lstSizes = [];
+      }
+    }
+  }
+
+  /**
+   * Get the route for the dialog
+   * @param route - The route to be checked
+   * @returns - The route for the dialog
+   */
+  private getDialogRoute(route: string): string {
+    const values = Array.from(dialogMap.values());
+    const keys = Array.from(dialogMap.keys());
+    if (values.filter((v) => v === route).length > 0) {
+      const routingKey = keys.find((key) => dialogMap.get(key) === route);
+      return `dialog/${routingKey}`;
+    }
+  }
+
+  /**
    * Returns an array of duplicate `Param` objects based on the `name` property.
    * @param array - The array of `Param` objects to check for duplicates.
    * @returns An array of duplicate `Param` objects.
@@ -465,5 +480,59 @@ export class ProjectDataComponent implements OnInit {
     return array.filter((value, index, self) => {
       return self.map((item) => item.name).indexOf(value.name) !== index;
     });
+  }
+
+  /**
+   * Gets the warning information.
+   * Sets the alert type to Warning and changes the dialog dimensions.
+   */
+  private getWarningInfo(): boolean {
+    this.alertType = AlertType.Warning;
+    this.facade.changeDialogDimensions(650);
+    return false;
+  }
+
+  /**
+   * Updates the local parameters based on the editFamilyItem parameters.
+   * If the editFamilyItem parameters is an array, it iterates through each element,
+   * assigns the index and adds it to the localParams array.
+   * Finally, it updates the local storage with the updated localParams.
+   */
+  private updateLocalParams(): void {
+    const result = this.facade.getProjectParametersFromStorage();
+    
+    if (
+      result['name'] !='' &&  result['name'] !=undefined &&
+      result['updatedProjectParameters'].length > 0 &&
+      this.editFamilyItem.name === result['name']
+    ) {
+      this.projectParameters = result['updatedProjectParameters'];
+    } else {
+      if (Array.isArray(this.editFamilyItem.parameters)) {
+        this.editFamilyItem.parameters.forEach((element: Param, i: number) => {
+          element.index = i;
+          this.projectParameters.push(element);
+        });
+        console.log(this.projectParameters);
+        console.log("Aaaa");
+        this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+          updatedProjectParameters: this.projectParameters,
+          name: this.editFamilyItem.name,
+        });
+      }
+    }
+  }
+
+  /**
+   * Resets the data for the project data component.
+   * Sets the visibility of the push checkbox based on the item type.
+   * Clears the revitDocParameterList, projectParameterList, and localParams arrays.
+   * Calls the fillParams method to populate the arrays with new data.
+   */
+  private resetData(): void {
+    this.isPushCheckBoxVisible = this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
+    this.revitDocParameterList = [];
+    this.projectParameterList = [];
+    this.projectParameters = [];
   }
 }

@@ -36,4 +36,9 @@ export class FamilyInformationService {
         this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
         return of('OK');
     }
+
+    public onClickedToOpenProjectData(routePath: string, width: number, height: number): Observable<string> {
+        this.messageHandler.sendRequest(GlobalConstants.OnClickedToOpenProjectData,[routePath, width, height]);       
+        return of('OK');
+    }
 }

@@ -12,6 +12,7 @@ import { SysqueSwitchButtonVM } from '../../models/sysque-switch-button-vm';
 })
 export class SysqueToggleButtonComponent implements OnInit{
   @Input() buttonInfo: SysqueSwitchButtonVM;
+  @Input() isDisabled: boolean;
   @Output() optionButtonClicked = new EventEmitter<unknown>();
   @Output() switchClicked = new EventEmitter<SysqueSwitchButtonVM>();
 
@@ -30,7 +31,7 @@ export class SysqueToggleButtonComponent implements OnInit{
   }
 
   public onSwitchClick(item: SysqueSwitchButtonVM): void {
-    this.switchClicked.emit(item);
+   this.switchClicked.emit(item);
   }
 }
 
