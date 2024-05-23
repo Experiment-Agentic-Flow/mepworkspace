@@ -11,6 +11,7 @@ import {
   convertConduitSysqueSizeRangeVMToString,
   getCableTrayConnectors,
   getConduitConnectors,
+  getJunctionBoxConnectors,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
@@ -71,14 +72,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getConduitConnectors();
   }
 
-    public getJunctionBoxConnectors(): connectorDescription[] {
-      return getJunctionBoxConnectors();
+  public getJunctionBoxConnectors(): connectorDescription[] {
+    return getJunctionBoxConnectors();
   }
 
-    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-        return this.store.select(selectSaveResponse);
-    }
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+    return this.store.select(selectSaveResponse);
+  }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));

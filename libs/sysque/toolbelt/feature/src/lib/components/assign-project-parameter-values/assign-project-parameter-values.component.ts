@@ -40,8 +40,8 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.paramIndex = projectParam[0].index;
     this.item = this.facade.getFamilyInformationResponse();
 
-    const result = this.facade.getProjectParametersFromStorage();;
-    this.localParams=result["updatedProjectParameters"];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.initializeProjectParameters(projectParam[0]);
   }
 
@@ -175,10 +175,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Saves the data by updating the project parameter values and closing the window.
    */
   public saveData(): void {
-  const result = this.facade.getProjectParametersFromStorage();
-    this.localParams=result["updatedProjectParameters"];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.localParams[this.paramIndex].lstSizes = this.projectParameters;
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {"updatedProjectParameters":this.localParams,"name":this.item.name});
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.localParams,
+      name: this.item.name,
+    });
     this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
 
     this.facade.closeWindow();
