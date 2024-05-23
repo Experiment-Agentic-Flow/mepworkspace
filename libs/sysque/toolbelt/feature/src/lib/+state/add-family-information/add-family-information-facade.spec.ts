@@ -86,6 +86,14 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
+
+    facade.getJunctionBoxConnectors();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 

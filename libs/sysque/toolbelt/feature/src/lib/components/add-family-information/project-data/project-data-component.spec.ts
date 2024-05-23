@@ -82,6 +82,7 @@ describe('ProjectDataComponent', () => {
     height: '',
     isFromEdit: false,
     isFromDuplicate: false,
+    jBoxType: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -222,6 +223,7 @@ describe('ProjectDataComponent', () => {
       height: '',
       isFromEdit: false,
       isFromDuplicate: false,
+      jBoxType: ''
     };
 
     component.editFamilyItem.parameters = paramList;
