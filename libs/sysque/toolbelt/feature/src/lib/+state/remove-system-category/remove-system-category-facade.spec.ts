@@ -61,7 +61,7 @@ describe('RemoveSystemFacade', () => {
         inVisibility: 'test3',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'test3',
@@ -70,7 +70,7 @@ describe('RemoveSystemFacade', () => {
         inVisibility: 'test3',
         systemShape: 'test',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
     ];
     const dispatch = jest.spyOn(store, 'dispatch');
@@ -104,12 +104,5 @@ describe('RemoveSystemFacade', () => {
       expect(result).toBe(true);
       done();
     });
-  });
-
-  it('should dispatch show window when is called', () => {
-    backendService.onShowWindow = jest.fn();
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
   });
 });

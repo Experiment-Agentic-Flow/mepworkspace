@@ -382,9 +382,9 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  describe('selectOrCreateEstimate$', () => {
+  describe('selectEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree} and ${AnnotationsActions.updateCurrentAdderOrElevationValue} actions on ${EstimateActions.selectEstimate}`, () => {
-      actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
+      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate: { id: 'some-id' } as Estimate }) });
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectEstimate$).toBeObservable(
         cold('(ab)', {

@@ -8,13 +8,19 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
 import { BreadcrumbsStateService } from '../application-services/state.service';
 import { ActivatedRouteSnapshot } from '@angular/router';
+import { Action } from '@ngrx/store';
 
 describe('MainPageBreadcrumbResolver', () => {
   let subject: MainPageBreadcrumbResolver;
-  let actions$: Subject<any>;
+  let actions$: Subject<Action>;
+  let stateServiceStub: Partial<BreadcrumbsStateService>;
 
   beforeEach(() => {
     actions$ = new Subject();
+    stateServiceStub = <BreadcrumbsStateService>{
+      get selectedProject$() { return of({}); },
+      get allUserProjects$() { return of({}); },
+    }
 
     TestBed.configureTestingModule({
       imports: [
@@ -30,6 +36,7 @@ describe('MainPageBreadcrumbResolver', () => {
         MainPageBreadcrumbResolver,
         {
           provide: BreadcrumbsStateService,
+          useFactory: () => stateServiceStub
         },
         {
           provide: TRANSLOCO_SCOPE,
@@ -52,9 +59,9 @@ describe('MainPageBreadcrumbResolver', () => {
     } as ProjectResponse;
 
     const allUserProjects: ProjectResponse[] = [project];
-    const stateService = TestBed.inject(BreadcrumbsStateService);
-    stateService.selectedProject$ = of(project);
-    stateService.allUserProjects$ = of(allUserProjects);
+    
+    spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(project));
+    spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')
@@ -86,18 +93,17 @@ describe('MainPageBreadcrumbResolver', () => {
   });
 
   [
-    { project: null },
-    { project: undefined },
-    { project: {} },
-    { project: { name: '', id: null } },
-    { project: { name: '', id: undefined } },
+    null ,
+    undefined,
+    {},
+    { name: '', id: null },
+    { name: '', id: undefined },
   ].forEach((testCase) => {
     it('should load the list of allEstimates breadcrumbs if the estimates are without project', () => {
-      const stateService = TestBed.inject(BreadcrumbsStateService);
-      stateService.selectedProject$ = of(testCase as unknown as ProjectResponse);
-
       const allUserProjects: ProjectResponse[] = [{} as ProjectResponse];
-      stateService.allUserProjects$ = of(allUserProjects);
+      
+      spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(testCase as ProjectResponse));
+      spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
 
       const transloco = TestBed.inject(TranslocoService);
       spyOn(transloco, 'translate')
@@ -137,9 +143,9 @@ describe('MainPageBreadcrumbResolver', () => {
     } as ProjectResponse;
 
     const allUserProjects: ProjectResponse[] = [project];
-    const stateService = TestBed.inject(BreadcrumbsStateService);
-    stateService.selectedProject$ = of(selectedProject);
-    stateService.allUserProjects$ = of(allUserProjects);
+    
+    spyOnProperty(stateServiceStub, 'selectedProject$').and.returnValue(of(selectedProject));
+    spyOnProperty(stateServiceStub, 'allUserProjects$').and.returnValue(of(allUserProjects));
 
     const transloco = TestBed.inject(TranslocoService);
     spyOn(transloco, 'translate')

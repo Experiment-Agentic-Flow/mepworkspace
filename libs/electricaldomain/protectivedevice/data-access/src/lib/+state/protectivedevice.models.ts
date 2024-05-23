@@ -113,10 +113,16 @@ export interface GetFilteredResponseOptions {
   protections: Array<string>;
 
   // The families by manufacturer dictionary.
-  familiesByManufacturer: FamiliesByManufacturer | undefined;
+  familiesByManufacturer: FilterDictionary | undefined;
+
+  // The types by family dictionary.
+  typesByFamily: FilterDictionary | undefined;
+
+  // The protections by type dictionary.
+  protectionsByType: FilterDictionary | undefined;
 }
 
-export interface FamiliesByManufacturer {
+export interface FilterDictionary {
   [index: string]: Array<string>;
 }
 
@@ -127,4 +133,6 @@ export enum PdSelectorAction {
   ShowMore,
   ModifyManufacturerFilter,
   ModifyFamilyFilter,
+  ModifyTypeFilter,
+  ModifyProtectionFilter,
 }

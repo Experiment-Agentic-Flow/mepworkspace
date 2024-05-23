@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './contacts-panel.component.html',
   styleUrls: ['./contacts-panel.component.scss'],
 })
-export class ContactsPanelComponent implements OnInit {
+export class ContactsPanelComponent{
   private currentSelectedContact: Contact;
 
   @Input() isSpinnerVisible: boolean;
@@ -44,10 +44,9 @@ export class ContactsPanelComponent implements OnInit {
     private formBuilder: FormBuilder,
     private dialogService: MepDialogService,
     private transloco: TranslocoService
-  ) {}
-
-  ngOnInit(): void {
+  ) {
     this.initForm();
+
   }
 
   //Happens when you change any field on the form, except the country select.
@@ -110,6 +109,7 @@ export class ContactsPanelComponent implements OnInit {
   }
 
   onOpenPanel() {
+
     if (this.awaitingEditing) {
       this.awaitingEditing = false;
       return;

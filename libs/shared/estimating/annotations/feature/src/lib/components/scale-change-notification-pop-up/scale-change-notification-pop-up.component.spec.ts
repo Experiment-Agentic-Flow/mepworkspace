@@ -37,7 +37,7 @@ describe('ScaleChangeNotificationPopUpComponent', () => {
 
   describe('onScaleChangeCancelled', () => {
     it('should emit scaleChangeNotificationCancelled', () => {
-      const cancelSpy = spyOn(component.scaleChangeNotificationCancelled, 'emit');
+      const cancelSpy = jest.spyOn(component.scaleChangeNotificationCancelled, 'emit');
       component.onScaleChangeCancelled();
       expect(cancelSpy).toHaveBeenCalled();
     });
@@ -45,7 +45,7 @@ describe('ScaleChangeNotificationPopUpComponent', () => {
 
   describe('onScaleChangeOk', () => {
     it('should emit scaleChangeNotificationOk', () => {
-      const okSpy = spyOn(component.scaleChangeNotificationOk, 'emit');
+      const okSpy = jest.spyOn(component.scaleChangeNotificationOk, 'emit');
       component.onScaleChangeOk();
       expect(okSpy).toHaveBeenCalled();
     });

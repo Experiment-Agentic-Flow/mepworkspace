@@ -14,6 +14,7 @@ export class ProjectFacade {
   fetchedProjectId$ = this.store.pipe(select(ProjectSelectors.fetchedProjectId));
   fetchedNetworkCalculations$ = this.store.pipe(select(ProjectSelectors.fetchedNetworkCalculations));
   fetchedProject$ = this.store.pipe(select(ProjectSelectors.fetchedProject));
+  fetchedMyProjects$ = this.store.pipe(select(ProjectSelectors.fetchedMyProjects));
   isLoaded$ = this.store.pipe(select(ProjectSelectors.isLoaded));
   isCalcsLoaded$ = this.store.pipe(select(ProjectSelectors.isCalcsLoaded));
   isRefreshed$ = this.store.pipe(select(ProjectSelectors.isRefreshed));

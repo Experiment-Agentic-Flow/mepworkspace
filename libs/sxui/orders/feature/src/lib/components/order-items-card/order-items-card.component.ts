@@ -49,8 +49,10 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
     @Output() synOrderButtonClicked = new EventEmitter<boolean>();
+    @Output() saveOrderBtnClick = new EventEmitter<boolean>();
+    @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
     @Output() editingChanged = new EventEmitter<boolean>();
-    @Output() orderLineChanged = new EventEmitter<string>();
+    @Output() orderLineChanged = new EventEmitter<boolean>();
     readonly translationBaseSelector = 'orders.orderItems';
     gridOptions: MEPGridOptions;
     private unsubscribe$ = new Subject<void>();
@@ -64,6 +66,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
+    saveDisabled: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -106,6 +109,10 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             const columnPickerContainer = this.document.querySelector('.items-container') as any;
             columnPickerContainer.style.maxHeight = '250px';
         });
+    }
+
+    saveBtnClicked() {
+      this.saveOrderBtnClick.emit();
     }
 
     syncOrderEvent() {
@@ -182,14 +189,29 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     private onRowUpdating = (event) => {
         if (event.newData.costCode != undefined) {
-            this.orderLines.forEach((orderLines) => {
-                if (orderLines.id === event.oldData.id) {
-                    orderLines.costCode = event.newData.costCode;
+            const orderLines = [];
+            this.orderLines.forEach((orderLine) => {
+                if (orderLine.id === event.oldData.id) {
+                    orderLine.costCode = event.newData.costCode;
+                    orderLines.push({
+                    ...orderLine,
+                    costCode: event.newData.costCode
+                    })
+                } else {
+                    orderLines.push(orderLine);
                 }
             });
-            this.ordersFacade.orderLinesDetailsChanged(this.orderLines);
+            this.ordersFacade.orderLinesDetailsChanged(orderLines);
+            this.validationChanged.emit({ isValid: true });
+            this.orderLineChanged.emit();
+            this.enableSaveBtn();
         }
     };
+
+    enableSaveBtn() {
+      this.saveDisabled = false;
+    }
+
 
     private onEditCanceled = (event) => {
         this.editingChanged.emit(false);
