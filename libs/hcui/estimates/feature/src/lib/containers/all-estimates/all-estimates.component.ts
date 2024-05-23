@@ -1,35 +1,48 @@
 import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
 @Component({
   selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
 })
-export class AllEstimatesComponent implements OnInit, OnDestroy {
+export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
+  isOnManageEstimate = false;
 
   private userId: string;
 
-  constructor(private estimatesFacade: HcuiEstimatesFacade, private estimateStateService: StateService, private destroyRef: DestroyRef) {
+  constructor(
+    private estimatesFacade: HcuiEstimatesFacade,
+    private estimateStateService: StateService,
+    private destroyRef: DestroyRef
+  ) {
     this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
   }
 
   ngOnInit(): void {
-    combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(([userId, ffData]) => {
-        this.userId = userId;
+    this.estimateStateService.userId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((userId) => {
+      this.userId = userId;
 
-        this.estimatesFacade.createEstimateHubConnection(userId);
+      this.estimatesFacade.createEstimateHubConnection(userId);
+    });
+
+    this.estimatesFacade.isOnManageEstimate$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isOnManageEstimate) => {
+        this.isOnManageEstimate = isOnManageEstimate;
       });
   }
 
-  ngOnDestroy() {
+  canDeactivate(): boolean {
+    return !this.isOnManageEstimate;
+  }
 
+  ngOnDestroy() {
     this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
   }
 }

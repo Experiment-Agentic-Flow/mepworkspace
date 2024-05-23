@@ -18,7 +18,6 @@ describe('ImportSystemsFacade', () => {
   backendService.messageHandler = {} as any;
   backendService.changeHeightAndWidth = jest.fn();
   backendService.onCloseWindow = jest.fn();
-  backendService.onShowWindow = jest.fn();
 
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn();

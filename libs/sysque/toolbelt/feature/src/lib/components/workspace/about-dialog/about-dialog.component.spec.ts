@@ -14,7 +14,6 @@ describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
   let fixture: ComponentFixture<AboutDialogComponent>;
   const mockAboutDialogFacade = {
-    showWindow: jest.fn(),
     closeWindow: jest.fn(),
     getUserData: jest.fn()
   };

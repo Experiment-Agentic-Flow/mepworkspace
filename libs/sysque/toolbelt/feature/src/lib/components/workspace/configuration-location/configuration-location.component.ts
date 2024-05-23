@@ -56,7 +56,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.configurationLocationFacade.showWindow();
     this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }

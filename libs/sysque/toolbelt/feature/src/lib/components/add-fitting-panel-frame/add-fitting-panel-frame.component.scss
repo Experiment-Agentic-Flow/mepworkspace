@@ -1,4 +1,5 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
 .s-panel-frame {
   flex-direction: column;
   justify-content: flex-start;
@@ -180,13 +181,11 @@
 
 .addFitting-mode {
   width: 391px;
-  height: 863px;
   padding: 18px;
 }
 
 .manage-mode {
   width: 550px;
-  height: 863px;
   padding: 18px;
   gap: 16px;
 }

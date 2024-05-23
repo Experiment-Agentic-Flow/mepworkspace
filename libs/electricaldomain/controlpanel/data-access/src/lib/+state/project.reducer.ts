@@ -14,6 +14,8 @@ export interface ProjectState{
   project?: Project;
   projectCalculation?: ProjectCalculation;
   createdProjectId?: string | undefined;
+  myProjectIds?: string[] | null;
+  myProjectsLoaded: boolean;
 }
 
 export interface ProjectPartialState {
@@ -24,7 +26,8 @@ export const initialProjectState: ProjectState = {
   // set initial required properties
   loaded: false,
   calcsLoaded: false,
-  refreshed: false
+  refreshed: false,
+  myProjectsLoaded: false
 };
 
 const reducer = createReducer(
@@ -36,11 +39,28 @@ const reducer = createReducer(
                                                                     projectId: projectId,                                                                
                                                                     project: project})),
   on(ProjectActions.initializeProjectFailure, (state, {error}) => ({...state, error: error, loaded: true})),
+
+  on(ProjectActions.initializeMyProjects,(state) => ({...state, myProjectsLoaded: false, error: null})),
+  on(ProjectActions.initializeMyProjectsSuccess,(state, {projectIds}) =>({...state, 
+                                                                    myProjectsLoaded: true, 
+                                                                    myProjectIds: projectIds})),
+  on(ProjectActions.initializeMyProjectsFailure, (state, {error}) => ({...state, error: error, myProjectsLoaded: true})),
   
   on(ProjectActions.initializeProjectCalculation,(state) => ({...state, calcsLoaded: false, error: null})),
   on(ProjectActions.initializeProjectCalculationSuccess,(state, {projectId, projectCalculation}) =>({...state, 
     calcsLoaded: true,
     projectCalculation: projectCalculation})),
+  on(ProjectActions.deleteProjectSuccess, (state, {projectId}) => {
+      if (state.myProjectIds != null && state.myProjectIds.includes(projectId)){
+        var projIds = state.myProjectIds.filter(p => p !== projectId);
+        
+        return ({...state,
+          myProjectIds: projIds
+        });
+      }
+
+      return ({...state});
+    }),
 
   on(ProjectActions.deleteComponentSuccess, (state, {projectId, componentId}) => {
     
