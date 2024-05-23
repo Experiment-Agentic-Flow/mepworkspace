@@ -14,5 +14,8 @@ export class AddFamilyInformationActionsNames {
 
     static SendClosePopupAction = (): string => '[AddFamilyInformation] SendClosePopupAction';
     static SendClosePopupActionSuccess = (): string => '[AddFamilyInformation] SendClosePopupAction Success';
+
+    static ClickedToOpenProjectData = (): string => '[AddFamilyInformation] ClickedToOpenProjectData';
+    static ClickedToOpenProjectDataSuccess = (): string => '[AddFamilyInformation] ClickedToOpenProjectData Success';
   
 }

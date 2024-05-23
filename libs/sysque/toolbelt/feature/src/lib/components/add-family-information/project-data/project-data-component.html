@@ -25,6 +25,7 @@
               </td>
               <td>
                 <dx-select-box
+                  id="target-param-{{ i }}"
                   class="chevrondownmed1"
                   [items]="revitDocParameterList"
                   [value]="revitDocParameterList[getSelectedParameter(projectParameter)]"
@@ -37,13 +38,33 @@
                     <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
                   </div>
                 </dx-select-box>
+
+                <dx-tooltip
+                  *ngIf="projectParameter.name"
+                  target="#target-param-{{ i }}"
+                  position="top"
+                  showEvent="mouseenter"
+                  position="top"
+                  hideEvent="mouseleave"
+                  [hideOnOutsideClick]="false"
+                >
+                  <div>
+                    <span>{{projectParameter.isShared ==="True" ? "Shared Parameter" : "Project Parameter"}}</span
+                    ><br />
+                    <span>For Categories : <span>{{projectParameter.category}}</span> </span><br />
+                    <span>Group : <span>{{projectParameter.group}}</span> </span><br />
+                    <span>Type : <span>{{projectParameter.type}}</span> </span><br />
+                  </div>
+                </dx-tooltip>
               </td>
               <td>
                 <div class="form-group">
                   <input
-                    [ngClass]="projectParameter.value === 'Multiple values' ? 'form-control clickable' : 'form-control'"
+                    class="form-control"
+                    [ngClass]="{
+                    'clickable': setClassForMultipleValueText(projectParameter)}"
                     type="text"
-                    value="{{projectParameter.value}}"
+                    value="{{getParameterTextValue(projectParameter)}}"
                     (keyup)="onParameterValueChange($event,i)"
                   />
                 </div>
