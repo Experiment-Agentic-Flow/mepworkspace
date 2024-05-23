@@ -86,19 +86,19 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
-    const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
-
-    facade.getJunctionBoxConnectors();
-
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
     facade.saveFamilyInformationInXml({} as any);
 
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
+  
+    facade.getJunctionBoxConnectors();
+  
     expect(spy).toHaveBeenCalled();
   });
 
@@ -128,7 +128,7 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
-  
+
   it('should dispatch updateDispatchLocalStorage action when updateLocalStorage is called', () => {
     const key = 'test-key';
     const value = 'test-value';
