@@ -126,6 +126,11 @@ export class CrewrateComponent implements OnInit, OnDestroy {
     }
   }
 
+  deleteDirectLabor = (e) => {        
+    this.updatedLaborPayload.crewItemList.splice(this.updatedLaborPayload.crewItemList.findIndex(x => x.id === e.row.key), 1);
+    this.saveLabor.emit(this.updatedLaborPayload);    
+  };
+
   ngOnDestroy() {
     this.alive = false;
   }
