@@ -4,7 +4,7 @@ import { AutocountContextType, RepeatSearchSource } from '@hcworkspace/shared/es
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
@@ -39,6 +39,14 @@ export class AutocountEffects {
           })
         );
       })
+    )
+  );
+
+  reloadSearches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.reloadSearches),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      concatMap(([_, drawingUrl]) => (drawingUrl ? of(AutocountActions.loadSearches(drawingUrl)) : EMPTY))
     )
   );
 
@@ -326,10 +334,18 @@ export class AutocountEffects {
                 this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsFailed')
               );
 
-              // TODO: refresh on failure: create an action to reload for the active drawing
-              return of([AutocountActions.commitPendingMissedSymbolsFailure({ error })]);
+              return of(AutocountActions.commitPendingMissedSymbolsFailure({ error }));
             })
           );
+      })
+    )
+  );
+
+  commitPendingMissedSymbolsFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.commitPendingMissedSymbolsFailure),
+      map(() => {
+        return AutocountActions.reloadSearches();
       })
     )
   );

@@ -42,6 +42,8 @@ export const loadSearchesSuccess = createAction(
 );
 export const loadSearchesFailure = createAction('[Autocount] Load Searches Failure', props<{ error: any }>());
 
+export const reloadSearches = createAction('[Autocount] Reload Searches');
+
 export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
   template,
 }));
