@@ -38,7 +38,7 @@ Scenario: Cancel the split of an existing linked length run
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style  
   And the estimator launches split mode and cancels split mode
-  Then the estimator validates the linked three segment length Annotation Properties Side Panel for <unitOfMeasure>  
+  Then the estimator validates the linked three segment length Annotation Properties Side Panel
 
        Examples: 
     | regionIndustry | unitOfMeasure                | 
