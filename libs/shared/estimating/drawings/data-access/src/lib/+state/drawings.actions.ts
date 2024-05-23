@@ -129,6 +129,10 @@ export enum DrawingsActionTypes {
   DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
   DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
   DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
+
+  OrchestrateCopyAnnotationsToNewDrawing = '[Drawings] Orchestrate Copy Annotations',
+  OrchestrateCopyAnnotationsToNewDrawingSuccess = '[Drawings] Swap Drawings Success',
+  OrchestrateCopyAnnotationsToNewDrawingError = '[Drawings] Swap Drawings Error',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -349,6 +353,21 @@ export class SwapDrawingsError implements Action {
 export class EditDrawingStatus implements Action {
   readonly type = DrawingsActionTypes.EditDrawingStatus;
   constructor(public drawingId: string, public newStatus: number, public oldStatus: number) {}
+}
+
+export class OrchestrateCopyAnnotationsToNewDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawingSuccess;
+  constructor() {}
+}
+
+export class OrchestrateCopyAnnotationsToNewDrawingError implements Action {
+  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawingError;
+  constructor() {}
+}
+
+export class OrchestrateCopyAnnotationsToNewDrawing implements Action {
+  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawing;
+  constructor(public originalDrawingId: string, public revisedDrawingId: string, public matrix: TransformMatrix) {}
 }
 
 export class EditDrawingStatusSuccess implements Action {
@@ -683,7 +702,10 @@ export type DrawingsAction =
   | GetDrawingOverlaysError
   | DeleteDrawingOverlay
   | DeleteDrawingOverlaySuccess
-  | DeleteDrawingOverlayError;
+  | DeleteDrawingOverlayError
+  | OrchestrateCopyAnnotationsToNewDrawing
+  | OrchestrateCopyAnnotationsToNewDrawingSuccess
+  | OrchestrateCopyAnnotationsToNewDrawingError;
 
 export const fromDrawingsActions = {
   LoadDrawings,
