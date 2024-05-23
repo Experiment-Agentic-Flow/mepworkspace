@@ -33,7 +33,7 @@ import { AutoCountReviewInGridComponent } from '../components/autocount-review-i
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
-import { AutoCountContainerComponent } from './autocount-containter.component';
+import { AutoCountContainerComponent } from './autocount-container.component';
 
 describe('AutoCountContainerComponent', () => {
   let autocountFacade: AutocountFacade;

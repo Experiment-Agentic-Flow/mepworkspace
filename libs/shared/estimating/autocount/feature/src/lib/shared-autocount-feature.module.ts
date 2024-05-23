@@ -27,7 +27,7 @@ import { AutoCountReviewInGridComponent } from './components/autocount-review-in
 import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
-import { AutoCountContainerComponent } from './containers/autocount-containter.component';
+import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
