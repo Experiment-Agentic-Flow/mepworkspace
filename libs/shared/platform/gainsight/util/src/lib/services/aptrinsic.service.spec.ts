@@ -102,7 +102,7 @@ describe('Aptrinsic Service', () => {
       expect(window['aptrinsic'].q).toEqual([jasmine.any(Object)]);
     });
 
-    it('should set the product key on the aptrinsic', () => {
+    it(`should set the product key on the aptrinsic and shouldn't set any options`, () => {
       const productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
 
@@ -111,6 +111,7 @@ describe('Aptrinsic Service', () => {
 
       // Assert
       expect(window['aptrinsic'].p).toEqual(productKey);
+      expect(window['aptrinsic'].c).toBeUndefined();
     });
 
     it('should inject the correctly configured gainsight script tag', () => {
@@ -131,5 +132,16 @@ describe('Aptrinsic Service', () => {
         async: true,
       });
     });
+
+    it('should set the options on the aptrinsic', () => {
+      const productKey = 'product-key';
+      const options = { fullDomainCookie: true };
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
+
+      aptrinsicService.initializeGainsight(productKey, null, options);
+
+      expect(window['aptrinsic'].c).toEqual(options);
+    });
+
   });
 });

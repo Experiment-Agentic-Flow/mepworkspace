@@ -253,7 +253,7 @@ describe('AppComponent', () => {
       expect(aptrinsicSpyOn).not.toHaveBeenCalled();
     });
 
-    it('should enable gainsight tracking when logging is enabled, but only once', () => {
+    it(`should enable gainsight tracking with 'fullDomainCookie' set on true when logging is enabled, but only once`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
 
@@ -272,7 +272,7 @@ describe('AppComponent', () => {
       const subject = fixture.componentInstance;
       subject.ngOnInit();
 
-      expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey);
+      expect(aptrinsicSpyOn).toHaveBeenCalledWith(environment.aptrinsicKey, null, { fullDomainCookie: true });
 
       aptrinsicSpyOn.calls.reset();
 

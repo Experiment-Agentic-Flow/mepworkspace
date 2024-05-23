@@ -8,7 +8,7 @@ export class AptrinsicService {
   private readonly API_URL = 'https://web-sdk.aptrinsic.com/api';
   ID_KnowledgeBot: string;
 
-  initializeGainsight(productKey: string, botId: string = null) {
+  initializeGainsight(productKey: string, botId: string = null, options: any = null) {
     this.ID_KnowledgeBot = botId;
     window['aptrinsic'] =
       window['aptrinsic'] ||
@@ -16,6 +16,9 @@ export class AptrinsicService {
         (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments);
       };
     window['aptrinsic'].p = productKey;
+    if (options) {
+      window['aptrinsic'].c = options;
+    }
     const node = document.createElement('script');
     node.src = this.API_URL + '/aptrinsic.js?a=' + productKey;
     node.type = 'text/javascript';
