@@ -21,7 +21,7 @@ import { SystemStateManager } from '../../../../../utils/src/lib/system-state-ma
 import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
-import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 
 @Injectable({ providedIn: 'root' })

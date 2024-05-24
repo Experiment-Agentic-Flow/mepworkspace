@@ -11,16 +11,16 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
 
 @NgModule({
   declarations: [
-    ConduitSettingsItemNumberTagComponent
+    // ConduitSettingsItemNumberTagComponent
   ],
   imports: [
     CommonModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    // SysqueDropdownOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule
   ],
   exports: [
-    ConduitSettingsItemNumberTagComponent
+    // ConduitSettingsItemNumberTagComponent
   ]
 })
 export class ConduitSettingsItemNumberTagModule { }

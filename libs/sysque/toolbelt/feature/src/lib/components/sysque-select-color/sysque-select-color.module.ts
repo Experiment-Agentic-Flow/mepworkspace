@@ -9,14 +9,14 @@ import { SysqueSelectColorComponent } from './sysque-select-color.component';
 
 @NgModule({
   declarations: [
-    SysqueSelectColorComponent
+    // SysqueSelectColorComponent
   ],
   imports: [
     CommonModule,
     DxSelectBoxModule
   ],
   exports: [
-    SysqueSelectColorComponent
+    // SysqueSelectColorComponent
   ]
 })
 export class SysqueSelectColorModule { }

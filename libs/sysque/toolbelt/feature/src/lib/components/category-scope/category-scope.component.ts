@@ -106,7 +106,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       });
     }
     this.categoryFacade.windowKey.next(this.key);
-    // this.categoryFacade.registerControllers();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

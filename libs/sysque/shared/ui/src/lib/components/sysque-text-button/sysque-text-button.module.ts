@@ -8,8 +8,12 @@ import { SysqueTextButtonComponent } from '.';
 import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueTextButtonComponent],
+  declarations: [
+    // SysqueTextButtonComponent
+  ],
   imports: [CommonModule, DxButtonModule],
-  exports: [SysqueTextButtonComponent],
+  exports: [
+    // SysqueTextButtonComponent
+  ],
 })
 export class SysqueTextButtonModule {}

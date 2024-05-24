@@ -7,10 +7,14 @@ import { CommonModule } from '@angular/common';
 import { ManageBtnComponent } from './manage-btn.component';
 
 @NgModule({
-  declarations: [ManageBtnComponent],
+  declarations: [
+    // ManageBtnComponent
+  ],
   imports: [
     CommonModule
   ],
-  exports: [ManageBtnComponent]
+  exports: [
+    // ManageBtnComponent
+  ]
 })
 export class ManageBtnModule { }

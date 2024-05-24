@@ -10,8 +10,17 @@ import { ConduitSettingsModule } from './conduit-settings';
 import { CableTrayModule } from './cable-tray';
 
 @NgModule({
-  declarations: [AnnotationSettingsTabComponent],
-  imports: [CommonModule, SysqueTabModule, ConduitSettingsModule, CableTrayModule],
-  exports: [AnnotationSettingsTabComponent],
+  declarations: [
+    // AnnotationSettingsTabComponent
+  ],
+  imports: [
+    CommonModule, 
+    // SysqueTabModule, 
+    // ConduitSettingsModule, 
+    // CableTrayModule
+  ],
+  exports: [
+    // AnnotationSettingsTabComponent
+  ],
 })
 export class AnnotationSettingsTabModule {}

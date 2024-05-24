@@ -14,19 +14,19 @@ import { ProjectDataComponent } from './project-data-component';
 
 @NgModule({
   declarations: [
-    ProjectDataComponent
+    // ProjectDataComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxSelectBoxModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueTextButtonModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueTextButtonModule,
+    // SysqueAlertModule
   ],
   exports: [
-    ProjectDataComponent
+    // ProjectDataComponent
   ]
 })
 export class ProjectDataModule { }

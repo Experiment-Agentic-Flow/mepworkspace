@@ -13,16 +13,20 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
 import { ConduitSettingsElevationTagComponent } from './conduit-settings-elevation-tag.component';
 
 @NgModule({
-  declarations: [ConduitSettingsElevationTagComponent],
+  declarations: [
+    // ConduitSettingsElevationTagComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueNumberBoxOptionsLineModule,
-    SysqueRadioButtonOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    // SysqueDropdownOptionsLineModule,
+    // SysqueNumberBoxOptionsLineModule,
+    // SysqueRadioButtonOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule
   ],
-  exports: [ConduitSettingsElevationTagComponent]
+  exports: [
+    // ConduitSettingsElevationTagComponent
+  ]
 })
 export class ConduitSettingsElevationTagModule { }
