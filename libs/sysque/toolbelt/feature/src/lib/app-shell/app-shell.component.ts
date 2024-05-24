@@ -11,6 +11,7 @@ import {
   NgZone,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  ElementRef,
 } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -28,6 +29,7 @@ import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-ret
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -37,6 +39,7 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 })
 export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
+  @ViewChild('worksharingSyncNeeded') worksharingSyncNeededPopup: ElementRef;
   public elementMovementDialog = '';
   public showElementMovement = false;
   public processEnabled = true;
@@ -65,9 +68,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
   showClose = false;
   downloadProgress = 10;
   isInvalidShortcut: boolean = false;
+  public isWorksharingSyncInProgress = false;
+  public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
+  public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
 
   constructor(
     @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
+    private worksharingService: WorksharingService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -92,6 +99,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   ngAfterViewInit() {
     this.checkIfMissingFamilies();
+    this.handleWorksharingProcess();
     this.cd.detectChanges();
   }
 
@@ -268,6 +276,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
     this.dialogBody = '';
+
+    if (this.worksharingSyncNeededPopup){
+      this.worksharingService.setWorksharingSyncNecessary(false);
+    }
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -283,5 +295,33 @@ export class AppShellComponent implements OnInit, OnDestroy {
         }
       }
     }
+  }
+
+  private handleWorksharingProcess(): void {
+    this.worksharingService.worksharingInProgress$.subscribe((value) => {
+      if (value === true) {
+        this.isWorksharingSyncInProgress = true;
+        this.cd.detectChanges();
+      } else if (value === false) {
+        this.isWorksharingSyncInProgress = false;
+        this.cd.detectChanges();
+      }
+    });
+    this.worksharingService.worksharingSyncNecessary$.subscribe((value) => {
+      if (value === true) {
+        this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
+        this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+        this.cd.detectChanges();
+      }
+
+      this.msgPopupVisible = value;
+    });
+    this.worksharingService.defaultTypeNotFoundForDuplicate$.subscribe((value) => {
+      if (value === true) {
+        this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
+        this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+      }
+      this.msgPopupVisible = value;
+    });
   }
 }

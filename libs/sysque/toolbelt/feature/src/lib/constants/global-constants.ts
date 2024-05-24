@@ -56,7 +56,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
@@ -81,6 +81,9 @@ export class GlobalConstants {
   public static SHOW_NON_STANDARD_RESPONSE: string = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE: string = 'rotateElementResponse';
   public static SHIFT_SEGMENT_RESPONSE: string = 'shiftSegmentResponse';
+  public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
+  public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
+  public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
 
   //#region Annotation Settings data
 
@@ -498,7 +501,8 @@ export class GlobalConstants {
   public static AssemblySelected: string =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure: string = 'Please select proper structure for rotation.';
-  public static RotateElementInvalidSelection: string = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static RotateElementInvalidSelection: string =
+    'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected: string = "Can't move FieldFabConduit.";
 
   //Keys for messages for Apply Panel/Circuit Data from toolbelt
@@ -612,6 +616,24 @@ export class GlobalConstants {
   public static RenameMenuItem = 'Rename';
   public static SetComponentPriorityMenuItem = '"Set Component Priority"';
   public static DeleteMenuItem = 'Delete';
+
+  //#endregion
+
+  //#region Worksharing alerts
+
+  public static WorksharingSyncNecessaryBody =
+    'SysQue has made changes to your electrical elements. ' +
+    'If you have other users that will require the use of SysQue Electrical elements, it is recommended that you Sync ' +
+    'your project to Central and relinquish your elements before continuing.';
+  public static WorksharingSyncNecessaryTitle = 'New changes in the model';
+
+  public static WorksharingProgressTitle = 'Synchronizing Generics';
+  public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
+
+  public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
+  public static DuplicationDefaultTypeNotFoundBody = //todo check if there is a selected system and display message -> the selected system
+    ' does not have a Revit default system type to start from. ' +
+    'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
 }
