@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -8,7 +9,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
@@ -64,6 +64,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -203,6 +204,7 @@ const appRoutes: Routes = [
   {
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -215,7 +217,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -235,7 +236,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -606,6 +606,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -627,6 +628,20 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true }
     },
   },
+  {
+    path: 'reports',
+    component: ReportsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: {
+        name: 'TruEst_DEV_QuotationbyAreaReport',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      breadcrumb: { skip: true }
+    },
+  },
 ];
 
 @NgModule({
@@ -635,4 +650,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

@@ -1,5 +1,5 @@
-import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
 export const deleteAllEstimatesForProject = createAction(
@@ -17,25 +17,28 @@ export const deleteAllEstimatesForProjectFailure = createAction(
   props<{ error: any }>()
 );
 
-export const loadEstimatesByProjectId = createAction('[Estimates] Load Estimates By ProjectId', props<{ projectId: string }>());
+export const loadEstimatesByProjectId = createAction(
+  '[Estimates] Load Estimates By ProjectId',
+  props<{ projectId: string }>()
+);
 
 export const manageEstimateWithNewProject = createAction(
   '[Estimates] Manage Estimate With New Project',
-  props<{ pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode, managedEstimatePageFrom: ManageEstimatePageFrom }>()
+  props<{ pendingEstimate: HcuiEstimateViewModel; pendingEstimateMode: PendingEstimateMode }>()
 );
 
 export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
-)
+);
 
 export const createEstimateJob = createAction(
   '[Estimates] Create Estimate Job',
   props<{
-    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
+    templateEstimateId?: string;
     customerForestId?: string;
   }>()
 );
@@ -50,38 +53,7 @@ export const createEstimateJobFailed = createAction(
 
 export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
-export const loadCustomerEstimates = createAction(
-  '[Estimates] Load Customer Estimates',
-  props<{ userProjects }>()
+export const setIsOnManageEstimate = createAction(
+  '[Estimates] Set isOnManageEstimate',
+  props<{ isOnManageEstimate: boolean }>()
 );
-
-export const loadCustomerEstimatesSuccess = createAction(
-  '[Estimates] Load Customer Estimates Success',
-  props<{ allEstimates: EstimateInfo[] }>()
-);
-
-export const loadCustomerEstimatesFailed = createAction(
-  '[Estimates] Load Customer Estimates Failed',
-  props<{ errorMessage: string }>()
-);
-
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimate = createAction('[Estimates] Manage Estimate', props<{ id: string }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimateSuccess = createAction('[Estimates] Manage Estimate Success', props<{ managedEstimate: Estimate }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const manageEstimateFailure = createAction('[Estimates] Manage Estimate Failure', props<{ error: any }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const clearManagedEstimate = createAction('[Estimates] Clear Managed Estimate');
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the  Estimate model. this action should be removed in this refactor HON-25732.
-export const editEstimateFromAllEstimatesPage = createAction('[Estimates] Edit Estimate From All Estimates Page', props<{ estimate: Estimate }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const editEstimateFromAllEstimatesPageSuccess = createAction('[Estimates] Edit Estimate From All Estimates Page Success', props<{ estimate: HcuiEstimate }>());
-//TODO: this is a hack to edit estimate from the all estimates page because EstimateInfo model is different from the Estimate model. this action should be removed in this refactor HON-25732.
-export const editEstimateFromAllEstimatesPageFailure = createAction('[Estimates] Edit Estimate From All Estimates Page Failure', props<{ error: any }>());
-
-export const getEstimateData = createAction('[Estimates] Get Estimate Data', props<{ id: string }>());
-
-export const getEstimateDataSuccess = createAction('[Estimates] Get Estimate Data Success', props<{ estimate: Estimate }>());
-
-export const getEstimateDataFailure = createAction('[Estimates] Get Estimate Data Failure', props<{ error: any }>());

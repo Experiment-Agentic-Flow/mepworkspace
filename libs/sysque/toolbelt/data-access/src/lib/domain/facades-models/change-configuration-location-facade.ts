@@ -14,7 +14,6 @@ export interface IConfigurationLocationFacade {
   getFolderPath(): string;
   getLocalStorage(key: string): any;
   updateLocalStorage(key: string, value: any): any;
-  showWindow(): void;
 }
 
 export const CONFIGURATION_LOCATION_FACADE_TOKEN = new InjectionToken<IConfigurationLocationFacade>(

@@ -14,6 +14,7 @@ import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 describe('CategoryScopeFacade', () => {
   let facade: CategoryScopeFacade;
@@ -21,6 +22,7 @@ describe('CategoryScopeFacade', () => {
   let localStorageServiceMock: any;
   let backendServiceMock: any;
   let storeMock: any;
+  let electricalServiceState: SysQueStateService;
 
   beforeEach(() => {
     receiveMessageHandlerMock = {
@@ -47,7 +49,7 @@ describe('CategoryScopeFacade', () => {
     storeMock = {
       dispatch: jest.fn(),
     };
-    facade = new CategoryScopeFacade(receiveMessageHandlerMock, localStorageServiceMock, backendServiceMock, storeMock);
+    facade = new CategoryScopeFacade(receiveMessageHandlerMock, localStorageServiceMock, backendServiceMock, storeMock, electricalServiceState);
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -167,19 +169,13 @@ describe('CategoryScopeFacade', () => {
   it('should register AddFittingsReceiveController when windowKey is adf or src', () => {
     facade.windowKey.next('adf');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
 
     receiveMessageHandlerMock.registerController.mockClear();
 
     facade.windowKey.next('src');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock));
-  });
-
-  it('should register DockableReceiveController when windowKey is sp', () => {
-    facade.windowKey.next('sp');
-    facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new DockableReceiveController(localStorageServiceMock));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
   });
 
   it('should update the menu items', () => {
@@ -794,9 +790,10 @@ describe('CategoryScopeFacade', () => {
       panelCircuitChecked: false,
       totalBendRun: '',
       addedWireLength: '',
-      isEquipment: false
+      isEquipment: false,
+      jBoxType: ''
     };
-    const inputData = new InputData(item);
+ 
     jest.spyOn(storeMock, 'dispatch');
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue('selectedSystem');
 

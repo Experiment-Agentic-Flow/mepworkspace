@@ -6,7 +6,6 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,65 +15,30 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('HcuiEstimateGridComponent', () => {
-  let estimates: HcuiEstimate[];
+  let estimates: EstimateInfo[];
   beforeEach(() => {
     estimates = [
       {
         id: 'abc',
         name: 'ekp',
-        isDeleted: false,
         estimateid: 'id1',
         projectId: '',
         estimatorName: 'string',
         dueDate: null,
         createdDate: null,
-        firstDrawingThumbUri: 'string',
-        firstDrawingRotation: 1,
-        measurementSystem: null,
-        laborUnits: null,
-        priceUpdateAvailable: false,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: true,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: 'Draft',
-        contentLanguage: 'en',
-        isModelBased: false,
-        subJobs: [],
-        version: 2,
-        availableLaborUnits: [],
-      },
+      } as EstimateInfo,
       {
         id: 'abcd',
         name: 'ekp1',
-        isDeleted: false,
         estimateid: 'id1',
         projectId: '',
         estimatorName: 'string',
         dueDate: null,
         createdDate: null,
-        firstDrawingThumbUri: 'string',
-        firstDrawingRotation: 1,
-        measurementSystem: null,
-        laborUnits: null,
-        priceUpdateAvailable: false,
-        datePriceUpdateAvailable: new Date(),
-        physicalDrawings: [],
-        currency: Currency.USD,
-        mcaaLaborChosen: true,
-        region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
-        status: 'Draft',
-        contentLanguage: 'en',
-        isModelBased: false,
-        subJobs: [],
-        version: 2,
-        availableLaborUnits: [],
-      },
+      } as EstimateInfo,
     ];
 
     const gridConfigFactoryStub = {
@@ -103,18 +67,13 @@ describe('HcuiEstimateGridComponent', () => {
       },
     };
 
-    const stateServiceStub = <any>{
-      selectedProjectId$: of(''),
-      resetUsedWorkBreakdowns: () => { },
-    };
+    const stateServiceStub = MockService(StateService);
+    stateServiceStub.selectedProjectId$ = of('');
 
-    const estimatesFacadeStub: HcuiEstimatesFacade = <any>{
-      allEstimates$: of(estimates),
-      loaded$: of(),
-      selectEstimate() { },
-      deleteEstimate() { },
-      loadAll() { },
-    };
+    const estimatesFacadeStub = MockService(HcuiEstimatesFacade);
+    spyOnAllFunctions(estimatesFacadeStub);
+    estimatesFacadeStub.allEstimatesInfo$ = of(estimates);
+    estimatesFacadeStub.selectedEstimate$ = of(<Estimate>{});
 
     TestBed.configureTestingModule({
       imports: [
@@ -151,6 +110,104 @@ describe('HcuiEstimateGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ngOnInit', () => {
+    it('should  call clearSelectedEstimate from EstimatesFacade', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
+    });
+
+    it('should set isManageEstimatePopUpVisible on true, estimateViewModel from selectedEstimate when isOnManageEstimate is true and selectedEstimate has value', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.isOnManageEstimate$ = of(true);
+      const estimate = <Estimate>{ name: 'test-estimate', id: 'id-test' };
+      estimatesFacade.selectedEstimate$ = of(estimate);
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
+      expect(component.estimateViewModel.id).toEqual(estimate.id);
+      expect(component.estimateViewModel.name).toEqual(estimate.name);
+      expect(component.isManageEstimatePopUpVisible).toEqual(true);
+    });
+
+    it('should filter estimates based on the selected project', () => {
+      let estimates: EstimateInfo[] = [
+        {
+          id: 'abc',
+          name: 'ekp',
+          estimateid: 'id1',
+          projectId: '1',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+        {
+          id: 'abcd',
+          name: 'ekp1',
+          estimateid: 'id1',
+          projectId: '2',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+      ];
+
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.loaded$ = of(true);
+      estimatesFacade.allEstimatesInfo$ = of(estimates);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('2');
+
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.allEstimates.length).toEqual(1);
+    });
+
+    it('should not filter allEstimatesInfo based on the selected project if the bool notifying that allEstimatesInfo have been loaded is not true', () => {
+      let estimates: EstimateInfo[] = [
+        {
+          id: 'abc',
+          name: 'ekp',
+          estimateid: 'id1',
+          projectId: '1',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+        {
+          id: 'abcd',
+          name: 'ekp1',
+          estimateid: 'id1',
+          projectId: '2',
+          estimatorName: 'string',
+          dueDate: null,
+          createdDate: null,
+        } as EstimateInfo,
+      ];
+
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      estimatesFacade.loaded$ = of(false);
+      estimatesFacade.allEstimatesInfo$ = of(estimates);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedProjectId$ = of('2');
+
+      const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.allEstimates.length).toEqual(0);
+    });
+  });
+
   describe('Create estimate', () => {
     it('should hide the create button when the projectId is noproject', () => {
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -175,8 +232,8 @@ describe('HcuiEstimateGridComponent', () => {
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.loaded$ = of(true);
-      const allEstimatesSubject = new Subject<HcuiEstimate[]>();
-      estimatesFacade.allEstimates$ = allEstimatesSubject.asObservable();
+      const allEstimatesSubject = new Subject<EstimateInfo[]>();
+      estimatesFacade.allEstimatesInfo$ = allEstimatesSubject.asObservable();
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = fixture.componentInstance;
@@ -234,9 +291,9 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('Edit estimate', () => {
-    it('editEstimate should set isCreateEstimatePopUpVisible to true, isNewEstimate to false and bind estimateViewModel to selected grid row', () => {
+    it('editEstimate should call selectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
+      estimatesFacade.allEstimatesInfo$ = of(estimates as EstimateInfo[]);
       estimatesFacade.loaded$ = of(true);
 
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -268,10 +325,8 @@ describe('HcuiEstimateGridComponent', () => {
       testFixture.detectChanges();
 
       component.onEditEstimate(expectedViewModel);
-
-      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
-      expect(component.isNewEstimate).toBeFalsy();
-      expect(component.estimateViewModel).toEqual(expectedViewModel);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedViewModel.id);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(true);
     });
   });
 
@@ -280,7 +335,7 @@ describe('HcuiEstimateGridComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.loaded$ = of(true);
-      estimatesFacade.allEstimates$ = of([<any>{ id: 'test', name: 'test' }]);
+      estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test' }]);
       stateService.selectedProjectId$ = of('test');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -292,8 +347,7 @@ describe('HcuiEstimateGridComponent', () => {
 
     it('should set hideCreateEstimateButton to true if projectId is set to noproject', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.allEstimates$ = of([<any>{ id: 'test', name: 'test', projectId: null, version: 2 }]);
-
+      estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'noproject' }]);
       estimatesFacade.loaded$ = of(true);
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -310,7 +364,7 @@ describe('HcuiEstimateGridComponent', () => {
 
     it('should set hideCreateEstimateButton to false if projectId is set', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.allEstimates$ = of([<any>{ id: 'test', name: 'test', projectId: 'testId', version: 2 }]);
+      estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'testId' }]);
       estimatesFacade.loaded$ = of(true);
 
       const stateService: StateService = TestBed.inject(StateService);
@@ -324,41 +378,6 @@ describe('HcuiEstimateGridComponent', () => {
       expect(component.allEstimates.length).toBe(1);
       expect(component.allEstimates[0].id).toBe('test');
       expect(component.hideCreateEstimateButton).toBeFalsy();
-    });
-
-    it(`should filter out V1 estimates from allEstimates if projectId is set`, () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].projectId = 'test0';
-      estimates[0].version = 1;
-      estimates[1].version = null;
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
-      estimatesFacade.loaded$ = of(true);
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of('test0');
-
-      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = testFixture.componentInstance;
-
-      testFixture.detectChanges();
-
-      expect(component.allEstimates.length).toBe(0);
-    });
-
-    it(`should filter out V1 estimates from allEstimates by non projectId `, () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimates[0].version = 1;
-      estimates[1].version = null;
-      estimatesFacade.allEstimates$ = of(estimates as HcuiEstimate[]);
-      estimatesFacade.loaded$ = of(true);
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.selectedProjectId$ = of(NO_PROJECT);
-      const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
-      const component = testFixture.componentInstance;
-
-      testFixture.detectChanges();
-
-      expect(component.allEstimates.length).toBe(0);
     });
   });
 
@@ -403,7 +422,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('OnContentReady', () => {
-    it('onCreateEstimate should set isCreateEstimatePopUpVisible to true and initialize estimateViewModel', () => {
+    it('onCreateEstimate should set isManageEstimatePopUpVisible to true and initialize estimateViewModel', () => {
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
       component.user = 'EstimatorName';
@@ -411,42 +430,45 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onCreateEstimate();
 
-      expect(component.isCreateEstimatePopUpVisible).toBeTruthy();
+      expect(component.isManageEstimatePopUpVisible).toBeTruthy();
       expect(component.estimateViewModel).toEqual(expectedUser);
     });
 
-    it('onClosePopup should set isCreateEstimatePopUpVisible to false', () => {
+    it('onClosePopup should set isManageEstimatePopUpVisible to false', () => {
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
 
       component.onClosePopup();
 
-      expect(component.isCreateEstimatePopUpVisible).toBeFalsy();
+      expect(component.isManageEstimatePopUpVisible).toBeFalsy();
     });
 
-    it('onClosePopup should clear autoCreateEstimateMode', () => {
+    it('onClosePopup should clear autoCreateEstimateMode and call clearSelectedEstimate, setIsOnManageEstimate with false from EstimateFacade', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
       component.autoCreateEstimateMode = true;
       component.onClosePopup();
 
       expect(component.autoCreateEstimateMode).toBeFalsy();
+      expect(component.isNewEstimate).toBeFalse();
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(false);
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledOnceWith();
     });
   });
 
   describe('onRowDblClick', () => {
     it('it should trigger a selectEstimate action', () => {
       const expectedEstimate = {
-        id: '123587'
+        id: '123587',
       } as HcuiEstimateViewModel;
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const estimateSelectSpy = spyOn(estimatesFacade, 'selectEstimate');
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
       const component = testFixture.componentInstance;
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimateSelectSpy).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
 });

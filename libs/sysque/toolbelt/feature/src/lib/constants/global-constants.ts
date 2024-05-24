@@ -25,6 +25,7 @@ export class GlobalConstants {
   public static SPECIFICATION_SETTINGS_DIALOG: string = 'Specification Settings';
   public static CABLE_TRAY_FAMILY_INFORMATION_DIALOG: string = 'Cable Tray Family Information';
   public static CONDUIT_FAMILY_INFORMATION_DIALOG: string = 'Conduit Family Information';
+  public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG: string = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG: string = 'Field Fab Family Information';
   public static SYSTEM_MANAGER_DIALOG: string = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG: string = 'Electrical Settings';
@@ -42,8 +43,6 @@ export class GlobalConstants {
   public static SELECTED_TAB_CURATE_SEARCH: string = 'Curate Search';
   public static SELECTED_TAB_TREE_VIEW: string = 'Tree View';
   public static SYSTEM_INFO: string = 'systemInfo';
-  public static DOCKED_SYSTEM_STATE: string = 'dockedSystemState';
-  public static ADD_FITTING_SYSTEM_STATE: string = 'addFittingSystemState';
   public static ADD_FITTING_INFO: string = 'addToSystemResponse';
   public static MANAGE_MODE_SYSTEM_STATE: string = 'manageModeSystemState';
   public static SYSTEM_CREATION_SUCCESS: string = 'systemCreationSuccess';
@@ -57,6 +56,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS: string = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE: string = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE: string = 'manageModeDestinationSystemState';
@@ -75,7 +75,12 @@ export class GlobalConstants {
   public static DOCKABLE_PANEL_DATA_RESPONSE: string = 'dockableApplyPanelDataResponse';
   public static ADD_FITTING_MODE_CLICKED: string = 'addFittingModeClicked';
   public static SELECTED_SYSTEM_NAME: string = 'SelectedSystemName';
-  static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  public static DOCKABLE_PANEL_DATA_FITTING_COUNT: string = 'dockablePanelDataFittingCount';
+  public static PROJECT_PARAMS: string = 'projectParams';
+  public static UPDATE_PROJECT_PARAMS_SIZES: string = 'updateAssignParametersSizesState';
+  public static SHOW_NON_STANDARD_RESPONSE: string = 'showNonStandardResponse';
+  public static ROTATE_ELEMENT_RESPONSE: string = 'rotateElementResponse';
+  public static SHIFT_SEGMENT_RESPONSE: string = 'shiftSegmentResponse';
 
   //#region Annotation Settings data
 
@@ -189,7 +194,7 @@ export class GlobalConstants {
   public static CONDUIT_NAME_LABEL: string = 'Conduit Name';
   public static MANUFACTURER_LABEL: string = 'Manufacturer';
   public static MATERIAL_LABEL: string = 'Material';
-  public static ADDED_WIRE_LENGTH_LABEL = 'Added Wire Length';
+  public static ADDED_WIRE_LENGTH_LABEL = 'Additional Wire Length';
   public static ID_LABEL: string = 'Id';
   public static LENGTH_LABEL: string = 'Length';
   public static SERVICE_TYPE_LABEL: string = 'Service Type';
@@ -235,7 +240,6 @@ export class GlobalConstants {
   public static IMPORT_EXPORT_EXCEL_RESPONSE: string = 'ImportExportExcelResult';
   public static PARAMETER_TEXT_MULTIPLE_VALUES: string = 'Multiple values';
 
-
   //family information messages
   public static PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN: string = 'Please use updated families and try again.';
   public static PLEASE_ENTER_ID_FIELD: string = 'Please enter ID field.';
@@ -252,6 +256,9 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_PARAMETER_ERROR: string = 'Something went wrong. Please contact administrator.';
   public static MODIFY_PROJECT_PARAMS_ERROR = 'Please enter the values for the selected parameter';
   public static IMPORTED_SUCCESSFULLY = 'Data added successfully';
+  public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
+  public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
+  public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
 
   //#endregion
 
@@ -303,7 +310,7 @@ export class GlobalConstants {
   public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
-  public static HandleWpfDialogs: string = "HandleWPpfDialogs";
+  public static HandleWpfDialogs: string = 'HandleWPpfDialogs';
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
   public static DrawingCommand: string = 'OnDrawingCommand';
   public static CheckCustomContentFamilies: string = 'CheckIfMissingCustomFamilies';
@@ -333,7 +340,7 @@ export class GlobalConstants {
   public static GetPanelList: string = 'GetPanelList';
   public static UpdateIsHangerNeeded: string = 'UpdateIsHangerNeeded';
   public static UpdateIsClearance: string = 'UpdateIsClearance';
-  public static UpdateIsOnlyFitting: string = 'UpdateIsOnlyFitting';
+  public static ProcessFittingsOnly: string = 'OnProcessFittingsOnly';
   public static rootPath: string = 'rootPath';
   public static SelectionExists: string = 'SelectionExists';
   public static DownloadFitting: string = 'DownloadFitting';
@@ -352,7 +359,6 @@ export class GlobalConstants {
   public static ChangeHeightAndWidth = 'ChangeHeightAndWidth';
   public static OnApplyButtonClick: string = 'OnApplyButtonClick';
   public static OnToolBeltItemClick: string = 'OnToolBeltItemClick';
-  public static ShowWindow: string = 'ShowWindow';
   public static OnCloseWindow: string = 'OnCloseWindow';
   public static OnClosePopupAction: string = 'OnClosePopupAction';
   public static GetCurateGroups: string = 'GetCurateGroups';
@@ -387,6 +393,10 @@ export class GlobalConstants {
   public static ImportExcelClick: string = 'ImportExcelClick';
   public static ExportExcelClick: string = 'ExportExcelClick';
   public static SaveReorderedSystems = 'SaveReorderedSystems';
+  public static RotateElement = 'OnRotateElement';
+  public static ShiftSegment = 'OnShiftSegment';
+  public static ProcessEnable = 'OnProcessingEnabled';
+  public static ShowNonStandardCall = 'OnShowNonStandard';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -397,6 +407,11 @@ export class GlobalConstants {
   public static Place: string = 'Place';
   public static Conduit: string = 'Conduit';
   public static FieldFabConduit: string = 'FieldFabConduit';
+  public static ProcessFittingsOnlyKey: string = 'Process Fittings Only';
+  public static ShowNonStandard: string = 'Show Non Standard';
+  public static ProcessEnabled: string = 'Processing Enabled';
+  public static Left: string = 'Left';
+  public static Right: string = 'Right';
 
   //Keys for right click menu options
   public static DownloadLatestFitting: string = 'download latest fitting';
@@ -478,6 +493,13 @@ export class GlobalConstants {
     'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition: string = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition: string = 'Error encountered while disable/enable. Please try again.';
+  public static ProcessEnabledStop: string = 'To resume, toggle "Processing Enabled" in your Toolbelt';
+  public static ProcessEnabledTitle: string = 'Processing is paused';
+  public static AssemblySelected: string =
+    'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
+  public static RotateElementIncorrectStructure: string = 'Please select proper structure for rotation.';
+  public static RotateElementInvalidSelection: string = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static ShiftElementFieldFabSelected: string = "Can't move FieldFabConduit.";
 
   //Keys for messages for Apply Panel/Circuit Data from toolbelt
   public static SelectApplyPanelSelectionRequired: string = 'Structure Selection Required';
@@ -619,6 +641,7 @@ export const dialogMap = new Map<string, string>([
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],

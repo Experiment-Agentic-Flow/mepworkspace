@@ -60,6 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   isQuote = false;
+  saveDisabled = true;
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendButtonDisabledStatus$: Observable<any>;
@@ -82,6 +83,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   vendorCode: string;
   erpJobCode: string;
   changedSubmittedToOrdered: boolean = false;
+  showSyncChangesToast: boolean = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -173,11 +175,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsChanged(order: OrderResponse) {
     this.ordersFacade.orderDetailsChanged(order);
-    this.hasUnsavedChanges$.next(true);
+    this.hasUnsavedChanges$.next(true)
+    this.saveDisabled = false;
   }
 
   onOrderLineChanged() {
     this.hasUnsavedChanges$.next(true);
+    this.saveDisabled = false;
   }
 
   onClearOrderChanges() {
@@ -277,6 +281,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
+      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+        return this.handleUnsavedSubmittedOrderChanges();
+      }
       const unsavedChangesKey = this.isQuote ? 'orders.unsavedQuoteChangesWarningDialog' : 'orders.unsavedOrderChangesWarningDialog';
       const dialogOptions = createDialogOptions({
         title: this.translocoService.translate(`${unsavedChangesKey}.title`),
@@ -291,6 +298,49 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     }
 
     return of(true);
+  }
+
+  handleUnsavedSubmittedOrderChanges() {
+    const unsavedChangesKey = 'orders.savedChangesPendingDialog';
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${unsavedChangesKey}.title`),
+      message: this.translocoService.translate(`${unsavedChangesKey}.message`),
+      primaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.continue`),
+      secondaryButtonText: this.translocoService.translate(`${unsavedChangesKey}.cancel`),
+    });
+
+    const result = this.dialogService.customDialog(dialogOptions);
+
+    return result.afterClosed$.pipe(
+      switchMap(save => {
+        if (save) {
+          this.saveSubmittedOrder();
+          return of(true);
+        }
+        return of(false);
+      })
+    );
+  }
+
+  saveSubmittedOrder() {
+    this.isBusy = true;
+    this.ordersFacade.orderDetailsChanged({
+      ...this.order,
+    });
+
+    this.ordersFacade.saveOrder();
+
+    this.ordersFacade.isSaveOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.isOrderSaved = true;
+      this.hasUnsavedChanges$.next(false);
+      this.toastService.success(this.translocoService.translateObject('orders.saveOrderSuccess'), null, 1000);
+    });
+
+    this.ordersFacade.isSaveOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isBusy = false;
+      this.toastService.error(this.translocoService.translateObject('orders.saveOrderFailure'), null, 1000);
+    });
   }
 
   onItemSelected($event: any) {
@@ -682,14 +732,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     const number = this.order.number;
     const minOrderDate = new Date('0001-01-01T00:00:00Z').toISOString()
     const isNullDate = this.order?.requiredByDate && new Date(this.order?.requiredByDate)?.toISOString() === minOrderDate;
-    this.isBusy = true;
+    if (!this.showSyncChangesToast) {
+      this.isBusy = true;
+    }
 
     if(isNullDate) {
       this.order.requiredByDate = null;
       this.ordersFacade.orderDetailsChanged(this.order);
     }
 
-    if(this.orderDetailsComponent.supplierWasChanged && !isConvertedToOrder) {
+    if(this.orderDetailsComponent?.supplierWasChanged || this.orderDetailsCardComponent && !isConvertedToOrder) {
       const isDigital = await this.hasErpRegistrations(this.order.supplierId).toPromise();
       this.order.isDigital = isDigital;
 
@@ -707,6 +759,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         this.order.modifiedBy = sessionToken?.name;
       });
       this.ordersFacade.orderDetailsChanged(this.order);
+      if (this.showSyncChangesToast) {
+        return this.showSyncChangesToast = false;
+      }
       if(isConvertedToOrder) {
         this.toastService.success(this.translocoService.translateObject('orders.convertToOrderSuccess', { number }), null, 1000);
       } else {
@@ -755,6 +810,12 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
           this.saveOrder();
         }
       });
+  }
+
+  onSaveOrderBtnClick() {
+    this.showSyncChangesToast = true;
+    this.saveOrder$.next();
+    this.saveDisabled = true;
   }
 
   private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {

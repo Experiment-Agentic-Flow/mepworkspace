@@ -67,8 +67,6 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public void MoveToContentSourcesDropdownArrow() => ActionsHelper.MoveToElement(_byContentSources);
 
-    public string ReturnTextForNoData() => ActionsHelper.ReturnText(_byInfographicMessage, index: 0, Times.FIVE_SECONDS);
-
     public void SelectContentSource(string provider) => ActionsHelper.ClickOnEqualText(_byNgOptionLabel, provider);
 
     public void WaitForAddToListButtonDisabledToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byAddToListButtonDisabled);

@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\MEP.automation.quantityTakeoff\MEP.automation.quantityTakeoff.csproj" />
   </ItemGroup>
 
 </Project>

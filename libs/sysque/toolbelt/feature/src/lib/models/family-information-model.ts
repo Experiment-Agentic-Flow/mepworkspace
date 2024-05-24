@@ -11,6 +11,8 @@ export class InputData {
     systemName: string;
     itemPath: string;
     length: string;
+    fittingType: string;
+    offSetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
@@ -21,6 +23,8 @@ export class InputData {
         this.systemName = item.systemName;
         this.itemPath = item.itemPath;
         this.length = item.length;
+        this.fittingType = item.fittingType;
+        this.offSetType = item.offSetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -32,12 +36,11 @@ export enum AddFamilyInformationTypeDialog {
     CableTrayDialog = 1,
     FieldFabDialog = 2,
     UserCustomContentDialog = 3,
-    AddHandAndMachineBendFamilyInformationDialog = 4,
-    KickAddHandAndMachineBendFamilyInformationDialog = 5,
-    AddJunctionBoxFamilyInformationDialog = 6,
-    AddDeviceEquipmentFamilyInformationDialog = 7,
-    CableTrayHangerSpecificationDialog = 8,
-    ConduitHangerSpecificationDialog = 9
+    HandAndMachineBendFamilyInformationDialog = 4,
+    KickHandAndMachineBendFamilyInformationDialog = 5,
+    JunctionBoxFamilyInformationDialog = 6,
+    DeviceEquipmentFamilyInformationDialog = 7,
+    HangerSpecificationDialog = 8
 
 }
 
@@ -69,6 +72,8 @@ export interface AddFamilyInformationData
     Material: string;
     PanelCircuitChecked: boolean;
     IsEquipment: boolean;
+    JBoxType: string;
+    Manufacturer: string;
 }
 
 export interface ServiceType {

@@ -7,7 +7,7 @@ import {
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
@@ -23,7 +23,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -72,7 +72,7 @@ describe('Orchestration effects', () => {
 
     const licenseFacadeStub: LicenseFacade = <any>{
       featureProFixedWBS$: EMPTY,
-      featureEstimateLevelWBS$: EMPTY
+      featureEstimateLevelWBS$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -140,9 +140,8 @@ describe('Orchestration effects', () => {
     it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
       actions$ = hot('a', {
         a: HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate:{ name: 'test' } as HcuiEstimateViewModel,
+          pendingEstimate: { name: 'test' } as HcuiEstimateViewModel,
           pendingEstimateMode: PendingEstimateMode.None,
-          managedEstimatePageFrom: null,
         }),
       });
 
@@ -201,7 +200,6 @@ describe('Orchestration effects', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of({ projectId: null } as HcuiEstimate);
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
-      estimatesFacade.managedEstimatePageFrom$ = of(null);
 
       actions$ = hot('a', {
         a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
@@ -211,30 +209,10 @@ describe('Orchestration effects', () => {
 
       expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
         hot('a', {
-          a: EstimateActions.editEstimate({ estimate: <any>{ projectId: 'test' }, removeFromActiveEstimates: true }),
+          a: EstimateActions.editEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
         })
       );
     });
-
-    it('should dispatch an editEstimateFromAllEstimatesPage action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit and managedEstimatePageFrom is AllEstimates', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of({ projectId: null } as HcuiEstimate);
-      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
-      estimatesFacade.managedEstimatePageFrom$ = of(ManageEstimatePageFrom.AllEstimates);
-
-      actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('a', {
-          a: HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate:{ projectId: 'test' }as HcuiEstimate}),
-        })
-      );
-    });
-
   });
 
   describe('navigateToDrawings$', () => {
@@ -252,11 +230,11 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should redirect to drawings when the selectEstimate action is dispatched', () => {
+  it('should redirect to drawings when the selectEstimateSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: EstimateActions.selectEstimate({ id: 'id' }) });
+    actions$ = hot('--a', { a: EstimateActions.selectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
     subject.navigateFromEstimateSelectedToDrawings$.subscribe();
@@ -527,8 +505,8 @@ describe('Orchestration effects', () => {
     });
   });
 
-  describe('updateEstimates$', () => {
-    it('should dispatch [Estimates] EstimatesUpdated action on [Estimates] EstimatesLoaded when workBreakdownTreeList is empty', () => {
+  describe('updateEstimate$', () => {
+    it('should dispatch [Estimates] Update Estimate action on [Estimates] Select Estimate Success when workBreakdownTreeList is empty', () => {
       const expectedWbsReferenceData = [
         <WbsReferenceData>{
           color: 'red',
@@ -542,27 +520,23 @@ describe('Orchestration effects', () => {
         },
       ];
 
-      const estimates = [
-        <HcuiEstimate>{
-          workBreakdownTreeList: [],
-          estimateid: 'estimateId',
-        },
-      ];
+      const estimate = <HcuiEstimate>{
+        workBreakdownTreeList: [],
+        estimateid: 'estimateId',
+      };
 
-      const expectedEstimates = [
-        <HcuiEstimate>{
-          workBreakdownTreeList: [
-            <WorkBreakdownTree>{
-              color: expectedWbsReferenceData[0].color,
-              id: expectedWbsReferenceData[0].treeId,
-              name: expectedWbsReferenceData[0].treeName,
-            },
-          ],
-          estimateid: estimates[0].estimateid,
-        },
-      ];
+      const expectedEstimate = <HcuiEstimate>{
+        workBreakdownTreeList: [
+          <WorkBreakdownTree>{
+            color: expectedWbsReferenceData[0].color,
+            id: expectedWbsReferenceData[0].treeId,
+            name: expectedWbsReferenceData[0].treeName,
+          },
+        ],
+        estimateid: estimate.estimateid,
+      };
 
-      actions$ = hot('a', { a: EstimateActions.loadEstimatesSuccess({ estimates }) });
+      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = spyOn(
@@ -571,13 +545,13 @@ describe('Orchestration effects', () => {
       ).and.returnValue(of(expectedWbsReferenceData));
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimates$).toBeObservable(
-        hot('a', { a: EstimateActions.updateEstimates({ updatedEstimates: expectedEstimates }) })
+      expect(subject.updateEstimate$).toBeObservable(
+        hot('a', { a: EstimateActions.updateEstimate({ updatedEstimate: expectedEstimate }) })
       );
       expect(getRegionalWbsReferenceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch [Estimates] EstimatesUpdated action with the workBreakdownTreeList on [Estimates] EstimatesLoaded', () => {
+    it('should dispatch [Estimates] Update Estimate action with the workBreakdownTreeList on [Estimates] Select Estimate Success', () => {
       const expectedWbsReferenceData = [
         <WbsReferenceData>{
           color: 'red',
@@ -591,27 +565,25 @@ describe('Orchestration effects', () => {
         },
       ];
 
-      const estimates = [
-        <HcuiEstimate>{
-          workBreakdownTreeList: [
-            <WorkBreakdownTree>{
-              color: expectedWbsReferenceData[0].color,
-              id: expectedWbsReferenceData[0].treeId,
-              name: expectedWbsReferenceData[0].treeName,
-            },
-          ],
-          estimateid: 'estimateId',
-        },
-      ];
+      const estimate = <HcuiEstimate>{
+        workBreakdownTreeList: [
+          <WorkBreakdownTree>{
+            color: expectedWbsReferenceData[0].color,
+            id: expectedWbsReferenceData[0].treeId,
+            name: expectedWbsReferenceData[0].treeName,
+          },
+        ],
+        estimateid: 'estimateId',
+      };
 
-      actions$ = hot('a', { a: EstimateActions.loadEstimatesSuccess({ estimates }) });
+      actions$ = hot('a', { a: EstimateActions.selectEstimateSuccess({ estimate }) });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.updateEstimates$).toBeObservable(
-        hot('a', { a: EstimateActions.updateEstimates({ updatedEstimates: estimates }) })
+      expect(subject.updateEstimate$).toBeObservable(
+        hot('a', { a: EstimateActions.updateEstimate({ updatedEstimate: estimate }) })
       );
       expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
     });
@@ -620,8 +592,12 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-          and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimate}`, () => {
-      actions$ = hot('a', { a: EstimateActions.selectEstimate({ id: 'some-id' }) });
+          and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimateSuccess}`, () => {
+      actions$ = hot('a', {
+        a: EstimateActions.selectEstimateSuccess({
+          estimate: <Estimate>{ id: 'some-id' }
+        }),
+      });
 
       const subject = TestBed.inject(OrchestrationEffects);
 

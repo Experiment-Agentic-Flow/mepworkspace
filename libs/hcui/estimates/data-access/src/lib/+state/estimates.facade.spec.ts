@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimate, HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { DRAFT, Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
-import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
+import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 
@@ -19,69 +18,35 @@ describe('HcuiEstimatesFacade', () => {
       hubName: 'createEstimateTest',
     },
   };
+  let store: MockStore;
+  let hcuiEstimatesFacade: HcuiEstimatesFacade;
 
   beforeEach(() => {
-    const initialState: HcuiEstimatesState = {
-      loadedEstimates: [
-        <HcuiEstimate>{
-          id: 'estimateId',
-          name: 'estname',
-          isDeleted: false,
-          measurementSystem: null,
-          projectId: 'projectId',
-          estimateid: 'estimateid',
-          estimatorName: 'estimatorName',
-          dueDate: null,
-          createdDate: new Date(),
-          laborUnits: LaborUnits.TrimbleLabor,
-          priceUpdateAvailable: null,
-          datePriceUpdateAvailable: new Date(),
-          physicalDrawings: [],
-          currency: null,
-          mcaaLaborChosen: false,
-          region: 'US',
-          industry: 'Mechanical',
-          status: DRAFT,
-          contentLanguage: 'en',
-        },
-      ],
-      allEstimatesInfo: [],
-      loaded: false,
-      selectedId: null,
-      selectedEstimateLoaded: false,
-      estimateLaborChangeSaving: false,
-      selectedPhysicalDrawingId: null,
-      estimatesNavigationList: {},
-      isSpinnerVisible: false,
-      isActionResultSuccessfull: false,
-      managedEstimate: null,
-    };
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         HcuiEstimatesFacade,
-        provideMockStore({
-          initialState,
-        }),
+        provideMockStore({}),
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
       ],
     });
+    store = TestBed.inject(MockStore);
+    hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('estimatesForProjectStatus$', () => {
     it('estimatesForProjectStatus$ should return the status for the the estimates in a project', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getEstimatesForProjectStatus) {
-          return of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed);
-        }
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
+      store.overrideSelector(
+        hcuiEstimatesQuery.getEstimatesForProjectStatus,
+        DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed
+      );
       const emits = [];
 
-      subject.estimatesForProjectStatus$.subscribe((result) => {
+      hcuiEstimatesFacade.estimatesForProjectStatus$.subscribe((result) => {
         emits.push(result);
       });
 
@@ -91,8 +56,6 @@ describe('HcuiEstimatesFacade', () => {
 
   describe('wbsTreeList$', () => {
     it('should provide the selected estimate wbs tree list from state', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-
       const wbsTreeList = <WorkBreakdownTree[]>[
         {
           color: 'red',
@@ -100,19 +63,10 @@ describe('HcuiEstimatesFacade', () => {
           name: 'WorkBreakdown',
         },
       ];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getWbsTreeList) {
-          return of(wbsTreeList);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
+      store.overrideSelector(hcuiEstimatesQuery.getWbsTreeList, wbsTreeList);
 
       const emits = [];
-      subject.wbsTreeList$.subscribe((val) => {
+      hcuiEstimatesFacade.wbsTreeList$.subscribe((val) => {
         emits.push(val);
       });
 
@@ -124,21 +78,11 @@ describe('HcuiEstimatesFacade', () => {
     it('should provide the pending estimate from state', () => {
       const pendingEstimate = {
         id: 'test',
-      };
-
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getPendingEstimate) {
-          return of(pendingEstimate);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
+      } as HcuiEstimate;
+      store.overrideSelector(hcuiEstimatesQuery.getPendingEstimate, pendingEstimate);
 
       const emits = [];
-      subject.pendingEstimate$.subscribe((estimate) => {
+      hcuiEstimatesFacade.pendingEstimate$.subscribe((estimate) => {
         emits.push(estimate);
       });
 
@@ -148,19 +92,10 @@ describe('HcuiEstimatesFacade', () => {
 
   describe('pendingEstimateMode$', () => {
     it('should provide the pending estimate mode from state', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getPendingEstimateMode) {
-          return of(PendingEstimateMode.Create);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
+      store.overrideSelector(hcuiEstimatesQuery.getPendingEstimateMode, PendingEstimateMode.Create);
 
       const emits = [];
-      subject.pendingEstimateMode$.subscribe((estimate) => {
+      hcuiEstimatesFacade.pendingEstimateMode$.subscribe((estimate) => {
         emits.push(estimate);
       });
 
@@ -168,261 +103,199 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('managedEstimate$', () => {
-    it('should return the managed estimate from state', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const estimate = {
-        id: 'estimate-id',
-      } as HcuiEstimate;
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === hcuiEstimatesQuery.getManagedEstimate) {
-          return of(estimate);
-        }
-        return EMPTY;
-      });
+  describe('createEstimateInformation$', () => {
+    it('should provide the createEstimateInformation from state', () => {
+      const createEstimateInformation  = { success: true };
+      store.overrideSelector(hcuiEstimatesQuery.getCreateEstimateInformation, createEstimateInformation);
 
-      const subject = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
-
-      subject.managedEstimate$.subscribe((result) => {
+      hcuiEstimatesFacade.createEstimateInformation$.subscribe((result) => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(estimate);
+      expect(emits[0]).toEqual(createEstimateInformation);
     });
   });
 
-  describe('methods', () => {
-    it('should dispatch a manageEstimateWithNewProject action when manageEstimateWithNewProject is called', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+  describe('isOnManageEstimate$', () => {
+    [true, false].forEach((value) =>
+      it('should return isOnManageEstimate from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnManageEstimate, value);
+        const emits = [];
 
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.manageEstimateWithNewProject({ id: 'test' } as HcuiEstimateViewModel, PendingEstimateMode.Create, ManageEstimatePageFrom.AllEstimates);
+        hcuiEstimatesFacade.isOnManageEstimate$.subscribe((result) => {
+          emits.push(result);
+        });
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate:{ id: 'test' } as HcuiEstimateViewModel,
-          pendingEstimateMode: PendingEstimateMode.Create,
-          managedEstimatePageFrom: ManageEstimatePageFrom.AllEstimates,
-        })
-      );
-    });
-
-    it('should dispatch a loadEstimatesByProjectId action when loadByProjectId is called', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.loadByProjectId('projectId');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.loadEstimatesByProjectId({ projectId: 'projectId' })
-      );
-    });
-
-    it('should dispatch a getEstimateData action when getEstimateData is called', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
-      const expectedEstimateId = '123456';
-
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      subject.getEstimateData(expectedEstimateId);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.getEstimateData({ id: expectedEstimateId })
-      );
-    });
-  });
-
-  [
-    {
-      isNewProject: false,
-      userId: 'userId112',
-      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
-    },
-    { isNewProject: false, userId: 'userId112', projectInfo: undefined, customerForestId: null },
-    {
-      isNewProject: true,
-      userId: 'userId112',
-      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
-      customerForestId: 'customerForest1',
-    },
-    {
-      isNewProject: false,
-      userId: undefined,
-      projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
-      customerForestId: 'customerForest1',
-    },
-    { isNewProject: false, userId: undefined, projectInfo: undefined, customerForestId: undefined },
-    {
-      isNewProject: true,
-      userId: undefined,
-      projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
-      customerForestId: 'customerForest1',
-    },
-  ].forEach((data) => {
-    it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId, projectInfo and customerForestId', () => {
-      const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      storeMock.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(HcuiEstimatesFacade);
-      const templateEstimateId = '112';
-      const estimate: Estimate = <any>{
-        id: 'estimateId',
-        name: 'estimateName',
-      };
-
-      subject.createEstimateJob(templateEstimateId, estimate, data.isNewProject, data.userId, data.projectInfo, data.customerForestId);
-
-      expect(storeMock.dispatch).toHaveBeenCalledWith(
-        HcuiEstimateActions.createEstimateJob({
-          templateEstimateId: templateEstimateId,
-          estimate: estimate,
-          isNewProject: data.isNewProject,
-          userId: data.userId,
-          projectInfo: data.projectInfo,
-          customerForestId: data.customerForestId,
-        })
-      );
-    });
-  });
-
-  it('should provide the createEstimateInformation from state', () => {
-    const createEstimateInformation = { success: true };
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === hcuiEstimatesQuery.getCreateEstimateInformation) {
-        return of(createEstimateInformation);
-      }
-
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-
-    const emits = [];
-    subject.createEstimateInformation$.subscribe((result) => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toEqual(createEstimateInformation);
-  });
-
-  it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
-    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
-    spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-
-    const userId = 'userId112';
-    subject.createEstimateHubConnection(userId);
-
-    const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.hubName,
-      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
-      automaticReconnect: true,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
-  });
-
-  it('disconnectCreateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
-    spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
-
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-
-    const userId = 'userId112';
-    subject.disconnectCreateEstimateHub(userId);
-
-    const expectedHubConnection = {
-      hubName: copyJobOrchestratorConfig.hubName,
-      url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
-  });
-
-  it('should dispatch a loadCustomerEstimates action when loadCustomerEstimates is called', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-    const allUserProjects = [
-      {
-        id: 'test1',
-        name: 'Test 1',
-      },
-      {
-        id: 'test2',
-        name: 'Test 2',
-      },
-    ];
-
-    subject.loadCustomerEstimates(allUserProjects);
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.loadCustomerEstimates({ userProjects: allUserProjects })
+        expect(emits[0]).toEqual(value);
+      })
     );
   });
 
-  it('should dispatch a manageEstimate action when manageEstimate() is called', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+  describe('methods', () => {
+    it('manageEstimateWithNewProject() should dispatch a manageEstimateWithNewProject action', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
-    const subject = TestBed.inject(HcuiEstimatesFacade);
+      hcuiEstimatesFacade.manageEstimateWithNewProject(
+        { id: 'test' } as HcuiEstimateViewModel,
+        PendingEstimateMode.Create
+      );
 
-    subject.manageEstimate('estimate-id');
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(HcuiEstimateActions.manageEstimate({ id: 'estimate-id' }));
-  });
-
-  it('should dispatch a clearManagedEstimate action when clearManagedEstimate() is called', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-
-    subject.clearManagedEstimate();
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(HcuiEstimateActions.clearManagedEstimate());
-  });
-
-  it('should dispatch a editEstimateFromAllEstimatesPage action when editEstimateFromAllEstimatesPage() is called', () => {
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-    const estimate = {
-      id: 'estimate-id',
-    } as Estimate;
-    const subject = TestBed.inject(HcuiEstimatesFacade);
-
-    subject.editEstimateFromAllEstimatesPage(estimate);
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(HcuiEstimateActions.editEstimateFromAllEstimatesPage({ estimate }));
-  });
-
-  it('should provide the managedEstimatePageFrom from state', () => {
-    const managedEstimatePageFrom = ManageEstimatePageFrom.AllEstimates;
-
-    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === hcuiEstimatesQuery.getManagedEstimatePageFrom) {
-        return of(managedEstimatePageFrom);
-      }
-
-      return EMPTY;
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.manageEstimateWithNewProject({
+          pendingEstimate: { id: 'test' } as HcuiEstimateViewModel,
+          pendingEstimateMode: PendingEstimateMode.Create,
+        })
+      );
     });
 
-    const subject = TestBed.inject(HcuiEstimatesFacade);
 
-    const emits = [];
-    subject.managedEstimatePageFrom$.subscribe((result) => {
-      emits.push(result);
+    [
+      {
+        isNewProject: false,
+        userId: 'userId112',
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, userId: 'userId112', projectInfo: undefined, customerForestId: null },
+      {
+        isNewProject: true,
+        userId: 'userId112',
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        customerForestId: 'customerForest1',
+      },
+      {
+        isNewProject: false,
+        userId: undefined,
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+        customerForestId: 'customerForest1',
+      },
+      { isNewProject: false, userId: undefined, projectInfo: undefined, customerForestId: undefined },
+      {
+        isNewProject: true,
+        userId: undefined,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        customerForestId: 'customerForest1',
+      },
+    ].forEach((data) => {
+      it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId, projectInfo and customerForestId', () => {
+        const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(HcuiEstimatesFacade);
+        const templateEstimateId = '112';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+
+        subject.createEstimateJob(estimate, data.isNewProject, data.userId, data.projectInfo, templateEstimateId, data.customerForestId);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          HcuiEstimateActions.createEstimateJob({
+            templateEstimateId: templateEstimateId,
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            userId: data.userId,
+            projectInfo: data.projectInfo,
+            customerForestId: data.customerForestId,
+          })
+        );
+      });
     });
 
-    expect(emits[0]).toEqual(managedEstimatePageFrom);
+    [
+      {
+        isNewProject: false,
+        userId: 'userId112',
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, userId: 'userId112', projectInfo: undefined },
+      {
+        isNewProject: true,
+        userId: 'userId112',
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      },
+      {
+        isNewProject: false,
+        userId: undefined,
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, userId: undefined, projectInfo: undefined },
+      {
+        isNewProject: true,
+        userId: undefined,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      },
+    ].forEach((data) => {
+      it('createEstimateHubConnection() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId and projectInfo', () => {
+        store.dispatch = jasmine.createSpy('dispatch');
+        const templateEstimateId  = '112';
+        const estimate = <Estimate>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+
+        hcuiEstimatesFacade.createEstimateJob(
+          estimate,
+          data.isNewProject,
+          data.userId,
+          data.projectInfo,
+          templateEstimateId
+        );
+
+        expect(store.dispatch).toHaveBeenCalledWith(
+          HcuiEstimateActions.createEstimateJob({
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            userId: data.userId,
+            projectInfo: data.projectInfo,
+            templateEstimateId: templateEstimateId
+          })
+        );
+      });
+    });
+
+    it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+      const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
+      spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+      store.dispatch = jasmine.createSpy('dispatch');
+
+      const userId = 'userId112';
+      hcuiEstimatesFacade.createEstimateHubConnection(userId);
+
+      const expectedHubConnection = {
+        hubName: copyJobOrchestratorConfig.hubName,
+        url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
+        automaticReconnect: true,
+      };
+      expect(store.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
+    });
+
+    it('disconnectCreateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+      const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
+      spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+      store.dispatch = jasmine.createSpy('dispatch');
+
+      const userId = 'userId112';
+      hcuiEstimatesFacade.disconnectCreateEstimateHub(userId);
+
+      const expectedHubConnection = {
+        hubName: copyJobOrchestratorConfig.hubName,
+        url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
+      };
+      expect(store.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+    });
+
+    [true, false].forEach((value) =>
+      it('setIsOnManageEstimate() should dispatch a setIsOnManageEstimate action', () => {
+        const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+
+        hcuiEstimatesFacade.setIsOnManageEstimate(value);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate: value })
+        );
+      })
+    );
   });
 });
