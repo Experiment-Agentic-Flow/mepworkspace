@@ -71,11 +71,12 @@ namespace sxui_e2e.Steps
     {
       Assert.Equal(_bOMResultsExistingBOM.ExpectedNumberOfItems, _bomDetailPage.ReturnItemCount());
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
-      _bomDetailPage.ClickBreadcrumbDropdown();
-      Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectNameFromDropdown());
       Assert.Equal(_bOMResultsExistingBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(0));
       Assert.Equal(_bOMResultsExistingBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(0));
       Assert.Equal(_bOMResultsExistingBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(0));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(3));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(3));
+      Assert.Equal(_bOMResultsNewBOM.ExpectedDescription, _bomDetailPage.ReturnItemDescription(3));
       _tearDownHelper.DeleteBomDeleteAllProjects();
     }
 
@@ -84,7 +85,7 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _navigationPanelPage.ClickSearchLink();
-      _searchHelper.EnterSearch(_searchFields.SearchInput);
+      _searchHelper.EnterSearchAndAddItem(_searchFields.SearchInput);
       _searchPage.WaitUntilProjectsDropDownBoxIsVisible();
       _searchPage.EnterProject(_scenarioContext.ScenarioInfo.Title);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -104,8 +105,15 @@ namespace sxui_e2e.Steps
     {
       _projectHelper.CreateProject(_scenarioContext.ScenarioInfo.Title, _projectFields);
       _bOMHelper.CreateBOM(_bOMFieldsAccubidClassic);
-      _bomDetailPage.ClickAddNewItemsButton();
-      _searchHelper.EnterSearch(_searchFields.SearchInput);
+      _navigationPanelPage.ClickSearchLink();
+      _searchHelper.EnterSearchAndAddItem(_searchFields.SearchInput);
+      _searchPage.WaitUntilProjectsDropDownBoxIsVisible();
+      _searchPage.EnterProject(_scenarioContext.ScenarioInfo.Title);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _searchPage.ClickBomDropdown();
+      _searchPage.EnterBomName(_scenarioContext.ScenarioInfo.Title);
+      _searchHelper.SelectProjectAndBOM(_scenarioContext.ScenarioInfo.Title);
+      _searchPage.ClickModalAddButton();
       _searchHelper.WaitForBOMDetailPageToLoad();
     }
   }
