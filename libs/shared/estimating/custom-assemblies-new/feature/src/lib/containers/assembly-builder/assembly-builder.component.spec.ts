@@ -775,7 +775,7 @@ describe('AssemblyBuilderComponent', () => {
       const canDeactivate = component.canDeactivate();
 
       expect(canDeactivate).toBe(true);
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
 
     it('should navigate to ASSEMBLIES when there are no unsaved changes and assemblyItemsEnhancements is true', () => {
@@ -812,7 +812,7 @@ describe('AssemblyBuilderComponent', () => {
       const canDeactivate = component.canDeactivate();
 
       expect(canDeactivate).toBe(true);
-      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
 
     it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((done) => {
@@ -857,7 +857,7 @@ describe('AssemblyBuilderComponent', () => {
       flush();
       result$.subscribe((result) => {
         expect(result).toBe(false);
-        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
         expect(component.leaveDialog).toBe(true);
         done();
       });
@@ -904,7 +904,7 @@ describe('AssemblyBuilderComponent', () => {
       flush();
       result$.subscribe((result) => {
         expect(result).toBe(true);
-        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES_NEW]);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
         expect(component.leaveDialog).toBe(null);
         done();
       });
