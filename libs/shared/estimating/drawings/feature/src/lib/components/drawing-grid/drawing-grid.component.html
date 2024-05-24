@@ -10,6 +10,25 @@
     (onUploaded)="onChunkUploaded($event)"
   ></dx-file-uploader>
 
+  <div *ngIf="isVersionDrawingsModalVisible">
+    <dx-popup
+      *transloco="let t; read: 'drawingsFeature'"
+      id="versionDrawingsModalId"
+      [visible]="isVersionDrawingsModalVisible"
+      [width]="'700px'"
+      [height]="'auto'"
+      [dragEnabled]="false"
+      [showCloseButton]="false"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      title="{{ t('batchDrawingVersioning.versionDrawing') }}"
+    >
+      <mep-version-drawings
+        (close)="toggleVersionDrawingModal()"
+      ></mep-version-drawings>
+    </dx-popup>
+  </div>
+
   <div *ngIf="isAddDrawingsModalVisible">
     <dx-popup
       *transloco="let t; read: 'drawingsFeature'"
