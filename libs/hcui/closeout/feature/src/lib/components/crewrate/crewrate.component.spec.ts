@@ -1,6 +1,6 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CrewrateComponent } from './crewrate.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -20,43 +20,43 @@ describe('CrewrateComponent', () => {
   let fixture: ComponentFixture<CrewrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
 
-  const dummyPayload: LaborPayloadModel = {
-    id: 'a',
-    estimateId: '',
-    rateType: 0,
-    crewItemList: [],
-    indirectLaborCrewItemList: [],
-    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
-    crewCostPerHour: 0,
-    directLaborTotalHours: 0,
-    directLaborCostTotal: 0,
-    indirectLaborCostTotal: 0,
-    indirectLaborHoursTotal: 0,
+  let dummyPayload: LaborPayloadModel ;
 
-    totalHours: 0,
-    laborCostTotal: 0,
-    directStarted: false,
-    indirectStarted: false,
-    breakdownStarted: false,
-  };
-
-  closeoutFacadeStub = <any>{
-    labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {},
-  };
-
-  const featureToggleData: any = {
+  const featureToggleData = {
     TruEst_UKLicense: true,
-  };
+  } as FeatureToggleData;
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
     },
-  };
+  } as CloseoutStateService;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    dummyPayload = {
+      id: 'a',
+      estimateId: '',
+      rateType: 0,
+      crewItemList: [],
+      indirectLaborCrewItemList: [],
+      blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
+      crewCostPerHour: 0,
+      directLaborTotalHours: 0,
+      directLaborCostTotal: 0,
+      indirectLaborCostTotal: 0,
+      indirectLaborHoursTotal: 0,
+  
+      totalHours: 0,
+      laborCostTotal: 0,
+      directStarted: false,
+      indirectStarted: false,
+      breakdownStarted: false,
+    };
+  
+    closeoutFacadeStub = MockService(CloseoutFacade);
+    closeoutFacadeStub.labor$ = of(dummyPayload);
+
+    await TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
@@ -74,7 +74,7 @@ describe('CrewrateComponent', () => {
         TranslocoLocaleModule,
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
@@ -87,7 +87,7 @@ describe('CrewrateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should update correct field when datasource is updated', () => {
+  it('should update correct field when datasource is updated', () => {    
     const dummyCrewList: LaborCrewItemModel = {
       id: '1',
       description: '',
@@ -100,7 +100,7 @@ describe('CrewrateComponent', () => {
     };
 
     dummyPayload.crewItemList = [dummyCrewList];
-    component.updatedLaborPayload = dummyPayload;
+    component.updatedLaborPayload = dummyPayload;                
     spyOn(component.saveLabor, 'emit');
 
     component.dataSource.store().update('1', { description: 'newDescription' });
@@ -208,7 +208,7 @@ describe('CrewrateComponent', () => {
           .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
           .filter((c) => c.visible !== false);
 
-        expect(columns.length).toEqual(3);
+        expect(columns.length).toEqual(4);
       });
 
       it('should hide "Burden" column', () => {
@@ -240,7 +240,7 @@ describe('CrewrateComponent', () => {
     });
 
     describe('US License', () => {
-      it('shoud check no. of visible columns', () => {
+      it('should check no. of visible columns', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_UKLicense: false } as FeatureToggleData)
@@ -255,7 +255,7 @@ describe('CrewrateComponent', () => {
           .map((c) => c.injector.get(DxiColumnTestDoubleComponent))
           .filter((c) => c.visible !== false);
 
-        expect(columns.length).toEqual(6);
+        expect(columns.length).toEqual(7);
       });
     });
   });
@@ -318,5 +318,58 @@ describe('CrewrateComponent', () => {
     expect(component.updatedLaborPayload.crewItemList.length).toEqual(expectedNumberOfItems);
     expect(component.updatedLaborPayload.crewItemList[0].description).toEqual('--');
     expect(component.saveLabor.emit).toHaveBeenCalledOnceWith(component.updatedLaborPayload);
+  });
+
+  describe('deleteDirectLabor()', () => {
+    it('should remove item from crewItemList and save the changes', () => {
+      // Arrange
+      const laborCrewItemModel: LaborCrewItemModel = {
+        id: '1',
+        description: '',
+        quantity: 0,
+        cost: 0,
+        burden: 0,
+        fringe: 0,
+        total: 0,
+        delete: false,
+      };
+
+      const laborPayloadModel: LaborPayloadModel = {
+        id: 'a',
+        estimateId: '',
+        rateType: 0,
+        crewItemList: [],
+        indirectLaborCrewItemList: [],
+        blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
+        crewCostPerHour: 0,
+        directLaborTotalHours: 0,
+        directLaborCostTotal: 0,
+        indirectLaborCostTotal: 0,
+        indirectLaborHoursTotal: 0,
+    
+        totalHours: 0,
+        laborCostTotal: 0,
+        directStarted: false,
+        indirectStarted: false,
+        breakdownStarted: false,
+      };
+    
+      laborPayloadModel.crewItemList = [laborCrewItemModel];
+
+      component.updatedLaborPayload = laborPayloadModel
+      fixture.detectChanges();
+
+      const item = laborPayloadModel.crewItemList[0];
+      const expectedNumberOfItems = laborPayloadModel.crewItemList.length - 1;
+      spyOn(component.saveLabor, 'emit');
+
+      // Act
+      component.deleteDirectLabor({ row: { key: item.id } });
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.updatedLaborPayload.crewItemList.length).toEqual(expectedNumberOfItems);
+      expect(component.saveLabor.emit).toHaveBeenCalledOnceWith(component.updatedLaborPayload);
+    });
   });
 });

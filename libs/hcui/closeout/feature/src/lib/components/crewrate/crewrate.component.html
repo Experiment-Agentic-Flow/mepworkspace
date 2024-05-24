@@ -61,16 +61,14 @@
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
-      [cssClass]="'editable-cell'"
-      editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
-      <div *dxTemplate="let data of 'commandTemplate'">
-        <span (click)="deleteDirectLabor(data)" 
-          title="{{ t('laborTab.directLaborTab.deleteDirectLabor') }}" 
-          class="btn deleteDirectLaborIcon">
-          <i class="ticons ticons-trash_outline" id="deleteDirectLaborImage"></i>
-        </span>
-      </div>
-    </dxi-column>
+        [cssClass]="'editable-cell'" editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
+        <div *dxTemplate="let data of 'commandTemplate'">
+          <span (click)="deleteDirectLabor(data)" title="{{ t('laborTab.directLaborTab.deleteDirectLabor') }}"
+            class="btn deleteDirectLaborIcon">
+            <i class="ticons ticons-trash_outline" id="deleteDirectLaborImage{{data.rowIndex}}"></i>
+          </span>
+        </div>
+      </dxi-column>
 
       <!--Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
