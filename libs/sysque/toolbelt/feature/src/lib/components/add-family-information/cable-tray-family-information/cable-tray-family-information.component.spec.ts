@@ -474,15 +474,12 @@ describe('AddFamilyInformation', () => {
   
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
-     const dialogRoute = 'dialog/project-data-dialog';
-    const dialogWidth = 600;
-    const dialogHeight = 590;
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
   
     // Act
     component.onProjectDataButtonClicked();
   
     // Assert
-    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalledWith(dialogRoute, dialogWidth, dialogHeight);
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
 });

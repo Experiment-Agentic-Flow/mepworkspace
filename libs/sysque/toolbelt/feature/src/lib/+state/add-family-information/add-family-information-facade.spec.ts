@@ -124,7 +124,7 @@ describe('AddFamilyInformationFacade', () => {
     const height = 200;
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.onClickedToOpenProjectData(routePath, width, height);
+    facade.onClickedToOpenProjectData();
 
     expect(spy).toHaveBeenCalled();
   });

@@ -77,7 +77,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public ngOnInit(): void {
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
-    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS,[]);
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -216,7 +216,6 @@ export class CableTrayFamilyInformation implements OnInit {
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: true,
     };
-    this.isProjectDataBtnDisabled = !this.projectDataButtonInfo.enabled;
   }
 
   private wallTypeInit(): void {
@@ -340,14 +339,8 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onProjectDataButtonClicked(): void {
-    let sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
-    this.addFamilyInformationFacade.onClickedToOpenProjectData(
-      this.getDialogRoute(GlobalConstants.PROJECT_DATA_DIALOG),
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
-  } 
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
 
   public doneClick(): void {
     if (!this.validateInput()) {
@@ -449,7 +442,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.panelCircuitChecked = data.PanelCircuitChecked;
   }
 
-  private getModifiedProjectParameters(): void{
+  private getModifiedProjectParameters(): void {
     if (Array.isArray(this.item.parameters)) {
       this.item.parameters = { parameters: [] };
     }
@@ -457,20 +450,6 @@ export class CableTrayFamilyInformation implements OnInit {
       this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as Parameters;
-    this.item.parameters = result["updatedProjectParameters"];
-  }
-
-   /**
-   * Get the route for the dialog
-   * @param route - The route to be checked
-   * @returns - The route for the dialog
-   */
-   private getDialogRoute(route: string): string {
-    const values = Array.from(dialogMap.values());
-    const keys = Array.from(dialogMap.keys());
-    if (values.filter((v) => v === route).length > 0) {
-      const routingKey = keys.find((key) => dialogMap.get(key) === route);
-      return `dialog/${routingKey}`;
-    }
-  }
+    this.item.parameters = result['updatedProjectParameters'];
+  }  
 }

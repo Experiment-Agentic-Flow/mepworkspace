@@ -28,13 +28,15 @@ import {
 import { Store } from '@ngrx/store';
 import {
   ChangeFamilyInformationDialogDimensions,
-  ClickedToOpenProjectData,
   SaveFamilyInformationInXml,
   SendClosePopupAction,
 } from './add-family-information-actions';
 import { Observable } from 'rxjs';
 import { selectSaveResponse } from './add-family-information-selector';
 import { AddFamilyInformationState } from './add-family-information-reducer';
+import { sendPopupRoutingAction } from '../toolbelt.actions';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -93,8 +95,16 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS) as Parameters;
   }
 
-  public onClickedToOpenProjectData(routePath: string, width: number, height: number): void {
-    this.store.dispatch(ClickedToOpenProjectData({ routePath: routePath, width: width, height: height }));
+  public onClickedToOpenProjectData(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: GlobalConstants.PROJECT_DATA_DIALOG,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
   }
 
   public updateLocalStorage(key: string, value: any): void {
