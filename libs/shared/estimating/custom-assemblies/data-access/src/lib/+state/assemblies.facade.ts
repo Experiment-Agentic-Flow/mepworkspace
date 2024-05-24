@@ -9,7 +9,7 @@ import {
   ReplaceAssemblyRequest,
   CreateAssemblyRequest,
   AssemblyItemUpdate
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';

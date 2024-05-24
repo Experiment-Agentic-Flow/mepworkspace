@@ -3,8 +3,8 @@ import { ActivatedRoute, ParamMap } from '@angular/router';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItemUi, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyItemUi, TopazItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createScrollOptions, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 import { AssemblyPriceLaborGridColumnDefinition } from './configuration/assembly-price-labor-grid-column-definition';

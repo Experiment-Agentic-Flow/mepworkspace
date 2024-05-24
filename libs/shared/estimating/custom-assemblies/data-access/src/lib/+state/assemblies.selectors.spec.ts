@@ -7,10 +7,10 @@ import {
   ListStatusMode,
   MeasureType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;

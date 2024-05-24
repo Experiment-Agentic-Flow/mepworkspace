@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { createScrollOptions, MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -19,7 +19,7 @@ import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { featureScopeName } from '../../transloco.scope';
-import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   selector: 'mep-assemblies-grid',

@@ -5,10 +5,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import $ from 'jquery';
 import cloneDeep from 'lodash/cloneDeep';
 
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssemblyItemUi } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 import { AssemblyDetailsGridColumnDefinition } from './configuration/assembly-details-grid-column-definition';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';

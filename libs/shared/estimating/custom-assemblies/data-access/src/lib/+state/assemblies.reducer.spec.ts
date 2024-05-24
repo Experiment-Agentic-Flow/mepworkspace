@@ -8,10 +8,10 @@ import {
   ListStatusMode,
   MeasureType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, reducer, initialState as defaultInitialState } from './assemblies.reducer';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;

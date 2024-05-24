@@ -20,7 +20,7 @@ import {
   CreateAssemblyResponse,
   OperationType,
   ItemSourceType
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -34,8 +34,8 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagerService } from '../services/content-list-manager.service';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 jest.mock('lodash/cloneDeep', () => {

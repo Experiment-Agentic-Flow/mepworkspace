@@ -4,7 +4,7 @@ import {
   Assembly, AssemblyItemUi, CreateAssemblyRequest, ContentList, ReplaceAssemblyRequest,
   AssemblyResponse, ItemsRequest, ItemsResponse, ItemSourceType,
   CalculationBaseType
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -18,8 +18,8 @@ import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AssembliesHelper } from './assemblies.helper';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
-import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies-new/api"
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies/api"
 
 @Injectable()
 export class AssembliesEffects {

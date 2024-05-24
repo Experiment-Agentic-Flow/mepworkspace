@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
-import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { ContentListItem } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ContentListItem } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Observable, forkJoin, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })

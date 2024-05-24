@@ -1,16 +1,16 @@
 {
-  "name": "shared-estimating-custom-assemblies-new-model",
+  "name": "shared-estimating-custom-assemblies-model",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/shared/estimating/custom-assemblies-new/model/src",
+  "sourceRoot": "libs/shared/estimating/custom-assemblies/model/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared/estimating/custom-assemblies-new/model/**/*.ts",
-          "libs/shared/estimating/custom-assemblies-new/model/**/*.html"
+          "libs/shared/estimating/custom-assemblies/model/**/*.ts",
+          "libs/shared/estimating/custom-assemblies/model/**/*.html"
         ]
       }
     }

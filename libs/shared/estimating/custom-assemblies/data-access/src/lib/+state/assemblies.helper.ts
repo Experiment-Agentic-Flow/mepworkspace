@@ -1,6 +1,6 @@
 import { DiscoveryItemResponse } from "@hcworkspace/shared/content/provider/topaz/discovery/model";
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { AssemblyItemUi, CalculationBaseType, ContentListItem, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies-new/model";
+import { AssemblyItemUi, CalculationBaseType, ContentListItem, ItemRequest, MeasureType, OperationType, TopazItem } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 
 export class AssembliesHelper {
