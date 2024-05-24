@@ -57,6 +57,18 @@
       "feet": "Pieds"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawing": "Pour versionner des dessins",
+    "selectThe": "Sélectionnez les ",
+    "currentDrawingVersions": "versions de dessin actuelles",
+    "beReplaced": " qui seront remplacées.",
+    "drawingName": "Nom de dessin",
+    "versionText": "Version",
+    "uploaded": "Téléchargé",
+    "drawingsSelected": "dessins sélectionnés",
+    "cancel": "Annuler",
+    "continue": "Continuer"
+  },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
     "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
@@ -70,8 +82,8 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
-    "showPreviousVersions": "Afficher les versions précédentes",    
-    "hidePreviousVersions": "Masquer les versions précédentes",     
+    "showPreviousVersions": "Afficher les versions précédentes",
+    "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
     "hideAddedDrawings": "Masquer les dessins ajoutés",
     "addDrawings": "Ajouter des dessins",
