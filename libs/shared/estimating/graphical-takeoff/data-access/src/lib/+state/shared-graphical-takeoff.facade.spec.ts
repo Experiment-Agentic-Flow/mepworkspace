@@ -97,22 +97,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledOnceWith(drawSearchResults({ resultsToDraw }));
     });
   });
-  //   it('should dispatch action to get existing counts and return the result', fakeAsync(() => {
-  //     const store = TestBed.inject(Store);
-  //     const dispatchSpy = spyOn(store, 'dispatch');
-  //     const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-  //     const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
-  //     const expectedResult = { counts: [{ centerX: 5 }] } as { counts: Count[] };
-
-  //     const result = subject.getExistingCounts(countableAnnotations).then((result) => result);
-
-  //     tick();
-
-  //     expect(result).toEqual(Promise.resolve(expectedResult.counts));
-  //     expect(dispatchSpy).toHaveBeenCalledOnceWith(getExistingCounts({ countableAnnotations }));
-  //     //expect(dispatchSpy).toHaveBeenCalledOnceWith(getExistingCountsResults({ counts: expectedResult.counts }));
-  //   }));
-  // });
 
   describe('getExistingCounts', () => {
     it('should dispatch action to get existing counts and return the result', async () => {
@@ -121,9 +105,11 @@ describe('SharedGraphicalTakeoffFacade', () => {
       actions$ = actionsSubject.asObservable();
       const expectedResult = { counts: [{ centerX: 5 }] } as { counts: Count[] };
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
-      spyOn(store, 'dispatch').withArgs(getExistingCounts({countableAnnotations})).and.callFake(() => {
-        actionsSubject.next(getExistingCountsResults(expectedResult));
-      });
+      spyOn(store, 'dispatch')
+        .withArgs(getExistingCounts({ countableAnnotations }))
+        .and.callFake(() => {
+          actionsSubject.next(getExistingCountsResults(expectedResult));
+        });
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
       const result = await subject.getExistingCounts(countableAnnotations);
