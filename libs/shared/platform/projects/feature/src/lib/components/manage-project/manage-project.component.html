@@ -49,9 +49,14 @@
                         maxlength="255"
                       />
                       <div>
-                        <label class="theme-input-error-message" *ngIf="projectForm.get('projectName').invalid && isFormSubmitted">
+                        <label class="theme-input-error-message" *ngIf="projectForm.get('projectName').invalid && isFormSubmitted && projectForm.get('projectName').errors?.whitespace">
                           {{ t('projects.projectNameRequired') }}
                         </label>
+                      </div>
+                      <div  class="theme-input-error-message"
+                      *ngIf="(projectForm.get('projectName').dirty || projectForm.get('projectName').touched) &&
+                      projectForm.get('projectName').invalid && projectForm.get('projectName').errors?.invalidProjectName" >
+                          {{ t('projects.projectNameInvalid') }}
                       </div>
                     </div>
 
