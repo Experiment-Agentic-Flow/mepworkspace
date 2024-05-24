@@ -17,11 +17,9 @@ describe('AnnotationFiltersPanelComponent', () => {
 
   beforeEach(async () => {
     annotationFiltersService = MockService(AnnotationFiltersService);
-    spyOnAllFunctions(annotationFiltersService);
     annotationFiltersService.baseFilters$ = of(new AnnotationFilterState());
 
     annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
     annotationsFacade.isEstimatingFilteringEnabled$ = of(true);
 
     await TestBed.configureTestingModule({
@@ -60,6 +58,7 @@ describe('AnnotationFiltersPanelComponent', () => {
       const annotationType: AnnotationBaseFilter = { id: 'showNonTakeoff', name: 'showNonTakeoff', isChecked: true };
 
       component.filterState = { users: [user], layers: [layer], annotationTypes: [annotationType], isDisabled: true };
+      jest.spyOn(annotationFiltersService, "updateAnnotationBaseFilters");
 
       component.onCheckboxChange();
 
@@ -86,9 +85,13 @@ describe('AnnotationFiltersPanelComponent', () => {
           isDisabled: true,
         };
 
+        jest.spyOn(annotationsFacade, "toggleEstimatingFilters");
+        jest.spyOn(annotationFiltersService, "updateAnnotationBaseFilters");
+
         component.toggleEstimationFilters({ value: toggleValue });
 
-        expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledOnceWith(toggleValue);
+        expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledTimes(1);
+        expect(annotationsFacade.toggleEstimatingFilters).toHaveBeenCalledWith(toggleValue);
         expect(annotationFiltersService.updateAnnotationBaseFilters).toHaveBeenCalledWith({
           users: [user],
           layers: [layer],

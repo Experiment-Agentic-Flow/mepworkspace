@@ -109,7 +109,6 @@ import { SxuiJobAnalysisDataAccessModule } from '@hcworkspace/sxui/job-analysis/
 import { SxuiQuotesAndOrdersFeatureModule } from '@hcworkspace/sxui/quotes-and-orders/feature';
 import { SxuiPriceFileProcessingDataAccessModule } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { SxuiSearchFeatureModule } from 'libs/sxui/search/feature/src/lib/sxui-search-feature.module';
-import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -238,7 +237,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SxuiProcurementProjectsDataAccessModule.forRoot(jobContentsConfig),
     SxuiProcurementProjectsFeatureModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
-    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+    SharedContentProviderTopazDiscoveryDataAccessModule,
     SxuiManageContractorsFeatureModule,
     SxuiJobAnalysisDataAccessModule,
     BrowserAnimationsModule,
