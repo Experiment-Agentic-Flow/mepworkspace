@@ -11,7 +11,7 @@ import { AddFamilyInformationReturnCodes } from "../../../models/family-informat
 import { of } from "rxjs";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { IFamilyInformationItem } from "../add-family-information-types";
+import { IFamilyInformationItem, Param } from "../add-family-information-types";
 
 
 describe('AddFamilyInformation', () => {
@@ -109,6 +109,9 @@ describe('AddFamilyInformation', () => {
       saveFamilyInformationInXml: jest.fn(),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getUpdatedProjectParameters: jest.fn(),
+      onClickedToOpenProjectData: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -242,86 +245,244 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
     component.item.name = '';
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).not.toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.item.name = 'test';
     component.isLengthVisible = true;
     component.item.length = '0';
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.IdError));
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem)
-    );
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem));
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CABLE_TRAY_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit)
-    );
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit));
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem)
-    );
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+    const item: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    }; 
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
+  });
+  
+  it('should disable project data button', () => {
+    const button: SysqueSwitchButtonVM = {
+      title: 'Project Data',
+      enabled: true,
+      labelForEnabled: 'Enabled',
+      labelForDisabled: 'Disabled',
+      hasOptionButton: true,
+    };
+  
+    component.onProjectDataSwitchClicked(button);
+  
+    expect(component.isProjectDataBtnDisabled).toBe(true);
+  });
+  
+  it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
+    // Arrange
+     const dialogRoute = 'dialog/project-data-dialog';
+    const dialogWidth = 600;
+    const dialogHeight = 590;
+    const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
+  
+    // Act
+    component.onProjectDataButtonClicked();
+  
+    // Assert
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalledWith(dialogRoute, dialogWidth, dialogHeight);
   });
 });

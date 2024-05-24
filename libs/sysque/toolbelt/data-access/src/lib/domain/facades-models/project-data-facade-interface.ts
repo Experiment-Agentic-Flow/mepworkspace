@@ -21,6 +21,9 @@ export interface IProjectDataFacade {
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): Observable<string>;
+  getProjectParametersFromStorage():  Param[];
+  getEditFamilyItem(): Param[];
+  
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

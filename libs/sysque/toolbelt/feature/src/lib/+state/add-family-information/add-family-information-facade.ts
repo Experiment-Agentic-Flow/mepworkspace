@@ -2,48 +2,63 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
-import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
-import { GlobalConstants } from "../../constants/global-constants";
-import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
-import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
-import { Observable } from "rxjs";
-import { selectSaveResponse } from "./add-family-information-selector";
-import { AddFamilyInformationState } from "./add-family-information-reducer";
-
+import { IAddFamilyInformationFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { Injectable } from '@angular/core';
+import {
+  convertCableTrayStringToSysqueSizeRangeVM,
+  convertCableTraySysqueSizeRangeVMToString,
+  convertConduitStringToSysqueSizeRangeVM,
+  convertConduitSysqueSizeRangeVMToString,
+  getCableTrayConnectors,
+  getConduitConnectors,
+  getJunctionBoxConnectors,
+} from '../../../../../utils/src/lib/family-information.utils';
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
+import {
+  IFamilyInformationItem,
+  Parameters,
+} from '../../components/add-family-information/add-family-information-types';
+import {
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+  connectorDescription,
+} from '../../models/family-information-model';
+import { Store } from '@ngrx/store';
+import {
+  ChangeFamilyInformationDialogDimensions,
+  ClickedToOpenProjectData,
+  SaveFamilyInformationInXml,
+  SendClosePopupAction,
+} from './add-family-information-actions';
+import { Observable } from 'rxjs';
+import { selectSaveResponse } from './add-family-information-selector';
+import { AddFamilyInformationState } from './add-family-information-reducer';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
+  constructor(private localStorageService: LocalStorageService, private store: Store<AddFamilyInformationState>) {}
 
-    constructor(
-        private localStorageService: LocalStorageService,
-        private store: Store<AddFamilyInformationState>
-    ) { }
-
-    public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertCableTrayStringToSysqueSizeRangeVM(data);
-    }
+  public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertCableTrayStringToSysqueSizeRangeVM(data);
+  }
 
   public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
     return convertCableTraySysqueSizeRangeVMToString(data);
   }
 
-    public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertConduitStringToSysqueSizeRangeVM(data);
-    }
+  public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertConduitStringToSysqueSizeRangeVM(data);
+  }
 
-    public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
-        return convertConduitSysqueSizeRangeVMToString(data);
-    }
+  public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+    return convertConduitSysqueSizeRangeVMToString(data);
+  }
 
-    public getFamilyInformationItem(): IFamilyInformationItem {
-        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
-    }
+  public getFamilyInformationItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
+  }
 
   public getFamilyInformationResponse(): FamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
@@ -53,18 +68,18 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getCableTrayConnectors();
   }
 
-    public getConduitConnectors(): connectorDescription[] {
-        return getConduitConnectors();
-    }
-
-    public getJunctionBoxConnectors(): connectorDescription[] {
-      return getJunctionBoxConnectors();
+  public getConduitConnectors(): connectorDescription[] {
+    return getConduitConnectors();
   }
 
-    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-        return this.store.select(selectSaveResponse);
-    }
+  public getJunctionBoxConnectors(): connectorDescription[] {
+    return getJunctionBoxConnectors();
+  }
+
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+    return this.store.select(selectSaveResponse);
+  }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
@@ -72,5 +87,17 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public sendClosePopupAction(): void {
     this.store.dispatch(SendClosePopupAction());
+  }
+
+  public getUpdatedProjectParameters(): Parameters {
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS) as Parameters;
+  }
+
+  public onClickedToOpenProjectData(routePath: string, width: number, height: number): void {
+    this.store.dispatch(ClickedToOpenProjectData({ routePath: routePath, width: width, height: height }));
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 }
