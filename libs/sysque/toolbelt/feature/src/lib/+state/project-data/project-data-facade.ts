@@ -16,6 +16,10 @@ import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { Store } from '@ngrx/store';
+import { sendPopupRoutingAction } from '../toolbelt.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +28,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
   constructor(
     public projectDataService: ProjectDataService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
+    private readonly receiveMessageHandler: ReceiveMessageHandler, private store: Store
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
@@ -78,5 +82,17 @@ export class ProjectDataFacade implements IProjectDataFacade {
 
   public closeWindow(): void {
     this.projectDataService.onCloseWindow();
+  }
+
+  public onClickedToOpenOtherWindow(dialogRoute:string): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig,dialogRoute );
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: dialogRoute,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
   }
 }

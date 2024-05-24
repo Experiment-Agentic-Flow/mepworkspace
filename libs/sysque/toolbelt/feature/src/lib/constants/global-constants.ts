@@ -37,6 +37,7 @@ export class GlobalConstants {
   public static OBJECT_UNITE_DIALOG: string = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
+  public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
 
   //local storage keys
   public static SYSTEM_STATE: string = 'systemState';
@@ -397,7 +398,6 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
-  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -654,4 +654,5 @@ export const dialogMap = new Map<string, string>([
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
+  ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
 ]);

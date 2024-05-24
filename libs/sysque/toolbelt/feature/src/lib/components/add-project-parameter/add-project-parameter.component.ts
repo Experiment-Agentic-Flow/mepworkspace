@@ -2,10 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { DxListTypes } from 'devextreme-angular/ui/list';
 import { SingleMultipleAllOrNone } from 'devextreme/common';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import {
+  IProjectDataFacade,
+  PROJECT_DATA_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -22,15 +26,15 @@ export class AddProjectParameterComponent {
   public selectionModeValue: SingleMultipleAllOrNone = 'all';
   public selectByClick = false;
   public alertType = AlertType.Warning;
-  public warningMessage = `test message for add project Parameter dialog`;
+  public warningMessage = '';
 
   private parameterVm: ProjectParameterVm = new ProjectParameterVm();
-  
-  constructor() {
+
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {
     this.initMockData();
   }
 
-  private initMockData():void {
+  private initMockData(): void {
     this.categories = [
       'A Long Name Category 1',
       'A Long Name Category 2',
@@ -55,26 +59,26 @@ export class AddProjectParameterComponent {
     this.groupings = ['Grouping1', 'Grouping2', 'Grouping3'];
   }
 
-  public onInitialized(e: any):void {
+  public onInitialized(e: any): void {
     e.component.option('selectAllText', 'Categories');
   }
 
-  public onParameterNameValueChange(name: string):void {
+  public onParameterNameValueChange(name: string): void {
     this.parameterVm.parameterName = name;
   }
-  public onDisciplineValueChanged(e: any):void {
+  public onDisciplineValueChanged(e: any): void {
     this.parameterVm.parameterDiscipline = e.value;
   }
 
-  public onParameterCategoryValueChanged(e: any):void {
+  public onParameterCategoryValueChanged(e: any): void {
     this.parameterVm.parameterCategory = e.value;
   }
 
-  public onParameterGroupValueChanged(e: any):void {
+  public onParameterGroupValueChanged(e: any): void {
     this.parameterVm.parameterGroup = e.value;
   }
 
-  public onGroupingValueChanged(e: any):void {
+  public onGroupingValueChanged(e: any): void {
     this.parameterVm.grouping = e.value;
   }
 
@@ -87,8 +91,16 @@ export class AddProjectParameterComponent {
     this.updateRemovedItems(e.removedItems);
   }
 
-  public onParameterTypeValueChanged(e: any):void {
+  public onParameterTypeValueChanged(e: any): void {
     this.parameterVm.parameterType = e.value;
+  }
+
+  /**
+   * Handles the click event when the dismiss button is clicked.
+   */
+  public onDismissClick(): void {
+    this.facade.changeDialogDimensions(615);
+    this.warningMessage = '';
   }
 
   private updateAddedItems(addedItems: any[]): void {
