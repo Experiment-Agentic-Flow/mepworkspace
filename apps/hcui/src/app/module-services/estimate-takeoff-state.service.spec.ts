@@ -1105,4 +1105,16 @@ describe('EstimateTakeoffStateService', () => {
 
     expect(emit[0]).toEqual(true);
   });
+
+  it('should return isTypicalsEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureDevTypicals$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.isTypicalsEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
 });

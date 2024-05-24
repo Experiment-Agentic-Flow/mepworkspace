@@ -97,6 +97,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
+  isTypicalsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -275,6 +276,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
 
     this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
+
+    this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

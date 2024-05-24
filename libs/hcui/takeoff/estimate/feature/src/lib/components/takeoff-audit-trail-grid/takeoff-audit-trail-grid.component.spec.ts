@@ -118,6 +118,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       updateScaleInformation$: of({ success: false }),
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
+      isTypicalsEnabled$: of(),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -202,6 +203,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.isAlive).toBeFalsy();
+  });
+
+  it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsEnabled$ = of(true);
+
+    component.ngOnInit();
+
+    expect(component.isTypicalsEnabled).toBeTruthy();
+  });
+
+  it('should set isTypicalsEnabled to false when typicals feature enabled', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    const stateService = TestBed.inject(StateService);
+    stateService.isTypicalsEnabled$ = of(false);
+
+    component.ngOnInit();
+
+    expect(component.isTypicalsEnabled).toBeFalsy();
   });
 
   it('should set isDuplicateRowAuditTrailEnabled to true when DuplicateRowAuditTrail feature enabled', () => {
