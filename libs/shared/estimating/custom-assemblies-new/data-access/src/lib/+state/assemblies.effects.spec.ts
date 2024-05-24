@@ -506,7 +506,7 @@ describe('AssembliesEffects', () => {
           hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [] }) })
         );
 
-        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
       });
     });
   });
@@ -525,7 +525,7 @@ describe('AssembliesEffects', () => {
           hot('-a-|', { a: AssembliesActions.createAssembly() })
         );
 
-        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder-new']);
+        expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
       });
     });
   });

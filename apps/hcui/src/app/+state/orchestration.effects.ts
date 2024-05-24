@@ -33,7 +33,6 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable()
@@ -252,19 +251,6 @@ export class OrchestrationEffects {
         });
       })
     )
-  );
-
-  getRootFoldersFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.getRootFoldersFailure, AssembliesActions.getRootFoldersEmpty),
-        map((_) => {
-          const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
-          this.toastService.error('', 'toastError', 5000, [error]);
-          this.router.navigate([this.router.url]);
-        })
-      ),
-    { dispatch: false }
   );
 
   createEstimateJobSuccess$ = createEffect(() =>

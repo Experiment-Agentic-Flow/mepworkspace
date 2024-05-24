@@ -1,0 +1,23 @@
+@import 'trimbleThemes/theme.scss';
+
+#versionDrawingsContainer {
+  height: 100%;
+
+  #versionDrawingsDescription {
+    font-size: $font-size-14;
+    margin: 18px 0px;
+  }
+
+  .version-drawings-modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+  }
+
+  #selected-drawings-counter {
+    font-size: $font-size-12;
+    margin-right: 10px;
+  }
+}

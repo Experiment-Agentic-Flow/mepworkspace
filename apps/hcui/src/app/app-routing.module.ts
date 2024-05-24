@@ -32,14 +32,6 @@ import {
   AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
 import {
-  AssembliesComponent as AssembliesComponentOld,
-  AssembliesGuard as AssembliesGuardOld,
-  AssembliesResolver as AssembliesResolverOld,
-  AssembliesTakeoffResolver,
-  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
-  AssemblyBuilderGuard as AssemblyBuilderGuardOld,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import {
   DrawingsResolver,
   TakeoffOptionsComponent,
   drawingRoutes,
@@ -319,24 +311,6 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    component: AssembliesComponentOld,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, FeatureGuard, AntiFeatureFlagGuard],
-    data: {
-      breadcrumb: { skip: true },
-      antiFeatureFlagGuard: {
-        name: 'CT_TrimbleCreatorReplacement',
-        redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW,
-        useDefaultRedirect: false,
-      },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-    },
-    resolve: { AssembliesResolverOld },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLIES_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
     component: AssembliesComponent,
     data: {
@@ -354,20 +328,6 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AssemblyBuilderGuardOld, FeatureGuard],
-    canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponentOld,
-    data: {
-      breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
-    },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
@@ -376,7 +336,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
@@ -403,7 +363,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
@@ -431,7 +390,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
@@ -463,7 +421,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
