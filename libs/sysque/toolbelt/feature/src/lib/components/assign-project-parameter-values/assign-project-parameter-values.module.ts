@@ -12,16 +12,20 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 import { DxListModule, DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [AssignProjectParameterValuesComponent],
+  declarations: [
+    // AssignProjectParameterValuesComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueFrameModule,
-    SysqueTextButtonModule,
+    // SysqueFrameModule,
+    // SysqueTextButtonModule,
     DxListModule,
-    SysqueAlertModule,
+    // SysqueAlertModule,
     DxButtonModule
   ],
-  exports: [AssignProjectParameterValuesComponent]
+  exports: [
+    // AssignProjectParameterValuesComponent
+  ]
 })
 export class AssignProjectParameterValuesModule { }

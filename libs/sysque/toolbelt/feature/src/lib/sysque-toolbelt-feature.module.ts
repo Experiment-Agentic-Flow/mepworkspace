@@ -28,7 +28,6 @@ import { ShiftSegmentComponent } from './shift-segment/shift-segment.component';
 import { SwitchWithLabelVComponent } from './switch-with-label-v/switch-with-label-v.component';
 import { DxoItemDraggingModule, DxoLabelModule } from 'devextreme-angular/ui/nested';
 import { RotateElementComponent } from './rotate-element/rotate-element.component';
-import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
@@ -100,6 +99,8 @@ import { AddProjectParameterComponent } from './components/add-project-parameter
 import { ImportSystemsComponent } from './components/import-systems/import-systems.component';
 import { ConduitFamilyInformation } from './components/add-family-information/conduit-family-information/conduit-family-information.component';
 import { JunctionBoxFamilyInformation } from './components/add-family-information/junction-box-family-information/junction-box-family-information.component';
+import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-shared-ui.module';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -116,7 +117,6 @@ import { JunctionBoxFamilyInformation } from './components/add-family-informatio
     DxSelectBoxModule,
     DxFileUploaderModule,
     DxScrollViewModule,
-    SysQueSharedUiModule,
     DxDropDownBoxModule,
     DxMenuModule,
     DxTreeViewModule,
@@ -130,7 +130,8 @@ import { JunctionBoxFamilyInformation } from './components/add-family-informatio
     DxListModule,
     DxRadioGroupModule,
     SysqueTextButtonModule,
-    DxoItemDraggingModule
+    DxoItemDraggingModule,
+    SysQueSharedUiModule
   ],
   declarations: [
     ShiftSegmentComponent,

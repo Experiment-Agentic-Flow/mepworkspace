@@ -14,7 +14,7 @@ import { SystemManagerRowTemplateModule } from './system-manager-row-template';
 
 @NgModule({
   declarations: [
-    SystemManagerComponent
+    // SystemManagerComponent
   ],
   imports: [
     CommonModule,
@@ -22,13 +22,13 @@ import { SystemManagerRowTemplateModule } from './system-manager-row-template';
     DxButtonModule,
     DxMenuModule,
     DxListModule,
-    SysqueFrameModule,
-    SysqueTextButtonModule,
-    SysqueAlertModule,
-    SystemManagerRowTemplateModule
+    // SysqueFrameModule,
+    // SysqueTextButtonModule,
+    // SysqueAlertModule,
+    // SystemManagerRowTemplateModule
   ],
   exports: [
-    SystemManagerComponent
+    // SystemManagerComponent
   ]
 })
 export class SystemManagerModule { }

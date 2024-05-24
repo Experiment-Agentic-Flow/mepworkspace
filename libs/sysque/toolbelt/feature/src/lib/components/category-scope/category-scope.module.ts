@@ -15,7 +15,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 
 @NgModule({
   declarations: [
-    CategoryScopeComponent
+    // CategoryScopeComponent
   ],
   imports: [
     CommonModule,
@@ -25,16 +25,16 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
     DxTemplateModule,
     DxProgressBarModule,
     DxPopupModule,
-    SysqueTooltipModule,
-    AddFittingBtnModule,
-    SysqueAlertModule
+    // SysqueTooltipModule,
+    // AddFittingBtnModule,
+    // SysqueAlertModule
 
   ],
   providers: [
     { provide: CATEGORY_SCOPE_FACADE_TOKEN, useClass: CategoryScopeFacade }
   ],
   exports: [
-    CategoryScopeComponent
+    // CategoryScopeComponent
   ]
 })
 export class CategoryScopeModule { }

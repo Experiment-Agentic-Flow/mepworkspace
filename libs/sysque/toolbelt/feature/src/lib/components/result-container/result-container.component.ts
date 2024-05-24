@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
@@ -16,7 +16,7 @@ import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Component({
   selector: 'sysque-result-container',
@@ -170,8 +170,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
-    private sysqueStateService: SysQueStateService,
-    private cdr: ChangeDetectorRef
+    public sysqueStateService: SysQueStateService
   ) {}
 
   ngOnInit(): void {
@@ -289,7 +288,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       this.addFittingState.fittingList.push(itemToAdd);
       this.sysqueStateService.updateProperty('fittingList', this.addFittingState.fittingList);
       this.sysqueStateService.setElectricalState(this.addFittingState);
-      // this.resultContainerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
     } else {
       this.getWarningMessage(result);
     }
