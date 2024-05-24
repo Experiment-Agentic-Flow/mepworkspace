@@ -61,6 +61,9 @@ describe('WbsEffects', () => {
     getRegionalWbsReferenceDataByTier() {
       return of();
     },
+    getRegionalWbsReferenceData() {
+      return of();
+    },
     get customerForestId$() {
       return EMPTY;
     },
@@ -88,6 +91,9 @@ describe('WbsEffects', () => {
       return EMPTY;
     },
     get featureNewCompanyWBSPage$() {
+      return of(false);
+    },
+    get featureEstimateLevelWBS$() {
       return of(false);
     }
   };
@@ -238,6 +244,41 @@ describe('WbsEffects', () => {
           }),
         })
       );
+    });
+
+    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS$ is true', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId',
+      };
+      const serviceSpy = spyOn(wbsServiceStub, 'createForest').and.returnValue(of(treeResponse));
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+  
+      const workBreakdownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
+      const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
+      const thirdTree = { treeId: 'testTree3', treeName: 'Tree 3' };
+      
+      actions$ = hot('a', {
+        a: WbsActions.createCustomerWbsForest({
+          customerId: 'testForestId',
+          referenceTreeIdNameList: [workBreakdownTree, secondTree, thirdTree],
+        }),
+      });
+  
+      const effects = TestBed.inject(WbsEffects);
+  
+      expect(effects.createCustomerForest$).toBeObservable(
+        hot('(a)', {
+          a: WbsActions.createCustomerForestWbsSuccess({
+            wbsTreeResponse: treeResponse,
+            additionalTreesToCreate: [thirdTree],
+          }),
+        })
+      );
+  
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -596,6 +637,73 @@ describe('WbsEffects', () => {
       );
       expect(selectorSpy).toHaveBeenCalledWith(region, tier);
     });
+
+    it('should call getRegionalWbsReferenceData without tier when featureEstimateLevelWBS is true', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const region = 'US';
+      const industry = DiscriminatorIndustry.Electrical;
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: industry, region: region })
+      );
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const wbsReferenceDataList: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: industry,
+          region: region,
+          treeId: 'testTreeId',
+          treeName: 'testTreeName',
+          tier: Tier.Pro,
+          color: 'red',
+        },
+      ];
+      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(
+        of(wbsReferenceDataList)
+      );
+
+      effects = TestBed.inject(WbsEffects);
+
+      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
+        return { treeId: wbs.treeId, treeName: wbs.treeName };
+      });
+
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        hot('a', {
+          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
+        })
+      );
+      expect(selectorSpy).toHaveBeenCalledWith(region);
+    });
+
+    it('should return wbsError action when a reference data wbs is not defined and featureEstimateLevelWBS is true', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: 'Electrical', region: 'UK' })
+      );
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(of(null));
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to setup Work Breakdown data';
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+      const payloadError = { message: fakeError };
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        cold('a', { a: WbsActions.wbsSetupError(payloadError) })
+      );
+      expect(selectorSpy).toHaveBeenCalledTimes(1);
+    });
+
   });
 
   describe('loadNodes$ using Organizer service', () => {
@@ -1099,6 +1207,44 @@ describe('WbsEffects', () => {
         hot('a', { a: WbsActions.wbsSetupError({ message: payloadError.message, error: payloadError.error }) })
       );
     });
+
+    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS is true ', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{
+          tenant: 'test_customerId',
+        })
+      );
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const referenceTree = { treeId: '1', treeName: 'testTree1' };
+      const workBreakdownTree = { treeId: '2', treeName: 'Work Breakdown' };
+      const treeResponse: WbsTreeResponse =
+        <WbsTreeResponse>{
+          id: '1',
+          name: 'testTree1'
+        };
+      const treeListResponse: WbsTreeResponse[] = [
+        <WbsTreeResponse>{
+          id: '1',
+          name: 'testTree1'
+        }];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(treeResponse));
+
+      actions$ = hot('a', {
+        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: [referenceTree, workBreakdownTree] }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateCustomerTrees$).toBeObservable(
+        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('createAdditionalTreesForForest$ using Oranizer service', () => {
@@ -1574,6 +1720,40 @@ describe('WbsEffects', () => {
           a: WbsActions.createCustomerWbsForest({
             customerId: customerId,
             referenceTreeIdNameList: referenceTreeIdNameList,
+          }),
+        })
+      );
+    });
+
+    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS is true ', () => {
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const wbsStateService = TestBed.inject(WbsStateService);
+      const referenceTree = { treeId: 'testTree1', treeName: 'Tree 1' };
+      const workBreakDownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
+
+      spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(null));
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+
+      const customerId = '1234';
+      const referenceTreeIdNameList = [referenceTree, workBreakDownTree];
+      actions$ = hot('a', {
+        a: WbsActions.checkAndCreateCustomerWbsForest({
+          customerId: customerId,
+          referenceTreeIdNameList: referenceTreeIdNameList,
+        }),
+      });
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+
+      const forestId = `MepWbsCustomerForest_${customerId}_${environmentType}`;
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.checkAndCreateCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.updateWbsForestAndTrees({
+            forestId: forestId,
+            existingTrees: [],
+            additionalTreeIdNameList: [referenceTree],
           }),
         })
       );

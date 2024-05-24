@@ -43,6 +43,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
   isProjectsLoaded$: Observable<boolean>;
+  featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -72,17 +73,22 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
+    this.featureEstimateLevelWBS$ = licenseFacade.featureEstimateLevelWBS$;
 
-    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$]).pipe(
+    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$, this.licenseFacade.featureEstimateLevelWBS$]).pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, featureProFixedWBS]) => {
-        let tier = Tier.Base;
+      switchMap(([region, featureProFixedWBS, featureEstimateLevelWBS]) => {
+        if (!featureEstimateLevelWBS) {
+          let tier = Tier.Base;
 
-        if (featureProFixedWBS) {
-          tier = Tier.Pro;
+          if (featureProFixedWBS) {
+            tier = Tier.Pro;
+          }
+
+          return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
+        } else {
+          return this.wbsFacade.getRegionalWbsReferenceData(region);
         }
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
       })
     );
     this.userId$ = mepAuthenticateFacade.userId$;
