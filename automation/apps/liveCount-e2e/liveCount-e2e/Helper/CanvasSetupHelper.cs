@@ -16,7 +16,6 @@ using OpenQA.Selenium;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 
 namespace liveCount_e2e.Helper
 {
