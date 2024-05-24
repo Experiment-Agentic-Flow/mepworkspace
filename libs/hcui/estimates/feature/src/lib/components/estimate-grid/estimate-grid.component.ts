@@ -88,13 +88,11 @@ export class HcuiEstimateGridComponent implements OnInit {
 
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
-        withLatestFrom(
-          this.stateService.selectedProjectId$,
-        ),
-        filter(([, selectedProjectId]) => !!selectedProjectId),
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
+        filter(([, loaded, selectedProjectId]) => !!selectedProjectId && loaded),
         takeUntilDestroyed()
       )
-      .subscribe(([allEstimates, projectId]) => {
+      .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
 
         if (this.autoCreateEstimateMode) {
@@ -125,7 +123,6 @@ export class HcuiEstimateGridComponent implements OnInit {
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
     combineLatest([this.estimatesFacade.selectedEstimate$, this.estimatesFacade.isOnManageEstimate$])
-
       .pipe(
         filter(([selectedEstimate, isOnManageEstimate]) => !!selectedEstimate && isOnManageEstimate),
         takeUntilDestroyed(this.destroy)
