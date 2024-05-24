@@ -6,20 +6,15 @@ import {
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
-import { TakeoffItemGridColumnDefinition } from '../configuration/takeoff-item-grid-column-definition';
-import { ItemType, QuantityTakeoffItem, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   QuantityTakeoffManagerFacade,
-  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import ArrayStore from 'devextreme/data/array_store';
-import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../../../application-services/state.service';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -29,7 +24,6 @@ import { StateService } from '../../../application-services/state.service';
 export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  itemTypes: ItemType[];
   selectedRow: QuantityTakeoffItem;
   rowSelector: string = 'rowSelector';
   private _quantityElementsData: any[];
@@ -54,14 +48,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
-    private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private quantityTakeoffService: QuantityTakeoffService,
-    private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
-    private stateService: StateService,
-    private translocoService: TranslocoService
   ) {
-    this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
 
   ngOnInit(): void {
@@ -107,25 +95,12 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
-      loadCellLookupData: this.loadCellLookupData,
-      takeoffQuantityCellLookupData: this.takeoffQuantityCellLookupData,
-      highlightText: () => false,
-      customCellDisplayValue: this.getCustomCellDisplayValue,
+      loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
+      takeoffQuantityCellLookupData: this.gridConfig.takeoffQuantityCellLookupData,
+      customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
   }
-
-  getCustomCellDisplayValue = (cell) => {
-    switch (cell.column.dataField) {
-      case this.takeoffItemGridColumnDefinition.itemType.dataField:
-        if (!cell.value || typeof cell.value !== 'string') return '';
-        return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${cell.value}`);
-      case this.takeoffItemGridColumnDefinition.documentName.dataField:
-        const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
-        return documentNames.find((details) => details.id === cell.data.instanceId)?.name;
-    }
-    return cell.value;
-  };
 
   private buildStore() {
     return new DataSource({
@@ -134,43 +109,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         data: this._quantityElementsData,
       }),
     });
-  }
-
-  loadCellLookupData = (cell) => {
-    switch (cell.column.dataField) {
-      case this.takeoffItemGridColumnDefinition.itemType.dataField:
-        return this.itemTypes;
-    }
-  };
-
-  takeoffQuantityCellLookupData = (cell) => {
-    let fieldName = cell.column.name;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-
-    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      [isReadOnlyCell, showAnnotation] = this.getTakeoffQuantityInfo(cell);
-    }
-
-    return {
-      isReadOnly: isReadOnlyCell,
-      showAnnotationIcon: showAnnotation,
-    };
-  };
-
-  getTakeoffQuantityInfo(cell) {
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-    let itemType = cell.row.data.itemType;
-    const columnName = cell.column.name;
-
-    const takeoffQuantity: QuantityValue = cell.data[columnName];
-    showAnnotation = takeoffQuantity && !!takeoffQuantity.annotationId;
-
-    let isExists = this.itemTypesQuantitiesMapping[itemType]?.includes(columnName);
-    isReadOnlyCell = !isExists || (isExists && showAnnotation);
-
-    return [isReadOnlyCell, showAnnotation];
   }
 
   onSelectionChanged(e) {

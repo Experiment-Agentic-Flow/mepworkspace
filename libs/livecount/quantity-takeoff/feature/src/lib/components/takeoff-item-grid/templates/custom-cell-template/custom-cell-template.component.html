@@ -4,7 +4,7 @@
   [attr.data-test-group-header]="cell.column.datafield"
   [attr.data-test-group-value]="cell.key"
   [ngClass]="{
-    'highlight-text': extensionMethods.highlightText(cell)
+    'highlight-text': cell.row.isExpanded,
   }"
 >
   <span id="cellText">

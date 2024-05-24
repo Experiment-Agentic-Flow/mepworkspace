@@ -8,7 +8,7 @@
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
       'read-only-cell': extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly,
-      'highlight-text': extensionMethods.highlightText(cell)
+      'highlight-text': cell.row.isExpanded,
     }"
   >
     <ng-container *ngIf="showAnnotation(cell); else unlinkedQuantity">
