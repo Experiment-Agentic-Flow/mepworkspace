@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 
 /**
@@ -15,8 +16,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class AssembliesApiService implements AssembliesApi {
 
   featureDevTrimbleCreatorReplacement$: Observable<boolean>;
+  featureDevAssemblyItemsEnhancements$: Observable<boolean>;
 
-  constructor(private licenseFacade: LicenseFacade) {
-    this.featureDevTrimbleCreatorReplacement$ = this.licenseFacade.featureDevTrimbleCreatorReplacement$;
+  constructor(private licenceFacade: LicenseFacade) {
+    this.featureDevTrimbleCreatorReplacement$ = this.licenceFacade.featureDevTrimbleCreatorReplacement$;
+    this.featureDevAssemblyItemsEnhancements$ = this.licenceFacade.featureDevAssemblyItemsEnhancements$;
   }
 }

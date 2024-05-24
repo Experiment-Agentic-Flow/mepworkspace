@@ -11,6 +11,7 @@ import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
+import { AssembliesApi } from '../../../../api/src';
 
 // New Workbench Endpoint - delete assemblyLibrarySearchService once completely ready to switch to this new endpoint
 @Injectable({
@@ -18,12 +19,19 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 })
 export class AssemblyLibrarySearchServiceNew {
 
+  private featureDevAssemblyItemsEnhancements: boolean = false;
+
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
-  ) {}
+    private assembliesApi: AssembliesApi
+  ) {
+    this.assembliesApi.featureDevAssemblyItemsEnhancements$.subscribe((value) => {
+      this.featureDevAssemblyItemsEnhancements = value;
+    });
+  }
 
   getAssembliesByKeywordSearch(
     pageNumber: number,
@@ -139,6 +147,9 @@ export class AssemblyLibrarySearchServiceNew {
     components: LengthCountAssemblyComponent[]
   ) {
     return components.map((component) => {
+      // NOTE: This comment and the line that follows will be obsolete soon
+      // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
+      component.calculationType = 'Count';
       let assemblyItem = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
@@ -147,8 +158,9 @@ export class AssemblyLibrarySearchServiceNew {
       //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
       //Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived from assembly base
-      assemblyItem.calculationType = (component as any).calculationBase;
-
+      if(this.featureDevAssemblyItemsEnhancements){
+        assemblyItem.calculationType = (component as any).calculationBase;
+      }
 
       return assemblyItem;
     });

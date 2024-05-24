@@ -6,5 +6,6 @@ import { Observable } from 'rxjs';
 export abstract class AssembliesApi {
 
   abstract featureDevTrimbleCreatorReplacement$: Observable<any | undefined>;
+  abstract featureDevAssemblyItemsEnhancements$: Observable<any | undefined>;
 
 }
