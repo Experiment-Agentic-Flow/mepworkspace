@@ -73,6 +73,7 @@
     "showPreviousVersions": "Show Previous Versions",    
     "hidePreviousVersions": "Hide Previous Versions",      
     "uploadDrawing": "Upload Drawing",
+    "hideAddedDrawings": "Hide added drawings",
     "addDrawings": "Add Drawings",
     "addDrawingsModalTitle": "Add Drawings",
     "addFromFile": "Document Manager",

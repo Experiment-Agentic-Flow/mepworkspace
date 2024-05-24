@@ -48,6 +48,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     @Input() orderLines: OrderLineResponse[];
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
+    @Input() saveDisabled: boolean;
     @Output() synOrderButtonClicked = new EventEmitter<boolean>();
     @Output() saveOrderBtnClick = new EventEmitter<boolean>();
     @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
@@ -66,7 +67,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
-    saveDisabled: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -204,13 +204,8 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
             this.ordersFacade.orderLinesDetailsChanged(orderLines);
             this.validationChanged.emit({ isValid: true });
             this.orderLineChanged.emit();
-            this.enableSaveBtn();
         }
     };
-
-    enableSaveBtn() {
-      this.saveDisabled = false;
-    }
 
 
     private onEditCanceled = (event) => {

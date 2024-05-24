@@ -283,6 +283,7 @@ describe('ProjectFilesSelectorComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        isAdded: false,
         icon: './assets/shared/images/folder-closed.svg',
         expanded: false,
       });
@@ -292,6 +293,7 @@ describe('ProjectFilesSelectorComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        isAdded: false,
         icon: './assets/shared/images/folder-closed.svg',
         expanded: false,
       });
@@ -321,6 +323,7 @@ describe('ProjectFilesSelectorComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: true,
+        isAdded: false,
         icon: './assets/shared/images/folder-closed.svg',
         expanded: false,
       });
@@ -330,6 +333,7 @@ describe('ProjectFilesSelectorComponent', () => {
         parentId: undefined,
         type: FOLDER_TYPE,
         selected: false,
+        isAdded: false,
         icon: './assets/shared/images/folder-closed.svg',
         expanded: false,
       });
