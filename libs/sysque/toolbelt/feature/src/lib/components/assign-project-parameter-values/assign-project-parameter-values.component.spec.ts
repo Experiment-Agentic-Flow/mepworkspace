@@ -129,6 +129,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     totalBendRun: '',
     addedWireLength: '',
     isEquipment: false,
+    jBoxType: ''
   };
   const mockFacade = {
     getStorage: jest.fn().mockReturnValue(parameterList),

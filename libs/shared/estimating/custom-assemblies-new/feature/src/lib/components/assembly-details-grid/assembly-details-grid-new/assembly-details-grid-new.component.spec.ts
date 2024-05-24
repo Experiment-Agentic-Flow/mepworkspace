@@ -31,7 +31,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
   });
   const activatedRouteMock = {
     paramMap: of({
-      get: () => {},
+      get: () => { },
     }),
   } as any;
 
@@ -58,7 +58,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
     });
   });
 
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
@@ -174,7 +174,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,
       ]);
-     
+
       const fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
       const component = fixture.componentInstance;
       const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
@@ -192,10 +192,10 @@ describe('AssemblyDetailsGridNewComponent', () => {
         jest.spyOn(translocoService, 'translate').mockReturnValue('noDataText');
 
         const grid = document.createElement('div');
-        const noDataSpan : HTMLSpanElement = document.createElement('span');
+        const noDataSpan: HTMLSpanElement = document.createElement('span');
         noDataSpan.className = 'dx-datagrid-nodata';
         grid.append(noDataSpan);
-  
+
         fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -321,7 +321,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
 
     it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
-      
+
       initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -332,8 +332,8 @@ describe('AssemblyDetailsGridNewComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should update the assembly item quantity', () => {
-      const updateAssemblyItem : AssemblyItemUpdate = {
+    it('should update the assembly item properties', () => {
+      const updateAssemblyItem: AssemblyItemUpdate = {
         id: '1',
         quantity: 5,
         frequency: 10,
@@ -351,6 +351,28 @@ describe('AssemblyDetailsGridNewComponent', () => {
 
       expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(updateAssemblyItem);
     });
+
+    it('should update the assembly item properties - absolute base', () => {
+      const updateAssemblyItem: AssemblyItemUpdate = {
+        id: '1',
+        quantity: 5,
+        frequency: 10,
+        calculationBase: CalculationBaseType.Absolute,
+      };
+      const event = {
+        data: updateAssemblyItem,
+      };
+
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItemNew');
+
+      initComponent();
+
+      component.onRowUpdated(event);
+
+      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00 };
+
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
+    });
   });
 
   describe('onKeyDown', () => {
@@ -365,6 +387,115 @@ describe('AssemblyDetailsGridNewComponent', () => {
       component.gridOptions.onKeyDown(event as any);
 
       expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add "read-only-cell" class to cell element if calculationBase is "Absolute"', () => {
+      initComponent();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Absolute',
+        },
+        cellElement: {
+          classList: {
+            add: jest.fn(),
+            remove: jest.fn(),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
+      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
+    });
+
+    it('should remove "read-only-cell" class from cell element if calculationBase is not "Absolute"', () => {
+      initComponent();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Count',
+        },
+        cellElement: {
+          classList: {
+            add: jest.fn(),
+            remove: jest.fn(),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).not.toHaveBeenCalled();
+      expect(event.cellElement.classList.remove).toHaveBeenCalledWith('read-only-cell');
+    });
+  });
+
+  describe('onEditingStart', () => {
+
+    it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
+      initComponent();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(true);
+    });
+
+    it('should not cancel editing if calculationBase is not "Absolute"', () => {
+      initComponent();
+
+      const event = {
+        data: {
+          calculationBase: 'Count',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
+    });
+
+    it('should not cancel editing if column is not "frequency"', () => {
+      initComponent();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'otherColumn',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
     });
   });
 });
