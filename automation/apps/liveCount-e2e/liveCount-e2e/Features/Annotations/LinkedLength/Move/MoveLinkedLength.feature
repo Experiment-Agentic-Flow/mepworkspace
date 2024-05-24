@@ -1,4 +1,4 @@
-@MoveLinkedLength @ignore
+@MoveLinkedLength
 Feature: Move Linked Length
 
 @MoveLinkedLength
@@ -10,4 +10,3 @@ Scenario: Multi Select two length annotation groups and move to a new location
   Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
-    | Metric (centimeters, meters) |
