@@ -28,7 +28,6 @@ describe('FamilyInformationEffects', () => {
   familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(0));
   familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
   familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
-  familyInformationService.onClickedToOpenProjectData = jest.fn(() => of('OK'));
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
