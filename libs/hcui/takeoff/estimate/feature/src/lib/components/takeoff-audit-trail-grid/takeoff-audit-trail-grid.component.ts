@@ -71,6 +71,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isEditAssemblyAfterTOEnabled = false;
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
+  isTypicalsEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -81,6 +82,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
+  @Output() showTypicals = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -189,6 +191,25 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           });
         },
         visible: this.isEditAssemblyAfterTOEnabled,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'typicals',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows?.length > 0
+                ? this.translocoService.translate('estimateTakeoffFeature.typicalsButtonTooltip')
+                : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.openTypicalsMenu();
+        },
+        visible: this.isTypicalsEnabled,
+        imageSrc: 'assets/estimation/images/typical.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -362,6 +383,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
+    });
+
+    this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsEnabled = enabled;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
@@ -564,6 +589,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     this.showAttachments.emit(selectedRowsData[0]);
+  }
+
+  openTypicalsMenu() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowsData();
+
+    this.showTypicals.emit(selectedRowsData);
   }
 
   onEditorPreparing(e) {
