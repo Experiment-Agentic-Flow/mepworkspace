@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ADD_NEW_SPECIFICATION_FACADE_TOKEN,
@@ -17,7 +17,7 @@ import { AddProjectInfo } from '../../models/add-project-info';
   templateUrl: './add-new-specification.component.html',
   styleUrls: ['./add-new-specification.component.scss'],
 })
-export class AddNewSpecificationComponent implements OnInit {
+export class AddNewSpecificationComponent {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   specificationName: string = '';
@@ -29,10 +29,6 @@ export class AddNewSpecificationComponent implements OnInit {
   nonAlertHeight = 230;
 
   constructor(@Inject(ADD_NEW_SPECIFICATION_FACADE_TOKEN) private facade: IAddNewSpecificationFacade) {}
-
-  ngOnInit(): void {
-    this.facade.showWindow();
-  }
 
   onUserInputChanged() {
     this.validateAddButton();

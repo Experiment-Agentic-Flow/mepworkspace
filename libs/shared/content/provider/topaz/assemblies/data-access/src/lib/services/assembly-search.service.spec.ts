@@ -1,22 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { AssemblySearchService } from '../services/assembly-search.service';
-import { AssembliesDataAccessConfig } from '../config/assemblies-data-access.config';
-import { AssemblySearchFilter } from '../../../../model/src';
 import { ClassificationsResponse, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import { DiscoveryDataAccessConfig, DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
+import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { of } from 'rxjs';
+import { TOPAZ_ASSEMBLIES_URI, TOPAZ_DISCOVERY_URI } from '@hcworkspace/shared/content/provider/topaz/tokens';
+import {
+  AssemblySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
 
 describe('AssemblySearchService', () => {
   beforeEach(() => {
-    const config: DiscoveryDataAccessConfig = <any>{};    
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        AssemblySearchService, { provide: AssembliesDataAccessConfig, useValue: {} },
-        DiscoverySearchService, { provide: DiscoveryDataAccessConfig, useFactory: () => config }
+        AssemblySearchService,
+        { provide: TOPAZ_ASSEMBLIES_URI, useFactory: () => 'http://topaz.assemblies.uri' },
+        DiscoverySearchService,
+        { provide: TOPAZ_DISCOVERY_URI, useFactory: () => 'http://topaz.discovery.uri' },
       ],
     });
   });
@@ -28,8 +31,7 @@ describe('AssemblySearchService', () => {
 
   describe('Search Length Count Assemblies', () => {
     it('should make a request to the assemblies endpoint with the correct paramaters', () => {
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 50;
       const searchOptions = {
@@ -49,15 +51,14 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.searchLengthCountAssemblies(pageNumber, pageSize, searchOptions).subscribe();
 
-      const expectedUrl = `${config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('POST');
       expect(requestWrapper.request.body).toEqual(searchOptions);
     });
 
     it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 500;
       const searchOptions = {
@@ -77,28 +78,26 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.searchLengthCountAssemblies(pageNumber, pageSize, searchOptions).subscribe();
 
-      const expectedUrl = `${config.topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
+      const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
       httpTestingController.expectOne(expectedUrl);
     });
   });
 
   describe('Search Length Count Assembly', () => {
     it('should make a request to the API endpoint with the correct paramaters', () => {
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const assemblyId = 'assembly-id';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject = TestBed.inject(AssemblySearchService);
       subject.searchLengthCountAssembly(assemblyId).subscribe();
 
-      const expectedUrl = `${config.topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
+      const expectedUrl = `${topazAssembliesURI}/assemblies/${assemblyId}?api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
   });
 
-  
   describe('getAssemblyDetails', () => {
     it(`should call getAssembly and return an assembly, then use the list of components to call the topaz service to get the component details
      and map this to the expected output  `, () => {
@@ -122,14 +121,14 @@ describe('AssemblySearchService', () => {
             componentGroup: 'Hangers',
             unitPrice: 0,
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 5.1,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 172.62,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -151,14 +150,14 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 10.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 488.0,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -180,13 +179,13 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -208,13 +207,13 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -282,15 +281,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 172.62,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 5.1,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
           },
           {
@@ -311,15 +310,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 488.0,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 10.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
             },
           },
           {
@@ -340,15 +339,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
           {
@@ -369,15 +368,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
         ],
@@ -408,14 +407,14 @@ describe('AssemblySearchService', () => {
             componentGroup: 'Hangers',
             unitPrice: 0,
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 5.1,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 172.62,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -437,14 +436,14 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: 'B24-120-GLV' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 10.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 488.0,
                   uomQuantity: 100,
-                  
+
                   currencyCode: 'USD',
                 },
               },
@@ -466,13 +465,13 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -494,13 +493,13 @@ describe('AssemblySearchService', () => {
             references: { catalogNumber: '7410SD1' } as any,
             componentGroup: 'Hardware',
             contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0,  uomQuantity: 100 } },
+              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
               {
                 provider: 'traser',
                 data: {},
                 pricing: {
                   list: 53.5754,
-                  
+
                   uomQuantity: 100,
                   currencyCode: 'USD',
                 },
@@ -511,35 +510,35 @@ describe('AssemblySearchService', () => {
       );
       const subject = TestBed.inject(AssemblySearchService);
       const assembly = {
-          assemblyId: 'assembly_1',
-          assemblyType: 'C',
-          components: [
-            {
-              componentId: 'comp1',
-              calculationType: 'Count',              
-              quantity: 1,
-              frequency: 1,
-            },
-            {
-              componentId: 'comp2',
-              calculationType: 'Count',
-              quantity: 2,
-              frequency: 1,
-            },
-            {
-              componentId: 'comp3',
-              calculationType: 'Count',
-              quantity: 3,
-              frequency: 1,
-            },
-            {
-              componentId: 'comp4',
-              calculationType: 'Count',
-              quantity: 4,
-              frequency: 1,
-            },
-          ],
-        } as LengthCountAssemblyDetail;
+        assemblyId: 'assembly_1',
+        assemblyType: 'C',
+        components: [
+          {
+            componentId: 'comp1',
+            calculationType: 'Count',
+            quantity: 1,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp2',
+            calculationType: 'Count',
+            quantity: 2,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp3',
+            calculationType: 'Count',
+            quantity: 3,
+            frequency: 1,
+          },
+          {
+            componentId: 'comp4',
+            calculationType: 'Count',
+            quantity: 4,
+            frequency: 1,
+          },
+        ],
+      } as LengthCountAssemblyDetail;
 
       const emits = [];
       subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
@@ -566,15 +565,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 172.62,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 5.1,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
           },
           {
@@ -595,15 +594,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 488.0,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 10.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
             },
           },
           {
@@ -624,15 +623,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
           {
@@ -653,15 +652,15 @@ describe('AssemblySearchService', () => {
               provider: 'traser',
               list: 53.5754,
               currency: 'USD',
-              
+
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 12.0,
-              
+
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 }
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
             },
           },
         ],
@@ -683,8 +682,7 @@ describe('AssemblySearchService', () => {
           },
         ],
       };
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 1000;
       const subject = TestBed.inject(AssemblySearchService);
@@ -693,7 +691,7 @@ describe('AssemblySearchService', () => {
       subject.assemblyClassifications('classification', searchOptions).subscribe((items) => emits.push(items));
 
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const expectedURL = `${config.topazAssembliesURI}/AssemblyClassifications?classifyBy=classification&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+      const expectedURL = `${topazAssembliesURI}/AssemblyClassifications?classifyBy=classification&pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
       const testRequest = httpTestingController.expectOne(expectedURL);
       const expectedResult = <ClassificationsResponse>{};
       testRequest.flush(expectedResult);
@@ -707,8 +705,7 @@ describe('AssemblySearchService', () => {
 
   describe('Assembly Views', () => {
     it('should make a request to the assembly views endpoint with the correct paramaters', () => {
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 50;
       const filters = [
@@ -722,15 +719,14 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.assemblyViews(pageNumber, pageSize, filters).subscribe();
 
-      const expectedUrl = `${config.topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
+      const expectedUrl = `${topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=${pageSize}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('POST');
       expect(requestWrapper.request.body).toEqual({ filters });
     });
 
     it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
-      const config = TestBed.inject(AssembliesDataAccessConfig);
-      config.topazAssembliesURI = 'https://topaz.com/assembly';
+      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
       const pageSize = 500;
       const filters = [
@@ -744,7 +740,7 @@ describe('AssemblySearchService', () => {
       const subject = TestBed.inject(AssemblySearchService);
       subject.assemblyViews(pageNumber, pageSize, filters).subscribe();
 
-      const expectedUrl = `${config.topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
+      const expectedUrl = `${topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
       httpTestingController.expectOne(expectedUrl);
     });
   });

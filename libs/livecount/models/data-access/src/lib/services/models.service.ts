@@ -14,15 +14,19 @@ import {
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
 import { switchMap } from 'rxjs/operators';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens'
-import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens'
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
-  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient,@Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,
-  @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string) {}
+  constructor(
+    @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
+    private httpClient: HttpClient,
+    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,
+    @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string
+  ) {}
 
   loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
     return this.httpClient.get<ListPSetsResponse>(
@@ -64,10 +68,8 @@ export class ModelsService {
     );
   }
 
-  loadModelsProperties(connectFileId: string): Observable<any> {
-    return this.httpClient.get<any>(
-      `${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`
-    );
+  loadModelProperties(connectFileId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`);
   }
 
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
@@ -173,6 +175,7 @@ export class ModelsService {
       estimateId: model3D.estimateId,
       fileName: model3D.name,
       itemTypes: model3D.itemTypes,
+      modelProperties: model3D.modelProperties,
     };
     return model3DInput;
   }

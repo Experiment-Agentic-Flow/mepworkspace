@@ -27,10 +27,6 @@ export class EstimateDataService {
     return this.httpClient.get<Estimate[]>(this.estimateDataURI + '/estimate/list', this.requestOptions);
   }
 
-  getEstimatesByProjectId(projectId: string): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(`${this.estimateDataURI}/${this.estimateDataV2}` + '/list/' + projectId, this.requestOptions);
-  }
-
   getEstimate(id: string): Observable<Estimate> {
     return this.httpClient.get<Estimate>(this.estimateDataURI + `/estimate/${id}`, this.requestOptions);
   }
@@ -68,10 +64,10 @@ export class EstimateDataService {
   }
 
   createEstimateJob(
-    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string,
     customerForestId?: string
   ): Observable<any> {
     const request = {

@@ -30,6 +30,7 @@ import {
   ConduitFamilyInformationDialogCreator,
   
   AssignProjectDialogCreator,
+  JunctionBoxFamilyInformationDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -78,6 +79,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new CableTrayFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG:
       return create(new ConduitFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG:
+      return create(new JunctionBoxFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG:
       return create(new FieldFabFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:
