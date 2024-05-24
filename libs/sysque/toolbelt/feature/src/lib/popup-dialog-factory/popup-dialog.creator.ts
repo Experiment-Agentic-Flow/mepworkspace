@@ -29,6 +29,7 @@ import { DuplicateSystemCategoryDialog } from './dialogs/duplicate-system-dialog
 import { ConduitFamilyInformationDialog } from './dialogs/conduit-family-information-dialog';
 import { AssignProjectDialog } from './dialogs/assign-project-dialog';
 import { JunctionBoxFamilyInformationDialog } from "./dialogs/junction-box-family-information-dialog";
+import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -207,5 +208,10 @@ export class ImportSystemsDialogCreator extends PopupDialogCreator {
 export class AssignProjectDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new AssignProjectDialog().create(sysquePopupConfig);
+  }
+}
+export class AddNewProjectParameterDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new AddNewProjectParameterDialog().create(sysquePopupConfig);
   }
 }

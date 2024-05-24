@@ -72,7 +72,7 @@
       </div>
     </div>
   </div>
-  <div class="alert-c">
+  <div class="alert-c" *ngIf="warningMessage">
     <div class="alert-inner-c">
       <div class="sysque-alert">
         <sysque-alert
@@ -80,7 +80,7 @@
           [alertType]="alertType"
           [message]="warningMessage"
           [isDissmisible]="true"
-          *ngIf="warningMessage"
+          (closeButtonClicked)="onDismissClick()"
         ></sysque-alert>
       </div>
     </div>

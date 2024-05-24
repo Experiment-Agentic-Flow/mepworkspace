@@ -1,8 +1,6 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .add-parameter-container {
-  width: 632px;
-  height: 100%;
   background: #f3f3f3;
   border-radius: 7px;
   overflow: hidden;
@@ -33,15 +31,15 @@
   }
 
   .inner-container {
-    padding-top: 20px;
+    margin-left: -10px;
     padding-bottom: 8px;
     padding-left: 28px;
-    padding-right: 28px;
+    padding-right: 20px;
     flex-direction: column;
     justify-content: flex-start;
-    align-items: flex-start;
-    gap: 28px;
+    align-items: flex-start;    
     display: flex;
+    margin-top: 10px;
   }
 
   .flex-c-1 {
@@ -68,7 +66,7 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    gap: 18px;
+    gap: 10px;
     display: inline-flex;
   }
 
@@ -118,7 +116,6 @@
 
   .alert-c {
     align-self: stretch;
-    height: 106px;
     padding: 18px;
     flex-direction: column;
     justify-content: flex-start;
@@ -145,12 +142,13 @@
 
   .b-inner-container {
     align-self: stretch;
-    height: 80px;
+    height: 85px;
     padding: 24px;
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
     display: inline-flex;
+    margin-top: -5px;
   }
 
   .sysque-alert {
