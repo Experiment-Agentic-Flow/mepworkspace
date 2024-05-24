@@ -272,14 +272,11 @@ describe('CurateSearchService', () => {
         NameResult: 'label1',
         Image: 'image1',
         ImagePath: 'data:image/png;base64,image1',
+        Path: "",
         sizes: [
           {
             text: 'Add to System',
-          },
-          {
-            text: 'Sizes',
-            items: [],
-          },
+          }
         ],
       },
     ];
