@@ -58,8 +58,8 @@ export class WbsEffects {
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, featureNewCompanyWBSPage]) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
         if (!featureNewCompanyWBSPage) {
@@ -94,6 +94,10 @@ export class WbsEffects {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
           action.referenceTreeIdNameList.forEach((treeInformation) => {
+            if(featureEstimateLevelWBS && treeInformation.treeName == 'Work Breakdown') {
+              return;
+            }
+
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               customerForestId);
@@ -148,15 +152,17 @@ export class WbsEffects {
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, featureNewCompanyWBSPage]) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {    
+        //exclude the "Work Breakdown" tree from the list of trees to be created if the featureEstimateLevelWBS is enabled
+        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown'): action.referenceTreeIdNameList ;
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
-        const firstTreeInForest = action.referenceTreeIdNameList[0];
+        const firstTreeInForest = referenceTrees[0];
         let additionalTreesForForest: { treeId: string; treeName: string }[];
-        if (action.referenceTreeIdNameList.length > 1) {
-          additionalTreesForForest = action.referenceTreeIdNameList.slice(1, action.referenceTreeIdNameList.length);
+        if (referenceTrees.length > 1) {
+          additionalTreesForForest = referenceTrees.slice(1, referenceTrees.length);
         }
 
         const customerForest = `${this.WBS_CUSTOMER_KEY}_${action.customerId}`;
@@ -189,7 +195,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                    referenceTreeIdNameList: referenceTrees,
                   })
                 );
               }
@@ -217,7 +223,7 @@ export class WbsEffects {
                 return of(
                   WbsActions.checkAndCreateCustomerWbsForest({
                     customerId: action.customerId,
-                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                    referenceTreeIdNameList: referenceTrees,
                   })
                 );
               }
@@ -262,33 +268,57 @@ export class WbsEffects {
   loadReferenceDataSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadWbsReferenceDataSuccess),
-      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$),
-      switchMap(([_, companySettings, featureProFixedWBS]) => {
-        let tier = Tier.Base;
-        if (featureProFixedWBS) {
-          tier = Tier.Pro;
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([_, companySettings, featureProFixedWBS, featureEstimateLevelWBS]) => {
+        if(!featureEstimateLevelWBS) {
+          let tier = Tier.Base;
+          if (featureProFixedWBS) {
+            tier = Tier.Pro;
+          }
+  
+          return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier).pipe(
+            take(1),
+            map((data: WbsReferenceData[]) => {
+              if (data != null) {
+                const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
+                  treeId: string;
+                  treeName: string;
+                }>((item) => {
+                  return { treeId: item.treeId, treeName: item.treeName };
+                });
+                return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
+              } else {
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                  ),
+                });
+              }
+            })
+          );
         }
-
-        return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier).pipe(
-          take(1),
-          map((data: WbsReferenceData[]) => {
-            if (data != null) {
-              const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
-                treeId: string;
-                treeName: string;
-              }>((item) => {
-                return { treeId: item.treeId, treeName: item.treeName };
-              });
-              return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
-            } else {
-              return WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
-                ),
-              });
-            }
-          })
-        );
+        else {
+          return this.wbsFacade.getRegionalWbsReferenceData(companySettings.region).pipe(
+            take(1),
+            map((data: WbsReferenceData[]) => {
+              if (data != null) {
+                const treeIdNameList: { treeId: string; treeName: string }[] = data.map<{
+                  treeId: string;
+                  treeName: string;
+                }>((item) => {
+                  return { treeId: item.treeId, treeName: item.treeName };
+                });
+                return WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: treeIdNameList });
+              } else {
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.customerWorkBreakdownDataFailed'
+                  ),
+                });
+              }
+            })
+          );
+        }
       })
     )
   );
@@ -434,8 +464,8 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$),
-      switchMap(([action, companySettings, featureNewCompanyWBSPage]) => {
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, companySettings, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
         if (!featureNewCompanyWBSPage) {
           return this.organizerService.listTrees(action.forestId).pipe(
@@ -471,8 +501,10 @@ export class WbsEffects {
           );
         } else {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+          const referenceTreeWithoutBase = action.referenceTreeIdNameList.filter(tree => tree.treeName != "Work Breakdown")
+          var referenceTreeIdNameList = featureEstimateLevelWBS ? referenceTreeWithoutBase : action.referenceTreeIdNameList;
 
-          action.referenceTreeIdNameList.forEach((treeInformation) => {
+          referenceTreeIdNameList.forEach((treeInformation) => {
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               action.forestId);
@@ -486,8 +518,8 @@ export class WbsEffects {
               let existingCategories = result.filter((category) => category != null);
 
               if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                  existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                categoriesToCreate = referenceTreeIdNameList.filter(referenceTree =>
+                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
               }
 
               if (categoriesToCreate.length > 0) {
