@@ -1,0 +1,109 @@
+@import 'trimbleThemes/theme.scss';
+
+#selectToiBuilderPropertiesContainer {
+  height: calc(100vh - 265px);
+
+  #selectToiBuilderPropertiesDescription {
+    font-size: $font-size-14;
+    margin: 18px 0px;
+    padding-left: 20px;
+    font-family: Open Sans;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+  }
+
+  .buttons-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+    padding: 15px 20px 0px 0px;
+    border-top: 1px solid #e0e1e9;
+  }
+
+  #toi-builder-properties-container {
+    height: calc(100vh - 420px);
+    padding-left: 20px;
+    width: 622px;
+    font-size: $font-size-14;
+  }
+
+  .takeoff-item-builder {
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    max-width: 500px;
+    margin: auto;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  }
+
+  .takeoff-item-builder h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  // label {
+  //   font-size: $font-size-12;
+  // }
+  .message {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background-color: #f5f5f5;
+    margin-bottom: 20px;
+    width: 622px;
+    height: 42px;
+    font-size: $font-size-14;
+    line-height: 21px;
+    letter-spacing: 0.0015em;
+  }
+
+  .message .icon {
+    margin-right: 10px;
+    width: 17px;
+    height: 17px;
+    top: 1.67px;
+    left: 1.67px;
+    gap: 0px;
+  }
+
+  .message p {
+    margin: 0;
+    font-size: 14px;
+    color: #333;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  select {
+    width: 622px;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  select option {
+    padding: 10px, 10px, 10px, 10px;
+    font-size: 12px;
+    border-radius: 4px;
+  }
+
+  .info-text {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 12px;
+    font-family: Open Sans;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+    padding: 7px, 12px, 7px, 12px;
+  }
+}

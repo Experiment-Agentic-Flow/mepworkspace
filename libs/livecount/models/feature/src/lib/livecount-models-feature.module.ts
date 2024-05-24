@@ -22,7 +22,9 @@ import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/d
 import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
 import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
-
+import {SelectToiBuilderPropertiesComponent} from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
 @NgModule({
@@ -39,9 +41,10 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     RouterModule.forChild(modelRoutes),
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
-    LivecountModelsDataAccessModule
+    LivecountModelsDataAccessModule,
+    FormsModule
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {
