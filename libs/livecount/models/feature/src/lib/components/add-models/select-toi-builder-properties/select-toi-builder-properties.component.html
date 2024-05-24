@@ -15,9 +15,20 @@
         </div>
         <div class="form-group">
           <label for="propertyStructure">Property Structure</label>
-          <select id="propertyStructure" [(ngModel)]="selectedProperty">
+          <div style="width: 622px">
+            <modus-autocomplete
+              id="with-chips"
+              [multiple]="true"
+              [showOptionsOnFocus]="true"
+              [options]="properties"
+              [includeSearchIcon]="false"
+              [optionSelected]="optionSelected(event)"
+            >
+            </modus-autocomplete>
+          </div>
+          <!-- <select id="propertyStructure" [(ngModel)]="selectedProperty">
             <option *ngFor="let property of selectedProperties" [value]="property">{{ property }}</option>
-          </select>
+          </select> -->
           <small class="info-text"
             ><img src="assets/images/info.svg" alt="info" class="icon" /> You can drag the properties to reorder
             them.</small
