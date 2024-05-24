@@ -18,8 +18,10 @@ export class SysqueDropdownConnectorsComponent implements OnInit {
   @Output() getLink = new EventEmitter<string>();
   public items: SysqueDropdownConnectorsVM[] = [];
   public dropDownOptions: DropDownOptions;
+  public hasTitle: boolean = false;
 
   public ngOnInit(): void {
+    this.hasTitle = this.title !== undefined && this.title !== '';
     this.dropDownOptions = {
       width: 'auto',
     };

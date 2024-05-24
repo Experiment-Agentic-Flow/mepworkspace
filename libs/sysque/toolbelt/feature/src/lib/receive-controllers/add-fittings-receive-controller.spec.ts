@@ -33,6 +33,14 @@ describe('AddFittingsReceiveController', () => {
         expect(spy).toHaveBeenCalled();
     });
 
+    it('should call updateDispatchLocalStorage of LocalStorageService when JunctionBoxFamilyInformationResult is called', () => {
+        const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+        controller.JunctionBoxFamilyInformationResult({} as any);
+
+        expect(spy).toHaveBeenCalled();
+    });
+
     it('should call updateDispatchLocalStorage of LocalStorageService when CloseAction is called', () => {
       const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
       const electricalState = new SysqueElectricalState();
