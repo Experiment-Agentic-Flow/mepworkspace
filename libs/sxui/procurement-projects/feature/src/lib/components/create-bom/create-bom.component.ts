@@ -123,7 +123,12 @@ export class CreateBomComponent implements OnInit, OnDestroy {
   }
 
   submit(){
-  	this.showSpinner = true;
+    if (this.file != null && this.file.size === 0)
+    {
+      this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.createBomDialog.emptyFile`));
+      return;
+    }
+    this.showSpinner = true;
     const format = this.bomFormatList.find(x => x.displayName === this.bomFormatControl.value);
     const projectId = this.projectList.find(x => x.id === this.assignToProjectControl.value).id;
 
