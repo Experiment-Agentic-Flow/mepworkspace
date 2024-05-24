@@ -179,3 +179,11 @@ dx-dialog {
   display: flex;
   flex-direction: column;
 }
+
+.visible {
+  background-color: rgba(238, 238, 238, 0.5);
+  visibility: visible;
+}
+.hide {
+  visibility: hidden;
+}

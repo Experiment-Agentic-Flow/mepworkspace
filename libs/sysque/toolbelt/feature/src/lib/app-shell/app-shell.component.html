@@ -28,7 +28,7 @@
 
   <div *ngIf="!processEnabled" class="processing-surface">
     <div>
-        <sysque-alert
+      <sysque-alert
         class="process-alert-container"
         [alertType]="alertType"
         [message]="alertMessage"
@@ -77,7 +77,7 @@
     </dx-dialog>
   </div>
 
-  <div *ngIf="msgPopupVisible" class="loading-overlay">
+  <div *ngIf="msgPopupVisible" #worksharingSyncNeeded class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
         <p class="dialog-title">{{ dialogTitle }}</p>
@@ -87,6 +87,20 @@
         <button class="button-yes-no" (click)="okClick()">OK</button>
       </div>
     </dx-dialog>
+  </div>
+
+  <div *ngIf="isWorksharingSyncInProgress" class="loading-overlay">
+    <div
+      [ngClass]="isWorksharingSyncInProgress ? 'visible' : 'hide'"
+      style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px"
+    >
+      <sysque-progress-bar
+        #sysqueProgress
+        [actionName]="syncInProgressTitle"
+        [actionText]="syncInProgressBody"
+        [value]="false"
+      ></sysque-progress-bar>
+    </div>
   </div>
 </div>
 <div adPopupDirective></div>
