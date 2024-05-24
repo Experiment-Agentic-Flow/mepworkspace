@@ -8,6 +8,7 @@
   "projectNameLabel": "Name",
   "projectNamePlaceholder": "Enter name",
   "projectNameRequired": "Name is required",
+  "projectNameInvalid": "The name is invalid, special characters /:*?\"<>| are not allowed",
   "projectDescription": "Description",
   "projectDescriptionPlaceholder": "Enter description",
   "startDate": "Start Date",

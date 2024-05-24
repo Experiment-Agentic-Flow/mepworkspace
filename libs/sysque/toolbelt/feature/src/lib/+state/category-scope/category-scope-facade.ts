@@ -147,6 +147,16 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
+        case AddFamilyInformationTypeDialog.JunctionBoxFamilyInformationDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height
+            })
+          );
+          break;
       default:
         break;
     }
