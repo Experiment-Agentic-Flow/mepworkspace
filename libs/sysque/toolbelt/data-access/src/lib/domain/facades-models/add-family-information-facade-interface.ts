@@ -22,7 +22,7 @@ export interface IAddFamilyInformationFacade {
     windowResize(height: number): void;
     sendClosePopupAction(): void;
     getUpdatedProjectParameters(): Parameters;
-    onClickedToOpenProjectData(routePath: string, width: number, height: number): void;
+    onClickedToOpenProjectData(): void;
     updateLocalStorage(key: string, value: any): void;
 }
 

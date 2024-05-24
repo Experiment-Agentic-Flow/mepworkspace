@@ -67,17 +67,4 @@ describe('FamilyInformationService', () => {
     service.sendClosePopupAction();
     expect(spy).toHaveBeenCalled();
   });
-  it('should call sendRequest of DotNetRequestMessageService when onClickedToOpenProjectData is called', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-    const service = TestBed.inject(FamilyInformationService);
-    service.onClickedToOpenProjectData('routePath', 10, 20);
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should return OK when onClickedToOpenProjectData is called', () => {
-    const service = TestBed.inject(FamilyInformationService);
-    service.onClickedToOpenProjectData('routePath', 10, 20).subscribe((res) => {
-      expect(res).toBe('OK');
-    });
-  });
 });
