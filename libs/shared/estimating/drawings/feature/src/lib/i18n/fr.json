@@ -85,6 +85,7 @@
     "showPreviousVersions": "Afficher les versions précédentes",
     "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
+    "hideAddedDrawings": "Masquer les dessins ajoutés",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",
     "addFromFile": "Gestionnaire de documents",
