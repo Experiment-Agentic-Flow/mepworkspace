@@ -5,7 +5,7 @@ import { featureScopeName } from '../../../transloco.scope';
 @Component({
   selector: 'mep-select-toi-builder-properties',
   templateUrl: './select-toi-builder-properties.component.html',
-  styleUrl: './select-toi-builder-properties.component.scss'
+  styleUrl: './select-toi-builder-properties.component.scss',
 })
 export class SelectToiBuilderPropertiesComponent {
   @Output() close = new EventEmitter();
@@ -13,10 +13,16 @@ export class SelectToiBuilderPropertiesComponent {
   @Input() selectedProperties: string[];
   description: string;
   warningMessage: string;
+  properties: { id: string; value: string }[];
 
   constructor(private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.description`);
-  this.warningMessage = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
+    this.warningMessage = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
+  }
+  ngOnInit() {
+    this.properties = this.selectedProperties.map((property) => {
+      return { id: property, value: property.split(',')[0] };
+    });
   }
   cancel() {
     this.close.emit();
@@ -24,5 +30,8 @@ export class SelectToiBuilderPropertiesComponent {
 
   continueToAddModel() {
     this.continue.emit();
+  }
+  optionSelected($event) {
+    console.log($event);
   }
 }
