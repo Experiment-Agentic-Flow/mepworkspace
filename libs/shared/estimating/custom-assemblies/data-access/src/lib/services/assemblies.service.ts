@@ -12,8 +12,8 @@ import {
   PageResponse,
   ReplaceAssemblyRequest,
   ReplaceAssemblyResponse,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 
 @Injectable({
   providedIn: 'root',

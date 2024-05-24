@@ -5,16 +5,16 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   CalculationBaseType,
   ItemSourceType
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;

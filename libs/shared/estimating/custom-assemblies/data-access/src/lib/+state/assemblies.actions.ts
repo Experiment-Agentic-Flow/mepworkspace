@@ -8,7 +8,7 @@ import {
   CreateAssemblyRequest,
   ItemsResponse,
   AssemblyItemUpdate,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { createAction, props } from '@ngrx/store';
 
 export const setSelectedCategories = createAction(

@@ -9,8 +9,8 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
-import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';

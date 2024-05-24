@@ -9,7 +9,7 @@ import DataSource from 'devextreme/data/data_source';
 import { DxoAppointmentDraggingComponent } from 'devextreme-angular/ui/nested';
 import { DxPopupComponent, DxTemplateModule, DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
 
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {  createToolbarItem,  defaultAddToolbarItem,  defaultDeleteToolbarItem,
   defaultEditToolbarItem,  MEPToolbarItem,  SharedUserInterfaceMepToolbarModule,
@@ -18,8 +18,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 import { ManageListComponent } from '../manage-list/manage-list.component';
-import { ListCategories, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ListCategories, ReplaceAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   standalone: true,

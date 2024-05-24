@@ -1,11 +1,11 @@
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyBuilderGuard } from '../services/assembly-builder.guard';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyBuilderGuard', () => {
   let guard: AssemblyBuilderGuard;

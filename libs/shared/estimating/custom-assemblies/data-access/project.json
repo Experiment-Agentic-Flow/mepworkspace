@@ -1,8 +1,8 @@
 {
-  "name": "shared-estimating-custom-assemblies-new-data-access",
+  "name": "shared-estimating-custom-assemblies-data-access",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/shared/estimating/custom-assemblies-new/data-access/src",
+  "sourceRoot": "libs/shared/estimating/custom-assemblies/data-access/src",
   "prefix": "mep",
   "tags": ["scope:shared", "type:data-access"],
   "generators": {
@@ -15,18 +15,18 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared/estimating/custom-assemblies-new/data-access/**/*.ts",
-          "libs/shared/estimating/custom-assemblies-new/data-access/**/*.html"
+          "libs/shared/estimating/custom-assemblies/data-access/**/*.ts",
+          "libs/shared/estimating/custom-assemblies/data-access/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/custom-assemblies-new/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies-new/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/custom-assemblies/data-access/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/custom-assemblies/data-access/tsconfig.spec.json"
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-new-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-data-access"]
     }
   }
 }

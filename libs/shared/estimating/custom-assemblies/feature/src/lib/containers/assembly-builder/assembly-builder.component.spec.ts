@@ -1,14 +1,14 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   AssemblyItemUi,
   CalculationBaseType,
   ItemSourceType,
   SplitterConfig,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -21,7 +21,7 @@ import { StateService } from '../../application-services/state.service';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 
 describe('AssemblyBuilderComponent', () => {

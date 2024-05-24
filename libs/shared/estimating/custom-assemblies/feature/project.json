@@ -1,8 +1,8 @@
 {
-  "name": "shared-estimating-custom-assemblies-new-feature",
+  "name": "shared-estimating-custom-assemblies-feature",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "libs/shared/estimating/custom-assemblies-new/feature/src",
+  "sourceRoot": "libs/shared/estimating/custom-assemblies/feature/src",
   "prefix": "mep",
   "tags": ["scope:shared", "type:feature"],
   "generators": {
@@ -15,22 +15,22 @@
       "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
-          "libs/shared/estimating/custom-assemblies-new/feature/**/*.ts",
-          "libs/shared/estimating/custom-assemblies-new/feature/**/*.html"
+          "libs/shared/estimating/custom-assemblies/feature/**/*.ts",
+          "libs/shared/estimating/custom-assemblies/feature/**/*.html"
         ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/custom-assemblies-new/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/custom-assemblies-new/feature/tsconfig.spec.json",
+        "jestConfig": "libs/shared/estimating/custom-assemblies/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/custom-assemblies/feature/tsconfig.spec.json",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
         }
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-new-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-custom-assemblies-feature"]
     }
   }
 }

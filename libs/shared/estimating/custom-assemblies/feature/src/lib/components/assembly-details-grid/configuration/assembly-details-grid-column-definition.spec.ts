@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService} from '@ngneat/transloco';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
-import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies-new/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
