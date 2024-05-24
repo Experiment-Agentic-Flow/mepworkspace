@@ -127,9 +127,11 @@ export class AssemblyItemsGridDefinition {
     });
 
   baseCalculateDisplayValue(lineItem) {
-    return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
-      ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
-      : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+    if (lineItem.measureType.toLowerCase() === ItemMeasureType.Count)
+      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
+    if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length)
+      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+    return "Absolute";
   }
 
   getBaseValues = () => {
@@ -141,6 +143,10 @@ export class AssemblyItemsGridDefinition {
       {
         baseKey: ItemMeasureType.Length,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+      },
+      {
+        baseKey: ItemMeasureType.Absolute,
+        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
       },
     ];
   };
