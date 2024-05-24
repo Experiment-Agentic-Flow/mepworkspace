@@ -197,13 +197,4 @@ describe('HcuiEstimatesReducer', () => {
       });
     });
   });
-
-  it('should set isSpinnerVisible on false on loadEstimatesByProjectId', () => {
-    const state = {
-      isSpinnerVisible: true,
-    };
-
-    const result = reducer(<any>state, HcuiEstimateActions.loadEstimatesByProjectId({ projectId: '1' }));
-    expect(result.isSpinnerVisible).toBeFalse();
-  });
 });

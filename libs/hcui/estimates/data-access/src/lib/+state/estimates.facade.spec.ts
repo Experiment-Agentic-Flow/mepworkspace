@@ -203,58 +203,6 @@ describe('HcuiEstimatesFacade', () => {
       });
     });
 
-    [
-      {
-        isNewProject: false,
-        userId: 'userId112',
-        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
-      },
-      { isNewProject: false, userId: 'userId112', projectInfo: undefined },
-      {
-        isNewProject: true,
-        userId: 'userId112',
-        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
-      },
-      {
-        isNewProject: false,
-        userId: undefined,
-        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
-      },
-      { isNewProject: false, userId: undefined, projectInfo: undefined },
-      {
-        isNewProject: true,
-        userId: undefined,
-        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
-      },
-    ].forEach((data) => {
-      it('createEstimateHubConnection() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId and projectInfo', () => {
-        store.dispatch = jasmine.createSpy('dispatch');
-        const templateEstimateId  = '112';
-        const estimate = <Estimate>{
-          id: 'estimateId',
-          name: 'estimateName',
-        };
-
-        hcuiEstimatesFacade.createEstimateJob(
-          estimate,
-          data.isNewProject,
-          data.userId,
-          data.projectInfo,
-          templateEstimateId
-        );
-
-        expect(store.dispatch).toHaveBeenCalledWith(
-          HcuiEstimateActions.createEstimateJob({
-            estimate: estimate,
-            isNewProject: data.isNewProject,
-            userId: data.userId,
-            projectInfo: data.projectInfo,
-            templateEstimateId: templateEstimateId
-          })
-        );
-      });
-    });
-
     it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
       const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
       spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();

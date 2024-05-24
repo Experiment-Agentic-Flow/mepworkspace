@@ -2842,7 +2842,7 @@ describe('ManageEstimateComponent', () => {
       component.estimateViewModel = {} as HcuiEstimateViewModel;
       const estName = 'est1';
       component.estimateForm.get('estimateName').setValue(estName);
-      const selectedEstimateForCopy = { id: 'id1', name: 'Estimate 1' };
+      const selectedEstimateForCopy = { id: 'id1', name: 'Estimate 1' } as any;
       component.selectedTemplateEstimateInfo = selectedEstimateForCopy;
       component.currentStatus = { type: 'draft', name: 'Draft' };
       component.selectedProject = {
@@ -2854,7 +2854,6 @@ describe('ManageEstimateComponent', () => {
       component.onSubmit();
 
       expect(createEstimateJobSpy).toHaveBeenCalledWith(
-        selectedEstimateForCopy?.id,
         component.estimateViewModel,
         true,
         'userId1',
@@ -2863,6 +2862,7 @@ describe('ManageEstimateComponent', () => {
           projectName: estName,
           trimbleConnectLicenseId: trimbleConnectLicenseId,
         },
+        selectedEstimateForCopy?.id,
         undefined
       );
     });
