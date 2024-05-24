@@ -9,7 +9,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {

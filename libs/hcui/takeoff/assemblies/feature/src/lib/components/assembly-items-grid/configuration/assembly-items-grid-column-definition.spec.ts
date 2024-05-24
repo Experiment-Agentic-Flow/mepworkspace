@@ -182,6 +182,10 @@ describe('AssemblyItemsGridDefinition', () => {
         measureType: ItemMeasureType.Length,
         text: 'Length',
       },
+      {
+        measureType: ItemMeasureType.Absolute,
+        text: 'Absolute',
+      },
     ].forEach((testCase) => {
       it('baseCalculateDisplayValue should return the translated value for base column', () => {
         const translocoService = TestBed.inject(TranslocoService);
@@ -207,6 +211,10 @@ describe('AssemblyItemsGridDefinition', () => {
           baseKey: 'length',
           baseTranslation: 'Length',
         },
+        {
+          baseKey: 'absolute',
+          baseTranslation: 'Absolute',
+        },
       ];
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = (text) => {
@@ -215,6 +223,9 @@ describe('AssemblyItemsGridDefinition', () => {
         }
         if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
           return <any>'Length';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.absolute') {
+          return <any>'Absolute';
         }
       };
 
@@ -234,6 +245,10 @@ describe('AssemblyItemsGridDefinition', () => {
           baseKey: 'length',
           baseTranslation: 'Length',
         },
+        {
+          baseKey: 'absolute',
+          baseTranslation: 'Absolute',
+        },
       ];
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = (text) => {
@@ -242,6 +257,9 @@ describe('AssemblyItemsGridDefinition', () => {
         }
         if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
           return <any>'Length';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.absolute') {
+          return <any>'Absolute';
         }
       };
 

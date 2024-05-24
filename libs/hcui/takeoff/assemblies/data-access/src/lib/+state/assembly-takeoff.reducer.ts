@@ -81,9 +81,7 @@ export const assemblyTakeoffReducer = createReducer(
 
       if (item.measureType === ItemMeasureType.Absolute) {
         totalQuantity = item.quantity;
-      } else {
-        totalQuantity = 0;
-      }
+      } 
 
       return {
         ...item,
@@ -142,6 +140,8 @@ export const assemblyTakeoffReducer = createReducer(
           state.assemblyLength,
           item.frequency
         );
+      } else if (item.measureType == ItemMeasureType.Absolute) {
+        item.totalQuantity = action.count;
       }
       item.quantity = action.count;
       item.quantityManuallyChanged = true;
@@ -173,9 +173,7 @@ export const assemblyTakeoffReducer = createReducer(
           state.assemblyCount,
           action.frequency
         );
-      } else if (item.measureType == ItemMeasureType.Absolute) {
-        item.totalQuantity = item.quantity;
-      }
+      } 
     }
 
     return {
@@ -202,8 +200,8 @@ export const assemblyTakeoffReducer = createReducer(
           state.assemblyLength,
           item.frequency
         );
-      } else if (item.measureType == ItemMeasureType.Absolute) {
-        item.totalQuantity = item.quantity;
+      } else if (action.measureType === ItemMeasureType.Absolute) {
+        totalQuantity = item.quantity;
       }
 
       item.measureType = action.measureType;
