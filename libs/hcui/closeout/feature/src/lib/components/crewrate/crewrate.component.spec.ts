@@ -32,7 +32,7 @@ describe('CrewrateComponent', () => {
     },
   } as CloseoutStateService;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     dummyPayload = {
       id: 'a',
       estimateId: '',
@@ -56,7 +56,7 @@ describe('CrewrateComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
