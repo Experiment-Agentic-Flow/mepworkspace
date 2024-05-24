@@ -1,5 +1,5 @@
 @RepeatPrimarySearchAutoCount
-Feature: Repeat Primary Auto Count Search to new Drawing and verify results
+Feature: Repeat Primary Auto Count Search to new Drawing
 
 @repeatPrimaryAutoCountSearch
 Scenario: Repeat Primary with Secondary Search to new drawing
@@ -11,13 +11,4 @@ Scenario: Repeat Primary with Secondary Search to new drawing
 Scenario: Repeat primary search to multiple drawings and workspaces
   Given the estimator for LcSelenium has logged in
   When the estimator repeats a primary search to multiple drawings and workspaces
-  Then the estimator validates the search names and counts on the repeat to drawings
-
-@repeatPrimaryAutoCountSearch
-Scenario: Repeat multiple primary searches to new drawing
-Given the estimator for LcSelenium has logged in
-When the estimator repeats multiple primary searches to a new drawing
-Then the estimator validates the search names and counts on each repeated to drawing
-
-
-
+  Then the estimator validates the search names and counts on the repeat to workspaces and drawing

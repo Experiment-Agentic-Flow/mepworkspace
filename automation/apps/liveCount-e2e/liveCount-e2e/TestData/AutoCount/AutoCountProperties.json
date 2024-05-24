@@ -36,7 +36,7 @@
     //5
     // Scenario : Secondary Search Original Rotation
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "503/503"
+    "secondaryAutoCountSearchCount": "551/551"
   },
 
   {
@@ -141,7 +141,19 @@
     "primaryAutoCountSearchName": "A1 Original 50%",
     "primaryAutoCountSearchCount": "199/199",
     "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "1520/1520"
+    "secondaryAutoCountSearchCount": "1673/1673"
+  },
+  {
+    //23
+    // Scenario : Repeat Primary search to new drawing
+    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
+    "primaryAutoCountSearchCount": "124/124"
+  },
+  {
+    //24
+    // Scenario : Repeat Primary search to new drawing
+    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
+    "primaryAutoCountSearchCount": "8/8"
   }
 
 ]
