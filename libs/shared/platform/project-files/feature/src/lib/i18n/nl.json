@@ -5,7 +5,8 @@
       "messageBeforeLink": "U kunt het tabblad Upload gebruiken of naar de",
       "messageLink": "Documentmanager",
       "messageAfterLink": " om bestanden en mappen toe te voegen."
-    }
+    },
+    "added": "Toegevoegd"
   },
   "uploadImagesToConnect": {
     "toast": {
