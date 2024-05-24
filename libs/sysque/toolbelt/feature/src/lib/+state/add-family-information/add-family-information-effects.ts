@@ -7,8 +7,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   ChangeFamilyInformationDialogDimensions,
   ChangeFamilyInformationDialogDimensionsSuccess,
-  ClickedToOpenProjectData,
-  ClickedToOpenProjectDataSuccess,
   GetAddFamilyInformationDialogType,
   GetAddFamilyInformationDialogTypeSuccess,
   SaveFamilyInformationInXml,
@@ -65,16 +63,5 @@ export class FamilyInformationEffects {
           .pipe(map((data) => data && SendClosePopupActionSuccess({ response: data })))
       )
     );
-  });
-
-  onClickedToOpenProjectData$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(ClickedToOpenProjectData),
-      concatMap((action) =>
-        this.familyInformationService
-          .onClickedToOpenProjectData(action.routePath, action.width, action.height)
-          .pipe(map((data) => data && ClickedToOpenProjectDataSuccess({ response: data })))
-      )
-    );
-  });
+  }); 
 }

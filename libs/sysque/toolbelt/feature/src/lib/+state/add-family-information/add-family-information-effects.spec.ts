@@ -10,8 +10,6 @@ import { Observable, of } from 'rxjs';
 import {
   ChangeFamilyInformationDialogDimensions,
   ChangeFamilyInformationDialogDimensionsSuccess,
-  ClickedToOpenProjectData,
-  ClickedToOpenProjectDataSuccess,
   GetAddFamilyInformationDialogType,
   GetAddFamilyInformationDialogTypeSuccess,
   SaveFamilyInformationInXml,
@@ -117,32 +115,5 @@ describe('FamilyInformationEffects', () => {
       expect(res).toEqual(SendClosePopupActionSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('should dispatch ClickedToOpenProjectDataSuccess action on successful ClickedToOpenProjectData action', () => {
-    const routePath = 'example-route';
-    const width = 100;
-    const height = 200;
-    actions$ = of(ClickedToOpenProjectData({ routePath, width, height }));
-    const spy = jest.spyOn(familyInformationService, 'onClickedToOpenProjectData');
-    effects.onClickedToOpenProjectData$.subscribe((res) => {
-      expect(res).toEqual(ClickedToOpenProjectDataSuccess({ response: 'OK' }));
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith(routePath, width, height);
-    });
-  });
-
-  it('should not dispatch ClickedToOpenProjectDataSuccess action on failed ClickedToOpenProjectData action', () => {
-    const routePath = 'example-route';
-    const width = 100;
-    const height = 200;
-    actions$ = of(ClickedToOpenProjectData({ routePath, width, height }));
-    const spy = jest.spyOn(familyInformationService, 'onClickedToOpenProjectData');
-    familyInformationService.onClickedToOpenProjectData = jest.fn(() => of(null));
-    effects.onClickedToOpenProjectData$.subscribe((res) => {
-      expect(res).toBeUndefined();
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy).toHaveBeenCalledWith(routePath, width, height);
-    });
-  });
+  });  
 });

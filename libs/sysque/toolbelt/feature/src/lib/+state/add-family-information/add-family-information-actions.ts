@@ -44,12 +44,3 @@ export const SendClosePopupActionSuccess = createAction(
   props<{ response: string }>()
 );
 
-export const ClickedToOpenProjectData = createAction(
-  AddFamilyInformationActionsNames.ClickedToOpenProjectData(),
-  props<{ routePath: string; width: number; height: number }>()
-);
-
-export const ClickedToOpenProjectDataSuccess = createAction(
-  AddFamilyInformationActionsNames.ClickedToOpenProjectDataSuccess(),
-  props<{ response: string }>()
-);
