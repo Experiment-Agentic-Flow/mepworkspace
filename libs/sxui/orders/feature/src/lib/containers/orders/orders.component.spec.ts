@@ -3194,12 +3194,11 @@ describe('OrdersComponent', () => {
         .query(By.directive(OrderItemsCardComponent))
         .injector.get(OrderItemsCardComponent);
       component.orderItemsCardComponent = orderItemsCardComponent;
-      const enableSaveBtnSpy = spyOn(component.orderItemsCardComponent, 'enableSaveBtn');
 
       component.onOrderDetailsChanged(mockOrder);
 
       expect(orderDetailsChangedSpy).toHaveBeenCalled();
-      expect(enableSaveBtnSpy).toHaveBeenCalled();
+      expect(component.saveDisabled).toBeFalse();
     });
   });
 

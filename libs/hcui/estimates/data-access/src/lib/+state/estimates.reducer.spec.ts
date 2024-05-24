@@ -1,4 +1,4 @@
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { EstimatesState } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
@@ -105,7 +105,6 @@ describe('HcuiEstimatesReducer', () => {
       const result = reducer(
         initialState,
         HcuiEstimateActions.createEstimateJob({
-          templateEstimateId: '',
           estimate: { id: 'test' } as Estimate,
           isNewProject: false,
         })

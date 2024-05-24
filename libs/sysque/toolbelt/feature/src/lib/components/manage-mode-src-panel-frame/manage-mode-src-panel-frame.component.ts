@@ -3,7 +3,6 @@
  */
 
 import {
-  AfterViewInit,
   EventEmitter,
   Output,
   Component,
@@ -142,10 +141,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   public onValueChanged(e: any) {
     if (e.value === undefined || e.event === undefined) return;
     this.sysqueStateService.updateSrcProperty('selectedSystem', e.value);
-    // this.state.selectedSystem = e.value;
     this.system = e.value;
     this.sysqueStateService.setManageSrcState(this.state);
-    // this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE, this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
     this.categoryList$ = of([]);
@@ -172,7 +169,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.showAddFittingBtn = true;
     this.system = selectedSystem;
     this.sysqueStateService.updateSrcProperty('selectedSystem', selectedSystem);
-    // this.state.selectedSystem = selectedSystem;
     this.updateState();
   }
 
@@ -185,7 +181,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
       this.sysqueStateService.updateSrcProperty('categoryList', categories);
-      // this.state.categoryList = categories;
     });
     this.updateState();
   }
@@ -195,7 +190,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
       if (categories && categories.length > 0) {
         this.defaultCategory = categories[0].tabName;
         this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
-        // this.state.selectedCategory = this.defaultCategory;
       }
     });
     this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
@@ -219,11 +213,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.fittingsList = [];
     const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
     this.sysqueStateService.updateSrcProperty('fittingList', { ...result });
-    // this.state.fittingList = { ...result };
     this.fittingsList = result;
     this.fittingsList$ = of(result);
     this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
-    // this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()

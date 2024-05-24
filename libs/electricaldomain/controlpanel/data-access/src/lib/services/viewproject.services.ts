@@ -14,6 +14,11 @@ export class ViewProjectService {
         let url = `${this.env.viewProject_URI}/ViewCreatedProjects/${projectId}`;
         return this.httpClient.get<Project>(url);
     }
+
+    getMyProjects(): Observable<string[]> {
+        let url = `${this.env.viewProject_URI}/GetMyProjects`;
+        return this.httpClient.get<string[]>(url);
+    }
     
     getProjectCalculations(projectId: string): Observable<ProjectCalculation> {
         let url = `${this.env.viewProject_URI}/ViewProjectCalculations/${projectId}`;

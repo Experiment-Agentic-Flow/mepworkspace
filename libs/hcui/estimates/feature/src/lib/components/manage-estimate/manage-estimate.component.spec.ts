@@ -2629,13 +2629,13 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateJobSpy).toHaveBeenCalledWith(
-          testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           false,
           undefined,
           <any>{
             projectId: undefined,
-          }
+          },
+          testData.selectedEstimateForCopy?.id,
         );
       });
     });
@@ -2679,13 +2679,13 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateJobSpy).toHaveBeenCalledWith(
-          testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           false,
           undefined,
           <any>{
             projectId: selectedProject.id,
-          }
+          },
+          testData.selectedEstimateForCopy?.id,
         );
       });
     });
@@ -2733,7 +2733,6 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(createEstimateJobSpy).toHaveBeenCalledWith(
-          testData.selectedEstimateForCopy?.id,
           component.estimateViewModel,
           true,
           'userId1',
@@ -2741,7 +2740,8 @@ describe('ManageEstimateComponent', () => {
             projectId: undefined,
             projectName: estName,
             trimbleConnectLicenseId: trimbleConnectLicenseId,
-          }
+          },
+          testData.selectedEstimateForCopy?.id
         );
       });
     });
