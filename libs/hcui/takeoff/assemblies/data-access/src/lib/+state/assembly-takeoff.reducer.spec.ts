@@ -121,6 +121,7 @@ describe('AssemblyTakeoffReducer', () => {
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: NaN, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: undefined, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Length, quantity: 10, assemblyCount: 5, assemblyLength: null, startingTotalQuantity: 25, expectedResult: 0},
+      { frequency: 1, measureType: ItemMeasureType.Absolute, quantity: 10, assemblyCount: 1, assemblyLength: null, startingTotalQuantity: 10, expectedResult: 10},
     ].forEach((testCase) => {
       it(`should calulate the total quantity to ${testCase.expectedResult} if the measuretype is ${testCase.measureType}
       and the ${testCase.measureType} is ${testCase.measureType === ItemMeasureType.Count ? testCase.assemblyCount : testCase.assemblyLength }`, () => {
@@ -313,6 +314,32 @@ describe('AssemblyTakeoffReducer', () => {
           itemId: '1',
           frequency: 4,
           totalQuantity: 4,
+          quantityManuallyChanged: true,
+        },
+      ]);
+    });
+
+    it('should update matching assembly absolute items when how many (count) grid column is changed', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyCount: 1,
+        assemblyItems: [
+          <any>{ assemblyItemId: 'id1', measureType: ItemMeasureType.Absolute, quantity: 1, itemId: '1', frequency: 1 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 8 })
+      );
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          assemblyItemId: 'id1',
+          measureType: ItemMeasureType.Absolute,
+          quantity: 8,
+          itemId: '1',
+          totalQuantity: 8,
+          frequency: 1,
           quantityManuallyChanged: true,
         },
       ]);
@@ -654,6 +681,33 @@ describe('AssemblyTakeoffReducer', () => {
           itemId: '1',
           quantity: 1,
           totalQuantity: 2,
+        },
+      ]);
+    });
+
+    it('should set assemblyItems details when the measure type is changed to absolute', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyCount: 5,
+        assemblyItems: [
+          <any>{ assemblyItemId: 'id1', measureType: ItemMeasureType.Length, frequency: 1, itemId: '1', quantity: 5 },
+        ],
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: 'id1', measureType: ItemMeasureType.Absolute })
+      );
+
+      expect(result.assemblyItems).toEqual([
+        <any>{
+          assemblyItemId: 'id1',
+          measureType: ItemMeasureType.Absolute,
+          frequency: 1,
+          itemId: '1',
+          quantity: 5,
+          totalQuantity: 5,
         },
       ]);
     });
