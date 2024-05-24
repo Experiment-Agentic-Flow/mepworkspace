@@ -131,8 +131,8 @@ export enum DrawingsActionTypes {
   DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
 
   OrchestrateCopyAnnotationsToNewDrawing = '[Drawings] Orchestrate Copy Annotations',
-  OrchestrateCopyAnnotationsToNewDrawingSuccess = '[Drawings] Swap Drawings Success',
-  OrchestrateCopyAnnotationsToNewDrawingError = '[Drawings] Swap Drawings Error',
+  OrchestrateCopyAnnotationsToNewDrawingSuccess = '[Drawings] [Drawings] Orchestrate Copy Annotations Success',
+  OrchestrateCopyAnnotationsToNewDrawingError = '[Drawings] [Drawings] Orchestrate Copy Annotations Error',
 }
 
 // This action is dispatched by ngrx on boostrap
