@@ -82,10 +82,6 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
-  })),
-  on(HcuiEstimateActions.loadEstimatesByProjectId, (state) => ({
-    ...state,
-    isSpinnerVisible: false,
   }))
 );
 
