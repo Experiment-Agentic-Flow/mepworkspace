@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
@@ -13,12 +13,10 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
-  let licenseFacade: LicenseFacade;
-  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
   let rootFolderPath;
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(featureFlags),
+    const licenseFacade = MockService(LicenseFacade, {
+      featureDevAssemblyItemsEnhancements$: of(false)
     });
 
     rootFolderPath = 'Electrical';
@@ -26,8 +24,9 @@ describe('AssemblyLibrarySearchAdapter', () => {
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
-    const assembliesApi = MockService(LicenseFacade, {
+    const assembliesApi = MockService( {
       featureDevTrimbleCreatorReplacement$: of(false),
+      featureDevAssemblyItemsEnhancements$: of(false),
     });
 
     TestBed.configureTestingModule({
