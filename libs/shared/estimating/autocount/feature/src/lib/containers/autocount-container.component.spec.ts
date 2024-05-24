@@ -17,7 +17,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   FeatureSnackbarConfig,
@@ -27,7 +27,7 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { AutocountRepeatSearchComponent } from '../components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
@@ -63,7 +63,9 @@ describe('AutoCountContainerComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      activeTool$: new BehaviorSubject(undefined),
+      get activeTool$() {
+        return new BehaviorSubject<CanvasTool>(null) as Observable<CanvasTool>;
+      },
       get loadedDrawingId$() {
         return new BehaviorSubject<string>(null) as Observable<string>;
       },
@@ -311,6 +313,8 @@ describe('AutoCountContainerComponent', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
+        const activeToolSubject = new Subject<CanvasTool>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
         createComponent();
         sharedGraphicalTakeoffApi.activateAutoCountTool = jasmine.createSpy('activateAutoCountTool');
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
@@ -318,10 +322,7 @@ describe('AutoCountContainerComponent', () => {
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test' } as PatternSearchArea;
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          source: TOOL_ID.autoCountSearch,
-          name: TOOLS.patternSearch,
-        });
+        activeToolSubject.next({ source: TOOL_ID.autoCountSearch, name: TOOLS.patternSearch } as CanvasTool);
         activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
 
         // close tool
@@ -337,17 +338,16 @@ describe('AutoCountContainerComponent', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
+        const activeToolSubject = new Subject<CanvasTool>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
         createComponent();
+        activeToolSubject.next({ source: TOOL_ID.autoCountSearch, name: TOOLS.patternSearch } as CanvasTool);
         sharedGraphicalTakeoffApi.activateAutoCountTool = jasmine.createSpy('activateAutoCountTool');
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
         component.autoCountSearchPopupComponent.init = jasmine.createSpy('init');
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          source: TOOL_ID.autoCountSearch,
-          name: TOOLS.patternSearch,
-        });
         activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
         // close tool
@@ -419,9 +419,11 @@ describe('AutoCountContainerComponent', () => {
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
 
         activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(
+          of({
+            name: AnnotationGroupType.lengthTakeoff,
+          } as CanvasTool)
+        );
 
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
       });
@@ -431,12 +433,13 @@ describe('AutoCountContainerComponent', () => {
   describe('handleAutoCountToolCancelled', () => {
     it('should cancel drawing primary search when autocount tool cancelled', () => {
       autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
 
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
@@ -446,12 +449,13 @@ describe('AutoCountContainerComponent', () => {
         type: AutocountContextType.DrawingSecondarySearch,
         secondarySearchArea: {} as SecondarySearchArea,
       });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
 
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
@@ -461,12 +465,14 @@ describe('AutoCountContainerComponent', () => {
       // closed. In this case we shouldn't close whatever context is active.
 
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ListingResults });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
-
+      
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
+      
 
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
     });

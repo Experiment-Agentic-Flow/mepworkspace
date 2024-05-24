@@ -21,7 +21,7 @@ export abstract class SharedGraphicalTakeoffApi {
   /**
    * Emits the current active tool. If defined, it means a tool is active on the canvas.
    */
-  abstract readonly activeTool$: BehaviorSubject<CanvasTool>;
+  abstract readonly activeTool$: Observable<CanvasTool>;
 
   /**
    * Emits the id of the drawing successfully loaded on the canvas.
