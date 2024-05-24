@@ -20,12 +20,12 @@
   }
 
   .dx-datagrid tr.dx-master-detail-row > td.dx-master-detail-cell {
-    padding-left: calc(100vw - 2372px) !important;
+    padding-left: 28px !important;
     padding-top: 0px;
     padding-right: 0px;
     padding-bottom: 0px;
     border: none;
-    width: inherit;
+    width: inherit !important;
   }
 }
 
