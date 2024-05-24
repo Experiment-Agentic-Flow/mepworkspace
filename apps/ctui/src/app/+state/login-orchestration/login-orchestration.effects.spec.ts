@@ -12,12 +12,10 @@ import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platf
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
-
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyFolder } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import * as OrchestrationActions from '../orchestration.actions';
 import { FeatureFlagsActions, FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -25,6 +23,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 import { MockService } from 'ng-mocks';
 import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -193,7 +192,7 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
         a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
-        b: AssembliesActionsOld.createFolderStructure(),
+        b: OrchestrationActions.navigateToHome(),
       })
     );
   });
@@ -217,55 +216,16 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should navigate to assemblies page on createFolderStructureSuccess action', () => {
-    const foldersResponse = [
-      {
-        id: '123',
-        path: 'Folder',
-      },
-      {
-        id: '1234',
-        path: 'Folder1',
-      },
-    ] as AssemblyFolder[];
-
+  it('should navigate to assemblies page on navigateToHome action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     const subject = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
+    actions$ = hot('a', { a: OrchestrationActions.navigateToHome() });
 
     expect(subject.navigateToHome$).toBeObservable(actions$);
     expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-    });
-  });
-
-  it('should navigate to assemblies-new page on createFolderStructureSuccess action', () => {
-    const foldersResponse = [
-      {
-        id: '123',
-        path: 'Folder',
-      },
-      {
-        id: '1234',
-        path: 'Folder1',
-      },
-    ] as AssemblyFolder[];
-
-    const router = TestBed.inject(Router);
-    const routerSpy = jest.spyOn(router, 'navigate');
-    const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
-    featureFlagsFacadeStub.featureFlagData$ = of({
-      CT_TrimbleCreatorReplacement: true,
-    } as FeatureFlagsData.FeatureToggleData);
-    const subject = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: AssembliesActionsOld.createFolderStructureSuccess({ folders: foldersResponse }) });
-
-    expect(subject.navigateToHome$).toBeObservable(actions$);
-    expect(subject.navigateToHome$).toSatisfyOnFlush(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies-new']);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
   });
 

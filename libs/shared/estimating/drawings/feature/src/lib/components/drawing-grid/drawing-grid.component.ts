@@ -45,7 +45,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   newDrawingName: string;
   oldDrawingName: string;
   newDrawingVersionText: string;
-  oldDrawingVersionText: string;  
+  oldDrawingVersionText: string;
   scalesData: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
@@ -90,6 +90,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isDialogVisible = false;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   isAddDrawingsModalVisible = false;
+  isVersionDrawingsModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
@@ -117,7 +118,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   dialogFns: DialogFnsType = { alert, custom };
- 
+
   ngOnInit(): void {
     this.configureGridOptions();
 
@@ -214,11 +215,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map(drawing => { 
-      const gridRowDrawing = { ...drawing } as GridRowDrawing; 
+    const gridRowDrawings = drawings.map(drawing => {
+      const gridRowDrawing = { ...drawing } as GridRowDrawing;
       gridRowDrawing.previousVersions  = {
-        expanded: this.expandedRows.includes(gridRowDrawing.id), 
-        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id) 
+        expanded: this.expandedRows.includes(gridRowDrawing.id),
+        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id)
       };
 
       return gridRowDrawing;
@@ -308,6 +309,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         disableItem$: of(this.drawings?.length > 0),
         tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
         imageSrc: 'assets/estimation/images/version-drawings.svg',
+        itemClicked: () => {
+          this.isVersionDrawingsModalVisible = true;
+        },
       });
     };
 
@@ -473,7 +477,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     }
   }
-  
+
   getScalesData(drawing) {
     if (drawing?.hasAnnotations && drawing?.scale?.scaleType !== ScaleType.NoScale) {
       return this.scalesData.filter((x) => x.scaleType !== ScaleType.NoScale);
@@ -693,6 +697,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleAddDrawingModal() {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
+  }
+
+  toggleVersionDrawingModal() {
+    this.isVersionDrawingsModalVisible = !this.isVersionDrawingsModalVisible;
   }
 }
 

@@ -32,7 +32,6 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Orchestration effects', () => {
@@ -635,32 +634,6 @@ describe('Orchestration effects', () => {
     const effect = TestBed.inject(OrchestrationEffects);
 
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
-  });
-
-  describe('getRootFoldersFailure$', () => {
-    [AssembliesActions.getRootFoldersFailure({ error: 'error' }), AssembliesActions.getRootFoldersEmpty()].forEach(
-      (action) => {
-        it('should call the toastService error', () => {
-          const router = TestBed.inject(Router);
-          spyOn(router, 'navigate');
-          actions$ = hot('-a', {
-            a: action,
-          });
-          const toastService = TestBed.inject(ToastService);
-          spyOn(toastService, 'error');
-
-          const effect = TestBed.inject(OrchestrationEffects);
-
-          effect.getRootFoldersFailure$.subscribe();
-          getTestScheduler().flush();
-
-          expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-            'takeoff.assemblyLibraryUnavailable',
-          ]);
-          expect(router.navigate).toHaveBeenCalledWith(['current url']);
-        });
-      }
-    );
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},

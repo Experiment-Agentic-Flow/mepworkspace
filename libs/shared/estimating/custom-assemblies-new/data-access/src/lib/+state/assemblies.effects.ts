@@ -247,7 +247,7 @@ export class AssembliesEffects {
       this.actions$.pipe(
         ofType(AssembliesActions.loadAssemblyItemsSuccess),
         switchMap((action) => {
-          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]);
+          this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]);
           return of(AssembliesActions.searchForItems({ assemblyItems: action.items }));
         })
       ),
@@ -351,7 +351,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.createAssembly),
-        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER_NEW]))
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]))
       ),
     { dispatch: false }
   );

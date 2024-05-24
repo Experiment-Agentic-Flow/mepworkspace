@@ -1,0 +1,48 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { VersionDrawingsComponent } from './version-drawings.component';
+
+describe('VersionDrawingsComponent', () => {
+  let component: VersionDrawingsComponent;
+  let fixture: ComponentFixture<VersionDrawingsComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [
+        VersionDrawingsComponent,
+      ],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [],
+    }).compileComponents();
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(VersionDrawingsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    spyOn(component.close, 'emit');
+  }
+
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
+  describe('cancelVersionDrawingsModal', () => {
+    it('should close the Version Drawings modal', () => {
+      createComponent();
+      component.cancelVersionDrawingsModal();
+
+      expect(component.close.emit).toHaveBeenCalled();
+    });
+  });
+});
