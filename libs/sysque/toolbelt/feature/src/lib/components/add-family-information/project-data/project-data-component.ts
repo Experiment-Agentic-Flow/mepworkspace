@@ -11,9 +11,7 @@ import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { GlobalConstants, dialogMap } from '../../../constants/global-constants';
-import { SysquePopupConfig } from '../../../models/sysque-popup-config';
-import { createDialog } from '../../../popup-dialog-factory/popup-dialog.facade';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-project-data',
@@ -260,15 +258,9 @@ export class ProjectDataComponent implements OnInit {
       this.facade.changeDialogDimensions(650);
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
     } else {
-      let sysquePopupConfig = new SysquePopupConfig();
       this.selectedParameter = projectParameter.name;
-      createDialog(sysquePopupConfig, GlobalConstants.ASSIGN_PROJECT_DIALOG);
       this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, [projectParameter]);
-      this.facade.onModifyMenuItemClick(
-        this.getDialogRoute(GlobalConstants.ASSIGN_PROJECT_DIALOG),
-        sysquePopupConfig.width,
-        sysquePopupConfig.height
-      );
+      this.facade.sendPopupRoutingAction(GlobalConstants.ASSIGN_PROJECT_DIALOG);
     }
   }
 
@@ -464,20 +456,6 @@ export class ProjectDataComponent implements OnInit {
   }
 
   /**
-   * Get the route for the dialog
-   * @param route - The route to be checked
-   * @returns - The route for the dialog
-   */
-  private getDialogRoute(route: string): string {
-    const values = Array.from(dialogMap.values());
-    const keys = Array.from(dialogMap.keys());
-    if (values.filter((v) => v === route).length > 0) {
-      const routingKey = keys.find((key) => dialogMap.get(key) === route);
-      return `dialog/${routingKey}`;
-    }
-  }
-
-  /**
    * Returns an array of duplicate `Param` objects based on the `name` property.
    * @param array - The array of `Param` objects to check for duplicates.
    * @returns An array of duplicate `Param` objects.
@@ -520,8 +498,6 @@ export class ProjectDataComponent implements OnInit {
           element.index = i;
           this.projectParameters.push(element);
         });
-        console.log(this.projectParameters);
-        console.log('Aaaa');
         this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
           updatedProjectParameters: this.projectParameters,
           name: this.editFamilyItem.name,
