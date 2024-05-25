@@ -16,6 +16,10 @@ import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { Store } from '@ngrx/store';
+import { sendPopupRoutingAction } from '../toolbelt.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -24,7 +28,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
   constructor(
     public projectDataService: ProjectDataService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler
+    private readonly receiveMessageHandler: ReceiveMessageHandler, 
+    private store: Store
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
@@ -65,15 +70,16 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
   }
 
-  /**
-   * Handles the click event when the modify menu item is clicked.
-   *
-   * @param dialogRoute - The route of the dialog to open.
-   * @param height - The height of the dialog.
-   * @param width - The width of the dialog.
-   */
-  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
-    this.projectDataService.onModifyMenuItemClick(dialogRoute, height, width);
+  public sendPopupRoutingAction(route: string) {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, route);
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: route,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );  
   }
 
   public closeWindow(): void {
