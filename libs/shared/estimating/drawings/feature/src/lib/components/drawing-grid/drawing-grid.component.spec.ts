@@ -1840,23 +1840,27 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-  describe('toggleVersionDrawingModal', () => {
-    it('should show the Version Drawings modal', () => {
-      createComponent();
-      component.isVersionDrawingsModalVisible = false;
-
-      component.toggleVersionDrawingModal();
-
-      expect(component.isVersionDrawingsModalVisible).toEqual(true);
-    });
-
-    it('should NOT show the Version Drawings modal', () => {
+  describe('closeVersionDrawingsModal and resizeVersionsDrawingsModal', () => {
+    it('should hide the Version Drawings modal', () => {
       createComponent();
       component.isVersionDrawingsModalVisible = true;
 
-      component.toggleVersionDrawingModal();
+      component.closeVersionDrawingsModal();
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
+    });
+
+    it('should resize the Version Drawings modal', () => {
+      createComponent();
+      component.wideVersionDrawingsModal = true;
+
+      component.resizeVersionsDrawingsModal(false);
+
+      expect(component.wideVersionDrawingsModal).toEqual(false);
+      
+      component.resizeVersionsDrawingsModal(true);
+
+      expect(component.wideVersionDrawingsModal).toEqual(true);      
     });
   });
 

@@ -37,12 +37,49 @@ describe('VersionDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('cancelVersionDrawingsModal', () => {
+  describe('cancelClicked', () => {
     it('should close the Version Drawings modal', () => {
       createComponent();
-      component.cancelVersionDrawingsModal();
+      component.cancelClicked();
 
       expect(component.close.emit).toHaveBeenCalled();
     });
   });
+
+  describe('continueClicked', () => {
+    it('should update workFlowStep', () => {
+      createComponent();
+
+      expect(component.showContinueButton).toBe(true);
+      expect(component.showSelectInstructions).toBe(true);
+      expect(component.showLinkInstructions).toBe(false);
+      expect(component.showCopyAnnotationsButton).toBe(false);
+      
+      component.continueClicked();
+
+      expect(component.showContinueButton).toBe(false);
+      expect(component.showSelectInstructions).toBe(false);
+      expect(component.showLinkInstructions).toBe(true);
+      expect(component.showCopyAnnotationsButton).toBe(true);
+    });
+  });  
+
+  describe('copyAnnotationsClicked', () => {
+    it('should update workFlowStep', () => {
+      createComponent();
+
+      expect(component.showContinueButton).toBe(true);
+      expect(component.showSelectInstructions).toBe(true);
+      expect(component.showLinkInstructions).toBe(false);
+      expect(component.showCopyAnnotationsButton).toBe(false);
+      
+      component.copyAnnotationsClicked();
+
+      expect(component.showContinueButton).toBe(false);
+      expect(component.showSelectInstructions).toBe(false);
+      expect(component.showLinkInstructions).toBe(false);
+      expect(component.showCopyAnnotationsButton).toBe(false);
+    });
+  });  
+
 });
