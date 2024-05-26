@@ -1496,20 +1496,33 @@ describe('OrderItemsComponent', () => {
 
     it('should emit an event to notify a cell is no longer being edited when editing is cancelled', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
+      component.orderLineSavedInGrid.emit = jasmine.createSpy('emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onEditCanceled({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+      expect(component.orderLineSavedInGrid.emit).toHaveBeenCalledWith(false);
     });
 
     it('should emit an event to notify a cell is no longer being edited when editing is complete', () => {
       component.editingChanged.emit = jasmine.createSpy('emit');
+      component.orderLineSavedInGrid.emit = jasmine.createSpy('emit');
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onRowUpdated({} as any);
 
       expect(component.editingChanged.emit).toHaveBeenCalledWith(false);
+      expect(component.orderLineSavedInGrid.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event to notify a cell is no longer being edited when editing is complete onSave grid event', () => {
+      component.orderLineSavedInGrid.emit = jasmine.createSpy('emit');
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onSaved({} as any);
+
+      expect(component.orderLineSavedInGrid.emit).toHaveBeenCalledWith(true);
     });
   });
 
