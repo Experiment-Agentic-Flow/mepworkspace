@@ -27,6 +27,7 @@ export class VersionDrawingsComponent {
   }
 
   copyAnnotationsClicked() {
+    this.workFlowStep = 2;
   }
 
   get showContinueButton(): boolean {
