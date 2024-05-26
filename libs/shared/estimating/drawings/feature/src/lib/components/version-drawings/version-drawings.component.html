@@ -1,27 +1,33 @@
 <div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
-    <div id="versionDrawingsDescription">
-      {{ t('batchDrawingVersioning.selectThe') }}
-      <b>{{ t('batchDrawingVersioning.currentDrawingVersions') }}</b>
-      {{ t('batchDrawingVersioning.beReplaced') }}
+    <div id="selectInstructions" *ngIf="showSelectInstructions">
+      <span [innerHTML]="t('batchDrawingVersioning.selectInstructions')"></span>
+    </div>
+    <div id="linkInstructions" *ngIf="showLinkInstructions">
+      {{t('batchDrawingVersioning.linkInstructions')}}
     </div>
     <div id="drawings-list-container"></div>
     <div class="version-drawings-modal-buttons">
-      <span id="selected-drawings-counter">
-        <b>{{ drawingsSelectedQuantity }}</b>
-        {{ t('batchDrawingVersioning.drawingsSelected') }}
-      </span>
+      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsSelected', { count: drawingsSelectedQuantity})"></span>
       <button
         id="version-drawings-cancel"
         class="theme-button-outline"
-        (click)="cancelVersionDrawingsModal()"
+        (click)="cancelClicked()"
       >
         {{ t('batchDrawingVersioning.cancel') }}
       </button>
-      <button
+      <button *ngIf="showContinueButton"
         id="version-drawings-continue"
         class="theme-button-primary btn-primary"
+        (click)="continueClicked()"
       >
         {{ t('batchDrawingVersioning.continue') }}
+      </button>
+      <button *ngIf="showCopyAnnotationsButton"
+        id="version-drawings-copy-annotations"
+        class="theme-button-primary btn-primary"
+        (click)="copyAnnotationsClicked()"
+      >
+        {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
       </button>
     </div>
 </div>
