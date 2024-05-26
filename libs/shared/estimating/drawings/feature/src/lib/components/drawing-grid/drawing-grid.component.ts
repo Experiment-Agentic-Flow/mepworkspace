@@ -91,6 +91,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
+  wideVersionDrawingsModal = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
@@ -699,8 +700,13 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 
-  toggleVersionDrawingModal() {
-    this.isVersionDrawingsModalVisible = !this.isVersionDrawingsModalVisible;
+  closeVersionDrawingsModal() {
+    this.isVersionDrawingsModalVisible = false;
+    this.wideVersionDrawingsModal = false;
+  }
+
+  resizeVersionsDrawingsModal(sizeLarge: boolean) {
+    this.wideVersionDrawingsModal = sizeLarge;
   }
 }
 

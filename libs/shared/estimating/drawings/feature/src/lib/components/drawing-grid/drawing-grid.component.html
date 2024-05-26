@@ -15,16 +15,19 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      [width]="'700px'"
-      [height]="'auto'"
+      [width]="wideVersionDrawingsModal ? 'calc(100% - 32px)' : '700px'"
+      maxWidth="1600px"
+      height="auto"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
-      title="{{ t('batchDrawingVersioning.versionDrawing') }}"
+      title="{{ t('batchDrawingVersioning.versionDrawings') }}"
+      [wrapperAttr]="{ class: 'drawing-versions-dialog' }"      
     >
       <mep-version-drawings
-        (close)="toggleVersionDrawingModal()"
+        (close)="closeVersionDrawingsModal()"
+        (resize)="resizeVersionsDrawingsModal($event)"
       ></mep-version-drawings>
     </dx-popup>
   </div>

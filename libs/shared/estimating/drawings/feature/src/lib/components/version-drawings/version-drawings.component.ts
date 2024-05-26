@@ -7,7 +7,9 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class VersionDrawingsComponent {
   @Output() close = new EventEmitter();
+  @Output() resize = new EventEmitter<boolean>();
 
+  workFlowStep = 0;
   drawingsSelectedQuantity: string;
 
   constructor() {
@@ -15,7 +17,31 @@ export class VersionDrawingsComponent {
     this.drawingsSelectedQuantity = "10";
   }
 
-  cancelVersionDrawingsModal() {
+  cancelClicked() {
     this.close.emit();
+  }
+
+  continueClicked() {
+    this.workFlowStep = 1;
+    this.resize.emit(true);
+  }
+
+  copyAnnotationsClicked() {
+  }
+
+  get showContinueButton(): boolean {
+    return this.workFlowStep === 0;
+  }
+
+  get showLinkInstructions(): boolean {
+    return this.workFlowStep === 1;
+  }
+
+  get showSelectInstructions(): boolean {
+    return this.workFlowStep === 0;
+  }
+
+  get showCopyAnnotationsButton(): boolean {
+    return this.workFlowStep === 1;
   }
 }
