@@ -5,7 +5,8 @@
       "messageBeforeLink": "You can use the upload tab or go to the ",
       "messageLink": "Document Manager",
       "messageAfterLink": " to add files and folders."
-    }
+    },
+    "added": "Added"
   },
   "uploadImagesToConnect": {
     "toast": {

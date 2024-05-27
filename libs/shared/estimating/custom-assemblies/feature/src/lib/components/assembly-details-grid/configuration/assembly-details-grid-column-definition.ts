@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemView, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { createColumnOptions, createCustomRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
+import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
+import { Constants } from '../../../util/constants';
 
 @Injectable()
-export class AssemblyDetailsGridColumnDefinition {  
-   private access3DViewer = false;
+export class AssemblyDetailsGridColumnDefinition {
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.access3DViewer$
-      .pipe(take(1))
-      .subscribe((access3DViewer) => (this.access3DViewer = access3DViewer));
+  minQuantityFrequency: number = 0.01;
+  maxQuantityFrequency: number = 999.99;
+
+  constructor(private translocoService: TranslocoService) {
   }
 
   itemDescription = createColumnOptions({
@@ -29,17 +28,17 @@ export class AssemblyDetailsGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'size',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.size'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowResizing: false,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
   });
 
-  base = createColumnOptions({
-    dataField: 'base',
+  baseOld = createColumnOptions({
+    dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
-    cssClass: 'read-only-cell',
+    cssClass: Constants.READ_ONLY_CELL,
     allowSorting: false,
     allowResizing: false,
     allowSearch: false,
@@ -47,21 +46,86 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 100,
   });
 
-  get quantity(): MEPColumnOptions {
-  return createColumnOptions({
-    dataField: 'quantity.value',
-    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
-    allowResizing: false,
+  base = createColumnOptions({
+    dataField: 'calculationBase',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     allowSorting: false,
+    allowResizing: false,
+    allowSearch: false,
     allowFiltering: false,
     allowEditing: true,
-    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
-    width: 90,
-    customCellTemplate: {
-      templateName: 'quantityCellTemplate',
-      component: QuantityCellTemplateComponent,
+    width: 100,
+    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
     },
-    validationRules:  this.getQuantityValidations(),
+  });
+
+  get frequency(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: Constants.FREQUENCY,
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0.01 },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'frequencyCellTemplate',
+        component: FrequencyCellTemplateComponent,
+      },
+      validationRules: [
+        createRangeRule({
+          min: this.minQuantityFrequency,
+          max: this.maxQuantityFrequency,
+          message: this.translocoService.translate(
+            'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+            { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
+        }),
+      ],
+    });
+  }
+
+  get quantityOld(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: Constants.QUANTITY,
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.qty'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0 },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'quantityCellTemplate',
+        component: QuantityCellTemplateComponent,
+      },
+      validationRules: this.getQuantityValidations(),
+    });
+  }
+
+  get quantity(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: Constants.QUANTITY,
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      allowEditing: true,
+      editorOptions: { format: '#0.00', step: 0 },
+      width: 90,
+      customCellTemplate: {
+        templateName: 'quantityCellTemplate',
+        component: QuantityCellTemplateComponent,
+      },
+      validationRules: this.getQuantityValidations(),
     });
   }
 
@@ -82,16 +146,14 @@ export class AssemblyDetailsGridColumnDefinition {
       })
     );
 
-    if (this.access3DViewer) {
-      validationRules.push(
-        createCustomRule({
-          message: this.translocoService.translate('assemblies.assemblyDetailsGrid.assembly3DQuantityMessage'),
-          ignoreEmptyValue: false,
-          reevaluate: true,
-          validationCallback: this.validateQuantityForCountWith3D,
-        })
-      );
-    }
+    validationRules.push(
+      createRangeRule({
+        min: this.minQuantityFrequency,
+        max: this.maxQuantityFrequency,
+        message: this.translocoService.translate(
+          'assemblies.assemblyDetailsGrid.assemblyHowOftenHowManyValidationMessage',
+          { min: this.minQuantityFrequency, max: this.maxQuantityFrequency }),
+      }));
 
     return validationRules;
   }
@@ -100,19 +162,41 @@ export class AssemblyDetailsGridColumnDefinition {
     return eventArg.value > 0;
   }
 
-  validateQuantityForCountWith3D(eventArg): boolean {
-    const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === MeasureType.Count && data.hasMateria3DImage) {
-      return eventArg.value >= data.quantity.oldValue;
-    }
-    return true;
-  }
-
   validateQuantityForCountItems(eventArg): boolean {
-    const data: AssemblyItemView = eventArg.data;
-    if (data.measureType === MeasureType.Count && !Number.isInteger(eventArg.value)) {
+    const data: AssemblyItemUi = eventArg.data;
+    if (data.calculationBase === CalculationBaseType.Count && !Number.isInteger(eventArg.value)) {
       return false;
     }
     return true;
   }
+
+  baseCalculateDisplayValue(item) {
+    switch (item.calculationBase) {
+      case CalculationBaseType.Count:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+      case CalculationBaseType.Length:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.length');
+      case CalculationBaseType.Absolute:
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute');
+      default: //fallback to count
+        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+    }
+  }
+
+  getBaseValues = () => {
+    return [
+      {
+        baseKey: "Count",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.count'),
+      },
+      {
+        baseKey: "Length",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.length'),
+      },
+      {
+        baseKey: "Absolute",
+        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute'),
+      },
+    ];
+  };
 }

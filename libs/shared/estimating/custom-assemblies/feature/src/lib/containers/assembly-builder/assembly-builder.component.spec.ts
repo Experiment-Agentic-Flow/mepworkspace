@@ -1,46 +1,33 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { AssembliesFacade, AssetManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
-  AssemblyFolder,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
-  MeasureType,
+  ItemSourceType,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
-  defaultDialogOptions,
-  MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { Web3DViewer } from '@technology/web3d';
 
-import { Item } from '@trimble-creator/assembly';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, Subject } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { StateService } from '../../application-services/state.service';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
-import { AssemblyItemsUpdateMonitor, UPDATE_STATUS } from '../../services/assembly-items-update-monitor';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { StoreModule } from '@ngrx/store';
-
-jest.mock('@technology/web3d', () => {
-  return {
-    __esModule: true,
-  };
-});
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
   let fixture: ComponentFixture<AssemblyBuilderComponent>;
   let assembliesFacade: AssembliesFacade;
-  let assemblyItemsUpdateMonitor: AssemblyItemsUpdateMonitor;
-  let assetManagerService: AssetManagerService;
   let stateService: StateService;
   let mepDialogService: MepDialogService;
 
@@ -73,19 +60,16 @@ describe('AssemblyBuilderComponent', () => {
 
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.assemblyItems$ = of([]);
+    assembliesFacade.trackingAssemblyItems$ = of([]);
+    assembliesFacade.lists$ = of([]);
     assembliesFacade.isSpinnerVisible$ = of();
-    assembliesFacade.selectedAssembly$ = of({ id: '', path: '' } as Assembly);
-    assembliesFacade.selectedFolder$ = of({ id: '', path: '' } as AssemblyFolder);
-    assembliesFacade.rootFolders$ = of([]);
-    assembliesFacade.selectedRootFolderId$ = of();
-    assembliesFacade.topazItems$ = new Subject<TopazItem[]>();
+    assembliesFacade.selectedAssembly$ = of({ id: '' } as Assembly);
+    assembliesFacade.selectedList$ = of({ id: '', isSeeded: false, } as ContentList);
     assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(defaultAssemblyBuilderConfig);
-    assembliesFacade.isEditingAssemblyItem$ = of();
-    assembliesFacade.isSavingAssembly$ = of();
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
-      access3DViewer$: EMPTY,
+      assemblyItemsEnhancements$: of(false),
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -103,13 +87,6 @@ describe('AssemblyBuilderComponent', () => {
       langChanges$: of(),
     };
 
-    assemblyItemsUpdateMonitor = MockService(AssemblyItemsUpdateMonitor);
-    assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of();
-
-    assetManagerService = MockService(AssetManagerService);
-    assetManagerService.updatedItems$ = of([]);
-    assetManagerService.assemblyIsSaved$ = EMPTY;
-
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -122,17 +99,15 @@ describe('AssemblyBuilderComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
-      
+
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-        { provide: AssetManagerService, useValue: assetManagerService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
-        { provide: AssemblyItemsUpdateMonitor, useValue: assemblyItemsUpdateMonitor },
         { provide: StateService, useFactory: () => stateService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: mepDialogService },
@@ -170,11 +145,10 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyName = testCase.assemblyName;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 2
+        } as AssemblyItemUi,
       ];
       component.assemblyItems = assemblyItems;
       component.onValidateAssembly(testCase.onValidateAssembly);
@@ -183,118 +157,32 @@ describe('AssemblyBuilderComponent', () => {
     })
   );
 
-  describe('add3dViewer', () => {
-    it('should call appendChild', fakeAsync(() => {      
-      initComponent();
-
-      component.viewerParent = {
-        nativeElement: {
-          appendChild(obj) {},
-        } as any,
-      } as any;
-
-      // TODO This test is disabled because it is not easily possible to mock the Web3DViewer so that it passes the isInstanceOf Node check
-      // Since we'll remove the 3D Viewer in the future, it doesn't matter
-      // component.viewer = Object.create(Web3DViewer.prototype);
-
-      // let viewerParentSpy = jest.spyOn(component.viewerParent.nativeElement, 'appendChild');
-
-      // component.add3dViewer();
-
-      // tick(1);
-
-      // expect(viewerParentSpy).toHaveBeenCalled();
-    }));
-  });
-
   describe('ngOnInit', () => {
     it('selectedCustomerId$ subscription', () => {
       stateService.selectedCustomerId$ = of('12345');
 
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
-      assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
+      const expectedContentList = { id: '123456' } as ContentList;
+      assembliesFacade.selectedList$ = of(expectedContentList);
 
       initComponent();
-      jest.spyOn(component, 'setupBreadCrumb');
+      jest.spyOn(component, 'setupBreadCrumbs');
 
       expect(component.currentCustomerId).toEqual('12345');
     });
 
-    it('selectedFolder$ subscription', () => {
-      stateService.selectedCustomerId$ = of('12345');
-
-      const assembliesFacade = TestBed.inject(AssembliesFacade);
-      const expectedAssemblyFolder = { id: '123456', path: 'assemblies/Sewerage_0/Pipe_0' } as AssemblyFolder;
-      assembliesFacade.selectedFolder$ = of(expectedAssemblyFolder);
-      assembliesFacade.selectedRootFolderId$ = of('rootId');
-      assembliesFacade.rootFolders$ = of([]);
-
-      initComponent();
-      jest.spyOn(component, 'setupBreadCrumb');
-
-      expect(component.selectedFolderPath).toEqual(expectedAssemblyFolder.path);
-    });
-
-    it('should set breadCrumbs to null when selectedFolderPath is null', () => {
-      assembliesFacade.selectedFolder$ = of(null);
-
-      initComponent();
-      component.selectedFolderPath = null;
-
-      expect(component.breadCrumbs).toBeNull();
-    });
-
-    it('setupBreadCrumb() should set up the folder breadcrumb for current selectedFolderPath', () => {
-      stateService.selectedCustomerId$ = of('1589441609285550');
-
-      const selectedFolder = {
-        id: '123456',
-        path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Sewerage_0/Wire_0',
-        parentId: '1',
-      } as AssemblyFolder;
-      const rootFolders = [
-        {
-          id: '1',
-          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical',
-          folderName: 'Electrical',
-        },
-        {
-          id: '2',
-          path: '175d6060bd9f4a60ae51f00baa1c7537:/1589441609285550/assemblies/Electrical/Mechanical',
-          parentId: 'Mechanical',
-        },
-      ] as AssemblyFolder[];
-      assembliesFacade.selectedFolder$ = of(selectedFolder);
-      assembliesFacade.selectedRootFolderId$ = of('1');
-      assembliesFacade.rootFolders$ = of(rootFolders);
-
-      initComponent();
-
-      expect(component.assembliesHiddenIndustryFolder).toBe('Electrical');
-      expect(component.breadCrumbs[0].name).toBe('Sewerage_0');
-      expect(component.breadCrumbs[1].name).toBe('Wire_0');
-      expect(component.breadCrumbs.length).toEqual(2);
-    });
-
-    it('should initiate viewer', () => {
-      initComponent();
-
-      expect(component.viewer).not.toBeNull();
-    });
 
     it('should make isAssemblyValid true when assembly has items and name', () => {
       const expectedSelectedAssembly = {
         id: '123456',
-        path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'name',
+        description: 'name',
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -304,41 +192,60 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.isAssemblyValid).toBeTruthy();
     });
 
+    it('should make isAssemblyValid false when assembly has more than 100 items', () => {
+      const expectedSelectedAssembly = {
+        id: '123456',
+        description: 'name',
+      } as Assembly;
+      const assemblyItem =
+        {
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi;
+
+      const assemblyItems = new Array(101).fill({}).map(() => ({ ...assemblyItem }));
+      assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      initComponent();
+
+      expect(component.isAssemblyValid).toBeFalsy();
+    });
+
     it('should set assemblyName if an assembly is selected', () => {
       const expectedSelectedAssembly = {
         id: '123456',
-        path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'name',
+        description: 'name',
       } as Assembly;
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
 
       initComponent();
 
-      expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
+      expect(component.assemblyName).toEqual(expectedSelectedAssembly.description);
     });
 
     [null, undefined].forEach((name) => {
       it(`should set assemblyName from selectedAssembly if assemblyName is ${JSON.stringify(name)}`, () => {
         const expectedSelectedAssembly = {
           id: '123456',
-          path: 'assemblies/Sewerage_0/Pipe_0',
-          assetName: 'assetName',
+          description: 'description',
         } as Assembly;
 
         const assemblyItems = [
           {
-            base: CalculationBaseType.Count,
-            quantity: 2,
-            id: '1',
-          } as AssemblyItem,
+            id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+            labor: 1, price: 3, size: '1/2',
+            itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+          } as AssemblyItemUi,
         ];
         assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
         assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -348,23 +255,22 @@ describe('AssemblyBuilderComponent', () => {
         const assemblyName = name;
         component.assemblyName = assemblyName;
         fixture.detectChanges();
-        expect(component.assemblyName).toEqual(expectedSelectedAssembly.assetName);
+        expect(component.assemblyName).toEqual(expectedSelectedAssembly.description);
       });
     });
 
     it(`should keep assemblyName when the assemblyName is not null or undefined`, () => {
       const expectedSelectedAssembly = {
         id: '123456',
-        path: 'assemblies/Sewerage_0/Pipe_0',
-        assetName: 'assetName',
+        description: 'description',
       } as Assembly;
 
       const assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
       ];
       assembliesFacade.selectedAssembly$ = of(expectedSelectedAssembly);
       assembliesFacade.assemblyItems$ = of(assemblyItems);
@@ -384,99 +290,118 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(component.assemblyName).toEqual(undefined);
     });
-    [CalculationBaseType.Count, CalculationBaseType.Length].forEach((base) => {
-      it('should subscribe to item update', () => {
-        const item: Item = {
-          id: '1',
-          assemblyItemData: {
-            sourceId: '2',
-            description: 'itemDescription',
-            base: base,
-            size: '2',
-            measureType: MeasureType.Count,
-            quantity: 1,
-          },
-        };
+  });
 
-        const topazItems = [
+  describe('splitterConfigurationForAssemblyBuilder with enhancements feature flag enabled', () => {
+    it('should set up config correctly', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
+      initComponent();
+
+      expect(component.config.columns[0].size.toFixed(29));
+      expect(component.config.columns[0].minSize.toFixed(29));
+      expect(component.config.columns[1].size.toFixed(71));
+    });
+
+    it('should set up config correctly after splitter update', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      const enhancementsConfig: SplitterConfig = {
+        name: 'AssemblyBuilder',
+        columns: [
           {
-            id: '55',
+            size: 50,
+            minSize: 50,
+            rows: [],
           },
-        ] as TopazItem[];
+          {
+            size: 50,
+            minSize: 50,
+            rows: [
+              {
+                size: 50,
+                minSize: 25,
+              },
+              { size: 50, minSize: 25 },
+            ],
+          },
+        ],
+      };
 
-        assetManagerService.updatedItems$ = new Subject<Item[]>();
-
-        jest.spyOn(assembliesFacade, 'searchForTopazItems');
-
-        initComponent();
-
-        (assembliesFacade.topazItems$ as Subject<TopazItem[]>).next(topazItems);
-        (assetManagerService.updatedItems$ as Subject<Item[]>).next([item]);
-
-        expect(assembliesFacade.searchForTopazItems).toHaveBeenCalledWith(['2']);
-      });
-    });
-
-    it('should have access to 3DViewer', () => {
-      stateService.access3DViewer$ = of(true);
-
-      initComponent();
-      expect(component.access3DViewer).toBe(true);
-    });
-
-    it('should NOT have access to3DViewer', () => {
-      stateService.access3DViewer$ = of(false);
-
-      initComponent();
-      expect(component.access3DViewer).toBe(false);
-    });
-
-    it('should not save the assembly when assembly item has been edited with invalid value ', () => {
-      const toastService: ToastService = TestBed.inject(ToastService);
-      toastService.error = jest.fn();
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateFailure);
+      assembliesFacade.splitterConfigurationForAssemblyBuilder$ = of(enhancementsConfig);
 
       initComponent();
 
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-    });
-
-    it('should save the assembly when assembly items grid has been updated successfully and the editing is finalized', () => {
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.updateCompleted);
-      assembliesFacade.assemblyItems$ = of([]);
-      assembliesFacade.selectedAssembly$ = of({ assetName: 'name' } as Assembly);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
-
-      initComponent();
-
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'name');
+      expect(component.config.columns[0].size.toFixed(50));
+      expect(component.config.columns[0].minSize.toFixed(50));
+      expect(component.config.columns[1].size.toFixed(50));
     });
   });
 
-  describe('ngOnDestroy', () => {
-    it('should call clearInMemoryDatabase', () => {
-      jest.spyOn(assembliesFacade, 'clearInMemoryDatabase');
+  describe('setupBreadCrumbs', () => {
+    it('should set up the breadcrumbs correctly', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const parentList1 = { id: '2', parentId: '3', description: 'Parent List 1' } as ContentList;
+      const parentList2 = { id: '3', parentId: null, description: 'Parent List 2' } as ContentList;
+      const lists = [selectedList, parentList1, parentList2];
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
 
       initComponent();
+      component.setupBreadCrumbs();
 
-      component.ngOnDestroy();
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Parent List 2', path: null },
+        { name: 'Parent List 1', path: null },
+        { name: 'Selected List', path: null }
+      ]);
+    });
 
-      expect(assembliesFacade.clearInMemoryDatabase).toHaveBeenCalled();
+    it('should set up the breadcrumbs correctly when selectedList has no parent', () => {
+      const selectedList = { id: '1', parentId: null, description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumbs();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
+    });
+
+    it('should set up the breadcrumbs correctly when parentList is not found', () => {
+      const selectedList = { id: '1', parentId: '2', description: 'Selected List' } as ContentList;
+      const lists = [selectedList];
+
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      assembliesFacade.selectedList$ = of(selectedList);
+      assembliesFacade.lists$ = of(lists);
+
+      initComponent();
+      component.setupBreadCrumbs();
+
+      expect(component.breadCrumbs).toEqual([
+        { name: 'Selected List', path: null }
+      ]);
     });
   });
 
   describe('onChangeAssemblyName', () => {
-    let assemblyItems: AssemblyItem[];
+    let assemblyItems: AssemblyItemUi[];
     beforeEach(() => {
       assemblyItems = [
         {
-          base: CalculationBaseType.Count,
-          quantity: 2,
-          id: '1',
-          topazId: '23',
-        } as AssemblyItem,
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
       ];
       initComponent();
       component.assemblyItems = assemblyItems;
@@ -504,107 +429,534 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should set IsSavingAssembly on true', () => {
-      jest.spyOn(assembliesFacade, 'setIsSavingAssembly');
+    it('should call saveAssembly with pending data', async () => {
+      const assembly = { description: 'AssemblyName' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn()
+          .mockReturnValueOnce(true)
+          .mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
 
       initComponent();
 
-      component.onSaveAssembly();
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
-      expect(assembliesFacade.setIsSavingAssembly).toHaveBeenCalledWith(true);
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
-    it('should not start assembly items grid update when item(s) have been edited if IsSavingAssembly is not set on true', () => {
-      assembliesFacade.isSavingAssembly$ = of(false);
-      assembliesFacade.isEditingAssemblyItem$ = of(true);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+    it('should call saveAssembly with pending data with enhancements feature flag to true ', async () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
+      const assembly = { description: 'AssemblyName' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn()
+          .mockReturnValueOnce(true)
+          .mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
 
       initComponent();
 
-      component.onSaveAssembly();
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGridNew: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
-      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).not.toHaveBeenCalled();
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
-    it('should not start saving assembly when save button is clicked and no assembly items have been edited if IsSavingAssembly is not set on true', () => {
-      assembliesFacade.isSavingAssembly$ = of(false);
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
+    it('should call saveNewAssembly with pending data', async () => {
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveNewAssemblySpy = jest.spyOn(assembliesFacade, 'saveNewAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn()
+          .mockReturnValueOnce(true)
+          .mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
 
       initComponent();
 
-      component.onSaveAssembly();
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
-      expect(assembliesFacade.saveAssembly).not.toHaveBeenCalled();
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
     });
 
-    it('should start assembly items grid update ia assemblyItemsUpdateMonitor when save button is clicked and item(s) have been edited', () => {
-      assembliesFacade.isSavingAssembly$ = of(true);
-      assembliesFacade.isEditingAssemblyItem$ = of(true);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+    it('should not call saveAssembly with INVALID pending data', async () => {
+      const assembly = { description: 'AssemblyName' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn()
+          .mockReturnValueOnce(true)
+          .mockReturnValueOnce(true),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
 
       initComponent();
 
-      component.onSaveAssembly();
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
-      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(
-        UPDATE_STATUS.updateNeeded
-      );
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(1);
+      expect(saveAssemblySpy).toHaveBeenCalledTimes(0);
     });
 
-    it('should call  saveAssembly on assembliesFacade when save button is clicked and no item(s) are edited', () => {
-      assembliesFacade.isSavingAssembly$ = of(true);
-      assembliesFacade.isEditingAssemblyItem$ = of(false);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-      jest.spyOn(assembliesFacade, 'saveAssembly');
+    it('should call saveAssembly with NO pending data', async () => {
+      const assembly = { description: 'AssemblyName' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'saveAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
 
       initComponent();
-      component.assemblyName = 'assembly name';
 
-      component.onSaveAssembly();
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
-      expect(assembliesFacade.saveAssembly).toHaveBeenNthCalledWith(1, 'assembly name');
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
+    });
+
+    it('should call saveAssembly with NO pending data', async () => {
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveNewAssemblySpy = jest.spyOn(assembliesFacade, 'saveNewAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      initComponent();
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
     });
   });
 
   describe('onCloseAssembly', () => {
-    it('should navigate to assemblies if no item is edited in assembly items grid', () => {
+    it('should navigate to ASSEMBLIES when there are no unsaved changes', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
-      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
 
       initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
 
       component.onCloseAssembly();
       const canDeactivate = component.canDeactivate();
 
       expect(canDeactivate).toBe(true);
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
     });
 
-    it('should open confirmation dialog if there are changes made to the assembly', fakeAsync((done) => {
-      assembliesFacade.isEditingAssemblyItem$ = of(true);
-      assemblyItemsUpdateMonitor.updateStatusAssemblyItemsGrid$ = of(UPDATE_STATUS.none);
-      jest.spyOn(assemblyItemsUpdateMonitor, 'setUpdateStatusAssemblyItemsGrid');
+    it('should navigate to ASSEMBLIES when there are no unsaved changes and assemblyItemsEnhancements is true', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
 
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
       initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGridNew: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      component.onCloseAssembly();
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBe(true);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+    });
+
+    it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((done) => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      component.leaveDialog = {
+        afterClosed$: of(true),
+      };
+
+      component.assemblyName = 'ModifiedAssemblyName';
+      fixture.detectChanges();
+
+      routerSpy.mockClear();
 
       component.onCloseAssembly();
       const result$ = component.canDeactivate() as Observable<boolean>;
       flush();
       result$.subscribe((result) => {
         expect(result).toBe(false);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+        expect(component.leaveDialog).toBe(true);
         done();
       });
-      expect(routerSpy).toHaveBeenCalledWith(['assemblies']);
-      expect(assemblyItemsUpdateMonitor.setUpdateStatusAssemblyItemsGrid).toHaveBeenCalledWith(UPDATE_STATUS.none);
+    }));
+
+    it('should show dialog and navigate to ASSEMBLIES when there are pending changes and user chooses to leave', fakeAsync((done) => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(true),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      component.leaveDialog = {
+        afterClosed$: of(true),
+      };
+      component.assemblyName = 'ModifiedAssemblyName';
+      fixture.detectChanges();
+
+      routerSpy.mockClear();
+
+      component.onCloseAssembly();
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBe(true);
+        expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+        expect(component.leaveDialog).toBe(null);
+        done();
+      });
+    }));
+
+    it('should show dialog and stay on the current page when there are unsaved changes and user chooses to stay', fakeAsync((done) => {
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const trackingItems = [{ id: '1', itemDescription: 'Item 1', quantity: 1.00 } as AssemblyItemUi]
+      const items = [{ id: '1', itemDescription: 'Item 2', quantity: 2.00 } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.trackingAssemblyItems$ = of(trackingItems);
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(true),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
+        afterClosed$: of(false),
+      });
+
+      component.assemblyName = 'ModifiedAssemblyName';
+
+      routerSpy.mockClear();
+
+      component.onCloseAssembly();
+      const result$ = component.canDeactivate() as Observable<boolean>;
+      flush();
+      result$.subscribe((result) => {
+        expect(result).toBe(false);
+        expect(routerSpy).toBeCalledTimes(0);
+        expect(dialogSpy).toBeCalledTimes(1);
+        expect(component.leaveDialog).toBe(null);
+        done();
+      });
     }));
   });
 
@@ -619,114 +971,6 @@ describe('AssemblyBuilderComponent', () => {
       result.push(isSpinnerVisible);
     });
     expect(result[0]).toEqual(true);
-  });
-
-  describe('canDeactivate', () => {
-    it('should deactivate if the component was just created', () => {
-      initComponent();
-
-      const canDeactivate = component.canDeactivate();
-
-      expect(canDeactivate).toBe(true);
-    });
-
-    it('should not create another dialog if one already exists', fakeAsync((done) => {
-      assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog');
-      initComponent();
-
-      component.leaveDialog = {
-        afterClosed$: of(false),
-      };
-      fixture.detectChanges();
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      flush();
-
-      expect(dialogSpy).not.toHaveBeenCalled();
-      expect(component.leaveDialog).toBeNull();
-      result$.subscribe((result) => {
-        expect(result).toBe(false);
-        done();
-      });
-    }));
-
-    it('should NOT deactivate when assembly is NOT saved and NO confirmation', fakeAsync((done) => {
-      assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
-        afterClosed$: of(false),
-      });
-      initComponent();
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      flush();
-
-      expect(dialogSpy).toHaveBeenNthCalledWith(1, {
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-        dialogWidth: defaultDialogOptions.dialogWidth,
-        title: 'assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'assemblies.assembliesBuilder.closeDialogStayButton',
-      } as MEPDialogOptions);
-      result$.subscribe((result) => {
-        expect(result).toBe(false);
-        done();
-      });
-      expect(component.leaveDialog).toBeNull();
-    }));
-
-    it('should deactivate when assembly is NOT saved and action is confirmed', fakeAsync((done) => {
-      assetManagerService.assemblyIsSaved$ = of(false);
-      const dialogSpy = jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({
-        afterClosed$: of(true),
-      });
-      initComponent();
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-      flush();
-
-      expect(dialogSpy).toHaveBeenNthCalledWith(1, {
-        isCloseDisabled: defaultDialogOptions.isCloseDisabled,
-        dialogHeight: defaultDialogOptions.dialogHeight,
-        dialogMinHeight: defaultDialogOptions.dialogMinHeight,
-        dialogWidth: defaultDialogOptions.dialogWidth,
-        title: 'assemblies.assembliesBuilder.closeDialogTitle',
-        message: 'assemblies.assembliesBuilder.closeDialogMessage',
-        primaryButtonText: 'assemblies.assembliesBuilder.closeDialogLeaveButton',
-        secondaryButtonText: 'assemblies.assembliesBuilder.closeDialogStayButton',
-      } as MEPDialogOptions);
-      result$.subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-      expect(component.leaveDialog).toBeNull();
-    }));
-
-    it('should deactivate when assembly is saved', () => {
-      assetManagerService.assemblyIsSaved$ = of(true);
-
-      initComponent();
-
-      const canDeactivate = component.canDeactivate();
-      expect(canDeactivate).toBe(true);
-    });
-
-    it('should NOT deactivate when assembly is saved but the name was changed', fakeAsync((done) => {
-      assetManagerService.assemblyIsSaved$ = of(true);
-
-      initComponent();
-      component.onChangeAssemblyName('name');
-
-      const result$ = component.canDeactivate() as Observable<boolean>;
-
-      result$.subscribe((result) => {
-        expect(result).toBe(false);
-        done();
-      });
-    }));
   });
 
   describe('onDragEnd', () => {

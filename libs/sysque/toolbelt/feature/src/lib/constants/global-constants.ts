@@ -25,6 +25,7 @@ export class GlobalConstants {
   public static SPECIFICATION_SETTINGS_DIALOG = 'Specification Settings';
   public static CABLE_TRAY_FAMILY_INFORMATION_DIALOG = 'Cable Tray Family Information';
   public static CONDUIT_FAMILY_INFORMATION_DIALOG = 'Conduit Family Information';
+  public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG = 'Field Fab Family Information';
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
@@ -686,6 +687,7 @@ export const dialogMap = new Map<string, string>([
   ['electrical-settings-dialog', GlobalConstants.ELECTRICAL_SETTINGS_DIALOG],
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
+  ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],

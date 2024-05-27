@@ -114,6 +114,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -123,6 +124,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -132,6 +134,7 @@ describe('SelectModelComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -141,6 +144,7 @@ describe('SelectModelComponent', () => {
             parentId: undefined, //root folder has no parent
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
           },
@@ -172,6 +176,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -181,6 +186,7 @@ describe('SelectModelComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -190,6 +196,7 @@ describe('SelectModelComponent', () => {
             parentId: undefined, //root folder has no parent
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
           },
@@ -217,6 +224,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -226,6 +234,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -235,6 +244,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -244,6 +254,7 @@ describe('SelectModelComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -253,6 +264,7 @@ describe('SelectModelComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -262,6 +274,7 @@ describe('SelectModelComponent', () => {
             parentId: undefined, //root folder has no parent
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
           },
@@ -281,6 +294,7 @@ describe('SelectModelComponent', () => {
           parentId: 'Folder_1_Id',
           type: FILE_TYPE,
           selected: false,
+          isAdded: false,
         } as ConnectFileOrFolderItem,
       ]);
 
@@ -299,6 +313,7 @@ describe('SelectModelComponent', () => {
           parentId: 'Folder_1_Id',
           type: FILE_TYPE,
           selected: false,
+          isAdded: false,
         } as ConnectFileOrFolderItem,
       ]);
 
@@ -350,12 +365,11 @@ describe('SelectModelComponent', () => {
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         expect(selFileIds).toEqual(['file_Id']);
       });
-    
+
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledTimes(1);
       expect(modelsService.loadConnectFileThumbnail).toHaveBeenCalledWith('file_Id');
       expect(component.continue.emit).toHaveBeenCalled();
       expect(modelsFacade.loadModelProperties).toHaveBeenCalledWith('file_Id');
-      
     }));
   });
 

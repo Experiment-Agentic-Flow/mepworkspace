@@ -681,9 +681,10 @@ describe('CategoryScopeFacade', () => {
       panelCircuitChecked: false,
       totalBendRun: '',
       addedWireLength: '',
-      isEquipment: false
+      isEquipment: false,
+      jBoxType: ''
     };
-    const inputData = new InputData(item);
+ 
     jest.spyOn(storeMock, 'dispatch');
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue('selectedSystem');
 
