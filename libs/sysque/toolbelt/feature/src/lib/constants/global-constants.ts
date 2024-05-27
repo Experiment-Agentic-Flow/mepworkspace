@@ -224,6 +224,7 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME: string = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE: string = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML: string = 'SaveFamilyInformationInXml';
+  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
 
   public static FAMILY_INFORMATION_ITEM: string = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM: string = 'editFamilyInformationItem';

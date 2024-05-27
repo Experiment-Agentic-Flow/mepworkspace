@@ -8,19 +8,22 @@ import { IFamilyInformationItem } from "libs/sysque/toolbelt/feature/src/lib/com
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
 
-export interface IAddFamilyInformationFacade {  
+export interface IAddFamilyInformationFacade {
+  registerControllers(): void;
   convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
-    convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
-    convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
-    convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
-    getFamilyInformationItem(): IFamilyInformationItem;
-    getFamilyInformationResponse(): FamilyInformationItem;
-    getCableTrayConnectors(): connectorDescription[];
-    getConduitConnectors(): connectorDescription[];
-    getJunctionBoxConnectors(): connectorDescription[];
-    saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes>;
-    windowResize(height: number): void;
-    sendClosePopupAction(): void;
+  convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
+  convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[];
+  convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
+  getFamilyInformationItem(): IFamilyInformationItem;
+  getFamilyInformationResponse(): FamilyInformationItem;
+  getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes>;
+  getCableTrayConnectors(): connectorDescription[];
+  getConduitConnectors(): connectorDescription[];
+  getJunctionBoxConnectors(): connectorDescription[];
+  saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes>;
+  saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void;
+  windowResize(height: number): void;
+  sendClosePopupAction(): void;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(

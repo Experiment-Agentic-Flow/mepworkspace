@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { concatMap, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -33,6 +33,17 @@ export class FamilyInformationEffects {
         )
         );
     });
+
+    saveJunctionBoxFamilyInformationInXml$ = createEffect(() => {
+      return this.actions$.pipe(
+      ofType(SaveJunctionBoxFamilyInformationInXml),
+      concatMap((action) =>
+          this.familyInformationService
+          .saveJunctionBoxFamilyInformationInXml(action.item)
+          .pipe(map((data) => SaveJunctionBoxFamilyInformationInXmlSuccess({ response: data })))
+      )
+      );
+  });
 
     changeDialogDimensions$ = createEffect(() => {
       return this.actions$.pipe(

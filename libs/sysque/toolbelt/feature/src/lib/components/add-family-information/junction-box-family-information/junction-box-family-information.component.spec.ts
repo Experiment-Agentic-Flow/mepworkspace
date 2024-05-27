@@ -9,6 +9,9 @@ import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enu
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from  "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { GlobalConstants } from '../../../constants/global-constants';
+import { of } from 'rxjs';
+import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { add } from 'date-fns';
 
 describe('JunctionBoxFamilyInformationComponent', () => {
   let component: JunctionBoxFamilyInformation;
@@ -98,10 +101,13 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
   beforeEach((() => {
     const addFamilyInformationFacadeMock = {
+      registerControllers: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getJunctionBoxConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
+      saveJunctionBoxFamilyInformationInXml: jest.fn(),
+      getJunctionBoxFamilyInformationSaveResponse: jest.fn().mockReturnValue(of(AddFamilyInformationReturnCodes.Success)),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn()
     };
@@ -166,13 +172,13 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   });
 
   it('should call onAdditionalWireLengthValueChanged when onAdditionalWireLengthValueChanged is called', () => {
-    component.onadditionalWireLengthValueChanged(10);
+    component.onadditionalWireLengthValueChanged({ value: '10' , label: 'C1'});
     expect(component.item.addedWireLength).toEqual('10');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
     component.item.connectors = 'test x test'
-    component.onConnectorValueChanged({ value: 'value', label: 'C2' });
+    component.onConnectorValueChanged({ value: 'value', label: 'C2', index: 1 });
     expect(component.item.connectors).toEqual('test x value');
   });
 
@@ -190,5 +196,41 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     component.onInstanceDescriptionValueChanged('value');
     expect(component.item.descriptionInstance).toEqual('value');
   });
- 
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+  });
+
+  it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+  });
+
+  it('should handle IdError response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(of(AddFamilyInformationReturnCodes.IdError));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
+  });
+
+  it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
+    component.doneClick();
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
+  });
+
+
+
 });
