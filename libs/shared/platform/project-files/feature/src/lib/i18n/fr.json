@@ -5,7 +5,8 @@
       "messageBeforeLink": "Vous pouvez utiliser l'onglet Télécharger ou accéder au ",
       "messageLink": "Gestionnaire de documents",
       "messageAfterLink": " pour ajouter des fichiers et des dossiers."
-    }
+    },
+    "added": "Ajouté"
   },
   "uploadImagesToConnect": {
     "toast": {

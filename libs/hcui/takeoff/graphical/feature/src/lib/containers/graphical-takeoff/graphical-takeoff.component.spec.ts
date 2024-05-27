@@ -1140,6 +1140,7 @@ describe('GraphicalTakeoffComponent', () => {
       { panelType: TakeoffBottomPanelType.Favorites, toolbarOption: ToolbarOptions.Favorites },
       { panelType: TakeoffBottomPanelType.CustomItem, toolbarOption: ToolbarOptions.CustomItem },
       { panelType: TakeoffBottomPanelType.EstimateAssemblies, toolbarOption: ToolbarOptions.EstimateAssemblies },
+      { panelType: TakeoffBottomPanelType.Recommended, toolbarOption: ToolbarOptions.Recommended },
     ].forEach(({ panelType, toolbarOption }) => {
       it('should set the activeBottomPanel correctly when calling openAndEnableBottomPanel', () => {
         createComponent();

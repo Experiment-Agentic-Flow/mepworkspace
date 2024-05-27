@@ -77,10 +77,10 @@ describe('LinePatternProvider', () => {
 
       const linePatterns = linePatternProvider.getLinePatterns(scopeName);
 
-      expect(linePatterns).toContain(solidLinePattern);
-      expect(linePatterns).toContain(dashLinePattern);
-      expect(linePatterns).toContain(dotLinePattern);
-      expect(linePatterns).toContain(dashDotLinePattern);
+      expect(linePatterns).toContainEqual(solidLinePattern);
+      expect(linePatterns).toContainEqual(dashLinePattern);
+      expect(linePatterns).toContainEqual(dotLinePattern);
+      expect(linePatterns).toContainEqual(dashDotLinePattern);
     });
   });
 

@@ -20,6 +20,7 @@ const paramList: Parameters = {
       isShared: 'isShared',
       lstSizes: [],
       isPushOption: true,
+      index: 0
     },
   ],
 };

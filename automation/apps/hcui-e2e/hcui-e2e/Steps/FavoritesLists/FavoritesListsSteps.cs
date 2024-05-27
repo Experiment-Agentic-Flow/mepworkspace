@@ -79,7 +79,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the favorite item is removed")]
     public void ThenTheFavoriteItemIsRemoved()
     {
-      Assert.True(_favoritesHelper.CheckFavoriteItemListIsDeleted(favoritesData[3]));
+      Assert.True(_favoritesHelper.CheckFavoriteItemListIsDeleted());
     }
 
     [Then(@"the list is moved")]

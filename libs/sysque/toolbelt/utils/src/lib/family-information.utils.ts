@@ -190,3 +190,16 @@ export function getConduitConnectors(): connectorDescription[] {
   ] as connectorDescription[];
 }
 
+export function getJunctionBoxConnectors(): connectorDescription[] {
+  return [{
+    connector: 'Knockout Male',
+    connectsTo: 'Knockout Female',
+    notation: 108
+  },
+  {
+    connector: 'Knockout Female',
+    connectsTo: 'Knockout Male',
+    notation: 109
+  }];
+
+}

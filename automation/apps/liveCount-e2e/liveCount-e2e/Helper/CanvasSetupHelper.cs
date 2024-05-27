@@ -245,5 +245,29 @@ namespace liveCount_e2e.Helper
         _waitHelper.PowerNap("medium");
       }
     }
+
+    public void UploadDrawingsForAutoCountRepeatSearch()
+    {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
+      if (_jobsPage.IsFirstJobDisplayed())
+      {
+        _jobsHelper.DeleteAllJobs();
+      }
+
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _jobsHelper.CreateJob("Imperial (feet, inches)");
+      _jobsPage.IsFirstJobDisplayed();
+      _jobsPage.ClickFirstJobDisplayed();
+      _jobsPage.DoubleClickFirstJobDisplayed();
+      _drawingsHelper.UploadDrawingsAndWaitToBeUploaded(new List<(string fileName, FileExtension fileExtension)> {
+        (multiPageDrawings.autoCountDrawing1, FileExtension.Png),
+        (multiPageDrawings.autoCountDrawing2, FileExtension.Png),
+        (multiPageDrawings.autoCountDrawing3, FileExtension.Png)
+      });
+      _drawingsHelper.SetSingleScaleMultipleDrawings(14);
+      LaunchCanvasSetActualSize();
+    }
   }
 }

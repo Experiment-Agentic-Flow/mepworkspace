@@ -336,4 +336,53 @@ describe('Wbs Selectors', () => {
 
     expect(result).toEqual(expectedCustomerTrees);
   });
+
+  it('getWbsByRegion should return a WbsReferenceData list by provided region', () => {
+    const region = 'US';
+    const expectedwbsReferenceDataList: WbsReferenceData[] = [
+      <any>{
+        forestId: 'testForest',
+        id: '1234',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+        treeId: '1',
+        treeName: 'treeName1',
+        tier: Tier.Base,
+      },
+      <any>{
+        forestId: 'testForest',
+        id: '67889',
+        industry: DiscriminatorIndustry.Electrical,
+        region: region,
+        treeId: '1',
+        treeName: 'treeName2',
+        tier: Tier.Pro,
+      },
+    ];
+
+    const storeState = {
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: expectedwbsReferenceDataList,
+      },
+    };
+
+    const result = wbsQuery.getWbsByRegion(storeState, {
+      region: region
+    });
+
+    expect(result).toBeTruthy();
+    expect(result.length).toEqual(2);
+    expect(result).toEqual(expectedwbsReferenceDataList);
+  });
+
+  it('getWbsByRegion should return null when a tree is not found by provided region and tier', () => {
+    const emptyRefDataState = {
+      workBreakdownStructures: {},
+    };
+
+    const result = wbsQuery.getWbsByRegion(emptyRefDataState, {
+      region: 'UK',
+    });
+    expect(result).toBeNull();
+  });
 });

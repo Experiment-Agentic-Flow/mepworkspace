@@ -11,6 +11,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StyleSelectorComponent } from './style-selector.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
@@ -41,6 +42,7 @@ describe('StyleSelectorComponent', () => {
           }
         }),
         TranslocoLocaleModule,
+        DxTooltipModule
       ],
       declarations: [StyleSelectorComponent],
       providers: [
@@ -49,6 +51,8 @@ describe('StyleSelectorComponent', () => {
       ],
     }).compileComponents();
   });
+
+  afterEach(() => jest.restoreAllMocks());
 
   function createComponent() {
     fixture = TestBed.createComponent(StyleSelectorComponent);
@@ -97,7 +101,7 @@ describe('StyleSelectorComponent', () => {
   describe('onStyleSelectionChanged', () => {
     it('should emit styleSelectionChanged event', () => {
       createComponent();
-      spyOn(component.styleSelectionChanged, 'emit');
+      jest.spyOn(component.styleSelectionChanged, 'emit');
       component.onStyleSelectionChanged(<any>{ id: 'style1' });
       expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
     });
@@ -105,7 +109,7 @@ describe('StyleSelectorComponent', () => {
     it('should lose focus from the input when style selected', () => {
       createComponent();
 
-      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      component.searchField = { nativeElement: { blur: jest.fn() } };
       component.onStyleSelectionChanged({ id: 'style-id' } as Style);
 
       expect(component.searchField.nativeElement.blur).toHaveBeenCalled();
@@ -114,8 +118,8 @@ describe('StyleSelectorComponent', () => {
     it('should NOT emit styleSelectionChanged event and NOT lose focus from input when event is not instance of style', () => {
       createComponent();
 
-      spyOn(component.styleSelectionChanged, 'emit');
-      component.searchField = { nativeElement: { blur: jasmine.createSpy() } };
+      jest.spyOn(component.styleSelectionChanged, 'emit');
+      component.searchField = { nativeElement: { blur: jest.fn() } };
       component.onStyleSelectionChanged({} as any);
 
       expect(component.styleSelectionChanged.emit).not.toHaveBeenCalled();
@@ -124,7 +128,7 @@ describe('StyleSelectorComponent', () => {
   });
 
   it('should call onManageStyleClicked', () => {
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
 
     createComponent();
     component.onManageStyleClicked();
@@ -140,7 +144,7 @@ describe('StyleSelectorComponent', () => {
     stylesFacade.jobStyles$ = of(JOB_STYLES_MOCK);
 
     createComponent();
-    const styleSpy = spyOn(component.styleComponent, 'open');
+    const styleSpy = jest.spyOn(component.styleComponent, 'open');
     component.openStyleSelector();
     fixture.detectChanges();
 
@@ -149,7 +153,7 @@ describe('StyleSelectorComponent', () => {
 
   it('onStyleClosed() should blur styleComponent', () => {
     createComponent();
-    const styleSpy = spyOn(component.styleComponent, 'blur');
+    const styleSpy = jest.spyOn(component.styleComponent, 'blur');
     component.onStyleClosed();
     fixture.detectChanges();
 
@@ -213,7 +217,7 @@ describe('StyleSelectorComponent', () => {
 
     it('should call stopPropagation on changeFilter (filter input)', () => {
       const event = { stopPropagation: () => {} } as MouseEvent;
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'stopPropagation');
 
       createComponent();
 

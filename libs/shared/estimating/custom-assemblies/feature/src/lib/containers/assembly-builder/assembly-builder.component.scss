@@ -7,8 +7,13 @@
   .navigation-breadcrumbs {
     height: 35px;
   }
+  
+  //Fixed width to prevent overflowing over the buttons
+  .breadcrumbs{
+    width: calc(80%);
+  }
 
-  //use default cursor and don't underline text because the breadcrumb folders are not navigable.
+  //use default cursor and don't underline text because the breadcrumb lists are not navigable.
   .breadcrumb-inactive {
     display: flex;
     cursor: default !important;
@@ -18,6 +23,20 @@
       }
     }
   }
+
+  .breadcrumb {
+    //Prevent overflowing only for the last breadcrumb
+    &:has(.breadcrumb-active) {
+      overflow: hidden;
+    }
+
+    &-active {
+      overflow: hidden; //Required for text-overflow: ellipsis to work
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
 
   .breadcrumb-ellipsis-item:hover {
     cursor: default !important;

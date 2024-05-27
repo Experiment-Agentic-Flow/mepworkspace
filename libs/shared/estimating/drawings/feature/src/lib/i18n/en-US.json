@@ -57,6 +57,18 @@
       "feet": "Feet"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawing": "Version Drawings",
+    "selectThe": "Select the ",
+    "currentDrawingVersions": "current drawing versions",
+    "beReplaced": " that will be replaced.",
+    "drawingName": "Drawing Name",
+    "versionText": "Version",
+    "uploaded": "Uploaded",
+    "drawingsSelected": "drawings selected",
+    "cancel": "Cancel",
+    "continue": "Continue"
+  },
   "noDrawingList": {
     "title": "There are no drawings to display!",
     "messageAddDrawings": "Click Add Drawings to add your first drawing to this list.",
@@ -73,6 +85,7 @@
     "showPreviousVersions": "Show Previous Versions",
     "hidePreviousVersions": "Hide Previous Versions",
     "uploadDrawing": "Upload Drawing",
+    "hideAddedDrawings": "Hide added drawings",
     "addDrawings": "Add Drawings",
     "addDrawingsModalTitle": "Add Drawings",
     "addFromFile": "Document Manager",
