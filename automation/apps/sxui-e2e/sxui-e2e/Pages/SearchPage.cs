@@ -15,16 +15,17 @@ namespace sxui_e2e.Pages
     private By _buttonSearch = By.Id("btnSearch");
     private By _gridCheckBox = By.CssSelector(".dx-checkbox-icon");
     private By _inputSearch = By.Id("contentSearchInput");
+    private By _modalAddItemBOMDropdown = By.CssSelector("[role='listbox'].scroll-host [role='option']");
     private By _modalAddItemsDropDownBoxProjects = By.Id("dropDownAssignToProject");
     private By _modalAddNewBOMButtonAdd = By.Id("addNewBomSubmitBtn");
     private By _modalAddNewBOMDescription = By.Id("bomDescription");
     private By _modalAddNewBOMName = By.Id("newBomName");
     private By _modalAddNewBOMPopup = By.Id("addNewBomPopupContainer");
+    private By _modalButtonAddItem = By.Id("addItemsToBomSubmitBtn");
     private By _modalButtonAddNewBOM = By.Id("buttonCreateNewBOMOption");
     private By _modalDropDownBOMSelection = By.Id("bomSelectionDropdown");
     private By _modalDropDownButtonProjects = By.CssSelector(".dx-dropdowneditor-button");
     private By _modalDropDownProjects = By.CssSelector(".project-item");
-
     #endregion By Locators
 
     #region Methods
@@ -39,7 +40,11 @@ namespace sxui_e2e.Pages
 
     public void ClickGridCheckBox(int index) => ActionsHelper.Click(_gridCheckBox, index: index);
 
+    public void ClickModalAddButton() => ActionsHelper.Click(_modalButtonAddItem);
+
     public void ClickSearchButton() => ActionsHelper.Click(_buttonSearch);
+
+    public void EnterBomName(string bomName) => ActionsHelper.ClickOnEqualText(_modalAddItemBOMDropdown, bomName);
 
     public void EnterNewBomDescription(string description) => ActionsHelper.SendKeys(_modalAddNewBOMDescription, description);
 
@@ -52,6 +57,12 @@ namespace sxui_e2e.Pages
     }
 
     public void EnterSearchData(string data) => ActionsHelper.SendKeys(_inputSearch, data);
+
+    public void SelectExistingBom(string data)
+    {
+      ActionsHelper.Click(_modalDropDownButtonProjects);
+      ActionsHelper.ClickOnEqualText(_modalDropDownProjects, data);
+    }
 
     public void WaitUntilAddNewBomAddButtonClickable() => WaitHelper.WaitUntilElementIsClickable(_modalAddNewBOMButtonAdd);
 

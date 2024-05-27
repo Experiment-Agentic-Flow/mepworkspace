@@ -76,16 +76,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Move
     [Then(@"the estimator validates the updated lengths for both groups")]
     public void ThenTheEstimatorValidatesTheUpdatedLengthsForBothGroups()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-      int[] xyCoords1 =
- {
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-      };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      int[] xyCoords = { 85, 85 };
+      int[] xyCoords1 = { 200, 85 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _assertHelper.MovedLinkedLengthAssertHelper(_expectedMoveLinkedLengthData1);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords1);
       _assertHelper.MovedLinkedLengthAssertHelper(_expectedMoveLinkedLengthData2);
     }
 
@@ -99,11 +94,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Move
 
     private void BoxInAndMoveLinkedLengthGroups()
     {
-      int[] xyCoords = { 135, 65, 210, 110, };
-      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      int[] xyCoords = { 150, 85, 150, 200 };
+      int[] xyCoords1 = { 250, 85, 250, 200 };
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords1);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords1);
     }
 
     private void DrawTwoLinkedAnnotationGroups()

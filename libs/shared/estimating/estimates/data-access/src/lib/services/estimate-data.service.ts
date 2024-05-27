@@ -64,10 +64,10 @@ export class EstimateDataService {
   }
 
   createEstimateJob(
-    templateEstimateId: string,
     estimate: Estimate,
     isNewProject: boolean,
-    projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string }
+    projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string
   ): Observable<any> {
     const request = {
       isNewProject: isNewProject,
