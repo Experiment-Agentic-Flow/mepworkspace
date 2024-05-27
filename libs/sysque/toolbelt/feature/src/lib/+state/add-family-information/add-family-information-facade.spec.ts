@@ -119,9 +119,6 @@ describe('AddFamilyInformationFacade', () => {
   });
 
   it('should dispatch ClickedToOpenProjectData action when onClickedToOpenProjectData is called', () => {
-    const routePath = 'test-route';
-    const width = 100;
-    const height = 200;
     const spy = jest.spyOn(store, 'dispatch');
 
     facade.onClickedToOpenProjectData();

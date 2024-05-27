@@ -105,7 +105,7 @@ describe('ProjectDataComponent', () => {
     getProjectParametersFromStorage: jest.fn().mockReturnValue({"updatedProjectParameters":[item],"name":"test"}),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
-    onModifyMenuItemClick: jest.fn(),
+    sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
     changeDialogDimensions: jest.fn(),
     closeWindow: jest.fn(),
@@ -922,14 +922,14 @@ describe('ProjectDataComponent', () => {
       index: 0,
     };
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-    const onModifyMenuItemClickSpy = jest.spyOn(mockFacade, 'onModifyMenuItemClick');
+    const sendPopupRoutingActionSpy = jest.spyOn(mockFacade, 'sendPopupRoutingAction');
     // Act
     component.modifyProjectParameterSizesData(projectDataItem);
 
     // Assert
     expect(component.warningMessage).toBe('');
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, [projectDataItem]);
-    expect(onModifyMenuItemClickSpy).toHaveBeenCalledWith('dialog/assign-project-data', 520, 580);
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith('Assign Project');
   });
 
   it('should remove the storage event listener', () => {

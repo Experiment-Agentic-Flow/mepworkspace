@@ -28,7 +28,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
   constructor(
     public projectDataService: ProjectDataService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler, private store: Store
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private store: Store
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
@@ -69,30 +70,19 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
   }
 
-  /**
-   * Handles the click event when the modify menu item is clicked.
-   *
-   * @param dialogRoute - The route of the dialog to open.
-   * @param height - The height of the dialog.
-   * @param width - The width of the dialog.
-   */
-  public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
-    this.projectDataService.onModifyMenuItemClick(dialogRoute, height, width);
-  }
-
-  public closeWindow(): void {
-    this.projectDataService.onCloseWindow();
-  }
-
-  public onClickedToOpenOtherWindow(dialogRoute:string): void {
+  public sendPopupRoutingAction(route: string): void {
     let sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig,dialogRoute );
+    createDialog(sysquePopupConfig, route);
     this.store.dispatch(
       sendPopupRoutingAction({
-        route: dialogRoute,
+        route: route,
         width: sysquePopupConfig.width,
         height: sysquePopupConfig.height,
       })
     );
+  }
+
+  public closeWindow(): void {
+    this.projectDataService.onCloseWindow();
   }
 }
