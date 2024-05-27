@@ -79,5 +79,15 @@
          "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
          "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
         }
+    },
+
+    "cpc" : {
+        "separateConductor": "Separate Conductor",
+        "sheathedConductor": "Sheathed Conductor",
+        "armouredConductor": "Armoured Conductor",
+        "integralConductor": "Integral Conductor",
+        "earthConductor": "Earth Conductor",
+        "metallicConduitConductor": "Metallic Conduit Conductor",
+        "metallicTrunkingConductor": "Metallic Trunking Conductor"
     }
 }
