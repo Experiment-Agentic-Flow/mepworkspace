@@ -11,7 +11,7 @@ import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
-import { GlobalConstants, dialogMap } from '../../../constants/global-constants';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-project-data',
@@ -257,9 +257,10 @@ export class ProjectDataComponent implements OnInit {
     if (projectParameter.name === '') {
       this.facade.changeDialogDimensions(650);
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-    } else {      
+    } else {
+      this.selectedParameter = projectParameter.name;
       this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, [projectParameter]);
-      this.facade.onClickedToOpenOtherWindow(GlobalConstants.ASSIGN_PROJECT_DIALOG);
+      this.facade.sendPopupRoutingAction(GlobalConstants.ASSIGN_PROJECT_DIALOG);
     }
   }
 
@@ -384,7 +385,7 @@ export class ProjectDataComponent implements OnInit {
   }
 
   addNewProjectParameter(): void {
-    this.facade.onClickedToOpenOtherWindow(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
+    this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
   }
 
   //#end region
@@ -456,7 +457,7 @@ export class ProjectDataComponent implements OnInit {
         this.projectParameterList[index].lstSizes = [];
       }
     }
-  } 
+  }
 
   /**
    * Returns an array of duplicate `Param` objects based on the `name` property.
