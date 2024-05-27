@@ -70,7 +70,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
   }
 
-  public sendPopupRoutingAction(route: string) {
+  public sendPopupRoutingAction(route: string): void {
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, route);
     this.store.dispatch(
