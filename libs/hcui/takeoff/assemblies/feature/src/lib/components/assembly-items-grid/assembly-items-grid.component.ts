@@ -71,10 +71,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
         this.isInLinkingMode = takeoff.isLinked;
       });
+
+      this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
+        this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+        this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+        this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
+      });
   }
 
   ngOnInit() {
-    
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
@@ -100,27 +105,18 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.setupGridOptions();
 
     combineLatest([
-      this.licenseFacade.featureFlagData$,
       this.assemblyItemsFacade.assemblyItems$, 
       this.assemblyFacade.assemblyType$, 
       this.coreTakeoffFacade.activeTakeoff$,
     ]).pipe(      
       takeUntil(this.unsubscribe$))
-      .subscribe(([
-        featureFlagData,
-        items, 
-        assemblyType, 
-        activeTakeoff,
-      ]) => {
-        this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-        this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-        this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
-        this.initReadOnly(activeTakeoff.isLinked);
+      .subscribe(([items, assemblyType, activeTakeoff]) => {
+      this.initReadOnly(activeTakeoff.isLinked);
 
-        this.initFromAssemblyType(assemblyType);
-        this.initFromAssemblyItems(items);
+      this.initFromAssemblyType(assemblyType);
+      this.initFromAssemblyItems(items);
 
-        this.selectedRow.next(undefined);  // initally no row is selected
+      this.selectedRow.next(undefined);  // initially no row is selected
       });
   }
 
