@@ -1,7 +1,13 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { Customer, License, LicenseType, LicenseV4Using, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import {
+  Customer,
+  License,
+  LicenseType,
+  LicenseV4Using,
+  TrimbleLicense,
+} from '@hcworkspace/shared/platform/mep-license/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
@@ -23,8 +29,8 @@ describe('LicenseService', () => {
     get allLogs$() {
       return;
     },
-    loadUserLogs() { },
-    saveLog(op, msg) { },
+    loadUserLogs() {},
+    saveLog(op, msg) {},
   };
 
   beforeEach(() => {
@@ -100,7 +106,7 @@ describe('LicenseService', () => {
           const config = TestBed.inject(MepLicenseConfig);
           config.useLicenseV4 = testInput.useLicenseV4;
           const service: LicenseService = TestBed.inject(LicenseService);
-          const mapCustomerResponseToCustomerModelSpy = spyOn(service, 'mapCustomerResponseToCustomerModel');
+          const mapCustomerResponseToCustomerModelSpy = jest.spyOn(service, 'mapCustomerResponseToCustomerModel');
 
           const feature = { coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed };
           service.getCustomerData(feature, testInput.isEmsV4FeatureFlag).subscribe();
@@ -108,13 +114,13 @@ describe('LicenseService', () => {
           const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
           const testRequest = httpTestingController.expectOne(
             testInput.licenseURI +
-            `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+              `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
           );
-          testRequest.flush([<any>{accountId: '112'}]);
+          testRequest.flush([<any>{ accountId: '112' }]);
           expect(testRequest.request.method).toEqual('GET');
           expect(testRequest.request.url).toEqual(
             testInput.licenseURI +
-            `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
+              `/account?feature=${configStub.features[0].coreFeature}&licenseType=${configStub.features[0].licenseType}`
           );
           expect(mapCustomerResponseToCustomerModelSpy).toHaveBeenCalledTimes(1);
         });
@@ -128,9 +134,9 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1', feature: 'FEA-MEP-POOL' },
       ];
 
-      const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(customers));
+      const spy = jest.spyOn(service as any, 'getCustomerData').mockReturnValue(of(customers));
 
-      spyOn(service as any, 'getCustomers').and.callThrough();
+      jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
         expect(data.length).toEqual(2);
       });
@@ -143,9 +149,9 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1' },
       ];
 
-      let spy = spyOn(service as any, 'getCustomerData').and.returnValue(throwError('error'));
+      let spy = jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
 
-      spyOn(service as any, 'getCustomers').and.callThrough();
+      jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
         expect(data.length).toEqual(0);
       });
@@ -216,7 +222,7 @@ describe('LicenseService', () => {
             userId: '',
             email: '',
           };
-          const mapLicenseToTrimbleLicenseSpy = spyOn(service, 'mapLicenseToTrimbleLicense');
+          const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
 
           service.checkoutLicense(license, testInput.isEmsV4FeatureFlag).subscribe();
 
@@ -227,48 +233,44 @@ describe('LicenseService', () => {
           expect(testRequest.request.body).toEqual(license);
           expect(mapLicenseToTrimbleLicenseSpy).toHaveBeenCalledTimes(1);
         });
+      }
+    );
+
+    [LicenseType.EmsNamed, LicenseType.EmsPooled].forEach((licenseType: LicenseType) => {
+      it(`should checkout a license by calling License with set licenseType ${licenseType}`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.useLicenseV4 = LicenseV4Using.On;
+        const service: LicenseService = TestBed.inject(LicenseService);
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const date = new Date();
+
+        const license: License = {
+          licenseType: licenseType,
+          customerId: 'CUSTOMER-1',
+          feature: 'TEST-CORE-FEATURE',
+          userId: '',
+          email: '',
+        };
+
+        const responseLicense: TrimbleLicense = {
+          id: 'test',
+          accountName: 'test',
+          features: [],
+          accountId: 'test',
+          uuid: 'test',
+          expires: date,
+          productSku: '',
+        };
+
+        const emissions = [];
+        service.checkoutLicense(license, true).subscribe((license) => {
+          emissions.push(license);
+        });
+        const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
+        testRequest.flush(responseLicense);
+        expect(emissions[0].licenseType).toEqual(licenseType);
       });
-
-      [
-        LicenseType.EmsNamed,
-        LicenseType.EmsPooled,
-      ].forEach(
-        (licenseType: LicenseType) => {
-          it(`should checkout a license by calling License with set licenseType ${licenseType}`, () => {
-            const config = TestBed.inject(MepLicenseConfig);
-            config.useLicenseV4 = LicenseV4Using.On;
-            const service: LicenseService = TestBed.inject(LicenseService);
-            const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-            const date = new Date();
-
-            const license: License = {
-              licenseType: licenseType,
-              customerId: 'CUSTOMER-1',
-              feature: 'TEST-CORE-FEATURE',
-              userId: '',
-              email: '',
-            };
-
-            const responseLicense: TrimbleLicense = {
-              id: 'test',
-              accountName: 'test',
-              features: [],
-              accountId: 'test',
-              uuid: 'test',
-              expires: date,
-              productSku: '',
-            };
-
-            const emissions = [];
-            service.checkoutLicense(license, true).subscribe((license) => {
-              emissions.push(license);
-            });
-            const testRequest = httpTestingController.expectOne(configStub.licenseURIv4 + `/license`);
-            testRequest.flush(responseLicense);
-            expect(emissions[0].licenseType).toEqual(licenseType);
-          });
-        }
-      );
+    });
   });
 
   describe('renewLicense', () => {
@@ -336,7 +338,8 @@ describe('LicenseService', () => {
           expect(testRequest.request.url).toEqual(testInput.licenseURI + `/license/renew`);
           expect(testRequest.request.body).toEqual({ licenseId });
         });
-      });
+      }
+    );
   });
 
   describe('deleteLicense', () => {
@@ -403,7 +406,8 @@ describe('LicenseService', () => {
           expect(testRequest.request.method).toEqual('DELETE');
           expect(testRequest.request.url).toEqual(testInput.licenseURI + `/license/` + licenseId);
         });
-      });
+      }
+    );
   });
 
   it('mapCustomerResponseToCustomerModel should map corectly to the model', () => {
