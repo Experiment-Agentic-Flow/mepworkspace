@@ -5,7 +5,7 @@
 
       <div class="order-items-title">
 
-        <div class="tab-wrapper" (click)="changeOrderItemsActive()">
+        <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': orderItemsActive}" (click)="changeOrderItemsActive(!orderItemsActive)">
           <div *ngIf="!isSubmitted" class="tab-circle" [ngClass]="{'tab-circle-active': orderItemsActive}">1</div>
           <div id="orderItemsTitle"
                class="order-items-title-text"
@@ -16,7 +16,7 @@
 
         <div class="horizontal-splitter" *ngIf="!isSubmitted"></div>
 
-        <div class="tab-wrapper" *ngIf="!isSubmitted" (click)="changeOrderItemsActive()">
+        <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': !orderItemsActive}" *ngIf="!isSubmitted" (click)="changeOrderItemsActive(orderItemsActive)">
           <div class="tab-circle" [ngClass]="{'tab-circle-active': !orderItemsActive}">2</div>
           <div id="addressDetails"
                class="order-items-title-text"

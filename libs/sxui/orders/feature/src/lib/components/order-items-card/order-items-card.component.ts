@@ -117,8 +117,10 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
       this.saveOrderBtnClick.emit();
     }
 
-    changeOrderItemsActive() {
-      this.orderItemsActive = !this.orderItemsActive;
+    changeOrderItemsActive(active: boolean) {
+      if (active) {
+        this.orderItemsActive = !this.orderItemsActive;
+      }
     }
 
     syncOrderEvent() {
