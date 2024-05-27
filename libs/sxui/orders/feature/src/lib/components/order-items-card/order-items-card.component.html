@@ -1,9 +1,30 @@
-<div class="order-items-card" id="orderItemsCard" *transloco="let t; read: translationBaseSelector">
+<div class="order-items-card" id="orderItemsCard" [ngClass]="{'order-items-card-submitted': isSubmitted}" *transloco="let t; read: translationBaseSelector">
   <div class="order-items" id="orderItems">
 
     <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
-      <div class="order-items-title" id="orderItemsTitle">
-        {{ t('orderTitle') }} ({{ orderLines?.length }})
+
+      <div class="order-items-title">
+
+        <div class="tab-wrapper" (click)="changeOrderItemsActive()">
+          <div *ngIf="!isSubmitted" class="tab-circle" [ngClass]="{'tab-circle-active': orderItemsActive}">1</div>
+          <div id="orderItemsTitle"
+               class="order-items-title-text"
+               [ngClass]="{'order-items-title-text-active': !isSubmitted && orderItemsActive}">
+            {{ t('orderTitle') }} ({{ orderLines?.length }})
+          </div>
+        </div>
+
+        <div class="horizontal-splitter" *ngIf="!isSubmitted"></div>
+
+        <div class="tab-wrapper" *ngIf="!isSubmitted" (click)="changeOrderItemsActive()">
+          <div class="tab-circle" [ngClass]="{'tab-circle-active': !orderItemsActive}">2</div>
+          <div id="addressDetails"
+               class="order-items-title-text"
+               [ngClass]="{'order-items-title-text-active': !isSubmitted && !orderItemsActive}">
+            {{ t('addressDetails') }}
+          </div>
+        </div>
+
       </div>
       <div class="vertical-divider"></div>
       <div class="order-items-erp-sync" id="orderItemsErpSync">

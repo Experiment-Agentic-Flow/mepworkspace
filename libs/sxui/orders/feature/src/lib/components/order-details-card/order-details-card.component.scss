@@ -85,8 +85,11 @@
     }
 
     .pair-wrapper {
-      border-bottom: 1px solid $col_neutral_gray_1;
       min-height: 70px;
+    }
+
+    .pair-wrapper-border {
+      border-bottom: 1px solid $col_neutral_gray_1;
     }
 
     #internalNotesWrapper, #contactEmailWrapper {

@@ -19,6 +19,7 @@ import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
   @Input() order: OrderResponse = <OrderResponse>{};
+  @Input() isSubmitted: boolean;
   @Input() relationships: RelationshipResponse[] = [];
   @Input() vendorCode: string;
   @Input() erpJobCode: string;
