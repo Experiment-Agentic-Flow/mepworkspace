@@ -413,6 +413,15 @@ export class GlobalConstants {
   public static ProcessEnabled: string = 'Processing Enabled';
   public static Left: string = 'Left';
   public static Right: string = 'Right';
+  public static LadderCableTray: string = 'Ladder Cable Tray';
+  public static WireMeshCableTray: string = 'Wire Mesh Cable Tray';
+  public static ChannelCableTray: string = 'Channel Cable Tray';
+  public static BusWay: string = 'BusWay';
+  public static WireWay: string = 'WireWay';
+  public static CableTray: string = 'Cable Trays';
+  public static Conduits: string = 'Conduits';
+  public static CableTrayFittings: string = 'Cable Tray Fittings';
+  public static ConduitFittings: string = 'Conduit Fittings';
 
   //Keys for right click menu options
   public static DownloadLatestFitting: string = 'download latest fitting';
