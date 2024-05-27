@@ -23,9 +23,10 @@ export class CompanyWbsTagsResolver {
       this.wbsFacade.allWbsReferenceData$,
       this.wbsStateService.companySettings$,
       this.wbsStateService.featureProFixedWBS$,
+      this.wbsStateService.featureEstimateLevelWBS$,
     ])
       .pipe(take(1))
-      .subscribe(([categoryInfo, allWbsReferenceData, companySettings, featureProFixedWBS]) => {
+      .subscribe(([categoryInfo, allWbsReferenceData, companySettings, featureProFixedWBS, featureEstimateLevelWBS]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [
           {
             forestId: categoryInfo.forestId,
@@ -39,6 +40,7 @@ export class CompanyWbsTagsResolver {
           categoryInfo.industry == DiscriminatorIndustry.Mechanical &&
           (categoryInfo.treeName === 'WorkBreakdown2' || categoryInfo.treeName === 'WorkBreakdown')
         ) {
+          if(!featureEstimateLevelWBS) {
           const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
           const systemWbsReferenceDataTree = allWbsReferenceData.find(
             (data) =>
@@ -52,7 +54,20 @@ export class CompanyWbsTagsResolver {
             treeId: systemWbsReferenceDataTree.treeId,
             deletedNodes: false,
           });
+        } else {
+          const systemWbsReferenceDataTree = allWbsReferenceData.find(
+            (data) =>
+              data.region === companySettings.region &&
+              data.industry === categoryInfo.industry &&
+              data.treeName === categoryInfo.treeName
+          );
+          treeInformationList.push({
+            forestId: systemWbsReferenceDataTree.forestId,
+            treeId: systemWbsReferenceDataTree.treeId,
+            deletedNodes: false,
+          });
         }
+      }
 
         this.wbsFacade.loadNodes(treeInformationList);
       });

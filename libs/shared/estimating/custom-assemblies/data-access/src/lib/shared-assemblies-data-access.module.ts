@@ -1,13 +1,13 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
 import { AssembliesService } from './services/assemblies.service';
-import { AssembliesConfig } from './config/assemblies.config';
 import { AssembliesFacade } from './+state/assemblies.facade';
 import { AssembliesEffects } from './+state/assemblies.effects';
 import * as fromAssemblies from './+state/assemblies.reducer';
+import { ContentListManagerService } from './services/content-list-manager.service';
 
 @NgModule({
   imports: [
@@ -17,13 +17,10 @@ import * as fromAssemblies from './+state/assemblies.reducer';
     }),
     EffectsModule.forFeature([AssembliesEffects]),
   ],
-  providers: [AssembliesService, AssembliesFacade],
+  providers: [
+    AssembliesService, 
+    AssembliesFacade,
+    ContentListManagerService
+  ],
 })
-export class SharedAssembliesDataAccessModule {
-  static forRoot(config: AssembliesConfig): ModuleWithProviders<SharedAssembliesDataAccessModule> {
-    return {
-      ngModule: SharedAssembliesDataAccessModule,
-      providers: [{ provide: AssembliesConfig, useValue: config }],
-    };
-  }
-}
+export class SharedAssembliesDataAccessModule {}

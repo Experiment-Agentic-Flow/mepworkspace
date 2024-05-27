@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output} from '@angular/core';
 import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
 import { CableTrayComponent } from './cable-tray/cable-tray.component';
-import { ConduitSettingsComponent } from './conduit-settings/conduit-settings.component';
+import { ConduitSettingsComponent } from './conduit-settings';
 import { IAnnotationSettingsInterface } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface";
 import { IAnnotationSettingsFacade, ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Observable, Subscription } from 'rxjs';

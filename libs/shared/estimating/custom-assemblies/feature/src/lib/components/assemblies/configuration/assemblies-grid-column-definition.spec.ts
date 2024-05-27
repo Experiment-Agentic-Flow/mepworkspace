@@ -18,7 +18,7 @@ describe('AssembliesGridColumnDefinition', () => {
       {
         propertyName: 'description',
         expected: {
-          dataField: 'assetName',
+          dataField: 'description',
           caption: 'caption',
           allowSorting: false,
           allowFiltering: false,
@@ -28,7 +28,7 @@ describe('AssembliesGridColumnDefinition', () => {
       {
         propertyName: 'creationDate',
         expected: {
-          dataField: 'createdDate',
+          dataField: 'created',
           caption: 'caption',
           cssClass: 'read-only-cell',
           allowSorting: false,
@@ -39,7 +39,7 @@ describe('AssembliesGridColumnDefinition', () => {
       {
         propertyName: 'modificationDate',
         expected: {
-          dataField: 'modifiedDate',
+          dataField: 'modified',
           cssClass: 'read-only-cell',
           caption: 'caption',
           allowResizing: false,

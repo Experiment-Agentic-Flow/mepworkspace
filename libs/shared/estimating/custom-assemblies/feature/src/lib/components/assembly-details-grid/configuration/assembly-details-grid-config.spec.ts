@@ -15,8 +15,17 @@ describe('AssemblyDetailsGridConfig', () => {
       base: {
         dataField: 'base',
       },
+      baseOld: {
+        dataField: 'base',
+      },
       quantity: {
-        dataField: 'quantity.value',
+        dataField: 'quantity',
+      },
+      quantityOld: {
+        dataField: 'quantity',
+      },
+      frequency: {
+        dataField: 'frequency',
       },
     })
 
@@ -30,12 +39,22 @@ describe('AssemblyDetailsGridConfig', () => {
   });
 
   it('should provide the right columns to the grid', () => {
-    const dataFields = ['itemDescription', 'size', 'base', 'quantity.value'];
+    const dataFields = ['itemDescription', 'size', 'base', 'quantity'];
     const config = TestBed.inject(AssemblyDetailsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should provide the right columns to the new grid', () => {
+    const dataFields = ['itemDescription', 'size', 'base', 'quantity', 'frequency'];
+    const config = TestBed.inject(AssemblyDetailsGridConfig);
+
+    expect(config.optionsNew.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.optionsNew.columns[index].dataField).toEqual(dataField);
     });
   });
 

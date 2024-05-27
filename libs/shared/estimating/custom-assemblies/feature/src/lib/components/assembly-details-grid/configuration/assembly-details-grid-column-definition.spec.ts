@@ -1,23 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService} from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
-import { MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyDetailsGridColumnDefinition', () => {
   beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      access3DViewer$: EMPTY,
-    });
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         AssemblyDetailsGridColumnDefinition,
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -51,26 +43,39 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       {
         propertyName: 'base',
         expected: {
-          dataField: 'base',
+          dataField: 'calculationBase',
           caption: 'caption',
-          cssClass: 'read-only-cell',
           allowSorting: false,
           allowResizing: false,
           allowSearch: false,
           allowFiltering: false,
+          allowEditing: true,
           width: 100,
         },
       },
       {
         propertyName: 'quantity',
         expected: {
-          dataField: 'quantity.value',
+          dataField: 'quantity',
           caption: 'caption',
           allowResizing: false,
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
-          editorOptions: { format: '#0.00', step: 0, showClearButton: true },
+          editorOptions: { format: '#0.00', step: 0},
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'frequency',
+        expected: {
+          dataField: 'frequency',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0.01},
           width: 90,
         },
       },
@@ -117,91 +122,10 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
       });
     });
 
-    it('should validate quantity when measureType is Count, hasMateria3DImage on true and access3DViewer$ is true', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
-    it('should validate quantity and return false when measureType is Count  hasMateria3DImage is true and current value lower than the initial one', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 8,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 10, value: 10 },
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeFalsy();
-    });
-
-    it('should validate quantity and return true when measureType is not Count', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Length,
-          hasMateria3DImage: true,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
-    it('should validate quantity and return true when hasMateria3DImage is false', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'caption';
-      };
-      const eventArg = {
-        value: 9,
-        data: {
-          measureType: MeasureType.Count,
-          hasMateria3DImage: false,
-          quantity: { oldValue: 1, value: 1 },
-        },
-      };
-
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
-      const result = definitions.validateQuantityForCountWith3D(eventArg);
-      expect(result).toBeTruthy();
-    });
-
     [
-      {expected: false, value: 10.23, measureType: MeasureType.Count},
-      {expected: true, value: 10, measureType: MeasureType.Count},
-      {expected: true, value: 10.23, measureType: MeasureType.Length},
+      {expected: false, value: 10.23, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10.23, calculationBaseType: CalculationBaseType.Length},
     ].forEach((testCase) =>
       it("should validate quantity for count items", () => {
         const transloco = TestBed.inject(TranslocoService);
@@ -212,8 +136,8 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         const eventArg= {
           value: testCase.value,
           data: {
-            measureType: testCase.measureType,
-            quantity: { oldValue: 1, value: 1 },
+            calculationBase: testCase.calculationBaseType,
+            quantity: 1,
           }
         }
 
@@ -222,18 +146,86 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expect(result).toEqual(testCase.expected);
       })
     );
+  });
 
-    it('should added validation "validateQuantityForCountWith3D" when access3DViewer is true', () => {
+  describe('validateBase', () => {
+    const expectedBases = [
+      {
+        baseKey: 'Count',
+        baseTranslation: 'Count',
+      },
+      {
+        baseKey: 'Length',
+        baseTranslation: 'Length',
+      },
+      {
+        baseKey: 'Absolute',
+        baseTranslation: 'Absolute',
+      },
+    ];
+
+    let getCorrectStrings = (text: string) => {
+      if (text === 'assemblies.assemblyDetailsGrid.count') {
+        return <any>'Count';
+      }
+      if (text === 'assemblies.assemblyDetailsGrid.length') {
+        return <any>'Length';
+      }
+      if (text === 'assemblies.assemblyDetailsGrid.absolute') {
+        return <any>'Absolute';
+      }
+    }
+
+    [
+      {
+        base: "Count",
+        text: 'Count',
+      },
+      {
+        base: 'Length',
+        text: 'Length',
+      },
+      {
+        base: 'Absolute',
+        text: 'Absolute',
+      },
+      {
+        base: 'Dummy',
+        text: 'Count',
+      },
+    ].forEach((testCase) => {
+      it('baseCalculateDisplayValue should return the translated value for base column', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.text);
+
+        const assemblyItem = {
+          calculationBase: testCase.base,
+        };
+
+        const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+
+        expect(assemblyGridDefinition.baseCalculateDisplayValue(assemblyItem)).toEqual(testCase.text);
+      });
+    });
+
+    it('should show the values for base column', () => {
+
       const transloco = TestBed.inject(TranslocoService);
-      jest.spyOn(transloco, 'translate').mockReturnValue('assembly3DQuantityMessage');
+      transloco.translate = getCorrectStrings;
 
-      const stateService = TestBed.inject(StateService);
-      stateService.access3DViewer$ = of(true);
+      const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = gridConfigFactory.getBaseValues();
 
-      const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      expect(result).toEqual(expectedBases);
+    });
 
-      expect(definitions.quantity.validationRules.length).toBe(3);
-      expect(definitions.quantity.validationRules[2].message).toEqual('assembly3DQuantityMessage');
+    it('should lookup the values for base column', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = getCorrectStrings;
+      const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
+
+      expect(result).toEqual(expectedBases);
     });
   });
 });

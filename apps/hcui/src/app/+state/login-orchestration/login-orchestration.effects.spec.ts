@@ -22,7 +22,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -311,11 +310,10 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abcd)', {
+          hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
             b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            d: AssembliesActions.createFolderStructure(),
           })
         );
       });
@@ -391,11 +389,10 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abcd)', {
+          hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
             b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            d: AssembliesActions.createFolderStructure(),
           })
         );
       });
