@@ -69,6 +69,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
     orderItemsActive: boolean = true;
+    steps: any;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -98,11 +99,29 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
                     this.initializeERPStatus(order);
                 }
                 this.setupColumnPickerHeight();
+                this.steps = this.getSteps();
             });
     }
 
     ngOnDestroy() {
         this.unsubscribe$.next();
+    }
+
+    getSteps() {
+      return [
+        {
+          active: this.orderItemsActive,
+          num: 1,
+          text: this.translocoService.translate(`${this.translationBaseSelector}.orderTitle`) + '(' + this.orderLines?.length + ')',
+          splitter: true
+        },
+        {
+          active: !this.orderItemsActive,
+          num: 2,
+          text: this.translocoService.translate(`${this.translationBaseSelector}.addressDetails`),
+        },
+
+      ];
     }
 
     setupColumnPickerHeight() {

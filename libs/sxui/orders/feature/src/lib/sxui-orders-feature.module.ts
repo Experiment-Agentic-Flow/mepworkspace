@@ -48,6 +48,7 @@ import { OrderItemsCardComponent } from "./components/order-items-card/order-ite
 import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
 import { ShowMoreComponent } from "./components/show-more/show-more.component";
 import { SyncChangesComponent } from "./components/sync-changes-component/sync-changes.component";
+import { StepperComponent } from "./components/stepper/stepper.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -128,6 +129,7 @@ export const ordersFeatureRoutes: Route[] = [
     ComponentNameCellTemplateComponent,
     ShowMoreComponent,
     SyncChangesComponent,
+    StepperComponent,
   ],
   exports: [
     OrderListGridComponent,

@@ -2,29 +2,16 @@
   <div class="order-items" id="orderItems">
 
     <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
-
       <div class="order-items-title">
-
-        <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': orderItemsActive}" (click)="changeOrderItemsActive(!orderItemsActive)">
-          <div *ngIf="!isSubmitted" class="tab-circle" [ngClass]="{'tab-circle-active': orderItemsActive}">1</div>
+        <ng-container *ngIf="isSubmitted">
           <div id="orderItemsTitle"
-               class="order-items-title-text"
-               [ngClass]="{'order-items-title-text-active': !isSubmitted && orderItemsActive}">
+               class="order-items-title-text">
             {{ t('orderTitle') }} ({{ orderLines?.length }})
           </div>
-        </div>
-
-        <div class="horizontal-splitter" *ngIf="!isSubmitted"></div>
-
-        <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': !orderItemsActive}" *ngIf="!isSubmitted" (click)="changeOrderItemsActive(orderItemsActive)">
-          <div class="tab-circle" [ngClass]="{'tab-circle-active': !orderItemsActive}">2</div>
-          <div id="addressDetails"
-               class="order-items-title-text"
-               [ngClass]="{'order-items-title-text-active': !isSubmitted && !orderItemsActive}">
-            {{ t('addressDetails') }}
-          </div>
-        </div>
-
+        </ng-container>
+        <ng-container *ngIf="!isSubmitted">
+          <mep-stepper [steps]="steps"></mep-stepper>
+        </ng-container>
       </div>
       <div class="vertical-divider"></div>
       <div class="order-items-erp-sync" id="orderItemsErpSync">
