@@ -1,1 +1,17 @@
-<p>cable-cpc works!</p>
+<ng-container *ngIf="(cpc$ | async) as cpc">
+    <ng-container *ngIf="cpc != null && cpc != undefined">
+        <div style="display: flex; flex-direction: column;">
+            <div style="display: flex; flex-direction: row;">
+                <mep-cable-sheathed-cpc></mep-cable-sheathed-cpc>
+                <mep-cable-armoured-cpc></mep-cable-armoured-cpc>
+                <mep-cable-earth-cpc></mep-cable-earth-cpc>
+                <mep-cable-metallic-trunking-cpc></mep-cable-metallic-trunking-cpc>
+                <mep-cable-metallic-conduit-cpc></mep-cable-metallic-conduit-cpc>
+            </div>
+            <div style="display: flex; flex-direction: row;">
+                <mep-cable-integral-cpc></mep-cable-integral-cpc>
+                <mep-cable-separate-cpc></mep-cable-separate-cpc>
+            </div>
+        </div>
+    </ng-container>
+</ng-container>
