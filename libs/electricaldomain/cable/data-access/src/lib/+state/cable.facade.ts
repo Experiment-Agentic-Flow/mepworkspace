@@ -84,6 +84,22 @@ export class CableFacade {
   spacing$ = this.store.pipe(select(CableSelectors.spacing));
   spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
 
+  cpc$ = this.store.pipe(select(CableSelectors.cpc));
+  separateCpc$ = this.store.pipe(select(CableSelectors.separateCpc));
+  separateCpcOpts$ = this.store.pipe(select(CableSelectors.separateCpcOptions));
+  integralCpc$ = this.store.pipe(select(CableSelectors.integralCpc));
+  integralCpcOpts$ = this.store.pipe(select(CableSelectors.integralCpcOptions));
+  sheathedCpc$ = this.store.pipe(select(CableSelectors.sheathedCpc));
+  sheathedCpcOpts$ = this.store.pipe(select(CableSelectors.sheathedCpcOptions));
+  armouredCpc$ = this.store.pipe(select(CableSelectors.armouredCpc));
+  armouredCpcOpts$ = this.store.pipe(select(CableSelectors.armouredCpcOptions));
+  earthCpc$ = this.store.pipe(select(CableSelectors.earthCpc));
+  earthCpcOpts$ = this.store.pipe(select(CableSelectors.earthCpcOptions));
+  metallicConduitCpc$ = this.store.pipe(select(CableSelectors.metallicConduitCpc));
+  metallicConduitCpcOpts$ = this.store.pipe(select(CableSelectors.metallicConduitCpcOptions));
+  metallicTrunkingCpc$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpc));
+  metallicTrunkingCpcOpts$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpcOptions));
+
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
     this.store.dispatch(CableActions.initCpc());
