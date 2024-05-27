@@ -22,7 +22,6 @@
         justify-content: center;
         align-items: center;
         margin-right: 8px;
-        cursor: pointer;
         &-active {
           background-color: $col_blue_light;
           color: $col_neutral_white;
@@ -42,11 +41,15 @@
 
       .tab-wrapper {
         display: flex;
+        cursor: pointer;
+
+        &-active {
+          cursor: default;
+        }
 
         .order-items-title-text {
           display: flex;
           align-items: center;
-          cursor: pointer;
 
           &-active {
             color: $col_blue_light;
