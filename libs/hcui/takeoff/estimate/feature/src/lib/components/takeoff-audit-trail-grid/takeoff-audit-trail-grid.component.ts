@@ -195,7 +195,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'typicals',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -260,7 +260,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'attachments',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows?.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -279,7 +279,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'replace',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0) || rows[0].isAssembly)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0 || rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -318,7 +318,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       },
       {
         ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
         },
@@ -623,12 +623,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       (col) => col.name === cell.column.name
     );
 
-    switch (cell.column.name) {
-      case wbsColumn?.name:
-        return {
-          wbsNodes: activeCategoryNodes,
-          color: categoryColor,
-        };
+    if (cell.column.name === wbsColumn?.name ) {
+      return {
+        wbsNodes: activeCategoryNodes,
+        color: categoryColor,
+      };
     }
   };
 
