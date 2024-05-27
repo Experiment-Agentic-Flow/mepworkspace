@@ -1,13 +1,44 @@
-import { Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { FormsModule } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+defineCustomElements();
 
 @Component({
   selector: 'mep-cable-separate-cpc',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-separate-cpc.component.html',
-  styleUrls: ['./cable-separate-cpc.component.scss']
+  styleUrls: ['./cable-separate-cpc.component.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSeparateCpcComponent {
+
+  separateCpc$ : Observable<SeparateCpcConductor|undefined>;
+  separateCpcOpts$ : Observable<SeparateCpcConductorOptions | undefined>;
+
+  constructor(private cableFacade: CableFacade) {
+    this.separateCpc$ = cableFacade.separateCpc$;
+    this.separateCpcOpts$ = cableFacade.separateCpcOpts$;
+  }
+
+  onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){
+    cpc.isUsed = checked;
+    this.cableFacade.updateSeparateCpc(cpc);
+  }
+
+  onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
+    cpc.isAuto = isAuto;
+    this.cableFacade.updateSeparateCpc(cpc);
+  }
+
+  onUpdateSizeId(cpc: SeparateCpcConductor, sizeId: number){
+    cpc.sizeId = sizeId;
+    this.cableFacade.updateSeparateCpc(cpc);
+  }
+
 
 }

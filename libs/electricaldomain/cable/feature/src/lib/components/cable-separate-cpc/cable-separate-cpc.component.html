@@ -1,1 +1,10 @@
-<p>cable-separate-cpc works!</p>
+<ng-container *ngIf="{ val: separateCpc$ | async, opts: separateCpcOpts$ | async} as sepCpc">
+    <ng-container *ngIf="sepCpc.val !== undefined && sepCpc.opts !== undefined && sepCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
+            [checked]="sepCpc.val.isUsed && sepCpc.opts.isInteractable"    
+            (checkboxClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
+            </modus-checkbox>    
+        </div>
+    </ng-container>
+</ng-container>
