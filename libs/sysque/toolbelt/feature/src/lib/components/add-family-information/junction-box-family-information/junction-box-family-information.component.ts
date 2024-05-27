@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject, OnDestroy, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
@@ -12,13 +12,14 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 import { IFamilyInformationItem } from "../add-family-information-types";
+import { Observable, Subject, takeUntil } from "rxjs";
 
 @Component({
   selector: 'sysque-junction-box-family-information',
   templateUrl: './junction-box-family-information.component.html',
   styleUrl: './junction-box-family-information.component.scss',
 })
-export class JunctionBoxFamilyInformation implements OnInit {
+export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -41,14 +42,22 @@ export class JunctionBoxFamilyInformation implements OnInit {
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
+  private readonly closed$ = new Subject<void>();
+
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
 
   public ngOnInit(): void {
+    this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
+  }
+
+  public ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   //#region data initialization 
@@ -108,7 +117,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = '';
-    const selectedConnectors = itemConnectors?.split(' x ');
+    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getJunctionBoxConnectors();
     const connectorsCount = this.item.connectorCount;
     for (let i = 0; i < connectorsCount; i++) {
@@ -160,8 +169,8 @@ export class JunctionBoxFamilyInformation implements OnInit {
     }
   }
 
-  public onadditionalWireLengthValueChanged($event: number): void {
-    this.item.addedWireLength = $event.toString();
+  public onadditionalWireLengthValueChanged($event: { value: string, label: string }): void {
+    this.item.addedWireLength = $event.value;
   }
 
   public onInstanceDescriptionValueChanged($event: string): void {
@@ -172,14 +181,29 @@ export class JunctionBoxFamilyInformation implements OnInit {
     this.item.descriptionType = $event;
   }
 
-  public onConnectorValueChanged($event: { value: string, label: string }): void {
-    const index = Number($event.label.replace('C', '')) - 1;
+  public onConnectorValueChanged($event: { value: string, label: string, index: number }): void {
     const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
-    selectedConnectors[index] = $event.value;
+    selectedConnectors[$event.index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
 
-  public doneClick(): void { }
+  public doneClick(): void {
+    //dispatch saveJunctionBoxFamilyInformationInXml - call the backend to save the information in the xml file
+    this.addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml(this.item);
+
+    //receive the response - the return code for saving in xml file
+    this.addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse().pipe(takeUntil(this.closed$)).subscribe(response => {
+      if (response == AddFamilyInformationReturnCodes.Success) {
+          this.addFamilyInformationFacade.sendClosePopupAction();
+      } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
+          this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.IdError) {
+          this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
+          this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+      }
+  });
+   }
 
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
@@ -217,7 +241,9 @@ export class JunctionBoxFamilyInformation implements OnInit {
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-    !data.Manufacturer ? item.manufacturer = data.Manufacturer : item.manufacturer;
+    if(!data.Manufacturer){
+      item.manufacturer = data.Manufacturer;
+    };
     item.jBoxType = data.JBoxType;
   }
 }

@@ -164,7 +164,7 @@ export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {
 export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreator {
 
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig);
   }
 }
 

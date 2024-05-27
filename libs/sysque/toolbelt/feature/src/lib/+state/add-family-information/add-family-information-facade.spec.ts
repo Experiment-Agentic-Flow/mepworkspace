@@ -7,11 +7,17 @@ import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
+import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
+import { of } from 'rxjs';
 
 describe('AddFamilyInformationFacade', () => {
+  let messageService: ReceiveMessageHandler;
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
+  let familyInformationService: FamilyInformationService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -20,9 +26,17 @@ describe('AddFamilyInformationFacade', () => {
         provideMockStore()
       ],
     });
+    messageService = TestBed.inject(ReceiveMessageHandler);
     localStorageService = TestBed.inject(LocalStorageService);
+    familyInformationService = TestBed.inject(FamilyInformationService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(localStorageService, store);
+    facade = new AddFamilyInformationFacade(messageService, localStorageService, store, familyInformationService);
+  });
+
+  it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
+    const spy = jest.spyOn(messageService, 'registerController');
+    facade.registerControllers();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should call convertCableTrayStringToSysqueSizeRangeVM of utils when convertCableTrayStringToSysqueSizeRangeVM is called', () => {
@@ -73,6 +87,14 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
+    familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
+    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe(response => {
+      expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
+      done();
+    });
+  });
+
   it('should call getCableTrayConnectors of utils when getCableTrayConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getCableTrayConnectors');
 
@@ -101,6 +123,14 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
     facade.saveFamilyInformationInXml({} as any);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.saveJunctionBoxFamilyInformationInXml({} as any);
 
     expect(spy).toHaveBeenCalled();
   });

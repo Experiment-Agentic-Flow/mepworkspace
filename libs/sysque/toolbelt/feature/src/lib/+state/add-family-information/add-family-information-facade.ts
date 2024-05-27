@@ -11,60 +11,80 @@ import { GlobalConstants } from "../../constants/global-constants";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
 import { selectSaveResponse } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
+import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
+import { FamilyInformationReceiveController } from "../../receive-controllers/family-information-receive-controller";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
 
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
-    constructor(
-        private localStorageService: LocalStorageService,
-        private store: Store<AddFamilyInformationState>
-    ) { }
+  constructor(
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private localStorageService: LocalStorageService,
+    private store: Store<AddFamilyInformationState>,
+    private familyInformationService: FamilyInformationService
+  ) { }
 
-    public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertCableTrayStringToSysqueSizeRangeVM(data);
-    }
+  public registerControllers(): void {
+    this.receiveMessageHandler.registerController(
+      new FamilyInformationReceiveController(this.familyInformationService)
+    );
+
+  }
+
+  public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertCableTrayStringToSysqueSizeRangeVM(data);
+  }
 
   public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
     return convertCableTraySysqueSizeRangeVMToString(data);
   }
 
-    public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertConduitStringToSysqueSizeRangeVM(data);
-    }
+  public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertConduitStringToSysqueSizeRangeVM(data);
+  }
 
-    public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
-        return convertConduitSysqueSizeRangeVMToString(data);
-    }
+  public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+    return convertConduitSysqueSizeRangeVMToString(data);
+  }
 
-    public getFamilyInformationItem(): IFamilyInformationItem {
-        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
-    }
+  public getFamilyInformationItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
+  }
 
   public getFamilyInformationResponse(): FamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
+  }
+
+  public getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes> {
+    return this.familyInformationService.junctionBoxFamilyInformationSaveResult$;
   }
 
   public getCableTrayConnectors(): connectorDescription[] {
     return getCableTrayConnectors();
   }
 
-    public getConduitConnectors(): connectorDescription[] {
-        return getConduitConnectors();
-    }
-
-    public getJunctionBoxConnectors(): connectorDescription[] {
-      return getJunctionBoxConnectors();
+  public getConduitConnectors(): connectorDescription[] {
+    return getConduitConnectors();
   }
 
-    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-        return this.store.select(selectSaveResponse);
-    }
+  public getJunctionBoxConnectors(): connectorDescription[] {
+    return getJunctionBoxConnectors();
+  }
+
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+    return this.store.select(selectSaveResponse);
+  }
+
+  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void {
+    this.store.dispatch(SaveJunctionBoxFamilyInformationInXml({ item: item }));
+  }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));

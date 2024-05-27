@@ -9,6 +9,9 @@ export class AddFamilyInformationActionsNames {
     static SaveFamilyInformationInXml = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml';
     static SaveFamilyInformationInXmlSuccess = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml Success';
 
+    static SaveJunctionBoxFamilyInformationInXml = (): string => '[AddFamilyInformation] SaveJunctionBoxFamilyInformationInXml';
+    static SaveJunctionBoxFamilyInformationInXmlSuccess = (): string => '[AddFamilyInformation] SaveJunctionBoxFamilyInformationInXml Success';
+
     static ChangeFamilyInformationDialogDimensions = (): string => '[AddFamilyInformation] ChangeDialogDimensions';
     static ChangeFamilyInformationDialogDimensionsSuccess = (): string => '[AddFamilyInformation] ChangeDialogDimensions Success';
 
