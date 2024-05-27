@@ -4,6 +4,7 @@ export type ConnectFileOrFolderItem = {
   parentId: string;
   type: typeof FILE_TYPE | typeof FOLDER_TYPE;
   selected: boolean;
+  isAdded: boolean;
   icon: string;
   expanded: boolean;
 };

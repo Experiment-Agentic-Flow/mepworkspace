@@ -24,6 +24,7 @@
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
                                  (validationChanged)="onOrderDetailsValidationChanged($event)"
                                  (saveOrderBtnClick)="onSaveOrderBtnClick()"
+                                 [saveDisabled]="saveDisabled"
       ></mep-sxui-order-items-card>
     </ng-container>
     <ng-template #orderDetails>

@@ -41,6 +41,7 @@ import {
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
+import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
@@ -55,6 +56,7 @@ import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
@@ -102,6 +104,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     }),
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
   ],
   declarations: [
@@ -112,6 +115,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    VersionDrawingsComponent,
     RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
@@ -127,6 +131,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    VersionDrawingsComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,

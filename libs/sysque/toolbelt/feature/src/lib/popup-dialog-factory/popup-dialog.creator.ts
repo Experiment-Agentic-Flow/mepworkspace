@@ -28,6 +28,7 @@ import { ImportSystemsDialog } from './dialogs/import-systems-dialog';
 import { DuplicateSystemCategoryDialog } from './dialogs/duplicate-system-dialog';
 import { ConduitFamilyInformationDialog } from './dialogs/conduit-family-information-dialog';
 import { AssignProjectDialog } from './dialogs/assign-project-dialog';
+import { JunctionBoxFamilyInformationDialog } from "./dialogs/junction-box-family-information-dialog";
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -156,6 +157,14 @@ export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator 
 export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new ConduitFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
+//Create an instance for Junction Box Family Information Dialog
+export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreator {
+
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
   }
 }
 

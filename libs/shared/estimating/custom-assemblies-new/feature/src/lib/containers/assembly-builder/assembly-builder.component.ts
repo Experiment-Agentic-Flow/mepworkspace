@@ -225,7 +225,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onCloseAssembly() {
     //Try to navigate away from the page, the logic will be handled in the canDeactivate method
-    this.router.navigate([ROUTE_PATHS.ASSEMBLIES_NEW]); // TODO - change to assemblies when the migration is finished
+    this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
   }
 
   onDragEnd(columnIndex: number, e: { gutterNum: number; sizes: number[] }) {
