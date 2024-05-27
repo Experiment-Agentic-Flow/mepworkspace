@@ -4,15 +4,15 @@
         <label [innerHtml]="description"></label>
       </div>
       <div id="properties-container">
-        <dx-scroll-view showScrollbar=true>
-          <div id="properties" *ngFor="let property of properties">
+        <dx-list #list [dataSource]="properties" [searchEnabled]="true" (onItemRendered)="getSearchText()" searchExpr="name" searchMode="contains">
+          <div *dxTemplate="let property of 'item'">
             <label class="properties-label">
-              <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property)"
-                (change)="propertyChanged(property,$event)" />
-              {{ property.split(',')[0] }}
+              <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property.id)"
+                (change)="propertyChanged(property.id,$event)" />
+              <span class="propertyName" [innerHTML] = "property.name | searchProperty:searchText"></span>
             </label>
           </div>
-        </dx-scroll-view>
+        </dx-list>
       </div>
       <div class="buttons-section">
         <button id="selectProperties-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
