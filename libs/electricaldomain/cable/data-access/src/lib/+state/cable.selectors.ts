@@ -66,8 +66,8 @@ export const cpc = createSelector(getCableState, (state: CableState) => state.ca
 export const cpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc);
 export const separateCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.separateConductor);
 export const separateCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.separateConductor);
-export const integralCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.integralCondutor);
-export const integralCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.integralCondutor);
+export const integralCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.integralConductor);
+export const integralCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.integralConductor);
 export const armouredCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.armouredConductor);
 export const armouredCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.armouredConductor);
 export const sheathedCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.sheathedConductor);

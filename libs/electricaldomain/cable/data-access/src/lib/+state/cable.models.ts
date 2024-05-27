@@ -446,7 +446,7 @@ export interface SeparateCpcConductor extends GenericCpcConductor {
 }
 
 export interface Cpc {
-  integralCondutor?: GenericCpcConductor;
+  integralConductor?: GenericCpcConductor;
   separateConductor?: SeparateCpcConductor;
   armouredConductor?: GenericCpcConductor;
   earthConductor?: GenericCpcConductor;
@@ -456,7 +456,7 @@ export interface Cpc {
 }
 
 export interface CpcOptions {
-  integralCondutor?: IntegralCpcConductorOptions;
+  integralConductor?: IntegralCpcConductorOptions;
   separateConductor?: SeparateCpcConductorOptions;
   armouredConductor?: GenericCpcConductorOptions;
   earthConductor?: GenericCpcConductorOptions;
