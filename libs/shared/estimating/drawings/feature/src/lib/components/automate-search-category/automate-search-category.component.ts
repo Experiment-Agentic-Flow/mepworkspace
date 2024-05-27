@@ -43,19 +43,15 @@ export class AutomateSearchCategoryComponent {
       selectedDrawings = drawings.filter((x) => this.selectedDrawingIds.includes(x.id));
     });
 
-    const selectedDrawingsPngPath: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
-    const selectedCategoriesIds = this.AICategories.filter((x) => x.checked).map((x) => x.id);
+    const selectedDrawingsUrl: string[] = selectedDrawings.map((x) => x.pngPath).filter((x) => !!x);
+    const selectedCategories = this.AICategories.filter((x) => x.checked).map((x) => x.id);
 
-    if (selectedDrawingsPngPath.length === 0 || selectedCategoriesIds.length === 0) {
+    if (selectedDrawingsUrl.length === 0 || selectedCategories.length === 0) {
       this.onClose.emit();
       return;
     }
 
-    this.autocountApi.runAIForSelectedDrawings(
-      selectedDrawings[0].estimateId,
-      selectedDrawingsPngPath,
-      selectedCategoriesIds
-    );
+    this.autocountApi.runAIForSelectedDrawings(selectedDrawings[0].estimateId, selectedDrawingsUrl, selectedCategories);
 
     this.onClose.emit();
   }

@@ -20,10 +20,10 @@ export class AutocountApiService implements AutocountApi {
   /**
    * Run AI for selected drawings
    * @param estimateId Estimate ID
-   * @param drawingsPngPath List of drawings PNG paths
-   * @param categoriesIds List of categories IDs
+   * @param drawingsUrl List of drawings PNG paths
+   * @param categories List of categories
    */
-  runAIForSelectedDrawings(estimateId: string, drawingsPngPath: string[], categoriesIds: string[]): void {
-    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsPngPath, categoriesIds);
+  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
+    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
   }
 }

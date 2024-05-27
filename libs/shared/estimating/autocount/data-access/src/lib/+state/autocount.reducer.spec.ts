@@ -1,4 +1,5 @@
 import {
+  AIDetectionStatus,
   AutocountContext,
   AutocountContextType,
   MatchExtended,
@@ -1275,29 +1276,58 @@ describe('Autocount Reducer', () => {
         pendingAIDetections: [],
       } as AutocountState;
 
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url'] }));
+      const drawings: AIDetectionStatus[] = [
+        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
+        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+      ];
 
-      expect(result.pendingAIDetections).toEqual(['test-url']);
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual(drawings);
     });
-
-    it('should not add duplicate drawingsPngPath to pendingAIDetections list', () => {
+    it('should not add duplicate drawingsUrl to pendingAIDetections list', () => {
       const state = {
-        pendingAIDetections: ['test-url'],
+        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
       } as AutocountState;
 
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url'] }));
-
-      expect(result.pendingAIDetections).toEqual(['test-url']);
+      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual(drawings);
+    });
+    it('should add multiple drawingsUrl to pendingAIDetections list', () => {
+      const state = {
+        pendingAIDetections: [{ drawingUrl: 'test-url1', categories: ['category1', 'category2'] }],
+      } as AutocountState;
+      const result = autocountReducer(
+        state,
+        runAIForSelectedDrawingsSuccess({
+          drawings: [{ drawingUrl: 'test-url2', categories: ['category1', 'category2'] }],
+        })
+      );
+      expect(result.pendingAIDetections).toEqual([
+        {
+          drawingUrl: 'test-url1',
+          categories: ['category1', 'category2'],
+        },
+        {
+          drawingUrl: 'test-url2',
+          categories: ['category1', 'category2'],
+        },
+      ]);
     });
 
-    it('should add multiple drawingsPngPath to pendingAIDetections list', () => {
+    it('should update categories for the same drawingUrl', () => {
       const state = {
-        pendingAIDetections: ['test-url'],
+        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
       } as AutocountState;
 
-      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawingsPngPath: ['test-url2'] }));
-
-      expect(result.pendingAIDetections).toEqual(['test-url', 'test-url2']);
+      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }];
+      const result = autocountReducer(state, runAIForSelectedDrawingsSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual([
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2', 'category3', 'category4'],
+        },
+      ]);
     });
   });
 });

@@ -29,14 +29,14 @@ describe('AutocountApiService', () => {
     it('should call runAIForSelectedDrawings on AutocountFacade', () => {
       const api = TestBed.inject(AutocountApiService);
       const estimateId = 'estimateId';
-      const drawingsPngPath = ['drawingsPngPath'];
-      const categoriesIds = ['categoriesIds'];
+      const drawingsUrl = ['drawingsPngPath'];
+      const categories = ['categories1'];
 
       spyOn(autocountFacade, 'runAIForSelectedDrawings');
 
-      api.runAIForSelectedDrawings(estimateId, drawingsPngPath, categoriesIds);
+      api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
 
-      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsPngPath, categoriesIds);
+      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
     });
   });
 });
