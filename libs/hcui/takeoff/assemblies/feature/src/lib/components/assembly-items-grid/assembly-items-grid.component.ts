@@ -4,6 +4,7 @@ import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   addOrRemoveReadOnlyCSS,
@@ -55,6 +56,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
   featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
 
+  featureAssemblyItemsEnhancements = false;
+
   constructor(
     private licenseFacade: LicenseFacade, // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
     private assemblyItemsFacade: AssemblyItemsFacade,
@@ -74,15 +77,19 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
+    //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+    //Change the base column based on ehancements feature flag to include Absolute Option
+    let columns: MEPColumnOptions[] = [
+      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.sizeString,
+      this.featureAssemblyItemsEnhancements ? this.columnDefinitions.baseNew : this.columnDefinitions.base,
+      this.columnDefinitions.howMany,
+      this.columnDefinitions.howOften,
+      this.columnDefinitions.totalQuantity,
+    ];
+
     this.gridOptions = createGridOptions({
-      columns: [
-        this.columnDefinitions.itemDescription,
-        this.columnDefinitions.sizeString,
-        this.columnDefinitions.base,
-        this.columnDefinitions.howMany,
-        this.columnDefinitions.howOften,
-        this.columnDefinitions.totalQuantity,
-      ],
+      columns: columns,
       showColumnHeaderTooltips: true,
       disableCellEditor: (dataField, rowIndex, data) => this.disableCellEditor(dataField, rowIndex, data),
       dataSource: new DataSource({ store: this.itemArrayStore, reshapeOnPush: true }),
@@ -107,6 +114,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       ]) => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+        this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
         this.initReadOnly(activeTakeoff.isLinked);
 
         this.initFromAssemblyType(assemblyType);

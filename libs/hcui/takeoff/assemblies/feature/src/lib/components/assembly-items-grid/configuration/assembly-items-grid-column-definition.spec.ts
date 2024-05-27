@@ -197,6 +197,30 @@ describe('AssemblyItemsGridDefinition', () => {
 
         const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
+        expect(assemblyGridDefinition.baseNewCalculateDisplayValue(lineItem)).toEqual(testCase.text);
+      });
+    });
+
+    [
+      {
+        measureType: ItemMeasureType.Count,
+        text: 'Count',
+      },
+      {
+        measureType: ItemMeasureType.Length,
+        text: 'Length',
+      },
+    ].forEach((testCase) => {
+      it('baseCalculateDisplayValue should return the translated value for base column', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(testCase.text);
+
+        const lineItem = {
+          measureType: testCase.measureType,
+        };
+
+        const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+
         expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
     });
@@ -230,12 +254,39 @@ describe('AssemblyItemsGridDefinition', () => {
       };
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = gridConfigFactory.getBaseValues();
+      const result = gridConfigFactory.getBaseNewValues();
 
       expect(result).toEqual(expectedResult);
     });
 
     it('should lookup the values for base column', () => {
+      const expectedResult = <any>[
+        {
+          baseKey: 'count',
+          baseTranslation: 'Count',
+        },
+        {
+          baseKey: 'length',
+          baseTranslation: 'Length',
+        },
+      ];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
+          return <any>'Count';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
+          return <any>'Length';
+        }
+      };
+
+      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should lookup the values for baseNew column', () => {
       const expectedResult = <any>[
         {
           baseKey: 'count',
@@ -264,7 +315,7 @@ describe('AssemblyItemsGridDefinition', () => {
       };
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
+      const result = (gridConfigFactory.baseNew.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
     });

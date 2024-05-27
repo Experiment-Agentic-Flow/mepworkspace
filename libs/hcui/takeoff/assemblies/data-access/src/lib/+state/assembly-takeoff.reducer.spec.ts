@@ -319,7 +319,7 @@ describe('AssemblyTakeoffReducer', () => {
       ]);
     });
 
-    it('should update matching assembly absolute items when how many (count) grid column is changed', () => {
+    it('should update matching assembly with absolute items when how many (count) grid column is changed', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
         assemblyCount: 1,
