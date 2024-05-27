@@ -12,7 +12,7 @@ import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 
-// New Workbench Endpoint - delete assemblyLibrarySearchService once completely ready to switch to this new endpoint
+// TODOSS - rename to AssemblyLibrarySearchService
 @Injectable({
   providedIn: 'root',
 })

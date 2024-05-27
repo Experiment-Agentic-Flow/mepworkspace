@@ -311,18 +311,12 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureGuard],
     component: AssembliesComponent,
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      featureFlagGuard: {
-        name: 'CT_TrimbleCreatorReplacement',
-        redirectTo: ROUTE_PATHS.ASSEMBLIES,
-        useDefaultRedirect: false,
-      },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
@@ -335,7 +329,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
