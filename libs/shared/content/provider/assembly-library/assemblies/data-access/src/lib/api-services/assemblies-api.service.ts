@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 
 /**

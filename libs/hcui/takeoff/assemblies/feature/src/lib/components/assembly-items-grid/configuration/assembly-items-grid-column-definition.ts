@@ -56,6 +56,28 @@ export class AssemblyItemsGridDefinition {
     },
   });
 
+  baseNew = createColumnOptions({
+    alignment: 'left',
+    allowEditing: true,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
+    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
+    dataField: 'measureType',
+    calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
+    width: '12%',
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseNewValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
+    },
+  });
+
   howMany = createColumnOptions({
     alignment: 'right',
     allowEditing: true,
@@ -127,6 +149,12 @@ export class AssemblyItemsGridDefinition {
     });
 
   baseCalculateDisplayValue(lineItem) {
+    return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
+      ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
+      : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+  }
+
+  baseNewCalculateDisplayValue(lineItem) {
     const measureType = lineItem.measureType.toLowerCase();
     if (measureType === ItemMeasureType.Length) {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
@@ -138,6 +166,19 @@ export class AssemblyItemsGridDefinition {
   }
 
   getBaseValues = () => {
+    return [
+      {
+        baseKey: ItemMeasureType.Count,
+        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
+      },
+      {
+        baseKey: ItemMeasureType.Length,
+        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+      },
+    ];
+  };
+
+  getBaseNewValues = () => {
     return [
       {
         baseKey: ItemMeasureType.Count,
