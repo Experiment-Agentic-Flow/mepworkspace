@@ -137,14 +137,14 @@ import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from 
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies-new/api';
+} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
   StateService as SharedAssembliesStateServiceInterface,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import {

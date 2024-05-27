@@ -25,12 +25,12 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   DrawingsResolver,
   TakeoffOptionsComponent,
