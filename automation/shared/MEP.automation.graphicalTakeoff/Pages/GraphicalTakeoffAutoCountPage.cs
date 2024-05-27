@@ -98,13 +98,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickOnReturnedPrimarySearchResult(int index)
     {
-      try
+      if (index == 0)
       {
-        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount);
       }
-      catch (StaleElementReferenceException)
+      else
       {
-        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index: index);
+        try
+        {
+          ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
+        }
+        catch (StaleElementReferenceException)
+        {
+          ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount, index);
+        }
       }
     }
 
