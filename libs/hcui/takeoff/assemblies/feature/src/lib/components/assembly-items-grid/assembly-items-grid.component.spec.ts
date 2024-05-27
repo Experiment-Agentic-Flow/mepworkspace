@@ -64,6 +64,7 @@ describe('AssemblyItemsGridComponent', () => {
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'size' },
     base: { dataField: 'measureType' },
+    baseNew: { dataField: 'measureType' },
     howMany: { dataField: 'quantity' },
     howOften: { dataField: 'frequency' },
     totalQuantity: { dataField: 'totalQuantity' },
@@ -357,7 +358,7 @@ describe('AssemblyItemsGridComponent', () => {
   it('should set grid columns', () => {
     TestBed.inject(AssemblyItemsFacade);
     let licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ CT_AssemblyItemsEnhancements: true } as any);
+    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: true } as any);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
