@@ -71,9 +71,6 @@ describe('CellValidationComponent', () => {
     const cellLookupData = { isReadOnly: true, showAnnotationIcon: true };
     fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
       takeoffQuantityCellLookupData: () => cellLookupData,
-      highlightText: () => {
-        return false;
-      },
     };
 
     fixture.detectChanges();
@@ -92,9 +89,6 @@ describe('CellValidationComponent', () => {
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
     fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
       takeoffQuantityCellLookupData: () => cellLookupData,
-      highlightText: () => {
-        return false;
-      },
     };
     const component = fixture.componentInstance;
     const dataSourceRow = {};
@@ -122,9 +116,6 @@ describe('CellValidationComponent', () => {
     const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
     fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
       takeoffQuantityCellLookupData: () => cellLookupData,
-      highlightText: () => {
-        return false;
-      },
     };
     const component = fixture.componentInstance;
     const dataSourceRow = {};

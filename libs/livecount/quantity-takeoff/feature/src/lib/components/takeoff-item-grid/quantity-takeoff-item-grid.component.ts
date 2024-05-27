@@ -386,7 +386,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.addTakeoff.emit();
   }
 
-  private onCellClick = (event: CellClickEvent) => {
+  onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
       let column = event.column?.name;
@@ -486,7 +486,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  private setUpColumnsByRowsItemType() {
+  setUpColumnsByRowsItemType() {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
     let gridItems = this.takeoffItems?.items();
@@ -625,7 +625,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  private updateVisibleAndHiddenList() {
+  updateVisibleAndHiddenList() {
     //update the hidden and visisble columns list on close of column options panel
     this.getVisibleColumnsList();
     this.getHiddenColumnsList();
@@ -662,7 +662,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  private getCurrentApplicableVisibleColumns() {
+  getCurrentApplicableVisibleColumns() {
     //filter row selector
     return this.mepGrid.dxGrid?.instance
       .getVisibleColumns()
