@@ -3,15 +3,15 @@
  */
 
 import { Component, Inject, OnInit, ViewChild } from '@angular/core';
-import { FittingTreeViewComponent } from './fitting-tree-view/fitting-tree-view.component';
+import { FittingTreeViewComponent } from './fitting-tree-view';
 import { SysqueTabModel } from 'libs/sysque/shared/ui/src/lib/models/sysque-tab-model';
 import {
   ADD_FITTING_TAB_FACADE_TOKEN,
   IAddFittingTabFacade,
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 
-import { CurateSearchComponent } from './curate-search/curate-search.component';
-import { SysqueTabComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-tab/sysque-tab.component';
+import { CurateSearchComponent } from './curate-search';
+import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab/sysque-tab.component';
 
 @Component({
   selector: 'sysque-add-fitting-tab',

@@ -16,13 +16,13 @@ describe('AnnotationAdderElevationComponent', () => {
     canvasSettings$: of(),
   };
 
-  const annotationsFacadeStub: AnnotationsFacade = <any>{
-    selectedAnnotationsAdderElevation$: of(),
-    selectedAnnotationHasAdderOrElevation$: of(),
-    selectedAnnotationAdderElevationChanged() {},
-  };
-
   beforeEach(async () => {
+    let annotationsFacadeStub: AnnotationsFacade = <any>{
+      selectedAnnotationsAdderElevation$: of(),
+      selectedAnnotationHasAdderOrElevation$: of(),
+      selectedAnnotationAdderElevationChanged() {},
+    };
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule, 
         TranslocoTestingModule.forRoot({
@@ -103,7 +103,7 @@ describe('AnnotationAdderElevationComponent', () => {
   it("should set 'adder' string for selected annotation and apply validators", fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationHasAdderOrElevation$ = of('adder');
-    spyOn(component.adderElevationControl, 'setValidators');
+    jest.spyOn(component.adderElevationControl, 'setValidators');
     component.ngAfterViewInit();
     fixture.detectChanges();
     flush();
@@ -116,7 +116,7 @@ describe('AnnotationAdderElevationComponent', () => {
   it("should set 'elevation' string for selected annotation and apply validators", fakeAsync(() => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationHasAdderOrElevation$ = of('elevation');
-    spyOn(component.adderElevationControl, 'setValidators');
+    jest.spyOn(component.adderElevationControl, 'setValidators');
     component.ngAfterViewInit();
     fixture.detectChanges();
     flush();
@@ -131,7 +131,7 @@ describe('AnnotationAdderElevationComponent', () => {
       component.selectedAnnotationAdderElevationString = 'adder';
       component.adderElevationMode = 'Adder';
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
 
       component.adderElevationLabel;
       fixture.detectChanges();
@@ -142,7 +142,7 @@ describe('AnnotationAdderElevationComponent', () => {
       component.selectedAnnotationAdderElevationString = 'elevation';
       component.adderElevationMode = 'Adder';
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
 
       component.adderElevationLabel;
       fixture.detectChanges();
@@ -153,7 +153,7 @@ describe('AnnotationAdderElevationComponent', () => {
       component.selectedAnnotationAdderElevationString = null;
       component.adderElevationMode = 'Adder';
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
 
       component.adderElevationLabel;
       fixture.detectChanges();
@@ -164,7 +164,7 @@ describe('AnnotationAdderElevationComponent', () => {
       component.selectedAnnotationAdderElevationString = null;
       component.adderElevationMode = 'Elevation';
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate');
+      jest.spyOn(translocoService, 'translate');
 
       component.adderElevationLabel;
       fixture.detectChanges();
@@ -177,7 +177,7 @@ describe('AnnotationAdderElevationComponent', () => {
     it('should call selectedAnnotationAdderElevationChanged on the annotation facade if the form is valid', fakeAsync(() => {
       const event = new KeyboardEvent('keyup', {});
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
+      jest.spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
       component.ngAfterViewInit();
       fixture.detectChanges();
       component.updateAdderElevationForm.controls['editAdderOrElevationValue'].setValue('9');
@@ -189,7 +189,7 @@ describe('AnnotationAdderElevationComponent', () => {
     it('should call selectedAnnotationAdderElevationChanged with preferred vertical length on the annotation facade if the form is valid', fakeAsync(() => {
       const event = new KeyboardEvent('keyup', {});
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
+      jest.spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
       annotationFacade.selectedAnnotationHasAdderOrElevation$ = of(null);
       component.adderElevationMode = 'Elevation';
       component.ngAfterViewInit();
@@ -203,7 +203,7 @@ describe('AnnotationAdderElevationComponent', () => {
     it('should not call selectedAnnotationAdderElevationChanged on the annotation facade if the form is not valid', fakeAsync(() => {
       const event = new KeyboardEvent('keyup', {});
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
+      jest.spyOn(annotationFacade, 'selectedAnnotationAdderElevationChanged');
       annotationFacade.selectedAnnotationHasAdderOrElevation$ = of('adder');
       component.ngAfterViewInit();
       fixture.detectChanges();

@@ -48,7 +48,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.createEstimateJob),
       switchMap((action) =>
         this.estimateDataService
-          .createEstimateJob(action.templateEstimateId, action.estimate, action.isNewProject, action.projectInfo)
+          .createEstimateJob(action.estimate, action.isNewProject, action.projectInfo, action.templateEstimateId)
           .pipe(
             switchMap(() => {
               localStorage.setItem('lastCreatedEstimateId-' + action.userId, action.templateEstimateId);

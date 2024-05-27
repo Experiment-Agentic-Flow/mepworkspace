@@ -41,11 +41,11 @@ export const failedProjectCreationFromManageEstimate = createAction(
 export const createEstimateJob = createAction(
   '[Estimates] Create Estimate Job',
   props<{
-    templateEstimateId: string;
-    estimate: Estimate;
+    estimate: Estimate,
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
+    templateEstimateId?: string
   }>()
 );
 export const createEstimateJobSuccess = createAction(

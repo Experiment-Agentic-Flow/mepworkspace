@@ -28,11 +28,42 @@
     }
   }
 
-  .add-drawings-modal-buttons {
+  #add-drawings-buttons-container {
     display: flex;
+    margin-top: $spacing-03;
+    align-items: center;
+  }
+
+  #hideAddedFilesToggle {
+    ::ng-deep {
+      .toggle-container {
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        gap: $spacing-01;
+      }
+
+      .toggle-label {
+        margin: 0;
+        font-size: $font-size-12;
+      }
+
+      #toggle {
+        margin: 0;
+      }
+    }
+  }
+
+  .add-drawings-modal-buttons,
+  .upload-drawings-modal-buttons {
+    display: flex;
+    flex: 1;
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
+  }
+
+  .upload-drawings-modal-buttons {
     margin-top: $spacing-03;
   }
 
@@ -41,10 +72,7 @@
     margin-right: 10px;
   }
 
-
   #uploadContainer {
-    height: 390px;
-
     .upload-area {
       cursor: pointer;
     }
