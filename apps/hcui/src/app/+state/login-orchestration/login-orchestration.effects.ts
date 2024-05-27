@@ -17,7 +17,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';

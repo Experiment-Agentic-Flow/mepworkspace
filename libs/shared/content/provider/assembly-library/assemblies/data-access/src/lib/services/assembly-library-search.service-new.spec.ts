@@ -9,7 +9,7 @@ import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-se
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies-new/tokens';
+import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 
