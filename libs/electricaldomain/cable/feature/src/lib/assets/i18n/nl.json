@@ -79,5 +79,14 @@
             "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
             "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
         }
+    },
+    "cpc" : {
+        "separateConductor": "Afzonderlijke geleider",
+        "sheathedConductor": "Afscherming",
+        "armouredConductor": "Aardegeleider",
+        "integralConductor": "Geïntegreerd geleider",
+        "earthConductor": "Aardscherm",
+        "metallicConduitConductor": "Metalen buis",
+        "metallicTrunkingConductor": "Metalen kabelgoten"
     }
 }
