@@ -38,7 +38,7 @@
         </div>
 
       </div>
-      <div class="pair-wrapper" id="orderDetailsPairWrapper">
+      <div class="pair-wrapper" id="orderDetailsPairWrapper" [ngClass]="{'pair-wrapper-border': isSubmitted}">
         <div class="pair">
           <div class="pair-label" id="idLabel" data-test-label="purchase-order-number">{{ t('id') }}</div>
           <div class="pair-value" id="purchaseOrderNumber">{{ getValue(order.number) }}</div>
@@ -135,46 +135,48 @@
         </div>
       </div>
     </div>
-    <div class="delivery-details">
-      <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
-        <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>
-        <div>
-          <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
-               [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"
-               (click)="deliveryDetailsVisible = !deliveryDetailsVisible"
-          >
+    <ng-container *ngIf="isSubmitted">
+      <div class="delivery-details">
+        <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
+          <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>
+          <div>
+            <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
+                 [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"
+                 (click)="deliveryDetailsVisible = !deliveryDetailsVisible"
+            >
+          </div>
+        </div>
+        <div class="pair-wrapper" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
+          <div class="pair" id="shippingAddress">
+            <div class="pair-label" id="shippingAddressLabel">{{ t('shippingAddress') }}</div>
+            <div class="pair-value" id="shippingAddressValue">
+              <ng-container>
+                {{ getAddress('delivery') }}
+              </ng-container>
+            </div>
+          </div>
+          <div class="pair" id="billingAddress">
+            <div class="pair-label" id="billingAddressLabel">{{ t('billingAddress') }}</div>
+            <div class="pair-value" id="billingAddressValue">
+              <ng-container>
+                {{ getAddress('billing') }}
+              </ng-container>
+            </div>
+          </div>
+          <div class="pair" id="needByDate">
+            <div class="pair-label" id="needByDateLabel" data-test-label="required-date">{{ t('needByDate') }}</div>
+            <div class="pair-value" id="requiredByDate">
+              {{ getRequiredByDate(order.requiredByDate) }}
+            </div>
+          </div>
+          <div class="pair" id="deliveryMethod">
+            <div class="pair-label" id="deliveryMethodLabel" data-test-label="delivery-method">{{ t('deliveryMethod') }}</div>
+            <div class="pair-value" id="deliveryMethodValue">
+              {{ getValue(order.deliveryMethod) }}
+            </div>
+          </div>
         </div>
       </div>
-      <div class="pair-wrapper" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
-        <div class="pair" id="shippingAddress">
-          <div class="pair-label" id="shippingAddressLabel">{{ t('shippingAddress') }}</div>
-          <div class="pair-value" id="shippingAddressValue">
-            <ng-container>
-              {{ getAddress('delivery') }}
-            </ng-container>
-          </div>
-        </div>
-        <div class="pair" id="billingAddress">
-          <div class="pair-label" id="billingAddressLabel">{{ t('billingAddress') }}</div>
-          <div class="pair-value" id="billingAddressValue">
-            <ng-container>
-              {{ getAddress('billing') }}
-            </ng-container>
-          </div>
-        </div>
-        <div class="pair" id="needByDate">
-          <div class="pair-label" id="needByDateLabel" data-test-label="required-date">{{ t('needByDate') }}</div>
-          <div class="pair-value" id="requiredByDate">
-            {{ getRequiredByDate(order.requiredByDate) }}
-          </div>
-        </div>
-        <div class="pair" id="deliveryMethod">
-          <div class="pair-label" id="deliveryMethodLabel" data-test-label="delivery-method">{{ t('deliveryMethod') }}</div>
-          <div class="pair-value" id="deliveryMethodValue">
-            {{ getValue(order.deliveryMethod) }}
-          </div>
-        </div>
-      </div>
-    </div>
+    </ng-container>
   </div>
 </ng-container>

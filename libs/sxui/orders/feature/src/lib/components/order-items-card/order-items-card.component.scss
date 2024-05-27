@@ -10,14 +10,50 @@
 
     &-heading {
       padding-bottom: 16px;
+
+      .tab-circle {
+        background-color: $col_neutral_gray_0;
+        color: $col_neutral_gray_8;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        padding: 4px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-right: 8px;
+        cursor: pointer;
+        &-active {
+          background-color: $col_blue_light;
+          color: $col_neutral_white;
+          cursor: default;
+        }
+      }
     }
 
     &-title {
+      display: flex;
       font-size: 14px;
       font-style: normal;
       font-weight: 600;
       line-height: 21px;
       letter-spacing: 0.021px;
+      align-items: center;
+
+      .tab-wrapper {
+        display: flex;
+
+        .order-items-title-text {
+          display: flex;
+          align-items: center;
+          cursor: pointer;
+
+          &-active {
+            color: $col_blue_light;
+            cursor: default;
+          }
+        }
+      }
     }
 
     &-erp-sync {
@@ -32,6 +68,14 @@
       margin: 0 20px;
     }
 
+    .horizontal-splitter {
+      width: 64px;
+      height: 1px;
+      background-color: $col_neutral_gray_2;
+      display: inline-block;
+      margin: 0 20px;
+    }
+
     ::ng-deep .dx-datagrid-total-footer > .dx-datagrid-content {
       padding: 0;
     }
@@ -40,6 +84,16 @@
       height: 0;
     }
 
+    ::ng-deep .dx-toolbar-before {
+      position: absolute;
+      top: -47px;
+      left: 450px;
+    }
+  }
+}
+
+.order-items-card-submitted {
+  .order-items {
     ::ng-deep .dx-toolbar-before {
       position: absolute;
       top: -47px;

@@ -45,6 +45,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     isGridInitialized$ = new BehaviorSubject(false);
     @Input() order: OrderResponse;
+    @Input() isSubmitted: boolean;
     @Input() orderLines: OrderLineResponse[];
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
@@ -67,6 +68,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
+    orderItemsActive: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -113,6 +115,10 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     saveBtnClicked() {
       this.saveOrderBtnClick.emit();
+    }
+
+    changeOrderItemsActive() {
+      this.orderItemsActive = !this.orderItemsActive;
     }
 
     syncOrderEvent() {

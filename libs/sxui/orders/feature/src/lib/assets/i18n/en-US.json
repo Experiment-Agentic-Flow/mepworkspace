@@ -108,6 +108,7 @@
   "orderItems": {
     "orderTitle": "Items in Order",
     "quoteTitle": "Items in Quote",
+    "addressDetails": "Address Details",
     "orderSubtitle": "The supplier has changes to your requested order.",
     "quoteSubtitle": "The supplier has changes to your requested quote.",
     "sendToERP": "Sync to ERP",

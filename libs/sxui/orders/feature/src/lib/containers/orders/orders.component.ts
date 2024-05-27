@@ -36,6 +36,7 @@ import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/co
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 
 @Component({
   selector: 'mep-orders',
@@ -84,6 +85,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   erpJobCode: string;
   changedSubmittedToOrdered: boolean = false;
   showSyncChangesToast: boolean = false;
+  newQuoteOrderUI = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -97,6 +99,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private navigationFacade: NavigationFacade,
+    private licenseFacade: LicenseFacade,
     private actions$: Actions
   ) { }
 
@@ -163,6 +166,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupApplyChangesButtonDisabledStream();
     this.setupOrderLines();
     this.setupVendorCode();
+    this.enableNewQuoteOrderUI();
   }
 
   navigateToPreviousPage() {
@@ -1065,6 +1069,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         }
       });
     });
+  }
+
+  private enableNewQuoteOrderUI() {
+    this.licenseFacade.featureFlagData$
+      .pipe(map((data) => data.SX_NewQuoteOrderUI))
+      .subscribe((visible: boolean) => {
+        if (visible) {
+          this.newQuoteOrderUI = true;
+        }
+      });
   }
 
   ngOnDestroy(): void {
