@@ -1,6 +1,5 @@
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
-import { using } from 'jasmine-test-cases';
 import { LicensePartialState, LicenseState, LICENSE_FEATURE_KEY } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 
@@ -84,23 +83,25 @@ describe('License Selectors', () => {
   });
 
   describe('Flags Data', () => {
-    using
-      .cases([true, false], [false, true], [true, true])
-      .it(
-        "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
-        (flagsLoaded, flagsByGroupLoaded) => {
-          let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
-          testFeatureFlagData.IndirectLabor = true;
-          storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
-          storeState[LICENSE_FEATURE_KEY].flagsLoaded = flagsLoaded;
-          storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
-          const expectedFeatureFlagData = testFeatureFlagData;
+    test.each([
+      [true, false],
+      [false, true],
+      [true, true],
+    ])(
+      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are %s and %s",
+      (flagsLoaded, flagsByGroupLoaded) => {
+        let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
+        testFeatureFlagData.IndirectLabor = true;
+        storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+        storeState[LICENSE_FEATURE_KEY].flagsLoaded = flagsLoaded;
+        storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
+        const expectedFeatureFlagData = testFeatureFlagData;
 
-          const result = licenseQuery.getFlagsData(storeState);
+        const result = licenseQuery.getFlagsData(storeState);
 
-          expect(result).toEqual(expectedFeatureFlagData);
-        }
-      );
+        expect(result).toEqual(expectedFeatureFlagData);
+      }
+    );
 
     it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
       let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
