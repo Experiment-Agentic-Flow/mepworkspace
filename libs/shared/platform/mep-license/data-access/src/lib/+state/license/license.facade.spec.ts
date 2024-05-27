@@ -443,15 +443,15 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDevTrimbleCreatorReplacement$ should return CT_TrimbleCreatorReplacement FF value', () => {
+    it('featureDevAssemblyItemsEnhancements$ should return CT_AssemblyItemsEnhancements FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ CT_TrimbleCreatorReplacement: value });
+          return of(<FeatureToggleData>{ CT_AssemblyItemsEnhancements: value });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
       const emits = [];
-      facade.featureDevTrimbleCreatorReplacement$.subscribe((data) => emits.push(data));
+      facade.featureDevAssemblyItemsEnhancements$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
