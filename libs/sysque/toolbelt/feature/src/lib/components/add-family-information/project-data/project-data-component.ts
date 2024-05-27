@@ -393,16 +393,16 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForElectricalTypeItems(): void {
     switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-      case 'Channel Cable Tray':
-      case 'BusWay':
-      case 'WireWay':
-        this.currentCategory = 'Cable Trays';
+      case  GlobalConstants.LadderCableTray:
+      case GlobalConstants.WireMeshCableTray:
+      case GlobalConstants.ChannelCableTray:
+      case GlobalConstants.BusWay:
+      case GlobalConstants.WireWay:
+        this.currentCategory = GlobalConstants.CableTray;
         break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduits';
+      case GlobalConstants.Conduits:
+      case GlobalConstants.FieldFabConduit:
+        this.currentCategory = GlobalConstants.Conduits;
         break;
     }
   }
@@ -412,16 +412,16 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForAddDefaultItems(): void {
     switch (this.editFamilyItem.shape) {
-      case 'Ladder Cable Tray':
-      case 'Wire Mesh Cable Tray':
-      case 'Channel Cable Tray':
-      case 'BusWay':
-      case 'WireWay':
-        this.currentCategory = 'Cable Tray Fittings';
+      case  GlobalConstants.LadderCableTray:
+        case GlobalConstants.WireMeshCableTray:
+        case GlobalConstants.ChannelCableTray:
+        case GlobalConstants.BusWay:
+        case GlobalConstants.WireWay:
+        this.currentCategory =GlobalConstants.CableTrayFittings;
         break;
-      case 'Conduits':
-      case 'FieldFabConduit':
-        this.currentCategory = 'Conduit Fittings';
+        case GlobalConstants.Conduits:
+          case GlobalConstants.FieldFabConduit:
+        this.currentCategory = GlobalConstants.ConduitFittings;
         break;
     }
   }
