@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest, Cpc } from './cable.models';
 import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
@@ -78,7 +78,8 @@ callCableActionsUpdateCableOptions$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setCableTypeId, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
     CableActions.setReducedNeutral, CableActions.setNoInParallel, CableActions.setIsSpacedMoreThanTwo, CableActions.setNoGroupedCircuits, CableActions.setNoOfSupports,
-    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement, CableActions.setSpacing),
+    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement, CableActions.setSpacing, CableActions.setCpc
+  ),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -223,6 +224,48 @@ this.actions$.pipe(
     (action) => [CableActions.getCalculatedCi()]
   )
 )
+);
+
+setSeparateCpc$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType(CableActions.setSeparateCpc),
+    withLatestFrom(this.cableFacade$.cpc$),
+    withLatestFrom(this.cableFacade$.cpcOpts$),
+    switchMap(
+      ([[action,cpc], cpcOpts]) => {
+        if(cpc !== undefined && cpc!.integralConductor !== undefined && cpcOpts!.integralConductor!.isUsed.available){
+          cpc.integralConductor.isUsed = !cpc?.separateConductor?.isUsed;          
+        }
+        return [CableActions.setCpc({cpc: cpc!})]
+      }  
+    )
+  )
+);
+
+setIntegralCpc$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType(CableActions.setIntegralCpc),
+    withLatestFrom(this.cableFacade$.cpc$),
+    switchMap(
+      ([action,cpc]) => {
+        if(cpc !== undefined && cpc.separateConductor !== undefined){
+          cpc.separateConductor.isUsed = !cpc?.integralConductor?.isUsed;
+        }
+        return [CableActions.setCpc({cpc: cpc!})]
+      }  
+    )
+  )
+);
+
+setGenericCpc$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType(CableActions.setArmouredCpc, CableActions.setEarthCpc, CableActions.setSheathedCpc,
+           CableActions.setMetallicConduitCpc, CableActions.setMetallicTrunkingCpc),
+    withLatestFrom(this.cableFacade$.cpc$),
+    switchMap(
+      ([action, cpc]) => [CableActions.setCpc({cpc: cpc!})]
+    )        
+  )
 );
 
 getCalculatedCi$ = createEffect(() =>

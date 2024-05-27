@@ -79,6 +79,7 @@ export const setApplyEnabled = createAction('[Enable Apply button]', props<{isAp
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
 
 export const initCpc = createAction('[Initialize Cpc]');
+export const setCpc = createAction('[Set Cpc]', props<{cpc: Cpc}>());
 export const setIntegralCpc = createAction('[Set Integral Cpc]', props<{integralCpc: GenericCpcConductor}>());
 export const setSeparateCpc = createAction('[Set Separate Cpc]', props<{separateCpc: SeparateCpcConductor}>());
 export const setArmouredCpc = createAction('[Set Armoured Cpc]', props<{armouredCpc: GenericCpcConductor}>());

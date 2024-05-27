@@ -85,6 +85,7 @@ export class CableFacade {
   spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
 
   cpc$ = this.store.pipe(select(CableSelectors.cpc));
+  cpcOpts$ = this.store.pipe(select(CableSelectors.cpcOptions));
   separateCpc$ = this.store.pipe(select(CableSelectors.separateCpc));
   separateCpcOpts$ = this.store.pipe(select(CableSelectors.separateCpcOptions));
   integralCpc$ = this.store.pipe(select(CableSelectors.integralCpc));
@@ -128,7 +129,6 @@ export class CableFacade {
   }
 
   instMethodUpdated(installationMethod: InstallationMethod): void {
-    this.store.dispatch(CableActions.initCpc());
     this.store.dispatch(CableActions.setInstallationMethod({ installationMethod }));
   }
 
@@ -220,9 +220,13 @@ export class CableFacade {
 
   updateSpacing(spacing: number): void { this.store.dispatch(CableActions.setSpacing({ spacing })) };
 
-  updateSeparateCpc(cpc: SeparateCpcConductor): void { this.store.dispatch(CableActions.setSeparateCpc({ separateCpc: cpc })); }
+  updateSeparateCpc(cpc: SeparateCpcConductor): void { 
+    this.store.dispatch(CableActions.setSeparateCpc({ separateCpc: cpc })); 
+  }
 
-  updateIntegralCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setIntegralCpc({ integralCpc: cpc })); }
+  updateIntegralCpc(cpc: GenericCpcConductor): void { 
+    this.store.dispatch(CableActions.setIntegralCpc({ integralCpc: cpc })); 
+  }
 
   updateArmouredCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setArmouredCpc({ armouredCpc: cpc })); }
 
