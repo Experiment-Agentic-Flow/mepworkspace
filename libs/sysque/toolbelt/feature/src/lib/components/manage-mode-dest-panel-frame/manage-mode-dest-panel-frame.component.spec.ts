@@ -637,22 +637,82 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should return false and set warningMsg if systems clearence not same', () => {
-    component.state.categoryList = [{ tabName: 'Category1', isCustomContent: 'false', tabType: '' }];
-    component.state = destState;
-    component.state.selectedCategory = 'Category1';
-    component.sourceState = sourceState;
-    sourceState.selectedCategory = 'Ladder Cable Tray';
+    const mockItems = [item1, item2];
     destState.selectedSystem = 'System2';
     sourceState.selectedSystem = 'System1';
+
     destState.selectedCategory = 'Ladder Cable Tray';
     sourceState.selectedCategory = 'Ladder Cable Tray';
-    component.copiedItemInfo = new PastedItemsInfo();
-    component.copiedItemInfo.category = 'Ladder Cable Tray';
+
+    component.copyPasteService.copiedItemsList$ = of(mockItems);
+    component.state = destState;
+    component.sourceState = sourceState;
+    
+    const dState: SysqueElectricalState = {
+      selectedSystem: 'System1',
+      selectedCategory: 'Category1',
+      systemList: [
+        {
+          name: 'System1',
+          isClearance: true,
+          unitType: '',
+          id: '',
+          inVisibility: '',
+          systemShape: '',
+          isHangerEnabled: false,
+        },
+      ],
+      categoryList: [{ tabName: 'Category1', isCustomContent: 'true', tabType: '' }],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    const sState: SysqueElectricalState = {
+      selectedSystem: 'System2',
+      selectedCategory: 'Category1',
+      systemList: [
+        {
+          name: 'System2',
+          isClearance: false,
+          unitType: '',
+          id: '',
+          inVisibility: '',
+          systemShape: '',
+          isHangerEnabled: false,
+        },
+      ],
+      categoryList: [{ tabName: 'Category1', isCustomContent: 'true', tabType: '' }],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
 
-    const result = component.validatePasteScenario(destState, sourceState);
 
-    expect(result).toBe(false);
+    const result = component.validatePasteScenario(dState, sState);
+
+    expect(result).toBeFalsy();
     expect(component.warningMsg).toBe(GlobalConstants.ClearanceSystemTypeMisMatch);
   });
 
@@ -670,42 +730,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(true);
-  });
-
-  it('should return false and set warningMsg if clearence not same', () => {
-    component.state.categoryList = [{ tabName: 'Category1', isCustomContent: 'false', tabType: '' }];
-    component.state.selectedCategory = 'Category1';
-    component.state.systemList = [{
-      name: 'System1', 
-      isClearance: false,
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false
-    }];
-    component.sourceState.systemList = [{
-      name: 'System2', 
-      isClearance: true,
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false
-    }];
-    destState.selectedSystem = 'System2';
-    sourceState.selectedSystem = 'System1';
-    destState.selectedCategory = 'Ladder Cable Tray';
-    sourceState.selectedCategory = 'Ladder Cable Tray';
-
-    component.copiedItemInfo = new PastedItemsInfo();
-    component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
-    const result = component.validatePasteScenario(destState, sourceState);
-
-    expect(result).toBeFalsy();
-    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
   });
 
   it('should return false and set warningMsg if facade.checkClearanceType returns false', () => {
@@ -1012,8 +1036,33 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should return the lowercase value of isCustomContent for the selected category', () => {
+    // Arrange
+    const state: SysqueElectricalState = {
+      selectedSystem: 'System1',
+      selectedCategory: 'Category1',
+      systemList: [],
+      categoryList: [
+        { tabType: null, tabName: 'Category1', isCustomContent: 'Yes' },
+        { tabType: null, tabName: 'Category2', isCustomContent: 'No' },
+      ],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
     // Act
-    const result = component.checkIfCustomContent(destState);
+    const result = component.checkIfCustomContent(state);
 
     // Assert
     expect(result).toBe('yes');
