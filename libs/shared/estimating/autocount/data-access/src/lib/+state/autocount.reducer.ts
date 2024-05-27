@@ -1,4 +1,5 @@
 import {
+  AIDetectionStatus,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -53,8 +54,8 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
-  pendingAIDetections: string[];
-  doneAIDetections: string[];
+  pendingAIDetections: AIDetectionStatus[];
+  doneAIDetections: AIDetectionStatus[];
 }
 
 export interface AutocountPartialState {
@@ -423,12 +424,25 @@ const reducer = createReducer(
     return state;
   }),
   on(runAIForSelectedDrawingsSuccess, (state, action) => {
-    const pendingAIDetections = new Set(state.pendingAIDetections);
-    action.drawingsPngPath.forEach((drawingPngPath) => pendingAIDetections.add(drawingPngPath));
+    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+
+    action.drawings.forEach((drawing) => {
+      const existPendingAIDetection = newPendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+      );
+
+      if (!existPendingAIDetection) {
+        newPendingAIDetections.push(drawing);
+      } else {
+        const newCategories = [...new Set([...existPendingAIDetection.categories, ...drawing.categories])];
+        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
+        newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+      }
+    });
 
     state = {
       ...state,
-      pendingAIDetections: [...pendingAIDetections],
+      pendingAIDetections: [...newPendingAIDetections],
     };
     return state;
   })

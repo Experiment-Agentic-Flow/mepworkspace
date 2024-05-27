@@ -115,7 +115,15 @@ export class AutocountService {
     );
   }
 
-  runAIForSelectedDrawings(estimateId: string, drawingsPngPath: string[], categoryIds: string[]): Observable<any> {
-    return of({});
+  runAIForSelectedDrawings(
+    estimateId: string,
+    drawings: { drawingUrl: string; categories: string[] }[]
+  ): Observable<{ data: boolean }> {
+    const body = {
+      estimateId,
+      drawings,
+    };
+
+    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
   }
 }

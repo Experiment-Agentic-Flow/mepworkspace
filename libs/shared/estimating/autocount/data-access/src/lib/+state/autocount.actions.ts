@@ -200,12 +200,12 @@ export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In G
 
 export const runAIForSelectedDrawings = createAction(
   '[AutoCount] Run AI For Selected Drawings',
-  (payload: { estimateId: string; drawingsPngPath: string[]; categoriesIds: string[] }) => payload
+  (payload: { estimateId: string; drawingsUrl: string[]; categories: string[] }) => payload
 );
 
 export const runAIForSelectedDrawingsSuccess = createAction(
   '[AutoCount] Run AI For Selected Drawings Success',
-  (payload: { drawingsPngPath: string[] }) => payload
+  (payload: { drawings: { drawingUrl: string; categories: string[] }[] }) => payload
 );
 
 export const runAIForSelectedDrawingsError = createAction(

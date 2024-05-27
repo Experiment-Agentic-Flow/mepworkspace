@@ -1,4 +1,5 @@
 import {
+  AIDetectionStatus,
   AutocountContextType,
   MatchExtended,
   MatchSelection,
@@ -793,7 +794,12 @@ describe('Autocount Selectors', () => {
 
   describe('getPendingAIDetections', () => {
     it('should return the pending AI detections list', () => {
-      const pendingAIDetection = ['drawing1.png', 'drawing2.png'];
+      const pendingAIDetection: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawing1.png',
+          categories: ['category1', 'category2'],
+        },
+      ];
 
       state[AUTOCOUNT_FEATURE_KEY].pendingAIDetections = pendingAIDetection;
 
@@ -805,7 +811,12 @@ describe('Autocount Selectors', () => {
 
   describe('getDoneAIDetections', () => {
     it('should return the done AI detections list', () => {
-      const doneAIDetection = ['drawing1.png', 'drawing2.png'];
+      const doneAIDetection: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawing1.png',
+          categories: ['category1', 'category2'],
+        },
+      ];
 
       state[AUTOCOUNT_FEATURE_KEY].doneAIDetections = doneAIDetection;
 
