@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subscription, of } from 'rxjs';
+import { Observable, Subject, Subscription, filter, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -43,6 +43,7 @@ import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -131,11 +132,13 @@ export class SystemPanelFrameComponent implements OnInit {
   public srcSelectedCategory: string;
   public destSelectedSystem: string;
   public destSelectedCategory: string;
+  private readonly closed$ = new Subject<void>();
 
   //#endregion
 
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
+    public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -165,7 +168,7 @@ export class SystemPanelFrameComponent implements OnInit {
     });
 
     this.selectedItems = [];
-    this.updateLocalStorageCopy();
+    this.updateCopyPasteValues();
 
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
@@ -353,14 +356,15 @@ export class SystemPanelFrameComponent implements OnInit {
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
-
-    this.updateLocalStorageCopy();
   }
 
-  public updateLocalStorageCopy(): void {
-    this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+  public updateCopyPasteValues(): void {
+    this.copiedItemList = [];
+    this.duplicateItemList = [];
+    this.selectedItems = [];
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
   }
 
   private initializeSystem(selectedSystem: any): void {
@@ -553,10 +557,10 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         this.facade.updateSystemList();
         this.stateSystemInfo$ = this.facade.selectSystems();
-        this.stateSystemInfo$.subscribe((response) =>{
+        this.stateSystemInfo$.subscribe((response) => {
           this.dockedState.systemList = response;
           this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-        })
+        });
         if (event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
           this.categoryList$ = of([]);
           this.fittingsList$ = of([]);
@@ -584,7 +588,9 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case GlobalConstants.CanExecutePasteLogic:
         if (event.newValue === 'true') {
-          this.copiedItemList = this.facade.getReplaceItemsUpdate();
+          this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+            this.copiedItemList = data;
+          });
           this.onPasteEventLogic(this.copiedItemList);
         }
       default:
@@ -696,13 +702,20 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   public updateCopiedItemList(e: Item): void {
-    this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
+    this.copyPasteService.copiedItemsList$
+      .pipe(
+        filter((data) => data && data.length > 0),
+        takeUntil(this.closed$)
+      )
+      .subscribe((data) => {
+        this.selectedItems = data;
+      });
     if (!this.selectedItems.includes(e)) {
       this.selectedItems.push(e);
     }
     this.srcSelectedSystem = this.dockedState.selectedSystem;
     this.srcSelectedCategory = this.dockedState.selectedCategory;
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
+    this.copyPasteService.setCopiedItemsList(this.selectedItems);
   }
 
   public onContextMenuItemClick(event): void {
@@ -719,12 +732,14 @@ export class SystemPanelFrameComponent implements OnInit {
     }
   }
 
-  public validatePasteScenario(): boolean {
+ public validatePasteScenario(): boolean {
+    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
+    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
     if (this.destSelectedSystem === this.srcSelectedSystem) {
       this.warningMsg = GlobalConstants.BothSelectedSystemSame;
       return false;
     }
-    if (this.srcSelectedCategory !== GlobalConstants.IsCustomContent) {
+    if (ifSrcCategoryIsCustomContent != 'true') {
       if (this.srcSelectedCategory !== this.destSelectedCategory) {
         this.warningMsg =
           GlobalConstants.FittingsBelogsTo +
@@ -735,7 +750,7 @@ export class SystemPanelFrameComponent implements OnInit {
         return false;
       }
     } else {
-      if (this.destSelectedCategory !== GlobalConstants.IsCustomContent) {
+      if (ifDestCategoryIsCustomContent != 'true') {
         this.warningMsg = GlobalConstants.CustomContentFitting;
         return false;
       }
@@ -748,8 +763,12 @@ export class SystemPanelFrameComponent implements OnInit {
       }
     });
     if (result) {
-      const isSrcClearance = this.dockedState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance;
-      const isDestClearance = this.dockedState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
+      const isSrcClearance = this.dockedState.systemList.find(
+        (x) => x.name === this.srcSelectedSystem
+      )?.isClearance;
+      const isDestClearance = this.dockedState.systemList.find(
+        (x) => x.name === this.destSelectedSystem
+      )?.isClearance;
       const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
@@ -757,6 +776,11 @@ export class SystemPanelFrameComponent implements OnInit {
       }
     }
     return true;
+  }
+
+  public checkIfCustomContent(categoryName: string): string {
+    const selectedCategory = this.dockedState.categoryList.find((category) => category.tabName === categoryName);
+    return selectedCategory ? selectedCategory.isCustomContent.toLowerCase() : '';
   }
 
   public checkForDuplicateItems(): void {
@@ -783,7 +807,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.categoryList$ = of(this.dockedState.categoryList);
     this.selectedItems = [];
     this.onCategoryChanged({ value: this.dockedState.selectedCategory });
-    this.updateLocalStorageCopy();
+    this.updateCopyPasteValues();
   }
 
   public resetItemStyle(item: Item, isCancel: boolean): void {
@@ -804,12 +828,15 @@ export class SystemPanelFrameComponent implements OnInit {
 
   public removeItem(item: Item): void {
     this.resetItemStyle(item, true);
-    const srcCopied = this.facade.getLocalStorageUpdateForCopiedItems();
+    let srcCopied: Item[] = [];
+    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      srcCopied = data;
+    });
     const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
     if (srcCopiedIndex !== -1) {
       srcCopied.splice(srcCopiedIndex, 1);
     }
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, srcCopied);
+    this.copyPasteService.setCopiedItemsList(srcCopied);
     this.facade.updateLocalStorage(GlobalConstants.DuplicateItemsUpdate, true);
   }
 

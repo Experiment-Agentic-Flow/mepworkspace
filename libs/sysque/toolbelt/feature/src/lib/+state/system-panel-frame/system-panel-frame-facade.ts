@@ -192,14 +192,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     ]);
   }
 
-  public getLocalStorageUpdateForCopiedItems(): Item[] {
-    return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
-  }
-
-  public getReplaceItemsUpdate(): PastedItemsInfo[] {
-    return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
-  }
-
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }

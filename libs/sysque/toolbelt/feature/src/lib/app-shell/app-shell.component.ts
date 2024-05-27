@@ -16,7 +16,6 @@ import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import {
   APP_SHELL_FACADE_TOKEN,
   IAppShellFacade,
@@ -31,6 +30,7 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { SystemPanelFrameComponent } from '../components/system-panel-frame/system-panel-frame.component';
 import { PastedItemsInfo } from '../models/pasted-items-info';
 import { Item } from '../../../../data-access/src/lib/domain/item';
+import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -79,7 +79,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   //#endregion
 
   constructor(
-    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
+    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade, public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -325,7 +325,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.duplicateItemList) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+      this.copyPasteService.setDuplicateItemsList([]);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
       this.duplicateItemList = event;
       this.replaceAll = false;
@@ -339,7 +339,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public executePasteLogic(): void {
     this.duplicateItemList = this.duplicateItemList.filter((item) => !item.isCancel);
     if (this.duplicateItemList.length > 0) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.duplicateItemList);
+      this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;

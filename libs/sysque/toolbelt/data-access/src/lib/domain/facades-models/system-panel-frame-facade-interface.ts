@@ -77,10 +77,6 @@ export interface ISystemPanelFrameFacade {
 
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
 
-  getLocalStorageUpdateForCopiedItems(): Item[];
-
-  getReplaceItemsUpdate(): PastedItemsInfo[];
-
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
   checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];

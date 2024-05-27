@@ -29,11 +29,13 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
 import { Item } from '../../../../data-access/src/lib/domain/item';
 import { PastedItemsInfo } from '../models/pasted-items-info';
+import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
+  let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
@@ -42,6 +44,7 @@ describe('AppShellComponent', () => {
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
+  copyPasteService.setDuplicateItemsList = jest.fn();
   const appShellFacade = {
     updateStorage: jest.fn(),
     initializeData: jest.fn(),
@@ -128,6 +131,7 @@ describe('AppShellComponent', () => {
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService }
       ],
     }).compileComponents();
   });
@@ -465,7 +469,7 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: 'false',
+      isDestCustomContent: "false"
     };
     const mockItem2 = {
       isCancel: true,
@@ -477,20 +481,19 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: 'false',
+      isDestCustomContent: "false"
     };
     component.duplicateItemList = [mockItem1, mockItem2];
-    const updateLocalStorageSpy = jest.spyOn(appShellFacade, 'updateLocalStorage');
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.executePasteLogic();
 
     // Assert
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, [mockItem1]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, true);
     expect(component.duplicateItemList).toBeNull();
     expect(component.duplicateListIndex).toBe(0);
     expect(component.replaceAll).toBe(false);
+    expect(spy).toHaveBeenCalledWith([mockItem1]);
   });
 
   it('should set showDialog to false, update isCancel property, and call remove item method on onCancelClick call', () => {

@@ -371,7 +371,6 @@ export class GlobalConstants {
   public static LogicToExecuteForPasteItems = 'LogicToExecuteForPasteItems';
   public static LogicToExecuteForCopyCategory = 'LogicToExecuteForCopyCategory';
   public static CheckForDuplicateItemsInDestForCopyCategory = 'CheckForDuplicateItemsInDestForCopyCategory';
-  public static CheckIfClearanceTypeMatchForBothSystems = 'CheckIfClearanceTypeMatchForBothSystems';
   public static CheckForDuplicateItems = 'CheckForDuplicateItems';
   public static GetProjectsList = 'GetProjectsList';
   public static AddProject = 'AddProject';
@@ -473,7 +472,6 @@ export class GlobalConstants {
   public static DuplicateItemsUpdate = 'duplicateItemsUpdate';
   public static ReplaceItemsUpdate = 'replaceItemsUpdate';
   public static SrcCopiedItems = 'srcCopiedItems';
-  public static IsCustomContent = 'isCustomContent';
   public static CanExecutePasteLogic = 'canExecutePasteLogic';
   public static ReplaceItemTitle = 'Replace Item';
   public static ReplaceItemContent = 'Do you wish to replace the ';
