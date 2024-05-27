@@ -7,7 +7,7 @@ import {
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -42,6 +42,7 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
+    model3DProperties$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -227,68 +228,8 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  describe('loadCellLookupData', () => {
-    it('should return item types if the cell column data field is item type', () => {
-      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-        dataField: 'itemType',
-        caption: 'Item Type',
-        name: 'itemType',
-      });
-
-      createComponent();
-      fixture.detectChanges();
-
-      const cell = { column: { dataField: 'itemType' } };
-      expect(component.loadCellLookupData(cell)).toEqual(component.itemTypes);
-    });
-  });
-
-  describe('takeoffQuantityCellLookupData() ', () => {
-    it('should set the cell as read only or not based on the item type ', () => {
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-
-      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      columnDefinitions.getDefaultColumnDefinitions('count', 'Count');
-
-      const fixture = TestBed.createComponent(TakeoffElementGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let result = component.takeoffQuantityCellLookupData(cellData);
-
-      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
-
-      cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-      result = component.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
-    });
-  });
-
   describe('onGridRowSelectionChange', () => {
-    it('should updated the selected row data on change', () => {
+    it('should update the selected row data on change', () => {
       createComponent();
       fixture.detectChanges();
 
@@ -305,6 +246,18 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(spy).toHaveBeenCalledWith(row);
     });
+
+    it('should update undefined, if the selected row is undefined data on change', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let spy = spyOn(facade, 'rowSelected');
+      
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(spy).toHaveBeenCalledWith(undefined);
+    });
   });
 
   describe('onCellClick', () => {
@@ -320,72 +273,18 @@ describe('TakeoffElementGridComponent', () => {
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith('1');
     });
-  });
 
-  describe('getCustomCellDisplayValue', () => {
-    it('should return the translated value for the item type', () => {
+    it('should emit empty string when the selected takeoff id is undefined on cell click', () => {
       createComponent();
-      let cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        value: 'window',
-      };
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'Window';
-      };
+      fixture.detectChanges();
 
-      const result = component.getCustomCellDisplayValue(cellData);
+      const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
 
-      expect(result).toEqual('Window');
-    });
-
-    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        value: 1,
-      };
-
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual('');
-    });
-
-    it('should return the document name', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'instanceId',
-          name: 'itemType',
-        },
-        data: {
-          instanceId: '1-1',
-        },
-      };
-      stateService.getAllDocumentNames = () => {
-        return [{ id: '1-1', name: 'Document 1' }];
-      };
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual('Document 1');
-    });
-
-    it('should return the cell value if the column is not Item Type and Document Name', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'Count',
-        },
-        value: 1
-      };
-      
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual(1);
+      component.onCellClick({
+        column: { name: 'count' },
+        data: { count: { annotationId: '1234'} },
+      } as any);
+      expect(emitterSpy).toHaveBeenCalledWith('');
     });
   });
 });

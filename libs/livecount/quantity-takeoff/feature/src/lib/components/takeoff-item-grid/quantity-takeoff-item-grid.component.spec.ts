@@ -22,6 +22,7 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
+import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -55,13 +56,6 @@ describe('TakeoffItemGridComponent', () => {
     },
     setCurrentGridState: () => {},
     setGridEdited: () => {},
-  });
-
-  const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
-    itemDescription: {},
-    itemType: {},
-    origin: {},
-    documentName: {},
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -106,7 +100,6 @@ describe('TakeoffItemGridComponent', () => {
       ],
       declarations: [TakeoffItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
-        { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
@@ -317,81 +310,6 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  describe('loadCellLookupData', () => {
-    it('should return item types if the cell column data field is item type', () => {
-      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
-        dataField: 'itemType',
-        caption: 'Item Type',
-        name: 'itemType',
-      });
-
-      createComponent();
-      fixture.detectChanges();
-
-      const cell = { column: { dataField: 'itemType' } };
-      expect(component.loadCellLookupData(cell)).toEqual(component.itemTypes);
-    });
-  });
-
-  describe('highlightText', () => {
-    it('should hightlihgt the grid item cell value if it is expanded ', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-      let cell = { data: { id: '1' } };
-      expect(component.highlightText(cell)).toEqual(true);
-
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: false }];
-      cell = { data: { id: '1' } };
-      expect(component.highlightText(cell)).toEqual(false);
-    });
-  });
-
-  describe('takeoffQuantityCellLookupData() ', () => {
-    it('should set the cell as read only or not based on the item type ', () => {
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-
-      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      columnDefinitions.getDefaultColumnDefinitions('count', 'Count');
-
-      const fixture = TestBed.createComponent(TakeoffItemGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let result = component.takeoffQuantityCellLookupData(cellData);
-
-      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
-
-      cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-      result = component.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
-    });
-  });
-
   describe('onGridRowSelectionChange', () => {
     it('should updated the selected row data on change', () => {
       createComponent();
@@ -496,11 +414,6 @@ describe('TakeoffItemGridComponent', () => {
         allowSorting: true,
         width: '30%',
       },
-    ];
-
-    component.itemTypes = [
-      { id: 'other', name: 'Other' },
-      { id: 'window', name: 'Window' },
     ];
 
     let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
@@ -1210,19 +1123,6 @@ describe('TakeoffItemGridComponent', () => {
   it('should update the hidden and visible columns settings on panel close', () => {
     createComponent();
     expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
-
-    const getVisibleSpy = spyOn(component, 'getVisibleColumnsList');
-    const getHiddenSpy = spyOn(component, 'getHiddenColumnsList');
-
-    component.updateVisibleAndHiddenList();
-    expect(getVisibleSpy).toHaveBeenCalled();
-    expect(getHiddenSpy).toHaveBeenCalled();
-  });
-
-  it('should update the hidden column list in ascending order', () => {
-    createComponent();
-    expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
-
     component.gridOptions.columns = [
       { name: 'itemDescription', caption: 'Item Description' },
       { name: 'itemType', caption: 'Item type' },
@@ -1234,9 +1134,12 @@ describe('TakeoffItemGridComponent', () => {
       { id: 'itemDescription', text: 'Item Description' },
       { id: 'itemType', text: 'Item type' },
     ];
-    component.columnsToShow = ['width', 'count'];
 
-    component.getHiddenColumnsList();
+    let gridConfig = TestBed.inject(TakeoffItemGridConfig);
+    gridConfig.columnsToShow = ['width', 'count'];
+
+    component.updateVisibleAndHiddenList();
+    expect(component.visibleColumnsList.length).toBeGreaterThan(0);
     expect(component.hiddenColumnsList).not.toEqual([
       { id: 'width', text: 'width' },
       { id: 'count', text: 'count' },
@@ -1249,91 +1152,6 @@ describe('TakeoffItemGridComponent', () => {
       { id: 'property2,prop', text: 'property2,prop' },
       { id: 'width', text: 'width' },
     ]);
-  });
-
-  it('should add column configuration', () => {
-    createComponent();
-    component.mepGrid.dxGrid = <any>{
-      instance: {
-        addColumn: jasmine.createSpy('addColumn'),
-      },
-    };
-    const columnNames = ['itemDescription', 'itemType'];
-    component.addColumnConfiguration(columnNames);
-    expect(component.mepGrid.dxGrid?.instance?.addColumn).toHaveBeenCalled();
-  });
-  it('should remove column configuration', () => {
-    createComponent();
-    const columnNames = ['itemDescription', 'itemType'];
-    component.removeColumnConfiguration(columnNames);
-    expect(component.mepGrid.dxGrid?.instance?.deleteColumn).toHaveBeenCalled();
-  });
-
-  describe('getCustomCellDisplayValue', () => {
-    it('should return the translated value for the item type', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        value: 'window',
-      };
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'Window';
-      };
-
-      const result = component.getCustomCellDisplayValue(cellData);
-
-      expect(result).toEqual('Window');
-    });
-
-    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        value: 1,
-      };
-
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual('');
-    });
-
-    it('should return the document name', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'instanceId',
-          name: 'itemType',
-        },
-        data: {
-          instanceId: '1-1',
-        },
-      };
-      stateService.getAllDocumentNames = () => {
-        return [{ id: '1-1', name: 'Document 1' }];
-      };
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual('Document 1');
-    });
-
-    it('should return the cell value if the column is not Item Type and Document Name', () => {
-      createComponent();
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'Count',
-        },
-        value: 1,
-      };
-
-      const result = component.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual(1);
-    });
   });
 
   describe('onCellPrepared', () => {
@@ -1351,7 +1169,9 @@ describe('TakeoffItemGridComponent', () => {
           parentId: '1',
         },
       };
-      component.takeoffItems.items =()=>{return  [{ id: '1' }]};
+      component.takeoffItems.items = () => {
+        return [{ id: '1' }];
+      };
 
       component.gridOptions.onCellPrepared(event as any);
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
@@ -1376,7 +1196,9 @@ describe('TakeoffItemGridComponent', () => {
           parentId: '1',
         },
       };
-      component.takeoffItems.items =()=>{return  [{ id: '1' }]};
+      component.takeoffItems.items = () => {
+        return [{ id: '1' }];
+      };
 
       component.gridOptions.onCellPrepared(event as any);
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
@@ -1402,7 +1224,7 @@ describe('TakeoffItemGridComponent', () => {
       createComponent();
       let event = {
         rowType: 'data',
-        row: { isExpanded: true, data: { id: '1', elementsList: [{id: '12'}] } },
+        row: { isExpanded: true, data: { id: '1', elementsList: [{ id: '12' }] } },
       };
       component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
       expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);

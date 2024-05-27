@@ -7,9 +7,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
-import {
-  QuantityTakeoffManagerFacade,
-} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -48,9 +46,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-  ) {
-  }
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+  ) {}
 
   ngOnInit(): void {
     this.setUpGridOptions();
@@ -59,9 +56,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   ngAfterViewInit(): void {
     this.setGridState();
     this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+    this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
-  setGridState() {
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
     this.elementGrid.dxGrid?.instance.refresh();
     this._gridState?.columns.forEach((col) => {
@@ -69,11 +71,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
-  setUpGridOptions() {
+  private setUpGridOptions() {
     const gridColumns = this.gridConfig.getGridColumns();
     this.gridOptions = createGridOptions({
       columns: gridColumns,
@@ -111,7 +109,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
   }
 
-  onSelectionChanged(e) {
+  private onSelectionChanged(e) {
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
     this.selectedRows.next(e.selectedRowsData || []);
   }
