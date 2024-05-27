@@ -49,23 +49,8 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckIfClearanceTypeMatchForBothSystems, [
-      srcSystem,
-      destSystem,
-    ]);
-  }
-
   public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
-  }
-
-  public getReplaceItemsUpdate(): PastedItemsInfo[] {
-    return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
-  }
-
-  public getLocalStorageUpdateForCopiedItems(): Item[] {
-    return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
   }
 
   public selectSystemsForDestination(): Observable<SystemInfo[]> {

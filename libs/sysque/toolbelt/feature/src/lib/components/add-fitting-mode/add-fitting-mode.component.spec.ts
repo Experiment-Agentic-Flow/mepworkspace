@@ -19,6 +19,7 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -29,6 +30,8 @@ describe('AddFittingPopupComponent', () => {
   let mockFacade: any;
   let mockTabPanel: any;
   let mockTreeView: any;
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setDuplicateItemsList = jest.fn();
   facade.updateLocalStorage = jest.fn();
 
   const item1: Item = {
@@ -122,6 +125,7 @@ describe('AddFittingPopupComponent', () => {
         { provide: ADD_FITTING_MODE_FACADE_TOKEN, useValue: facade },
         { provide: AddFittingPanelFrameComponent, useValue: { removeItem: jest.fn() } },
         { provide: FittingTreeViewComponent, useValue: mockTreeView },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService }
       ],
     }).compileComponents();
   });
@@ -316,6 +320,7 @@ describe('AddFittingPopupComponent', () => {
     component.duplicateItemList = [];
     component.duplicateListIndex = 1;
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.onShowDuplicateError([]);
@@ -414,7 +419,6 @@ describe('AddFittingPopupComponent', () => {
 
   it('should execute paste logic', () => {
     // Arrange
-
     const mockItem1 = {
       isCancel: false,
       isReplace: false,
@@ -440,17 +444,16 @@ describe('AddFittingPopupComponent', () => {
       isDestCustomContent: "false"
     };
     component.duplicateItemList = [mockItem1, mockItem2];
-    const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.executePasteLogic();
 
     // Assert
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, [mockItem1]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, true);
     expect(component.duplicateItemList).toBeNull();
     expect(component.duplicateListIndex).toBe(0);
     expect(component.replaceAll).toBe(false);
+    expect(spy).toHaveBeenCalledWith([mockItem1]);
   });
 
   it('should set showDialog to false, update isCancel property, and call remove item method on onCancelClick call', () => {

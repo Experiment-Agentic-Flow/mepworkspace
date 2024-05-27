@@ -20,6 +20,7 @@ import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/
 import { IImageLabel } from '../../models/image-label-interface';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -46,6 +47,11 @@ describe('CategoryScopeComponent', () => {
     windowKey: {
       next: jest.fn()
     }
+  };
+
+  const copyPasteService = {
+    setCopiedItemsName: jest.fn(),
+    copiedItemsName$: of(['item1', 'item2', 'item3'])
   };
 
   const fittingItem1: Item = {
@@ -212,7 +218,10 @@ describe('CategoryScopeComponent', () => {
       declarations: [CategoryScopeComponent],
       imports: [DxSelectBoxModule, DevExtremeModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
+      providers: [
+        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoryScopeComponent);
@@ -1415,7 +1424,7 @@ describe('CategoryScopeComponent', () => {
     expect(minHeight).toEqual('');
   });
 
-  it('should update the localStorage with the updated copiedFitting array', () => {
+  it('should update the copyPasteService.setCopiedItemsName with the updated copiedFitting array', () => {
     // Arrange
     component.key = 'src';
     const imgElement = document.createElement('img');
@@ -1424,13 +1433,13 @@ describe('CategoryScopeComponent', () => {
     divElement.id = 's_testPosition-src-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
-    const localStorageUpdateSpy = jest.spyOn(component.categoryFacade, 'updateLocalStorage');
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
 
     // Act
     component.setStyle(item);
 
     // Assert
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItemNameList);
+    expect(spy).toHaveBeenCalledWith(component.copiedItemNameList);
   });
 
   it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
@@ -1443,7 +1452,9 @@ describe('CategoryScopeComponent', () => {
     divElement.id = 's_testPosition-adf-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+    component.copyPasteService.copiedItemsName$ = of([]);
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+
     // Act
     component.setStyle(item);
 
@@ -1453,7 +1464,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should reset style and call ifReplace if cancel is false', () => {
     component.fittingsList = [fittingItem1];
-    jest.spyOn(mockCategoryScopeFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue(['s_4']);
+    component.copyPasteService.copiedItemsName$ = of(['s_4']);
     const replaceItemSpy = jest.spyOn(component, 'replaceItems');
 
     component.resetStyle(fittingItem1, false);

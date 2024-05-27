@@ -28,7 +28,6 @@ export interface ICategoryScopeFacade {
     getLocalStorageUpdateForManageDest(): void;
     enableDisableFitting(menuItemProperties: MenuItemProperties): FittingEnableDisableReturnCodes;
     updateLocalStorage(key:string,value:any): void;
-    getLocalStorageUpdateForCopiedItems(): string[];
     deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes;
     getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
     createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;

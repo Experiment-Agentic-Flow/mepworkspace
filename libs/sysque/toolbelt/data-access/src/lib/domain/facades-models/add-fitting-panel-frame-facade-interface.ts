@@ -44,10 +44,6 @@ export interface IAddFittingPanelFrameFacade{
 
     getFittings(systemName: string, categoryName: string): Item[];
 
-    getLocalStorageUpdateForCopiedItems(): Item[];
-
-    getReplaceItemsUpdate(): PastedItemsInfo[];
-
     executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
 
     checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];

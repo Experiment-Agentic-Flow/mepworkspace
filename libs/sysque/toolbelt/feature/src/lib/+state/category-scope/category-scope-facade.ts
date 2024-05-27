@@ -25,7 +25,6 @@ import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-i
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
@@ -96,10 +95,6 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
 
   enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
     return this.backendService.enableDisableFitting(menuItemFitting);
-  }
-
-  getLocalStorageUpdateForCopiedItems(): string[] {
-    return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
   }
 
   deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {

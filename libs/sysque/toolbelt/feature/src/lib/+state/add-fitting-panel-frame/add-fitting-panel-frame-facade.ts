@@ -111,14 +111,6 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public getLocalStorageUpdateForCopiedItems(): Item[] {
-    return this.localStorageService.getStorage(GlobalConstants.SrcCopiedItems);
-  }
-
-  public getReplaceItemsUpdate(): PastedItemsInfo[] {
-    return this.localStorageService.getStorage(GlobalConstants.ReplaceItemsUpdate);
-  }
-
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }

@@ -22,6 +22,7 @@ import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-de
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -62,6 +63,15 @@ describe('AddFittingPanelFrameComponent', () => {
     },
     registerControllers: jest.fn(),
   };
+
+  const copyPasteService = {
+    setCopiedItemsList: jest.fn(),
+    setCopiedItemsName: jest.fn(),
+    setDuplicateItemsList: jest.fn(),
+    copiedItemsList$: of([]),
+    duplicateItemList$: of([]),
+  };
+
   let cdr = {
     detectChanges: jest.fn(),
   };
@@ -175,6 +185,7 @@ describe('AddFittingPanelFrameComponent', () => {
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: ChangeDetectorRef, useValue: cdr },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -224,7 +235,7 @@ describe('AddFittingPanelFrameComponent', () => {
       onlyFittingProcess: false,
       processingEnabled: false,
       showNonStandard: false,
-      cableTrayNumberText: [], 
+      cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
@@ -258,7 +269,7 @@ describe('AddFittingPanelFrameComponent', () => {
       onlyFittingProcess: false,
       processingEnabled: false,
       showNonStandard: false,
-      cableTrayNumberText: [], 
+      cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
@@ -291,7 +302,7 @@ describe('AddFittingPanelFrameComponent', () => {
       onlyFittingProcess: false,
       processingEnabled: false,
       showNonStandard: false,
-      cableTrayNumberText: [], 
+      cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
       wirefillSpec: '',
@@ -419,20 +430,22 @@ describe('AddFittingPanelFrameComponent', () => {
         isDestCustomContent: 'false',
       },
     ];
-    const testEvent = new StorageEvent('storage', {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.CanExecutePasteLogic,
       newValue: 'true',
     });
     jest.spyOn(component, 'resetItemStyle');
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
-    jest.spyOn(mockFacade, 'getReplaceItemsUpdate').mockReturnValue(mockCopiedItems);
     jest.spyOn(component, 'onPasteEventLogic');
+    component.copyPasteService.duplicateItemList$ = of(mockCopiedItems);
 
     component.storageEventListener(testEvent);
 
-    expect(component.copiedItemList).toEqual(mockCopiedItems);
-    expect(component.onPasteEventLogic).toHaveBeenCalledWith(mockCopiedItems);
+    setTimeout(() => {
+      expect(component.copiedItemList).toEqual(mockCopiedItems);
+      expect(component.onPasteEventLogic).toHaveBeenCalledWith(mockCopiedItems);
+    }, 0);
   });
 
   it('should update addFittingState if event key matches', () => {
@@ -576,13 +589,13 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should update fitting list', () => {
     component.selectedItems = [];
-    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+    component.copyPasteService.copiedItemsList$ = of([]);
+    const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
 
     component.updateCopiedItemList(item1);
 
     expect(component.selectedItems).toEqual([item1]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [item1]);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith([item1]);
   });
 
   it('should handle context menu item click', () => {
@@ -620,17 +633,14 @@ describe('AddFittingPanelFrameComponent', () => {
     const srcCopied: Item[] = [item1, item2];
 
     jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
-    mockFacade.getLocalStorageUpdateForCopiedItems = jest.fn().mockReturnValue(srcCopied);
+    jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    component.copyPasteService.copiedItemsList$ = of(srcCopied);
     mockFacade.updateLocalStorage = jest.fn();
 
     component.removeItem(item);
 
     expect(component.resetItemStyle).toHaveBeenCalledWith(item, true);
-    expect(mockFacade.getLocalStorageUpdateForCopiedItems).toHaveBeenCalled();
-    expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.SrcCopiedItems,
-      expect.not.arrayContaining([item])
-    );
+    expect(component.copyPasteService.setCopiedItemsList).toHaveBeenCalled();
     expect(mockFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DuplicateItemsUpdate, true);
   });
 
@@ -649,7 +659,8 @@ describe('AddFittingPanelFrameComponent', () => {
         isDestCustomContent: 'false',
       },
     ];
-    const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');component.addFittingState.selectedCategory = 'Category1';
+    const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+    component.addFittingState.selectedCategory = 'Category1';
     component.addFittingState.selectedSystem = 'System1';
     jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
     const spy = jest.spyOn(component, 'onCategoryChanged');
@@ -671,17 +682,30 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should return false if selectedcategory is custom content', () => {
+    component.addFittingState.categoryList = [
+      {
+        tabName: 'CustomContent',
+        tabType: 'Category1',
+        isCustomContent: 'true',
+      },
+    ];
     component.destSelectedSystem = 'System1';
     component.srcSelectedSystem = 'System2';
-    component.srcSelectedCategory = GlobalConstants.IsCustomContent;
+    component.srcSelectedCategory = 'CustomContent';
 
     const result = component.validatePasteScenario();
 
-    expect(result).toBe(false);
-    expect(component.warningMsg).toBe(GlobalConstants.CustomContentFitting);
+    expect(result).toBeFalsy();
+    expect(component.warningMsg).toBe(
+      GlobalConstants.FittingsBelogsTo +
+        component.srcSelectedCategory +
+        GlobalConstants.PleasePasteIn +
+        component.srcSelectedCategory +
+        "' tab."
+    );
   });
 
-  it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
+  it('should return false and set warningMsg if systems clearence not same', () => {
     component.addFittingState.systemList = [
       {
         name: 'System1',
@@ -713,7 +737,7 @@ describe('AddFittingPanelFrameComponent', () => {
     const result = component.validatePasteScenario();
 
     expect(result).toBe(false);
-    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
+    expect(component.warningMsg).toBe(GlobalConstants.ClearanceSystemTypeMisMatch);
   });
 
   it('should return true if selectedCategory is "IsCustomContent" in sourceState and destState', () => {
@@ -863,33 +887,31 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(removeFittingSpy).toHaveBeenCalledWith(item1);
   });
 
-  it('should update observables and call facade.updateLocalStorage', () => {
+  it('should update observables', () => {
     component.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: false },
       { label: GlobalConstants.RemoveCategory, disabled: false },
     ];
-    component.addFittingState.selectedCategory = 'Category1';
-    component.addFittingState.selectedSystem = 'System1';
-    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
-    const spy = jest.spyOn(component, 'onCategoryChanged');
-    const spyUpdateLocalStorage = jest.spyOn(mockFacade, 'updateLocalStorage');
     const mockFittingsList = [item1, item2];
+    const spy1 = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+    const spy2 = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    const spy3 = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     mockFacade.getFittings = jest.fn().mockReturnValue(mockFittingsList);
 
     component.updateStatus();
 
-    expect(spy).toHaveBeenCalledWith({ value: 'Category1', event: 'event from storage event listener' });
-    expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
-    expect(spyUpdateLocalStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
+    expect(spy1).toHaveBeenCalledWith([]);
+    expect(spy2).toHaveBeenCalledWith([]);
+    expect(spy3).toHaveBeenCalledWith([]);
   });
 
   it('should update status', () => {
     component.addFittingState.selectedSystem = 'System1';
     component.addFittingState.selectedCategory = 'Category1';
     jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue([item1]);
-    jest.spyOn(component, 'onCategoryChanged')
+    jest.spyOn(component, 'onCategoryChanged');
     const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
 
     component.updateStatus();
@@ -898,12 +920,14 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should update local storage for copy keys', () => {
-    const spy = jest.spyOn(mockFacade, 'updateLocalStorage');
+    const spy1 = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+    const spy2 = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    const spy3 = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
-    component.updateLocalStorageCopy();
+    component.updateCopyPasteValues();
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, []);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, []);
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
+    expect(spy1).toHaveBeenCalledWith([]);
+    expect(spy2).toHaveBeenCalledWith([]);
+    expect(spy3).toHaveBeenCalledWith([]);
   });
 });

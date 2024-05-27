@@ -13,10 +13,10 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -33,6 +33,7 @@ import { SystemCategories } from '../../models/system-categories';
 import { SysQueContextMenuComponent } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { ElectricalCategoryNames } from '../../../../../../shared/ui/src/lib/enums/electrical-category-names';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-manage-src-mode-panel-frame',
@@ -68,7 +69,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
     private cd: ChangeDetectorRef,
-    private sysqueStateService: SysQueStateService
+    private sysqueStateService: SysQueStateService,
+    public copyPasteService: SysQueCopyPasteService
   ) {}
 
   public ngOnInit(): void {
@@ -79,7 +81,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     });
 
     this.clearFittingsAndCategories();
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
+    this.copyPasteService.setCopiedItemsList([]);
     // Call initial updateData
     this.updateData();
   }
@@ -98,10 +100,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
-      {
-        label: GlobalConstants.RenameCategory,
-        disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
-      },
       {
         label: GlobalConstants.RenameCategory,
         disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
@@ -134,11 +132,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public updateCopiedItemList(e: Item): void {
-    this.selectedItems = this.facade.getLocalStorageUpdateForCopiedItems();
+    this.copyPasteService.copiedItemsList$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((data) => {
+        this.selectedItems = data;
+      });
     if (!this.selectedItems.includes(e)) {
       this.selectedItems.push(e);
     }
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, this.selectedItems);
+    this.copyPasteService.setCopiedItemsList(this.selectedItems);
   }
 
   public onRightClick(e: MouseEvent): void {
@@ -172,9 +174,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   public clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.facade.updateLocalStorage(GlobalConstants.CopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
   }
 
   private initializeSystem(selectedSystem: any): void {
@@ -283,10 +285,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public handleCategoryContextMenuItem(item: string): void {
-    const scope = this.isSystemSource
-      ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
-      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage(GlobalConstants.SCOPE, scope);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateCategory:
@@ -320,7 +318,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public storageEventListener(event: StorageEvent): void {
-    if(!event) return;
+    if (!event) return;
     const systemActions = [
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
@@ -353,7 +351,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
       this.fittingsList = [];
     }
 
-    if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true'){
+    if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
       this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     }
   }

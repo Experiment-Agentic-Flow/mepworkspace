@@ -12,11 +12,14 @@ import { ManageModeDestPanelFrameComponent } from '../manage-mode-dest-panel-fra
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
   let fixture: ComponentFixture<ManageModeComponent>;
   let facade: any;
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setDuplicateItemsList = jest.fn();
   const item1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: '',
@@ -83,6 +86,7 @@ describe('ManageModeComponent', () => {
             validateCopyCategory: jest.fn(),
           },
         },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService }
       ],
     }).compileComponents();
   });
@@ -161,7 +165,6 @@ describe('ManageModeComponent', () => {
 
   it('should update local storage, set duplicateItemList, pasteItems, and replaceAll when duplicateItemList is null', () => {
     // Arrange
-
     const event: PastedItemsInfo[] = [
       {
         copiedItem: item1,
@@ -177,14 +180,13 @@ describe('ManageModeComponent', () => {
       },
     ];
     const duplicateItemsUpdateSpy = jest.spyOn(facade, 'updateLocalStorage');
-    const filterSpy = jest.spyOn(event, 'filter');
-    jest.spyOn(component, 'getAlertInfo');
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.onShowDuplicateError(event);
 
     // Assert
-    expect(duplicateItemsUpdateSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, []);
+    expect(spy).toHaveBeenCalledWith([]);
     expect(duplicateItemsUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, false);
     expect(component.replaceAll).toBe(false);
   });
@@ -248,7 +250,6 @@ describe('ManageModeComponent', () => {
 
   it('should execute paste logic', () => {
     // Arrange
-
     const mockItem1 = {
       isCancel: false,
       isReplace: false,
@@ -275,13 +276,14 @@ describe('ManageModeComponent', () => {
     };
     component.pasteItemInfoList = [mockItem1, mockItem2];
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
 
     // Act
     component.executePasteLogic();
 
     // Assert
     expect(component.pasteItemInfoList).toEqual([mockItem1]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate, [mockItem1]);
+    expect(spy).toHaveBeenCalledWith([mockItem1]);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.CanExecutePasteLogic, true);
     expect(component.duplicateItemList).toBeNull();
     expect(component.duplicateListIndex).toBe(0);

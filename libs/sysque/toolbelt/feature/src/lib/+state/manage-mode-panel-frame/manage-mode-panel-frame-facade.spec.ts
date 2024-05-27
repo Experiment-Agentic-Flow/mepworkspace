@@ -115,7 +115,6 @@ describe('ManageModePanelFrameFacade', () => {
             resetFittingMode: jest.fn(),
             resetManageMode: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
@@ -428,17 +427,6 @@ describe('ManageModePanelFrameFacade', () => {
     );
   });
 
-  it('should check clearance type', () => {
-    const srcSystem = 'sourceSystem';
-    const destSystem = 'destinationSystem';
-    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
-      GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
-      [srcSystem, destSystem]
-    );
-    expect(result).toBeFalsy();
-  });
-
   it('should check if fitting already exists in destination', () => {
     const pastedItemInfo: PastedItemsInfo[] = [
       {
@@ -463,27 +451,6 @@ describe('ManageModePanelFrameFacade', () => {
       pastedItemInfo
     ]);
     expect(result).toEqual(fittingStatus);
-  });
-
-  it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: PastedItemsInfo[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
-
-    const result = facade.getReplaceItemsUpdate();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
-    expect(result).toEqual(replaceFittingUpdate);
-  });
-
-  it('should get the local storage update for copied fitting', () => {
-    const expectedFittings: Item[] = [];
-
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
-
-    const result = facade.getLocalStorageUpdateForCopiedItems();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
-    expect(result).toEqual(expectedFittings);
   });
 
   it('should get tooltip item info', () => {

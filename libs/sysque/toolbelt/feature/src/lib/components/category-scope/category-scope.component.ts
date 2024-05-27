@@ -18,7 +18,7 @@ import {
   ViewChild,
   ViewChildren
 } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
@@ -37,9 +37,10 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { IImageLabel } from '../../models/image-label-interface';
 import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
-import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
+import { FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -87,9 +88,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   private dialogTypeSubscription: Subscription;
   private dockedState: SysqueElectricalState;
+  
+  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
+    public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     public cdr: ChangeDetectorRef
   ) {}
@@ -506,18 +510,23 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   //#region Copy logic
 
   public setStyle(item: Item): void {
-    this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    this.copyPasteService.copiedItemsName$.pipe(takeUntil(this.closed$)).subscribe((copiedItems) => {
+      this.copiedItemNameList = copiedItems;
+    });
     item.isCopyState = true;
 
     const itemPosition = 's_' + item.displayPosition;
     if (!this.copiedItemNameList.includes(itemPosition)) {
       this.copiedItemNameList.push(itemPosition);
     }
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
+    this.copyPasteService.setCopiedItemsName(this.copiedItemNameList);
   }
 
   public resetStyle(item: Item, cancel: boolean): void {
-    const itemIdList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    let itemIdList: string[] = [];
+    this.copyPasteService.copiedItemsName$.pipe(takeUntil(this.closed$)).subscribe((copiedItems) => {
+      itemIdList = copiedItems; 
+    });
     if (cancel) {
       this.cancelClick(itemIdList, item);
     } else {
@@ -530,13 +539,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       const displayPosition = element.split('_')[1];
       this.fittingsList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
+    this.copyPasteService.setCopiedItemsName([]);
   }
 
   public cancelClick(itemIdList: string[], item: Item): void {
     const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
     itemIdList.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
+    this.copyPasteService.setCopiedItemsName(itemIdList);
     item.isCopyState = false;
   }
 

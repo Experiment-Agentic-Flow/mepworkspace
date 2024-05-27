@@ -558,24 +558,4 @@ describe('SystemPanelFrameFacade', () => {
     ]);
     expect(result).toEqual(fittingStatus);
   });
-
-  it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: PastedItemsInfo[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
-
-    const result = facade.getReplaceItemsUpdate();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
-    expect(result).toEqual(replaceFittingUpdate);
-  });
-
-  it('should get the local storage update for copied fitting', () => {
-    const expectedFittings: Item[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
-
-    const result = facade.getLocalStorageUpdateForCopiedItems();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
-    expect(result).toEqual(expectedFittings);
-  });
 });
