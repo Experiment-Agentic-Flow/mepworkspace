@@ -2,27 +2,45 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {Component, OnInit, ViewChild,OnDestroy,Inject, NgZone, ChangeDetectorRef, ChangeDetectionStrategy} from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  OnDestroy,
+  Inject,
+  NgZone,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
-import { APP_SHELL_FACADE_TOKEN, IAppShellFacade} from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
+import {
+  APP_SHELL_FACADE_TOKEN,
+  IAppShellFacade,
+} from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 
 @Component({
   selector: 'sysque-app-shell',
   templateUrl: './app-shell.component.html',
   styleUrls: ['./app-shell.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
+  public elementMovementDialog = '';
+  public showElementMovement = false;
+  public processEnabled = true;
+  public alertName = '';
   toolBeltItems$: Observable<ToolGroup[]>;
   addFittingMode$: Observable<boolean>;
   showAddFittingResultPanel$: Observable<boolean>;
@@ -33,7 +51,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   selectSysquePopup$: any;
   targetWidth: number = window.innerWidth;
   targetHeight: number = window.innerHeight;
-  minWidth: number = 610; 
+  minWidth: number = 610;
   minHeight: number = 820;
   isLoading = false;
   areMissing = false;
@@ -48,7 +66,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
   downloadProgress = 10;
   isInvalidShortcut: boolean = false;
 
-  constructor(@Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade, private zone: NgZone, private cd: ChangeDetectorRef) { }
+  constructor(
+    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
+    private zone: NgZone,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngOnDestroy(): void {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
@@ -69,22 +91,22 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-   this.checkIfMissingFamilies();
-   this.cd.detectChanges();
+    this.checkIfMissingFamilies();
+    this.cd.detectChanges();
   }
 
-  checkInvalidShortcuts(){
+  checkInvalidShortcuts() {
     const result: Observable<ElectricalSettingsReturnCodes> = this.facade.checkInvalidShortcuts();
     result.subscribe((response) => {
-      if(response === ElectricalSettingsReturnCodes.InvalidShortcutsOpening){
+      if (response === ElectricalSettingsReturnCodes.InvalidShortcutsOpening) {
         this.isInvalidShortcut = true;
-        this.dialogTitle = 'Invalid shortcut'
-        this.dialogBody = "Please re-assign Menu's shortkeys."
+        this.dialogTitle = 'Invalid shortcut';
+        this.dialogBody = "Please re-assign Menu's shortkeys.";
       }
     });
   }
 
-  openElectricalSettings(){
+  openElectricalSettings() {
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.ELECTRICAL_SETTINGS_DIALOG);
     this.facade.sendPopupRoutingAction(
@@ -93,6 +115,55 @@ export class AppShellComponent implements OnInit, OnDestroy {
       sysquePopupConfig.height
     );
     this.isInvalidShortcut = false;
+  }
+
+  public onShiftValueOk() {
+    this.elementMovementDialog = '';
+    this.showElementMovement = false;
+  }
+
+  /**
+   * Handle the emitted process enabled toggle value
+   * @param processEnabled The value of the process enable toggle
+   */
+  public emitProcessEnable(processEnabled: boolean): void {
+    this.processEnabled = processEnabled;
+    this.alertType = AlertType.Warning;
+    this.alertName = GlobalConstants.ProcessEnabledTitle;
+    this.alertMessage = GlobalConstants.ProcessEnabledStop;
+  }
+
+  /**
+   * Handle the emitted return code
+   * @param returnCode The emitted return code after the event of the rotation of an element
+   */
+  public emitRotateElementReturnCode(returnCode: RotateElementReturnCodes): void {
+    switch (returnCode) {
+      case RotateElementReturnCodes.AssemblySelected:
+        this.elementMovementDialog = GlobalConstants.AssemblySelected;
+        break;
+      case RotateElementReturnCodes.IncorrectStructure:
+        this.elementMovementDialog = GlobalConstants.RotateElementIncorrectStructure;
+        break;
+      case RotateElementReturnCodes.InvalidSelection:
+        this.elementMovementDialog = GlobalConstants.RotateElementInvalidSelection;
+        break;
+    }
+    this.showElementMovement = true;
+  }
+
+  /**
+   * Handle the emitted return code
+   * @param returnCode The emitted return code after the event of the shifting of an element
+   */
+  public emitShiftElementReturnCode(returnCode: ShiftSegmentReturnCodes): void {
+    if (returnCode === ShiftSegmentReturnCodes.AssemblySelected) {
+      this.elementMovementDialog = GlobalConstants.AssemblySelected;
+      this.showElementMovement = true;
+    } else if (returnCode === ShiftSegmentReturnCodes.FieldFabSelected) {
+      this.elementMovementDialog = GlobalConstants.ShiftElementFieldFabSelected;
+      this.showElementMovement = true;
+    }
   }
 
   checkIfMissingFamilies() {
@@ -142,8 +213,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
               this.dialogBody = 'Unable to download missing families... Please contact administrator';
               this.buttonOkOrYes = 'OK';
               this.isButtonNoDisabled = true;
-            }
-            else{
+            } else {
               this.checkInvalidShortcuts();
               this.isError = false;
               this.areMissing = false;
@@ -153,7 +223,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         });
       }, 1500);
     }
-    if(this.buttonOkOrYes === 'OK'){
+    if (this.buttonOkOrYes === 'OK') {
       this.isError = false;
       this.checkInvalidShortcuts();
     }
@@ -192,8 +262,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.onDoneAction();
   }
 
-  okClick()
-  {
+  okClick() {
     this.msgPopupVisible = false;
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');

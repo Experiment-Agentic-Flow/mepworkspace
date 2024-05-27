@@ -20,6 +20,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -55,6 +56,7 @@ import { DrawingFolderOptionsComponent } from './components/drawings-folder-opti
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
+import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -103,6 +105,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     }),
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
   ],
   declarations: [
@@ -113,6 +116,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    VersionDrawingsComponent,
     RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
@@ -129,6 +133,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     TakeoffOptionsComponent,
     AddDrawingsComponent,
+    VersionDrawingsComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,

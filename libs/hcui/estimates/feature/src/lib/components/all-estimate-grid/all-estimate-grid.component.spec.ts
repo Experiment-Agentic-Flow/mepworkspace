@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -69,7 +69,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       { id: 'id-1', name: 'First Estimate' },
       { id: 'id-2', name: 'Estimate 2' },
     ] as Estimate[]);
-    estimatesFacade.managedEstimate$ = of(null);
+    estimatesFacade.selectedEstimate$ = of(null);
     estimatesFacade.selectedEstimateId$ = of(null);
     estimatesFacade.selectedEstimateLoaded$ = of(false);
     estimatesFacade.selectedEstimateProjectId$ = of(null);
@@ -132,6 +132,56 @@ describe('HcuiAllEstimateGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('constructor', () => {
+    it('should allow sorting on multiple columns', () => {
+      initComponent();
+      component.isDataLoaded = true;
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(EstimateGridComponent))
+        .componentInstance as EstimateGridComponent;
+      expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
+    });
+
+    it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
+      const stateservice = TestBed.inject(StateService);
+      stateservice.userId$ = of('user-id-1');
+
+      initComponent();
+
+      expect(component.gridOptions.stateStoring.storageKey).toEqual('all-estimates-user-state-user-id-1');
+    });
+
+    it('should show the mep-estimate-grid when isDataLoaded is true', () => {
+      initComponent();
+      component.isDataLoaded = true;
+      fixture.detectChanges();
+
+      const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
+      expect(element).toBeTruthy();
+    });
+
+    it('should not show the mep-estimate-grid when isDataLoaded is false', () => {
+      initComponent();
+      component.isDataLoaded = false;
+      fixture.detectChanges();
+
+      const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
+      expect(element).toBeNull();
+    });
+
+    it('should show the spinner when isDataLoaded  is false', () => {
+      initComponent();
+      component.isDataLoaded = false;
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
+      expect(spinner.mepSpinnerSize).toEqual('large');
+      expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should clear the selected estimate', () => {
       initComponent();
@@ -161,6 +211,16 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(component.isDataLoaded).toBeTruthy();
     });
 
+    it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
+      estimatesFacade.allEstimatesInfo$ = of([]);
+      estimatesFacade.loaded$ = of(false);
+
+      initComponent();
+
+      expect(component.allEstimates.length).toEqual(0);
+      expect(component.isDataLoaded).toBeFalsy();
+    });
+
     it('should set user based on active route data', () => {
       const expectedUserName = 'test-name';
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
@@ -172,95 +232,66 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       expect(component.user).toEqual(expectedUserName);
     });
-  });
 
-  it('allEstimates is empty and isDataLoaded is false when estimates are not loaded', () => {
-    estimatesFacade.allEstimatesInfo$ = of([]);
-    estimatesFacade.loaded$ = of(false);
+    describe('manage estimate dialog', () => {
+      it('should show edit estimate dialog and selected estimate data in it if isOnManageEstimate is true', () => {
+        const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: 'project-id' } as Estimate;
+        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
+        estimatesFacade.isOnManageEstimate$ = of(true);
 
-    initComponent();
+        initComponent();
 
-    expect(component.allEstimates.length).toEqual(0);
-    expect(component.isDataLoaded).toBeFalsy();
-  });
+        expect(component.estimateViewModel).toEqual(selectedEstimate);
+        expect(component.projectId).toEqual(selectedEstimate.projectId);
+        expect(component.isManageEstimatePopUpVisible).toBeTruthy();
+      });
 
-  it('should show edit estimate dialog and load managed estimate data in it', () => {
-    const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: 'project-id' } as Estimate;
-    estimatesFacade.managedEstimate$ = of(selectedEstimate);
+      it('should not show edit estimate dialog and selected estimate data in it if isOnManageEstimate is false', () => {
+        const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: 'project-id' } as Estimate;
+        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
+        estimatesFacade.isOnManageEstimate$ = of(false);
 
-    initComponent();
+        initComponent();
 
-    expect(component.estimateViewModel).toEqual(selectedEstimate);
-    expect(component.projectId).toEqual(selectedEstimate.projectId);
-    expect(component.isManageEstimatePopUpVisible).toBeTruthy();
-  });
+        expect(component.estimateViewModel).toEqual(undefined);
+        expect(component.projectId).toEqual(undefined);
+        expect(component.isManageEstimatePopUpVisible).toBeFalsy();
+      });
 
-  it('should not show edit estimate dialog with loaded estimate data if no estimate has been loaded on edit', () => {
-    initComponent();
+      it('should not show edit estimate dialog with loaded estimate data if no estimate has been loaded on edit', () => {
+        initComponent();
 
-    expect(component.estimateViewModel).toEqual(undefined);
-    expect(component.projectId).toEqual(undefined);
-    expect(component.isManageEstimatePopUpVisible).toBeFalsy();
-  });
+        expect(component.estimateViewModel).toEqual(undefined);
+        expect(component.projectId).toEqual(undefined);
+        expect(component.isManageEstimatePopUpVisible).toBeFalsy();
+      });
 
-  it('should set NO_PROJECT when project id is null for managedEstimate', () => {
-    const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: null } as Estimate;
-    estimatesFacade.managedEstimate$ = of(selectedEstimate);
+      it('should set NO_PROJECT when project id is null for the edited estimate', () => {
+        const selectedEstimate = { id: 'id-1', name: 'First Estimate', projectId: null } as Estimate;
+        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
+        estimatesFacade.isOnManageEstimate$ = of(true);
 
-    initComponent();
+        initComponent();
 
-    expect(component.estimateViewModel).toEqual(selectedEstimate);
-    expect(component.projectId).not.toEqual(selectedEstimate.projectId);
-    expect(component.projectId).toEqual(NO_PROJECT);
-    expect(component.isManageEstimatePopUpVisible).toBeTruthy();
-  });
+        expect(component.estimateViewModel).toEqual(selectedEstimate);
+        expect(component.projectId).not.toEqual(selectedEstimate.projectId);
+        expect(component.projectId).toEqual(NO_PROJECT);
+        expect(component.isManageEstimatePopUpVisible).toBeTruthy();
+      });
 
-  it('should provide a storage key for saving grid state that is unique to the user and all estimates grid', () => {
-    const stateservice = TestBed.inject(StateService);
-    stateservice.userId$ = of('user-id-1');
+      [true, false].forEach((value) =>
+        it(`should have isPopUpVisible attribute (${value}) when isManageEstimatePopUpVisible is (${value})`, () => {
+          initComponent();
+          component.isManageEstimatePopUpVisible = value;
+          fixture.detectChanges();
 
-    initComponent();
+          const manageEstimatePopup = fixture.debugElement.query(By.directive(ManageEstimateComponent)).nativeElement;
+          const isPopUpVisible = manageEstimatePopup.getAttribute('ng-reflect-is-pop-up-visible');
 
-    expect(component.gridOptions.stateStoring.storageKey).toEqual('all-estimates-user-state-user-id-1');
-  });
-
-  it('should allow sorting on multiple columns', () => {
-    initComponent();
-    component.isDataLoaded = true;
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(EstimateGridComponent))
-      .componentInstance as EstimateGridComponent;
-    expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
-  });
-
-  it('should show the mep-estimate-grid when isDataLoaded is true', () => {
-    initComponent();
-    component.isDataLoaded = true;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
-    expect(element).toBeTruthy();
-  });
-
-  it('should not show the mep-estimate-grid when isDataLoaded is false', () => {
-    initComponent();
-    component.isDataLoaded = false;
-    fixture.detectChanges();
-
-    const element = fixture.debugElement.nativeElement.querySelector('#mepEstimateGrid');
-    expect(element).toBeNull();
-  });
-
-  it('should show the spinner when isDataLoaded  is false', () => {
-    initComponent();
-    component.isDataLoaded = false;
-    fixture.detectChanges();
-
-    const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-    expect(spinner.mepSpinner).toEqual(true);
-    expect(spinner.mepSpinnerSize).toEqual('large');
-    expect(spinner.mepSpinnerPosition).toEqual('centre');
+          expect(isPopUpVisible).toEqual(value.toString());
+        })
+      );
+    });
   });
 
   describe('onCreateEstimate', () => {
@@ -295,13 +326,22 @@ describe('HcuiAllEstimateGridComponent', () => {
   });
 
   describe('onEditEstimate', () => {
-    it('should call manageEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
+    it('should call selectEstimate from estimatesFacade in order to load the estimate data in manage estimate dialog', () => {
       initComponent();
       const estimate = new HcuiEstimateViewModel('test-user');
 
       component.onEditEstimate(estimate);
 
-      expect(estimatesFacade.manageEstimate).toHaveBeenCalledOnceWith(estimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(estimate.id);
+    });
+
+    it('should call setIsOnManageEstimate to set isOnManageEstimate on true', () => {
+      initComponent();
+      const estimate = new HcuiEstimateViewModel('test-user');
+
+      component.onEditEstimate(estimate);
+
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(true);
     });
   });
 
@@ -324,65 +364,21 @@ describe('HcuiAllEstimateGridComponent', () => {
       expect(component.isNewEstimate).toBeFalsy();
     });
 
-    it('should clear the previously managed estimate by calling estimatesFacade.clearManagedEstimate', () => {
+    it('should clear the previously managed estimate by calling estimatesFacade.clearSelectedEstimate', () => {
       initComponent();
 
       component.onClosePopup();
 
-      expect(estimatesFacade.clearManagedEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalledTimes(2);
     });
-  });
 
-  describe('manage estimate dialog', () => {
-    [true, false].forEach((value) =>
-      it(`should have isPopUpVisible attribute (${value}) when isManageEstimatePopUpVisible is (${value})`, () => {
-        initComponent();
-        component.isManageEstimatePopUpVisible = value;
-        fixture.detectChanges();
-
-        const manageEstimatePopup = fixture.debugElement.query(By.directive(ManageEstimateComponent)).nativeElement;
-        const isPopUpVisible = manageEstimatePopup.getAttribute('ng-reflect-is-pop-up-visible');
-
-        expect(isPopUpVisible).toEqual(value.toString());
-      })
-    );
-  });
-
-  describe('selectedEstimateLoaded$', () => {
-    it('should select the estimate if estimate is loaded and selectedEstimateId is valid', () => {
-      const expectedSelectedEstimateId = '1233487';
-      const selectedEstimateLoadedSubject = new BehaviorSubject(false);
-      estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
-
+    it('should call setIsOnManageEstimate to set isOnManageEstimate on false', () => {
       initComponent();
-      component.selectedEstimateId = expectedSelectedEstimateId;
-      fixture.detectChanges();
 
-      selectedEstimateLoadedSubject.next(true);
+      component.onClosePopup();
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedSelectedEstimateId);
+      expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledOnceWith(false);
     });
-
-    [
-      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: '123456' },
-      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: null },
-      { selectedEstimateLoadedValue: false, selectedEstimateIdValue: undefined },
-      { selectedEstimateLoadedValue: true, selectedEstimateIdValue: null },
-      { selectedEstimateLoadedValue: true, selectedEstimateIdValue: undefined },
-    ].forEach((testCase) =>
-      it(`should not select the estimate if selectedEstimateLoaded is ${testCase.selectedEstimateLoadedValue} and selectedEstimateId is ${testCase.selectedEstimateIdValue}`, () => {
-        const selectedEstimateLoadedSubject = new BehaviorSubject(false);
-        estimatesFacade.selectedEstimateLoaded$ = selectedEstimateLoadedSubject.asObservable();
-
-        initComponent();
-        component.selectedEstimateId = testCase.selectedEstimateIdValue;
-        fixture.detectChanges();
-
-        selectedEstimateLoadedSubject.next(testCase.selectedEstimateLoadedValue);
-
-        expect(estimatesFacade.selectEstimate).not.toHaveBeenCalled();
-      })
-    );
   });
 
   describe('deletedProjectsIds$', () => {
@@ -390,6 +386,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
       estimatesFacade.selectedEstimateProjectId$ = of('id1');
+      estimatesFacade.isOnManageEstimate$ = of(false);
 
       initComponent();
 
@@ -403,6 +400,17 @@ describe('HcuiAllEstimateGridComponent', () => {
         dialogWidth: '475px',
         useInnerHTML: true,
       } as MEPDialogOptions);
+    });
+
+    it('should clear selected estimate after the user closes the dialog', () => {
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.selectedEstimateProjectId$ = of('id1');
+      estimatesFacade.isOnManageEstimate$ = of(false);
+
+      initComponent();
+
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
     });
 
     it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
@@ -424,6 +432,46 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
     });
+
+    it('should not check  if showEstimateUnavailableDialog has to be shown if isOnManageEstimate is true', () => {
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
+      estimatesFacade.isOnManageEstimate$ = of(true);
+
+      initComponent();
+
+      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
+    });
+
+    it('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same',(done) => {
+      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) }).and.callThrough();
+
+      const deletedProjectsIds = new BehaviorSubject<string[]>([]);
+      projectsApi.deletedProjectsIds$ = deletedProjectsIds.asObservable();
+      const selectedEstimateProjectId = new BehaviorSubject<string | null>(null);
+      estimatesFacade.selectedEstimateProjectId$= selectedEstimateProjectId.asObservable();
+      const isOnManageEstimate= new BehaviorSubject<boolean>(false);
+      estimatesFacade.isOnManageEstimate$= isOnManageEstimate.asObservable();
+
+      initComponent();
+
+      deletedProjectsIds.next(['id1', 'id2']);
+      selectedEstimateProjectId.next('id1');
+      isOnManageEstimate.next(false);
+
+      deletedProjectsIds.next(['id1', 'id2', 'id3']);
+      selectedEstimateProjectId.next('id1');
+      isOnManageEstimate.next(false);
+
+      deletedProjectsIds.next(['id1', 'id2', 'id3']);
+      selectedEstimateProjectId.next('id2');
+      isOnManageEstimate.next(false);
+
+      setTimeout(() => {
+        expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(3);
+        done();
+      }, 0);
+    });
   });
 
   describe('onRowDblClick', () => {
@@ -434,6 +482,7 @@ describe('HcuiAllEstimateGridComponent', () => {
       spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
       estimatesFacade.selectedEstimateProjectId$ = of('id1');
+      estimatesFacade.isOnManageEstimate$ = of(false);
 
       initComponent();
       component.selectedEstimateId = estimate.id;
@@ -452,7 +501,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         useInnerHTML: true,
       } as MEPDialogOptions);
       expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(2);
-      expect(estimatesFacade.getEstimateData).not.toHaveBeenCalled();
+      expect(estimatesFacade.selectEstimate).not.toHaveBeenCalled();
     });
 
     it('should set selectedEstimateId in the component if the user opens an estimate for the first time or successively reopens an estimate whose project exists in Connect', () => {
@@ -475,7 +524,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.getEstimateData).toHaveBeenCalledOnceWith(expectedEstimate.id);
+      expect(estimatesFacade.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
     });
   });
 });

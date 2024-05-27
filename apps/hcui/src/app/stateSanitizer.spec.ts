@@ -6,7 +6,6 @@ it('should sanitize the state objects', () => {
       list: true,
     },
     estimates: {
-      loadedEstimates: true,
       allEstimatesInfo: true,
     },
     drawings: {
@@ -32,7 +31,6 @@ it('should sanitize the state objects', () => {
       list: undefined,
     },
     estimates: {
-      loadedEstimates: undefined,
       allEstimatesInfo: undefined,
     },
     drawings: {

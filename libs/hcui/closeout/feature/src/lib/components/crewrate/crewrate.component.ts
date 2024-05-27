@@ -7,11 +7,12 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-crewrate',
   templateUrl: './crewrate.component.html',
-  styleUrls: ['./crewrate.component.scss']
+  styleUrls: ['./crewrate.component.scss'],
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
@@ -26,7 +27,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   alive = true;
   isUkLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -34,51 +35,45 @@ export class CrewrateComponent implements OnInit, OnDestroy {
       this.updatedLaborPayload = cloneDeep(data);
 
       this.dataSource = new DataSource({
-        store: new ArrayStore(
-          {
-            data: data.crewItemList.map(crewItem => new NewLaborCrewItemModel(crewItem)),
-            key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-          }),
+        store: new ArrayStore({
+          data: data.crewItemList.map((crewItem) => new NewLaborCrewItemModel(crewItem)),
+          key: 'id',
+          onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+        }),
       });
 
-      this.dataSource.load().done(() => { });
+      this.dataSource.load().done(() => {});
     });
 
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUkLicense = featureFlagData.TruEst_UKLicense;
     });
   }
 
   dataSourceUpdating(key: any, update: any): any {
-    const crewRateListIndex = this.updatedLaborPayload.crewItemList.findIndex(x => x.id === key);
+    const crewRateListIndex = this.updatedLaborPayload.crewItemList.findIndex((x) => x.id === key);
 
     switch (Object.keys(update)[0]) {
-      case 'description':
-        {
-          this.updatedLaborPayload.crewItemList[crewRateListIndex].description = update.description;
-          break;
-        }
-      case 'quantity':
-        {
-          this.updatedLaborPayload.crewItemList[crewRateListIndex].quantity = update.quantity;
-          break;
-        }
-      case 'cost':
-        {
-          this.updatedLaborPayload.crewItemList[crewRateListIndex].cost = update.cost;
-          break;
-        }
-      case 'burden':
-        {
-          this.updatedLaborPayload.crewItemList[crewRateListIndex].burden = update.burden;
-          break;
-        }
-      case 'fringe':
-        {
-          this.updatedLaborPayload.crewItemList[crewRateListIndex].fringe = update.fringe;
-          break;
-        }
+      case 'description': {
+        this.updatedLaborPayload.crewItemList[crewRateListIndex].description = update.description;
+        break;
+      }
+      case 'quantity': {
+        this.updatedLaborPayload.crewItemList[crewRateListIndex].quantity = update.quantity;
+        break;
+      }
+      case 'cost': {
+        this.updatedLaborPayload.crewItemList[crewRateListIndex].cost = update.cost;
+        break;
+      }
+      case 'burden': {
+        this.updatedLaborPayload.crewItemList[crewRateListIndex].burden = update.burden;
+        break;
+      }
+      case 'fringe': {
+        this.updatedLaborPayload.crewItemList[crewRateListIndex].fringe = update.fringe;
+        break;
+      }
     }
 
     this.updatedLaborPayload.rateType = LaborRateType.Crew;
@@ -86,36 +81,54 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   }
 
   onCellPrepared(e) {
-    if (e.rowType === 'data' && (e.column.dataField === 'total')) {
+    if (e.rowType === 'data' && e.column.dataField === 'total') {
       e.cellElement.bgColor = '#f7f8fa';
     }
   }
 
   onEditorPreparing(e) {
-    if (e.parentType === "dataRow") {
+    if (e.parentType === 'dataRow') {
       e.editorOptions.onFocusIn = function (args) {
         args.element.querySelector('.dx-texteditor-input').select();
-      }
+      };
     }
+  }
+
+  addLabor() {
+    this.updatedLaborPayload.crewItemList.unshift(
+      new NewLaborCrewItemModel({
+        id: Guid.create().toString(),
+        description: '--',
+      })
+    );
+    this.saveLabor.emit(this.updatedLaborPayload);
   }
 
   ensureValidCost = (newData, newValue) => {
     newData.cost = this.getValidValue(newValue);
-  }
+  };
 
   ensureValidBurden = (newData, newValue) => {
     newData.burden = this.getValidValue(newValue);
-  }
+  };
 
   ensureValidFringe = (newData, newValue) => {
     newData.fringe = this.getValidValue(newValue);
-  }
+  };
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
       e.event.preventDefault();
     }
   }
+
+  deleteDirectLabor = (e) => {
+    this.updatedLaborPayload.crewItemList.splice(
+      this.updatedLaborPayload.crewItemList.findIndex((x) => x.id === e.row.key),
+      1
+    );
+    this.saveLabor.emit(this.updatedLaborPayload);
+  };
 
   ngOnDestroy() {
     this.alive = false;

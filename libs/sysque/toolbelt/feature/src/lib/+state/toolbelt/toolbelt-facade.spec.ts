@@ -6,7 +6,7 @@ import { ToolbeltFacade } from './toolbelt-facade';
 import { getProcessFittingStatus, sendPopupRoutingAction, updateOnlyFitting } from '../toolbelt.actions';
 import { Observable, of } from 'rxjs';
 import { BackendService, LocalStorageService } from '../../../../../utils/src';
-import { selectOnlyFitting, selectProcessFittStatus } from '../tool-belt.selector';
+import { selectProcessFittStatus } from '../tool-belt.selector';
 import { ToolBeltState } from '../tool-belt.reducer';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { BooleanObject } from '../../models/boolean-object';
@@ -15,10 +15,13 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { GlobalConstants } from '../../constants/global-constants';
+import { ShiftElementDirections } from '../../../../../../shared/ui/src/lib/enums/shift-segment-directions';
+import { RotateElementDirection } from '../../models/rotate-element-direction';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
   let store: MockStore<ToolBeltState>;
+  let receiveMessageHandlerMock: any;
   let backendService: BackendService;
   let actions$: Observable<any>;
   let localStorageService: LocalStorageService;
@@ -48,11 +51,17 @@ describe('ToolbeltFacade', () => {
     dockVariables: [false, false],
     isHangerUpdated: { value: false } as BooleanObject,
     isClearanceUpdated: { value: false } as BooleanObject,
-    updatedIsOnlyFitting: { value: false } as BooleanObject,
-    updated: { value: false } as BooleanObject,
+    isProcessFittingsOnly: '',
   };
 
   beforeEach(() => {
+    backendService = {
+      messageHandler: { sendRequest: jest.fn() }
+    } as unknown as BackendService;
+
+    receiveMessageHandlerMock = {
+      registerController: jest.fn(),
+    };
     localStorage.getStorage = jest.fn().mockReturnValue('test');
 
     TestBed.configureTestingModule({
@@ -68,7 +77,7 @@ describe('ToolbeltFacade', () => {
       ],
     });
     store = TestBed.inject(MockStore);
-    facade = new ToolbeltFacade(store, backendService, localStorageService);
+    facade = new ToolbeltFacade(receiveMessageHandlerMock, store, backendService, localStorageService);
 
     state = {
       accordionGroups: [],
@@ -94,20 +103,44 @@ describe('ToolbeltFacade', () => {
       circuitList: [],
       isHangerUpdated: { value: false } as BooleanObject,
       isClearanceUpdated: { value: false } as BooleanObject,
-      updatedIsOnlyFitting: { value: false } as BooleanObject,
-      updated: { value: false } as BooleanObject,
+      isProcessFittingsOnly: '',
       invalidShortcut: ElectricalSettingsReturnCodes.Success,
       configurationLocation: '',
       projects: [],
     };
     store.setState(state);
   });
-  beforeEach(() => {
-    backendService = {
-      messageHandler: { sendRequest: jest.fn() },
-      onShowWindow: jest.fn(() => of(true)),
-    } as unknown as BackendService;
-    facade = new ToolbeltFacade(store, backendService, localStorageService);
+
+  it('should rotate element', () => {
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    facade.rotateElement(90, RotateElementDirection.Left);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.RotateElement, [90, RotateElementDirection.Left]);
+  });
+
+  it('should shift element', () => {
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    facade.shiftElement(ShiftElementDirections.MoveRight);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShiftSegment, [ShiftElementDirections.MoveRight]);
+  });
+
+  it('should process enable', () => {
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    facade.processEnable(true);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ProcessEnable, [true]);
+  });
+
+  it('should update only fitting', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+    facade.updateOnlyFitting('category1', true);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should show non standard', () => {
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(true);
+    facade.showNonStandard(true).subscribe((result) => {
+      expect(result).toBe(true);
+    });
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowNonStandardCall, [true]);
   });
 
   it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
@@ -132,12 +165,6 @@ describe('ToolbeltFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleWpfDialogs, [itemName, selectedName]);
   });
 
-  it('should dispatch show window when is called', () => {
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
-  });
-
   it('should call sendRequest on messageHandler with the correct message', () => {
     const message = 'testMessage';
     const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of('response'));
@@ -156,14 +183,6 @@ describe('ToolbeltFacade', () => {
     facade.getProcessStatus();
 
     expect(dispatchSpy).toHaveBeenCalledWith(getProcessFittingStatus());
-  });
-  it('should select only updated fitting', () => {
-    const fitting = { updated: true };
-    const selectSpy = jest.spyOn(store, 'select');
-    selectOnlyFitting.projector(state);
-    const result = facade.selectOnlyUpdatedFitting();
-
-    expect(selectSpy).toHaveBeenCalled();
   });
 
   it('should select process fitting', () => {
@@ -188,22 +207,20 @@ describe('ToolbeltFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(updateOnlyFitting({ categoryName: elementShape, isChecked: isChecked }));
   });
 
-  it('should not dispatch updateOnlyFitting action when systemName is empty', () => {
-    const elementShape = '';
+  it('should not dispatch updateOnlyFitting action when category is undefined', () => {
     const isChecked = true;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.updateOnlyFitting(elementShape, isChecked);
+    facade.updateOnlyFitting(undefined, isChecked);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
 
   it('should not dispatch updateOnlyFitting action when isChecked is undefined', () => {
     const elementShape = 'testShape';
-    const isChecked = undefined;
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.updateOnlyFitting(elementShape, isChecked);
+    facade.updateOnlyFitting(elementShape, undefined);
 
     expect(dispatchSpy).not.toHaveBeenCalled();
   });

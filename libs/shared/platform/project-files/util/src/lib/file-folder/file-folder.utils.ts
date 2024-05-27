@@ -3,7 +3,8 @@ import { FSObject } from 'trimble-connect-sdk';
 
 export function mapToConnectFileOrFolderItems(
   filesAndFolders: FSObject[],
-  selectedProjectRootId: string
+  selectedProjectRootId: string,
+  addedConnectFileIds: string[]
 ): ConnectFileOrFolderItem[] {
   return filesAndFolders.map((fileOrFolder) => {
     return {
@@ -14,6 +15,7 @@ export function mapToConnectFileOrFolderItems(
       selected: false,
       icon: './assets/shared/images/folder-closed.svg',
       expanded: false,
+      isAdded: addedConnectFileIds.includes(fileOrFolder.id),
     };
   });
 }

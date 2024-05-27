@@ -1204,7 +1204,7 @@ describe('DrawingGridComponent', () => {
               expanded: true,
             },
           },
-          rowIndex: 7,
+          rowIndex: 7
         },
       };
       spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
@@ -1272,7 +1272,7 @@ describe('DrawingGridComponent', () => {
         row: {
           data: {
             id: 'test123',
-            previousVersions: { expanded: true },
+            previousVersions: { expanded: true }
           },
           rowIndex: 7,
         },
@@ -1287,7 +1287,7 @@ describe('DrawingGridComponent', () => {
     and add the drawing id to the expanded rows list`, () => {
       createComponent();
 
-      const selectedRow = { classList: { add: jasmine.createSpy('add') } };
+      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
       const event = <any>{
         component: {
           getRowElement(index) {},
@@ -1299,7 +1299,7 @@ describe('DrawingGridComponent', () => {
         row: {
           data: {
             id: 'test123',
-            previousVersions: { expanded: false, hasPreviousDrawings: true },
+            previousVersions: { expanded: false, hasPreviousDrawings: true }
           },
           rowIndex: 7,
         },
@@ -1668,6 +1668,19 @@ describe('DrawingGridComponent', () => {
 
         expect(versionDrawingsButton).toBeTruthy();
       });
+
+      it('should trigger the Version Drawings modal when clicked', () => {
+        stateService.featureBatchDrawingVersioning$ = of(true);
+        createComponent();
+
+        const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'versionDrawingsMenuButton'
+        );
+        component.isVersionDrawingsModalVisible = false;
+        versionDrawingsButton.itemClicked(undefined);
+
+        expect(component.isVersionDrawingsModalVisible).toEqual(true);
+      });
     });
 
     describe('Run AI button', () => {
@@ -1930,6 +1943,26 @@ describe('DrawingGridComponent', () => {
       component.toggleAddDrawingModal();
 
       expect(component.isAddDrawingsModalVisible).toEqual(false);
+    });
+  });
+
+  describe('toggleVersionDrawingModal', () => {
+    it('should show the Version Drawings modal', () => {
+      createComponent();
+      component.isVersionDrawingsModalVisible = false;
+
+      component.toggleVersionDrawingModal();
+
+      expect(component.isVersionDrawingsModalVisible).toEqual(true);
+    });
+
+    it('should NOT show the Version Drawings modal', () => {
+      createComponent();
+      component.isVersionDrawingsModalVisible = true;
+
+      component.toggleVersionDrawingModal();
+
+      expect(component.isVersionDrawingsModalVisible).toEqual(false);
     });
   });
 

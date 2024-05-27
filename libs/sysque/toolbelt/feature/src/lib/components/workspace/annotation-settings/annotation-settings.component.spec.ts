@@ -89,7 +89,6 @@ describe('AnnotationSettingsComponent', () => {
   ];
 
   const mockAnnotationSettingsFacade = {
-    showWindow: jest.fn(),
     getAnnotationSettings: jest.fn().mockReturnValue(of(new AnnotationSettingsInfo())),
     getDisplayUnits: jest.fn(),
     updateStorage: jest.fn(),
@@ -144,11 +143,6 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow', () => {
-    component.ngOnInit();
-    expect(mockAnnotationSettingsFacade.showWindow).toHaveBeenCalled();
   });
 
   it('should buttonName be apply to selection', () => {

@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -8,7 +9,6 @@ import {
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
-  ProjectEstimatesResolverService,
   UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
@@ -25,19 +25,11 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
-import {
-  AssembliesComponent as AssembliesComponentOld,
-  AssembliesGuard as AssembliesGuardOld,
-  AssembliesResolver as AssembliesResolverOld,
-  AssembliesTakeoffResolver,
-  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
-  AssemblyBuilderGuard as AssemblyBuilderGuardOld,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   DrawingsResolver,
@@ -64,6 +56,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -203,6 +196,7 @@ const appRoutes: Routes = [
   {
     path: ':projectId/estimates',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
+    canDeactivate: [CanDeactivateGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -215,7 +209,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -235,7 +228,6 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     component: EstimatesComponent,
     resolve: {
-      ProjectEstimatesResolverService,
       user: UserResolverService,
       breadcrumbData: MainPageBreadcrumbResolver,
     },
@@ -319,24 +311,6 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    component: AssembliesComponentOld,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, FeatureGuard, AntiFeatureFlagGuard],
-    data: {
-      breadcrumb: { skip: true },
-      antiFeatureFlagGuard: {
-        name: 'CT_TrimbleCreatorReplacement',
-        redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW,
-        useDefaultRedirect: false,
-      },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-    },
-    resolve: { AssembliesResolverOld },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLIES_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
     component: AssembliesComponent,
     data: {
@@ -354,20 +328,6 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AssemblyBuilderGuardOld, FeatureGuard],
-    canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponentOld,
-    data: {
-      breadcrumb: { skip: true },
-      featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      menuType: menuType.home,
-      menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
-    },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard, FeatureGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
@@ -376,7 +336,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assembliesGuard: { redirectTo: '' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
@@ -403,7 +363,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
@@ -431,7 +390,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
@@ -463,7 +421,6 @@ const appRoutes: Routes = [
     resolve: {
       WbsNodesResolverService,
       breadcrumbData: BreadcrumbRoutingResolver,
-      AssembliesTakeoffResolver,
     },
   },
   {
@@ -606,6 +563,7 @@ const appRoutes: Routes = [
     path: 'all-estimates',
     component: AllEstimatesComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    canDeactivate: [CanDeactivateGuard],
     resolve: { ProjectsResolverService, AllEstimatesResolverService, user: UserResolverService },
     data: {
       breadcrumb: { skip: true },
@@ -627,6 +585,20 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true }
     },
   },
+  {
+    path: 'reports',
+    component: ReportsComponent,
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    data: {
+      featureFlagGuard: {
+        name: 'TruEst_DEV_QuotationbyAreaReport',
+        redirectTo: '',
+        useDefaultRedirect: false,
+      },
+      menuType: 'Estimates',
+      breadcrumb: { skip: true }
+    },
+  },
 ];
 
 @NgModule({
@@ -635,4 +607,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

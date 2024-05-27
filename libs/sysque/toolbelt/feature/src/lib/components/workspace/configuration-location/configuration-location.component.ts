@@ -56,7 +56,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.configurationLocationFacade.showWindow();
     this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
@@ -135,7 +134,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.configurationLocationFacade.updateSystemInfo();
     const newSystems = this.configurationLocationFacade.getLocalStorage(GlobalConstants.SYSTEM_INFO);
     this.dockedState.systemList = newSystems;
-    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   showAlert(messageAlert: string, alertType: string) {

@@ -18,6 +18,10 @@ export class ContentListContainerComponent implements OnInit {
     if (!this.options) {
       throw new Error('Content list options have not been provided');
     }
+    
+    if (!this.options.listItemOptions.columnOptions?.length)
+      throw new Error("Specified content list item options is missing property 'columnOptions'");
+
     this.scopeService.setScope(this.options.scope);
   }
 

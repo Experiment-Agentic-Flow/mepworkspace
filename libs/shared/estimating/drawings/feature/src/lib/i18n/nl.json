@@ -57,6 +57,18 @@
       "feet": "Voet"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawing": "Versie tekeningen",
+    "selectThe": "Selecteer de ",
+    "currentDrawingVersions": "huidige tekeningversies",
+    "beReplaced": " die zullen worden vervangen.",
+    "drawingName": "Tekeningnaam",
+    "versionText": "Versie",
+    "uploaded": "Geüpload",
+    "drawingsSelected": "tekeningen geselecteerd",
+    "cancel": "Annuleren",
+    "continue": "Doorgaan"
+  },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
     "messageAddDrawings": "Klik op Tekeningen toevoegen om uw eerste tekening aan deze lijst toe te voegen.",
@@ -73,6 +85,7 @@
     "showPreviousVersions": "Vorige versies tonen",
     "hidePreviousVersions": "Vorige versies verbergen",
     "uploadDrawing": "Tekening uploaden",
+    "hideAddedDrawings": "Toegevoegde tekeningen verbergen",
     "addDrawings": "Tekeningen toevoegen",
     "addDrawingsModalTitle": "Tekeningen toevoegen",
     "addFromFile": "Documentmanager",

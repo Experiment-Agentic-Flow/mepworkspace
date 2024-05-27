@@ -28,6 +28,7 @@ export interface IFamilyInformationItem extends Item {
   totalBendRun: string;
   addedWireLength: string;
   isEquipment: boolean;
+  jBoxType: string;
 }
 
 //#region Data Project Params
@@ -46,6 +47,7 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
+  index : number
 }
 
 export interface ParamSize {

@@ -5,26 +5,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { initialState } from '../../+state/tool-belt.reducer';
-
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { AddFittingPopupFacade } from '../../+state/add-fitting-popup/add-fitting-popup-facade';
-import { TOOLBELT_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { ADD_FITTING_POPUP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingPopupComponent;
   let fixture: ComponentFixture<AddFittingPopupComponent>;
-  let facade= <AddFittingPopupFacade> { };
+  let facade = <AddFittingPopupFacade>{};
   facade.selectManageMode = jest.fn().mockReturnValue(of(false));
   facade.InitializeSystemInfo = jest.fn();
   facade.setManageModeAction = jest.fn();
   facade.sendClosePopupAction = jest.fn();
-  const mockToolbeltFacade = {
-    showWindow: jest.fn()
-  }
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AddFittingPopupComponent],
@@ -34,7 +29,6 @@ describe('AddFittingPopupComponent', () => {
           initialState,
         }),
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facade },
-        {provide: TOOLBELT_FACADE_TOKEN, useValue: mockToolbeltFacade}
       ],
     }).compileComponents();
   });
@@ -83,5 +77,4 @@ describe('AddFittingPopupComponent', () => {
     component.ngOnDestroy();
     expect(spy).toHaveBeenCalled();
   });
-
 });

@@ -28,6 +28,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -38,14 +39,15 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private store: Store
-  ) { }
+    private store: Store,
+    private sysqueStateService: SysQueStateService
+  ) {}
 
   registerControllers(): void {
     if (this.windowKey.value === 'adf' || this.windowKey.value === 'src') {
-      this.receiveMessageHandler.registerController(new AddFittingsReceiveController(this.localStorageService));
-    } else if (this.windowKey.value === 'sp') {
-      this.receiveMessageHandler.registerController(new DockableReceiveController(this.localStorageService));
+      this.receiveMessageHandler.registerController(
+        new AddFittingsReceiveController(this.localStorageService, this.sysqueStateService)
+      );
     }
   }
 
@@ -76,7 +78,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   getFittings(systemName: string, categoryName: string): Item[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
-      categoryName
+      categoryName,
     ]);
   }
 
@@ -105,17 +107,17 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   getSystemState(): any {
-    return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   }
 
   public getAddFamilyInformationDialogType(item: IFamilyInformationItem): void {
     //set selected system
     const selectedSystem =
-      this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
+      this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).selectedSystem ?? '';
     item.systemName = selectedSystem;
     const selectedCategory =
-      this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedCategory ?? '';
-      item.category = selectedCategory;
+      this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).selectedCategory ?? '';
+    item.category = selectedCategory;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);
@@ -131,7 +133,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           sendPopupRoutingAction({
             route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG,
             width: sysquePopupConfig.width,
-            height: sysquePopupConfig.height
+            height: sysquePopupConfig.height,
           })
         );
         break;
@@ -141,10 +143,20 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           sendPopupRoutingAction({
             route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG,
             width: sysquePopupConfig.width,
-            height: sysquePopupConfig.height
+            height: sysquePopupConfig.height,
           })
         );
         break;
+        case AddFamilyInformationTypeDialog.JunctionBoxFamilyInformationDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height
+            })
+          );
+          break;
       default:
         break;
     }
