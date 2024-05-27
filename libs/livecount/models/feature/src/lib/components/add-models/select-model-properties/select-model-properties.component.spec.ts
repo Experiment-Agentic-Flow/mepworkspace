@@ -6,6 +6,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SelectModelPropertiesComponent } from '../select-model-properties/select-model-properties.component';
 // import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StateService } from '../../../application-services/state.service'
+import { createAction } from '@ngrx/store';
+import { ListOptions} from '../select-model-properties/select-model-properties.component'
 
 describe('AddModelsComponent', () => {
   let component: SelectModelPropertiesComponent;
@@ -41,6 +43,7 @@ describe('AddModelsComponent', () => {
         { provide: StateService, useValue: stateService }
       ],
     }).compileComponents();
+
   });
 
   function createComponent() {
@@ -55,7 +58,7 @@ describe('AddModelsComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual(['Class,Tekla Common', 'Weight,Tekla Quantity']);
+    expect(component.properties).toEqual([{id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common'},{id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity'}]);
   });
 
   it('should emit close event', () => {
@@ -91,6 +94,15 @@ describe('AddModelsComponent', () => {
     component.propertyChanged('Class,Tekla Common', { target: { checked: false } });
     expect(component.selectedProperties).toEqual(['Weight,Tekla Quantity']);
   });
+  
+  it('should get the correct text from the search field', () => {
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
 
+      component.getSearchText();
+      const searchWord: ListOptions = component.list?.changedOptions;
+      expect(component.searchText).toBe(searchWord.searchValue);
+    })
+  })
 
 });
