@@ -86,6 +86,7 @@ export class CableFacade {
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
+    this.store.dispatch(CableActions.initCpc());
     console.log("Facade dispatching setCableTypeId with value:", typeId);
     this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
   }
@@ -111,6 +112,7 @@ export class CableFacade {
   }
 
   instMethodUpdated(installationMethod: InstallationMethod): void {
+    this.store.dispatch(CableActions.initCpc());
     this.store.dispatch(CableActions.setInstallationMethod({ installationMethod }));
   }
 
