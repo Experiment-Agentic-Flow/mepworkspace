@@ -1,0 +1,231 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService} from '@ngneat/transloco';
+import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
+describe('AssemblyDetailsGridColumnDefinition', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        AssemblyDetailsGridColumnDefinition,
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
+      ],
+    });
+  });
+
+  describe('configure assemblies details grid columns', () => {
+    const cases = [
+      {
+        propertyName: 'itemDescription',
+        expected: {
+          dataField: 'itemDescription',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          minWidth: 130,
+          width: '40%',
+        },
+      },
+      {
+        propertyName: 'size',
+        expected: {
+          dataField: 'size',
+          caption: 'caption',
+          cssClass: 'read-only-cell',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'base',
+        expected: {
+          dataField: 'calculationBase',
+          caption: 'caption',
+          allowSorting: false,
+          allowResizing: false,
+          allowSearch: false,
+          allowFiltering: false,
+          allowEditing: true,
+          width: 100,
+        },
+      },
+      {
+        propertyName: 'quantity',
+        expected: {
+          dataField: 'quantity',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0},
+          width: 90,
+        },
+      },
+      {
+        propertyName: 'frequency',
+        expected: {
+          dataField: 'frequency',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          allowEditing: true,
+          editorOptions: { format: '#0.00', step: 0.01},
+          width: 90,
+        },
+      },
+    ];
+    cases.forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+
+        Object.keys(testData.expected).forEach((key) => {
+          expect(columnDefinitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
+      });
+    });
+  });
+
+  describe('validateQuantity', () => {
+    it(`should return true for quantity > 0`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
+      const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+
+      const result = columnDefinitions.validateQuantity({ value: 3 });
+
+      expect(result).toBe(true);
+    });
+
+    [0, -2].forEach((quantity) => {
+      it(`should return false for quantity < 0`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+        const columnDefinitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+
+        const result = columnDefinitions.validateQuantity({ value: quantity });
+
+        expect(result).toBe(false);
+      });
+    });
+
+    [
+      {expected: false, value: 10.23, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10, calculationBaseType: CalculationBaseType.Count},
+      {expected: true, value: 10.23, calculationBaseType: CalculationBaseType.Length},
+    ].forEach((testCase) =>
+      it("should validate quantity for count items", () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+
+        const eventArg= {
+          value: testCase.value,
+          data: {
+            calculationBase: testCase.calculationBaseType,
+            quantity: 1,
+          }
+        }
+
+        const definitions = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+        const result = definitions.validateQuantityForCountItems(eventArg);
+        expect(result).toEqual(testCase.expected);
+      })
+    );
+  });
+
+  describe('validateBase', () => {
+    const expectedBases = [
+      {
+        baseKey: 'Count',
+        baseTranslation: 'Count',
+      },
+      {
+        baseKey: 'Length',
+        baseTranslation: 'Length',
+      },
+      {
+        baseKey: 'Absolute',
+        baseTranslation: 'Absolute',
+      },
+    ];
+
+    let getCorrectStrings = (text: string) => {
+      if (text === 'assemblies.assemblyDetailsGrid.count') {
+        return <any>'Count';
+      }
+      if (text === 'assemblies.assemblyDetailsGrid.length') {
+        return <any>'Length';
+      }
+      if (text === 'assemblies.assemblyDetailsGrid.absolute') {
+        return <any>'Absolute';
+      }
+    }
+
+    [
+      {
+        base: "Count",
+        text: 'Count',
+      },
+      {
+        base: 'Length',
+        text: 'Length',
+      },
+      {
+        base: 'Absolute',
+        text: 'Absolute',
+      },
+      {
+        base: 'Dummy',
+        text: 'Count',
+      },
+    ].forEach((testCase) => {
+      it('baseCalculateDisplayValue should return the translated value for base column', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockReturnValue(testCase.text);
+
+        const assemblyItem = {
+          calculationBase: testCase.base,
+        };
+
+        const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+
+        expect(assemblyGridDefinition.baseCalculateDisplayValue(assemblyItem)).toEqual(testCase.text);
+      });
+    });
+
+    it('should show the values for base column', () => {
+
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = getCorrectStrings;
+
+      const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = gridConfigFactory.getBaseValues();
+
+      expect(result).toEqual(expectedBases);
+    });
+
+    it('should lookup the values for base column', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = getCorrectStrings;
+      const gridConfigFactory = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
+
+      expect(result).toEqual(expectedBases);
+    });
+  });
+});

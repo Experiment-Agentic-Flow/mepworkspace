@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
