@@ -679,6 +679,20 @@ on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state,
   })
   ),
 
+on(CableActions.initCpc, (state) => (
+  {
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {}
+      }
+    }
+  }
+)
+
+),
 on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
 on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
 

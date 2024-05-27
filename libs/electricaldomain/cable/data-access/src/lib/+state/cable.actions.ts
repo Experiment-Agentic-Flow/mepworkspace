@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
-import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, EuroClass, GenericCpcConductor, GroupingArrangement,
+import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
@@ -78,6 +78,7 @@ export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>
 export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
 
+export const initCpc = createAction('[Initialize Cpc]');
 export const setIntegralCpc = createAction('[Set Integral Cpc]', props<{integralCpc: GenericCpcConductor}>());
 export const setSeparateCpc = createAction('[Set Separate Cpc]', props<{separateCpc: SeparateCpcConductor}>());
 export const setArmouredCpc = createAction('[Set Armoured Cpc]', props<{armouredCpc: GenericCpcConductor}>());
