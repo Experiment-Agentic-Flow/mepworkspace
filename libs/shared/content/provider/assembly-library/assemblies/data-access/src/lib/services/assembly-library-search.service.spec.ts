@@ -5,29 +5,43 @@ import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topa
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
-import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
+import { AssembliesApi } from '../../../../api/src';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
+    const assembliesApi = MockService({
+      featureDevAssemblyItemsEnhancements$: of(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        AssemblyLibrarySearchServiceNew,
+        AssemblyLibrarySearchService,
         { provide: LIST_MANAGER_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
+        { provide: AssembliesApi, useValue: assembliesApi },
       ],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+    const subject = TestBed.inject(AssemblyLibrarySearchService);
+    expect(subject).toBeDefined();
+  });
+
+  it('should set featureDevAssemblyItemsEnhancements', () => {
+    const assembliesApi = TestBed.inject(AssembliesApi);
+    assembliesApi.featureDevAssemblyItemsEnhancements$ = of(true);
+
+    const subject = TestBed.inject(AssemblyLibrarySearchService);
     expect(subject).toBeDefined();
   });
 
@@ -72,7 +86,7 @@ describe('AssemblyLibrarySearchService', () => {
         ],
       } as AssemblyLibrarySearchResponse;
 
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);     
+      const subject = TestBed.inject(AssemblyLibrarySearchService);     
       subject
         .getAssembliesByKeywordSearch(pageNumber, size, searchString)
         .subscribe((result) => results.push(result));
@@ -107,7 +121,7 @@ describe('AssemblyLibrarySearchService', () => {
         items: [],
       } as AssemblyLibrarySearchResponse;
 
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);     
+      const subject = TestBed.inject(AssemblyLibrarySearchService);     
       subject
         .getAssembliesByKeywordSearch(pageNumber, size, searchString)
         .subscribe((result) => results.push(result));
@@ -150,7 +164,7 @@ describe('AssemblyLibrarySearchService', () => {
       ];
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getRootFolders().subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
@@ -189,7 +203,7 @@ describe('AssemblyLibrarySearchService', () => {
       ];
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getFoldersByParentId(parentId).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
@@ -227,7 +241,7 @@ describe('AssemblyLibrarySearchService', () => {
       };
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
@@ -270,7 +284,7 @@ describe('AssemblyLibrarySearchService', () => {
       };
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
@@ -304,7 +318,7 @@ describe('AssemblyLibrarySearchService', () => {
       };
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
@@ -445,7 +459,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ] as DiscoveryItemResponse[])
       );
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       spyOn(subject, 'getAssemblyItems').and.returnValue(
         of({
           items: [
@@ -624,7 +638,7 @@ describe('AssemblyLibrarySearchService', () => {
       };
 
       const emits = [];
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
 
       const assemblyDetailUrl = `${config.assemblyServiceURI}/assemblies/${assemblyId}`;
@@ -778,7 +792,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
         ] as DiscoveryItemResponse[])
       );
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
           {
@@ -928,6 +942,8 @@ describe('AssemblyLibrarySearchService', () => {
         ],
       });
     });
+
+    
   });
 
   describe('getAssemblyItems', () => {
@@ -965,7 +981,7 @@ describe('AssemblyLibrarySearchService', () => {
         pageSize: 25,
       };
 
-      const subject = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblyItems(assemblyId, pageNumber, pageSize).subscribe((result) => results.push(result));
 
       const expectedUrl = `${config.assemblyServiceURI}/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
