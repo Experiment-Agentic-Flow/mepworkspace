@@ -216,11 +216,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const isSrcClearance = this.sourceState.systemList.find(
-        (x) => x.name === this.sourceState.selectedSystem
+      const isSrcClearance = sourceState.systemList.find(
+        (x) => x.name === sourceState.selectedSystem
       )?.isClearance;
-      const isDestClearance = this.state.systemList.find(
-        (x) => x.name === this.state.selectedSystem
+      const isDestClearance = destState.systemList.find(
+        (x) => x.name === destState.selectedSystem
       )?.isClearance;
       const response = isSrcClearance === isDestClearance;
       if (!response) {
@@ -252,7 +252,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemInfo.destCategory = this.state.selectedCategory;
       this.copiedItemInfo.isDestCustomContent = this.state.categoryList.filter(
         (category) => category.tabName == this.state.selectedCategory
-      )[0].isCustomContent;
+      )[0]?.isCustomContent;
       this.copiedItemList.push(this.copiedItemInfo);
     });
   }
