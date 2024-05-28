@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -64,7 +64,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
-    dataField: 'measureType',
+    dataField: 'assemblyProperties.calculationBaseType',
     calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
     width: '12%',
     lookup: {
@@ -155,10 +155,10 @@ export class AssemblyItemsGridDefinition {
   }
 
   baseNewCalculateDisplayValue(lineItem) {
-    const measureType = lineItem.measureType.toLowerCase();
-    if (measureType === ItemMeasureType.Length) {
+    const calculationBaseType = lineItem.assemblyProperties.calculationBaseType.toLowerCase();
+    if (calculationBaseType === CalculationBaseType.Length) {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
-    } else if (measureType === ItemMeasureType.Absolute) {
+    } else if (calculationBaseType === CalculationBaseType.Absolute) {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute');
     } else {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
@@ -181,15 +181,15 @@ export class AssemblyItemsGridDefinition {
   getBaseNewValues = () => {
     return [
       {
-        baseKey: ItemMeasureType.Count,
+        baseKey: CalculationBaseType.Count,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
       },
       {
-        baseKey: ItemMeasureType.Length,
+        baseKey: CalculationBaseType.Length,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
       },
       {
-        baseKey: ItemMeasureType.Absolute,
+        baseKey: CalculationBaseType.Absolute,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
       },
     ];
