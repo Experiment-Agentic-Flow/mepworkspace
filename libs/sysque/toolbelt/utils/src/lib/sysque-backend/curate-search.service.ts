@@ -9,7 +9,7 @@ import { CurateSearchVm, QueryParams } from '../../../..//feature/src/lib/models
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { ResultInformation } from '../../../../feature/src/lib/models/result-information';
 import { Discipline } from '../../../../feature/src/lib/models/result-information';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { FittingTreeView } from '@hcworkspace/sysque/toolbelt/feature';
 import { LocalStorageService } from '../local-storage/local-storage.service';
@@ -22,7 +22,7 @@ export class CurateSearchService {
     private localStorageService: LocalStorageService
   ) {}
 
-  getCurateSearchOption(): Observable<any> {
+  public getCurateSearchOption(): Observable<any> {
     const groups$ = this.backendService.getCurateGroups();
     const installTypes$ = this.backendService.getInstallTypes();
     const manufacturers$ = this.backendService.getManufacturers();
@@ -116,7 +116,7 @@ export class CurateSearchService {
     return resultInformation;
   }
 
-  async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
+  public async getResultInformation(fittingData: DocumentResult): Promise<ResultInformation | null> {
     const discipline: Discipline = this.getDiscipline(
       fittingData.installType,
       fittingData.componentGroup,
@@ -143,12 +143,19 @@ export class CurateSearchService {
     }
   }
 
-  getDataSource(sizes: string[]) {
+  public getDataSource(sizes: string[]): { text: string; items?: { text: string }[] }[] {
+    if (sizes[0] === '' || sizes.length === 0) {
+      return [
+        {
+          text: 'Add to System',
+        },
+      ];
+    }
     const items: any[] = [];
     sizes.forEach((i) => {
       items.push({ text: i });
     });
-    const dataSource = [
+    return [
       {
         text: 'Add to System',
       },
@@ -157,10 +164,9 @@ export class CurateSearchService {
         items: items,
       },
     ];
-    return dataSource;
   }
 
-  getDiscipline(installType: string, componentGroup: string, productDisciplineId: number): Discipline {
+  public getDiscipline(installType: string, componentGroup: string, productDisciplineId: number): Discipline {
     if (installType === 'Hanger' || componentGroup === 'Hangers') {
       return Discipline.Hangers;
     }
@@ -181,7 +187,7 @@ export class CurateSearchService {
     return disciplineMap.get(productDisciplineId) || Discipline.None;
   }
 
-  getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
+  public getFittingSizes(documents: ResultInformation[]): Promise<ResultInformation[]> {
     documents.forEach(async (doc) => {
       this.buildDataApiService.getSizeData(doc.FittingId).then((data) => {
         doc.sizes = data;
@@ -191,7 +197,7 @@ export class CurateSearchService {
     return Promise.all(documents);
   }
 
-  getResultInformationFromTreeViewFolderItems(treeViewItems: FittingTreeView[]): Promise<ResultInformation[]> {
+  public getResultInformationFromTreeViewFolderItems(treeViewItems: FittingTreeView[]): Promise<ResultInformation[]> {
     let items: any[] = [];
 
     for (let index = 0; index < treeViewItems?.length; index++) {
@@ -202,7 +208,7 @@ export class CurateSearchService {
     return Promise.all(items);
   }
 
-  async convertTreeViewItemToResultInformation(treeViewItem: FittingTreeView): Promise<ResultInformation | null> {
+  public async convertTreeViewItemToResultInformation(treeViewItem: FittingTreeView): Promise<ResultInformation | null> {
     let resultInformation = new ResultInformation();
     resultInformation.ManufacturerResult = treeViewItem.manufacturerName;
     resultInformation.NameResult = treeViewItem.text;
@@ -211,9 +217,17 @@ export class CurateSearchService {
     resultInformation.Discipline = Discipline.None;
     resultInformation.FittingId = treeViewItem.fittingEntryID;
     resultInformation.FittingIdNumber = treeViewItem.fittingIDNumber;
+    resultInformation.Path = this.getPathWithoutFile(treeViewItem.id);
     const sizes =
       treeViewItem.fittingEntryID == 0 ? [] : await this.buildDataApiService.getSizeData(treeViewItem.fittingEntryID);
     resultInformation.sizes = this.getDataSource(sizes);
     return resultInformation;
+  }
+
+  private getPathWithoutFile(path: string): string {
+    let parts = path.split('\\');
+    parts.pop();
+    let newPath = parts.join('\\');
+    return newPath;
   }
 }

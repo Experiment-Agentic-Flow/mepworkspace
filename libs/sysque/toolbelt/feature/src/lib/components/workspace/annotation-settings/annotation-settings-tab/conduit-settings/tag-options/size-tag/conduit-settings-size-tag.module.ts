@@ -13,16 +13,20 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [ConduitSettingsSizeTagComponent],
+  declarations: [
+    // ConduitSettingsSizeTagComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueNumberBoxOptionsLineModule,
-    SysqueRadioButtonOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule,
+    // SysqueDropdownOptionsLineModule,
+    // SysqueNumberBoxOptionsLineModule,
+    // SysqueRadioButtonOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule,
   ],
-  exports: [ConduitSettingsSizeTagComponent],
+  exports: [
+    // ConduitSettingsSizeTagComponent
+  ],
 })
 export class ConduitSettingsSizeTagModule {}

@@ -12,16 +12,20 @@ import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 @NgModule({
-  declarations: [AddFittingModeComponent],
+  declarations: [
+    // AddFittingModeComponent
+  ],
   imports: [
     CommonModule,
-    AddFittingTabModule,
-    ResultContainerModule,
+    // AddFittingTabModule,
+    // ResultContainerModule,
     DxPopupModule,
-    AddFittingPanelFrameModule,
-    SysqueAlertModule,
+    // AddFittingPanelFrameModule,
+    // SysqueAlertModule,
     DxButtonModule
   ],
-  exports: [AddFittingModeComponent]
+  exports: [
+    // AddFittingModeComponent
+  ]
 })
 export class AddFittingModeModule { }

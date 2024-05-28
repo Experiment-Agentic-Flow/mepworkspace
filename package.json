@@ -28,9 +28,8 @@
     "dep-graph": "./node_modules/.bin/nx dep-graph",
     "help": "./node_modules/.bin/nx help",
     "web-driver-update": "webdriver-manager update",
-    "postinstall": "node ./decorate-angular-cli.js && npm run copyCreatorFiles",
-    "workspace-generator": "nx workspace-generator",
-    "copyCreatorFiles": "cpy \"node_modules/@trimble-creator/assembly/dist/**\" \"node_modules/@trimble-creator\""
+    "postinstall": "node ./decorate-angular-cli.js",
+    "workspace-generator": "nx workspace-generator"
   },
   "private": true,
   "dependencies": {
@@ -67,13 +66,6 @@
     "@ngx-formly/bootstrap": "6.1.8",
     "@ngx-formly/core": "6.1.8",
     "@popperjs/core": "2.11.8",
-    "@technology/config-reader": "0.1.0-beta.15030",
-    "@technology/web3d": "4.0.4580",
-    "@technology/web3d-plugin-assembly": "4.0.4580",
-    "@technology/web3d-plugin-grid": "4.0.4580",
-    "@technology/web3d-plugin-materia": "4.0.4580",
-    "@technology/web3d-plugin-trimbim": "4.0.4580",
-    "@trimble-creator/assembly": "0.0.4-beta",
     "@trimble-oss/modus-icons": "1.7.0",
     "@trimble-oss/modus-web-components": "0.16.0",
     "@trimbleinc/modus-bootstrap": "1.4.0",
