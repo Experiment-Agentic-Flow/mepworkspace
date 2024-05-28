@@ -13,10 +13,10 @@
           </div>
         </ng-container>
         <ng-template #showSteps>
-          <mep-stepper [steps]="steps"></mep-stepper>
+          <mep-stepper [steps]="steps" (selectedStep)="onStepChange($event)"></mep-stepper>
         </ng-template>
       </div>
-      <div class="vertical-divider"></div>
+      <div class="vertical-divider" *ngIf="isSubmitted || isOrdered || orderItemsActive"></div>
       <div class="order-items-more-btn-wrapper margin-left-auto" *ngIf="!isSubmitted && !isOrdered">
         <button
           id="orderItemsMoreBtn"
@@ -84,13 +84,17 @@
       </div>
     </div>
 
-    <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
-      <mep-grid
-        id="orderItemsGrid"
-        [gridOptions]="gridOptions"
-        [isLoadPanelDisabled]="true">
-      </mep-grid>
-    </div>
-
+    <ng-container *ngIf="isSubmitted || isOrdered || orderItemsActive; else addressDetails">
+      <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
+        <mep-grid
+          id="orderItemsGrid"
+          [gridOptions]="gridOptions"
+          [isLoadPanelDisabled]="true">
+        </mep-grid>
+      </div>
+    </ng-container>
+    <ng-template #addressDetails>
+      <mep-address-details></mep-address-details>
+    </ng-template>
   </div>
 </div>

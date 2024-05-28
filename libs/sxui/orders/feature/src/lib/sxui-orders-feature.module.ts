@@ -50,6 +50,7 @@ import { ShowMoreComponent } from "./components/show-more/show-more.component";
 import { SyncChangesComponent } from "./components/sync-changes-component/sync-changes.component";
 import { StepperComponent } from "./components/stepper/stepper.component";
 import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
+import { AddressDetailsComponent } from "./components/address-details/address-details.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -133,7 +134,8 @@ export const ordersFeatureRoutes: Route[] = [
     ComponentNameCellTemplateComponent,
     ShowMoreComponent,
     SyncChangesComponent,
-    StepperComponent
+    StepperComponent,
+    AddressDetailsComponent,
   ],
   exports: [
     OrderListGridComponent,
