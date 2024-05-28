@@ -4,7 +4,9 @@
       <b>{{ t('batchDrawingVersioning.currentDrawingVersions') }}</b>
       {{ t('batchDrawingVersioning.beReplaced') }}
     </div>
-    <div id="drawings-list-container"></div>
+    <div id="version-drawings-list-container">
+      <mep-grid id="versionDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
+    </div>
     <div class="version-drawings-modal-buttons">
       <span id="selected-drawings-counter">
         <b>{{ drawingsSelectedQuantity }}</b>
