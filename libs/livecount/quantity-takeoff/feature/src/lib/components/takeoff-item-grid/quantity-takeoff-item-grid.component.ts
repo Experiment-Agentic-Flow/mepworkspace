@@ -83,11 +83,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
 
   columnsToShow: string[];
-  model3DProperties: string[];
+  jobModelProperties: string[];
   @Output() addTakeoff = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
-  @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> =
-    new EventEmitter();
+  @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -112,9 +111,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
-    this.stateService.model3DProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
-      this.model3DProperties = properties;
-    });
+    this.stateService.columnOptions$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((columnOptions) => columnOptions != undefined)
+      )
+      .subscribe((columnOptions) => {
+        this.jobModelProperties = columnOptions.jobModelProperties;
+        this.columnsToShow = columnOptions.visibleColumns;
+      });
     this.stateService.selectedEstimateId$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -150,13 +155,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
             hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
           });
         } else {
-          //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
-          this.setUpColumnsByRowsItemType();
-          // rowselector column needs to be fixed in order to show up as a first column
+          //once the takeoff manager items fetch call completes, populate the columns based on data fetched from service for the first time
+          if (!this.isGridLoaded) this.setUpColumns();
+
+          // rowSelector column needs to be fixed in order to show up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+
           //on grid setup, all collumns are not available so do this after populating columns
           this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-
           this.hasAnnotation = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
@@ -419,7 +425,48 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.selectedRows.next(e.selectedRowsData || []);
   }
 
-  setUpColumnsByRowsItemType() {
+  setUpColumns() {
+    if (!this.mepGrid?.dxGrid) {
+      return; // Exit early if the grid is not available
+    }
+
+    const allColumns = this.gridOptions.columns.map((col) => col?.name) as string[];
+    const columnVisibilityMap = new Map();
+
+    // Populate columnVisibilityMap with index information
+    (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
+      columnVisibilityMap.set(col, index);
+    });
+
+    const currentVisibleColumns = [...this.quantityTakeoffItemDetailColumns, ...this.columnsToShow];
+
+    // Set visibility and visible index for relevant columns
+    currentVisibleColumns.forEach((column) => {
+      if (allColumns.includes(column)) {
+        const visibleIndex = columnVisibilityMap.has(column)
+          ? columnVisibilityMap.get(column)
+          : currentVisibleColumns.indexOf(column);
+
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visible', true);
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', visibleIndex);
+      }
+    });
+
+    // Set visibility to false for other columns
+    allColumns.forEach((column) => {
+      if (!currentVisibleColumns.includes(column)) {
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visible', false);
+      }
+    });
+    this.gridOptions.columns?.forEach((column) => {
+      const columnName = column?.name;
+      if (columnName && !this.quantityTakeoffItemDetailColumns.includes(columnName) && this.columnsToShow) {
+        column.visible = this.columnsToShow.includes(columnName);
+      }
+    });
+  }
+
+ /*  setUpColumnsByRowsItemType() {
     //set up the grid's visible columns based on the data
     //after grid initialization, update directly on grid on item type change or on new item addition
     let gridItems = this.takeoffItems?.items();
@@ -459,7 +506,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         column.visible = this.columnsToShow.indexOf(columnName) > -1;
       }
     });
-  }
+  } */
 
   onCellClick = (event: CellClickEvent) => {
     if (event) {
@@ -610,8 +657,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allColumnNames = this.getAllApplicableColumns();
 
     if (allColumnNames) {
-      let hiddenColumnsNameList = allColumnNames
-        .filter((column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1);
+      let hiddenColumnsNameList = allColumnNames.filter(
+        (column) => this.visibleColumnsList.findIndex((col) => col.id === column) == -1
+      );
 
       hiddenColumnsNameList.forEach((column) => {
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
@@ -712,6 +760,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       }
     });
   }
+
   updateVisibleAndHiddenList() {
     //update the hidden and visisble columns list on close of column options panel
     this.getVisibleColumnsList();
@@ -720,18 +769,16 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   getCurrentApplicableVisibleColumns() {
     //filter row selector
-    return this.mepGrid.dxGrid?.instance
-      .getVisibleColumns()
-      .filter((column) => column.name !== this.rowSelector);
+    return this.mepGrid.dxGrid?.instance.getVisibleColumns().filter((column) => column.name !== this.rowSelector);
   }
 
   getAllApplicableColumns() {
-    this.model3DProperties = this.model3DProperties ?? [];
+    this.jobModelProperties = this.jobModelProperties ?? [];
     //All Applicable Columns based on Item type other than Row selector
     return [
       ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector),
       ...this.columnsToShow,
-      ...this.model3DProperties,
+      ...this.jobModelProperties,
     ];
   }
 }
