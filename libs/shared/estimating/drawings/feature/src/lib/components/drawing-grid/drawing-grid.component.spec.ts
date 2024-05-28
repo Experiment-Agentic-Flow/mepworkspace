@@ -1840,7 +1840,7 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-  describe('closeVersionDrawingsModal and resizeVersionsDrawingsModal', () => {
+  describe('closeVersionDrawingsModal', () => {
     it('should hide the Version Drawings modal', () => {
       createComponent();
       component.isVersionDrawingsModalVisible = true;
@@ -1849,20 +1849,31 @@ describe('DrawingGridComponent', () => {
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
     });
+  });
 
-    it('should resize the Version Drawings modal', () => {
+  describe('continueToVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings modal and open the Link modal', () => {
       createComponent();
-      component.wideVersionDrawingsModal = true;
+      component.isVersionDrawingsModalVisible = true;
+      component.isVersionDrawingsLinkModalVisible = false;
 
-      component.resizeVersionsDrawingsModal(false);
+      component.continueToVersionDrawingsLinkModal();
 
-      expect(component.wideVersionDrawingsModal).toEqual(false);
-      
-      component.resizeVersionsDrawingsModal(true);
-
-      expect(component.wideVersionDrawingsModal).toEqual(true);      
+      expect(component.isVersionDrawingsModalVisible).toEqual(false);
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
     });
   });
+
+  describe('closeVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings Link modal', () => {
+      createComponent();
+      component.isVersionDrawingsLinkModalVisible = true;
+
+      component.closeVersionDrawingsLinkModal();
+
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+    });
+  });  
 
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {
