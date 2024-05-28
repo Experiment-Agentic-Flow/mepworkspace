@@ -1,4 +1,5 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, CountTakeoffAnnotation, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
@@ -111,26 +112,26 @@ export class AutoCountContainerComponent implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationObjectInfo: AnnotationObjectInfo
   ) {
-    this.drawingsApi.selectedDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
+    this.drawingsApi.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
       this.activeDrawing = drawing;
     });
 
-    this.autocountFacade.selectedSearchId$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedSearchId) => {
+    this.autocountFacade.selectedSearchId$.pipe(takeUntilDestroyed()).subscribe((selectedSearchId) => {
       this.selectedSearchId = selectedSearchId;
     });
 
-    this.autocountFacade.activeDrawingSearches$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
+    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
       this.activeDrawingSearches = searches;
     });
 
-    this.autocountFacade.drawResults$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
+    this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });
 
     this.sharedGraphicalTakeoffApi.activeTool$
       .pipe(
         filter((activeCanvasTool) => !!activeCanvasTool),
-        takeUntil(this.unsubscribe)
+        takeUntilDestroyed()
       )
       .subscribe((activeCanvasTool) => {
         this.activeCanvasToolName = activeCanvasTool.name;
@@ -142,7 +143,7 @@ export class AutoCountContainerComponent implements OnDestroy {
       this.sharedGraphicalTakeoffApi.loadedDrawingId$,
       this.annotationsFacade.annotationGroups$,
     ])
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(takeUntilDestroyed())
       .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
         this.activeDrawingSearches = activeDrawingSearches;
 
