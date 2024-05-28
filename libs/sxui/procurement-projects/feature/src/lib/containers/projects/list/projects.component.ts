@@ -1,3 +1,4 @@
+import { AddressComponent } from './../../../../../../../../shared/legacy/ui/src/lib/components/inputs/address/address.component';
 import { Component, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
@@ -27,7 +28,9 @@ export class ProjectsComponent implements OnInit {
 
   onChildGridRowDblClick = (e) => {
     this.projectsFacade.selectProject(e.data.id);
-    this.projectsFacade.loadAddress(e.data.address?.text);
+    if (e.data.address?.text) {
+      this.projectsFacade.loadAddress(e.data.address?.text);
+    }
     this.router.navigateByUrl(`/projects/${e.data.id}`);
   };
 
