@@ -1,116 +1,147 @@
 import {
   Assembly,
-  AssemblyFolder,
-  AssemblyItem,
+  AssemblyItemUi,
   CalculationBaseType,
-  FolderStatusMode,
+  ItemSourceType,
+  ListCategories,
+  ListStatusMode,
   MeasureType,
   SplitterConfig,
-  TopazItem,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;
 
   beforeEach(() => {
     storeState = {
-      assemblies: { ...initialState },
+      assemblies_new: { ...initialState }, // TODO replace with assemblies after flag removal
     };
   });
 
-  describe('getAllFolders()', () => {
-    it("should return the initial 'folders' array", () => {
-      const expectedFolders = [];
+  describe('getAllLists()', () => {
+    it("should return the initial 'lists' array", () => {
+      const expectedLists = [];
 
-      const result = assembliesQuery.getAllFolders(storeState);
+      const result = assembliesQuery.getAllLists(storeState);
 
-      expect(result).toEqual(expectedFolders);
+      expect(result).toEqual(expectedLists);
     });
 
-    it("should return the 'folders' array", () => {
-      const expectedFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2' },
-      ] as AssemblyFolder[];
-      storeState.assemblies.folders = expectedFolders;
-      const result = assembliesQuery.getAllFolders(storeState);
+    it("should return the 'lists' array", () => {
+      const expectedLists = [
+        { id: '123', description: 'List1' },
+        { id: '1234', description: 'List2' },
+      ] as ContentList[];
+      storeState.assemblies_new.lists = expectedLists;
+      const result = assembliesQuery.getAllLists(storeState);
 
-      expect(result).toEqual(expectedFolders);
+      expect(result).toEqual(expectedLists);
+    });
+  });
+
+  describe('getSelectedCategories()', () => {
+    it("should return the selected categories", () => {
+      const expectedSelectedCategories = null;
+
+      const result = assembliesQuery.getSelectedCategories(storeState);
+
+      expect(result).toEqual(expectedSelectedCategories);
+    });
+
+    it("should return the selected categories array", () => {
+      const expectedSelectedCategories: ListCategories = { rootIdentifier: "123" };
+      storeState.assemblies_new.selectedCategories = expectedSelectedCategories;
+      const result = assembliesQuery.getSelectedCategories(storeState);
+
+      expect(result).toEqual(expectedSelectedCategories);
+    });
+  });
+
+  describe('getTrackingAssemblyItems()', () => {
+    it("should return the default tracking assembly items", () => {
+      const trackingAssemblyItems = [];
+
+      const result = assembliesQuery.getTrackingAssemblyItems(storeState);
+
+      expect(result).toEqual(trackingAssemblyItems);
+    });
+
+    it("should return the selected categories array", () => {
+      const trackingAssemblyItems = [{
+        id: '1',
+        itemDescription: 'Item 1',
+        quantity: 2,
+        price: 10,
+        sourceId: '123456',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
+        frequency: 1,
+        size: '2x2',
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1
+      }]
+      storeState.assemblies_new.trackingAssemblyItems = trackingAssemblyItems;
+      const result = assembliesQuery.getTrackingAssemblyItems(storeState);
+
+      expect(result).toEqual(trackingAssemblyItems);
     });
   });
 
   it("getAssemblyItems() should return the 'assemblyItems' array", () => {
-    const items: AssemblyItem[] = [
+    const items: AssemblyItemUi[] = [
       {
-        base: CalculationBaseType.Count,
-        quantity: 5,
-        id: '11',
-        topazId: '11topazId',
+        id: '1',
+        itemDescription: 'Item 1',
+        quantity: 2,
+        price: 10,
+        sourceId: '123456',
+        source: ItemSourceType.Topaz,
+        calculationBase: CalculationBaseType.Count,
+        measureType: MeasureType.Count,
+        frequency: 1,
+        size: '2x2',
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1
       },
       {
-        base: CalculationBaseType.Length,
-        quantity: 22,
-        id: '12',
-        topazId: '12topazId',
+        id: '2',
+        itemDescription: 'Item 2',
+        quantity: 3,
+        price: 20,
+        sourceId: '12345',
+        source: 'contentlistmanager',
+        calculationBase: CalculationBaseType.Length,
+        measureType: MeasureType.Length,
+        frequency: 1,
+        size: '4x4',
+        labor: 1,
+        priceUnit: 1,
+        laborUnit: 1
       },
     ];
-    storeState.assemblies.assemblyItems = items;
+    storeState.assemblies_new.assemblyItems = items;
     const result = assembliesQuery.getAssemblyItems(storeState);
 
     expect(result).toEqual(items);
   });
+  it("getSelectedList should return the 'selectedList'", () => {
+    const expectedItem = { id: '1234', description: 'List1' } as ContentList;
+    storeState.assemblies_new.selectedList = expectedItem;
 
-  it("getTopazItems() should return the 'topazItems' array", () => {
-    const items: TopazItem[] = [
-      {
-        itemDescription: 'Item description 1',
-        size: '1/2',
-        price: 250,
-        labor: 12,
-        priceUnit: 1,
-        laborUnit: 10,
-        id: '11',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: false,
-      },
-      {
-        itemDescription: 'Item description 2',
-        size: '3/4',
-        price: 1500,
-        labor: 225,
-        priceUnit: 1,
-        laborUnit: 10,
-        id: '12',
-        measureType: MeasureType.Count,
-        hasMateria3DImage: true,
-      },
-    ];
-    storeState.assemblies.topazItems = items;
-    const result = assembliesQuery.getTopazItems(storeState);
-
-    expect(result).toEqual(items);
-  });
-
-  it("getSelectedFolder should return the 'selectedFolder'", () => {
-    const expectedItem = { id: '1234', path: 'Folder1' } as AssemblyFolder;
-    storeState.assemblies.folders = [
-      { id: '1234', path: 'Folder1' },
-      { id: '12345', path: 'Folder2' },
-      { id: '75321', path: 'Folder3' },
-    ] as AssemblyFolder[];
-    storeState.assemblies.selectedRootFolderId = '123';
-    storeState.assemblies.selectedFolders = { '123': '1234', '2587': '75321' } as { [key: string]: string };
-
-    const result = assembliesQuery.getSelectedFolder(storeState);
+    const result = assembliesQuery.getSelectedList(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
   it("getSelectedAssembly should return the 'selectedAssembly'", () => {
-    const expectedItem = { id: '123456', path: 'Folder1' } as Assembly;
-    storeState.assemblies.selectedAssembly = expectedItem;
+    const expectedItem = { id: '123456' } as Assembly;
+    storeState.assemblies_new.selectedAssembly = expectedItem;
 
     const result = assembliesQuery.getSelectedAssembly(storeState);
 
@@ -119,74 +150,38 @@ describe('Assemblies Selectors', () => {
 
   it("getError should return the 'error'", () => {
     const expectedItem = {};
-    storeState.assemblies.error = {};
+    storeState.assemblies_new.error = {};
 
     const result = assembliesQuery.getError(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
-  it("getSaveFolderStatus should return the 'error'", () => {
-    const expectedItem = FolderStatusMode.Pending;
-    storeState.assemblies.saveFolderStatus = FolderStatusMode.Pending;
+  it("getSaveListStatus should return the 'error'", () => {
+    const expectedItem = ListStatusMode.Pending;
+    storeState.assemblies_new.saveListStatus = ListStatusMode.Pending;
 
-    const result = assembliesQuery.getSaveFolderStatus(storeState);
+    const result = assembliesQuery.getSaveListStatus(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
   it("getIsSpinnerVisible should return the 'isSpinnerVisible'", () => {
     const expectedItem = true;
-    storeState.assemblies.isSpinnerVisible = expectedItem;
+    storeState.assemblies_new.isSpinnerVisible = expectedItem;
 
     const result = assembliesQuery.getIsSpinnerVisible(storeState);
 
     expect(result).toEqual(expectedItem);
   });
 
-  describe('getRootFolders', () => {
-    it('should get only root folders (folders without parent)', () => {
-      const allFolders = [
-        { id: '123', path: 'Folder1' },
-        { id: '1234', path: 'Folder2', parentId: '123' },
-      ] as AssemblyFolder[];
+  describe('getExpandedListsKeys ', () => {
+    it('should get expanded lists keys', () => {
+      const expandedListsKeys = ['1', '2', '3'];
+      storeState.assemblies_new.expandedListsKeys = expandedListsKeys;
 
-      storeState.assemblies.folders = allFolders;
-      const result = assembliesQuery.getRootFolders(storeState);
-
-      expect(result).toEqual([{ id: '123', path: 'Folder1' }] as AssemblyFolder[]);
-    });
-  });
-
-  describe('isCreatorInitialized', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of creator', () => {
-        storeState.assemblies.isCreatorInitialized = value;
-
-        const result = assembliesQuery.getIsCreatorInitialized(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
-  describe('isRootFoldersLoaded', () => {
-    [true, false].forEach((value) => {
-      it('should get the status for root folders', () => {
-        storeState.assemblies.isRootFoldersLoaded = value;
-
-        const result = assembliesQuery.getRootFoldersLoaded(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
-  describe('getExpandedFoldersKeys ', () => {
-    it('should get expanded folders keys', () => {
-      const expandedFoldersKeys = ['1', '2', '3'];
-      storeState.assemblies.expandedFoldersKeys = expandedFoldersKeys;
-
-      const result = assembliesQuery.getExpandedFoldersKeys(storeState);
-      expect(result).toEqual(expandedFoldersKeys);
+      const result = assembliesQuery.getExpandedListsKeys(storeState);
+      expect(result).toEqual(expandedListsKeys);
     });
   });
 
@@ -201,10 +196,10 @@ describe('Assemblies Selectors', () => {
 
     it("should return the 'assemblies' array", () => {
       const expectedAssemblies = [
-        { id: '851826', path: 'Folder/Drummer', assetName: 'Drum Assembly' },
-        { id: '476952', path: 'electrical/Cable', assetName: 'Cable Assembly' },
+        { id: '851826', description: 'Drum Assembly' },
+        { id: '476952', description: 'Cable Assembly' },
       ] as Assembly[];
-      storeState.assemblies.assemblies = expectedAssemblies;
+      storeState.assemblies_new.assemblies = expectedAssemblies;
       const result = assembliesQuery.getAllAssemblies(storeState);
 
       expect(result).toEqual(expectedAssemblies);
@@ -220,21 +215,12 @@ describe('Assemblies Selectors', () => {
 
     [true, false].forEach((value) => {
       it("should return the 'assemblies' array", () => {
-        storeState.assemblies.assembliesLoaded = value;
+        storeState.assemblies_new.assembliesLoaded = value;
         const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
 
         expect(result).toEqual(value);
       });
     });
-  });
-
-  it("getSelectedRootFolderId should return the 'selectedRootFolderId'", () => {
-    const expectedItem = '123456';
-    storeState.assemblies.selectedRootFolderId = expectedItem;
-
-    const result = assembliesQuery.getSelectedRootFolderId(storeState);
-
-    expect(result).toEqual(expectedItem);
   });
 
   describe('getSplitterConfigurations', () => {
@@ -288,44 +274,6 @@ describe('Assemblies Selectors', () => {
       const result = assembliesQuery.getSplitterConfigurationForAssemblyBuilder(storeState);
 
       expect(result).toEqual(expected);
-    });
-  });
-
-  describe('isEditingAssemblyItem', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of an item/multiple items being edited in the assembly ', () => {
-        storeState.assemblies.isEditingAssemblyItem = value;
-
-        const result = assembliesQuery.getIsEditingAssemblyItem(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
-  describe('isSavingAssembly', () => {
-    [true, false].forEach((value) => {
-      it('should get the status of an assembly being in saving process or not', () => {
-        storeState.assemblies.isSavingAssembly = value;
-
-        const result = assembliesQuery.getIsSavingAssembly(storeState);
-        expect(result).toEqual(value);
-      });
-    });
-  });
-
-  describe('getSelectedRootFolderName', () => {
-    it('should get the selected root folder name based on the selected root folder', () => {
-      const expectedIndustry = 'Mechanical';
-      const mockSelectedFolderId = '1234';
-      const mockRootFolders = [
-        { id: '123', path: 'Folder1', folderName: 'Electrical' },
-        { id: '1234', path: 'Folder2', folderName: 'Mechanical' },
-      ] as AssemblyFolder[];
-      storeState.assemblies.selectedRootFolderId = mockSelectedFolderId;
-      storeState.assemblies.folders = mockRootFolders;
-
-      const result = assembliesQuery.getSelectedRootFolderName(storeState);
-      expect(result).toEqual(expectedIndustry);
     });
   });
 });

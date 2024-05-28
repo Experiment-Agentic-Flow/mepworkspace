@@ -155,6 +155,32 @@ describe('WbsService', () => {
     expect(req.request.method).toEqual('GET');
   }));
 
+  it('should load the category when successfully fetched from API endpoint', fakeAsync(() => {
+    const wbsDataReferenceURI = 'http://wbsConfig.service';
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const subject: WbsService = TestBed.inject(WbsService);
+
+    const treeId = 'treeId';
+    const forestId = 'testForestId';
+    const wbsCategoryResponse: WbsTreeResponse =
+      <WbsTreeResponse>{
+        forestId: forestId,
+        industry: DiscriminatorIndustry.Electrical,
+        id: 'categoryId1',
+        name: 'category1'
+      };
+
+    let categoryResponse = [];
+    subject.getCategory(treeId, forestId).subscribe(response => categoryResponse.push(response));
+
+    const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/category/${treeId}/${forestId}`);
+    req.flush(wbsCategoryResponse);
+
+    expect(categoryResponse[0]).toBeDefined();
+    expect(categoryResponse[0]).toEqual(wbsCategoryResponse);
+    expect(req.request.method).toEqual('GET');
+  }));
+
   describe('loadTags', () => {
     it('should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when the user does not have access to list the tags for the specified category', () => {
       const wbsDataReferenceURI = 'http://wbsConfig.service';

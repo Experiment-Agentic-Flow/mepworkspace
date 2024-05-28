@@ -16,11 +16,14 @@ export interface IProjectDataFacade {
   getStorage(key: string): SysqueElectricalState | Param[];
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
-  onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void;
+  sendPopupRoutingAction(dialogRoute:string): void
   updateLocalStorage(key: string, value: any): void;
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): Observable<string>;
+  getProjectParametersFromStorage():  Param[];
+  getEditFamilyItem(): Param[];
+  
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

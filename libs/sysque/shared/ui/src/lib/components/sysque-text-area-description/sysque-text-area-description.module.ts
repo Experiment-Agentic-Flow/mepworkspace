@@ -4,8 +4,12 @@ import { SysqueTextBoxDescriptionComponent } from './sysque-text-area-descriptio
 import { DxTextAreaModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueTextBoxDescriptionComponent],
+  declarations: [
+    // SysqueTextBoxDescriptionComponent
+  ],
   imports: [CommonModule, DxTextAreaModule],
-  exports: [SysqueTextBoxDescriptionComponent],
+  exports: [
+    // SysqueTextBoxDescriptionComponent
+  ],
 })
 export class SysqueTextBoxDescriptionModule {}

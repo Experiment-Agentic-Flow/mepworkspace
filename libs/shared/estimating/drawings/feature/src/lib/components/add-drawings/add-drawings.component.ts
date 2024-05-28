@@ -34,6 +34,7 @@ export class AddDrawingsComponent implements OnDestroy {
   selectedEstimateId: string;
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
   readonly activeFolderId$ = new BehaviorSubject<string>('');
+  readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
   readonly FILE_TYPE = FILE_TYPE;
   readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
   isDropZoneActive = false;
@@ -50,9 +51,16 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly drawingsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
     this.stateService.selectedProject$,
+    this.drawingsFacade.allActiveAndInactiveDrawings$,
+    this.hideAddedDrawings$,
   ]).pipe(
-    map(([filesAndFolders, selectedProject]) => {
-      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(filesAndFolders, undefined);
+    map(([filesAndFolders, selectedProject, drawings, hideAddedDrawings]) => {
+      const addedConnectFileIds = drawings.map((drawing) => drawing.connectFileId).filter(Boolean);
+      const fileOrFolderItems: ConnectFileOrFolderItem[] = mapToConnectFileOrFolderItems(
+        filesAndFolders,
+        undefined,
+        addedConnectFileIds
+      );
 
       const rootFolder = <ConnectFileOrFolderItem>{
         id: selectedProject.rootId,
@@ -65,16 +73,18 @@ export class AddDrawingsComponent implements OnDestroy {
       };
       fileOrFolderItems.push(rootFolder);
 
-      const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
-        if (fileOrFolder.type === FILE_TYPE) {
-          const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
-          return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
-        } else {
+      const filteredItems = fileOrFolderItems.filter((fileOrFolder) => {
+        if (fileOrFolder.type !== FILE_TYPE) {
           return true;
         }
+        if (hideAddedDrawings && fileOrFolder.isAdded) {
+          return false;
+        }
+        const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
+        return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
       });
 
-      return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
+      return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);;
     })
   );
 
@@ -114,6 +124,10 @@ export class AddDrawingsComponent implements OnDestroy {
 
   onTabChange(event) {
     this.activeTabId = event.detail;
+  }
+
+  onToggleHideAddedDrawings($event: { value: boolean }) {
+    this.hideAddedDrawings$.next($event?.value);
   }
 
   addDrawings() {
