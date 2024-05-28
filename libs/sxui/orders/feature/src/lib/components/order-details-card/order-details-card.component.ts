@@ -26,7 +26,6 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
   @Input() erpJobCode: string;
   @Input() orderLines: OrderLineResponse[];
   @Output() detailsChanged = new EventEmitter();
-  @Output() changedSubmittedToOrdered = new EventEmitter();
   @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
   @Output() syncOrderValidationChanged = new EventEmitter<boolean>();
   syncOrderEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -99,8 +98,6 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
         order.erpSync.glCode = this.glCodeControl.value;
         if (!order.isDigital) {
           order.status.value = this.statusControl.value?.key;
-          const emitValue = order.status.value === OrderStatusEnum.Ordered;
-          this.changedSubmittedToOrdered.emit(emitValue);
         }
         this.order = order;
         this.detailsChanged.emit(this.order);
