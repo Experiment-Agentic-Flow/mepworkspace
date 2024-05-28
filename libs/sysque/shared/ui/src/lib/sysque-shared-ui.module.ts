@@ -44,6 +44,7 @@ import { SysqueTextBoxDescriptionComponent } from './components/sysque-text-area
 import { SysqueToggleButtonComponent } from './components/sysque-switch-button/sysque-switch-button.component';
 import { SysqueDropdownConnectorsComponent } from './components/sysque-dropdown-connectors/sysque-dropdown-connectors.component';
 import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-size-range/sysque-datagrid-size-range.component';
+import { SysqueTextButtonComponent } from './components/sysque-text-button';
 
 @NgModule({
   imports: [
@@ -65,7 +66,6 @@ import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-s
     DxTextAreaModule,
     DxDataGridModule
   ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     SysQuePopupComponent,
     SysqueSelectBoxComponent,
@@ -88,7 +88,8 @@ import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-s
     SysqueTextBoxDescriptionComponent,
     SysqueToggleButtonComponent,
     SysqueDropdownConnectorsComponent,
-    SysqueDatagridSizeRangeComponent
+    SysqueDatagridSizeRangeComponent,
+    SysqueTextButtonComponent
   ],
   exports: [
     SysQuePopupComponent,
@@ -114,7 +115,9 @@ import { SysqueDatagridSizeRangeComponent } from './components/sysque-datagrid-s
     SysqueTextBoxDescriptionComponent,
     SysqueToggleButtonComponent,
     SysqueDropdownConnectorsComponent,
-    SysqueDatagridSizeRangeComponent
+    SysqueDatagridSizeRangeComponent,
+    SysqueTextButtonComponent
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysQueSharedUiModule {}
