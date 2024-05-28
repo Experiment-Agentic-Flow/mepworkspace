@@ -184,7 +184,12 @@
 }
 
 .last-edit-container {
+  display: flex;
   margin-left : auto;
+
+  #lastEditMoreBtn {
+    margin-left: 8px;
+  }
 }
 
 mep-show-more {

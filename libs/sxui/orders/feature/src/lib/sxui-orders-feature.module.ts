@@ -49,6 +49,7 @@ import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-i
 import { ShowMoreComponent } from "./components/show-more/show-more.component";
 import { SyncChangesComponent } from "./components/sync-changes-component/sync-changes.component";
 import { StepperComponent } from "./components/stepper/stepper.component";
+import { MoreButtonComponent } from "./components/more-button/more-button.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -130,6 +131,7 @@ export const ordersFeatureRoutes: Route[] = [
     ShowMoreComponent,
     SyncChangesComponent,
     StepperComponent,
+    MoreButtonComponent,
   ],
   exports: [
     OrderListGridComponent,

@@ -17,7 +17,10 @@
         </ng-template>
       </div>
       <div class="vertical-divider"></div>
-      <div class="order-items-erp-sync" id="orderItemsErpSync">
+      <div class="order-items-more-btn-wrapper margin-left-auto" *ngIf="!isSubmitted && !isOrdered">
+        <mep-more-button (click)="handleMoreClick()" id="orderItemsMoreBtn"></mep-more-button>
+      </div>
+      <div class="order-items-erp-sync" id="orderItemsErpSync" [ngClass]="{'margin-left-auto': isSubmitted || isOrdered}">
         <div class="action-item" #sendToERPButton>
           <button
             *ngIf="isSendToERPEnabled"
