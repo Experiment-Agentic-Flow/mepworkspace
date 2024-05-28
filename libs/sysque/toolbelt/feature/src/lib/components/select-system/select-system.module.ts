@@ -10,15 +10,15 @@ import { SelectSystemComponent } from './select-system.component';
 
 @NgModule({
   declarations: [
-    SelectSystemComponent
+    // SelectSystemComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueSelectBoxModule
+    // SysqueSelectBoxModule
   ],
   exports: [
-    SelectSystemComponent
+    // SelectSystemComponent
   ]
 })
 export class SelectSystemModule { }
