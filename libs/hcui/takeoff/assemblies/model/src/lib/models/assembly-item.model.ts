@@ -1,10 +1,11 @@
-import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { ItemMeasureType, CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
 
 export interface AssemblyItem {
     estimateLineItemId: string;
     assemblyItemId: string;
     catalog: string;
     catalogNumber?: string;
+    calculationBaseType?: CalculationBaseType;
     frequency: number;
     frequencyManuallyChanged?: boolean;
     itemDescription: string;

@@ -141,7 +141,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       const hasAllCountItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Count);
       const hasAllLengthItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Length);
 
-      // It is tricky to get the MEP grid to refresh lines that have not changed, which 
+      // It is tricky to get the MEP grid to refresh s that have not changed, which 
       // is needed here.  So we determinine these cases ourselves and manually refesh.
       const needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
 
