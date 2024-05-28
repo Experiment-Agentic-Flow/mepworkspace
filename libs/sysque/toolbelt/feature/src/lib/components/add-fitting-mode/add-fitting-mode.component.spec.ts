@@ -80,8 +80,8 @@ describe('AddFittingPopupComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    centerRadius: "",
-    height: ""
+    centerRadius: '',
+    height: '',
   };
 
   beforeEach(async () => {
@@ -125,7 +125,7 @@ describe('AddFittingPopupComponent', () => {
         { provide: ADD_FITTING_MODE_FACADE_TOKEN, useValue: facade },
         { provide: AddFittingPanelFrameComponent, useValue: { removeItem: jest.fn() } },
         { provide: FittingTreeViewComponent, useValue: mockTreeView },
-        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     }).compileComponents();
   });
@@ -278,8 +278,8 @@ describe('AddFittingPopupComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
-      }
+        isDestCustomContent: 'false',
+      },
     ];
     const warningMessage = 'Test warning message';
     const event = new StorageEvent(GlobalConstants.STORAGE, {
@@ -342,7 +342,7 @@ describe('AddFittingPopupComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -374,7 +374,7 @@ describe('AddFittingPopupComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     jest.spyOn(component, 'getAlertInfo');
@@ -400,7 +400,7 @@ describe('AddFittingPopupComponent', () => {
         copiedItem: item1,
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateListIndex = 0;
@@ -429,7 +429,7 @@ describe('AddFittingPopupComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     const mockItem2 = {
       isCancel: true,
@@ -441,7 +441,7 @@ describe('AddFittingPopupComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     component.duplicateItemList = [mockItem1, mockItem2];
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
@@ -475,7 +475,7 @@ describe('AddFittingPopupComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -515,8 +515,8 @@ describe('AddFittingPopupComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
-      }
+        isDestCustomContent: 'false',
+      },
     ];
     component.replaceAll = true;
     const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
@@ -543,7 +543,7 @@ describe('AddFittingPopupComponent', () => {
         copiedItem: item1,
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
@@ -559,7 +559,7 @@ describe('AddFittingPopupComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
 
@@ -589,7 +589,7 @@ describe('AddFittingPopupComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     component.duplicateItemList = [
@@ -603,7 +603,7 @@ describe('AddFittingPopupComponent', () => {
         category: 'someCategory',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const indexToUpdate = 0;
@@ -633,7 +633,7 @@ describe('AddFittingPopupComponent', () => {
         category: '',
         isDuplicate: true,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
       {
         isReplace: false,
@@ -645,7 +645,7 @@ describe('AddFittingPopupComponent', () => {
         category: '',
         isDuplicate: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');

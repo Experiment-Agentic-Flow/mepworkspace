@@ -80,7 +80,7 @@ describe('ManageModePanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -392,7 +392,7 @@ describe('ManageModePanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -439,7 +439,7 @@ describe('ManageModePanelFrameFacade', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: 'DestCategory',
-        isDestCustomContent: 'false'
+        isDestCustomContent: 'false',
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
@@ -448,7 +448,7 @@ describe('ManageModePanelFrameFacade', () => {
     const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-      pastedItemInfo
+      pastedItemInfo,
     ]);
     expect(result).toEqual(fittingStatus);
   });
@@ -500,7 +500,7 @@ describe('ManageModePanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -521,19 +521,22 @@ describe('ManageModePanelFrameFacade', () => {
   it('should execute logic for copying category', () => {
     const isReplace = true;
     jest.spyOn(backendService.messageHandler, 'sendRequest');
-    
+
     facade.logicToExecuteForCopyCategory(isReplace);
-    
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.LogicToExecuteForCopyCategory,
+      [isReplace]
+    );
   });
 
   it('should check for duplicate items in destination for copy category', () => {
     const items: PastedItemsInfo[] = [];
     const expectedResult = true;
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
-  
+
     const result = facade.checkForDuplicateItemsInDestForCopyCategory(items);
-  
+
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory,
       [items]

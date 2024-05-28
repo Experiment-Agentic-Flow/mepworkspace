@@ -67,7 +67,7 @@ describe('ManageModeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(async () => {
@@ -86,7 +86,7 @@ describe('ManageModeComponent', () => {
             validateCopyCategory: jest.fn(),
           },
         },
-        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     }).compileComponents();
   });
@@ -122,20 +122,20 @@ describe('ManageModeComponent', () => {
     expect(handleStorageEventSpy).toHaveBeenCalledWith(event);
   });
 
-  it('should set warningMessage, alertType, showAlert, and showDialog properties on onPasteError call', (done) => {
-    jest.useFakeTimers();
-    const event = 'Error message';
+  it('should set warning message and show alert on paste error', (done) => {
+    const testErrorMessage = 'Test error message';
+    component.onPasteError(testErrorMessage);
 
-    component.onPasteError(event);
-    jest.advanceTimersByTime(3000);
+    expect(component.warningMessage).toEqual(testErrorMessage);
+    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.showAlert).toEqual(true);
+    expect(component.showDialog).toEqual(false);
 
-    expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.showAlert).toBe(true);
-    expect(component.showDialog).toBe(false);
-    expect(component.warningMessage).toBe('');
-
-    jest.useRealTimers();
-    done();
+    setTimeout(() => {
+      expect(component.warningMessage).toEqual('');
+      expect(component.showAlert).toEqual(false);
+      done();
+    }, 3000);
   });
 
   it('should reset warningMessage, alertType, and showAlert properties on onDismissClick call', () => {
@@ -479,7 +479,7 @@ describe('ManageModeComponent', () => {
         category: '',
         isDuplicate: false,
         isDestCustomContent: 'false',
-        destCategory: 'DestCategory'
+        destCategory: 'DestCategory',
       },
     ];
     const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');

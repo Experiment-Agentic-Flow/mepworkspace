@@ -53,7 +53,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: cdr },
-        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     });
   });

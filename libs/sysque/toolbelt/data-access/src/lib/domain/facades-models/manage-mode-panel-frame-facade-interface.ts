@@ -64,7 +64,7 @@ export interface IManageModePanelFrameFacade {
 
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
 
-  logicToExecuteForCopyCategory(isReplace : boolean): void;
+  logicToExecuteForCopyCategory(isReplace: boolean): void;
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }

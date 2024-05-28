@@ -647,7 +647,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.copyPasteService.copiedItemsList$ = of(mockItems);
     component.state = destState;
     component.sourceState = sourceState;
-    
+
     const dState: SysqueElectricalState = {
       selectedSystem: 'System1',
       selectedCategory: 'Category1',
@@ -708,7 +708,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     };
     component.IsCopyCategory = false;
     jest.spyOn(component, 'getSelectedItemsDetails');
-
 
     const result = component.validatePasteScenario(dState, sState);
 

@@ -131,11 +131,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public updateCopiedItemList(e: Item): void {
-    this.copyPasteService.copiedItemsList$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((data) => {
-        this.selectedItems = data;
-      });
+    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      this.selectedItems = data;
+    });
     if (!this.selectedItems.includes(e)) {
       this.selectedItems.push(e);
     }

@@ -47,7 +47,7 @@ export interface ISystemPanelFrameFacade {
 
   selectCircuitList(): Observable<string[]>;
 
-  getLocalStorage(key: string): any; 
+  getLocalStorage(key: string): any;
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
 

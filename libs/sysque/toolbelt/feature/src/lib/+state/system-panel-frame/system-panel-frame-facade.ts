@@ -15,7 +15,7 @@ import {
   selectHangerNeeded,
   selectIsClearance,
   selectSystemType,
-  selectDockableWireSpecList
+  selectDockableWireSpecList,
 } from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -32,7 +32,7 @@ import {
   updateIsClearance,
   updateIsHangerNeeded,
   InitializeSystemInfo,
-  GetConfigurationLocation
+  GetConfigurationLocation,
 } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';

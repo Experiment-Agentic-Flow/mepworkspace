@@ -99,6 +99,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     // Call initial updateData
     this.updateData();
+
+    // Update copy paste values
+    this.updateCopyPasteValues();
   }
 
   public ngOnDestroy(): void {
@@ -135,9 +138,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     // Detect changes
     this.cdr.detectChanges();
-
-    // Update local storage
-    this.updateCopyPasteValues();
   }
 
   public onValueChanged(e: any): void {

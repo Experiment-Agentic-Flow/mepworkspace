@@ -11,14 +11,14 @@
     ></sysque-alert>
   </div>
 
-  <div class="s-container" [ngStyle]="{  'width.px': '100%', 'height.px': '100%'  }">
+  <div class="s-container" [ngStyle]="{ 'width.px': '100%', 'height.px': '100%' }">
     <div class="s-pannel-tools">
       <sysque-electrical-toolbelt
-      (emitProcessEnable)="emitProcessEnable($event)"
-      (emitShiftElementReturnCode)="emitShiftElementReturnCode($event)"
-      (emitRotateElementReturnCode)="emitRotateElementReturnCode($event)"
-      [toolItems]="toolBeltItems$ | async"
-    ></sysque-electrical-toolbelt>
+        (emitProcessEnable)="emitProcessEnable($event)"
+        (emitShiftElementReturnCode)="emitShiftElementReturnCode($event)"
+        (emitRotateElementReturnCode)="emitRotateElementReturnCode($event)"
+        [toolItems]="toolBeltItems$ | async"
+      ></sysque-electrical-toolbelt>
     </div>
 
     <div class="v-line"></div>
@@ -44,19 +44,19 @@
       <dx-progress-bar [min]="0" [max]="100" [value]="downloadProgress" [showStatus]="false"> </dx-progress-bar>
     </div>
 
-  <div *ngIf="!processEnabled" class="processing-surface">
-    <div>
+    <div *ngIf="!processEnabled" class="processing-surface">
+      <div>
         <sysque-alert
-        class="process-alert-container"
-        [alertType]="alertType"
-        [message]="alertMessage"
-        [showAlertName]="true"
-        [alertName]="alertName"
-        [isDissmisible]="showClose"
-      >
-      </sysque-alert>
+          class="process-alert-container"
+          [alertType]="alertType"
+          [message]="alertMessage"
+          [showAlertName]="true"
+          [alertName]="alertName"
+          [isDissmisible]="showClose"
+        >
+        </sysque-alert>
+      </div>
     </div>
-  </div>
 
     <div *ngIf="areMissing || isError" class="loading-overlay">
       <dx-dialog id="errorDownload">
@@ -95,17 +95,17 @@
       </dx-dialog>
     </div>
 
-  <div *ngIf="showElementMovement" class="loading-overlay">
-    <dx-dialog id="errorDownload">
-      <div class="dialog-content">
-        <p class="dialog-title">Selection Checking</p>
-        <p class="dialog-body">{{ elementMovementDialog }}</p>
-      </div>
-      <div class="button-grid">
-        <button class="button-yes-no" (click)="onShiftValueOk()">OK</button>
-      </div>
-    </dx-dialog>
-  </div>
+    <div *ngIf="showElementMovement" class="loading-overlay">
+      <dx-dialog id="errorDownload">
+        <div class="dialog-content">
+          <p class="dialog-title">Selection Checking</p>
+          <p class="dialog-body">{{ elementMovementDialog }}</p>
+        </div>
+        <div class="button-grid">
+          <button class="button-yes-no" (click)="onShiftValueOk()">OK</button>
+        </div>
+      </dx-dialog>
+    </div>
 
     <div *ngIf="isInvalidShortcut" class="loading-overlay">
       <dx-dialog id="errorDownload">

@@ -131,7 +131,7 @@ describe('AppShellComponent', () => {
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
-        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     }).compileComponents();
   });
@@ -469,7 +469,7 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     const mockItem2 = {
       isCancel: true,
@@ -481,7 +481,7 @@ describe('AppShellComponent', () => {
       category: 'Ladder Cable Tray',
       isDuplicate: false,
       destCategory: 'destCategory',
-      isDestCustomContent: "false"
+      isDestCustomContent: 'false',
     };
     component.duplicateItemList = [mockItem1, mockItem2];
     const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');

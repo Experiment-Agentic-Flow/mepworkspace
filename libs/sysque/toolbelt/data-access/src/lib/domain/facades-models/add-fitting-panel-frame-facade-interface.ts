@@ -2,51 +2,53 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
-import { Item } from "../item";
-import { TabDescription } from "../tab-description";
-import { SysqueElectricalState } from "@hcworkspace/sysque/toolbelt/feature";
-import { SystemInfo } from "../system-info";
-import { TooltipItem } from "../tooltip-item";
+import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Item } from '../item';
+import { TabDescription } from '../tab-description';
+import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemInfo } from '../system-info';
+import { TooltipItem } from '../tooltip-item';
 import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-items-info';
 
-export interface IAddFittingPanelFrameFacade{
-    getDockedState(): SysqueElectricalState;
+export interface IAddFittingPanelFrameFacade {
+  getDockedState(): SysqueElectricalState;
 
-    getAddFittingState(): SysqueElectricalState;
-    
-    notifyGetFittingsListAction(system: string, value: string): Item[];
+  getAddFittingState(): SysqueElectricalState;
 
-    notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
+  notifyGetFittingsListAction(system: string, value: string): Item[];
 
-    selectCategories(): Observable<TabDescription[]>;
+  notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
 
-    updateLocalStorage(key: string, value: any):any;
+  selectCategories(): Observable<TabDescription[]>;
 
-    sendPopupRoutingAction(route:string, width:number, height:number):any;
+  updateLocalStorage(key: string, value: any): any;
 
-    selectFitting():Observable<Item[]>;
+  sendPopupRoutingAction(route: string, width: number, height: number): any;
 
-    saveChanges(Fitting2Manage: string): void;
+  selectFitting(): Observable<Item[]>;
 
-    resetFittingModeState(): void;
-    
-    resetManageState(): void;
-    
-    resetDockedState(): void;
+  saveChanges(Fitting2Manage: string): void;
 
-    updateSystemList(): void;
+  resetFittingModeState(): void;
 
-    selectSystems():Observable<SystemInfo[]>;
+  resetManageState(): void;
 
-    getTooltipItemInfo(item: Item, category: string): TooltipItem[];
+  resetDockedState(): void;
 
-    getFittings(systemName: string, categoryName: string): Item[];
+  updateSystemList(): void;
 
-    executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
+  selectSystems(): Observable<SystemInfo[]>;
 
-    checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
+  getTooltipItemInfo(item: Item, category: string): TooltipItem[];
+
+  getFittings(systemName: string, categoryName: string): Item[];
+
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
+
+  checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
 }
 
-export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>('ADD_FITTING_PANEL_FRAME_FACADE_TOKEN');
+export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>(
+  'ADD_FITTING_PANEL_FRAME_FACADE_TOKEN'
+);

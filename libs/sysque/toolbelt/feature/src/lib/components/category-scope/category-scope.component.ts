@@ -16,7 +16,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -24,7 +24,7 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
-  ICategoryScopeFacade
+  ICategoryScopeFacade,
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -58,7 +58,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
-  
+
   public windowName: string;
   public fittings: Item[];
   public defaultItems: MenuItems[];
@@ -88,7 +88,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   private dialogTypeSubscription: Subscription;
   private dockedState: SysqueElectricalState;
-  
+
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -525,7 +525,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public resetStyle(item: Item, cancel: boolean): void {
     let itemIdList: string[] = [];
     this.copyPasteService.copiedItemsName$.pipe(takeUntil(this.closed$)).subscribe((copiedItems) => {
-      itemIdList = copiedItems; 
+      itemIdList = copiedItems;
     });
     if (cancel) {
       this.cancelClick(itemIdList, item);

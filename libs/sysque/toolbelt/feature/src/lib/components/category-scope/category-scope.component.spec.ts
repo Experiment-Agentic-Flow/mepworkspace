@@ -45,13 +45,13 @@ describe('CategoryScopeComponent', () => {
     createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
     getLocalStorage: jest.fn(),
     windowKey: {
-      next: jest.fn()
-    }
+      next: jest.fn(),
+    },
   };
 
   const copyPasteService = {
     setCopiedItemsName: jest.fn(),
-    copiedItemsName$: of(['item1', 'item2', 'item3'])
+    copiedItemsName$: of(['item1', 'item2', 'item3']),
   };
 
   const fittingItem1: Item = {
@@ -100,8 +100,8 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    centerRadius: "",
-    height: ""
+    centerRadius: '',
+    height: '',
   };
 
   const famInfoItem = fittingItem1 as IFamilyInformationItem;
@@ -152,8 +152,8 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    centerRadius: "",
-    height: ""
+    centerRadius: '',
+    height: '',
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -200,8 +200,8 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    centerRadius: "",
-      height: ""
+    centerRadius: '',
+    height: '',
   };
 
   beforeEach(() => {
@@ -220,7 +220,7 @@ describe('CategoryScopeComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
-        { provide: SysQueCopyPasteService, useValue: copyPasteService }
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     }).compileComponents();
 
@@ -259,7 +259,8 @@ describe('CategoryScopeComponent', () => {
   it('should not send drawing options if key is not "sp"', () => {
     component.key = 'adf';
     const item: Item = {
-      name: 'test', itemType: 'type',
+      name: 'test',
+      itemType: 'type',
       descriptionInstance: '',
       descriptionType: '',
       id: '',
@@ -302,9 +303,9 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      centerRadius: "",
-      height: ""
-    }; 
+      centerRadius: '',
+      height: '',
+    };
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
     component.onItemClick(item);
@@ -315,7 +316,8 @@ describe('CategoryScopeComponent', () => {
   it('should send drawing options if key is "sp"', () => {
     component.key = 'sp';
     const item: Item = {
-      name: 'test', itemType: 'type',
+      name: 'test',
+      itemType: 'type',
       descriptionInstance: '',
       descriptionType: '',
       id: '',
@@ -358,10 +360,15 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      centerRadius: "",
-      height: ""
-    }; 
-    const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
+      centerRadius: '',
+      height: '',
+    };
+    const dockedState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+    }; // Update with your actual DockedState structure
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -425,8 +432,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -481,8 +488,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -537,8 +544,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -593,8 +600,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -683,15 +690,15 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
 
-    component.onContextMenuShowing({ component: contextMenu1 },item);
+    component.onContextMenuShowing({ component: contextMenu1 }, item);
 
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);
@@ -807,8 +814,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -868,8 +875,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -924,8 +931,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      centerRadius: "",
-      height: ""
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -1485,7 +1492,7 @@ describe('CategoryScopeComponent', () => {
       ...fittingItem1,
       name: 'Test Name',
       displayPosition: 'Test Position',
-      tooltipVisible: true
+      tooltipVisible: true,
     };
     const key = 'key1';
 
@@ -1498,7 +1505,7 @@ describe('CategoryScopeComponent', () => {
       tooltipItems: expectedTooltipItems,
       fittingName: 'Test Name',
       target: '#s_Test Position-key1',
-      isHidden: true
+      isHidden: true,
     });
 
     expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
@@ -1509,7 +1516,7 @@ describe('CategoryScopeComponent', () => {
       ...fittingItem1,
       name: 'Test Name',
       displayPosition: 'Test Position',
-      tooltipVisible: false
+      tooltipVisible: false,
     };
     const key = 'key1';
 
@@ -1522,7 +1529,7 @@ describe('CategoryScopeComponent', () => {
       tooltipItems: expectedTooltipItems,
       fittingName: 'Test Name',
       target: '#s_Test Position-key1',
-      isHidden: false
+      isHidden: false,
     });
 
     expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
@@ -1543,10 +1550,10 @@ describe('CategoryScopeComponent', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 0,
-      DialogType: 0
+      DialogType: 0,
     };
     const event = new StorageEvent('storage', {
       key: 'familyInformationResponse',
