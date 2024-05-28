@@ -4,8 +4,12 @@ import { SysqueRadioButtonOptionsLineComponent } from './sysque-radio-button-opt
 import { DxRadioGroupModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueRadioButtonOptionsLineComponent],
+  declarations: [
+    // SysqueRadioButtonOptionsLineComponent
+  ],
   imports: [CommonModule, DxRadioGroupModule],
-  exports: [SysqueRadioButtonOptionsLineComponent],
+  exports: [
+    // SysqueRadioButtonOptionsLineComponent
+  ],
 })
 export class SysqueRadioButtonOptionsLineModule {}

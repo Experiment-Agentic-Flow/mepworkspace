@@ -10,15 +10,15 @@ import { SysqueCheckBoxContainerModule } from '../../../../../../../shared/ui/sr
 
 @NgModule({
   declarations: [
-    PanelSystemComponent
+    // PanelSystemComponent
   ],
   imports: [
     CommonModule,
     DxSelectBoxModule,
-    SysqueCheckBoxContainerModule
+    // SysqueCheckBoxContainerModule
   ],
   exports: [
-    PanelSystemComponent
+    // PanelSystemComponent
   ]
 })
 export class PanelSystemModule { }
