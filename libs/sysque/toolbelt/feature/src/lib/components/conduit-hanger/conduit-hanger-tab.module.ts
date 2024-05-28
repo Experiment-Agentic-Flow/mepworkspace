@@ -9,14 +9,14 @@ import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/
 
 @NgModule({
   declarations: [
-    ConduitHangerTabComponent
+    // ConduitHangerTabComponent
   ],
   imports: [
     CommonModule,
-    SysqueTabModule
+    // SysqueTabModule
   ],
   exports: [
-    ConduitHangerTabComponent
+    // ConduitHangerTabComponent
   ]
 })
 export class ConduitHangerTabModule { }
