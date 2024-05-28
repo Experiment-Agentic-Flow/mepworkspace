@@ -789,7 +789,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isBillingValid = true;
         component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         // Act
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
@@ -818,7 +818,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isBillingValid = true;
         component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked(null);
@@ -889,7 +889,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isBillingValid = true;
         component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: false });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         // Act
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
@@ -910,7 +910,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isBillingValid = true;
         component.orderDetailsComponent.isDeliveryValid = true;
         component.onOrderDetailsValidationChanged({ isValid: false });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         component.order.requiredByDate = new Date('0001-01-01T00:00:00Z');
@@ -935,6 +935,7 @@ describe('OrdersComponent', () => {
           component.orderDetailsComponent.isBillingValid = true;
           component.orderDetailsComponent.isDeliveryValid = true;
           component.onOrderDetailsValidationChanged({ isValid: true });
+          component.onEditingOrderLineSavedInGrid();
 
           // Act
           const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
@@ -998,7 +999,7 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked({});
@@ -1025,7 +1026,7 @@ describe('OrdersComponent', () => {
           component.orderDetailsComponent.isBillingValid = true;
           component.orderDetailsComponent.isDeliveryValid = true;
           component.onOrderDetailsValidationChanged({ isValid: true });
-          component.onOrderLineEditingChanged(false);
+          component.onEditingOrderLineSavedInGrid();
           component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
 
           const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
@@ -1051,7 +1052,7 @@ describe('OrdersComponent', () => {
           component.orderDetailsComponent.isBillingValid = true;
           component.orderDetailsComponent.isDeliveryValid = true;
           component.onOrderDetailsValidationChanged({ isValid: true });
-          component.onOrderLineEditingChanged(false);
+          component.onEditingOrderLineSavedInGrid();
           component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
 
           component.saveOrder();
@@ -1084,7 +1085,7 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked({});
@@ -1102,7 +1103,7 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
         component.onClearOrderChanges();
         const dialogFacade = TestBed.inject(MepDialogService);
         spyOn(dialogFacade, 'customDialog').and.returnValue({ afterClosed$: of(true) });
@@ -1128,7 +1129,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isDeliveryValid = true;
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked({});
@@ -1154,7 +1155,7 @@ describe('OrdersComponent', () => {
         component.orderDetailsComponent.isDeliveryValid = true;
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked({});
@@ -1193,7 +1194,7 @@ describe('OrdersComponent', () => {
         fixture.detectChanges();
 
         component.onOrderDetailsValidationChanged({ isValid: true });
-        component.onOrderLineEditingChanged(false);
+        component.onEditingOrderLineSavedInGrid();
 
         const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
         saveToolbarItem.itemClicked({});
@@ -1216,11 +1217,11 @@ describe('OrdersComponent', () => {
 
           initComponent();
           component['setupToolbar']();
-          component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+          component.isQuote = phaseType === PhaseTypeEnum.Quote;
           component.orderDetailsComponent.isBillingValid = true;
           component.orderDetailsComponent.isDeliveryValid = true;
           component.onOrderDetailsValidationChanged({ isValid: true });
-          component.onOrderLineEditingChanged(false);
+          component.onEditingOrderLineSavedInGrid();
 
           const saveToolbarItem = component.ordersToolbarItems.find((x) => x.id == 'saveButton');
           saveToolbarItem.itemClicked({});

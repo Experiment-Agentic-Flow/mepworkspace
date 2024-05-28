@@ -59,16 +59,4 @@ describe('AssembliesStateService', () => {
       expect(emits[0]).toEqual({});
     });
   });
-
-  describe('access3DViewer$', () => {
-    [true, false].forEach((value) =>
-      it('should always be false - to be removed at a later date', () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
-        const subject = TestBed.inject(AssembliesStateService);
-
-        expect(subject.access3DViewer$).toBeObservable(hot('a', { a: false }));
-      })
-    );
-  });
 });
