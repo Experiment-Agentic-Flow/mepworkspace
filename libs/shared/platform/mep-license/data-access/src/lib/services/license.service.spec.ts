@@ -134,7 +134,7 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1', feature: 'FEA-MEP-POOL' },
       ];
 
-      const spy = jest.spyOn(service as any, 'getCustomerData').mockReturnValue(of(customers));
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(of(customers));
 
       jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
@@ -149,7 +149,7 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1' },
       ];
 
-      let spy = jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
 
       jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
