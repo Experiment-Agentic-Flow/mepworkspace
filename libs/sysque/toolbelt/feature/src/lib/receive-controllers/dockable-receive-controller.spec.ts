@@ -9,6 +9,7 @@ import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return
 import { FamilyInformationItem } from '../models/family-information-model';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -16,8 +17,10 @@ describe('DockableReceiveController', () => {
     updateDispatchLocalStorage: jest.fn(),
   });
 
+  let worksharingService: WorksharingService = <WorksharingService>(<unknown>{});
+
   beforeEach(() => {
-    controller = new DockableReceiveController(localStorageService);
+    controller = new DockableReceiveController(localStorageService, worksharingService);
   });
 
   it('should update the element selection status in local storage', () => {
