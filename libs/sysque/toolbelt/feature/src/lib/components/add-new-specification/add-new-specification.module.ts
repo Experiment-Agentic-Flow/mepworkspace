@@ -12,17 +12,17 @@ import { AddNewSpecificationComponent } from './add-new-specification.component'
 
 @NgModule({
   declarations: [
-    AddNewSpecificationComponent
+    // AddNewSpecificationComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueAlertModule
   ],
   exports: [
-    AddNewSpecificationComponent
+    // AddNewSpecificationComponent
   ]
 })
 export class AddNewSpecificationModule { }

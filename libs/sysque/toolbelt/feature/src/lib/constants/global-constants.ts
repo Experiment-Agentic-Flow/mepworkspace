@@ -30,7 +30,7 @@ export class GlobalConstants {
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG = 'Add New Project';
-  public static PROJECT_DATA_DIALOG = 'Check for Exceeding Max Angle';
+  public static PROJECT_DATA_DIALOG = 'Project Data';
   public static FIELDFAB_MARKS_DIALOG = 'Field fab';
   public static CONDUITRUN_EDIT_DIALOG = 'Conduit Run Edit';
   public static ALIGN_COUPLINGS_DIALOG = 'Align Couplings';
@@ -396,6 +396,7 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
 
   //general Keys
   public static ConduitId = 'ConduitId';
@@ -416,6 +417,15 @@ export class GlobalConstants {
   public static Dismiss = 'Dismiss';
   public static No = 'No';
   public static Yes = 'Yes';
+  public static LadderCableTray: string = 'Ladder Cable Tray';
+  public static WireMeshCableTray: string = 'Wire Mesh Cable Tray';
+  public static ChannelCableTray: string = 'Channel Cable Tray';
+  public static BusWay: string = 'BusWay';
+  public static WireWay: string = 'WireWay';
+  public static CableTray: string = 'Cable Trays';
+  public static Conduits: string = 'Conduits';
+  public static CableTrayFittings: string = 'Cable Tray Fittings';
+  public static ConduitFittings: string = 'Conduit Fittings';
 
   //Keys for right click menu options
   public static DownloadLatestFitting = 'download latest fitting';
@@ -691,7 +701,7 @@ export const dialogMap = new Map<string, string>([
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-  ['exceeding-max-angle', GlobalConstants.PROJECT_DATA_DIALOG],
+  ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
   ['import-systems-dialog', GlobalConstants.IMPORT_SYSTEMS_DIALOG],
   ['field-fab-marks', GlobalConstants.FIELDFAB_MARKS_DIALOG],
   ['conduit-run-edit', GlobalConstants.CONDUITRUN_EDIT_DIALOG],

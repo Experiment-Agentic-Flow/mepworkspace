@@ -11,13 +11,17 @@ import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/co
 import { ConduitFilterComponent } from './conduit-filter.component';
 
 @NgModule({
-  declarations: [ConduitFilterComponent],
+  declarations: [
+    // ConduitFilterComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
     DxDataGridModule,
-    SysqueSelectBoxModule
+    // SysqueSelectBoxModule
   ],
-  exports: [ConduitFilterComponent]
+  exports: [
+    // ConduitFilterComponent
+  ]
 })
 export class ConduitFilterModule { }
