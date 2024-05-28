@@ -140,11 +140,6 @@ export class AssemblyLibrarySearchService {
     if (this.featureDevAssemblyItemsEnhancements) {
       const itemsListTopaz = assembly.items.filter(item => item.source === "topaz").map((item) => item.sourceId);
       const itemsListContentList = assembly.items.filter(item => item.source === "contentlistmanager").map((item) => item.sourceId);
-      // console.log("topaz");
-      // console.log(itemsListTopaz);
-
-      // console.log("contentlistmanager");
-      // console.log(itemsListContentList);
 
       let topazObs = this.discoverySearchService.getMultipleItemsDetails(itemsListTopaz).pipe(
         map((items) => {
@@ -152,9 +147,9 @@ export class AssemblyLibrarySearchService {
           return mappedItems;
         }));
 
-      let contentListObs = this.contentListManagerService.getItem(itemsListContentList[0]).pipe(
+      let contentListObs = this.getContentListItemsDetails(itemsListContentList).pipe(
         map((items) => {
-          let mappedItems = this.mapContentListItemDetailsToAssemblyComponents([items], assembly.items);
+          let mappedItems = this.mapContentListItemDetailsToAssemblyComponents(items, assembly.items);
           return mappedItems;
         }));
       forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
@@ -178,6 +173,16 @@ export class AssemblyLibrarySearchService {
   }
 
 
+  getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]> {
+    let requests: Observable<any>[] = [];
+    if (itemIds == null || itemIds.length == 0) return of([]);
+    itemIds.forEach(itemId => {
+      requests.push(this.contentListManagerService.getItem(itemId))
+    });
+
+    return forkJoin(requests);
+
+  }
   mapTopazItemDetailsToAssemblyComponents(
     disoveryItems: DiscoveryItemResponse[],
     components: LengthCountAssemblyComponent[]
