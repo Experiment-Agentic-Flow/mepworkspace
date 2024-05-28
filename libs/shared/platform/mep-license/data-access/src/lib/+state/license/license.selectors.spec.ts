@@ -88,7 +88,7 @@ describe('License Selectors', () => {
       [false, true],
       [true, true],
     ])(
-      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are %s and %s",
+      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
       (flagsLoaded, flagsByGroupLoaded) => {
         let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
         testFeatureFlagData.IndirectLabor = true;
