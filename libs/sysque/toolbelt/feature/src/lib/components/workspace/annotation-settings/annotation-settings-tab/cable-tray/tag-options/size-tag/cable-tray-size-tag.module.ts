@@ -13,18 +13,18 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
 
 @NgModule({
   declarations: [
-    CableTraySizeTagComponent
+    // CableTraySizeTagComponent
   ],
   imports: [
     CommonModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueNumberBoxOptionsLineModule,
-    SysqueRadioButtonOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    // SysqueDropdownOptionsLineModule,
+    // SysqueNumberBoxOptionsLineModule,
+    // SysqueRadioButtonOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule
   ],
   exports: [
-    CableTraySizeTagComponent
+    // CableTraySizeTagComponent
   ]
 })
 export class CableTraySizeTagModule { }

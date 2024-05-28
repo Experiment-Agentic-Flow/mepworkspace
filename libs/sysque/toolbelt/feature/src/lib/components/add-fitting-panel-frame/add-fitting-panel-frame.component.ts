@@ -14,7 +14,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren,
+  ViewChildren
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
@@ -27,7 +27,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import {
   ADD_FITTING_PANEL_FRAME_FACADE_TOKEN,
-  IAddFittingPanelFrameFacade,
+  IAddFittingPanelFrameFacade
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
@@ -87,6 +87,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
+    window.addEventListener('storage', this.storageEventListener.bind(this));
+
     // Set initial state for sysqueStateService
     this.sysqueStateService.setElectricalState(this.facade.getDockedState());
 
@@ -105,6 +107,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
+    window.removeEventListener('storage', this.storageEventListener.bind(this));
     this.closed$.next();
     this.closed$.complete();
   }

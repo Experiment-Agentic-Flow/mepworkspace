@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import {
   CtuiContentProvidersFeatureModule,
-  StateService as HcuiDiscoveryNAElecticalContentProviderStateServiceInterface,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -289,7 +288,6 @@ import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { HcuiDiscoveryNAStateService } from './module-services/hcui-discovery-na-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './module-services/hcui-split-primary-drawing-feature-state.service';
 import { HvacTakeoffStateService } from './module-services/hvac-takeoff-state.service';
@@ -340,8 +338,6 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
-import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { WorkbenchAssembliesFeatureStateService } from './module-services/workbench-assemblies-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -481,7 +477,6 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
     MenuConfigFactory,
     { provide: SharedAssembliesStateServiceInterface, useExisting: AssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
-    { provide: HcuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: HcuiDiscoveryNAStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
@@ -516,8 +511,6 @@ import { WorkbenchAssembliesFeatureStateService } from './module-services/workbe
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-      // TODOSS - to be removed when isTrimbleCreatorReplacementActive is deleted
-    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService },
   ],
   imports: [
     AppEndpointModule,

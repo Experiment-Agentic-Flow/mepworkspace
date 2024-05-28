@@ -13,19 +13,19 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 
 @NgModule({
   declarations: [
-    //AddFittingModeComponent
+    // AddFittingModeComponent
   ],
   imports: [
     CommonModule,
-    AddFittingTabModule,
-    ResultContainerModule,
+    // AddFittingTabModule,
+    // ResultContainerModule,
     DxPopupModule,
-    AddFittingPanelFrameModule,
-    SysqueAlertModule,
+    // AddFittingPanelFrameModule,
+    // SysqueAlertModule,
     DxButtonModule
   ],
   exports: [
-    //AddFittingModeComponent
+    // AddFittingModeComponent
   ]
 })
 export class AddFittingModeModule { }

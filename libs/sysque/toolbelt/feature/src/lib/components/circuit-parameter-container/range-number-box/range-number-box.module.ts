@@ -9,14 +9,14 @@ import { RangeNumberBoxComponent } from './range-number-box.component';
 
 @NgModule({
   declarations: [
-    RangeNumberBoxComponent
+    // RangeNumberBoxComponent
   ],
   imports: [
     CommonModule,
     DxNumberBoxModule
   ],
   exports: [
-    RangeNumberBoxComponent
+    // RangeNumberBoxComponent
   ]
 })
 export class RangeNumberBoxModule { }

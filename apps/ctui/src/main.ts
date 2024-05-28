@@ -20,7 +20,6 @@ import { ApplicationSettingsDataAccessStateService } from './app/module-services
 import { TermsStateService } from './app/module-services/terms-state.service';
 import { CtuiAssembliesStateService } from './app/module-services/ctui-assemblies-state.service';
 import { LoginOrchestrationStateService } from './app/module-services/login-ochestration-state.service';
-import { CtuiDiscoveryNAStateService } from './app/module-services/ctui-discovery-na-state.service';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -71,7 +70,6 @@ import {
   StateService as SharedAssembliesStateServiceInterface,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { StateService as CtuiDiscoveryNAElecticalContentProviderStateServiceInterface } from '@hcworkspace/ctui/content-providers/feature';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
@@ -86,8 +84,6 @@ import {
   SharedLegacyUtilsCommonModule,
 } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { StateService as WorkbenchAssembliesFeatureInterface } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
-import { WorkbenchAssembliesFeatureStateService } from './app/module-services/workbench-assemblies-feature-state.service';
 
 if (environment.production) {
   enableProdMode();
@@ -181,9 +177,6 @@ bootstrapApplication(AppComponent, {
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    { provide: CtuiDiscoveryNAElecticalContentProviderStateServiceInterface, useExisting: CtuiDiscoveryNAStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
-    { provide: WorkbenchAssembliesFeatureInterface, useExisting: WorkbenchAssembliesFeatureStateService }, // TODOSS
   ],
 }).catch((err) => console.error(err));

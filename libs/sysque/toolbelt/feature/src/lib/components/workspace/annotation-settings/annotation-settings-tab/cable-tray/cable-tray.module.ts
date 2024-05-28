@@ -13,18 +13,18 @@ import { CableTrayElevationTagModule } from './tag-options/elevation-tag';
 
 @NgModule({
   declarations: [
-    CableTrayComponent
+    // CableTrayComponent
   ],
   imports: [
     CommonModule,
-    SysqueOptionsLineModule,
-    CableTraySpoolTagModule,
-    CableTraySizeTagModule,
-    CableTrayItemNumberTagModule,
-    CableTrayElevationTagModule
+    // SysqueOptionsLineModule,
+    // CableTraySpoolTagModule,
+    // CableTraySizeTagModule,
+    // CableTrayItemNumberTagModule,
+    // CableTrayElevationTagModule
   ],
   exports: [
-    CableTrayComponent
+    // CableTrayComponent
   ]
 })
 export class CableTrayModule { }

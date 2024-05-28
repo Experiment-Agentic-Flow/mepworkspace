@@ -11,15 +11,19 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
 
 @NgModule({
-  declarations: [ApplyPanelDataComponent],
+  declarations: [
+    // ApplyPanelDataComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
     DxSelectBoxModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueAlertModule
   ],
-  exports: [ApplyPanelDataComponent]
+  exports: [
+    // ApplyPanelDataComponent
+  ]
 })
 export class ApplyPanelDataModule { }
