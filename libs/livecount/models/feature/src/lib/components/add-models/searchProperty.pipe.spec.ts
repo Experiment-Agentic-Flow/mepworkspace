@@ -42,12 +42,12 @@ describe('searchPropertyPipe', () => {
     
         const property = 'This is a test string';
         const searchText = 'test';
-        const expectedResult = `SafeHtml(This is a <span style='background-color:#337ab7'>test</span> string)`;
+        const expectedResult = `SafeHtml(This is a <span style='background-color:#337ab7;color:white'>test</span> string)`;
     
         const result = pipe.transform(property, searchText);
         expect(result).toBe(expectedResult);
         expect(sanitizer.bypassSecurityTrustHtml).toHaveBeenCalledWith(
-          "This is a <span style='background-color:#337ab7'>test</span> string"
+          "This is a <span style='background-color:#337ab7;color:white'>test</span> string"
         );
       });
 })
