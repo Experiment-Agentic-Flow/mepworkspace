@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AIDetectionStatus,
   Count,
   MatchSelection,
   RepeatSearchOptions,
@@ -708,7 +709,7 @@ describe('AutocountEffects', () => {
       autocountEffects = TestBed.inject(AutocountEffects);
       expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
         hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsError({ error: 'Failed to start AI for drawings' }),
+          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' }),
         })
       );
     });
@@ -778,7 +779,7 @@ describe('AutocountEffects', () => {
       autocountEffects = TestBed.inject(AutocountEffects);
       expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
         hot('-a-|', {
-          a: AutocountActions.runAIForSelectedDrawingsError({ error: 'error' }),
+          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'error' }),
         })
       );
     });
@@ -841,6 +842,49 @@ describe('AutocountEffects', () => {
       expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
         { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
       ]);
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate$', () => {
+    it('should dispatch loadDoneAIDetectionsForEstimateSuccess on success', () => {
+      const doneAIStatus: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl', categories: ['category1', 'category2'] }];
+
+      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.callFake(() => {
+        return of({ data: doneAIStatus });
+      });
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadDoneAIDetectionsForEstimate$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
+            drawings: doneAIStatus,
+          }),
+        })
+      );
+      expect(autocountService.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimateId');
+    });
+
+    it('should dispatch loadDoneAIDetectionsForEstimateFailure on error', () => {
+      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.returnValue(
+        cold('#', {}, { error: 'error' })
+      );
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadDoneAIDetectionsForEstimate$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadDoneAIDetectionsForEstimateFailure({ error: 'error' }),
+        })
+      );
     });
   });
 });
