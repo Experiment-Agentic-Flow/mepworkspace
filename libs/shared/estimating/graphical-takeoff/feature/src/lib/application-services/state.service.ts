@@ -1,7 +1,7 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
@@ -49,6 +49,7 @@ export abstract class StateService {
   abstract userName$: Observable<string>;
   abstract userId$: Observable<string>;
   abstract featureDrawingVersioningEnabled$: Observable<boolean>;
+  abstract featureDrawingVersioningSagaEnabled$: Observable<boolean>;
 
   abstract canDeleteLinkedAnnotations();
   abstract deleteDrawingOverlay(drawingOverlayId: string);
@@ -74,4 +75,5 @@ export abstract class StateService {
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
+  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix);
 }
