@@ -9,8 +9,17 @@ import { DxDataGridModule, DxSortableModule } from 'devextreme-angular';
 import { SysqueSelectBoxModule } from '../sysque-select-box';
 
 @NgModule({
-  declarations: [SysqueDatagridSizeRangeComponent],
-  imports: [CommonModule, DxDataGridModule, SysqueSelectBoxModule, DxSortableModule],
-  exports: [SysqueDatagridSizeRangeComponent],
+  declarations: [
+    SysqueDatagridSizeRangeComponent
+  ],
+  imports: [
+    CommonModule, 
+    DxDataGridModule, 
+    // SysqueSelectBoxModule, 
+    DxSortableModule
+  ],
+  exports: [
+    // SysqueDatagridSizeRangeComponent
+  ],
 })
 export class SysqueDatagridSizeRangeModule {}

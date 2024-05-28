@@ -419,6 +419,7 @@ describe('LicenseService', () => {
       id: '123456',
       name: 'test',
       ebsAccountNumber: '',
+      productName: 'product-name',
       licenseType: LicenseType.EmsNamed,
       sku: 'ems',
     };
@@ -427,6 +428,7 @@ describe('LicenseService', () => {
       accountName: 'test',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsNamed,
+      productName: 'product-name',
       sku: 'ems',
       feature: 'feature',
       expiration: null,

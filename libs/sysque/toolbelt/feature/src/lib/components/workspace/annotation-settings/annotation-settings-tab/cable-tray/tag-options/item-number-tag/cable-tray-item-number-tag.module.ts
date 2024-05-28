@@ -11,16 +11,16 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
 
 @NgModule({
   declarations: [
-    CableTrayItemNumberTagComponent
+    // CableTrayItemNumberTagComponent
   ],
   imports: [
     CommonModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    // SysqueDropdownOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule
   ],
   exports: [
-    CableTrayItemNumberTagComponent
+    // CableTrayItemNumberTagComponent
   ]
 })
 export class CableTrayItemNumberTagModule { }
