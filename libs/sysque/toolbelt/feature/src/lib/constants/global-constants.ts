@@ -30,7 +30,7 @@ export class GlobalConstants {
   public static SYSTEM_MANAGER_DIALOG: string = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG: string = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG: string = 'Add New Project';
-  public static PROJECT_DATA_DIALOG: string = 'Check for Exceeding Max Angle';
+  public static PROJECT_DATA_DIALOG: string = 'Project Data';
   public static FIELDFAB_MARKS_DIALOG: string = 'Field fab';
   public static CONDUITRUN_EDIT_DIALOG: string = 'Conduit Run Edit';
   public static ALIGN_COUPLINGS_DIALOG: string = 'Align Couplings';
@@ -397,6 +397,7 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
@@ -412,6 +413,15 @@ export class GlobalConstants {
   public static ProcessEnabled: string = 'Processing Enabled';
   public static Left: string = 'Left';
   public static Right: string = 'Right';
+  public static LadderCableTray: string = 'Ladder Cable Tray';
+  public static WireMeshCableTray: string = 'Wire Mesh Cable Tray';
+  public static ChannelCableTray: string = 'Channel Cable Tray';
+  public static BusWay: string = 'BusWay';
+  public static WireWay: string = 'WireWay';
+  public static CableTray: string = 'Cable Trays';
+  public static Conduits: string = 'Conduits';
+  public static CableTrayFittings: string = 'Cable Tray Fittings';
+  public static ConduitFittings: string = 'Conduit Fittings';
 
   //Keys for right click menu options
   public static DownloadLatestFitting: string = 'download latest fitting';
@@ -645,7 +655,7 @@ export const dialogMap = new Map<string, string>([
   ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
-  ['exceeding-max-angle', GlobalConstants.PROJECT_DATA_DIALOG],
+  ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
   ['import-systems-dialog', GlobalConstants.IMPORT_SYSTEMS_DIALOG],
   ['field-fab-marks', GlobalConstants.FIELDFAB_MARKS_DIALOG],
   ['conduit-run-edit', GlobalConstants.CONDUITRUN_EDIT_DIALOG],
