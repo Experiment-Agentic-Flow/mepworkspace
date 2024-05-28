@@ -8,8 +8,12 @@ import { SysQueContextMenuComponent } from './sysque-context-menu.component';
 import { DxContextMenuModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysQueContextMenuComponent],
+  declarations: [
+    // SysQueContextMenuComponent
+  ],
   imports: [CommonModule, DxContextMenuModule],
-  exports: [SysQueContextMenuComponent],
+  exports: [
+    // SysQueContextMenuComponent
+  ],
 })
 export class SysqueContextMenuModule {}
