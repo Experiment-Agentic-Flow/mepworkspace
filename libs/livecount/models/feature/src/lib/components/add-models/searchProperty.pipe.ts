@@ -15,7 +15,7 @@ export class searchPropertyPipe implements PipeTransform {
       return property;
     }
     const re = new RegExp(searchText, 'gi');
-    let result = property.replace(re, (match) => `<span style='background-color:#337ab7'>${match}</span>`);
+    let result = property.replace(re, (match) => `<span style='background-color:#337ab7;color:white'>${match}</span>`);
     return this.sanitizer.bypassSecurityTrustHtml(result);
   }
 }
