@@ -38,7 +38,7 @@
         </div>
 
       </div>
-      <div class="pair-wrapper" id="orderDetailsPairWrapper" [ngClass]="{'pair-wrapper-border': isSubmitted}">
+      <div class="pair-wrapper" id="orderDetailsPairWrapper" [ngClass]="{'pair-wrapper-border': isSubmitted || isOrdered}">
         <div class="pair">
           <div class="pair-label" id="idLabel" data-test-label="purchase-order-number">{{ t('id') }}</div>
           <div class="pair-value" id="purchaseOrderNumber">{{ getValue(order.number) }}</div>
@@ -59,7 +59,7 @@
           <div class="pair-label" id="accountLabel" data-test-label="account-label">{{ t('account') }}</div>
           <div class="pair-value" id="accountNo">{{ getValue(order.accountNumber) }}</div>
         </div>
-        <ng-container *ngIf="isSubmitted">
+        <ng-container *ngIf="isSubmitted || isOrdered">
           <div class="pair" #vendorCodeTooltipTarget>
             <div class="pair-label"
                  id="vendorCodeLabel"
@@ -137,7 +137,7 @@
         </ng-container>
       </div>
     </div>
-    <ng-container *ngIf="isSubmitted">
+    <ng-container *ngIf="isSubmitted || isOrdered">
       <div class="delivery-details">
         <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
           <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>

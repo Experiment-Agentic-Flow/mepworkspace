@@ -93,14 +93,14 @@
       left: 450px;
     }
   }
-}
 
-.order-items-card-submitted {
-  .order-items {
-    ::ng-deep .dx-toolbar-before {
-      position: absolute;
-      top: -47px;
-      left: 150px;
+  &-submitted, &-ordered {
+    .order-items {
+      ::ng-deep .dx-toolbar-before {
+        position: absolute;
+        top: -47px;
+        left: 150px;
+      }
     }
   }
 }

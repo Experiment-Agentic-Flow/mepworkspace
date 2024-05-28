@@ -7,6 +7,7 @@
     <ng-container *ngIf="!isQuote && (isSubmitted || changedSubmittedToOrdered || newQuoteOrderUI); else orderDetails">
       <mep-sxui-order-details-card [order]="order"
                                    [isSubmitted]="isSubmitted"
+                                   [isOrdered]="isOrdered"
                                    [orderLines]="orderLines"
                                    [relationships]="relationships"
                                    [vendorCode]="vendorCode"
@@ -18,6 +19,7 @@
       ></mep-sxui-order-details-card>
       <mep-sxui-order-items-card [order]="order"
                                  [isSubmitted]="isSubmitted"
+                                 [isOrdered]="isOrdered"
                                  [orderLines]="orderLines"
                                  [isSendToERPEnabled]="isSendToERPEnabled"
                                  [syncToERPButtonEnabled]="isOrdered"

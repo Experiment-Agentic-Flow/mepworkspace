@@ -1,17 +1,20 @@
-<div class="order-items-card" id="orderItemsCard" [ngClass]="{'order-items-card-submitted': isSubmitted}" *transloco="let t; read: translationBaseSelector">
+<div class="order-items-card"
+     id="orderItemsCard"
+     [ngClass]="{'order-items-card-submitted': isSubmitted, 'order-items-card-ordered': isOrdered}"
+     *transloco="let t; read: translationBaseSelector">
   <div class="order-items" id="orderItems">
 
     <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
       <div class="order-items-title">
-        <ng-container *ngIf="isSubmitted">
+        <ng-container *ngIf="isSubmitted || isOrdered; else showSteps">
           <div id="orderItemsTitle"
                class="order-items-title-text">
             {{ t('orderTitle') }} ({{ orderLines?.length }})
           </div>
         </ng-container>
-        <ng-container *ngIf="!isSubmitted">
+        <ng-template #showSteps>
           <mep-stepper [steps]="steps"></mep-stepper>
-        </ng-container>
+        </ng-template>
       </div>
       <div class="vertical-divider"></div>
       <div class="order-items-erp-sync" id="orderItemsErpSync">

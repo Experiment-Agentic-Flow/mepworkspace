@@ -48,6 +48,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     isGridInitialized$ = new BehaviorSubject(false);
     @Input() order: OrderResponse;
     @Input() isSubmitted: boolean;
+    @Input() isOrdered: boolean;
     @Input() orderLines: OrderLineResponse[];
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;

@@ -20,6 +20,7 @@ export class OrderDetailsCardComponent implements OnInit, OnChanges {
 
   @Input() order: OrderResponse = <OrderResponse>{};
   @Input() isSubmitted: boolean;
+  @Input() isOrdered: boolean;
   @Input() relationships: RelationshipResponse[] = [];
   @Input() vendorCode: string;
   @Input() erpJobCode: string;
