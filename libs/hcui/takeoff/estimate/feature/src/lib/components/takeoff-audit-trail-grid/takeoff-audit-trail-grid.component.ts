@@ -258,7 +258,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomButtonToolbarItem,
         id: 'replace',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0) || rows[0].isAssembly)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0 || rows[0].isAssembly)),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(

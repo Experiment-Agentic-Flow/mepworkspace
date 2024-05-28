@@ -4,8 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { SysqueToggleButtonComponent } from './sysque-switch-button.component';
 
 @NgModule({
-  declarations: [SysqueToggleButtonComponent],
+  declarations: [
+    // SysqueToggleButtonComponent
+  ],
   imports: [CommonModule, FormsModule],
-  exports: [SysqueToggleButtonComponent],
+  exports: [
+    // SysqueToggleButtonComponent
+  ],
 })
 export class SysqueToggleButtonModule {}

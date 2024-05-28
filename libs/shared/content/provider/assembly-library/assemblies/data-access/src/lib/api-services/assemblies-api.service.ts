@@ -3,7 +3,6 @@ import { Observable } from 'rxjs';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
-
 /**
  * `AssembliesApiService`
  * Implements the AssembliesApi interface that provides access to Assemblies related state and operations
@@ -18,7 +17,6 @@ export class AssembliesApiService implements AssembliesApi {
   featureDevAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(private licenceFacade: LicenseFacade) {
-    this.featureDevTrimbleCreatorReplacement$ = this.licenceFacade.featureDevTrimbleCreatorReplacement$;
     this.featureDevAssemblyItemsEnhancements$ = this.licenceFacade.featureDevAssemblyItemsEnhancements$;
   }
 }
