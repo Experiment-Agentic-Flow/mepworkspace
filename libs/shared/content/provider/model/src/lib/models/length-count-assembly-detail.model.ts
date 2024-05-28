@@ -12,7 +12,7 @@ export interface LengthCountAssemblyDetail {
   path?: string;
   downloadUrl?: string;
 
-  // New Workbench Endpoint - remove components
+  // New Workbench Endpoint - remove components TODOSS
   items?: LengthCountAssemblyComponent[];
   totalItems?: number;
   totalPages?: number;

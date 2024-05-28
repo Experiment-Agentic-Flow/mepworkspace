@@ -13,18 +13,18 @@ import { CircuitFilterComponent } from './circuit-filter.component';
 
 @NgModule({
   declarations: [
-    CircuitFilterComponent
+    // CircuitFilterComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxDataGridModule,
-    SysqueSelectBoxModule,
-    SysqueSelectColorModule,
-    RangeNumberBoxModule
+    // SysqueSelectBoxModule,
+    // SysqueSelectColorModule,
+    // RangeNumberBoxModule
   ],
   exports: [
-    CircuitFilterComponent
+    // CircuitFilterComponent
   ]
 })
 export class CircuitFilterModule { }

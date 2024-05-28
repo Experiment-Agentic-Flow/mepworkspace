@@ -12,15 +12,19 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { AnnotationSettingsTabModule } from './annotation-settings-tab';
 
 @NgModule({
-  declarations: [AnnotationSettingsComponent],
+  declarations: [
+    // AnnotationSettingsComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueAlertModule,
-    AnnotationSettingsTabModule,
+    // SysqueFrameModule,
+    // SysqueAlertModule,
+    // AnnotationSettingsTabModule,
   ],
-  exports: [AnnotationSettingsComponent],
+  exports: [
+    // AnnotationSettingsComponent
+  ],
 })
 export class AnnotationSettingsModule {}
