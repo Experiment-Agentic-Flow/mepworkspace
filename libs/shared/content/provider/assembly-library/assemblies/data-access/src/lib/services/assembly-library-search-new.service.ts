@@ -17,7 +17,7 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchServiceNew {
-
+  assemblyItemsEnhancements: boolean = false;
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
@@ -125,8 +125,17 @@ export class AssemblyLibrarySearchServiceNew {
 
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    const itemsList = assembly.items.map((item) => item.sourceId);
-    return this.discoverySearchService.getMultipleItemsDetails(itemsList).pipe(
+    console.log(assembly.items);
+    
+    const itemsListTopaz = assembly.items.filter(item =>item.source === "topaz").map((item) => item.sourceId);
+    console.log("topaz");
+    console.log(itemsListTopaz);
+
+    const itemsListContentList = assembly.items.filter(item => item.source === "contentlistmanager").map((item) => item.sourceId);
+    console.log("contentList");
+    console.log(itemsListContentList);
+
+    return this.discoverySearchService.getMultipleItemsDetails(itemsListTopaz).pipe(
       map((items) => {
         assembly.items = this.mapItemDetailsToAssemblyComponents(items, assembly.items);
         return assembly;
