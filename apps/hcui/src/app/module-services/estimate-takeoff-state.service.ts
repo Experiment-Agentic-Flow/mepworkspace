@@ -227,7 +227,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => { //TODOSS
+      // TODOSS - according to the conversations with David (PM) we should always have assemblies takeoff enabled
+      // check if this can be removed completely or replaced with an actual licence check.
+      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
         return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           environment.workbenchRegionsIndustries,
           applicationSettings.region,

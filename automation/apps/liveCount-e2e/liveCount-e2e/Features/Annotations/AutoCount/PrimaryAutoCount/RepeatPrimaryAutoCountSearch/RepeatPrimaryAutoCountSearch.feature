@@ -1,16 +1,14 @@
-@RepeatPrimarySearchAutoCount @ignore
-Feature: Repeat Primary Auto Count Search to new Drawing and verify results
+@RepeatPrimarySearchAutoCount
+Feature: Repeat Primary Auto Count Search to new Drawing
 
 @repeatPrimaryAutoCountSearch
-Scenario: Create new Primary AutoCount search with orignal rotation and repeat to new drawing
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads a multi page auto count drawing and sets "<unitOfMeasure>" scale
-  When the estimator creates a new Primary AutoCount search with default layer, style and using original rotation with fifty percent confidence
-  Then the estimator repeats the primary auto count search to new drawing
-  And the estimator validates the search name and count on AutoCount Properties Side Panel for original rotation and <unitOfMeasure>
+Scenario: Repeat Primary with Secondary Search to new drawing
+  Given the estimator for LcSelenium has logged in
+  When the estimator repeats a primary and secondary search to a new drawing
+  Then the estimator validates the primary and secondary names and counts on the repeat to drawing
 
-    Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcSelenium     | Imperial (feet, inches)      | 
-    | LcSelenium     | Metric (centimeters, meters) |
+@repeatPrimaryAutoCountSearch
+Scenario: Repeat primary search to multiple drawings and workspaces
+  Given the estimator for LcSelenium has logged in
+  When the estimator repeats a primary search to multiple drawings and workspaces
+  Then the estimator validates the search names and counts on the repeat to workspaces and drawing

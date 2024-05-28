@@ -93,7 +93,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(DiscriminatorIndustry.Electrical)
+        .withArgs()
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -126,7 +126,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
       } as ContentSearchProviderConfig;
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(DiscriminatorIndustry.Electrical)
+        .withArgs()
         .and.returnValue(of(workbenchAssembliesSearchConfig));
 
       const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
@@ -168,7 +168,7 @@ describe('AssembliesTakeoffSearchConfigFactory ', () => {
         } as ContentSearchProviderConfig;
         const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
         spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-          .withArgs(testCase.estimateIndustry)
+          .withArgs()
           .and.returnValue(of(workbenchAssembliesSearchConfig));
 
         const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
