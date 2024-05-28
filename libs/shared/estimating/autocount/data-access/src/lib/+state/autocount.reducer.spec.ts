@@ -29,6 +29,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
@@ -1328,6 +1329,63 @@ describe('Autocount Reducer', () => {
           categories: ['category1', 'category2', 'category3', 'category4'],
         },
       ]);
+    });
+  });
+
+  describe('on loadDoneAIDetectionsForEstimateSuccess', () => {
+    it('should set doneAIDetections list', () => {
+      const state = {
+        doneAIDetections: [],
+        pendingAIDetections: [],
+      } as AutocountState;
+
+      const drawings: AIDetectionStatus[] = [
+        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
+        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+      ];
+
+      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
+      expect(result.doneAIDetections).toEqual(drawings);
+    });
+
+    it('should not add duplicate drawingsUrl to doneAIDetections list', () => {
+      const state = {
+        doneAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [],
+      } as AutocountState;
+
+      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
+      expect(result.doneAIDetections).toEqual(drawings);
+    });
+
+    it('should remove item from pendingAIDetections list if match as drawingUrl and all categories', () => {
+      const state = {
+        doneAIDetections: [{ drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+      } as AutocountState;
+
+      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }];
+      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual([]);
+      expect(result.doneAIDetections).toEqual(drawings);
+    });
+
+    it('should update item from pendingAIDetections list if match as drawingUrl but not all categories', () => {
+      const state = {
+        doneAIDetections: [{ drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] }],
+        pendingAIDetections: [{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }],
+      } as AutocountState;
+
+      const drawings: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl1', categories: ['category1'] }];
+      const result = autocountReducer(state, loadDoneAIDetectionsForEstimateSuccess({ drawings }));
+      expect(result.pendingAIDetections).toEqual([
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category2'],
+        },
+      ]);
+      expect(result.doneAIDetections).toEqual([{ drawingUrl: 'drawingUrl1', categories: ['category1'] }]);
     });
   });
 });

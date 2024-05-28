@@ -390,4 +390,14 @@ describe('AutocountFacade', () => {
       );
     });
   });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should dispatch load done AI detections for estimate action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.loadDoneAIDetectionsForEstimate('estimateId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'));
+    });
+  });
 });

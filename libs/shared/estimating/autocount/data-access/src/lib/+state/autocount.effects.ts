@@ -351,11 +351,29 @@ export class AutocountEffects {
                 drawings: filteredDrawings,
               });
             } else {
-              return AutocountActions.runAIForSelectedDrawingsError({ error: 'Failed to start AI for drawings' });
+              return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });
             }
           }),
           catchError((error) => {
-            return of(AutocountActions.runAIForSelectedDrawingsError(error));
+            return of(AutocountActions.runAIForSelectedDrawingsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadDoneAIDetectionsForEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadDoneAIDetectionsForEstimate),
+      concatMap((action) => {
+        return this.autocountService.loadDoneAIDetectionsForEstimate(action.estimateId).pipe(
+          map((result) => {
+            return AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
+              drawings: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
           })
         );
       })

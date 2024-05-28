@@ -24,6 +24,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
@@ -443,6 +444,33 @@ const reducer = createReducer(
     state = {
       ...state,
       pendingAIDetections: [...newPendingAIDetections],
+    };
+    return state;
+  }),
+  on(loadDoneAIDetectionsForEstimateSuccess, (state, action) => {
+    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+
+    action.drawings.forEach((drawing) => {
+      const existPendingAIDetection = newPendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+      );
+
+      if (existPendingAIDetection) {
+        const newCategories = existPendingAIDetection.categories.filter((cat) => !drawing.categories.includes(cat));
+        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
+
+        if (newCategories.length === 0) {
+          newPendingAIDetections.splice(index, 1);
+        } else {
+          newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+        }
+      }
+    });
+
+    state = {
+      ...state,
+      pendingAIDetections: [...newPendingAIDetections],
+      doneAIDetections: [...action.drawings],
     };
     return state;
   })

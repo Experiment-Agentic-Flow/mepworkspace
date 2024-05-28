@@ -13,5 +13,7 @@ export abstract class AutocountApi {
    */
   readonly activeContext$: Observable<AutocountContext>;
 
+  abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
+
   abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
 }

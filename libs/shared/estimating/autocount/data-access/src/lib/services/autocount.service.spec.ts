@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
+  AIDetectionStatus,
   Count,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -319,6 +320,30 @@ describe('AutocountService', () => {
         drawings,
       });
       req.flush({ data: true });
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should load done AI detections for an estimate', (done) => {
+      const estimateId = 'estimateId';
+      const doneAIDetections: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2'],
+        },
+      ];
+
+      autocountService.loadDoneAIDetectionsForEstimate(estimateId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toEqual(doneAIDetections);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
+      req.flush({ data: doneAIDetections });
     });
   });
 });

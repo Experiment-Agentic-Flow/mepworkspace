@@ -1,4 +1,5 @@
 import {
+  AIDetectionStatus,
   Count,
   MatchSelection,
   PatternSearchArea,
@@ -205,10 +206,25 @@ export const runAIForSelectedDrawings = createAction(
 
 export const runAIForSelectedDrawingsSuccess = createAction(
   '[AutoCount] Run AI For Selected Drawings Success',
-  (payload: { drawings: { drawingUrl: string; categories: string[] }[] }) => payload
+  (payload: { drawings: AIDetectionStatus[] }) => payload
 );
 
-export const runAIForSelectedDrawingsError = createAction(
-  '[AutoCount] Run AI For Selected Drawings Error',
+export const runAIForSelectedDrawingsFailure = createAction(
+  '[AutoCount] Run AI For Selected Drawings Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadDoneAIDetectionsForEstimate = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate',
+  (estimateId: string) => ({ estimateId })
+);
+
+export const loadDoneAIDetectionsForEstimateSuccess = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate Success',
+  (payload: { drawings: AIDetectionStatus[] }) => payload
+);
+
+export const loadDoneAIDetectionsForEstimateFailure = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate Failure',
   (payload: { error: any }) => payload
 );

@@ -145,6 +145,10 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.reviewSymbolsInGrid());
   }
 
+  loadDoneAIDetectionsForEstimate(estimateId: string) {
+    this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
+  }
+
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }

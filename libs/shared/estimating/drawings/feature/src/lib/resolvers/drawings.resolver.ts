@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   DrawingsActionTypes,
   DrawingsFacade,
@@ -16,6 +17,7 @@ import { StateService } from '../application-services/state.service';
 export class DrawingsResolver {
   constructor(
     private actions$: Actions,
+    private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
     private stateService: StateService
@@ -27,8 +29,7 @@ export class DrawingsResolver {
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
-      //TODO
-      //autoCountApi.getAIStatusForEstimate(estimateId);
+      this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
     });
 
     this.drawingsFacade.loaded$

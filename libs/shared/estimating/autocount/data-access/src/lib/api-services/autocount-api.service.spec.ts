@@ -39,4 +39,17 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
     });
   });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should call loadDoneAIDetectionsForEstimate on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const estimateId = 'estimateId';
+
+      spyOn(autocountFacade, 'loadDoneAIDetectionsForEstimate');
+
+      api.loadDoneAIDetectionsForEstimate(estimateId);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
+    });
+  });
 });
