@@ -114,6 +114,7 @@ import { LinkedViewService } from '../../services/linked-view.service';
 import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { AutoCountContainerComponent } from 'libs/shared/estimating/autocount/feature/src/lib/containers/autocount-container.component';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -397,6 +398,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
+        MockComponent(AutoCountContainerComponent)
       ],
       imports: [
         TranslocoTestingModule.forRoot({

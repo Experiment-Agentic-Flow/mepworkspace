@@ -10,6 +10,7 @@ import {
   Count,
   Match,
   PatternSearchArea,
+  ResultsToDraw,
   SearchResult,
   SecondarySearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
@@ -17,7 +18,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   FeatureSnackbarConfig,
@@ -27,7 +28,7 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { AutocountRepeatSearchComponent } from '../components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
@@ -63,7 +64,9 @@ describe('AutoCountContainerComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      activeTool$: new BehaviorSubject(undefined),
+      get activeTool$() {
+        return new BehaviorSubject<CanvasTool>(null) as Observable<CanvasTool>;
+      },
       get loadedDrawingId$() {
         return new BehaviorSubject<string>(null) as Observable<string>;
       },
@@ -164,6 +167,21 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
+  describe('drawResults$', () => {
+    it('should draw results', () => {
+      const drawResultsS = new Subject<any>();
+      autocountFacade.drawResults$ = drawResultsS.asObservable();
+      sharedGraphicalTakeoffApi.drawSearchResults = jasmine.createSpy('drawSearchResults');
+
+      createComponent();
+      drawResultsS.next({ resultsToDraw: { searchId: 'searchId' } as ResultsToDraw });
+
+      expect(sharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith({
+        searchId: 'searchId',
+      } as ResultsToDraw);
+    });
+  });
+
   describe('autoTakeoffSearchResultsCount$', () => {
     it('should emit count of autoTakeoffSearch results if all conditions are met', async () => {
       const activeDrawingSearches$ = new BehaviorSubject<SearchResult[]>([]);
@@ -214,6 +232,7 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
 
       // no searches, should emit count 0
+      activeDrawingSearches$.next(undefined);
       {
         const result = await firstValueFrom(component.autoTakeoffSearchResultsCount$);
         expect(result).toEqual(0);
@@ -311,6 +330,8 @@ describe('AutoCountContainerComponent', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
+        const activeToolSubject = new Subject<CanvasTool>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
         createComponent();
         sharedGraphicalTakeoffApi.activateAutoCountTool = jasmine.createSpy('activateAutoCountTool');
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
@@ -318,10 +339,7 @@ describe('AutoCountContainerComponent', () => {
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test' } as PatternSearchArea;
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          source: TOOL_ID.autoCountSearch,
-          name: TOOLS.patternSearch,
-        });
+        activeToolSubject.next({ source: TOOL_ID.autoCountSearch, name: TOOLS.patternSearch } as CanvasTool);
         activeContext$.next({ type: AutocountContextType.DefiningPrimarySearch, area });
 
         // close tool
@@ -337,17 +355,16 @@ describe('AutoCountContainerComponent', () => {
       it('should close tool and snackbar, and initialize the search popup', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
+        const activeToolSubject = new Subject<CanvasTool>();
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
         createComponent();
+        activeToolSubject.next({ source: TOOL_ID.autoCountSearch, name: TOOLS.patternSearch } as CanvasTool);
         sharedGraphicalTakeoffApi.activateAutoCountTool = jasmine.createSpy('activateAutoCountTool');
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
         component.autoCountSearchPopupComponent.init = jasmine.createSpy('init');
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          source: TOOL_ID.autoCountSearch,
-          name: TOOLS.patternSearch,
-        });
         activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
         // close tool
@@ -419,9 +436,11 @@ describe('AutoCountContainerComponent', () => {
         sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
 
         activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
-        sharedGraphicalTakeoffApi.activeTool$.next({
-          name: AnnotationGroupType.lengthTakeoff,
-        });
+        spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(
+          of({
+            name: AnnotationGroupType.lengthTakeoff,
+          } as CanvasTool)
+        );
 
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
       });
@@ -431,12 +450,13 @@ describe('AutoCountContainerComponent', () => {
   describe('handleAutoCountToolCancelled', () => {
     it('should cancel drawing primary search when autocount tool cancelled', () => {
       autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
 
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
@@ -446,12 +466,13 @@ describe('AutoCountContainerComponent', () => {
         type: AutocountContextType.DrawingSecondarySearch,
         secondarySearchArea: {} as SecondarySearchArea,
       });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
 
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
@@ -461,12 +482,13 @@ describe('AutoCountContainerComponent', () => {
       // closed. In this case we shouldn't close whatever context is active.
 
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ListingResults });
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: TOOL_ID.autoCountSearch });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
       spyOn(autocountFacade, 'closeContext');
 
       createComponent();
-
-      sharedGraphicalTakeoffApi.activeTool$.next({ source: undefined });
+      activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
+      activeToolSubject.next({ source: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
     });
@@ -512,14 +534,10 @@ describe('AutoCountContainerComponent', () => {
 
     it('should open search result dialog', () => {
       createComponent();
-      //spyOn(component.autoCountReviewInGridComponent, 'init');
-      //component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      //component.autoCountReviewOnDrawingPanelComponent.init = jasmine.createSpy('init')
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
-      // autocountFacade.inReviewOnDrawing$ = of(false);
       autocountFacade.reviewSymbolsInGrid = jasmine.createSpy('reviewSymbolsInGrid');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
@@ -529,8 +547,6 @@ describe('AutoCountContainerComponent', () => {
 
     it('should initialize search result dialog', () => {
       createComponent();
-      //spyOn(component.autoCountReviewInGridComponent, 'init');
-      //component.activeDrawing.rotation = 90;
       component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
@@ -568,6 +584,19 @@ describe('AutoCountContainerComponent', () => {
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
       expect(autocountFacade.setSelectedSearchId).toHaveBeenCalledWith(subSearchId);
+    });
+  });
+
+  describe('onSecondaryAutoCountSnackbarCancelled', () => {
+    it('should set context to review in grid', () => {
+      createComponent();
+      sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
+      component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
+      autocountFacade.selectedSearch$ = of({ isAutomated: true } as SearchResult);
+      autocountFacade.reviewSymbolsInGrid = jasmine.createSpy('reviewSymbolsInGrid');
+      component.onSecondaryAutoCountSnackbarCancelled();
+
+      expect(autocountFacade.reviewSymbolsInGrid).toHaveBeenCalled();
     });
   });
 
@@ -710,6 +739,60 @@ describe('AutoCountContainerComponent', () => {
     });
   });
 
+  describe('getDifferenceBetweenOldAndNewAnnotationsByPosition', () => {
+    it('should update position of counts', fakeAsync(() => {
+      const searchResult = {
+        isDone: true,
+        url: 'test-_pngPath_-path',
+      } as SearchResult;
+      const oldAnnotations = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 150, top: 150 },
+      ];
+      const newGroups = <any>[
+        {
+          id: '1',
+          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 150 }],
+        },
+        {
+          id: '2',
+          annotations: <any>[
+            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 150 },
+          ],
+        },
+      ];
+      const countable = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+      ];
+
+      const count: Count = {
+        centerX: 20,
+        centerY: 40,
+        height: 100,
+        width: 200,
+      };
+
+      const annotations$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      annotations$.next(oldAnnotations);
+      annotationsFacade.annotationGroups$ = annotations$;
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.isCountedUpdated$ = of(true);
+      drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
+      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
+      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(oldAnnotations);
+      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue(count);
+
+      createComponent();
+      component.allCountableAnnotations = oldAnnotations;
+      annotations$.next(newGroups);
+
+      tick();
+
+      expect(autocountFacade.updateCounts as jasmine.Spy).toHaveBeenCalledWith('test-_pngPath_-path', count);
+    }));
+  });
+
   describe('updateCounted', () => {
     it('should not update counts if active drawing is not loaded', () => {
       const searchResult = {
@@ -776,12 +859,32 @@ describe('AutoCountContainerComponent', () => {
         isDone: false,
         url: '_url_',
       } as SearchResult;
+      const newGroups = <any>[
+        {
+          id: '1',
+          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+        },
+        {
+          id: '2',
+          annotations: <any>[
+            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+          ],
+        },
+      ];
+      const expected = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+      ];
 
+      annotationsFacade.annotationGroups$ = of(newGroups);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.isCountedUpdated$ = of(false);
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([]);
+
+      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(expected);
 
       createComponent();
 
@@ -793,12 +896,32 @@ describe('AutoCountContainerComponent', () => {
         isDone: true,
         url: '_other_url_',
       } as SearchResult;
+      const newGroups = <any>[
+        {
+          id: '1',
+          annotations: <any>[{ id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 }],
+        },
+        {
+          id: '2',
+          annotations: <any>[
+            { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+          ],
+        },
+      ];
+      const expected = <any>[
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.pointGroup, left: 100, top: 100 },
+        { id: '11', groupType: AnnotationsConstants.GROUP_TYPE.searchResults, left: 200, top: 200 },
+      ];
 
+      annotationsFacade.annotationGroups$ = of(newGroups);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
       spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.isCountedUpdated$ = of(false);
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([]);
+
+      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(expected);
 
       createComponent();
 
@@ -879,6 +1002,44 @@ describe('AutoCountContainerComponent', () => {
 
       expect(sharedGraphicalTakeoffApi.resetActiveTool).toHaveBeenCalled();
       expect(autocountFacade.defineRepeatSearch).toHaveBeenCalled();
+    });
+  });
+
+  describe('drawAutocountSearch()', () => {
+    it('should draw primaru search results', () => {
+      autocountFacade.drawPrimarySearch = jasmine.createSpy('drawSearchResults');
+      autocountFacade.drawSecondarySearch = jasmine.createSpy('drawSearchResults');
+      createComponent();
+
+      component.drawAutocountSearch();
+
+      expect(autocountFacade.drawPrimarySearch).toHaveBeenCalled();
+      expect(autocountFacade.drawSecondarySearch).not.toHaveBeenCalled();
+    });
+
+    it('should draw secondary search results', () => {
+      const searchResult = {
+        searchId: 'searchId',
+      } as SecondarySearchArea;
+      autocountFacade.drawPrimarySearch = jasmine.createSpy('drawSearchResults');
+      autocountFacade.drawSecondarySearch = jasmine.createSpy('drawSearchResults');
+      createComponent();
+
+      component.drawAutocountSearch(searchResult);
+
+      expect(autocountFacade.drawPrimarySearch).not.toHaveBeenCalled();
+      expect(autocountFacade.drawSecondarySearch).toHaveBeenCalledWith(searchResult);
+    });
+  });
+
+  describe('onAutoTakeoffReviewOpened()', () => {
+    it('should set inReviewOnDrawing to true', () => {
+      createComponent();
+      autocountFacade.toggleListingResults = jasmine.createSpy('toggleListingResults');
+
+      component.onAutoTakeoffReviewOpened();
+
+      expect(autocountFacade.toggleListingResults).toHaveBeenCalled();
     });
   });
 
