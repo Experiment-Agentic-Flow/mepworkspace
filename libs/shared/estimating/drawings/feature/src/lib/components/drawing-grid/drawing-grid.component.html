@@ -15,8 +15,7 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      [width]="wideVersionDrawingsModal ? 'calc(100% - 32px)' : '700px'"
-      maxWidth="1600px"
+      width= "700px"
       height="auto"
       [dragEnabled]="false"
       [showCloseButton]="false"
@@ -27,8 +26,29 @@
     >
       <mep-version-drawings
         (close)="closeVersionDrawingsModal()"
-        (resize)="resizeVersionsDrawingsModal($event)"
+        (continueToLink)="continueToVersionDrawingsLinkModal()"
       ></mep-version-drawings>
+    </dx-popup>
+  </div>
+
+  <div *ngIf="isVersionDrawingsLinkModalVisible">
+    <dx-popup
+      *transloco="let t; read: 'drawingsFeature'"
+      id="versionDrawingsLinkModalId"
+      [visible]="isVersionDrawingsLinkModalVisible"
+      width="calc(100% - 32px)"
+      maxWidth="1600px"
+      height="auto"
+      [dragEnabled]="false"
+      [showCloseButton]="false"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      title="{{ t('batchDrawingVersioning.versionDrawings') }}"
+      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"      
+    >
+      <mep-version-drawings-link
+        (close)="closeVersionDrawingsLinkModal()"
+      ></mep-version-drawings-link>
     </dx-popup>
   </div>
 

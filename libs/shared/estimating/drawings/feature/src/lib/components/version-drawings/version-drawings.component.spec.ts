@@ -30,6 +30,7 @@ describe('VersionDrawingsComponent', () => {
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
+    spyOn(component.continueToLink, 'emit');
   }
 
   it('should create', () => {
@@ -47,39 +48,11 @@ describe('VersionDrawingsComponent', () => {
   });
 
   describe('continueClicked', () => {
-    it('should update workFlowStep', () => {
+    it('should close the Version Drawings modal', () => {
       createComponent();
-
-      expect(component.showContinueButton).toBe(true);
-      expect(component.showSelectInstructions).toBe(true);
-      expect(component.showLinkInstructions).toBe(false);
-      expect(component.showCopyAnnotationsButton).toBe(false);
-      
       component.continueClicked();
 
-      expect(component.showContinueButton).toBe(false);
-      expect(component.showSelectInstructions).toBe(false);
-      expect(component.showLinkInstructions).toBe(true);
-      expect(component.showCopyAnnotationsButton).toBe(true);
+      expect(component.continueToLink.emit).toHaveBeenCalled();
     });
   });  
-
-  describe('copyAnnotationsClicked', () => {
-    it('should update workFlowStep', () => {
-      createComponent();
-
-      expect(component.showContinueButton).toBe(true);
-      expect(component.showSelectInstructions).toBe(true);
-      expect(component.showLinkInstructions).toBe(false);
-      expect(component.showCopyAnnotationsButton).toBe(false);
-      
-      component.copyAnnotationsClicked();
-
-      expect(component.showContinueButton).toBe(false);
-      expect(component.showSelectInstructions).toBe(false);
-      expect(component.showLinkInstructions).toBe(false);
-      expect(component.showCopyAnnotationsButton).toBe(false);
-    });
-  });  
-
 });
