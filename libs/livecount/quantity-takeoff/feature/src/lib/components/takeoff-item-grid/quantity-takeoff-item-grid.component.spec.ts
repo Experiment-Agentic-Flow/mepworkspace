@@ -86,7 +86,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
-    model3DProperties$: EMPTY,
+    jobModelProperties$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -147,7 +147,7 @@ describe('TakeoffItemGridComponent', () => {
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
-    stateService.model3DProperties$ = of(['property1,prop', 'property2,prop']);
+    stateService.jobModelProperties$ = of(['property1,prop', 'property2,prop']);
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
