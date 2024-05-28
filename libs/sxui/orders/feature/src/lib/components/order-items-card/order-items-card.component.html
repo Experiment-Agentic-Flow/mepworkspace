@@ -18,7 +18,20 @@
       </div>
       <div class="vertical-divider"></div>
       <div class="order-items-more-btn-wrapper margin-left-auto" *ngIf="!isSubmitted && !isOrdered">
-        <mep-more-button (click)="handleMoreClick()" id="orderItemsMoreBtn"></mep-more-button>
+        <button
+          id="orderItemsMoreBtn"
+          type="menu"
+          [matMenuTriggerFor]="actionsMenu"
+          class="theme-input-icon ticons ticons-more_vert action-icon">
+        </button>
+        <mat-menu #actionsMenu>
+          <button id="refreshPricesBtn" mat-menu-item (click)="moveItems()">
+            <span id="refreshPricesText" class="menu-item-text">{{ t('moveItems')}}</span>
+          </button>
+          <button id="copyBtn" mat-menu-item (click)="deleteItems()">
+            <span id="copyText" class="menu-item-text">{{ t('deleteItems')}}</span>
+          </button>
+        </mat-menu>
       </div>
       <div class="order-items-erp-sync" id="orderItemsErpSync" [ngClass]="{'margin-left-auto': isSubmitted || isOrdered}">
         <div class="action-item" #sendToERPButton>

@@ -138,7 +138,12 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
-    handleMoreClick() {
+    moveItems() {
+
+    }
+
+    deleteItems() {
+
     }
 
     saveBtnClicked() {
