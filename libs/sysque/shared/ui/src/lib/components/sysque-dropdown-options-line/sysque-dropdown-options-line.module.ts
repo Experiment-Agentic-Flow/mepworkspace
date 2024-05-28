@@ -7,8 +7,12 @@ import { CommonModule } from '@angular/common';
 import { SysqueDropdownOptionsLineComponent } from './sysque-dropdown-options-line.component';
 
 @NgModule({
-  declarations: [SysqueDropdownOptionsLineComponent],
+  declarations: [
+    // SysqueDropdownOptionsLineComponent
+  ],
   imports: [CommonModule],
-  exports: [SysqueDropdownOptionsLineComponent]
+  exports: [
+    // SysqueDropdownOptionsLineComponent
+  ]
 })
 export class SysqueDropdownOptionsLineModule {}

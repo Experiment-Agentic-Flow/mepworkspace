@@ -11,16 +11,16 @@ import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/com
 
 @NgModule({
   declarations: [
-    ResultContainerComponent
+    // ResultContainerComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxContextMenuModule,
-    SysqueProgressBarModule
+    // SysqueProgressBarModule
   ],
   exports: [
-    ResultContainerComponent
+    // ResultContainerComponent
   ]
 })
 export class ResultContainerModule { }

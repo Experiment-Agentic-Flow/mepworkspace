@@ -9,14 +9,14 @@ import { DxTreeViewModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [
-    FittingTreeViewComponent
+    // FittingTreeViewComponent
   ],
   imports: [
     CommonModule,
     DxTreeViewModule
   ],
   exports: [
-    FittingTreeViewComponent
+    // FittingTreeViewComponent
   ]
 })
 export class FittingTreeViewModule { }

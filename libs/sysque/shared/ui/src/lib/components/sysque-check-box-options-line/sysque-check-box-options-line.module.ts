@@ -8,11 +8,15 @@ import { SysqueCheckboxOptionsLineComponent } from './sysque-check-box-options-l
 import { DxCheckBoxModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueCheckboxOptionsLineComponent],
+  declarations: [
+    // SysqueCheckboxOptionsLineComponent
+  ],
   imports: [
     CommonModule,
     DxCheckBoxModule
   ],
-  exports: [SysqueCheckboxOptionsLineComponent]
+  exports: [
+    // SysqueCheckboxOptionsLineComponent
+  ]
 })
 export class SysqueCheckBoxOptionsLineModule { }

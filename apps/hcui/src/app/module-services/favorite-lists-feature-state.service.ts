@@ -112,7 +112,7 @@ export class FavoriteListsFeatureStateService extends StateService {
             const region = environment.workbenchRegionsIndustries.find((region) => region.region === settings.region);
 
             if (region != null) {
-              configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig(region.industries));
+              configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
             }
           }
 

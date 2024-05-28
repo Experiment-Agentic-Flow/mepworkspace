@@ -14,7 +14,7 @@
   <div>
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
-      (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
+      (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled" noDataText="{{t('grid.noData')}}">
 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
       </dxo-filter-row>
@@ -58,6 +58,16 @@
 
       <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
         [allowEditing]="false" alignment="right" [visible]="!isUkLicense">
+      </dxi-column>
+
+      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        [cssClass]="'editable-cell'" editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
+        <div *dxTemplate="let data of 'commandTemplate'">
+          <span (click)="deleteDirectLabor(data)" title="{{ t('laborTab.directLaborTab.deleteDirectLabor') }}"
+            class="btn deleteDirectLaborIcon">
+            <i class="ticons ticons-trash_outline" id="deleteDirectLaborImage{{data.rowIndex}}"></i>
+          </span>
+        </div>
       </dxi-column>
 
       <!--Column Header Templates-->

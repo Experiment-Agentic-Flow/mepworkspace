@@ -10,7 +10,7 @@ import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
-    CableTraySystemComponent
+    // CableTraySystemComponent
   ],
   imports: [
     CommonModule,
@@ -19,7 +19,7 @@ import { FormsModule } from '@angular/forms';
     FormsModule
   ],
   exports: [
-    CableTraySystemComponent
+    // CableTraySystemComponent
   ]
 })
 export class CableTraySystemModule { }
