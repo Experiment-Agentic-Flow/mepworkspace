@@ -108,7 +108,7 @@ export class MenuEstimatesConfig {
           const companyCategories = this.wbsFacade.getCompanyCategories(
             companySettings.region,
             tier,
-            this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled)
+            this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
           );
           companyCategories.subscribe((res) =>
             this.companyWbsList = res.map((category) => ({
@@ -181,8 +181,8 @@ export class MenuEstimatesConfig {
   }
 
   private setAvailableIndustry(
-    companyIndustries: DiscriminatorIndustry[] = [],
-    hvacEnabled: boolean
+    hvacEnabled: boolean,
+    companyIndustries: DiscriminatorIndustry[] = []
   ): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
       return companyIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);

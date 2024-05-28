@@ -56,15 +56,14 @@ export class CompanyWbsComponent {
     ]).pipe(
       takeUntilDestroyed(),
       switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled, featureEstimateLevelWBS]) => {
+        const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries);
         if(!featureEstimateLevelWBS) {
           const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-
-        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
+        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, availableIndustry);
         }
         else{
-          const availableIndustry = this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled);
           return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
-        }   
+        }
       })
     ).subscribe((companyCategories) => {
       this.isTranslationLoaded$ = of(true);
@@ -103,7 +102,7 @@ export class CompanyWbsComponent {
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
 
-  private setAvailableIndustry(companyIndustries: DiscriminatorIndustry[] = [], hvacEnabled: boolean): DiscriminatorIndustry[] {
+  private setAvailableIndustry(hvacEnabled: boolean, companyIndustries: DiscriminatorIndustry[] = []): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
       return companyIndustries.filter(industry => industry !== DiscriminatorIndustry.HVAC);
     }
