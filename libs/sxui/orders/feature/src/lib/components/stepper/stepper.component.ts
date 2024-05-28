@@ -1,4 +1,5 @@
 import { Component, Input } from "@angular/core";
+import { Step } from "./step.model";
 
 @Component({
   selector: 'mep-stepper',
@@ -7,9 +8,9 @@ import { Component, Input } from "@angular/core";
 })
 export class StepperComponent {
 
-  @Input() steps: any;
+  @Input() steps: Step[];
 
-  changeActive(num: boolean) {
+  changeActive(num: number) {
     this.steps.forEach(step => {
       step.active = step.num === num;
     });
