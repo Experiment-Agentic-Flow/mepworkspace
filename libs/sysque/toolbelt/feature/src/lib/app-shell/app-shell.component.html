@@ -77,7 +77,7 @@
     </dx-dialog>
   </div>
 
-  <div *ngIf="msgPopupVisible" #worksharingSyncNeeded class="loading-overlay">
+  <div *ngIf="msgPopupVisible" class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
         <p class="dialog-title">{{ dialogTitle }}</p>
@@ -89,10 +89,32 @@
     </dx-dialog>
   </div>
 
+  <div *ngIf="isWorksharingSyncNecessary" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{ dialogTitle }}</p>
+        <p class="dialog-body">{{ dialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="okClickWorksharingSync()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
+
+  <div *ngIf="isDuplicateTypeNotFound" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{ dialogTitle }}</p>
+        <p class="dialog-body">{{ dialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="okClickDuplicate()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
+
   <div *ngIf="isWorksharingSyncInProgress" class="loading-overlay">
-    <div
-      [ngClass]="isWorksharingSyncInProgress ? 'visible' : 'hide'"
-      style="z-index: 2; position: absolute; margin-top: 280px; margin-left: 36px; width: 300px"
+    <div style="z-index: 2; position: center; width: 70%"
     >
       <sysque-progress-bar
         #sysqueProgress
