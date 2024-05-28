@@ -4,24 +4,20 @@ import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextre
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SelectModelPropertiesComponent } from '../select-model-properties/select-model-properties.component';
-// import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { StateService } from '../../../application-services/state.service'
-import { createAction } from '@ngrx/store';
 import { ListOptions} from '../select-model-properties/select-model-properties.component'
 
 describe('AddModelsComponent', () => {
   let component: SelectModelPropertiesComponent;
   let fixture: ComponentFixture<SelectModelPropertiesComponent>;
   let stateService: StateService;
-  let applicationStateService: StateService
 
   beforeEach(async () => {
-    stateService = MockService(StateService, {});
-    spyOnAllFunctions(stateService);
     const property = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
     stateService = MockService(StateService, {
       model3DProperties$: of(property),
     });
+    spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -98,11 +94,10 @@ describe('AddModelsComponent', () => {
   it('should get the correct text from the search field', () => {
     fixture.whenStable().then(() => {
       fixture.detectChanges();
-
       component.getSearchText();
       const searchWord: ListOptions = component.list?.changedOptions;
       expect(component.searchText).toBe(searchWord.searchValue);
-    })
-  })
+    });
+  });
 
 });

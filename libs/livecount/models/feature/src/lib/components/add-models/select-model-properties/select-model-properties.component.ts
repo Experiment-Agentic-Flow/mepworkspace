@@ -22,7 +22,7 @@ export class SelectModelPropertiesComponent {
   properties: { id: string; name: string; setName: string }[];
   private unsubscribe$ = new Subject<void>();
   selectedProperties: string[] = [];
-  @ViewChild('list', { static: true }) list: DxListComponent;
+  @ViewChild('list') list: DxListComponent;
 
   constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.description`);
