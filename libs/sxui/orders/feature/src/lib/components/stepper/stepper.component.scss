@@ -17,11 +17,6 @@
     justify-content: center;
     align-items: center;
     margin-right: 8px;
-    &-active {
-      background-color: $col_blue_light;
-      color: $col_neutral_white;
-      cursor: default;
-    }
   }
 
   .tab-wrapper {
@@ -30,16 +25,22 @@
 
     &-active {
       cursor: default;
+
+      .tab-circle {
+        background-color: $col_blue_light;
+        color: $col_neutral_white;
+        cursor: default;
+      }
+
+      .text {
+        color: $col_blue_light;
+        cursor: default;
+      }
     }
 
     .text {
       display: flex;
       align-items: center;
-
-      &-active {
-        color: $col_blue_light;
-        cursor: default;
-      }
     }
   }
 

@@ -1,14 +1,14 @@
 <div class="stepper-wrapper">
   <ng-container *ngFor="let step of steps">
+
     <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': step.active}" (click)="changeActive(step.num)">
-      <div class="tab-circle" [ngClass]="{'tab-circle-active': step.active}">{{ step.num }}</div>
-      <div id="orderItemsTitle"
-           class="text"
-           [ngClass]="{'text-active': step.active}">
-        {{ step.text }}
-      </div>
+
+      <div class="tab-circle">{{ step.num }}</div>
+      <div id="orderItemsTitle" class="text">{{ step.text }}</div>
+
     </div>
 
     <div class="horizontal-splitter" *ngIf="step.splitter"></div>
+
   </ng-container>
 </div>
