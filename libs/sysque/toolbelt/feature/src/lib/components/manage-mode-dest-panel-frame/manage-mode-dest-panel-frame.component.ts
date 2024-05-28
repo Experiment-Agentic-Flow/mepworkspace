@@ -2,7 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectorRef} from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -87,8 +99,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe(state => {
-      console.log(state)
+    this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+      console.log(state);
     });
     this.menuItems = [
       { label: 'Create System', disabled: false },
@@ -216,12 +228,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const isSrcClearance = sourceState.systemList.find(
-        (x) => x.name === sourceState.selectedSystem
-      )?.isClearance;
-      const isDestClearance = destState.systemList.find(
-        (x) => x.name === destState.selectedSystem
-      )?.isClearance;
+      const isSrcClearance = sourceState.systemList.find((x) => x.name === sourceState.selectedSystem)?.isClearance;
+      const isDestClearance = destState.systemList.find((x) => x.name === destState.selectedSystem)?.isClearance;
       const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
@@ -397,7 +405,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
     const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];

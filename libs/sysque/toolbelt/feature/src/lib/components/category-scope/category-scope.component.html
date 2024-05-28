@@ -46,7 +46,7 @@
         [ngClass]="{
           'mds-btn': imageLabel.hasDescription,
           'mds-btn-none': !imageLabel.hasDescription,
-          'disabled': item.isDisabled
+          disabled: item.isDisabled
         }"
         id="modus-button-{{ key }}-{{ i }}"
         (mouseenter)="tooltipMouseEnter(i)"
@@ -54,17 +54,12 @@
       >
         <img
           id="s_{{ item.displayPosition }}-{{ key }}"
-          [ngClass]="{
-            
-          }"
+          [ngClass]="{}"
           [src]="item.image ? 'data:image/png;base64,' + item.image : 'assets/img/unavailable-content.png'"
           class="img-borderless"
           alt="logo"
         />
-        <sysque-tooltip
-          class="position-absolute"
-          *ngIf="showTooltip"
-          [tooltipData]="getTooltipInputData(item, key)">
+        <sysque-tooltip class="position-absolute" *ngIf="showTooltip" [tooltipData]="getTooltipInputData(item, key)">
         </sysque-tooltip>
       </div>
 
@@ -74,7 +69,7 @@
         class="context-menu"
         [dataSource]="defaultItems"
         target="#target-button-{{ key }}-{{ i }}"
-        (onShowing)="onContextMenuShowing($event,item)"
+        (onShowing)="onContextMenuShowing($event, item)"
         (onShown)="updateMenuItems(item)"
         (onItemClick)="onContextMenuItemClick($event, item, i)"
       >

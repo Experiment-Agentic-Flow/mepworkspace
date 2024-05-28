@@ -27,14 +27,16 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     public localStorageService: LocalStorageService,
     private backendService: BackendService,
     private stateManager: SystemStateManager
-  ) { }
+  ) {}
 
   public logicToExecuteForCopyCategory(isReplace: boolean): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
 
   public checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [items]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [
+      items,
+    ]);
   }
 
   public getLocalStorageForDuplicateKeyStatus(): boolean {

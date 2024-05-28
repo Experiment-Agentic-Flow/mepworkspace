@@ -11,7 +11,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
   providedIn: 'root',
 })
 export class SysQueCopyPasteService {
-
   //#region Duplicate Items List
 
   private duplicateItemListSubject: BehaviorSubject<PastedItemsInfo[]> = new BehaviorSubject<PastedItemsInfo[]>([]);
@@ -22,7 +21,7 @@ export class SysQueCopyPasteService {
   }
 
   public getDuplicateItemsList(): PastedItemsInfo[] {
-    return { ...this.duplicateItemListSubject.getValue() };
+    return [ ...this.duplicateItemListSubject.getValue() ];
   }
 
   //#endregion
@@ -37,7 +36,7 @@ export class SysQueCopyPasteService {
   }
 
   public getCopiedItemsName(): string[] {
-    return { ...this.copiedItemsNameSubject.getValue() };
+    return [ ...this.copiedItemsNameSubject.getValue() ];
   }
 
   //#endregion
@@ -52,7 +51,7 @@ export class SysQueCopyPasteService {
   }
 
   public getCopiedItemsList(): Item[] {
-    return { ...this.copiedItemsListSubject.getValue() };
+    return [ ...this.copiedItemsListSubject.getValue() ];
   }
 
   //#endregion

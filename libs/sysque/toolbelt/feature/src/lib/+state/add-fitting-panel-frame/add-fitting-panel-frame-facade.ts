@@ -114,7 +114,7 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
-  
+
   public checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
   }

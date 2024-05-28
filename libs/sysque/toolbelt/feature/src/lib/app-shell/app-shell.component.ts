@@ -79,7 +79,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   //#endregion
 
   constructor(
-    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade, public copyPasteService: SysQueCopyPasteService,
+    @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
+    public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -369,6 +370,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.showDialog = false;
     let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.duplicateItemList[indexToUpdate].isReplace = true;
+    this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
     this.onShowDuplicateError(this.duplicateItemList);
   }
 

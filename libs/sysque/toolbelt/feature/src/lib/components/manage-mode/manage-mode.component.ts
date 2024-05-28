@@ -123,6 +123,7 @@ export class ManageModeComponent implements OnInit {
 
     setTimeout(() => {
       this.warningMessage = '';
+      this.showAlert = false;
     }, 3000);
   }
 
@@ -194,6 +195,7 @@ export class ManageModeComponent implements OnInit {
     this.showDialog = false;
     let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
     this.onShowDuplicateError(this.duplicateItemList);
   }
 

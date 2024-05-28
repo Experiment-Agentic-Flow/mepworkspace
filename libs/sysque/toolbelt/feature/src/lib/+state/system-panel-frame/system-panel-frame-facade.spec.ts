@@ -16,7 +16,7 @@ import {
   getDockableCircuitList,
   updateIsHangerNeeded,
   updateIsClearance,
-  GetConfigurationLocation
+  GetConfigurationLocation,
 } from '../toolbelt.actions';
 import { of } from 'rxjs';
 import {
@@ -28,7 +28,7 @@ import {
   selectFittings,
   selectSystemType,
   selectHangerNeeded,
-  selectIsClearance
+  selectIsClearance,
 } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
@@ -101,7 +101,7 @@ describe('SystemPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -435,7 +435,9 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should call backendService.checkIfUnreferencedFamilies and return the result', () => {
     const system: string = 'testSystem';
-    const spy = jest.spyOn(backendServiceMock, 'checkIfUnreferencedFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    const spy = jest
+      .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     const result = facade.checkIfUnreferencedFamilies(system);
 
@@ -545,7 +547,7 @@ describe('SystemPanelFrameFacade', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: '',
-        isDestCustomContent: ''
+        isDestCustomContent: '',
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];

@@ -182,6 +182,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.showDialog = false;
     let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
     this.duplicateItemList[indexToUpdate].isReplace = true;
+    this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
     this.onShowDuplicateError(this.duplicateItemList);
   }
 

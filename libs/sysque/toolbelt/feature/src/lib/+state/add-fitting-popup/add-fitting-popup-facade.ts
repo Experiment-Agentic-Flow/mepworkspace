@@ -15,23 +15,24 @@ import { GlobalConstants } from '../../constants/global-constants';
 export class AddFittingPopupFacade implements IAddFittingPopupFacade {
   constructor(public store: Store, private stateManager: SystemStateManager) {}
 
-  selectManageMode(): Observable<boolean> {
+  public selectManageMode(): Observable<boolean> {
     return this.store.select(selectManageMode);
   }
-  InitializeSystemInfo() {
+
+  public InitializeSystemInfo() {
     this.store.dispatch(InitializeSystemInfo());
   }
 
-  setManageModeAction(value: boolean) {
+  public setManageModeAction(value: boolean) {
     this.store.dispatch(setManageModeAction({ mode: value }));
   }
 
-  sendClosePopupAction(arg0: boolean) {
+  public sendClosePopupAction(arg0: boolean) {
     this.stateManager.saveChanges(GlobalConstants.Fitting2Docked);
     this.store.dispatch(sendClosePopupAction());
   }
 
-  sendClosePopupActionForManageMode(mode: boolean) {
+  public sendClosePopupActionForManageMode(mode: boolean) {
     this.stateManager.saveChanges(GlobalConstants.Manage2Fitting);
     this.store.dispatch(setManageModeAction({ mode: mode }));
   }

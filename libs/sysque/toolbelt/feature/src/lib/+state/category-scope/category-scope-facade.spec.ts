@@ -9,10 +9,9 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { MenuItemProperties } from '../../models/menu-item-properties';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-information-model';
+import { AddFamilyInformationTypeDialog } from '../../models/family-information-model';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
@@ -49,7 +48,13 @@ describe('CategoryScopeFacade', () => {
     storeMock = {
       dispatch: jest.fn(),
     };
-    facade = new CategoryScopeFacade(receiveMessageHandlerMock, localStorageServiceMock, backendServiceMock, storeMock, electricalServiceState);
+    facade = new CategoryScopeFacade(
+      receiveMessageHandlerMock,
+      localStorageServiceMock,
+      backendServiceMock,
+      storeMock,
+      electricalServiceState
+    );
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -60,13 +65,17 @@ describe('CategoryScopeFacade', () => {
   it('should register AddFittingsReceiveController when windowKey is adf or src', () => {
     facade.windowKey.next('adf');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(
+      new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState)
+    );
 
     receiveMessageHandlerMock.registerController.mockClear();
 
     facade.windowKey.next('src');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(
+      new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState)
+    );
   });
 
   it('should update the menu items', () => {
@@ -117,7 +126,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -180,7 +189,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -242,7 +251,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -304,7 +313,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -366,7 +375,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -427,7 +436,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -507,7 +516,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -682,9 +691,9 @@ describe('CategoryScopeFacade', () => {
       totalBendRun: '',
       addedWireLength: '',
       isEquipment: false,
-      jBoxType: ''
+      jBoxType: '',
     };
- 
+
     jest.spyOn(storeMock, 'dispatch');
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue('selectedSystem');
 
