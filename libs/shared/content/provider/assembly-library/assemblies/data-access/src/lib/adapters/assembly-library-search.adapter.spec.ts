@@ -1,34 +1,24 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, of, throwError } from 'rxjs';
-import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
+import { of, throwError } from 'rxjs';
 import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
   let licenseFacade: LicenseFacade;
-  let featureFlags = { CT_TrimbleCreatorReplacement: false } as FeatureToggleData;
   let rootFolderPath;
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of(featureFlags),
-    });
-
     rootFolderPath = 'Electrical';
-    const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
-    const assembliesApi = MockService(LicenseFacade, {
-      featureDevTrimbleCreatorReplacement$: of(false),
-    });
+    const assembliesApi = MockService(LicenseFacade, {});
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -37,15 +27,11 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: AssemblyLibrarySearchAdapter,
           useFactory: () =>
             new AssemblyLibrarySearchAdapter(
-              assemblyLibrarySearchServiceStub,
               assemblyLibrarySearchServiceNewStub,
               mepToastServiceStub,
               translocoServiceStub,
-              rootFolderPath,
-              assembliesApi
             ),
         },
-        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNewStub },
         { provide: MepToastService, useFactory: () => mepToastServiceStub },
         {
@@ -90,7 +76,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
   describe('runPagedSearchQuery', () => {
     it('should execute a paged search using no filtercategories', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const filters = [] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
@@ -106,7 +92,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should execute a paged search using one filtercategory', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
@@ -122,7 +108,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should execute a paged search using last element in filtercategories', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
       const pageSize = 50;
@@ -138,7 +124,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
 
       const pagedSearchResponse = of({
         totalItems: 30,
@@ -165,7 +151,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      const assemblySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const toastService = TestBed.inject(MepToastService);
       const error = {
         status: 0,
@@ -191,10 +177,9 @@ describe('AssemblyLibrarySearchAdapter', () => {
     });
   });
 
-  describe('runPagedSearchQuery using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
+  describe('runPagedSearchQuery', () => {
     it('should execute a paged search using filtercategories', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const filters = [{ filterKey: 'filter-key-1' }] as SearchFilterCategory[];
       const pageNumber = 1;
@@ -211,7 +196,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should execute a paged search using filtercategories and pop last filterKey', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const filters = [{ filterKey: 'filter-key-1' }, { filterKey: 'filter-key-2' }] as SearchFilterCategory[];
       const pageNumber = 1;
@@ -228,7 +212,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
 
       const pagedSearchResponse = of({
@@ -256,7 +239,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
     it('should throw error and show the toast error message when an error occurs', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const assemblySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
       const toastService = TestBed.inject(MepToastService);
       const error = {
@@ -285,35 +267,11 @@ describe('AssemblyLibrarySearchAdapter', () => {
 
   describe('loadFilterCategories', () => {
     it('should load filter categories', () => {
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(assemblyLibrarySearchService, 'getRootFolders')
-        .withArgs(rootFolderPath)
-        .and.returnValue(of([{ id: 'id-1', name: 'Electrical', path: 'Electrical' }]));
-      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
-        .withArgs('id-1')
-        .and.returnValue(of([{ id: 'category-1-id', name: 'category-1-name', path: 'category-1-path' }]));
-
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const emits = [];
-      subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
-
-      expect(emits[0][0]).toEqual(
-        jasmine.objectContaining({
-          filterHeading: 'category-1-name',
-          filterKey: 'category-1-id',
-          filterValue: 'category-1-path',
-          hasChildren: true,
-        })
-      );
-    });
-
-    it('should load filter categories using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
       const assemblyLibrarySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
       spyOn(assemblyLibrarySearchServiceNew, 'getRootFolders')
         .and.returnValue(of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }]));
 
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const emits = [];
       subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
 
@@ -327,76 +285,16 @@ describe('AssemblyLibrarySearchAdapter', () => {
         })
       );
     });
-
-    it('should load filter categories for multiple root folders', () => {
-      rootFolderPath = ['Electrical', 'Mechanical'];
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(assemblyLibrarySearchService, 'getRootFolders')
-        .withArgs(rootFolderPath)
-        .and.returnValue(
-          of([
-            { id: 'id-1', name: 'Electrical', path: 'Electrical' },
-            { id: 'id-2', name: 'Mechanical', path: 'Mechanical' },
-          ])
-        );
-      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
-        .withArgs('id-1')
-        .and.returnValue(of([{ id: 'category-1-id', name: 'category-1-name', path: 'category-1-path' }]))
-        .withArgs('id-2')
-        .and.returnValue(of([{ id: 'category-2-id', name: 'category-2-name', path: 'category-2-path' }]));
-
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const emits = [];
-      subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
-
-      expect(emits[0][0]).toEqual(
-        jasmine.objectContaining({
-          filterHeading: 'category-1-name',
-          filterKey: 'category-1-id',
-          filterValue: 'category-1-path',
-          hasChildren: true,
-        })
-      );
-      expect(emits[0][1]).toEqual(
-        jasmine.objectContaining({
-          filterHeading: 'category-2-name',
-          filterKey: 'category-2-id',
-          filterValue: 'category-2-path',
-          hasChildren: true,
-        })
-      );
-    });
   });
-
+    
   describe('loadFilterSubCategories', () => {
     it('should load sub filter categories', () => {
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-      spyOn(assemblyLibrarySearchService, 'getFoldersByParentId')
-        .withArgs('category-1-id')
-        .and.returnValue(of([{ id: 'category-2-id', name: 'category-2-name', path: 'category-2-path' }]));
-
-      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      const emits = [];
-      subject.loadFilterSubCategories('category-1-id').subscribe((filterCategories) => emits.push(filterCategories));
-
-      expect(emits[0][0]).toEqual(
-        jasmine.objectContaining({
-          filterHeading: 'category-2-name',
-          filterKey: 'category-2-id',
-          filterValue: 'category-2-path',
-          hasChildren: true,
-        })
-      );
-    });
-
-    it('should load sub filter categories using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
       const assemblyLibrarySearchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
       spyOn(assemblyLibrarySearchServiceNew, 'getFoldersByParentId')
         .withArgs('parentId')
         .and.returnValue(of([{ id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false }]));
 
       const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
-      subject.featureDevTrimbleCreatorReplacement = true;
       const emits = [];
       subject.loadFilterSubCategories('parentId').subscribe((filterCategories) => emits.push(filterCategories));
 

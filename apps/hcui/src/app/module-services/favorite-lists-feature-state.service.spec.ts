@@ -286,7 +286,7 @@ describe('FavoriteListsFeatureStateService', () => {
         .and.returnValue(of(assembliesConfig));
       const workbenchAssembliesSearchConfigFactory = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       spyOn(workbenchAssembliesSearchConfigFactory, 'getSearchConfig')
-        .withArgs(['Electrical', 'Mechanical'])
+        .withArgs()
         .and.returnValue(of(workbenchAssembliesConfig));
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
