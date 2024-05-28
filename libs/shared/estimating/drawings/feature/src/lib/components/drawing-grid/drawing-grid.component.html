@@ -15,8 +15,10 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      [width]="'700px'"
-      [height]="'auto'"
+      height="80%"
+      minHeight="600px"
+      width="40%"
+      minWidth="800px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
@@ -24,6 +26,7 @@
       title="{{ t('batchDrawingVersioning.versionDrawing') }}"
     >
       <mep-version-drawings
+        [drawings]="drawings"
         (close)="toggleVersionDrawingModal()"
       ></mep-version-drawings>
     </dx-popup>
