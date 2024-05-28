@@ -91,31 +91,35 @@ export class WbsEffects {
             })
           );
         } else {
-          const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+          const existingCategories: Observable<WbsTreeResponse>[] = [];
 
           action.referenceTreeIdNameList.forEach((treeInformation) => {
-            if(featureEstimateLevelWBS && treeInformation.treeName == 'Work Breakdown') {
-              return;
-            }
-
-            let getCategoryRequest = this.wbsService.getCategory(
+            let categoryResult = this.wbsService.getCategory(
               treeInformation.treeId,
               customerForestId);
 
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
-            loadCategoriesRequests.push(getCategoryRequest);
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (categoryResult == null && treeInformation.treeName !== "Work Breakdown") {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              } else {
+                existingCategories.push(categoryResult);
+              }
+            }
+            else {
+              if (categoryResult == null) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+              else {
+                existingCategories.push(categoryResult);
+              }
+            }
           });
 
-          return zip(...loadCategoriesRequests).pipe(
-            map((result) => {
-              let existingCategories = result.filter((category) => category != null);
-
-              if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                  existingCategories.find((category) => category.id === referenceTree.treeId) == null);
-              }
-
-              existingCategories = existingCategories.map(tree => ({
+          return zip(...existingCategories).pipe(
+            map((categories) => {
+              
+              let existingCategories = categories.map(tree => ({
                 ...tree,
                 forestId: customerForestId
               }));
@@ -500,39 +504,44 @@ export class WbsEffects {
             )
           );
         } else {
-          const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
-          const referenceTreeWithoutBase = action.referenceTreeIdNameList.filter(tree => tree.treeName != "Work Breakdown")
-          var referenceTreeIdNameList = featureEstimateLevelWBS ? referenceTreeWithoutBase : action.referenceTreeIdNameList;
+          const existingCategories: Observable<WbsTreeResponse>[] = [];
 
-          referenceTreeIdNameList.forEach((treeInformation) => {
-            let getCategoryRequest = this.wbsService.getCategory(
+         action.referenceTreeIdNameList.forEach((treeInformation) => {
+            let categoryResult = this.wbsService.getCategory(
               treeInformation.treeId,
               action.forestId);
-
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
-            loadCategoriesRequests.push(getCategoryRequest);
+            
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (categoryResult == null && treeInformation.treeName !== "Work Breakdown") {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              } else {
+                existingCategories.push(categoryResult);
+              }
+            }
+            else {
+              if (categoryResult == null) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+              else {
+                existingCategories.push(categoryResult);
+              }
+            }
           });
 
-          return zip(...loadCategoriesRequests).pipe(
+          return zip(...existingCategories).pipe(
             map((result) => {
-              let existingCategories = result.filter((category) => category != null);
-
-              if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = referenceTreeIdNameList.filter(referenceTree =>
-                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
-              }
-
               if (categoriesToCreate.length > 0) {
                 return WbsActions.createAdditionalTreesForForest({
                   forestId: action.forestId,
                   referenceTreeIdNameList: categoriesToCreate,
                   customerId: companySettings.tenant,
-                  existingTrees: existingCategories
+                  existingTrees: result
                 });
               }
 
               return WbsActions.setCustomerTrees({
-                customerTrees: result,
+                customerTrees: result
               });
             }),
             catchError((error) =>
