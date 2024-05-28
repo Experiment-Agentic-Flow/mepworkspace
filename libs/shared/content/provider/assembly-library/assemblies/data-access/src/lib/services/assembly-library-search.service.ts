@@ -11,19 +11,25 @@ import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
+import { AssembliesApi } from '../../../../api/src';
 
-// TODOSS - rename to AssemblyLibrarySearchService
 @Injectable({
   providedIn: 'root',
 })
-export class AssemblyLibrarySearchServiceNew {
-  assemblyItemsEnhancements: boolean = false;
+export class AssemblyLibrarySearchService {
+  private featureDevAssemblyItemsEnhancements: boolean = false;
+
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
-  ) {}
+    private assembliesApi: AssembliesApi
+  ) {
+    this.assembliesApi.featureDevAssemblyItemsEnhancements$.subscribe((value) => {
+      this.featureDevAssemblyItemsEnhancements = value;
+    });
+  }
 
   getAssembliesByKeywordSearch(
     pageNumber: number,
@@ -125,17 +131,8 @@ export class AssemblyLibrarySearchServiceNew {
 
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    console.log(assembly.items);
-    
-    const itemsListTopaz = assembly.items.filter(item =>item.source === "topaz").map((item) => item.sourceId);
-    console.log("topaz");
-    console.log(itemsListTopaz);
-
-    const itemsListContentList = assembly.items.filter(item => item.source === "contentlistmanager").map((item) => item.sourceId);
-    console.log("contentList");
-    console.log(itemsListContentList);
-
-    return this.discoverySearchService.getMultipleItemsDetails(itemsListTopaz).pipe(
+    const itemsList = assembly.items.map((item) => item.sourceId);
+    return this.discoverySearchService.getMultipleItemsDetails(itemsList).pipe(
       map((items) => {
         assembly.items = this.mapItemDetailsToAssemblyComponents(items, assembly.items);
         return assembly;

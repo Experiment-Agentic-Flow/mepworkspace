@@ -10,15 +10,15 @@ import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
   declarations: [
-    SystemPanelFrameComponent
+    // SystemPanelFrameComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    RootPathSelectorModule
+    // RootPathSelectorModule
   ],
   exports: [
-    SystemPanelFrameComponent
+    // SystemPanelFrameComponent
   ]
 })
 export class SystemPanelFrameModule { }

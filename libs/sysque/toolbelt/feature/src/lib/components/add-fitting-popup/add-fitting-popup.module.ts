@@ -11,16 +11,16 @@ import { ManageModeModule } from '../manage-mode';
 
 @NgModule({
   declarations: [
-    AddFittingPopupComponent
+    // AddFittingPopupComponent
   ],
   imports: [
     CommonModule,
-    SysqueFrameModule,
-    AddFittingModeModule,
-    ManageModeModule
+    // SysqueFrameModule,
+    // AddFittingModeModule,
+    // ManageModeModule
   ],
   exports: [
-    AddFittingPopupComponent
+    // AddFittingPopupComponent
   ]
 })
 export class AddFittingPopupModule { }

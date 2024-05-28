@@ -12,15 +12,19 @@ import { ConduitSettingsItemNumberTagModule } from './tag-options/item-number-ta
 import { ConduitSettingsElevationTagModule } from './tag-options/elevation-tag';
 
 @NgModule({
-  declarations: [ConduitSettingsComponent],
+  declarations: [
+    // ConduitSettingsComponent
+  ],
   imports: [
     CommonModule,
-    SysqueOptionsLineModule,
-    ConduitSettingsSpoolTagModule,
-    ConduitSettingsSizeTagModule,
-    ConduitSettingsItemNumberTagModule,
-    ConduitSettingsElevationTagModule,
+    // SysqueOptionsLineModule,
+    // ConduitSettingsSpoolTagModule,
+    // ConduitSettingsSizeTagModule,
+    // ConduitSettingsItemNumberTagModule,
+    // ConduitSettingsElevationTagModule,
   ],
-  exports: [ConduitSettingsComponent],
+  exports: [
+    // ConduitSettingsComponent
+  ],
 })
 export class ConduitSettingsModule {}
