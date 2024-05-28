@@ -35,7 +35,22 @@
 
         <div class="last-edit-container" id="lastEdit">
           <mep-grid-last-edit [lastModifiedDate]="order.lastModified" [modifiedBy]="order.modifiedBy"></mep-grid-last-edit>
-          <mep-more-button id="lastEditMoreBtn"></mep-more-button>
+          <div class="last-edit-more-btn-wrapper">
+            <button
+              id="lastEditMoreBtn"
+              type="menu"
+              [matMenuTriggerFor]="actionsMenu"
+              class="theme-input-icon ticons ticons-more_vert action-icon">
+            </button>
+            <mat-menu #actionsMenu>
+              <button id="refreshPricesBtn" mat-menu-item>
+                <span id="refreshPricesText" class="menu-item-text">{{ t('deleteOrderTooltip')}}</span>
+              </button>
+              <button id="copyBtn" mat-menu-item>
+                <span id="copyText" class="menu-item-text">{{ t('downloadOrder')}}</span>
+              </button>
+            </mat-menu>
+          </div>
         </div>
 
       </div>

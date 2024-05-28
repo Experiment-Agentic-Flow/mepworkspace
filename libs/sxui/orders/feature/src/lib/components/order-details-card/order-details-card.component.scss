@@ -187,8 +187,11 @@
   display: flex;
   margin-left : auto;
 
-  #lastEditMoreBtn {
-    margin-left: 8px;
+  .last-edit-more-btn-wrapper {
+    margin-left: 25px;
+    position: relative;
+    top: 3px;
+    right: 20px;
   }
 }
 

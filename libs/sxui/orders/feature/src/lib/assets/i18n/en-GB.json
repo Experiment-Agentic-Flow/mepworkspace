@@ -182,7 +182,9 @@
     "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
     "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page",
     "enterVendorCode": "Enter Vendor Code on the MySupplier page",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "moveItems": "Move items to New Order",
+    "deleteItems": "Delete items"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedIndex}} of {{count}} orders",
