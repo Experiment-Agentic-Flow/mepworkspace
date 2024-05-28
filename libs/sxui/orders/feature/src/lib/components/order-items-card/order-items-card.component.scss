@@ -10,24 +10,6 @@
 
     &-heading {
       padding-bottom: 16px;
-
-      .tab-circle {
-        background-color: $col_neutral_gray_0;
-        color: $col_neutral_gray_8;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        padding: 4px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin-right: 8px;
-        &-active {
-          background-color: $col_blue_light;
-          color: $col_neutral_white;
-          cursor: default;
-        }
-      }
     }
 
     &-title {
@@ -39,23 +21,9 @@
       letter-spacing: 0.021px;
       align-items: center;
 
-      .tab-wrapper {
+      &-text {
         display: flex;
-        cursor: pointer;
-
-        &-active {
-          cursor: default;
-        }
-
-        .order-items-title-text {
-          display: flex;
-          align-items: center;
-
-          &-active {
-            color: $col_blue_light;
-            cursor: default;
-          }
-        }
+        align-items: center;
       }
     }
 
