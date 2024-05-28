@@ -8,7 +8,7 @@ import {
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { AssemblyLibrarySearchServiceNew } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
@@ -22,7 +22,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   laborUnits: LaborUnits;
 
   constructor(
-    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
@@ -33,7 +33,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(assemblyId: string) {
-    const assemblyDetails = this.assemblyLibrarySearchServiceNew.getAssemblyDetails(assemblyId);
+    const assemblyDetails = this.assemblyLibrarySearchService.getAssemblyDetails(assemblyId);
 
     return assemblyDetails.pipe(
       map((assembly: LengthCountAssemblyDetail) => {
