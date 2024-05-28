@@ -93,6 +93,18 @@ export class DrawingsService {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }
 
+  orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    var matrixAsString = `${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.tx},${matrix.ty}`;
+
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`, 
+        { 
+          originalDrawingId: originalDrawingId, 
+          revisedDrawingId: revisedDrawingId, 
+          transformMatrix: matrixAsString
+        }
+    );
+  }
+
   updateDrawingOrder(drawingId: string, newOrder: number) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/order', value: newOrder },
