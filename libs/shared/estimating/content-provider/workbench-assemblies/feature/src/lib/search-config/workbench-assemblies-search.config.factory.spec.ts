@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import {
@@ -12,21 +11,13 @@ import {
   TranslocoTestingModule,
 } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
+import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
 
-
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
-  let stateService: StateService;
-
   beforeEach(() => {
-    stateService = MockService(StateService, {
-      featureFlag_CT_TrimbleCreatorReplacement$: EMPTY,
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -50,7 +41,6 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           },
           multi: true,
         },
-        { provide: StateService, useValue: stateService }
       ],
     });
   });
@@ -70,7 +60,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       subject
-        .getSearchConfig(DiscriminatorIndustry.Electrical)
+        .getSearchConfig()
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
@@ -80,7 +70,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(DiscriminatorIndustry.Mechanical)
+        .getSearchConfig()
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
@@ -90,11 +80,11 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
       spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter')
-        .withArgs(DiscriminatorIndustry.Mechanical)
+        .withArgs()
         .and.returnValue(<any>{});
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(DiscriminatorIndustry.Mechanical)
+        .getSearchConfig()
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(<any>{});
@@ -110,7 +100,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
-        .getSearchConfig(DiscriminatorIndustry.Mechanical)
+        .getSearchConfig()
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
@@ -123,7 +113,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(DiscriminatorIndustry.Electrical).subscribe();
+    subject.getSearchConfig().subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -137,7 +127,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-    subject.getSearchConfig(DiscriminatorIndustry.Mechanical).subscribe();
+    subject.getSearchConfig().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
   });

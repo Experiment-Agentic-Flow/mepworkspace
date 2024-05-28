@@ -63,7 +63,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     [When(@"the estimator copy and pastes the freehand highlighter annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
+      int[] xyCoords = { 50, 45, 300, 100 };
+
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();

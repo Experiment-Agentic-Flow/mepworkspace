@@ -7,7 +7,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import {
   CanvasSettings,
@@ -98,6 +98,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
   featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
+  featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioningSaga));
 
   canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
@@ -175,5 +176,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   renameDrawing(drawingId: string, newName: string, oldName: string) {
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix){
+    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 }
