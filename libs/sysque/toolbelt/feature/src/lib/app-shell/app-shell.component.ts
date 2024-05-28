@@ -11,7 +11,6 @@ import {
   NgZone,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
-  ElementRef,
 } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
@@ -39,7 +38,6 @@ import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque
 })
 export class AppShellComponent implements OnInit, OnDestroy {
   @ViewChild(SysquePopupAdDirective, { static: true }) adPopupDirective!: SysquePopupAdDirective;
-  @ViewChild('worksharingSyncNeeded') worksharingSyncNeededPopup: ElementRef;
   public elementMovementDialog = '';
   public showElementMovement = false;
   public processEnabled = true;
@@ -68,6 +66,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   showClose = false;
   downloadProgress = 10;
   isInvalidShortcut: boolean = false;
+  public isWorksharingSyncNecessary = false;
+  public isDuplicateTypeNotFound = false;
   public isWorksharingSyncInProgress = false;
   public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
   public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
@@ -95,11 +95,38 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.selectSysquePopup$.subscribe((comp: SysquePopupConfig) => this.resolvePopupVisibility(comp));
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
+
+    this.worksharingService.worksharingInProgress$.subscribe((value) => {
+      this.isWorksharingSyncInProgress = value;
+      this.cd.detectChanges();
+    });
+    this.worksharingService.worksharingSyncNecessary$.subscribe((value) => this.setWorksharingSyncNecessary(value));
+    this.worksharingService.defaultTypeNotFoundForDuplicate$.subscribe((value) =>
+      this.setDefaultTypeNotFoundForDuplicate(value)
+    );
   }
 
   ngAfterViewInit() {
     this.checkIfMissingFamilies();
-    this.handleWorksharingProcess();
+    this.cd.detectChanges();
+  }
+
+  private setWorksharingSyncNecessary(value: boolean): void {
+    if (value === true) {
+      this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
+      this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+    }
+
+    this.isWorksharingSyncNecessary = value;
+    this.cd.detectChanges();
+  }
+
+  private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
+    if (value === true) {
+      this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
+      this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+    }
+    this.isDuplicateTypeNotFound = value;
     this.cd.detectChanges();
   }
 
@@ -276,10 +303,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
     this.dialogTitle = '';
     this.dialogBody = '';
+  }
 
-    if (this.worksharingSyncNeededPopup){
-      this.worksharingService.setWorksharingSyncNecessary(false);
-    }
+  okClickDuplicate() {
+    this.dialogTitle = '';
+    this.dialogBody = '';
+    this.isDuplicateTypeNotFound = false;
+  }
+
+  okClickWorksharingSync(){
+    this.dialogTitle = '';
+    this.dialogBody = '';
+    this.isWorksharingSyncNecessary = false;
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -295,33 +330,5 @@ export class AppShellComponent implements OnInit, OnDestroy {
         }
       }
     }
-  }
-
-  private handleWorksharingProcess(): void {
-    this.worksharingService.worksharingInProgress$.subscribe((value) => {
-      if (value === true) {
-        this.isWorksharingSyncInProgress = true;
-        this.cd.detectChanges();
-      } else if (value === false) {
-        this.isWorksharingSyncInProgress = false;
-        this.cd.detectChanges();
-      }
-    });
-    this.worksharingService.worksharingSyncNecessary$.subscribe((value) => {
-      if (value === true) {
-        this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
-        this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
-        this.cd.detectChanges();
-      }
-
-      this.msgPopupVisible = value;
-    });
-    this.worksharingService.defaultTypeNotFoundForDuplicate$.subscribe((value) => {
-      if (value === true) {
-        this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
-        this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
-      }
-      this.msgPopupVisible = value;
-    });
   }
 }

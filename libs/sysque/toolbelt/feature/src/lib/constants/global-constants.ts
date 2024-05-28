@@ -400,6 +400,7 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static GetWorksharingStatus = 'GetWorksharingStatus';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
