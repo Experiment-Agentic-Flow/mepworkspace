@@ -1,4 +1,3 @@
-import { WbsIndustry } from './../models/wbsIndustry';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
@@ -109,7 +108,7 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 
-  //this should be removed as part of HON-25945 ticket 
+  //this should be removed as part of HON-25945 ticket
   getCompanyCategories(region: WbsRegion, tier: Tier, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),

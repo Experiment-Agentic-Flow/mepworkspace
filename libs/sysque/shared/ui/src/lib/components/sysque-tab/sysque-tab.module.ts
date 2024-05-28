@@ -4,8 +4,12 @@ import { SysqueTabComponent } from './sysque-tab.component';
 import { DxTabPanelModule, DxTemplateModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueTabComponent],
+  declarations: [
+    // SysqueTabComponent
+  ],
   imports: [CommonModule, DxTabPanelModule, DxTemplateModule],
-  exports: [SysqueTabComponent],
+  exports: [
+    // SysqueTabComponent
+  ],
 })
 export class SysqueTabModule {}

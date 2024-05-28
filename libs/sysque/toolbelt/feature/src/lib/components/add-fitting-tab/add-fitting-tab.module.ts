@@ -10,13 +10,17 @@ import { CurateSearchModule } from './curate-search/curate-search.module';
 import { FittingTreeViewModule } from './fitting-tree-view/fitting-tree-view.module';
 
 @NgModule({
-  declarations: [AddFittingTabComponent],
+  declarations: [
+    // AddFittingTabComponent
+  ],
   imports: [
     CommonModule,
-    SysqueTabModule,
-    CurateSearchModule,
-    FittingTreeViewModule
+    // SysqueTabModule,
+    // CurateSearchModule,
+    // FittingTreeViewModule
   ],
-  exports: [AddFittingTabComponent]
+  exports: [
+    // AddFittingTabComponent
+  ]
 })
 export class AddFittingTabModule { }

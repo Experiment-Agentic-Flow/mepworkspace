@@ -12,17 +12,17 @@ import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [
-    ApplyIdComponent
+    // ApplyIdComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueFrameModule,
-    SysqueAlertModule,
+    // SysqueFrameModule,
+    // SysqueAlertModule,
     DxButtonModule
   ],
   exports: [
-    ApplyIdComponent
+    // ApplyIdComponent
   ]
 })
 export class ApplyIdModule { }

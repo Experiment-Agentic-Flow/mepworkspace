@@ -11,14 +11,18 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [CableTraySpoolTagComponent],
+  declarations: [
+    // CableTraySpoolTagComponent
+  ],
   imports: [
     CommonModule,
-    SysqueDropdownOptionsLineModule,
-    SysqueNumberBoxOptionsLineModule,
-    SysqueCheckBoxOptionsLineModule,
-    SysqueLocationOptionsLineModule
+    // SysqueDropdownOptionsLineModule,
+    // SysqueNumberBoxOptionsLineModule,
+    // SysqueCheckBoxOptionsLineModule,
+    // SysqueLocationOptionsLineModule
   ],
-  exports: [CableTraySpoolTagComponent]
+  exports: [
+    // CableTraySpoolTagComponent
+  ]
 })
 export class CableTraySpoolTagModule { }

@@ -10,15 +10,15 @@ import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/
 
 @NgModule({
   declarations: [
-    SystemManagerRowTemplateComponent
+    // SystemManagerRowTemplateComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueContextMenuModule
+    // SysqueContextMenuModule
   ],
   exports: [
-    SystemManagerRowTemplateComponent
+    // SystemManagerRowTemplateComponent
   ]
 })
 export class SystemManagerRowTemplateModule { }
