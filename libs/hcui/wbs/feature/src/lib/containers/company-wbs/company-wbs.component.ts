@@ -51,13 +51,19 @@ export class CompanyWbsComponent {
       this.wbsStateService.companySettings$,
       this.wbsStateService.featureProFixedWBS$,
       this.wbsStateService.featureHvacIndustry$,
+      this.wbsStateService.featureEstimateLevelWBS$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
     ]).pipe(
       takeUntilDestroyed(),
-      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled]) => {
-        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-
-        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled));
+      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled, featureEstimateLevelWBS]) => {
+        const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries);
+        if(!featureEstimateLevelWBS) {
+          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
+        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, availableIndustry);
+        }
+        else{
+          return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
+        }
       })
     ).subscribe((companyCategories) => {
       this.isTranslationLoaded$ = of(true);
@@ -96,7 +102,7 @@ export class CompanyWbsComponent {
     this.router.navigate(['/mycontent/companywbs/', wbsCategory.name]);
   }
 
-  private setAvailableIndustry(companyIndustries: DiscriminatorIndustry[] = [], hvacEnabled: boolean): DiscriminatorIndustry[] {
+  private setAvailableIndustry(hvacEnabled: boolean, companyIndustries: DiscriminatorIndustry[] = []): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
       return companyIndustries.filter(industry => industry !== DiscriminatorIndustry.HVAC);
     }

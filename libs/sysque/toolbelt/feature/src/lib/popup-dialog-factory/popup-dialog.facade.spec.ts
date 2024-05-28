@@ -122,6 +122,12 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of junction box AddFamilyInformationDialog', () => {
+    const dialogName = GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should create an instance of AddNewProjectDialogCreator', () => {
     const dialogName = GlobalConstants.ADD_NEW_PROJECT_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);

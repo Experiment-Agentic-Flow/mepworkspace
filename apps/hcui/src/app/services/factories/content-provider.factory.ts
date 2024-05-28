@@ -17,14 +17,11 @@ import {
   ItemLibraryContentProvider as ItemLibraryContentProviderOld,
   RecommendedItemsContentProvider,
   WorkbenchAssembliesContentProvider,
-  WorkbenchAssembliesElectricalContentProvider,
-  WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -68,12 +65,9 @@ export class ContentProviderFactory {
     private assembliesNAProvider: AssembliesNAContentProvider,
     private assembliesUKElectricalProvider: AssembliesUKElectricalContentProvider,
     private assembliesUKMechanicalProvider: AssembliesUKMechanicalContentProvider,
-    private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
-    private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
@@ -102,7 +96,6 @@ export class ContentProviderFactory {
 
     this.assembliesContentProviders$ = combineLatest([
       this.appSettingsFacade.applicationSettings$.pipe(map((x) => x.region)),
-      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.licenseFacade.license$.pipe(
         filter((license) => !!license),
@@ -114,14 +107,12 @@ export class ContentProviderFactory {
       map(
         ([
           customerRegion,
-          isRootFoldersLoaded,
           selectedEstimate,
           isWorkbenchAssembliesEnabled,
           isFavoritesNewUXEnabled,
         ]) => {
           return this.getAssembliesContentProviders(
             customerRegion,
-            isRootFoldersLoaded,
             selectedEstimate.industry,
             isWorkbenchAssembliesEnabled,
             isFavoritesNewUXEnabled
@@ -200,12 +191,11 @@ export class ContentProviderFactory {
       }
 
       if (includeAssemblies) {
+        contentProviders.push(this.workbenchAssembliesContentProvider);
         if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
           contentProviders.push(this.assembliesUKElectricalProvider);
         }
         if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
           contentProviders.push(this.assembliesUKMechanicalProvider);
         }
       }
@@ -214,7 +204,7 @@ export class ContentProviderFactory {
 
       if (includeAssemblies) {
         contentProviders.push(this.assembliesNAProvider);
-        contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
+        contentProviders.push(this.workbenchAssembliesContentProvider);
       }
     } else {
       if (isTopazDiscoveryNAMechEnabled) {
@@ -230,7 +220,6 @@ export class ContentProviderFactory {
 
   private getAssembliesContentProviders(
     customerRegion: string,
-    isRootFoldersLoaded: boolean,
     estimateIndustry: DiscriminatorIndustry,
     isWorkbenchAssembliesEnabled: boolean,
     isFavoritesNewUXEnabled: boolean
@@ -262,19 +251,13 @@ export class ContentProviderFactory {
         contentProviders.push(this.workbenchAssembliesContentProvider);
       } else {
         if (
-          isRootFoldersLoaded &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
             regionsIndustries,
             customerRegion,
             [estimateIndustry]
           )
         ) {
-          if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-            contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
-          }
-          if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-            contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
-          }
+          contentProviders.push(this.workbenchAssembliesContentProvider);
         }
       }
     }

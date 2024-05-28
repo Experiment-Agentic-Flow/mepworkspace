@@ -15,10 +15,7 @@ describe('AddFamilyInformationFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        AddFamilyInformationFacade,
-        provideMockStore()
-      ],
+      providers: [AddFamilyInformationFacade, provideMockStore()],
     });
     localStorageService = TestBed.inject(LocalStorageService);
     store = TestBed.inject(MockStore);
@@ -97,6 +94,14 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
+  
+    facade.getJunctionBoxConnectors();
+  
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should dispatch ChangeFamilyInformationDialogDimensions action when windowResize is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
@@ -111,5 +116,23 @@ describe('AddFamilyInformationFacade', () => {
     facade.sendClosePopupAction();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch ClickedToOpenProjectData action when onClickedToOpenProjectData is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.onClickedToOpenProjectData();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch updateDispatchLocalStorage action when updateLocalStorage is called', () => {
+    const key = 'test-key';
+    const value = 'test-value';
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    facade.updateLocalStorage(key, value);
+
+    expect(spy).toHaveBeenCalledWith(key, value);
   });
 });

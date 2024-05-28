@@ -1,6 +1,11 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import {
+  ConnectFileOrFolderItem,
+  Drawing,
+  FILE_TYPE,
+  FOLDER_TYPE,
+} from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
@@ -22,11 +27,14 @@ describe('AddDrawingsComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
+  let mockDrawings: Drawing[];
 
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade);
+    mockDrawings = [];
+
+    drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockDrawings) });
     spyOnAllFunctions(drawingsFacade);
 
     projectFilesFacade = MockService(ProjectFilesFacade, {});
@@ -144,6 +152,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -153,6 +162,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -162,6 +172,7 @@ describe('AddDrawingsComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -175,6 +186,187 @@ describe('AddDrawingsComponent', () => {
             expanded: true,
           },
         ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should not filter out already added files if hideAddedDrawings is false', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        {
+          id: 'drawing-1',
+          name: 'drawing-1',
+          connectFileId: 'File_1_Id',
+        },
+        {
+          id: 'drawing-2',
+          name: 'drawing-2',
+          connectFileId: 'File_2_Id',
+        },
+      ] as Drawing[]);
+
+      createComponent();
+
+      component.hideAddedDrawings$.next(false);
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_1_Id',
+            name: 'File_1.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            isAdded: true,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_2_Id',
+            name: 'File_2.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            isAdded: true,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'File_3_Id',
+            name: 'File_3.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            isAdded: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: project_root_Id,
+            type: FOLDER_TYPE,
+            selected: false,
+            isAdded: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
+          },
+        ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should filter out already added files if hideAddedDrawings is true', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        {
+          id: 'drawing-1',
+          name: 'drawing-1',
+          connectFileId: 'File_1_Id',
+        },
+        {
+          id: 'drawing-2',
+          name: 'drawing-2',
+          connectFileId: 'File_2_Id',
+        },
+      ] as Drawing[]);
+
+      createComponent();
+
+      component.hideAddedDrawings$.next(true);
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([
+          {
+            id: 'File_3_Id',
+            name: 'File_3.pdf',
+            parentId: 'Folder_1_Id',
+            type: FILE_TYPE,
+            selected: false,
+            isAdded: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: 'Folder_1_Id',
+            name: 'Folder_1',
+            parentId: project_root_Id,
+            type: FOLDER_TYPE,
+            selected: false,
+            isAdded: false,
+            icon: './assets/shared/images/folder-closed.svg',
+            expanded: false,
+          },
+          {
+            id: project_root_Id,
+            name: 'selected_project_name',
+            parentId: undefined, //root folder has no parent
+            type: FOLDER_TYPE,
+            selected: false,
+            icon: './assets/shared/images/folder-project.svg',
+            expanded: true,
+          },
+        ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should filter out folders if all files from the folder are added when hideAddedDrawings is true', (done) => {
+      stateService.filesAndFolders$ = of([
+        { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
+        { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'Folder_2_Id', nm: 'Folder_2', pid: 'Folder_1_Id', tp: FOLDER_TYPE },
+      ] as FSObject[]);
+
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        {
+          id: 'drawing-1',
+          name: 'drawing-1',
+          connectFileId: 'File_1_Id',
+        },
+        {
+          id: 'drawing-2',
+          name: 'drawing-2',
+          connectFileId: 'File_2_Id',
+        },
+        {
+          id: 'drawing-3',
+          name: 'drawing-3',
+          connectFileId: 'File_3_Id',
+        },
+      ] as Drawing[]);
+
+      createComponent();
+
+      component.hideAddedDrawings$.next(true);
+
+      component.drawingsFilesOrFolders$.pipe(take(1)).subscribe((drawingsFilesOrFolders) => {
+        expect(drawingsFilesOrFolders).toEqual([]);
         done();
       });
     });
@@ -202,6 +394,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -211,6 +404,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -220,6 +414,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -229,6 +424,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -238,6 +434,7 @@ describe('AddDrawingsComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -274,6 +471,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -283,6 +481,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -292,6 +491,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -301,6 +501,7 @@ describe('AddDrawingsComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -310,6 +511,7 @@ describe('AddDrawingsComponent', () => {
             parentId: project_root_Id,
             type: FOLDER_TYPE,
             selected: false,
+            isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
           },
@@ -386,6 +588,19 @@ describe('AddDrawingsComponent', () => {
       component.onTabChange(event);
 
       expect(component.activeTabId).toEqual('tab2');
+    });
+  });
+
+  describe('onToggleHideAddedDrawings', () => {
+    it('should change hideAddedDrawings$ value', (done) => {
+      createComponent();
+
+      component.onToggleHideAddedDrawings({ value: true });
+
+      component.hideAddedDrawings$.pipe(take(1)).subscribe((hideAddedDrawings) => {
+        expect(hideAddedDrawings).toBeTrue();
+        done();
+      });
     });
   });
 

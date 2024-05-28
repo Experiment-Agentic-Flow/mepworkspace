@@ -400,6 +400,9 @@
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
       "fringeRequired": "Fringe is a required value",
       "addDirectLabor": "Add Direct Labour",
+      "directLaborTab": {
+        "deleteDirectLabor":"Delete Direct Labor"
+      },
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labour",
         "description": "Description",
