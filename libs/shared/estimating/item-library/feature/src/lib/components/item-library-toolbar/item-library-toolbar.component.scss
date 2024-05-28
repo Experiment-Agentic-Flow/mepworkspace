@@ -1,0 +1,13 @@
+@import 'trimbleThemes/theme.scss';
+
+#itemLibraryToolbar {
+ 
+  .toolbar-icon {
+    line-height: 0;
+  }
+
+  .trimble-icon-anchor {
+    @include trimble-icon-wrapper;
+    background: $col_gray_half;
+  }
+}

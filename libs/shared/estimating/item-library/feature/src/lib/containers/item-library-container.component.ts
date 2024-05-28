@@ -4,6 +4,7 @@ import { take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -14,6 +15,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
+  activeToolbarItem: ItemLibraryToolbarOptions;
 
   constructor(
     private stateService: StateService,
@@ -43,5 +45,14 @@ export class ItemLibraryContainerComponent {
 
   closePopup() {
     this.isImportItemsPopupVisible = false;
+  }
+
+  onActiveToolbarItemChange(toolbarItem: ItemLibraryToolbarOptions) {
+    this.activeToolbarItem = toolbarItem;
+  }
+
+  
+  get toolbarOptions() {
+    return ItemLibraryToolbarOptions;
   }
 }
