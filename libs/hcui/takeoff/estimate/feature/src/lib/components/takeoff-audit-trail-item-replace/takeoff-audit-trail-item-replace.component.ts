@@ -4,10 +4,9 @@ import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/tak
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
-import { map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
-import { filter } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';

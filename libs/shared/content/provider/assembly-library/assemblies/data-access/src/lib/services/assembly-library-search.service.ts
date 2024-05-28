@@ -11,19 +11,25 @@ import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
+import { AssembliesApi } from '../../../../api/src';
 
-// TODOSS - rename to AssemblyLibrarySearchService
 @Injectable({
   providedIn: 'root',
 })
-export class AssemblyLibrarySearchServiceNew {
+export class AssemblyLibrarySearchService {
+  private featureDevAssemblyItemsEnhancements: boolean = false;
 
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
-  ) {}
+    private assembliesApi: AssembliesApi
+  ) {
+    this.assembliesApi.featureDevAssemblyItemsEnhancements$.subscribe((value) => {
+      this.featureDevAssemblyItemsEnhancements = value;
+    });
+  }
 
   getAssembliesByKeywordSearch(
     pageNumber: number,

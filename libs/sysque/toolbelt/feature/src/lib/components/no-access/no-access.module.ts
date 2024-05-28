@@ -7,8 +7,12 @@ import { CommonModule } from '@angular/common';
 import { NoAccessComponent } from './no-access.component';
 
 @NgModule({
-  declarations: [NoAccessComponent],
+  declarations: [
+    // NoAccessComponent
+  ],
   imports: [CommonModule],
-  exports: [NoAccessComponent]
+  exports: [
+    // NoAccessComponent
+  ]
 })
 export class NoAccessModule { }

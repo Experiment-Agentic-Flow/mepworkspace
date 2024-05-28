@@ -80,15 +80,15 @@ namespace ctui_e2e.Hooks
         else
         {
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies-new");
+          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies");
           _assembliesPage.WaitUntilAddFolderButtonExists();
         }
       }
 
-      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies-new")
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies")
       {
         var _assembliesPage = new AssembliesPage(webDriverManager);
-        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies-new");
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies");
         WaitHelper waitHelper = new WaitHelper(webDriverManager);
         waitHelper.WaitUntilUrlContains("assemblies");
         _assembliesPage.WaitUntilAddFolderButtonExists();
