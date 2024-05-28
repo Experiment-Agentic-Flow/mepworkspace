@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { Step } from "./step.model";
 
 @Component({
@@ -9,10 +9,16 @@ import { Step } from "./step.model";
 export class StepperComponent {
 
   @Input() steps: Step[];
+  @Output() selectedStep = new EventEmitter<number>();
 
   changeActive(num: number) {
     this.steps.forEach(step => {
-      step.active = step.num === num;
+      if (step.num === num) {
+        step.active = true;
+        this.selectedStep.emit(step.num);
+      } else {
+        step.active = false;
+      }
     });
   }
 

@@ -72,6 +72,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
     steps: Step[];
+    orderItemsActive: boolean = true;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -130,9 +131,14 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
       ];
     }
 
+    onStepChange(selectedStepNum: number) {
+      const selectedStep = this.getSteps().find(step => step.num === selectedStepNum);
+      this.orderItemsActive = selectedStep.num === 1;
+    }
+
     setupColumnPickerHeight() {
         const columnPickerBtn = this.document.querySelector('#columnPickerContainer');
-        columnPickerBtn.addEventListener('click', () => {
+        columnPickerBtn?.addEventListener('click', () => {
             const columnPickerContainer = this.document.querySelector('.items-container') as any;
             columnPickerContainer.style.maxHeight = '250px';
         });

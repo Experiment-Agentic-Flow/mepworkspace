@@ -1,0 +1,26 @@
+<div class="address-details-wrapper" *transloco="let t; read: 'orders'">
+  <div class="left-wrapper">
+    <div class="address-card">
+      <div class="address-card-inner delivery-details">
+        <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
+      </div>
+    </div>
+    <div class="address-card">
+      <div class="address-card-inner code-details">
+        <div id="codeDetailsHeader" class="header-text">{{ t('codeDetails') }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="right-wrapper">
+    <div class="address-card">
+      <div class="address-card-inner">
+        <div class="shipping-address">
+          <div id="shippingAddressHeader" class="header-text">{{ t('shippingAddress') }}</div>
+        </div>
+        <div class="billing-address">
+          <div id="billingAddressHeader" class="header-text">{{ t('billingAddress') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
