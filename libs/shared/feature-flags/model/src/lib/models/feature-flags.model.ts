@@ -53,7 +53,6 @@ export interface IFeatureToggle {
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
-  CT_TrimbleCreatorReplacement: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
@@ -126,7 +125,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_CustomSymbolPoints: boolean;
   TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
-  CT_TrimbleCreatorReplacement: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
@@ -199,7 +197,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_CustomSymbolPoints: false,
   TruEst_ItemLibraryNew: false,
   TruEst_DEV_NewCompanyWBSPage: false,
-  CT_TrimbleCreatorReplacement: false,
   TruEst_LC_DrawingVersioning: false,
   TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,

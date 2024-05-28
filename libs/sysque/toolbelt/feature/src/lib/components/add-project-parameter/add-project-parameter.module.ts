@@ -10,7 +10,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 
 @NgModule({
   declarations: [
-    AddProjectParameterComponent
+    // AddProjectParameterComponent
   ],
   imports: [
     CommonModule,
@@ -18,10 +18,10 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
     DxSelectBoxModule,
     DxListModule,
     DxButtonModule,
-    SysqueAlertModule
+    // SysqueAlertModule
   ],
   exports: [
-    AddProjectParameterComponent
+    // AddProjectParameterComponent
   ]
 })
 export class AddProjectParameterModule { }

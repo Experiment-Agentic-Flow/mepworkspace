@@ -7,11 +7,15 @@ import { CommonModule } from '@angular/common';
 import { CurateSearchComponent } from './curate-search.component';
 import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
 @NgModule({
-  declarations: [CurateSearchComponent],
+  declarations: [
+    // CurateSearchComponent
+  ],
   imports: [
     CommonModule,
-    SysqueSelectBoxModule,
+    // SysqueSelectBoxModule,
   ],
-  exports: [CurateSearchComponent]
+  exports: [
+    // CurateSearchComponent
+  ]
 })
 export class CurateSearchModule { }

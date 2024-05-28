@@ -14,19 +14,19 @@ import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
   declarations: [
-    ManageModeDestPanelFrameComponent
+    // ManageModeDestPanelFrameComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    SelectSystemModule,
-    SelectCategoryModule,
-    CategoryScopeModule,
+    // SelectSystemModule,
+    // SelectCategoryModule,
+    // CategoryScopeModule,
     DxContextMenuModule,
-    RootPathSelectorModule
+    // RootPathSelectorModule
   ],
   exports: [
-    ManageModeDestPanelFrameComponent
+    // ManageModeDestPanelFrameComponent
   ]
 })
 export class ManageModeDestPanelFrameModule { }

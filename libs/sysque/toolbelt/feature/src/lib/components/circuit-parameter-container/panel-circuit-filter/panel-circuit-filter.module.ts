@@ -11,14 +11,18 @@ import { SysqueSelectColorModule } from '../../sysque-select-color';
 import { DxDataGridModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [PanelCircuitFilterComponent],
+  declarations: [
+    // PanelCircuitFilterComponent
+  ],
   imports: [
     CommonModule,
-    SysqueSelectBoxModule,
-    RangeNumberBoxModule,
-    SysqueSelectColorModule,
+    // SysqueSelectBoxModule,
+    // RangeNumberBoxModule,
+    // SysqueSelectColorModule,
     DxDataGridModule
   ],
-  exports: [PanelCircuitFilterComponent]
+  exports: [
+    // PanelCircuitFilterComponent
+  ]
 })
 export class PanelCircuitFilterModule { }

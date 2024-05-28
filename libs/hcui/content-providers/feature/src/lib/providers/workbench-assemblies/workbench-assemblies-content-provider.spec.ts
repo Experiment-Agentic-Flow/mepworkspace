@@ -7,7 +7,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
-  AssemblyLibrarySearchServiceNew,
+  AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
@@ -27,7 +27,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       },
     };
 
-    const assemblyLibrarySearchServiceNew = MockService(AssemblyLibrarySearchServiceNew, {
+    const assemblyLibrarySearchService = MockService(AssemblyLibrarySearchService, {
       getAssemblyDetails(assemblyId) {
         return of({
           assemblyId: '42336',
@@ -56,7 +56,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       providers: [
         WorkbenchAssembliesContentProvider,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNew },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -77,7 +77,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
   describe('getContentDetails', () => {
     it('should call getAssemblyDetails', () => {
-      const searchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: LengthCountAssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -99,7 +99,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     it('should call getAssemblyDetails using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
-      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: LengthCountAssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -121,7 +121,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     it('should determine assemblyType based on items children', () => {
-      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
       [
         {
           assemblyId: '42336',
@@ -175,7 +175,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
-      const searchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: AssemblyDetail = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -204,7 +204,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     it('should map the details of the selected assembly', () => {
-      const searchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const searchService = TestBed.inject(AssemblyLibrarySearchService);
       searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(
         of({
           assemblyId: '42336',
@@ -234,7 +234,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
     it('should map the details of the selected assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 
       const assemblyDetails: any = {
         assemblyId: '42336',
@@ -284,7 +284,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
     it('should map the details of the selected length and count assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 
       const assemblyDetails: any = {
         assemblyId: '42336',
@@ -339,7 +339,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     describe('Assembly components size mapping', () => {
       it('should have no size for an assembly component if component name is undefined', () => {
         const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
         const assemblyDetails: any = {
           assemblyId: '42336',
           name: '100A 480V SERVICE',
@@ -368,7 +368,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
       it('should have no size for an assembly component if component name is "NULL"', () => {
         const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
         const assemblyDetails: any = {
           assemblyId: '42336',
           name: '100A 480V SERVICE',
@@ -415,7 +415,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         },
       ].forEach((testCase: any) => {
         it(`should maintain a single value of the selected assembly child component when the price & labor uom values differ`, () => {
-          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           const assemblyDetail: LengthCountAssemblyDetail = {
             assemblyId: '42336',
             name: '100A 480V SERVICE',
@@ -467,7 +467,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         },
       ].forEach((testCase) => {
         it(`should map price and labor quantity with unit price and labor hours`, () => {
-          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           const assemblyDetail: LengthCountAssemblyDetail = {
             assemblyId: '42336',
             name: '100A 480V SERVICE',
@@ -486,7 +486,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     it('should throw error and show the red toaster error message when an error ocurs', () => {
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
       const toastService = TestBed.inject(MepToastService);
       const translateService = TestBed.inject(TranslocoService);
       const mockError = {
@@ -515,7 +515,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       let subject: WorkbenchAssembliesContentProvider;
       beforeEach(() => {
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchServiceNew);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
         const assemblyDetails = <any>{
           components: [
             {
