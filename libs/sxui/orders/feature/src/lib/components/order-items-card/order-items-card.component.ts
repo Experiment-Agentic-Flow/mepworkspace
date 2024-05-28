@@ -118,7 +118,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
         {
           active: true,
           num: 1,
-          text: this.translocoService.translate(`${this.translationBaseSelector}.orderTitle`) + '(' + this.orderLines?.length + ')',
+          text: this.translocoService.translate(`${this.translationBaseSelector}.orderTitle`) + ' (' + this.orderLines?.length + ')',
           splitter: true
         },
         {
