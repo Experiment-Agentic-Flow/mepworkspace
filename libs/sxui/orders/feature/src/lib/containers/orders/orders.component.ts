@@ -83,7 +83,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   relationships: RelationshipResponse[] = [];
   vendorCode: string;
   erpJobCode: string;
-  changedSubmittedToOrdered: boolean = false;
   showSyncChangesToast: boolean = false;
   newQuoteOrderUI = false;
 
@@ -207,10 +206,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.isInvalid$.next(!e.isValid);
   }
 
-  handleChangedSubmittedToOrdered($event: boolean) {
-    this.changedSubmittedToOrdered = $event;
-  }
-
   calculateSendButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
     if (!isEmailToSupplier && !isDigitalOrder) {
       return {
@@ -285,7 +280,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
-      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+      if (this.isSubmitted || this.isOrdered || this.newQuoteOrderUI) {
         return this.handleUnsavedSubmittedOrderChanges();
       }
       const unsavedChangesKey = this.isQuote ? 'orders.unsavedQuoteChangesWarningDialog' : 'orders.unsavedOrderChangesWarningDialog';
@@ -920,7 +915,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onSyncOrderValidationChanged(event) {
     if (event) {
-      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+      if (this.isSubmitted || this.isOrdered) {
         this.orderItemsCardComponent.syncOrder();
       } else {
         this.orderItemsComponent.syncOrder();
@@ -929,7 +924,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSynOrderButtonClicked() {
-    if (this.isSubmitted || this.changedSubmittedToOrdered) {
+    if (this.isSubmitted || this.isOrdered) {
       this.orderDetailsCardComponent.submitSyncRequest();
     } else {
       this.orderDetailsComponent.submitSyncRequest();
