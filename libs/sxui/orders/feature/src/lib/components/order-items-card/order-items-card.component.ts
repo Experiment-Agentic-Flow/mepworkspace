@@ -1,12 +1,13 @@
 import {
-    Component,
-    EventEmitter,
-    Inject,
-    Input,
-    OnDestroy,
-    OnInit,
-    Output,
-    ViewChild
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild
 } from "@angular/core";
 import {
     OrderLineResponse,
@@ -28,6 +29,7 @@ import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { Column } from "devextreme/ui/data_grid";
 import { DOCUMENT } from "@angular/common";
+import { Step } from "../stepper/step.model";
 
 @Component({
     selector: 'mep-sxui-order-items-card',
@@ -35,7 +37,7 @@ import { DOCUMENT } from "@angular/common";
     styleUrls: ['./order-items-card.component.scss'],
     providers: [OrderItemsCardGridConfig, OrderItemsCardGridColumnDefinitions],
 })
-export class OrderItemsCardComponent implements OnInit, OnDestroy {
+export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {
         if (mepGrid) {
             this.mepGrid = mepGrid;
@@ -68,8 +70,7 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
     syncDateTime: string;
     erpDateDisplay = false;
     private mepGrid: MEPGridComponent;
-    orderItemsActive: boolean = true;
-    steps: any;
+    steps: Step[];
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -99,7 +100,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
                     this.initializeERPStatus(order);
                 }
                 this.setupColumnPickerHeight();
-                this.steps = this.getSteps();
             });
     }
 
@@ -107,20 +107,25 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
         this.unsubscribe$.next();
     }
 
-    getSteps() {
+    ngOnChanges() {
+      if (this.orderLines && !this.steps) {
+        this.steps = this.getSteps();
+      }
+    }
+
+    getSteps(): Step[] {
       return [
         {
-          active: this.orderItemsActive,
+          active: true,
           num: 1,
           text: this.translocoService.translate(`${this.translationBaseSelector}.orderTitle`) + '(' + this.orderLines?.length + ')',
           splitter: true
         },
         {
-          active: !this.orderItemsActive,
+          active: false,
           num: 2,
           text: this.translocoService.translate(`${this.translationBaseSelector}.addressDetails`),
-        },
-
+        }
       ];
     }
 
@@ -134,12 +139,6 @@ export class OrderItemsCardComponent implements OnInit, OnDestroy {
 
     saveBtnClicked() {
       this.saveOrderBtnClick.emit();
-    }
-
-    changeOrderItemsActive(active: boolean) {
-      if (active) {
-        this.orderItemsActive = !this.orderItemsActive;
-      }
     }
 
     syncOrderEvent() {
