@@ -30,6 +30,7 @@ describe('VersionDrawingsComponent', () => {
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
+    spyOn(component.continueToLink, 'emit');
   }
 
   it('should create', () => {
@@ -37,12 +38,21 @@ describe('VersionDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('cancelVersionDrawingsModal', () => {
+  describe('cancelClicked', () => {
     it('should close the Version Drawings modal', () => {
       createComponent();
-      component.cancelVersionDrawingsModal();
+      component.cancelClicked();
 
       expect(component.close.emit).toHaveBeenCalled();
     });
   });
+
+  describe('continueClicked', () => {
+    it('should close the Version Drawings modal', () => {
+      createComponent();
+      component.continueClicked();
+
+      expect(component.continueToLink.emit).toHaveBeenCalled();
+    });
+  });  
 });
