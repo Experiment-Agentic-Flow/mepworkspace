@@ -27,10 +27,10 @@ export class AddProjectParameterComponent implements OnInit {
   public parameterCategories: string[] = [];
   public parameterGroups: string[] = [];
   public groupings: string[] = [];
-  public selectAllModeValue: DxListTypes.SelectAllMode = 'page';
+  public selectAllModeValue: DxListTypes.SelectAllMode = 'allPages';
   public selectionModeValue: SingleMultipleAllOrNone = 'all';
   public selectByClick = false;
-  public alertType = AlertType.Warning;
+  public alertType = AlertType.Warning;sng
   public warningMessage = '';
   public paramCategories$: Observable<ParamCategory[]>;
   public paramCategoriesSubscription: Subscription;
