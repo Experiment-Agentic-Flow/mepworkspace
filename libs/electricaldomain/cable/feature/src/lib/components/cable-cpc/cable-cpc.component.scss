@@ -1,0 +1,13 @@
+@import '../cable/cable.component.scss';
+
+.section-header-text {
+    // @extend .length-section-header;
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    /* 133.333% */
+    letter-spacing: 0.018px;
+}

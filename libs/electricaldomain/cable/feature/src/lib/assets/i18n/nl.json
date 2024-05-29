@@ -87,6 +87,7 @@
         "integralConductor": "Geïntegreerd geleider",
         "earthConductor": "Aardscherm",
         "metallicConduitConductor": "Metalen buis",
-        "metallicTrunkingConductor": "Metalen kabelgoten"
+        "metallicTrunkingConductor": "Metalen kabelgoten",
+        "size": "Doorsnede"
     }
 }
