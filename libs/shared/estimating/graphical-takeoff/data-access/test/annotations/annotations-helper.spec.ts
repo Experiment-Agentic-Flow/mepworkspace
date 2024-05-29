@@ -406,6 +406,18 @@ export default class AnnotationsHelper {
       })
     );
   }
+
+  static generateAnnotationObjects_stickyNotes(number: number) {
+    const result = [];
+    for (let i = 0; i < number; i++) {
+      const obj = Object.assign(AnnotationsHelper.generateAnnotationObject(), {
+        groupId: 'stickyNotes_GroupId',
+        groupType: 'stickyNote',
+      });
+      result.push(obj);
+    }
+    return result;
+  }
 }
 
 function getRandomInt(max = 100) {
