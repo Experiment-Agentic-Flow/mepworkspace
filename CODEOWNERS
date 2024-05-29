@@ -109,7 +109,6 @@ libs/shared/estimating/annotation-layers/	        @@PinkPanther
 libs/shared/estimating/autocount/	                @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/	        @@Atom
-libs/shared/estimating/custom-assemblies-new/	    @@Atom
 libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther

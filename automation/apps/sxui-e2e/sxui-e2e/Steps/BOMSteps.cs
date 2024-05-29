@@ -226,7 +226,7 @@ namespace sxui_e2e.Steps
     {
       _setUpTearDownHelper.SetupProjectAndBOM(_bomFieldsAccubidClassic, _projectFields);
       _bomDetailPage.ClickAddNewItemsButton();
-      _searchHelper.EnterSearch(_searchFields.SearchInput);
+      _searchHelper.EnterSearchAndAddItem(_searchFields.SearchInput);
       _searchHelper.WaitForBOMDetailPageToLoad();
     }
 
