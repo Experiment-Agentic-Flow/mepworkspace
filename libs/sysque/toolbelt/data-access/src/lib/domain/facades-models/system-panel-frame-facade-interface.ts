@@ -12,6 +12,7 @@ import { TooltipItem } from '../tooltip-item';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/models/selected-panel-data-item';
+import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-items-info';
 
 export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
@@ -46,7 +47,7 @@ export interface ISystemPanelFrameFacade {
 
   selectCircuitList(): Observable<string[]>;
 
-  getLocalStorage(key: string): any; 
+  getLocalStorage(key: string): any;
 
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
 
@@ -75,6 +76,10 @@ export interface ISystemPanelFrameFacade {
   getConfigurationLocation(): void;
 
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
+
+  executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
+
+  checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(
