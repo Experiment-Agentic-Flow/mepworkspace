@@ -16,7 +16,7 @@
             data-test-label="required-date"
             [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
           >
-            {{ t('requiredDate') }}
+            {{ t('needByDate') }}
           </label>
 
           <dx-date-box
@@ -49,6 +49,26 @@
                  class="theme-input-error-message" data-test-error="required-future-date">
             {{ t('requiredByDateFutureDateWarning') }}
           </label>
+        </div>
+
+        <div class="supplier-email-wrapper">
+          <label
+            class="theme-input-label margin-bottom-8"
+            data-test-label="contact-email"
+            [class.theme-input-required-asterisk]="contactEmailHasValue()"
+          >
+            {{ t('supplierEmail') }}
+          </label>
+
+          <mep-contact-select
+            class="contact-select"
+            [contacts$]="allContacts$"
+            [allowMultipleSelection]="true"
+            placeholder="{{ t('contactEmailPlaceholder') }}"
+            [selectedContacts]="orderContacts$ | async"
+            (selectedContactsChange)="onSelectedContactsChange($event)"
+            [showCreateContactButton]="false"
+          ></mep-contact-select>
         </div>
 
       </div>

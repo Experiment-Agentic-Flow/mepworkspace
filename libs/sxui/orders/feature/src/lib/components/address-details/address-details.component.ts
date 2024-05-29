@@ -1,6 +1,12 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, ViewChild } from "@angular/core";
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import { OrderResponse } from "@hcworkspace/sxui/orders/model";
+import { Observable, of } from "rxjs";
+import { Contact } from "@hcworkspace/shared/platform/mep-contacts/model";
+import { filter, map } from "rxjs/operators";
+import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
+import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contacts-ui";
+import { StateService } from "@hcworkspace/sxui/orders/feature";
 
 @Component({
   selector: 'mep-address-details',
@@ -15,28 +21,46 @@ export class AddressDetailsComponent implements OnInit {
   isSyncSubmitted = false;
   isSaveSubmitted = false;
   today = new Date().setHours(0, 0, 0, 0);
+  orderContacts$: Observable<Partial<Contact>[]>;
+  allContacts$: Observable<Partial<Contact>[]>;
   @Input() order: OrderResponse;
   @Input() isDraft: boolean;
-
-  get isEmailToSupplierControl() {
-    return this.addressForm?.get('isEmailToSupplier');
-  }
+  @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   get requiredByDateControl() {
     return this.addressForm?.get('requiredByDate');
   }
 
-  constructor(private formBuilder: FormBuilder,) {
+  get contactEmailsControl() {
+    return this.addressForm?.get('contactEmails');
+  }
+
+  constructor(private formBuilder: FormBuilder,
+              private ordersFacade: OrdersFacade,
+              private stateService: StateService,) {
   }
 
   ngOnInit() {
     this.setupAddressForm();
+    this.orderContacts$ = this.ordersFacade.order$.pipe(
+      filter((order) => !!order),
+      map((order) => (order.contactEmails ? order.contactEmails.map((email) => ({id: email, email: email})) : []))
+    );
+
+    this.allContacts$ = this.stateService.contacts$.pipe(
+      map(response => response?.items.filter(contact => !this.contactEmailsControl.value?.includes(contact.email))),
+      map(filteredContacts => filteredContacts ? filteredContacts.map(contact => ({
+        id: contact.id,
+        email: contact.email
+      })) : [])
+    );
   }
 
   setupAddressForm() {
     this.addressForm = this.formBuilder.group({
       deliveryMethod: new FormControl(this.deliveryMethods[0], [Validators.required]),
       requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
+      contactEmails: [[], [this.contactEmailsValidator.bind(this), Validators.required]],
     });
   }
 
@@ -61,15 +85,42 @@ export class AddressDetailsComponent implements OnInit {
   }
 
   isRequiredByDateValidationEnabled(): boolean {
-    return this.isEmailToSupplierControl?.value || this.isDraft || this.order.isDigital;
+    return this.isDraft || this.order.isDigital;
   }
 
   isRequiredByDateMissing(): boolean {
-    return (this.order.isDigital || (this.isDraft && this.addressForm.get('requiredByDate')?.errors?.required) || this.addressForm.get('isEmailToSupplier')?.value) && this.addressForm.get('requiredByDate')?.errors?.required
+    return (this.order.isDigital || (this.isDraft && this.requiredByDateControl?.errors?.required) || this.addressForm.get('isEmailToSupplier')?.value) && this.requiredByDateControl?.errors?.required
   }
 
   requiredByDateIsNotInFuture(): boolean {
-    return this.addressForm.get('requiredByDate')?.errors?.futureDate && !this.addressForm.get('requiredByDate')?.errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+    return this.requiredByDateControl?.errors?.futureDate && !this.requiredByDateControl?.errors?.required && (this.isSendSubmitted || this.isSyncSubmitted)
+  }
+
+  onSelectedContactsChange(contacts) {
+    const contactEmails = contacts.map((contact) => contact.email);
+    this.contactEmailsControl.markAsDirty();
+    this.contactEmailsControl.setValue(contactEmails);
+    this.orderContacts$ = of(contacts);
+    this.contactSelectComponent?.clearSelectedContacts();
+  }
+
+  contactEmailsValidator(control: AbstractControl) {
+    const value = control?.value || [];
+    const isEmpty = value.length === 0;
+
+    if (this.isSendSubmitted && isEmpty && !this.contactSelectComponent?.validateSelectedContacts()) {
+      return {required: true};
+    }
+
+    if (this.contactSelectComponent) {
+      this.contactSelectComponent.showRequiredValidatorError = false;
+    }
+
+    return null;
+  }
+
+  contactEmailHasValue(): boolean {
+    return this.order.contactEmails === null || this.order.contactEmails?.length === 0;
   }
 
 }
