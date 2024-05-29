@@ -24,6 +24,7 @@
 
 #drawings-list-container{
   display: flex;
+  height: calc(100% - 105px);
 }
 
 #currentVersionsContainer {

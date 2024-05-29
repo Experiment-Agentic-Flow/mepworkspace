@@ -4,6 +4,8 @@ import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawin
 import { DrawingsFacade, StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Observable, Subject, distinctUntilChanged, take, takeUntil } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-new-version-drawings-grid',
@@ -30,6 +32,7 @@ export class NewVersionDrawingsGridComponent {
     private newVersionDrawingsGridConfig: NewVersionDrawingsGridConfig,
     private drawingsFacade: DrawingsFacade,
     private readonly stateService: StateService,
+    private translocoService: TranslocoService,
   ) {
     //NOTE: TODO Placeholder for the selected number of drawings
     this.drawingsSelectedQuantity = "10";
@@ -94,6 +97,12 @@ export class NewVersionDrawingsGridComponent {
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;   
     this.gridOptions.showColumnHeaders = false;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.searchPanel = {
+      visible: true,      
+      placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
+    };
   }
  
   //Emits when the header checkbox's value is changed.

@@ -1,23 +1,18 @@
 @import 'trimbleThemes/theme.scss';
 
-#versionDrawingsContainer {
-  height: 100%;
 
-  #selectInstructions {
-    font-size: $font-size-14;
-    margin: 18px 0px;
+#newVersionGridHeader{
+  height: 40px;
+  background-color: grey;
+}
+
+
+::ng-deep #newVersionDrawingsGrid {
+  & .dx-toolbar-before{
+    width: 100%;
   }
-
-  .version-drawings-modal-buttons {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: $spacing-02;
-    margin-top: $spacing-03;
-  }
-
-  #selected-drawings-counter {
-    font-size: $font-size-12;
-    margin-right: 10px;
+  & .dx-datagrid-search-panel {
+    width: 100% !important;
   }
 }
+
