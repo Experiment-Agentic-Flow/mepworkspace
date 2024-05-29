@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
+import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand, TOOL_CATEGORY, TOOL_ID, TOOL_TYPE } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  COMMAND,
+  CanvasCommand,
+  TOOL_CATEGORY,
+  TOOL_ID,
+  TOOL_TYPE,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { tap } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -40,6 +47,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
+  drawSearchResults$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.drawSearchResults),
+        map(({ resultsToDraw }) => {
+          this.canvasManager.drawSearchResults(resultsToDraw);
+        })
+      ),
+    { dispatch: false }
+  );
+
   activateAutoRenameDrawingTool$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -52,7 +70,19 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
-  private getPatternTool(sourceId: string): CanvasCommand {
+  activateAutoCountTool$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.activateAutoCountTool),
+        tap(({ secondarySearchArea }) => {
+          const tool = this.getPatternTool(TOOL_ID.autoCountSearch, secondarySearchArea);
+          this.canvasManager.changeTool(tool);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  private getPatternTool(sourceId: string, secondarySearchArea?: SecondarySearchArea): CanvasCommand {
     return {
       id: sourceId,
       type: TOOL_TYPE.annotation,
@@ -61,9 +91,32 @@ export class SharedGraphicalTakeoffFrameworkEffects {
       tool: {
         name: TOOLS.patternSearch,
         source: sourceId,
+        secondarySearchArea,
       },
     };
   }
+
+  getExistingCounts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SharedGraphicalTakeoffActions.getExistingCounts),
+      map(({ countableAnnotations }) => {
+        const counts = this.canvasManager.getExistingCounts(countableAnnotations);
+
+        return SharedGraphicalTakeoffActions.getExistingCountsResults({ counts });
+      })
+    )
+  );
+
+  cancelRun$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.cancelRun),
+        tap(({ isExternal }) => {
+          this.canvasManager.cancelRun(isExternal);
+        })
+      ),
+    { dispatch: false }
+  );
 
   resetActiveTool$ = createEffect(
     () =>
