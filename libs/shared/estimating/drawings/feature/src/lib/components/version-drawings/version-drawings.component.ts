@@ -3,11 +3,8 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { featureScopeName } from '../../transloco.scope';
-import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 
 @Component({
@@ -17,40 +14,25 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class VersionDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Output() close = new EventEmitter();
   @Input() drawings: Drawing[];
+  @Output() close = new EventEmitter();
 
-  drawingsSelectedQuantity: string;
+  drawingsSelectedQuantity: number;
   drawingsSelected: Drawing[];
   gridOptions: MEPGridOptions;
-  drawings$: Observable<Drawing[]>;
   private unsubscribe$ = new Subject<void>();
-  userId: string = undefined;
-  expandedRows = [];
   selectAll = false;
-  selectedEstimateId: string;
-  selectedEstimateName: string;
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
     private drawingsFacade: DrawingsFacade,
-    private translocoService: TranslocoService,
-    private readonly stateService: StateService,
   ) {}
 
   ngOnInit(): void {
-    this.drawingsSelectedQuantity = '0';
+    this.drawingsSelectedQuantity = 0;
     this.configureGridOptions();
-
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        tap((userId) => (this.userId = userId)),
-        map((userId) => `new-drawing-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
 
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
@@ -86,11 +68,6 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
         };
         this.configureGridOptions();
       });
-
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      this.selectedEstimateId = selectedEstimate.id;
-      this.selectedEstimateName = selectedEstimate.name;
-    });
   }
 
   private configureGridOptions() {
@@ -163,7 +140,7 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
     };
 
     this.drawingsSelected = selectedRowsData;
-    this.drawingsSelectedQuantity = this.drawingsSelected.length.toString();
+    this.drawingsSelectedQuantity = this.drawingsSelected.length;
   }
 
   cancelVersionDrawingsModal() {

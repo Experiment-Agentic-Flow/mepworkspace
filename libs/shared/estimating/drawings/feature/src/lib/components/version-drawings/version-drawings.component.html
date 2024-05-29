@@ -8,10 +8,10 @@
       <mep-grid id="versionDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
     </div>
     <div class="version-drawings-modal-buttons">
-      <span id="selected-drawings-counter">
-        <b>{{ drawingsSelectedQuantity }}</b>
-        {{ t('batchDrawingVersioning.drawingsSelected') }}
-      </span>
+      <span
+        id="selected-drawings-counter"
+        [innerHTML]="t('batchDrawingVersioning.drawingsSelected', {count: drawingsSelectedQuantity})"
+      ></span>
       <button
         id="version-drawings-cancel"
         class="theme-button-outline"

@@ -65,7 +65,7 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "tekeningen geselecteerd",
+    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
     "cancel": "Annuleren",
     "continue": "Doorgaan"
   },

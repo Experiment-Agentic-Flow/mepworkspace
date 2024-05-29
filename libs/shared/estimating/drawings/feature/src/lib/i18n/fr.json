@@ -65,7 +65,7 @@
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
-    "drawingsSelected": "dessins sélectionnés",
+    "drawingsSelected": "<strong>{{ count }}</strong> dessins sélectionnés",
     "cancel": "Annuler",
     "continue": "Continuer"
   },
