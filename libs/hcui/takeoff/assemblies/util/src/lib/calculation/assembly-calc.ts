@@ -1,4 +1,4 @@
-import { AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItem } from "@hcworkspace/hcui/takeoff/assemblies/model";
 
 export const calculateLengthBasedTotalQuantity = (quantity: number, assemblyLength: number, assemblyItemFrequency: number): number => {
@@ -12,6 +12,21 @@ export const calculateCountBasedTotalQuantity = (quantity: number, count: number
 export const recalculateAssemblyType = (items: AssemblyItem[]): AssemblyType => {
   const countEnabled = items.some((item) => item.measureType === ItemMeasureType.Count);
   const lengthEnabled = items.some((item) => item.measureType === ItemMeasureType.Length);
+
+  if (countEnabled && lengthEnabled) {
+    return AssemblyType.LengthAndCount;
+  }
+
+  if (countEnabled) {
+    return AssemblyType.Count;
+  }
+  
+  return AssemblyType.Length;
+};
+
+export const recalculateAssemblyTypeNew = (items: AssemblyItem[]): AssemblyType => {
+  const countEnabled = items.some((item) => item.calculationBaseType === CalculationBaseType.Count);
+  const lengthEnabled = items.some((item) => item.calculationBaseType === CalculationBaseType.Length);
 
   if (countEnabled && lengthEnabled) {
     return AssemblyType.LengthAndCount;

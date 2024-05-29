@@ -64,7 +64,7 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
-    dataField: 'assemblyProperties.calculationBaseType',
+    dataField: 'calculationBaseType',
     calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
     width: '12%',
     lookup: {
@@ -155,7 +155,7 @@ export class AssemblyItemsGridDefinition {
   }
 
   baseNewCalculateDisplayValue(lineItem) {
-    const calculationBaseType = lineItem.assemblyProperties.calculationBaseType.toLowerCase();
+    const calculationBaseType = lineItem.calculationBaseType;
     if (calculationBaseType === CalculationBaseType.Length) {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
     } else if (calculationBaseType === CalculationBaseType.Absolute) {

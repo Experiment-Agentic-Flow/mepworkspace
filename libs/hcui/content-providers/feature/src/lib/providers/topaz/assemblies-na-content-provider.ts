@@ -145,6 +145,7 @@ export class AssembliesNAContentProvider implements ContentProvider {
           itemDescription: component.productName,
           itemType: component.productClass,
           manufacturerName: component.manufacturerName,
+          assemblyItemCalculationBaseType: component.calculationType,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,

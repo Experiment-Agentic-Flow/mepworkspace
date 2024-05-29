@@ -4,6 +4,7 @@ import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } 
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -33,6 +34,8 @@ export class AssemblyTakeoffService {
       return of(<AssemblyPriceLabor>{unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0});
     }
 
+    console.log(assemblyItems);
+
     // This is the calculation that happens in the service call... or pretty close :)
     // We could avoid the service call and do the calculation here.
     // 
@@ -58,7 +61,9 @@ export class AssemblyTakeoffService {
     const request = <CalculateAssemblyPriceLaborRequest> {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
-      assemblyContents: assemblyItems.map((child) => ({
+      assemblyContents: assemblyItems
+      .filter(child => child.calculationBaseType !== CalculationBaseType.Absolute)
+      .map((child) => ({
         discountMultiplier: 1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.unitPrice ?? 0,

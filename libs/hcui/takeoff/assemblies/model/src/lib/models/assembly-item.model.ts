@@ -5,7 +5,7 @@ export interface AssemblyItem {
     assemblyItemId: string;
     catalog: string;
     catalogNumber?: string;
-    calculationBaseType?: CalculationBaseType;
+    calculationBaseType: CalculationBaseType;
     frequency: number;
     frequencyManuallyChanged?: boolean;
     itemDescription: string;

@@ -301,15 +301,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
     const change = e.changes[0];
     if (change) {
-
+      console.log(change);
       const changeKeys = Object.keys(change.data);
       e.cancel = true;
       if (changeKeys.includes(this.columnDefinitions.howOften.dataField)) {
         this.assemblyItemsFacade.itemFrequencyChanged(change.key.assemblyItemId, change.data.frequency);
       } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
-      } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
-        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
+      } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
+        this.assemblyItemsFacade.itemCalculationBaseTypeChanged(change.key.assemblyItemId, change.data.calculationBaseType);
       }
     }
   }

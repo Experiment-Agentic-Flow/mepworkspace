@@ -148,11 +148,19 @@ export class AssemblyLibrarySearchService {
       // NOTE: This comment and the line that follows will be obsolete soon
       // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
       component.calculationType = 'Count';
-
-      return discoveryItemMapper.mapFromDiscoveryItemResponse(
+      let assemblyItem = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
+
+      //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+      //Temporary fix until assemblyItem is updated to use calculationBase
+      //Overwrite calculationType with calculationBase retrived from assembly base
+      if(this.featureDevAssemblyItemsEnhancements){
+        assemblyItem.calculationType = (component as any).calculationBase;
+      }
+
+      return assemblyItem;
     });
   }
 

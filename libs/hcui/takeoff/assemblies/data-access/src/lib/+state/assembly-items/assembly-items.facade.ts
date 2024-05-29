@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyItemsAction from './assembly-items.actions';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class AssemblyItemsFacade {
@@ -37,6 +37,12 @@ export class AssemblyItemsFacade {
   itemMeasureTypeChanged(assemblyItemId: string, measureType: ItemMeasureType) {
     this.store.dispatch(
       AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: assemblyItemId, measureType: measureType })
+    );
+  }
+
+  itemCalculationBaseTypeChanged(assemblyItemId: string, calculationBaseType: CalculationBaseType) {
+    this.store.dispatch(
+      AssemblyItemsAction.assemblyCalculationBaseTypeChanged({ assemblyItemId: assemblyItemId, calculationBaseType: calculationBaseType })
     );
   }
 
