@@ -61,6 +61,9 @@ describe('EstimatesStateService', () => {
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
+      get customerForestId$() {
+        return EMPTY;
+      },
       getRegionalWbsReferenceDataByTier() { },
       getRegionalWbsReferenceData() { },
     };
@@ -318,5 +321,17 @@ describe('EstimatesStateService', () => {
     stateService.loadCustomerProjects();
 
     expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
+  });
+
+  it('should set customerForest$ with the object returned from customerForestId$ selector', () => {
+    const wbsFacade = TestBed.inject(WbsFacade);
+    const expectedCustomerForest = 'customerForest1';
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest));
+
+    const subject = TestBed.inject(EstimatesStateService);
+    const result = [];
+    subject.customerForest$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedCustomerForest);
   });
 });

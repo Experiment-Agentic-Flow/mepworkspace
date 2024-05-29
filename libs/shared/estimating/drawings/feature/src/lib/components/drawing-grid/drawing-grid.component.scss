@@ -307,6 +307,17 @@
   margin-right: 10px;
 }
 
+::ng-deep .drawing-versions-dialog {
+  & .dx-popup-content {
+    padding: 0 20px;
+  }
+}
+
+::ng-deep .drawing-versions-link-dialog {
+  & .dx-popup-content {
+    padding: 0 20px;
+  }
+}
 
 :host ::ng-deep #runAIForDrawingsMenuButton {
   display: flex;
