@@ -245,23 +245,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
-  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
-    const mockEvent = new StorageEvent('storage', {
-      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
-      newValue: JSON.stringify({ test: 'test' }),
-    });
-    const mockCategories = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    component.categoryList$ = of(mockCategories);
-    jest.spyOn(component, 'storageEventListenerForCategories');
-
-    component.storageEventListener(mockEvent);
-
-    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
-  });
-
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
@@ -736,6 +719,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
     sourceState.selectedCategory = 'Ladder Cable Tray';
+    component.IsCopyCategory = true;
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
@@ -773,8 +757,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.IsCopyCategory = false;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
-    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
+
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
@@ -796,7 +780,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
 
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -919,6 +902,10 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
     const mockState: SysqueElectricalState = {
       systemList: [],
       categoryList: [],
@@ -950,7 +937,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.categoryList$ = of(component.state.categoryList);
     component.onCategoryChanged = jest.fn();
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+    component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
@@ -960,6 +947,10 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
     const mockState: SysqueElectricalState = {
       systemList: [],
       categoryList: [],
@@ -992,7 +983,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.categoryList$ = of(mockCategories1);
     component.onCategoryChanged = jest.fn();
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+    component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test2');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
@@ -1002,12 +993,16 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_DELETED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
     const mockState: SysqueElectricalState = {
       systemList: [],
       categoryList: [],
       fittingList: [],
       selectedCategory: '',
-      selectedSystem: 'system test',
+      selectedSystem: 'System test',
       checkBoxConfigs: [],
       isHangerNeeded: false,
       isCableTrayClearanceNeeded: false,
@@ -1022,23 +1017,24 @@ describe('ManageModeDestPanelFrameComponent', () => {
       projectAndPanelName: [],
       wirefillSpec: '',
     };
-    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    jest.spyOn(component.sysqueStateService, 'getManageSrcState').mockReturnValue(mockState);
+
     const mockCategories1: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     const mockCategories2: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' },
     ];
     component.state.categoryList = mockCategories1;
     component.state.selectedCategory = 'test2';
-    component.state.selectedSystem = 'system test';
-    component.categoryList$ = of(mockCategories1);
-    component.onCategoryChanged = jest.fn();
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+    component.state.selectedSystem = 'System test';
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+    component.categoryList$ = of(mockCategories1);
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({

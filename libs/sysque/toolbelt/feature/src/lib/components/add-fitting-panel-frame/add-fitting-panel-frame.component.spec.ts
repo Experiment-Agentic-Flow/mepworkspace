@@ -275,7 +275,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectAndPanelName: [],
       wirefillSpec: '',
     };
-    component.categoryMenuItems = [{}, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
     mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
@@ -308,7 +308,7 @@ describe('AddFittingPanelFrameComponent', () => {
       projectAndPanelName: [],
       wirefillSpec: '',
     };
-    component.categoryMenuItems = [{}, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
     mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
@@ -497,7 +497,6 @@ describe('AddFittingPanelFrameComponent', () => {
       { label: GlobalConstants.RenameCategory, disabled: false },
       { label: GlobalConstants.DeleteCategory, disabled: false },
     ];
-    jest.spyOn(component, 'storageEventListenerForCategories');
     jest.spyOn(mockFacade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
     component.categoryList$ = of(mockCategories);
 
@@ -549,6 +548,10 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
     const mockCategories: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
@@ -570,7 +573,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryList$ = of(component.addFittingState.categoryList);
     component.onCategoryChanged = jest.fn();
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+    component.storageEventListener(mockEvent);
 
     expect(component.addFittingState.selectedCategory).toBe('test1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
@@ -580,6 +583,10 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
+    });
     const mockCategories1: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
@@ -603,7 +610,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryList$ = of(mockCategories1);
     component.onCategoryChanged = jest.fn();
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+    component.storageEventListener(mockEvent);
 
     expect(component.addFittingState.selectedCategory).toBe('category1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
@@ -613,39 +620,10 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_DELETED_SUCCESS', () => {
-    const mockCategories: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    const systemList: SystemInfo[] = [
-      {
-        name: 'test',
-        unitType: 'test',
-        id: 'test',
-        inVisibility: 'test',
-        systemShape: 'test',
-        isHangerEnabled: true,
-        isClearance: true,
-      }
-    ];
-    component.systemInfo$ = of(systemList);
-    component.addFittingState.categoryList = mockCategories;
-    component.addFittingState.selectedCategory = 'category1';
-    component.addFittingState.selectedSystem = 'system1';
-    component.categoryList$ = of(mockCategories);
-    component.onCategoryChanged = jest.fn();
-    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
-
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
-
-    expect(component.addFittingState.selectedCategory).toBe('test3');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test3',
-      event: 'event from storage event listener',
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
+      newValue: JSON.stringify({ test: 'test' }),
     });
-  });
-
-  it('should handle CATEGORY_DELETED_SUCCESS', () => {
     const mockCategories: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
@@ -663,17 +641,17 @@ describe('AddFittingPanelFrameComponent', () => {
     ];
     component.systemInfo$ = of(systemList);
     component.addFittingState.categoryList = mockCategories;
-    component.addFittingState.selectedCategory = 'category1';
+    component.addFittingState.selectedCategory = 'test2';
     component.addFittingState.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories);
     component.onCategoryChanged = jest.fn();
     jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+    component.storageEventListener(mockEvent);
 
-    expect(component.addFittingState.selectedCategory).toBe('test3');
+    expect(component.addFittingState.selectedCategory).toBe('test1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test3',
+      value: 'test1',
       event: 'event from storage event listener',
     });
   });

@@ -532,8 +532,8 @@ describe('SystemManagerComponent', () => {
   it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
     const item = 'testItem';
     const state = { selectedSystem: '' };
-    const dialogRoute = 'dialog/remove-system-dialog';
-    const sysquePopupConfig = { width: 505, height: 220 };
+    const dialogRoute = 'dialog/delete-system-dialog';
+    const sysquePopupConfig = { width: 505, height: 157 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');

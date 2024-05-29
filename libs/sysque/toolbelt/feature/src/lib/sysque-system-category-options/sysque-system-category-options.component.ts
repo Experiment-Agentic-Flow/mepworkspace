@@ -277,13 +277,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     switch (this.data.buttonLabel) {
       case GlobalConstants.CreateButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
-          GlobalConstants.OnCreateSystemDialogClick,
+          GlobalConstants.CreateSystemRequestName,
           this.systemOrCategoryName,
           this.selectedCategory
         );
       case GlobalConstants.ApplyButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
-          GlobalConstants.OnRenameSystemDialogClick,
+          GlobalConstants.RenameSystemRequestName,
           this.systemOrCategoryName,
           this.selectedCategory,
           this.oldSystemName

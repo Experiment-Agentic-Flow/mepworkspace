@@ -601,6 +601,9 @@ export class SystemManagerComponent implements OnInit {
     const result = this.systemManagerFacade.saveReorderedSystems(systems);
     if (result === SystemOptionsReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+      // If the reorder was successful, the local storage will be updated
+      localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
+      localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
       // All the systems will be unselected
       this.resetSelectedSystems();
     } else {
