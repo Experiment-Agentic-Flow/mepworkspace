@@ -67,10 +67,25 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public updateItem(item: IFamilyInformationItem): void {
     let state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
-    const index = state.fittingList.findIndex((element: Item) => element.id === item.id);
-    if (index !== -1) {
-      state.fittingList[index] = item;
+
+    // Define the predicate function based on the item.isFromEdit flag
+    let predicate = item.isFromEdit
+      ? (element: Item) => element.id === item.id && element.name === item.name
+      : (element: Item) => element.id === item.id;
+
+    let index = state.fittingList.findIndex(predicate);
+
+    // If the item is not found, exit the function
+    if (index === -1) {
+      return;
     }
+
+    if (item.isFromEdit) {
+      state.fittingList[index] = item;
+    } else {
+      state.fittingList.splice(index + 1, 0, item);
+    }
+
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
