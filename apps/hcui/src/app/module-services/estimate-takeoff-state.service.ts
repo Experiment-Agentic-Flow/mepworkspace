@@ -96,6 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
+  isTypicalsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -227,7 +228,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => { //TODOSS
+      // TODOSS - according to the conversations with David (PM) we should always have assemblies takeoff enabled
+      // check if this can be removed completely or replaced with an actual licence check.
+      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
         return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
           environment.workbenchRegionsIndustries,
           applicationSettings.region,
@@ -264,6 +267,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
 
     this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
+
+    this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

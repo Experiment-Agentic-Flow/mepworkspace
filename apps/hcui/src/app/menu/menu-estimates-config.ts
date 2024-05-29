@@ -93,22 +93,19 @@ export class MenuEstimatesConfig {
       this.license.featureEstimateLevelWBS$,
       this.estimateFacade.selectedEstimate$,
       this.wbsStateService.companySettings$,
-      this.wbsStateService.featureProFixedWBS$,
       this.wbsStateService.featureHvacIndustry$,
     ]).pipe(
       map(
         ([
           featureEstimateLevelWBS,
           estimate,
-          companySettings, featureProFixedWBS, hvacIndustryEnabled
+          companySettings, hvacIndustryEnabled
         ]) => {
           const entry = [];
-          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
 
-          const companyCategories = this.wbsFacade.getCompanyCategories(
+          const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
             companySettings.region,
-            tier,
-            this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled)
+            this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
           );
           companyCategories.subscribe((res) =>
             this.companyWbsList = res.map((category) => ({
@@ -181,8 +178,8 @@ export class MenuEstimatesConfig {
   }
 
   private setAvailableIndustry(
-    companyIndustries: DiscriminatorIndustry[] = [],
-    hvacEnabled: boolean
+    hvacEnabled: boolean,
+    companyIndustries: DiscriminatorIndustry[] = []
   ): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
       return companyIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);

@@ -16,19 +16,23 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [CableTrayFamilyInformation],
+  declarations: [
+    // CableTrayFamilyInformation
+  ],
   imports: [
     CommonModule,
-    SysquePropertiesListModule,
-    SysqueNumberBoxOptionsLineModule,
-    SysqueDropdownServiceTypeModule,
-    SysqueDropdownConnectorsModule,
-    SysqueToggleButtonModule,
-    SysqueTextBoxDescriptionModule,
-    SysqueDatagridSizeRangeModule,
-    SysqueAlertModule,
+    // SysquePropertiesListModule,
+    // SysqueNumberBoxOptionsLineModule,
+    // SysqueDropdownServiceTypeModule,
+    // SysqueDropdownConnectorsModule,
+    // SysqueToggleButtonModule,
+    // SysqueTextBoxDescriptionModule,
+    // SysqueDatagridSizeRangeModule,
+    // SysqueAlertModule,
     DxButtonModule
   ],
-  exports: [CableTrayFamilyInformation]
+  exports: [
+    // CableTrayFamilyInformation
+  ]
 })
 export class CableTrayFamilyInformationModule { }

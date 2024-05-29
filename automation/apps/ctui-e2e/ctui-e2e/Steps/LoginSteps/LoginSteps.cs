@@ -34,17 +34,17 @@ namespace ctui_e2e.Steps.LoginSteps
     public void ThenTheEstimatorIsPresentedWithTheAssembliesPage()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("assemblies-new");
+      waitHelper.WaitUntilUrlContains("assemblies");
 
       string URL = _assembliesHelper.GetUrl();
-      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies-new");
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies");
     }
 
     [Given(@"the assemblies page has loaded")]
     public void GivenTheAssembliesPageHasLoaded()
     {
       WaitHelper waitHelper = new WaitHelper(_webDriverManager);
-      waitHelper.WaitUntilUrlContains("assemblies-new");
+      waitHelper.WaitUntilUrlContains("assemblies");
     }
 
     [When(@"the estimator for (.*) selects to signout")]
@@ -64,7 +64,7 @@ namespace ctui_e2e.Steps.LoginSteps
     public void ThenTheEstimatorRemainsOnAssembliesPage()
     {
       string URL = _assembliesHelper.GetUrl();
-      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies-new");
+      Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies");
     }
   }
 }

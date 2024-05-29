@@ -17,7 +17,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -196,30 +196,13 @@ export class LoginOrchestrationEffects {
       ),
       withLatestFrom(this.licenseFacade.license$),
       mergeMap(([action, license]) => {
-        if (
-          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            environment.workbenchRegionsIndustries,
-            action.applicationSettings.region,
-            action.applicationSettings.selectedIndustries
-          )
-        ) {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroups({
-              groups: [action.applicationSettings.region, license?.accountId],
-            }),
-            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          ];
-        } else {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroups({
-              groups: [action.applicationSettings.region, license?.accountId],
-            }),
-            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          ];
-        }
+        return [
+          OrchestrationActions.sendGainsightInfo(),
+          LicenseActions.loadFeatureFlagsByGroups({
+            groups: [action.applicationSettings.region, license?.accountId],
+          }),
+          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        ];
       })
     )
   );

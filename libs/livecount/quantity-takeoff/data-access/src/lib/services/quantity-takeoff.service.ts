@@ -47,6 +47,7 @@ export class QuantityTakeoffService {
 
     options.loadParams = {
       estimateId: requestOptions.filterOptions.estimateId,
+      parentId: requestOptions.filterOptions.parentId,
     };
 
     const store = createStore(options);

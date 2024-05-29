@@ -56,9 +56,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
-    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
-    // private service: SysQueStateService
-  ) {}
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
+  ) // private service: SysQueStateService
+  {}
 
   public ngOnInit(): void {
     this.windowType =
@@ -299,20 +299,21 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   public requestCategoryOptions(): CategoryOptionsReturnCodes {
-    return this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())
-      ? CategoryOptionsReturnCodes.GenericTab
-      : this.data.buttonLabel == GlobalConstants.CreateButton
-      ? this.systemCategoryOptionsFacade.requestCategoryOptions(
-          GlobalConstants.CreateCategoryRequestName,
-          this.systemOrCategoryName,
-          this.systemName
-        )
-      : this.systemCategoryOptionsFacade.requestCategoryOptions(
-          GlobalConstants.RenameCategoryRequestName,
-          this.systemOrCategoryName,
-          this.systemName,
-          this.selectedCategory
-        );
+    if (this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())) {
+      return CategoryOptionsReturnCodes.GenericTab;
+    }
+
+    const requestName =
+      this.data.buttonLabel == GlobalConstants.CreateButton
+        ? GlobalConstants.CreateCategoryRequestName
+        : GlobalConstants.RenameCategoryRequestName;
+
+    return this.systemCategoryOptionsFacade.requestCategoryOptions(
+      requestName,
+      this.systemOrCategoryName,
+      this.systemName,
+      this.selectedCategory
+    );
   }
 
   public closeWindow(): void {

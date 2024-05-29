@@ -94,17 +94,23 @@ export class WbsEffects {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
           action.referenceTreeIdNameList.forEach((treeInformation) => {
-            if(featureEstimateLevelWBS && treeInformation.treeName == 'Work Breakdown') {
-              return;
-            }
-
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               customerForestId);
 
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== "Work Breakdown") {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
+              categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            }
+
             loadCategoriesRequests.push(getCategoryRequest);
-          });
+          }
+          );
 
           return zip(...loadCategoriesRequests).pipe(
             map((result) => {
@@ -501,15 +507,21 @@ export class WbsEffects {
           );
         } else {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
-          const referenceTreeWithoutBase = action.referenceTreeIdNameList.filter(tree => tree.treeName != "Work Breakdown")
-          var referenceTreeIdNameList = featureEstimateLevelWBS ? referenceTreeWithoutBase : action.referenceTreeIdNameList;
 
-          referenceTreeIdNameList.forEach((treeInformation) => {
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               action.forestId);
 
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== "Work Breakdown") {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
+              categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            }
             loadCategoriesRequests.push(getCategoryRequest);
           });
 
@@ -518,7 +530,7 @@ export class WbsEffects {
               let existingCategories = result.filter((category) => category != null);
 
               if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = referenceTreeIdNameList.filter(referenceTree =>
+                categoriesToCreate =  action.referenceTreeIdNameList.filter(referenceTree =>
                     existingCategories.find((category) => category.id === referenceTree.treeId) == null);
               }
 

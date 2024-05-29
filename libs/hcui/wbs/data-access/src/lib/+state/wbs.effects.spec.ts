@@ -1221,21 +1221,24 @@ describe('WbsEffects', () => {
       const wbsServiceStub = TestBed.inject(WbsService);
       const referenceTree = { treeId: '1', treeName: 'testTree1' };
       const workBreakdownTree = { treeId: '2', treeName: 'Work Breakdown' };
+      const referenceTreeIdNameList = [referenceTree, workBreakdownTree];
       const treeResponse: WbsTreeResponse =
         <WbsTreeResponse>{
           id: '1',
           name: 'testTree1'
         };
-      const treeListResponse: WbsTreeResponse[] = [
+      const workBreakdownTreeResponse: WbsTreeResponse =
         <WbsTreeResponse>{
-          id: '1',
-          name: 'testTree1'
-        }];
+          id: '2',
+          name: 'Work Breakdown'
+        };
 
-      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(treeResponse));
+      const treeListResponse: WbsTreeResponse[] = [treeResponse, workBreakdownTreeResponse];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(workBreakdownTreeResponse));
 
       actions$ = hot('a', {
-        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: [referenceTree, workBreakdownTree] }),
+        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: referenceTreeIdNameList }),
       });
 
       const effects = TestBed.inject(WbsEffects);
@@ -1243,7 +1246,7 @@ describe('WbsEffects', () => {
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
     });
   });
 
