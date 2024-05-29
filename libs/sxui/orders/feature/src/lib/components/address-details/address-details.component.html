@@ -5,11 +5,8 @@
         <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
         <div>{{ t('deliveryMethod') }}</div>
         <mat-radio-group>
-          <mat-radio-button class="custom-radio-button">
-            <span id="delivery">{{ t('delivery') }}</span>
-          </mat-radio-button>
-          <mat-radio-button class="custom-radio-button">
-            <span id="pickup">{{ t('pickup') }}</span>
+          <mat-radio-button class="custom-radio-button" *ngFor="let method of deliveryMethods">
+            <span [id]="method">{{ t(method) }}</span>
           </mat-radio-button>
         </mat-radio-group>
       </div>
