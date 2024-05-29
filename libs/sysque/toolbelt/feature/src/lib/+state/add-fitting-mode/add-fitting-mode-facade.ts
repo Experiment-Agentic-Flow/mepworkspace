@@ -16,7 +16,11 @@ import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-de
 
 @Injectable({ providedIn: 'root' })
 export class AddFittingModeFacade implements IAddFittingModeFacade {
-  constructor(public fittingTreeViewService: FittingTreeViewService, public localStorageService: LocalStorageService, public service: DataInitializerService) {}
+  constructor(
+    public fittingTreeViewService: FittingTreeViewService,
+    public localStorageService: LocalStorageService,
+    public service: DataInitializerService
+  ) {}
 
   public getFittingTreeViewInstance(): Observable<FittingTreeViewComponent> {
     return this.fittingTreeViewService.fittingTreeView$;
@@ -36,5 +40,5 @@ export class AddFittingModeFacade implements IAddFittingModeFacade {
 
   public getCategories(systemName: string): Observable<TabDescription[]> {
     return this.service.InitializeCategoryList(systemName);
-  } 
+  }
 }
