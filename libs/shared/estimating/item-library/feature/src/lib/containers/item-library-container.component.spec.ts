@@ -1,8 +1,7 @@
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
-import { Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../application-services/state.service';
@@ -12,13 +11,16 @@ import { ContentListOptions } from '@hcworkspace/shared/content/list-management/
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
+import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
+  let stateService: StateService;
 
   beforeEach(waitForAsync(() => {
-    const stateService = MockService(StateService, {
+    stateService = stateService = MockService(StateService, {
       featureMigrateLegacyItems$: of(false),
     });
 
@@ -39,7 +41,11 @@ describe('ItemLibraryContainerComponent', () => {
         }),
         DevextremeTestDoublesModule,
       ],
-      declarations: [ItemLibraryContainerComponent, MockComponent(ContentListContainerComponent)],
+      declarations: [
+        ItemLibraryContainerComponent,
+        MockComponent(ContentListContainerComponent),
+        MockComponent(ItemLibraryToolbarComponent),
+      ],
       providers: [
         {
           provide: StateService,
@@ -76,24 +82,29 @@ describe('ItemLibraryContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Content list configuration', () => {
-    const contentListContainerQuery = () => {
-      return fixture.debugElement
-        .query(By.directive(ContentListContainerComponent))
-        .injector.get(ContentListContainerComponent);
-    };
+  describe('Content list configuration when active toolbar is CustomLibrary', () => {
+    let contentListContainerQuery;
 
-    it('should set the list categories based on the feature scope identifier', () => {
+    beforeEach(() => {
       initComponent();
 
+      component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+      fixture.detectChanges();
+
+      contentListContainerQuery = () => {
+        return fixture.debugElement
+          .query(By.directive(ContentListContainerComponent))
+          .injector.get(ContentListContainerComponent);
+      };
+    });
+
+    it('should set the list categories based on the feature scope identifier', () => {
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.categories).toEqual([FEATURE_SCOPE_IDENTIFIER]);
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
-      initComponent();
-
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
@@ -102,16 +113,12 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     it('should disable the add item to list option', () => {
-      initComponent();
-
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.isAddItemEnabled()).toBeFalsy();
     });
 
     it('should enable the create item option', () => {
-      initComponent();
-
       const contentListContainer = contentListContainerQuery();
 
       expect(contentListContainer.options.listItemOptions.isCreateItemEnabled()).toBeTruthy();
@@ -121,10 +128,11 @@ describe('ItemLibraryContainerComponent', () => {
       it(`should ${
         isImportItemsEnabled ? '' : 'not'
       } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
-        const stateService = TestBed.inject(StateService);
         stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
 
         initComponent();
+        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+        fixture.detectChanges();
 
         const contentListContainer = contentListContainerQuery();
 
@@ -133,11 +141,26 @@ describe('ItemLibraryContainerComponent', () => {
     });
   });
 
+  describe('Content list configuration when active toolbar is TrimbleLibrary', () => {
+    it('should not be available', () => {
+      initComponent();
+
+      component.activeToolbarItem = ItemLibraryToolbarOptions.TrimbleLibrary;
+      fixture.detectChanges();
+
+      const contentListContainer = fixture.debugElement.query(By.directive(ContentListContainerComponent));
+
+      expect(contentListContainer).toBeNull();
+    });
+  });
+
   describe('Discard Changes', () => {
     let options: ContentListOptions;
 
     beforeEach(() => {
       initComponent();
+      component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+      fixture.detectChanges();
       const contentListContainerComponent = fixture.debugElement
         .query(By.directive(ContentListContainerComponent))
         .injector.get(ContentListContainerComponent);
@@ -186,6 +209,16 @@ describe('ItemLibraryContainerComponent', () => {
       component.closePopup();
 
       expect(component.isImportItemsPopupVisible).toBeFalsy();
+    });
+  });
+
+  describe('onActiveToolbarItemChange', () => {
+    it('should set the active toolbar item', () => {
+      initComponent();
+
+      component.onActiveToolbarItemChange(ItemLibraryToolbarOptions.CustomLibrary);
+
+      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
     });
   });
 });

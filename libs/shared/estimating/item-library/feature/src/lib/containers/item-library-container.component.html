@@ -1,6 +1,6 @@
 <mep-item-library-toolbar (activeToolbarItemChange)="onActiveToolbarItemChange($event)"></mep-item-library-toolbar>
 
-<div *ngIf="activeToolbarItem === toolbarOptions.CustomLibrary">
+<div class="h-100" *ngIf="activeToolbarItem === toolbarOptions.CustomLibrary">
   <mep-content-list-container 
     class="item-library-container" 
     [options]="contentListOptions"
