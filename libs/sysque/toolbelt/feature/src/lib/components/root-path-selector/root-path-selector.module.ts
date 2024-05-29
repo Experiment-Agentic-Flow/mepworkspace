@@ -9,14 +9,14 @@ import { FormsModule } from '@angular/forms';
 
 @NgModule({
   declarations: [
-    RootPathSelectorComponent
+    // RootPathSelectorComponent
   ],
   imports: [
     CommonModule,
     FormsModule
   ],
   exports: [
-    RootPathSelectorComponent
+    // RootPathSelectorComponent
   ]
 })
 export class RootPathSelectorModule { }

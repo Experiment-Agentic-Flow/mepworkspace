@@ -11,14 +11,14 @@ describe('AssembliesApiService', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     const licenseFacadeStub = MockService(LicenseFacade, {
-      featureDevTrimbleCreatorReplacement$: of(false),
+      featureDevAssemblyItemsEnhancements$: of(false)
     });
     TestBed.configureTestingModule({
       providers: [
         AssembliesApiService,
         provideMockStore({}), 
         provideMockActions(() => actions$),
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
       ],
     });
   });
@@ -27,13 +27,13 @@ describe('AssembliesApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('featureDevTrimbleCreatorReplacement$', () => {
+  describe('featureDevAssemblyItemsEnhancements$', () => {
     it('should provide the feature flag from license facade', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevTrimbleCreatorReplacement$ = of(true);
+      licenseFacade.featureDevAssemblyItemsEnhancements$ = of(true);
       const subject = TestBed.inject(AssembliesApiService);
 
-      subject.featureDevTrimbleCreatorReplacement$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });
+      subject.featureDevAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });
     });
   });
 });

@@ -6,35 +6,48 @@ import { MockService } from 'ng-mocks';
 import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     const drawingsService = MockService(DrawingsService);
     const drawingsFacade = MockService(DrawingsFacade);
-    const estimatesApi = MockService(EstimatesApi, {
-      
-    });
+    const estimatesApi = MockService(EstimatesApi, {});
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [DrawingsApiService, 
+      providers: [
+        DrawingsApiService,
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: DrawingsService, useValue: drawingsService }
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     });
   });
 
   describe('allActiveDrawings$', () => {
     it('should provide all drawings for the current estimate', () => {
-      const allDrawings = [{ id: '1'}, { id: '2'}];
+      const allDrawings = [{ id: '1' }, { id: '2' }] as Drawing[];
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allActiveDrawings$ = of(allDrawings as any);
+      drawingsFacade.allActiveDrawings$ = of(allDrawings);
       const subject = TestBed.inject(DrawingsApiService);
-      let drawings;
+      let drawings: Drawing[];
       subject.allActiveDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
 
       expect(drawings).toEqual(allDrawings);
+    });
+  });
+
+  describe('selectedDrawing$', () => {
+    it('should provide the selected drawing for the current estimate', () => {
+      const selectedDrawing = { id: '1' } as Drawing;
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(selectedDrawing as any);
+      const subject = TestBed.inject(DrawingsApiService);
+      let drawing: Drawing;
+      subject.selectedDrawing$.subscribe((selectedDrawing) => (drawing = selectedDrawing));
+
+      expect(drawing).toEqual(selectedDrawing);
     });
   });
 
@@ -45,11 +58,10 @@ describe('DrawingsApiService', () => {
 
       const drawingService = TestBed.inject(DrawingsService);
       spyOn(drawingService, 'drawingNameExists').and.returnValue(of(true));
-      
+
       const subject = TestBed.inject(DrawingsApiService);
       let drawingExists;
-      subject.checkDrawingNameExists('drawing-name').subscribe(result =>drawingExists = result);
-
+      subject.checkDrawingNameExists('drawing-name').subscribe((result) => (drawingExists = result));
 
       expect(drawingExists).toBeTruthy();
       expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');

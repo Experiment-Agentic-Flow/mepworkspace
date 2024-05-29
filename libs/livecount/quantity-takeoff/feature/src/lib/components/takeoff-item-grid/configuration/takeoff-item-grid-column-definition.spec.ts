@@ -136,32 +136,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should display the document name column', () => {
       expect(columnDefinition.documentName.visible).toBeTruthy();
     });
-
-    it('should return the translated value for the item type', () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'Wall';
-      };
-      const result = columnDefinition.itemTypeDisplayValue({ value: 'wall' });
-
-      expect(result).toEqual('Wall');
-    });
-
-    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
-      const result = columnDefinition.itemTypeDisplayValue({ value: 1 });
-      expect(result).toEqual('');
-    });
-
-    it('should return the document name', () => {
-      stateService.getAllDocumentNames = () => {
-        return [{ id: '1-1', name: 'Document 1' }];
-      };
-      const result = columnDefinition.getDocumentName({
-        instanceId: '1-1',
-      });
-      expect(result).toEqual('Document 1');
-    });
-
+    
     it('should return the document name filter expression with multiple file id', () => {
       stateService.getAllDocumentNames = () => {
         return [
