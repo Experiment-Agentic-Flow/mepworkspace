@@ -97,7 +97,7 @@ describe('VersionDrawingsColumnDefinition', () => {
   });
 
   describe('versionText calculateCellValue', () => {
-    it(`should show V1 if no version properties `, () => {
+    it(`should show V1 if no version properties`, () => {
       const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
       definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
       expect(definitions.versionText.calculateCellValue({ })).toEqual('V1');
@@ -113,6 +113,7 @@ describe('VersionDrawingsColumnDefinition', () => {
     it(`should use versionText if present`, () => {
       const definitions = TestBed.inject(VersionDrawingsColumnDefinition);
 
+      definitions.formatVersionText(3);
       expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual('Version 3');
     });
   });

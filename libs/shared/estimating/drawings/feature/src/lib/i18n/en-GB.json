@@ -65,7 +65,7 @@
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "drawings selected",
+    "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
     "cancel": "Cancel",
     "continue": "Continue"
   },
