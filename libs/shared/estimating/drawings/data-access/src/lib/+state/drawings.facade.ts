@@ -8,6 +8,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   StatusType,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, take, withLatestFrom } from 'rxjs/operators';
@@ -30,6 +31,7 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   NextDrawing,
+  OrchestrateCopyAnnotationsToNewDrawing,
   PreviousDrawing,
   RefreshDrawings,
   ReplaceDrawingOverlay,
@@ -300,5 +302,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(new OrchestrateCopyAnnotationsToNewDrawing(originalDrawingId, revisedDrawingId, matrix));
   }
 }

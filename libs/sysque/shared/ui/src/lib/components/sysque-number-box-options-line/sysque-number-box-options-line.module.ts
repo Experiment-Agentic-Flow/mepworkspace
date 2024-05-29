@@ -5,8 +5,12 @@ import { DxNumberBoxModule, DxButtonModule } from 'devextreme-angular';
 import { SysqueNumberBoxOptionsLineComponent } from './sysque-number-box-options-line.component';
 
 @NgModule({
-  declarations: [SysqueNumberBoxOptionsLineComponent],
+  declarations: [
+    // SysqueNumberBoxOptionsLineComponent
+  ],
   imports: [CommonModule, FormsModule, DxNumberBoxModule, DxButtonModule],
-  exports: [SysqueNumberBoxOptionsLineComponent],
+  exports: [
+    // SysqueNumberBoxOptionsLineComponent
+  ],
 })
 export class SysqueNumberBoxOptionsLineModule {}

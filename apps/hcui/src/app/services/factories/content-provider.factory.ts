@@ -17,8 +17,6 @@ import {
   ItemLibraryContentProvider as ItemLibraryContentProviderOld,
   RecommendedItemsContentProvider,
   WorkbenchAssembliesContentProvider,
-  WorkbenchAssembliesElectricalContentProvider,
-  WorkbenchAssembliesMechanicalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
@@ -67,8 +65,6 @@ export class ContentProviderFactory {
     private assembliesNAProvider: AssembliesNAContentProvider,
     private assembliesUKElectricalProvider: AssembliesUKElectricalContentProvider,
     private assembliesUKMechanicalProvider: AssembliesUKMechanicalContentProvider,
-    private workbenchAssembliesElectricalContentProvider: WorkbenchAssembliesElectricalContentProvider,
-    private workbenchAssembliesMechanicalContentProvider: WorkbenchAssembliesMechanicalContentProvider,
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
@@ -195,12 +191,11 @@ export class ContentProviderFactory {
       }
 
       if (includeAssemblies) {
+        contentProviders.push(this.workbenchAssembliesContentProvider);
         if (industry === DiscriminatorIndustry.Electrical) {
-          contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
           contentProviders.push(this.assembliesUKElectricalProvider);
         }
         if (industry === DiscriminatorIndustry.Mechanical) {
-          contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
           contentProviders.push(this.assembliesUKMechanicalProvider);
         }
       }
@@ -209,7 +204,7 @@ export class ContentProviderFactory {
 
       if (includeAssemblies) {
         contentProviders.push(this.assembliesNAProvider);
-        contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
+        contentProviders.push(this.workbenchAssembliesContentProvider);
       }
     } else {
       if (isTopazDiscoveryNAMechEnabled) {
@@ -262,12 +257,7 @@ export class ContentProviderFactory {
             [estimateIndustry]
           )
         ) {
-          if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-            contentProviders.push(this.workbenchAssembliesElectricalContentProvider);
-          }
-          if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-            contentProviders.push(this.workbenchAssembliesMechanicalContentProvider);
-          }
+          contentProviders.push(this.workbenchAssembliesContentProvider);
         }
       }
     }

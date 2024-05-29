@@ -15,20 +15,20 @@ import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
   declarations: [
-    ManageModeSrcPanelFrameComponent
+    // ManageModeSrcPanelFrameComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxContextMenuModule,
-    SelectSystemModule,
-    SysqueContextMenuModule,
-    SelectCategoryModule,
-    CategoryScopeModule,
-    RootPathSelectorModule
+    // SelectSystemModule,
+    // SysqueContextMenuModule,
+    // SelectCategoryModule,
+    // CategoryScopeModule,
+    // RootPathSelectorModule
   ],
   exports: [
-    ManageModeSrcPanelFrameComponent
+    // ManageModeSrcPanelFrameComponent
   ]
 })
 export class ManageModeSrcPanelFrameModule { }

@@ -11,16 +11,16 @@ import { DxDataGridModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [
-    ContainmentFilterComponent
+    // ContainmentFilterComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
-    SysqueSelectBoxModule,
+    // SysqueSelectBoxModule,
     DxDataGridModule
   ],
   exports: [
-    ContainmentFilterComponent
+    // ContainmentFilterComponent
   ]
 })
 export class ContainmentFilterModule { }
