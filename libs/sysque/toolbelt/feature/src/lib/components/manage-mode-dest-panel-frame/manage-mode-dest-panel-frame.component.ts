@@ -79,7 +79,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
     private cd: ChangeDetectorRef,
-    private sysqueStateService: SysQueStateService,
+    public sysqueStateService: SysQueStateService,
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
@@ -401,101 +401,229 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public storageEventListener(event: StorageEvent): void {
-    const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-    ];
+    if (!event) return;
 
-    const categoryActions = [
-      GlobalConstants.CATEGORY_CREATION_SUCCESS,
-      GlobalConstants.CATEGORY_RENAMED_SUCCESS,
-      GlobalConstants.CATEGORY_DELETED_SUCCESS,
-    ];
-
-    const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
-
-    if (event && panelStates.includes(event.key) && event.newValue !== event.oldValue) {
-      this.state.fittingList = [];
-      this.state = event.newValue && JSON.parse(event.newValue);
-      this.cd.detectChanges();
-    }
-
-    if (event && systemActions.includes(event.key)) {
-      this.facade.updateSystemList();
-      this.systemInfo$ = this.facade.selectSystems();
-    }
-
-    if (event && categoryActions.includes(event.key)) {
-      this.storageEventListenerForCategories(event.key);
-    }
-
-    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.categoryList$ = of([]);
-      this.fittingsList$ = of([]);
-      this.fittingsList = [];
-    }
-    if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
-      this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-        this.copiedItemList = data;
-      });
-      this.onPasteEventLogic(this.copiedItemList);
-    }
-
-    if (
-      event &&
-      event.key == GlobalConstants.CopyCategoryReplaceDuplicate &&
-      (event.newValue === 'true' || event.newValue === 'false')
-    ) {
-      this.executeCopyCategoryLogic(JSON.parse(event.newValue));
-    }
-
-    if (
-      event &&
-      event.key == GlobalConstants.CopyCategoryIsHangerSetUp &&
-      (event.newValue === 'true' || event.newValue === 'false')
-    ) {
-      this.isHangerSetUp = JSON.parse(event.newValue);
-      this.checkForDuplicateItemsForCopyCategory();
+    switch (event.key) {
+      case GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE:
+        this.state.fittingList = [];
+        this.state = event.newValue && JSON.parse(event.newValue);
+        this.cd.detectChanges();
+        break;
+      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        this.updateSystemsList();
+        break;
+      case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        this.storageEventDeleteSystem();
+        break;
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        this.storageEventRenameSystem();
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
+      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+        this.storageEventDuplicateImportReorderedSystem();
+        break;
+      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
+      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
+        this.storageEventListenerForCategories(event.key);
+        break;
+      case GlobalConstants.CanExecutePasteLogic:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+            this.copiedItemList = data;
+          });
+          this.onPasteEventLogic(this.copiedItemList);
+        }
+        break;
+      case GlobalConstants.CopyCategoryReplaceDuplicate:
+        if(event.newValue === 'true' || event.newValue === 'false'){
+          this.executeCopyCategoryLogic(JSON.parse(event.newValue));
+        }
+        break;
+      case GlobalConstants.CopyCategoryIsHangerSetUp:
+        if(event.newValue === 'true' || event.newValue === 'false'){
+          this.isHangerSetUp = JSON.parse(event.newValue);
+          this.checkForDuplicateItemsForCopyCategory();
+        }
+        break;
     }
   }
 
-  public storageEventListenerForCategories(key: string): void {
+  //#region Category operations
+
+  /**
+   * Handles storage events for category options
+   * @param key - key to identify the storage event
+   */
+  private storageEventListenerForCategories(key: string): void {
     this.sourceState = this.sysqueStateService.getManageSrcState();
     let categoryList: TabDescription[];
-    let currentCategory = this.state.selectedCategory;
     this.categoryList$.subscribe((categories) => {
       categoryList = categories;
     });
     this.retrieveCategories(this.state.selectedSystem);
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
-      this.state.selectedCategory = currentCategory;
-    } else if (
-      key === GlobalConstants.CATEGORY_RENAMED_SUCCESS &&
-      this.state.selectedSystem === this.sourceState.selectedSystem
-    ) {
-      for (let i = 0; i < categoryList.length; i++) {
-        if (
-          categoryList[i].tabName !== this.state.categoryList[i].tabName &&
-          categoryList[i].tabName === this.state.selectedCategory
-        ) {
-          this.state.selectedCategory = this.state.categoryList[i].tabName;
+      this.storageEventCreateCategory();
+    } else if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+      this.storageEventRenameCategory(categoryList);
+    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
+      this.storageEventDeleteCategory();
+    }
+    
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
+  }
+
+  /**
+   * Handles storage event for category creation
+   */
+  private storageEventCreateCategory(): void {
+    // When a new category is created, the selected category should remain the same
+    const currentCategory = this.state.selectedCategory;
+    this.state.selectedCategory = currentCategory;
+  }
+
+  /**
+   * Handles storage event for category renaming
+   */
+  private storageEventRenameCategory(categoryList: TabDescription[]): void {
+    // When a category is renamed, the selected category should be updated
+    if(this.state.selectedSystem !== this.sourceState.selectedSystem){
+      return;
+    }
+
+    // If source system is the same as the destination system
+    // Check if the selected category in destination is the same as the renamed category in source
+    // If it is, update the selected category in destination with the renamed category
+    for (let i = 0; i < categoryList.length; i++) {
+      if (
+        categoryList[i].tabName !== this.state.categoryList[i].tabName &&
+        categoryList[i].tabName === this.state.selectedCategory
+      ) {
+        this.state.selectedCategory = this.state.categoryList[i].tabName;
+        break;
+      }
+    }
+  }
+
+  /**
+   * Handles storage event for category deletion
+   */
+  private storageEventDeleteCategory(): void {
+    // When a category is deleted, the selected category should be the first one
+    if(this.state.selectedSystem !== this.sourceState.selectedSystem){
+      return;
+    }
+
+    // If source system is the same as the destination system
+    // The selected category should be the first one
+    this.state.selectedCategory = this.state.categoryList[0].tabName;
+  }
+
+  //#endregion
+
+  //#region Systems operations
+
+  /**
+   * Handle the events for Rename System
+   */
+  private storageEventRenameSystem(): void {
+    let systemsList: SystemInfo[] = [];
+    this.systemInfo$.subscribe((response) => {
+      systemsList = response;
+    });
+
+    this.updateSystemsList();
+
+    if(this.getSystemsNameList().includes(this.state.selectedSystem)){
+      return;
+    }
+
+    // If the renamed system is the selected system in destination
+    // Select the renamed system
+    // Otherwise, let the selected system be the same
+    for (let index = 0; index < systemsList.length; index++) {
+      if (systemsList[index].name !== this.state.systemList[index].name) {
+        this.state.selectedSystem = this.state.systemList[index].name;
+        break;
+      }
+    }
+
+    // Update the state
+    this.onValueChanged({
+      value: this.state.selectedSystem,
+    });
+  }
+
+  /**
+   * Handle the events for Delete System
+   */
+  private storageEventDeleteSystem(): void {
+    let systemsList: SystemInfo[] = [];
+    this.systemInfo$.subscribe((response) => {
+      systemsList = response;
+    });
+
+    this.updateSystemsList();
+
+    if(this.getSystemsNameList().includes(this.state.selectedSystem)){
+      return;
+    }
+
+    // Select the first system in the list if the deleted system was the first one
+    // Otherwise, select the system that was before the deleted one
+    if (systemsList[0].name !== this.state.systemList[0].name) {
+      this.state.selectedSystem = this.state.systemList[0].name;
+    } else {
+      for (let index = 1; index < systemsList.length; index++) {
+        if (systemsList[index].name !== this.state.systemList[index].name) {
+          this.state.selectedSystem = this.state.systemList[index - 1].name;
           break;
         }
       }
-    } else if (
-      key === GlobalConstants.CATEGORY_DELETED_SUCCESS &&
-      this.state.selectedSystem === this.sourceState.selectedSystem
-    ) {
-      this.state.selectedCategory = this.state.categoryList[0].tabName;
     }
-    this.systemInfo$.forEach((systemList) => {
-      this.state.systemList = systemList;
+
+    // Update the state
+    this.onValueChanged({
+      value: this.state.selectedSystem,
     });
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
-    this.cd.detectChanges();
   }
+
+  /**
+   * Handle the events for Duplicate System, Import Systems and Reordered Systems
+   */
+  private storageEventDuplicateImportReorderedSystem(): void {
+    const systemSelected = this.state.selectedSystem;
+
+    this.updateSystemsList();
+
+    this.state.selectedSystem = systemSelected;
+  }
+
+  /**
+   * This method updates the systems list in the state
+   */
+  private updateSystemsList(): void {
+    this.facade.updateSystemList();
+    this.systemInfo$ = this.facade.selectSystems();
+    this.systemInfo$.subscribe((response) => {
+      this.state.systemList = response;
+    });
+  }
+
+  /**
+   * This method returns the list of system names
+   * @returns - List of system names
+   */
+  private getSystemsNameList(): string[] {
+    let systemsList: string[] = [];
+    this.systemInfo$.subscribe((response) => {
+      systemsList = response.map((system) => system.name);
+    });
+    return systemsList;
+  }
+
+  //#endregion
 
   public updateState(): void {
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);

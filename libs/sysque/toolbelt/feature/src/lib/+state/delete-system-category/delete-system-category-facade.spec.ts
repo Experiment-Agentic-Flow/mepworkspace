@@ -119,11 +119,4 @@ describe('DeleteSystemFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [categoryName, systemName]);
     expect(result).toBe(CategoryOptionsReturnCodes.Success);
   });
-
-  it('should dispatch show window when is called', () => {
-    backendService.onShowWindow = jest.fn();
-    const spy = jest.spyOn(backendService, 'onShowWindow');
-    facade.showWindow();
-    expect(spy).toHaveBeenCalled();
-  });
 });

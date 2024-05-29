@@ -553,20 +553,18 @@ export class SystemPanelFrameComponent implements OnInit {
         this.showAddFittingBtn = null;
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        this.storageEventCreateSystem();
+        break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        this.storageEventDeleteSystem();
+        break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        this.facade.updateSystemList();
-        this.stateSystemInfo$ = this.facade.selectSystems();
-        this.stateSystemInfo$.subscribe((response) => {
-          this.dockedState.systemList = response;
-          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-        });
-        if (event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-          this.categoryList$ = of([]);
-          this.fittingsList$ = of([]);
-          this.stateCategoryList$ = of([]);
-          this.fittingsList = [];
-        }
+        this.storageEventRenameSystem();
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
+      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+        this.storageEventDuplicateImportReorderedSystem();
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
@@ -594,10 +592,107 @@ export class SystemPanelFrameComponent implements OnInit {
           });
           this.onPasteEventLogic(this.copiedItemList);
         }
+        break;
       default:
         console.log('Unhandled storage event key:', event.key);
     }
   }
+
+  //#region Systems operations
+
+  /**
+   * Handle the events for Create System
+   */
+  private storageEventCreateSystem(): void {
+    this.updateSystemsList();
+
+    // Select the newly created system
+    this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
+
+    // Update the state
+    this.onValueChanged({
+      value: this.dockedState.selectedSystem,
+    });
+  }
+
+  /**
+   * Handle the events for Rename System
+   */
+  private storageEventRenameSystem(): void {
+    let systemsList: SystemInfo[] = [];
+    this.stateSystemInfo$.subscribe((response) => {
+      systemsList = response;
+    });
+    this.updateSystemsList();
+
+    // Select the renamed system
+    for (let index = 0; index < systemsList.length; index++) {
+      if (systemsList[index].name !== this.dockedState.systemList[index].name) {
+        this.dockedState.selectedSystem = this.dockedState.systemList[index].name;
+        break;
+      }
+    }
+
+    // Update the state
+    this.onValueChanged({
+      value: this.dockedState.selectedSystem,
+    });
+  }
+
+  /**
+   * Handle the events for Delete System
+   */
+  private storageEventDeleteSystem(): void {
+    let systemsList: SystemInfo[] = [];
+    this.stateSystemInfo$.subscribe((response) => {
+      systemsList = response;
+    });
+    this.updateSystemsList();
+
+    // Select the first system in the list if the deleted system was the first one
+    // Otherwise, select the system that was before the deleted one
+    if (systemsList[0].name !== this.dockedState.systemList[0].name) {
+      this.dockedState.selectedSystem = this.dockedState.systemList[0].name;
+    } else if(systemsList[systemsList.length - 1] !== this.dockedState.systemList[this.dockedState.systemList.length - 1]){
+      this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
+    }else {
+      for (let index = 1; index < systemsList.length; index++) {
+        if (systemsList[index].name !== this.dockedState.systemList[index].name) {
+          this.dockedState.selectedSystem = this.dockedState.systemList[index - 1].name;
+          break;
+        }
+      }
+    }
+
+    // Update the state
+    this.onValueChanged({
+      value: this.dockedState.selectedSystem,
+    });
+  }
+
+  /**
+   * Handle the events for Duplicate System, Import Systems and Reordered Systems
+   */
+  private storageEventDuplicateImportReorderedSystem(): void {
+    const systemSelected = this.dockedState.selectedSystem;
+
+    this.updateSystemsList();
+
+    this.dockedState.selectedSystem = systemSelected;
+  }
+
+  /**
+   * This method updates the systems list in the state
+   */
+  private updateSystemsList(): void {
+    this.facade.updateSystemList();
+    this.stateSystemInfo$ = this.facade.selectSystems();
+    this.stateSystemInfo$.subscribe((response) => {
+      this.dockedState.systemList = response;
+    });
+  }
+
+  //#endregion
 
   public showAlertWindow(event: StorageEvent): void {
     const response = JSON.parse(event.newValue);
@@ -733,7 +828,7 @@ export class SystemPanelFrameComponent implements OnInit {
     }
   }
 
- public validatePasteScenario(): boolean {
+  public validatePasteScenario(): boolean {
     const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
     const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
     if (this.destSelectedSystem === this.srcSelectedSystem) {
@@ -764,12 +859,8 @@ export class SystemPanelFrameComponent implements OnInit {
       }
     });
     if (result) {
-      const isSrcClearance = this.dockedState.systemList.find(
-        (x) => x.name === this.srcSelectedSystem
-      )?.isClearance;
-      const isDestClearance = this.dockedState.systemList.find(
-        (x) => x.name === this.destSelectedSystem
-      )?.isClearance;
+      const isSrcClearance = this.dockedState.systemList.find((x) => x.name === this.srcSelectedSystem)?.isClearance;
+      const isDestClearance = this.dockedState.systemList.find((x) => x.name === this.destSelectedSystem)?.isClearance;
       const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;

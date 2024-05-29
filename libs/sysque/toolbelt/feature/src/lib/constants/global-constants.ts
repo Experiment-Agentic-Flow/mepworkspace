@@ -56,7 +56,8 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
+  public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -277,8 +278,7 @@ export class GlobalConstants {
   public static ACCESORIES_TAB = "Please add content to 'Accessories' tab";
   public static CONDUIT_FIELD_FAB_TAB = "Please add content to 'Conduit/FieldFab' tab";
   public static LADDER_CABLE_TRAY_TAB = "Please add content to 'Ladder Cable Tray' tab";
-  public static CLEARANCE_FITTINGS =
-    'Clearance and non-Clearance type fittings/tray cannot be in the same system';
+  public static CLEARANCE_FITTINGS = 'Clearance and non-Clearance type fittings/tray cannot be in the same system';
   public static CHANNEL_CABLE_TRAY = "Please add content to 'Channel Cable Tray' tab";
   public static WIRE_MESH_CABLE_TRAY = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
   public static FAMILY_NOT_FOUND = 'Family not found';
@@ -307,8 +307,6 @@ export class GlobalConstants {
   public static SystemName = 'System Name';
   public static System = 'System';
   public static Category = 'Category';
-  public static CreateCategoryRequestName = 'CreateCategory';
-  public static RenameCategoryRequestName = 'RenameCategory';
 
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
@@ -386,8 +384,6 @@ export class GlobalConstants {
   public static OnSystemManagerItemClick = 'OnSystemManagerItemClick';
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
-  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static ReadParametersFromDocument = 'ReadParametersFromDocument';
   public static OnModifyMenuItemClick = 'OnModifyMenuItemClick';
   public static ImportExcelClick = 'ImportExcelClick';
@@ -398,12 +394,12 @@ export class GlobalConstants {
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
   public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
-  public static CreateSystemRequest = 'CreateSystem';
-    public static RenameSystemRequest = 'RenameSystem';
-    public static DeleteSystemRequest = 'DeleteSystem';
-    public static CreateCategoryRequest = 'CreateCategory';
-    public static RenameCategoryRequest = 'RenameCategory';
-    public static DeleteCategoryRequest = 'DeleteCategory';
+  public static CreateSystemRequestName = 'CreateSystem';
+  public static RenameSystemRequestName = 'RenameSystem';
+  public static DeleteSystemRequestName = 'DeleteSystem';
+  public static CreateCategoryRequestName = 'CreateCategory';
+  public static RenameCategoryRequestName = 'RenameCategory';
+  public static DeleteCategoryRequestName = 'DeleteCategory';
 
   //general Keys
   public static ConduitId = 'ConduitId';
@@ -510,8 +506,7 @@ export class GlobalConstants {
   public static TitleForDefaultPosition = 'Setting default position';
   public static BodyForUnavailableDefaultPosition = ' not available to set Default Position.';
   public static BodyForNoSystemDef = 'No SystemDef available.';
-  public static BodyForErrorDefaultPosition =
-    'Error encountered while setting default position. Please try again.';
+  public static BodyForErrorDefaultPosition = 'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition = 'Error encountered while disable/enable. Please try again.';
   public static ProcessEnabledStop = 'To resume, toggle "Processing Enabled" in your Toolbelt';
@@ -519,7 +514,8 @@ export class GlobalConstants {
   public static AssemblySelected =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure = 'Please select proper structure for rotation.';
-  public static RotateElementInvalidSelection = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static RotateElementInvalidSelection =
+    'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
 
   //#region Keys for download missing/unreferenced families messages
@@ -579,8 +575,7 @@ export class GlobalConstants {
 
   //Keys for messages for copy fitting in manage mode
   public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
-  public static BothSelectedSystemSame =
-    'Fittings are copied from selected system. Please paste in another system.';
+  public static BothSelectedSystemSame = 'Fittings are copied from selected system. Please paste in another system.';
   public static ClearanceSystemTypeMisMatch =
     'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
   public static DoReplaceExistingItem = "'already exists. Do you want to replace?";

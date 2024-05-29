@@ -50,20 +50,15 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
     component = fixture.componentInstance;
+    component.componentTitle = 'Create System';
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
     component.data = data;
     fixture.detectChanges();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
-    component = fixture.componentInstance;
-    component.componentTitle = 'Create System';
-    const data = new SystemOptions();
-    data.buttonLabel = buttonLabel;
-    component.data = data;
-    fixture.detectChanges();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create the component', () => {
@@ -208,7 +203,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should call notifyForUpdateSystemList when response is Succes for Create', () => {
     // Arrange
-    component.data.buttonLabel = GlobalConstants.Create;
+    component.data.buttonLabel = 'Create';
     const spy = jest.spyOn(systemFacade, 'requestSystemOptions').mockReturnValue(of(SystemOptionsReturnCodes.Success));
     component.selectedCategory = 'Test Category';
     jest.spyOn(component, 'notifyForUpdateSystemList');
@@ -247,7 +242,11 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.requestSystemOptions();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.CreateSystemRequest, component.systemOrCategoryName, component.selectedCategory);
+    expect(spy).toHaveBeenCalledWith(
+      GlobalConstants.CreateSystemRequestName,
+      component.systemOrCategoryName,
+      component.selectedCategory
+    );
   });
 
   it('should call sendRequest with correct parameters when buttonLabel is "Apply"', () => {
@@ -262,7 +261,12 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.requestSystemOptions();
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.RenameSystemRequest, component.systemOrCategoryName, component.selectedCategory, component.oldSystemName);
+    expect(spy).toHaveBeenCalledWith(
+      GlobalConstants.RenameSystemRequestName,
+      component.systemOrCategoryName,
+      component.selectedCategory,
+      component.oldSystemName
+    );
   });
 
   it('should validate apply button and set disabled to true when selectedCategory is found in categories', () => {

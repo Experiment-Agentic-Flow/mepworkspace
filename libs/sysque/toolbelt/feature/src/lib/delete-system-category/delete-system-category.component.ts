@@ -100,7 +100,7 @@ export class DeleteSystemCategoryComponent {
 
   public deleteSystem(): void {
     this.result = this.deleteSystemCategoryFacade.deleteSystem(
-      GlobalConstants.DeleteSystemRequest,
+      GlobalConstants.DeleteSystemRequestName,
       this.data.msgSystemCategorymName
     );
     if (this.result != null) {
@@ -113,7 +113,7 @@ export class DeleteSystemCategoryComponent {
 
   public deleteCategory(): void {
     const result = this.deleteSystemCategoryFacade.deleteCategory(
-      GlobalConstants.DeleteCategoryRequest,
+      GlobalConstants.DeleteCategoryRequestName,
       this.data.msgSystemCategorymName,
       this.systemName
     );
