@@ -53,7 +53,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   public defaultCategory: string;
   public menuItems: any[];
   public categoryMenuItems: any[];
-  public destinationMenuItems: any[] = [{ text: 'Paste' }];
+  public destinationMenuItems: any[] = [{ text: GlobalConstants.Paste }];
   public isContextMenuVisible: boolean = this.system != '';
   public fittingsList: Item[];
   public tooltipItems: TooltipItem[] = [];
@@ -95,7 +95,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
+      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
     ];
     this.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
@@ -103,7 +103,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
         label: GlobalConstants.RenameCategory,
         disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
       },
-      { label: GlobalConstants.RemoveCategory, disabled: this.defaultCategory === '' },
+      {
+        label: GlobalConstants.DeleteCategory,
+        disabled: this.electricalCategoryNames.includes(this.state.selectedCategory.toLocaleLowerCase()),
+      },
       { divider: true, disabled: true },
       { label: GlobalConstants.CopyCategoryToSystem, disabled: this.defaultCategory === '' },
     ];
@@ -162,6 +165,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
       this.state.selectedCategory.toLocaleLowerCase()
     );
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
+    this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
   }
@@ -232,6 +238,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
+    this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
     this.updateState();
   }
 
@@ -260,10 +269,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
         );
         break;
 
-      case GlobalConstants.RemoveSystem:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+      case GlobalConstants.DeleteSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+          GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -285,10 +294,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
           sysquePopupConfig.height
         );
         break;
-      case GlobalConstants.RemoveCategory:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+      case GlobalConstants.DeleteCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_CATEGORY_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+          GlobalConstants.DELETE_CATEGORY_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -316,7 +325,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
       GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
-    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      GlobalConstants.CATEGORY_DELETED_SUCCESS,
+    ];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
 
@@ -355,17 +368,20 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.retrieveCategories(this.state.selectedSystem);
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
       this.state.selectedCategory = currentCategory;
-    }
-    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+    } else if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       for (let i = 0; i < categoryList.length; i++) {
         if (categoryList[i].tabName !== this.state.categoryList[i].tabName) {
           this.state.selectedCategory = this.state.categoryList[i].tabName;
           break;
         }
       }
+    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
+      this.state.selectedCategory = this.state.categoryList[0].tabName;
     }
     this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
+    this.systemInfo$.forEach((systemList) => {
+      this.state.systemList = systemList;
+    });
     this.cd.detectChanges();
   }
 

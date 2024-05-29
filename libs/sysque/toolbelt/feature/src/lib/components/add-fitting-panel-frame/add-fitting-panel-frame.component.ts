@@ -14,7 +14,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
@@ -27,7 +27,7 @@ import { TooltipItem } from '../../../../../data-access/src/lib/domain/tooltip-i
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import {
   ADD_FITTING_PANEL_FRAME_FACADE_TOKEN,
-  IAddFittingPanelFrameFacade
+  IAddFittingPanelFrameFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-panel-frame-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
@@ -122,7 +122,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-      { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
+      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
     ];
 
     this.categoryMenuItems = [
@@ -131,7 +131,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         label: GlobalConstants.RenameCategory,
         disabled: this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase()),
       },
-      { label: GlobalConstants.RemoveCategory, disabled: this.selectedCategory === '' },
+      {
+        label: GlobalConstants.DeleteCategory,
+        disabled: this.electricalCategoryNames.includes(this.addFittingState.selectedCategory.toLocaleLowerCase()),
+      },
     ];
 
     // Emit changes
@@ -151,6 +154,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.addFittingState.selectedCategory.toLocaleLowerCase()
+    );
+    this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
     );
 
@@ -232,6 +238,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.fittingsList$ = of(result);
     this.sysqueStateService.updateProperty('selectedCategory', e.value);
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.addFittingState.selectedCategory.toLocaleLowerCase()
+    );
+    this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
     );
     this.updateState();
@@ -438,10 +447,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         );
         break;
 
-      case GlobalConstants.RemoveSystem:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+      case GlobalConstants.DeleteSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+          GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -464,10 +473,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           sysquePopupConfig.height
         );
         break;
-      case GlobalConstants.RemoveCategory:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+      case GlobalConstants.DeleteCategory:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_CATEGORY_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+          GlobalConstants.DELETE_CATEGORY_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -514,7 +523,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
-    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      GlobalConstants.CATEGORY_DELETED_SUCCESS,
+    ];
 
     if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const data = JSON.parse(event.newValue);
@@ -549,7 +562,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     }
   }
 
-  storageEventListenerForCategories(key: string): void {
+  private storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
     const currentCategory = this.addFittingState.selectedCategory;
     this.categoryList$.subscribe((categories) => {
@@ -558,15 +571,19 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.retrieveCategories(this.addFittingState.selectedSystem);
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
       this.addFittingState.selectedCategory = currentCategory;
-    }
-    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+    } else if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       for (let i = 0; i < categoryList.length; i++) {
         if (categoryList[i].tabName !== this.addFittingState.categoryList[i].tabName) {
           this.addFittingState.selectedCategory = this.addFittingState.categoryList[i].tabName;
           break;
         }
       }
+    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
+      this.addFittingState.selectedCategory = this.addFittingState.categoryList[0].tabName;
     }
+    this.systemInfo$.forEach((systemList) => {
+      this.addFittingState.systemList = systemList;
+    });
     this.onCategoryChanged({
       value: this.addFittingState.selectedCategory,
       event: 'event from storage event listener',

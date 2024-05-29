@@ -236,9 +236,9 @@ export class SystemManagerComponent implements OnInit {
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
     this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
+      this.getDialogRoute(GlobalConstants.DELETE_SYSTEM_NAME_DIALOG),
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
