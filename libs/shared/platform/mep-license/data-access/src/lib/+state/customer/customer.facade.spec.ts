@@ -66,7 +66,7 @@ describe('CustomerFacade', () => {
   });
 
   it('allCustomer$ should return the loaded list when there are customers in the store', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === customerQuery.getAllCustomer) {
         return of([createCustomer('AAA')]);
       }
@@ -86,34 +86,34 @@ describe('CustomerFacade', () => {
   });
 
   it('loadCustomers() should dispatch a LoadCustomers', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     facade = new CustomerFacade(store);
     facade.loadCustomers();
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(CustomerActions.LoadCustomers());
   });
 
   it('loadCustomersToSelect() should dispatch a LoadCustomersToSelect', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
     facade = new CustomerFacade(store);
     facade.loadCustomersToSelect();
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(CustomerActions.LoadCustomersToSelect());
   });
 
   it('selectCustomer() should dispatch a loadLicense action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
     const customerId = 'CUSTOMER_ID_1';
     const licenseType = 1;
 
     facade = new CustomerFacade(store);
     facade.selectCustomer(customerId, licenseType);
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(LicenseActions.loadLicense({ customerId, licenseType }));
   });
 });
