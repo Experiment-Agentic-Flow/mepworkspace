@@ -57,6 +57,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   order: OrderResponse;
   isOrdered: boolean;
+  isDraft: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -910,6 +911,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private checkStatus(order: OrderResponse) {
     this.isOrdered = order.status.value === OrderStatusEnum.Ordered;
+    this.isDraft = order.status.value === OrderStatusEnum.Draft;
     this.isChangePending = order.status.value === OrderStatusEnum.ChangesPending;
   }
 
