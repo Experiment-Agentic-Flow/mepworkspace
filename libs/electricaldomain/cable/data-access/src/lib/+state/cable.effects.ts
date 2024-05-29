@@ -234,7 +234,7 @@ setSeparateCpc$ = createEffect(() =>
     switchMap(
       ([[action,cpc], cpcOpts]) => {
         if(cpc !== undefined && cpc!.integralConductor !== undefined && cpcOpts!.integralConductor!.isUsed.available){
-          cpc.integralConductor.isUsed = !cpc?.separateConductor?.isUsed;          
+          cpc.integralConductor.isUsed = cpc.integralConductor.isUsed ? false : cpc.integralConductor.isUsed;
         }
         return [CableActions.setCpc({cpc: cpc!})]
       }  
@@ -249,7 +249,7 @@ setIntegralCpc$ = createEffect(() =>
     switchMap(
       ([action,cpc]) => {
         if(cpc !== undefined && cpc.separateConductor !== undefined){
-          cpc.separateConductor.isUsed = !cpc?.integralConductor?.isUsed;
+          cpc.separateConductor.isUsed = cpc.separateConductor.isUsed ? false : cpc.separateConductor.isUsed;
         }
         return [CableActions.setCpc({cpc: cpc!})]
       }  
