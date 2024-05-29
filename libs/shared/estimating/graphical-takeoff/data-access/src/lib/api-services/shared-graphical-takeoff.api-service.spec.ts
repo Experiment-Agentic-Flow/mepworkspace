@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -40,6 +41,16 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
   });
 
+  it('activeTool$ should be activeCanvasService.activeTool$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.activeTool$).toBe(activeCanvasService.activeTool$);
+  });
+
+  it('loadedDrawingId$ should be activeCanvasService.loadedDrawingId$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.loadedDrawingId$).toBe(activeCanvasService.loadedDrawingId$);
+  });
+
   it('nextTakeoff should get activeCanvasService.nextTakeoff', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.nextTakeoff).toBe(activeCanvasService.nextTakeoff);
@@ -78,12 +89,52 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).toHaveBeenCalledWith(['group-id'], false);
   });
 
+  it('drawSearchResults should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    const resultsToDraw = { searchId: 'testID', matches: [] } as ResultsToDraw;
+    api.drawSearchResults(resultsToDraw);
+
+    expect(sharedGraphicalTakeoffFacade.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+  });
+
   it('activateAutoRenameDrawingTool should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
     api.activateAutoRenameDrawingTool();
 
     expect(sharedGraphicalTakeoffFacade.activateAutoRenameDrawingTool).toHaveBeenCalled();
+  });
+
+  it('activateAutoCountTool should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.activateAutoCountTool();
+
+    expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalled();
+  });
+
+  it('activateAutoCountTool should call facade with optional parameter', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    const secondarySearchArea = {
+      searchId: 'testID',
+      centerX: 0,
+      centerY: 0,
+      height: 0,
+      width: 0,
+      orientation: 0,
+    } as SecondarySearchArea;
+    api.activateAutoCountTool(secondarySearchArea);
+
+    expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalledWith(secondarySearchArea);
+  });
+
+  it('cancel should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    const isExternal = true;
+
+    api.cancelRun(isExternal);
+
+    expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(isExternal);
   });
 
   it('resetActiveTool should call facade', () => {

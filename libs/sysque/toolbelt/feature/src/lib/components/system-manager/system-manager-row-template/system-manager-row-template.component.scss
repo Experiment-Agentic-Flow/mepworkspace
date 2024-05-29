@@ -106,6 +106,8 @@
 .drag-icon {
   display: flex;
   padding-left: 20px;
+  cursor: move;
+  user-select: none;
 }
 
 .group-context-menu {
