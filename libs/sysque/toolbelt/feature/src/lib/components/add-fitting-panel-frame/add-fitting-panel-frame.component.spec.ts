@@ -23,6 +23,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -330,14 +331,14 @@ describe('AddFittingPanelFrameComponent', () => {
     );
   });
 
-  it('should handle "Remove Category" category context menu item', () => {
+  it('should handle "Delete Category" category context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_CATEGORY_NAME_DIALOG);
 
-    component.handleCategoryContextMenuItem(GlobalConstants.RemoveCategory);
+    component.handleCategoryContextMenuItem(GlobalConstants.DeleteCategory);
 
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
-      GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG,
+      GlobalConstants.DELETE_CATEGORY_NAME_DIALOG,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -378,12 +379,12 @@ describe('AddFittingPanelFrameComponent', () => {
     );
   });
 
-  it('should handle "Remove System" context menu item', () => {
+  it('should handle "Delete System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem(GlobalConstants.RemoveSystem);
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
+    component.handleContextMenuItem(GlobalConstants.DeleteSystem);
     expect(mockFacade.sendPopupRoutingAction).toHaveBeenCalledWith(
-      GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+      GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -402,7 +403,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
+      { label: GlobalConstants.DeleteCategory, disabled: false },
     ];
     const mockCopiedItems: PastedItemsInfo[] = [
       {
@@ -478,11 +479,23 @@ describe('AddFittingPanelFrameComponent', () => {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
       newValue: JSON.stringify({ test: 'test' }),
     });
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      }
+    ];
+    component.systemInfo$ = of(systemList);
     component.addFittingState.selectedCategory = 'test2';
     component.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
+      { label: GlobalConstants.DeleteCategory, disabled: false },
     ];
     jest.spyOn(component, 'storageEventListenerForCategories');
     jest.spyOn(mockFacade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
@@ -540,6 +553,18 @@ describe('AddFittingPanelFrameComponent', () => {
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      }
+    ];
+    component.systemInfo$ = of(systemList);
     component.addFittingState.selectedCategory = 'test1';
     component.addFittingState.categoryList = mockCategories;
     component.categoryList$ = of(component.addFittingState.categoryList);
@@ -560,6 +585,18 @@ describe('AddFittingPanelFrameComponent', () => {
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
 
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      }
+    ];
+    component.systemInfo$ = of(systemList);
     component.addFittingState.categoryList = mockCategories1;
     component.addFittingState.selectedCategory = 'category1';
     component.addFittingState.selectedSystem = 'system1';
@@ -571,6 +608,72 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(component.addFittingState.selectedCategory).toBe('category1');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
       value: 'category1',
+      event: 'event from storage event listener',
+    });
+  });
+
+  it('should handle CATEGORY_DELETED_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      }
+    ];
+    component.systemInfo$ = of(systemList);
+    component.addFittingState.categoryList = mockCategories;
+    component.addFittingState.selectedCategory = 'category1';
+    component.addFittingState.selectedSystem = 'system1';
+    component.categoryList$ = of(mockCategories);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+
+    expect(component.addFittingState.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({
+      value: 'test3',
+      event: 'event from storage event listener',
+    });
+  });
+
+  it('should handle CATEGORY_DELETED_SUCCESS', () => {
+    const mockCategories: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: 'test',
+        id: 'test',
+        inVisibility: 'test',
+        systemShape: 'test',
+        isHangerEnabled: true,
+        isClearance: true,
+      }
+    ];
+    component.systemInfo$ = of(systemList);
+    component.addFittingState.categoryList = mockCategories;
+    component.addFittingState.selectedCategory = 'category1';
+    component.addFittingState.selectedSystem = 'system1';
+    component.categoryList$ = of(mockCategories);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+
+    expect(component.addFittingState.selectedCategory).toBe('test3');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({
+      value: 'test3',
       event: 'event from storage event listener',
     });
   });
@@ -851,12 +954,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
-    ];
-    component.categoryMenuItems = [
-      { label: GlobalConstants.CreateCategory, disabled: false },
-      { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
+      { label: GlobalConstants.DeleteCategory, disabled: false },
     ];
     component.srcSelectedSystem = 'System1';
     component.destSelectedSystem = 'System2';
@@ -891,7 +989,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [
       { label: GlobalConstants.CreateCategory, disabled: false },
       { label: GlobalConstants.RenameCategory, disabled: false },
-      { label: GlobalConstants.RemoveCategory, disabled: false },
+      { label: GlobalConstants.DeleteCategory, disabled: false },
     ];
     const mockFittingsList = [item1, item2];
     const spy1 = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');

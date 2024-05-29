@@ -384,12 +384,12 @@ describe('ManageModeDestPanelFrameComponent', () => {
     );
   });
 
-  it('should handle "Remove System" context menu item', () => {
+  it('should handle "Delete System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
+    component.handleContextMenuItem('Delete System');
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
-      GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+      GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -736,7 +736,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     sourceState.selectedSystem = 'System1';
     destState.selectedCategory = 'Ladder Cable Tray';
     sourceState.selectedCategory = 'Ladder Cable Tray';
-    component.IsCopyCategory = true;
 
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
@@ -774,8 +773,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.IsCopyCategory = false;
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(facade, 'checkIfClearanceTypeMatchForBothSystems');
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
-
     const result = component.validatePasteScenario(destState, sourceState);
 
     expect(result).toBe(false);
@@ -797,6 +796,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.copiedItemInfo = new PastedItemsInfo();
     component.copiedItemInfo.category = 'Ladder Cable Tray';
     jest.spyOn(component, 'checkIfCustomContent').mockReturnValue('false');
+
 
     const result = component.validatePasteScenario(destState, sourceState);
 
@@ -997,6 +997,52 @@ describe('ManageModeDestPanelFrameComponent', () => {
     expect(component.state.selectedCategory).toBe('test2');
     expect(component.onCategoryChanged).toHaveBeenCalledWith({
       value: 'test2',
+      event: 'event from storage event listener',
+    });
+  });
+
+  it('should handle CATEGORY_DELETED_SUCCESS', () => {
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system test',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    jest.spyOn(component.facade, 'getManageModeSourceState').mockReturnValue(mockState);
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const mockCategories2: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    component.state.categoryList = mockCategories1;
+    component.state.selectedCategory = 'test2';
+    component.state.selectedSystem = 'system test';
+    component.categoryList$ = of(mockCategories1);
+    component.onCategoryChanged = jest.fn();
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+
+    expect(component.state.selectedCategory).toBe('test1');
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({
+      value: 'test1',
       event: 'event from storage event listener',
     });
   });

@@ -62,7 +62,7 @@ export class SystemPanelFrameComponent implements OnInit {
   public menuItems: any[] = [
     { label: GlobalConstants.CreateSystem, disabled: false },
     { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
-    { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
+    { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
   ];
   public isContextMenuVisible: boolean = this.system != '';
   public fittingsList: Item[];
@@ -521,10 +521,10 @@ export class SystemPanelFrameComponent implements OnInit {
         );
         break;
 
-      case GlobalConstants.RemoveSystem:
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+      case GlobalConstants.DeleteSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+          GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -570,6 +570,7 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
         this.retrieveCategories(this.dockedState.selectedSystem);
         this.onCategoryChanged({ value: this.dockedState.selectedCategory });
         break;

@@ -2,16 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { RemoveSystemCategoryFacade } from './remove-system-category-facade';
+import { DeleteSystemCategoryFacade } from './delete-system-category-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { BackendService } from '../../../../../utils/src';
+import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
 
-describe('RemoveSystemFacade', () => {
-  let facade: RemoveSystemCategoryFacade;
+describe('DeleteSystemFacade', () => {
+  let facade: DeleteSystemCategoryFacade;
   let localStorageService: LocalStorageService;
   let backendService: BackendService;
   let store: Store;
@@ -26,7 +27,7 @@ describe('RemoveSystemFacade', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        RemoveSystemCategoryFacade,
+        DeleteSystemCategoryFacade,
         {
           provide: LocalStorageService,
           useClass: localStorageService,
@@ -38,7 +39,7 @@ describe('RemoveSystemFacade', () => {
       ],
     });
 
-    facade = new RemoveSystemCategoryFacade(localStorageService, store, backendService);
+    facade = new DeleteSystemCategoryFacade(localStorageService, store, backendService);
   });
 
   it('should resize window', () => {
@@ -93,16 +94,36 @@ describe('RemoveSystemFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
   });
 
-  it('should remove system', (done) => {
-    const nameOfRequest = 'RemoveSystem';
+  it('should delete system', (done) => {
+    const nameOfRequest = 'DeleteSystem';
     const systemName = 'testSystem';
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
     const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(true));
 
-    facade.removeSystem(nameOfRequest, systemName).subscribe((result) => {
+    facade.deleteSystem(nameOfRequest, systemName).subscribe((result) => {
       expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [systemName]);
       expect(result).toBe(true);
       done();
     });
+  });
+
+  it('should delete category', () => {
+    const nameOfRequest = 'DeleteCategory';
+    const categoryName = 'testCategory';
+    const systemName = 'testSystem';
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(CategoryOptionsReturnCodes.Success);
+
+    const result = facade.deleteCategory(nameOfRequest, categoryName, systemName);
+    
+    expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [categoryName, systemName]);
+    expect(result).toBe(CategoryOptionsReturnCodes.Success);
+  });
+
+  it('should dispatch show window when is called', () => {
+    backendService.onShowWindow = jest.fn();
+    const spy = jest.spyOn(backendService, 'onShowWindow');
+    facade.showWindow();
+    expect(spy).toHaveBeenCalled();
   });
 });

@@ -455,9 +455,9 @@ describe('SystemPanelFrameComponent', () => {
     expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
   });
 
-  it('should handle context menu item for remove', () => {
+  it('should handle context menu item for delete', () => {
     const sendPopupRoutingActionSpy = jest.spyOn(facade, 'sendPopupRoutingAction');
-    component.handleContextMenuItem('Remove System');
+    component.handleContextMenuItem('Delete System');
     expect(sendPopupRoutingActionSpy).toHaveBeenCalled();
   });
 

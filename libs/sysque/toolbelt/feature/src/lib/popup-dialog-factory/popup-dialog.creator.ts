@@ -9,7 +9,7 @@ import { PanelDialog } from './dialogs/paneldata-dialog';
 import { PopupDialog } from './popup-dialog.interface';
 import { CreateSystemCategoryDialog } from './dialogs/create-system-category-dialog';
 import { RenameSystemCategoryDialog } from './dialogs/rename-system-category-dialog';
-import { RemoveSystemCategoryDialog } from './dialogs/remove-system-category-dialog';
+import { DeleteSystemCategoryDialog } from './dialogs/delete-system-category-dialog';
 import { ConfigurationLocationDialog } from './dialogs/configuration-location-dialog';
 import { PlaceCouplingDialog } from './dialogs/place-coupling-dialog';
 import { CovertSystemDialog } from './dialogs/convert-system-dialog';
@@ -62,11 +62,11 @@ export class RenameSystemCategoryDialogCreator extends PopupDialogCreator {
   }
 }
 
-//Create an instance for RemoveSystemCategoryDialog
-export class RemoveSystemCategoryDialogCreator extends PopupDialogCreator {
-  public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
-    return new RemoveSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
-  }
+//Create an instance for DeleteSystemCategoryDialog
+export class DeleteSystemCategoryDialogCreator extends PopupDialogCreator {
+    public createDialog(sysquePopupConfig: SysquePopupConfig, componentTitle?: string): PopupDialog {
+        return new DeleteSystemCategoryDialog().create(sysquePopupConfig, componentTitle);
+    }
 }
 
 //Create an instance for DuplicateSystemCategoryDialog

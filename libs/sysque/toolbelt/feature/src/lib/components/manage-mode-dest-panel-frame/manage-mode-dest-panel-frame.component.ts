@@ -54,9 +54,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
   public menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
+    { label: GlobalConstants.CreateSystem, disabled: false },
+    { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+    { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
   ];
   public isContextMenuVisible: boolean = this.system != '';
   public destinationMenuItems: any[] = [{ text: 'Paste' }];
@@ -103,9 +103,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       console.log(state);
     });
     this.menuItems = [
-      { label: 'Create System', disabled: false },
-      { label: 'Rename System', disabled: this.system === '' },
-      { label: 'Remove System', disabled: this.system === '' },
+      { label: GlobalConstants.CreateSystem, disabled: false },
+      { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+      { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
     ];
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
@@ -386,10 +386,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         );
         break;
 
-      case 'Remove System':
-        createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+      case GlobalConstants.DeleteSystem:
+        createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
-          GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+          GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
           sysquePopupConfig.width,
           sysquePopupConfig.height
         );
@@ -408,7 +408,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
-    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
+    const categoryActions = [
+      GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      GlobalConstants.CATEGORY_DELETED_SUCCESS,
+    ];
 
     const panelStates = [GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE];
 
@@ -467,8 +471,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.retrieveCategories(this.state.selectedSystem);
     if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
       this.state.selectedCategory = currentCategory;
-    }
-    if (
+    } else if (
       key === GlobalConstants.CATEGORY_RENAMED_SUCCESS &&
       this.state.selectedSystem === this.sourceState.selectedSystem
     ) {
@@ -481,7 +484,15 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
           break;
         }
       }
+    } else if (
+      key === GlobalConstants.CATEGORY_DELETED_SUCCESS &&
+      this.state.selectedSystem === this.sourceState.selectedSystem
+    ) {
+      this.state.selectedCategory = this.state.categoryList[0].tabName;
     }
+    this.systemInfo$.forEach((systemList) => {
+      this.state.systemList = systemList;
+    });
     this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
     this.cd.detectChanges();
   }

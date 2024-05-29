@@ -56,9 +56,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
-    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade
-  ) // private service: SysQueStateService
-  {}
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade // private service: SysQueStateService
+  ) {}
 
   public ngOnInit(): void {
     this.windowType =

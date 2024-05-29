@@ -31,7 +31,7 @@ import { RotateElementComponent } from './rotate-element/rotate-element.componen
 import { ElectricalToolbeltComponent } from './tool-belt/electrical-toolbelt.component';
 import { AppShellComponent } from './app-shell/app-shell.component';
 import { SysquePopupAdDirective } from './app-shell/sysque-popup-adDirective';
-import { RemoveSystemCategoryComponent } from './remove-system-category/remove-system-category.component';
+import { DeleteSystemCategoryComponent } from './delete-system-category/delete-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from './sysque-system-category-options/sysque-system-category-options.component';
 import { FormsModule } from '@angular/forms';
 import { AboutDialogComponent } from './components/workspace/about-dialog/about-dialog.component';
@@ -192,7 +192,7 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent,
-    RemoveSystemCategoryComponent,
+    DeleteSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
@@ -257,7 +257,7 @@ import { SysQueSharedUiModule } from '../../../../shared/ui/src/lib/sysque-share
     SystemManagerComponent,
     SystemManagerRowTemplateComponent,
     AddNewSpecificationComponent,
-    RemoveSystemCategoryComponent,
+    DeleteSystemCategoryComponent,
     SysqueSystemCategoryOptionsComponent,
     ProjectDataComponent,
     AssignProjectParameterValuesComponent,
