@@ -1,11 +1,11 @@
-<div class="address-details-wrapper" *transloco="let t; read: 'orders'">
+<div class="address-details-wrapper" *transloco="let t; read: 'orders'" [formGroup]="addressForm">
   <div class="left-wrapper">
     <div class="address-card">
       <div class="address-card-inner delivery-details">
         <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
         <div>{{ t('deliveryMethod') }}</div>
-        <mat-radio-group>
-          <mat-radio-button class="custom-radio-button" *ngFor="let method of deliveryMethods">
+        <mat-radio-group formControlName="deliveryMethod">
+          <mat-radio-button class="custom-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
             <span [id]="method">{{ t(method) }}</span>
           </mat-radio-button>
         </mat-radio-group>
