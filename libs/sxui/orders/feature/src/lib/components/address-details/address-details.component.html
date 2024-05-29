@@ -3,6 +3,15 @@
     <div class="address-card">
       <div class="address-card-inner delivery-details">
         <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
+        <div>{{ t('deliveryMethod') }}</div>
+        <mat-radio-group>
+          <mat-radio-button class="custom-radio-button">
+            <label>{{ t('delivery') }}</label>
+          </mat-radio-button>
+          <mat-radio-button class="custom-radio-button">
+            <label>{{ t('pickup') }}</label>
+          </mat-radio-button>
+        </mat-radio-group>
       </div>
     </div>
     <div class="address-card">

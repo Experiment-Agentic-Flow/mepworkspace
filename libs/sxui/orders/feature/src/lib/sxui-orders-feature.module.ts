@@ -51,6 +51,7 @@ import { SyncChangesComponent } from "./components/sync-changes-component/sync-c
 import { StepperComponent } from "./components/stepper/stepper.component";
 import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
 import { AddressDetailsComponent } from "./components/address-details/address-details.component";
+import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -109,7 +110,9 @@ export const ordersFeatureRoutes: Route[] = [
     SharedUserInterfaceMepLastEditModule,
     MatMenu,
     MatMenuItem,
-    MatMenuModule
+    MatMenuModule,
+    MatRadioButton,
+    MatRadioGroup
   ],
   declarations: [
     OrdersComponent,
