@@ -86,6 +86,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWorksharingSyncInProgress = false;
   public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
   public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
+  public worksharingDialogTitle = '';
+  public worksharingDialogBody = '';
   private readonly closed$ = new Subject<void>();
   
   //#endregion
@@ -436,11 +438,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setWorksharingSyncNecessary(value: boolean): void {
     if (value === true) {
-      this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
-      this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+      this.worksharingDialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
+      this.worksharingDialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
     } else if (value === false){
-      this.dialogTitle = '';
-      this.dialogBody = '';
+      this.worksharingDialogTitle = '';
+      this.worksharingDialogBody = '';
     }
 
     this.isWorksharingSyncNecessary = value;
@@ -449,11 +451,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
     if (value === true) {
-      this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
-      this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+      this.worksharingDialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
+      this.worksharingDialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
     } else if (value === false){
-      this.dialogTitle = '';
-      this.dialogBody = '';
+      this.worksharingDialogTitle = '';
+      this.worksharingDialogBody = '';
     }
 
     this.isDuplicateTypeNotFound = value;
