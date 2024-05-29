@@ -167,11 +167,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onCopyAllAnnotations() {
+    let versus = this.translocoService.translate(`sharedAnnotations.drawingCompare.vs`);
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       const overlay = this.getOverlay(
-        this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+        this.drawingCompareConfig.originalDrawing.name + versus + this.drawingCompareConfig.revisedDrawing.name
       );
       this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
     } else {
@@ -283,6 +284,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onSaveOverlay() {
+    let versus = this.translocoService.translate(`sharedAnnotation.drawingCompare.vs`);
+
     this.modalParameters = {
       title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
       label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
@@ -291,7 +294,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      input: this.drawingCompareConfig.originalDrawing.name + versus + this.drawingCompareConfig.revisedDrawing.name,
       existingOverlays$: this.stateService.drawingOverlays$,
     };
   }
