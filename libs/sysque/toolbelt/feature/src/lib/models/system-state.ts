@@ -1,3 +1,6 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
 import { CheckBoxConfig } from "libs/sysque/shared/ui/src/lib/models/check-box-config";
 
@@ -12,7 +15,6 @@ export class SystemState{
     selectedPanelName:string;
     ProjectName:string;
     selectedWireFillSpecification:string;
-    iscableTrayClearance=false;
     rotationRight:number;
     rotationLeft:number;
     rotationTop:number;
