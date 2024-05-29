@@ -40,14 +40,14 @@ describe('searchPropertyPipe', () => {
     it('should highlight the search text and sanitize the HTML', () => {
         spyOn(sanitizer, 'bypassSecurityTrustHtml').and.callThrough();
     
-        const property = 'This is a test string';
-        const searchText = 'test';
-        const expectedResult = `SafeHtml(This is a <span style='background-color:#337ab7;color:white'>test</span> string)`;
+        const property = 'This is a test string with special character (';
+        const searchText = '(';
+        const expectedResult = `SafeHtml(This is a test string with special character <span style='background-color:#337ab7;color:white'>(</span>)`;
     
         const result = pipe.transform(property, searchText);
         expect(result).toBe(expectedResult);
         expect(sanitizer.bypassSecurityTrustHtml).toHaveBeenCalledWith(
-          "This is a <span style='background-color:#337ab7;color:white'>test</span> string"
+          "This is a test string with special character <span style='background-color:#337ab7;color:white'>(</span>"
         );
       });
 })
