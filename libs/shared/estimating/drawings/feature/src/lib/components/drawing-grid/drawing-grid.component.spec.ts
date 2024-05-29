@@ -1946,25 +1946,40 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-  describe('toggleVersionDrawingModal', () => {
-    it('should show the Version Drawings modal', () => {
-      createComponent();
-      component.isVersionDrawingsModalVisible = false;
-
-      component.toggleVersionDrawingModal();
-
-      expect(component.isVersionDrawingsModalVisible).toEqual(true);
-    });
-
-    it('should NOT show the Version Drawings modal', () => {
+  describe('closeVersionDrawingsModal', () => {
+    it('should hide the Version Drawings modal', () => {
       createComponent();
       component.isVersionDrawingsModalVisible = true;
 
-      component.toggleVersionDrawingModal();
+      component.closeVersionDrawingsModal();
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
     });
   });
+
+  describe('continueToVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings modal and open the Link modal', () => {
+      createComponent();
+      component.isVersionDrawingsModalVisible = true;
+      component.isVersionDrawingsLinkModalVisible = false;
+
+      component.continueToVersionDrawingsLinkModal();
+
+      expect(component.isVersionDrawingsModalVisible).toEqual(false);
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
+    });
+  });
+
+  describe('closeVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings Link modal', () => {
+      createComponent();
+      component.isVersionDrawingsLinkModalVisible = true;
+
+      component.closeVersionDrawingsLinkModal();
+
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+    });
+  });  
 
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {
