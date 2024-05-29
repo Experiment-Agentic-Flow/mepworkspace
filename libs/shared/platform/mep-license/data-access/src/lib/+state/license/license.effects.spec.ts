@@ -110,7 +110,7 @@ describe('LicenseEffects', () => {
         licenseFacade.isEmsV4$ = of(isEmsv4);
 
         const licenseService = TestBed.inject(LicenseService);
-        const checkoutLicenseSpy = spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
+        const checkoutLicenseSpy = jest.spyOn(licenseService, 'checkoutLicense').mockReturnValue(of(testLicense));
 
         actions$ = hot('a', {
           a: LicenseActions.loadLicense(<any>{ customerId: expectedAccountId, licenseType: 'EmsNamed' }),
@@ -128,7 +128,8 @@ describe('LicenseEffects', () => {
           hot('a', { a: LicenseActions.loadLicenseSuccess({ license: testLicense }) })
         );
         expect(checkoutLicenseSpy).toHaveBeenCalledTimes(1);
-        expect(checkoutLicenseSpy).toHaveBeenCalledOnceWith(expectedLicenseOnCheckout, isEmsv4);
+        expect(checkoutLicenseSpy).toHaveBeenCalledTimes(1);
+        expect(checkoutLicenseSpy).toHaveBeenCalledWith(expectedLicenseOnCheckout, isEmsv4);
       });
     });
 
@@ -137,7 +138,7 @@ describe('LicenseEffects', () => {
 
       const restLicenseService = TestBed.inject(LicenseService);
       const error = 'error!';
-      spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, { error }));
+      jest.spyOn(restLicenseService, 'checkoutLicense').mockReturnValue(cold('#', {}, { error }));
       const effects = TestBed.inject(LicenseEffects);
 
       expect(effects.loadLicense$).toBeObservable(hot('a', { a: LicenseActions.loadLicenseFailure({ error: error }) }));
@@ -162,7 +163,7 @@ describe('LicenseEffects', () => {
           productSku: '',
         };
 
-        licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
+        licenseService.renewLicense = jest.fn().mockReturnValue(of(trimbleLicense));
 
         const expiryAboveThreshold = new Date();
         expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -185,7 +186,8 @@ describe('LicenseEffects', () => {
 
         expect(results[0]).toEqual(LicenseActions.renewLicenseSuccess({ license: trimbleLicense }));
         expect(subject.maxPooledLicenseRenewalLimit).toEqual(1);
-        expect(licenseService.renewLicense).toHaveBeenCalledOnceWith(expectedLicenseId, isEmsv4);
+        expect(licenseService.renewLicense).toHaveBeenCalledTimes(1);
+        expect(licenseService.renewLicense).toHaveBeenCalledWith(expectedLicenseId, isEmsv4);
       }));
     });
 
@@ -204,7 +206,7 @@ describe('LicenseEffects', () => {
         productSku: '',
       };
 
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
+      licenseService.renewLicense = jest.fn().mockReturnValue(of(trimbleLicense));
 
       const subject = TestBed.inject(LicenseEffects);
       subject.automaticPoolLicenseRefresh$.subscribe();
@@ -238,7 +240,7 @@ describe('LicenseEffects', () => {
         productSku: '',
       };
 
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of(trimbleLicense));
+      licenseService.renewLicense = jest.fn().mockReturnValue(of(trimbleLicense));
 
       const expiryAboveThreshold = new Date();
       expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
@@ -278,7 +280,7 @@ describe('LicenseEffects', () => {
 
       let refreshAttempts = 0;
       const licenseService = TestBed.inject(LicenseService);
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.callFake(() => {
+      licenseService.renewLicense = jest.fn().mockImplementation(() => {
         return throwError('license-refresh-failed').pipe(
           catchError((err) => {
             refreshAttempts++;
@@ -321,7 +323,7 @@ describe('LicenseEffects', () => {
         productSku: '',
       };
       const licenseService = TestBed.inject(LicenseService);
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.callFake(() => {
+      licenseService.renewLicense = jest.fn().mockImplementation(() => {
         return throwError({ error: 'license-refresh-failed' });
       });
 
@@ -353,7 +355,7 @@ describe('LicenseEffects', () => {
       };
 
       const licenseService = TestBed.inject(LicenseService);
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of({}));
+      licenseService.renewLicense = jest.fn().mockReturnValue(of({}));
 
       const subject = TestBed.inject(LicenseEffects);
       subject.automaticPoolLicenseRefresh$.subscribe();
@@ -384,7 +386,7 @@ describe('LicenseEffects', () => {
       };
 
       const licenseService = TestBed.inject(LicenseService);
-      licenseService.renewLicense = jasmine.createSpy('renewLicense').and.returnValue(of({}));
+      licenseService.renewLicense = jest.fn().mockReturnValue(of({}));
 
       const subject = TestBed.inject(LicenseEffects);
       subject.automaticPoolLicenseRefresh$.subscribe();
@@ -403,7 +405,9 @@ describe('LicenseEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const licenseEffects = TestBed.inject(LicenseEffects);
       const initialFlags = <any>['TruestEventLog'];
-      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
+      const mepFeatureServiceSpy = jest
+        .spyOn(mepFeatureService, 'requestFeatureFlags')
+        .mockReturnValue(of(initialFlags));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
       initialFlags.forEach(function (item) {
@@ -426,7 +430,7 @@ describe('LicenseEffects', () => {
 
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const error = 'error!';
-      spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, { error: error }));
+      jest.spyOn(mepFeatureService, 'requestFeatureFlags').mockReturnValue(cold('#', {}, { error: error }));
       expect(licenseEffects.loadFeatureFlags$).toBeObservable(
         hot('a', { a: LicenseActions.loadFeatureFlagsFailure({ error: error }) })
       );
@@ -438,7 +442,7 @@ describe('LicenseEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const licenseEffects = TestBed.inject(LicenseEffects);
       const flagsByGroup = <any>['TruEst_UKLicense'];
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
+      jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(of(flagsByGroup));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
       flagsByGroup.forEach(function (item) {
@@ -456,7 +460,7 @@ describe('LicenseEffects', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const licenseEffects = TestBed.inject(LicenseEffects);
       const error = 'error!';
-      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, { error: error }));
+      jest.spyOn(mepFeatureService, 'getFeatureFlagsByGroup').mockReturnValue(cold('#', {}, { error: error }));
 
       actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroup(<any>{}) });
 
@@ -470,7 +474,7 @@ describe('LicenseEffects', () => {
     it('should get feature flags for every group and combine them (flag is on if provided by at least one group)', () => {
       const region = 'US';
       const customerId = 'test-customer-id';
-      spyOn(featureFlagsService, 'getFeatureFlagsByGroup').and.callFake((group) => {
+      jest.spyOn(featureFlagsService, 'getFeatureFlagsByGroup').mockImplementation((group) => {
         if (group === region) {
           return of(['CommonFlag', 'RegionFlag']);
         }
@@ -503,20 +507,21 @@ describe('LicenseEffects', () => {
           url: '',
         });
         const licenseService = TestBed.inject(LicenseService);
-        const deleteLicenseSpy = spyOn(licenseService, 'deleteLicense').and.returnValue(of(httpResponse));
+        const deleteLicenseSpy = jest.spyOn(licenseService, 'deleteLicense').mockReturnValue(of(httpResponse));
         const expectedLicenseId = 'license_id_test';
 
         actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: expectedLicenseId }) });
         const effects = TestBed.inject(LicenseEffects);
 
         expect(effects.deleteLicense$).toBeObservable(hot('a', { a: LicenseActions.deleteLicenseSuccess() }));
-        expect(deleteLicenseSpy).toHaveBeenCalledOnceWith(expectedLicenseId, isEmsv4);
+        expect(deleteLicenseSpy).toHaveBeenCalledTimes(1);
+        expect(deleteLicenseSpy).toHaveBeenCalledWith(expectedLicenseId, isEmsv4);
       });
 
       it('should return deleteLicenseFailure when an error occurs in licenseService', () => {
         const licenseService = TestBed.inject(LicenseService);
         const error = 'error';
-        spyOn(licenseService, 'deleteLicense').and.returnValue(cold('#', {}, { error }));
+        jest.spyOn(licenseService, 'deleteLicense').mockReturnValue(cold('#', {}, { error }));
 
         actions$ = hot('a', { a: LicenseActions.deleteLicense({ licenseId: 'test' }) });
         const effects = TestBed.inject(LicenseEffects);

@@ -20,9 +20,9 @@ describe('AddProjectParameterComponent', () => {
       discipline: ['Common', 'Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'],
       common: ['Text', 'Integer', 'Number', 'Length', 'Area', 'Volume'],
       structural: ['Force', 'Linear Force', 'Area Force', 'Moment', 'Stress', 'Unit Weight'],
-      HVAC: ['Density', 'Friction', 'Power', 'Power Density', 'Pressure', 'Temperature', 'Velocity'],
+      hvac: ['Density', 'Friction', 'Power', 'Power Density', 'Pressure', 'Temperature', 'Velocity'],
       energy: ['Energy', 'Coefficient of Heat Transfer', 'Thermal Resistance', 'Thermal Mass', 'Thermal Conductivity'],
-      Electrical: [
+      electrical: [
         'Current',
         'Electrical Potential',
         'Frequency',
@@ -31,8 +31,8 @@ describe('AddProjectParameterComponent', () => {
         'Power',
         'Apparent Power',
       ],
-      Piping: ['Density', 'Flow', 'Friction', 'Pressure', 'Temperature'],
-      Infrastructure: ['Stationing'],
+      piping: ['Density', 'Flow', 'Friction', 'Pressure', 'Temperature'],
+      infrastructure: ['Stationing'],
     },
   };
   const mockParamCategory: ParamCategory[] = [
@@ -171,11 +171,11 @@ describe('AddProjectParameterComponent', () => {
     const disciplines = ['Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'];
     const expectedCategories = [
       mockProjectParametersData.projectParameterDataItems.structural,
-      mockProjectParametersData.projectParameterDataItems.HVAC,
+      mockProjectParametersData.projectParameterDataItems.hvac,
       mockProjectParametersData.projectParameterDataItems.energy,
-      mockProjectParametersData.projectParameterDataItems.Electrical,
-      mockProjectParametersData.projectParameterDataItems.Piping,
-      mockProjectParametersData.projectParameterDataItems.Infrastructure,
+      mockProjectParametersData.projectParameterDataItems.electrical,
+      mockProjectParametersData.projectParameterDataItems.piping,
+      mockProjectParametersData.projectParameterDataItems.infrastructure,
     ];
 
     // Act
@@ -274,7 +274,7 @@ describe('AddProjectParameterComponent', () => {
     // Assert
     expect(component.isProjectParameter).toBe(true);
   });
-  
+
   it('should reset the warning message and change dialog dimensions', () => {
     // Arrange
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');

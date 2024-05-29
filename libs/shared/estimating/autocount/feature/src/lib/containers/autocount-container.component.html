@@ -1,0 +1,88 @@
+<dx-popup
+  id="{{ autoCountSearchPatternPopupId }}"
+  [height]="'auto'"
+  [width]="'800px'"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
+  [visible]="
+    (autocountContextType$ | async) === AutocountContextType.DefiningPrimarySearch ||
+    (autocountContextType$ | async) === AutocountContextType.DefiningSecondarySearch ||
+    (autocountContextType$ | async) === AutocountContextType.EditingSearch
+  "
+  (onContentReady)="onContentReady($event)"
+  (onShown)="onAutocountSearchPopupShown()"
+>
+  <mep-autocount-search-popup (editSearchArea)="drawAutocountSearch($event)" (close)="closeContext()">
+  </mep-autocount-search-popup>
+</dx-popup>
+
+<dx-popup
+  id="{{ autoCountReviewInGridPopupId }}"
+  [visible]="(autocountContextType$ | async) === AutocountContextType.ReviewingInGrid"
+  [width]="'calc(100% - 56px)'"
+  [height]="'calc(100% - 128px)'"
+  [showTitle]="false"
+  [hideOnOutsideClick]="false"
+  (onContentReady)="onContentReady($event)"
+>
+  <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
+  <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
+  <mep-autocount-review-in-grid
+    (close)="closeContext()"
+    (defineSecondarySearchArea)="drawAutocountSearch($event)"
+  >
+  </mep-autocount-review-in-grid>
+</dx-popup>
+
+<dx-popup
+  *ngIf="(autocountContextType$ | async) === AutocountContextType.DefiningRepeatSearch"
+  id="{{ autoCountRepeatSearchPopupId }}"
+  [height]="'auto'"
+  [width]="'800px'"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
+  [visible]="true"
+  (onContentReady)="onContentReady($event)"
+>
+  <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
+</dx-popup>
+
+<mep-autocount-review-on-drawing-bottom-panel
+  id="autocountReviewOnDrawingBottomPanel"
+  [hidden]="(autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing"
+>
+</mep-autocount-review-on-drawing-bottom-panel>
+
+<mep-autocount-side-panel
+  [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
+  (autoCountPanelCancelled)="closeContext()"
+  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+  (newSearchClicked)="drawAutocountSearch()"
+  (repeatSearchClicked)="onRepeatSearchClicked()"
+>
+</mep-autocount-side-panel>
+
+<mep-snackbar
+  *ngIf="autoCountSnackbarConfig$ |async as autoCountSnackbarConfig"
+  (snackbarCancel)="autoCountSnackbarConfig.onCancel()"
+  [config]="autoCountSnackbarConfig.config"
+></mep-snackbar>
+
+<ng-container *ngIf="autoTakeoffReviewConfig$ | async as featureConfig">
+  <mep-feature-snackbar
+    *transloco="let t; read: 'automateTakeoff'"
+    [config]="featureConfig"
+    (snackbarCancel)="closeContext()"
+    (snackbarOk)="onAutoTakeoffReviewOpened()"
+  >
+    {{ t('toast.autoTakeoffReviewOnDrawingPart1') }}
+    <b>{{ autoTakeoffSearchResultsCount$ | async }} {{ t('toast.autoTakeoffReviewOnDrawingUM') }}</b>
+    {{ t('toast.autoTakeoffReviewOnDrawingPart2') }}
+  </mep-feature-snackbar>
+</ng-container>

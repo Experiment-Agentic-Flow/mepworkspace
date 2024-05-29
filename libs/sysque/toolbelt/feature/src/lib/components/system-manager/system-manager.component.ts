@@ -456,7 +456,7 @@ export class SystemManagerComponent implements OnInit {
     // Check if the export button is clicked for the first time
     if (!this.exportButtonClicked) {
       this.exportButtonClicked = true;
-      
+
       // All the systems will be unselected
       this.resetSelectedSystems();
 
@@ -494,16 +494,19 @@ export class SystemManagerComponent implements OnInit {
   public onCheckboxChange(event: Event): void {
     this.isChecked = (event.target as HTMLInputElement).checked;
 
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+
+    const updatedSystems = systems.map((system) => ({
+      ...system,
+      selected: this.isChecked,
+    }));
+
     // All systems will be selected or unselected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({
-          ...system,
-          selected: this.isChecked,
-        })))
-      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({
-          ...system,
-          selected: this.isChecked,
-        })));
+    if (this.allSystemsSelected) {
+      this.visibleInvisibleSystems = updatedSystems;
+    } else {
+      this.specificMenuSystems = updatedSystems;
+    }
   }
 
   /**
@@ -678,7 +681,7 @@ export class SystemManagerComponent implements OnInit {
         }
       });
     } else if (!this.allSystemsSelected && !this.exportButtonClicked) {
-      this.specificMenuSystems.find((system) => {
+      this.specificMenuSystems.forEach((system) => {
         if (system.index !== index) {
           // If the system is not the selected one, it will be unselected
           system.selected = false;
@@ -871,10 +874,16 @@ export class SystemManagerComponent implements OnInit {
    * Reset the selected systems to false
    */
   private resetSelectedSystems(): void {
+    const updatedSystems = this.allSystemsSelected
+      ? this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false }))
+      : this.specificMenuSystems.map((system) => ({ ...system, selected: false }));
+
     // All the systems will be unselected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false })))
-      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false })));
+    if (this.allSystemsSelected) {
+      this.visibleInvisibleSystems = updatedSystems;
+    } else {
+      this.specificMenuSystems = updatedSystems;
+    }
   }
 
   /**

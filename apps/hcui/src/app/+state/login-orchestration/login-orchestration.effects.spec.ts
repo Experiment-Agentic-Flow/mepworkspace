@@ -22,7 +22,6 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
@@ -287,19 +286,13 @@ describe('LoginOrchestrationEffects', () => {
       it(`should dispatch
             SendGainsightInfo,
             LoadFeatureFlagsByGroups,
-            UpdateCompanySettingsLoading and
-            createFolderStructure when have
-              FEA-MEP-CRAFTTABLE feature and have
-              correct region and industries`, () => {
+            UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         const trimbleLicense = {
-          features: ['FEA-MEP-CRAFTTABLE'],
           accountId: 'account-id',
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
-
-        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -311,56 +304,12 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abcd)', {
+          hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
             b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            d: AssembliesActions.createFolderStructure(),
           })
         );
-      });
-
-      [
-        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-      ].forEach((testCase) => {
-        it(`should dispatch
-          SendGainsightInfo,
-          LoadFeatureFlagsByGroups,
-          UpdateCompanySettingsLoading when
-          feature is ${testCase.feature} and
-          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const trimbleLicense = {
-            features: [testCase.feature],
-            accountId: 'account-id',
-          } as TrimbleLicense;
-          licenseFacade.license$ = of(trimbleLicense);
-
-          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
-            testCase.checkRegionWithIndustries
-          );
-
-          const payload = 'UK';
-          actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
-              applicationSettings: { region: payload } as ApplicationSettings,
-            }),
-          });
-
-          const subject = TestBed.inject(LoginOrchestrationEffects);
-
-          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-            hot('(abc)', {
-              a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
-                isApplicationSettingsPending: true,
-              }),
-            })
-          );
-        });
       });
     });
 
@@ -368,18 +317,13 @@ describe('LoginOrchestrationEffects', () => {
       it(`should dispatch
             SendGainsightInfo,
             LoadFeatureFlagsByGroups,
-            UpdateCompanySettingsLoading and
-            createFolderStructure when
-              feature is FEA-MEP-CRAFTTABLE and
-              have correct region and industries `, () => {
+            UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
         const trimbleLicense = {
-          features: ['FEA-MEP-CRAFTTABLE'],
           accountId: 'account-id',
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
-        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -391,56 +335,12 @@ describe('LoginOrchestrationEffects', () => {
         const subject = TestBed.inject(LoginOrchestrationEffects);
 
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-          hot('(abcd)', {
+          hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
             b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-            d: AssembliesActions.createFolderStructure(),
           })
         );
-      });
-
-      [
-        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
-      ].forEach((testCase) => {
-        it(`should dispatch
-          SendGainsightInfo,
-          LoadFeatureFlagsByGroups,
-          UpdateCompanySettingsLoading when
-            feature is ${testCase.feature} and
-            checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const trimbleLicense = {
-            features: [testCase.feature],
-            accountId: 'account-id',
-          } as TrimbleLicense;
-          licenseFacade.license$ = of(trimbleLicense);
-          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
-            testCase.checkRegionWithIndustries
-          );
-
-          const payload = 'UK';
-          actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({
-              applicationSettings: { region: payload } as ApplicationSettings,
-            }),
-          });
-
-          const subject = TestBed.inject(LoginOrchestrationEffects);
-
-          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-            hot('(abc)', {
-              a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
-                isApplicationSettingsPending: true,
-              }),
-            })
-          );
-        });
       });
     });
   });

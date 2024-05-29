@@ -10,9 +10,9 @@ export interface ProjectParameterData {
   discipline: string[];
   common: string[];
   structural: string[];
-  HVAC: string[];
+  hvac: string[];
   energy: string[];
-  Electrical: string[];
-  Piping: string[];
-  Infrastructure: string[];
+  electrical: string[];
+  piping: string[];
+  infrastructure: string[];
 }

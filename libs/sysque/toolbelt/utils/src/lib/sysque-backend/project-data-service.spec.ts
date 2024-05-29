@@ -177,11 +177,11 @@ describe('ProjectDataService', () => {
         discipline: ['Common', 'Infrastructure'],
         common: ['Text', 'Integer'],
         structural: ['Force', 'Linear Force'],
-        HVAC: ['Density', 'Friction'],
+        hvac: ['Density', 'Friction'],
         energy: ['Energy', 'Thermal Conductivity'],
-        Electrical: ['Current', 'Electrical Potential'],
-        Piping: ['Density', 'Flow', 'Friction', 'Pressure', 'Temperature'],
-        Infrastructure: ['Stationing'],
+        electrical: ['Current', 'Electrical Potential'],
+        piping: ['Density', 'Flow', 'Friction', 'Pressure', 'Temperature'],
+        infrastructure: ['Stationing'],
       },
     };
     jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockProjectParametersData);
