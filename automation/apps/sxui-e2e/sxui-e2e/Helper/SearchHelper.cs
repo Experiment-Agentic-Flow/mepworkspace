@@ -18,7 +18,7 @@ public class SearchHelper
     _toast = toast;
   }
 
-  public void EnterSearch(string data)
+  public void EnterSearchAndAddItem(string data)
   {
     _searchPage.WaitUntilSearchButtonIsVisible();
     _searchPage.EnterSearchData(data);
@@ -26,6 +26,14 @@ public class SearchHelper
     _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     _searchPage.ClickGridCheckBox(1);
     _searchPage.ClickAddItemButton();
+  }
+
+  public void SelectProjectAndBOM(string data)
+  {
+    _searchPage.WaitUntilProjectsDropDownBoxIsVisible();
+    _searchPage.EnterProject(data);
+    _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    _searchPage.SelectExistingBom(data);
   }
 
   public void WaitForBOMDetailPageToLoad()

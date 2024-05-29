@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
+import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyBuilderGuard', () => {
   let guard: AssemblyBuilderGuard;
@@ -27,14 +28,14 @@ describe('AssemblyBuilderGuard', () => {
   });
 
   describe('canActivate', () => {
-    it('should activate the route if creator is initialized', (done) => {
+    it('should activate the route if the selectedList is initialized', (done) => {
       const route: ActivatedRouteSnapshot = <any>{
         data: {
           assemblyBuilderGuard: { redirectTo: 'assemblies' },
         },
       };
 
-      assembliesFacade.isCreatorInitialized$ = of(true);
+      assembliesFacade.selectedList$ = of({id: '1'} as ContentList);
 
       guard.canActivate(route).subscribe((result) => {
         expect(result).toBe(true);
@@ -42,14 +43,14 @@ describe('AssemblyBuilderGuard', () => {
       });
     });
 
-    it('should navigate to redirect route if creator is NOT initialized', (done) => {
+    it('should navigate to redirect route if the selectedList is initialized', (done) => {
       const route: ActivatedRouteSnapshot = <any>{
         data: {
           assemblyBuilderGuard: { redirectTo: 'assemblies' },
         },
       };
 
-      assembliesFacade.isCreatorInitialized$ = of(false);
+      assembliesFacade.selectedList$ = of(undefined as ContentList);
 
       guard.canActivate(route).subscribe((result) => {
         let expected = router.parseUrl(`assemblies`);
@@ -57,7 +58,5 @@ describe('AssemblyBuilderGuard', () => {
         done();
       });
     });
-
-
   });
 });

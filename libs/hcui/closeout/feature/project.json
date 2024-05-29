@@ -18,7 +18,7 @@
         "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
         "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js",
         "stylePreprocessorOptions": {
-          "includePaths": ["apps/hcui/src/styles"]
+          "includePaths": ["apps/hcui/src/styles", "trimbleThemes"]
         }
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-closeout-feature"]

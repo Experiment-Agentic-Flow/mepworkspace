@@ -73,7 +73,7 @@ export const addProjectParameterData = {
     'Mass per Unit Area',
   ],
 
-  HVAC: [
+  hvac: [
     'Density',
     'Friction',
     'Power',
@@ -116,7 +116,7 @@ export const addProjectParameterData = {
     'Permeability',
   ],
 
-  Electrical: [
+  electrical: [
     'Current',
     'Electrical Potential',
     'Frequency',
@@ -139,7 +139,7 @@ export const addProjectParameterData = {
     'Temperature Difference',
   ],
 
-  Piping: [
+  piping: [
     'Density',
     'Flow',
     'Friction',
@@ -158,5 +158,5 @@ export const addProjectParameterData = {
     'Temperature Difference',
   ],
 
-  Infrastructure: ['Stationing']
+  infrastructure: ['Stationing']
 };

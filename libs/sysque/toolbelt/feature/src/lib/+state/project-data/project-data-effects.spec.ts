@@ -27,16 +27,15 @@ import { ProjectParameterDataItems } from '../../../../../../toolbelt/feature/sr
 describe('ProjectDataEffects', () => {
   let actions$: Observable<any>;
   let effects: ProjectDataEffects;
-  const paramCategory = <ParamCategory[]>[{ isChecked: false, name: 'test' }];
   const projectService = <ProjectDataService>{};
-  projectService.GetBuiltInGroupParameters = jest.fn(() =>
+  projectService.getBuiltInGroupParameters = jest.fn(() =>
     of([{ paramKey: '', paramValue: 'text1' }] as ProjectDataParamInfo[])
   );
-  projectService.GetDefinitionGroupParameters = jest.fn(() =>
+  projectService.getDefinitionGroupParameters = jest.fn(() =>
     of([{ paramKey: '', paramValue: 'text2' }] as ProjectDataParamInfo[])
   );
   projectService.getParamCategory = jest.fn(() => of([{ isChecked: false, name: 'test' }] as ParamCategory[]));
-  projectService.InitializeAddProjectParametersFromJson = jest.fn(() => of([{}] as ProjectParameterDataItems[]));
+  projectService.initializeAddProjectParametersFromJson = jest.fn(() => of([{}] as ProjectParameterDataItems[]));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -53,6 +52,7 @@ describe('ProjectDataEffects', () => {
 
     effects = TestBed.inject(ProjectDataEffects);
   });
+  
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });
@@ -75,7 +75,7 @@ describe('ProjectDataEffects', () => {
     const action = InitializeAddProjectParameters();
     const expectedAction = InitializeAddProjectParametersSuccess({ initialProjectParameterDataItems });
 
-    projectService.InitializeAddProjectParametersFromJson = jest.fn(() => of(initialProjectParameterDataItems));
+    projectService.initializeAddProjectParametersFromJson = jest.fn(() => of(initialProjectParameterDataItems));
 
     actions$ = of(action);
 
@@ -89,7 +89,7 @@ describe('ProjectDataEffects', () => {
     const action = GetBuiltInGroupParameters();
     const expectedAction = GetBuiltInGroupParametersSuccess({ projectDataParamInfo });
 
-    projectService.GetBuiltInGroupParameters = jest.fn(() => of(projectDataParamInfo));
+    projectService.getBuiltInGroupParameters = jest.fn(() => of(projectDataParamInfo));
 
     actions$ = of(action);
 
@@ -103,7 +103,7 @@ describe('ProjectDataEffects', () => {
     const action = GetDefinitionGroupParameters();
     const expectedAction = GetDefinitionGroupParametersSuccess({ projectDataParamInfo });
 
-    projectService.GetDefinitionGroupParameters = jest.fn(() => of(projectDataParamInfo));
+    projectService.getDefinitionGroupParameters = jest.fn(() => of(projectDataParamInfo));
 
     actions$ = of(action);
 

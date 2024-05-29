@@ -140,7 +140,7 @@ describe('MenuEstimatesConfig', () => {
   };
 
   const wbsFacadeStub: WbsFacade = <any>{
-    getCompanyCategories() { return of(companyCategories); },
+    getCompanyCategoriesWithoutTier() { return of(companyCategories); },
   };
 
   beforeEach(() => {
@@ -515,7 +515,7 @@ describe('MenuEstimatesConfig', () => {
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -645,7 +645,7 @@ describe('MenuEstimatesConfig', () => {
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{

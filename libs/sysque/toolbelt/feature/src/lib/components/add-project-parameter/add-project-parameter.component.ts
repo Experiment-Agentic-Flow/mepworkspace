@@ -86,15 +86,15 @@ export class AddProjectParameterComponent implements OnInit {
       case GlobalConstants.Structural:
         return this.parameterData[0].projectParameterDataItems.structural;
       case GlobalConstants.HVAC:
-        return this.parameterData[0].projectParameterDataItems.HVAC;
+        return this.parameterData[0].projectParameterDataItems.hvac;
       case GlobalConstants.Energy:
         return this.parameterData[0].projectParameterDataItems.energy;
       case GlobalConstants.Electrical:
-        return this.parameterData[0].projectParameterDataItems.Electrical;
+        return this.parameterData[0].projectParameterDataItems.electrical;
       case GlobalConstants.Piping:
-        return this.parameterData[0].projectParameterDataItems.Piping;
+        return this.parameterData[0].projectParameterDataItems.piping;
       case GlobalConstants.Infrastructure:
-        return this.parameterData[0].projectParameterDataItems.Infrastructure;
+        return this.parameterData[0].projectParameterDataItems.infrastructure;
     }
   }
 
