@@ -868,7 +868,7 @@ describe('CompareDrawingsComponent', () => {
 
         const expectedOverlay = {
           id: null,
-          name: 'Original_Drawing vs. Revised_drawing',
+          name: 'Original_Drawing' + component.versus + 'Revised_drawing',
           estimateId: 'Est_56789',
           initialDrawingId: 'orig_1234',
           initialDrawingPath: 'http://test_original_imagePath',
@@ -909,6 +909,7 @@ describe('CompareDrawingsComponent', () => {
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
             component.estimateId = 'Est_56789';
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.versus = `sharedAnnotation.drawingCompare.vs`;
             component.drawingCompareConfig = <any>{
               originalDrawing: {
                 id: 'orig_1234',
@@ -929,7 +930,7 @@ describe('CompareDrawingsComponent', () => {
 
             const expectedOverlay = {
               id: null,
-              name: 'Original_Drawing vs. Revised_drawing',
+              name: 'Original_Drawing' + component.versus + 'Revised_drawing',
               estimateId: 'Est_56789',
               initialDrawingId: 'orig_1234',
               initialDrawingPath: 'http://test_original_imagePath',
@@ -1045,7 +1046,7 @@ describe('CompareDrawingsComponent', () => {
 
           const expectedOverlay = {
             id: null,
-            name: 'Original_Drawing vs. Revised_drawing',
+            name: 'Original_Drawing' + component.versus + 'Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
             initialDrawingPath: 'http://test_original_pngPath',

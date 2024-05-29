@@ -184,7 +184,7 @@
       "message": "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay",
       "closeButton": "Close Overlay"
     },
-    "vs": "vs"
+    "versusAbbreviation": "vs"
   },
   "quantityPopup": {
     "lengthMeasurement": "Length Measurement",
