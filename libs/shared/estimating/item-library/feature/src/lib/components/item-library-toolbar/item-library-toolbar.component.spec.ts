@@ -6,6 +6,7 @@ import { MockModule, MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
@@ -17,7 +18,17 @@ describe('ItemLibraryToolbarComponent', () => {
     stateService.featureTopazUserPricing$ = new Subject<boolean>();
 
     await TestBed.configureTestingModule({
-      imports: [ItemLibraryToolbarComponent, MockModule(AngularSvgIconModule),],
+      imports: [
+        ItemLibraryToolbarComponent,
+        MockModule(AngularSvgIconModule),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       providers: [{ provide: StateService, useValue: stateService }],
     }).compileComponents();
 
@@ -43,10 +54,10 @@ describe('ItemLibraryToolbarComponent', () => {
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
     });
 
-    it('should set activeToolbarItem to CustomLibrary if featureTopazUserPricing is false', () => { 
+    it('should set activeToolbarItem to CustomLibrary if featureTopazUserPricing is false', () => {
       (stateService.featureTopazUserPricing$ as Subject<boolean>).next(false);
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
-    });    
+    });
   });
 
   describe('onItemLibraryToolbarItemClick', () => {
