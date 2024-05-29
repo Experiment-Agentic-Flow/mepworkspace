@@ -40,9 +40,15 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
         if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
-        this.currentOrDefaultSortOrder = activeSort;
 
         const { columns } = this.gridOptions;
+        const activeSortExists = columns.find((c) => c.dataField === activeSort.sortBy);
+        if (!activeSortExists) {
+          activeSort = { sortBy: 'name', sortOrder: 'asc' }; //set default sort order
+        }
+
+        this.currentOrDefaultSortOrder = activeSort;
+
         columns.forEach((c) => {
           delete c.sortOrder;
         });
