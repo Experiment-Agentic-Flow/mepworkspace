@@ -4,8 +4,12 @@ import { SysquePropertiesListComponent } from './sysque-properties-list.componen
 import { DxTextBoxModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysquePropertiesListComponent],
+  declarations: [
+    // SysquePropertiesListComponent
+  ],
   imports: [CommonModule, DxTextBoxModule],
-  exports: [SysquePropertiesListComponent],
+  exports: [
+    // SysquePropertiesListComponent
+  ],
 })
 export class SysquePropertiesListModule {}

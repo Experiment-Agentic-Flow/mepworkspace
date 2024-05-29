@@ -80,7 +80,7 @@ describe('AddFittingPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
 
   beforeEach(() => {
@@ -101,7 +101,6 @@ describe('AddFittingPanelFrameFacade', () => {
           useValue: {
             saveChanges: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
             checkForDuplicateItems: jest.fn(),
@@ -327,7 +326,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -382,7 +381,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -407,19 +406,6 @@ describe('AddFittingPanelFrameFacade', () => {
     );
   });
 
-  it('should check clearance type', () => {
-    const srcSystem = 'sourceSystem';
-    const destSystem = 'destinationSystem';
-
-    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
-
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
-      GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
-      [srcSystem, destSystem]
-    );
-    expect(result).toBeFalsy();
-  });
-
   it('should check if fitting already exists in destination', () => {
     const pastedItemInfo: PastedItemsInfo[] = [
       {
@@ -432,7 +418,7 @@ describe('AddFittingPanelFrameFacade', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: 'destCategory',
-        isDestCustomContent: "false"
+        isDestCustomContent: 'false',
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
@@ -444,25 +430,5 @@ describe('AddFittingPanelFrameFacade', () => {
       pastedItemInfo,
     ]);
     expect(result).toEqual(fittingStatus);
-  });
-
-  it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: PastedItemsInfo[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
-
-    const result = facade.getReplaceItemsUpdate();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
-    expect(result).toEqual(replaceFittingUpdate);
-  });
-
-  it('should get the local storage update for copied fitting', () => {
-    const expectedFittings: Item[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
-
-    const result = facade.getLocalStorageUpdateForCopiedItems();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
-    expect(result).toEqual(expectedFittings);
   });
 });

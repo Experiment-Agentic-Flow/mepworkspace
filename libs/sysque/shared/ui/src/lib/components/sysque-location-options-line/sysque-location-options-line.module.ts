@@ -8,8 +8,12 @@ import { SysqueLocationOptionsLineComponent } from './sysque-location-options-li
 import { DxTextBoxModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueLocationOptionsLineComponent],
+  declarations: [
+    // SysqueLocationOptionsLineComponent
+  ],
   imports: [CommonModule, DxTextBoxModule],
-  exports: [SysqueLocationOptionsLineComponent]
+  exports: [
+    // SysqueLocationOptionsLineComponent
+  ]
 })
 export class SysqueLocationOptionsLineModule {}

@@ -61,18 +61,6 @@ describe('CtuiAssembliesStateService', () => {
     });
   });
 
-  describe('access3DViewer$', () => {
-    [true, false].forEach((value) =>
-      it('should always be false - to be removed at a later date', () => {
-        const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
-        featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: { CT_Access3DViewer: value } });
-        const subject = TestBed.inject(CtuiAssembliesStateService);
-
-        expect(subject.access3DViewer$).toBeObservable(hot('a', { a: false }));
-      })
-    );
-  });
-
   describe('assemblyItemsEnhancements$', () => {
     it('should be true if feature flag data exists', () => {
       const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
