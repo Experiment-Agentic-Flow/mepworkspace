@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @import 'trimbleThemes/core/colors.scss';
 @import 'trimbleThemes/theme.scss';
 
@@ -6,6 +7,9 @@
   column-gap: 16px;
   display: flex;
   align-content: space-between;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
 
   .left-wrapper {
     display: flex;
@@ -36,30 +40,78 @@
   }
 }
 
-:host ::ng-deep .mat-mdc-radio-button .mdc-radio:not(:disabled):active .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
-  border-color: $col_blue_light !important;
+:host ::ng-deep {
+  .mdc-form-field>label {
+    margin: 0 !important;
+    font-size: 12px !important;
+  }
 }
 
-:host ::ng-deep .mat-mdc-radio-button .mdc-radio:hover .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
-  border-color: $col_blue_light !important;
+$palette: (
+  100: $col_blue_light,
+  500: $col_blue_light,
+  700: $col_blue_light,
+  contrast: (
+    500: rgba($col_blue_light, 0.87),
+  )
+);
+
+$primary: mat.define-palette($palette);
+
+$theme: mat.define-light-theme((
+  color: (
+    primary: $primary,
+    accent: $primary,
+    warn: $primary,
+  ),
+  animation: (
+    duration: 0ms
+  )
+));
+
+@include mat.radio-theme($theme);
+
+@mixin custom-radio-size($size) {
+  :host ::ng-deep .mat-mdc-radio-button {
+    .mdc-radio {
+      width: $size;
+      height: $size;
+
+      .mat-mdc-radio-touch-target {
+        width: 0 !important;
+        height: 0 !important;
+      }
+
+      .mdc-radio__native-control {
+        width: $size * 7;
+        height: $size * 3;
+      }
+
+      .mdc-radio__background {
+        .mdc-radio__outer-circle {
+          width: $size;
+          height: $size;
+        }
+
+        .mdc-radio__inner-circle {
+          width: calc($size / 2);
+          height: calc($size / 2);
+          bottom: 8px;
+          left: 0;
+          border-width: calc($size / 2);
+        }
+
+        .mdc-radio__outer-circle {
+          border-width: $size * 0.1;
+        }
+      }
+
+      .mat-radio-ripple, .mat-ripple-element {
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
+  }
 }
 
-:host ::ng-deep .mat-mdc-radio-button .mdc-radio:hover .mdc-radio__native-control:enabled+.mdc-radio__background .mdc-radio__inner-circle {
-  border-color: $col_blue_light !important;
-}
-
-:host ::ng-deep .mat-mdc-radio-button.mat-mdc-radio-checked .mdc-radio__background::before {
-  background-color: $col_blue_light !important;
-}
-
-:host ::ng-deep .mat-mdc-radio-button.mat-mdc-radio-checked .mat-ripple-element {
-  background-color: $col_blue_light !important;
-}
-
-:host ::ng-deep .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
-  border-color: $col_blue_light !important;
-}
-
-:host ::ng-deep .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled+.mdc-radio__background .mdc-radio__inner-circle {
-  border-color: $col_blue_light !important;
-}
+@include custom-radio-size(12px);
