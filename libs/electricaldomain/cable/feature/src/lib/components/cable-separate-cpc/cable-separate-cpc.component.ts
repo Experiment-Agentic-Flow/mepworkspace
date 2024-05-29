@@ -5,12 +5,14 @@ import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 defineCustomElements();
 
 @Component({
   selector: 'mep-cable-separate-cpc',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
+  imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
   templateUrl: './cable-separate-cpc.component.html',
   styleUrls: ['./cable-separate-cpc.component.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -31,14 +33,12 @@ export class CableSeparateCpcComponent {
   }
 
   onUpdateIsAuto(cpc: SeparateCpcConductor, isAuto: boolean){
-    cpc.isAuto = isAuto;
+    cpc.isAuto = !isAuto;
     this.cableFacade.updateSeparateCpc(cpc);
   }
 
-  onUpdateSizeId(cpc: SeparateCpcConductor, sizeId: number){
-    cpc.sizeId = sizeId;
+  onUpdateSizeId(cpc: SeparateCpcConductor, event: MatSelectChange){
+    cpc.sizeId = event.value;
     this.cableFacade.updateSeparateCpc(cpc);
   }
-
-
 }
