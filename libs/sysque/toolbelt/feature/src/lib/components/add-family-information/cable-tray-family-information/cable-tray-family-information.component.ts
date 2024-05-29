@@ -321,6 +321,7 @@ export class CableTrayFamilyInformation implements OnInit {
                 this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
             }
         });
+        this.addFamilyInformationFacade.updateItem(this.item);
     }
 
     public validateInput(): boolean {

@@ -14,7 +14,9 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-    declarations: [JunctionBoxFamilyInformation],
+    declarations: [
+      //JunctionBoxFamilyInformation
+    ],
     imports: [
       CommonModule,
       // SysquePropertiesListModule,
@@ -25,7 +27,9 @@ import { DxButtonModule } from 'devextreme-angular';
       // SysqueAlertModule,
       DxButtonModule
     ],
-    exports: [JunctionBoxFamilyInformation]
+    exports: [
+      //JunctionBoxFamilyInformation
+    ]
 })
 
 export class JunctionBoxFamilyInformationModule { }

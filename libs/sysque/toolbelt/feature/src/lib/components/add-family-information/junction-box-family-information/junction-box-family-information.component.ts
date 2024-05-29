@@ -12,7 +12,7 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 import { IFamilyInformationItem } from "../add-family-information-types";
-import { Observable, Subject, takeUntil } from "rxjs";
+import { Subject, takeUntil } from "rxjs";
 
 @Component({
   selector: 'sysque-junction-box-family-information',
@@ -194,16 +194,17 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     //receive the response - the return code for saving in xml file
     this.addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse().pipe(takeUntil(this.closed$)).subscribe(response => {
       if (response == AddFamilyInformationReturnCodes.Success) {
-          this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-          this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
-          this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-          this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
-  });
-   }
+    });
+    this.addFamilyInformationFacade.updateItem(this.item);
+  }
 
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
@@ -241,7 +242,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-    if(!data.Manufacturer){
+    if (!data.Manufacturer) {
       item.manufacturer = data.Manufacturer;
     };
     item.jBoxType = data.JBoxType;

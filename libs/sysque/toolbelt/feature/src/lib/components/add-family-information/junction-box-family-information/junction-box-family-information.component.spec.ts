@@ -106,6 +106,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getJunctionBoxConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
+      updateItem: jest.fn(),
       saveJunctionBoxFamilyInformationInXml: jest.fn(),
       getJunctionBoxFamilyInformationSaveResponse: jest.fn().mockReturnValue(of(AddFamilyInformationReturnCodes.Success)),
       windowResize: jest.fn(),
