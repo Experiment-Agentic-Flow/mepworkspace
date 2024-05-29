@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
 })
-export class CompareDrawingsToolbarComponent implements OnInit {
+export class CompareDrawingsToolbarComponent {
   @Input() originalDrawingName: string;
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
@@ -25,6 +25,8 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
+  
+  versusName: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -33,17 +35,10 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   ) {}
 
-  drawingNamesText: string;
-  versusName: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.vs`);
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
   featureDrawingVersioningEnabled$ = this.stateService.featureDrawingVersioningEnabled$;
 
-  ngOnInit() {
-    if (this.originalDrawingName && this.revisedDrawingName) {
-      this.drawingNamesText = `${this.originalDrawingName} ${this.versusName} ${this.revisedDrawingName}`;
-    }
-  }
 
   get showCopyAllAnnotationsButton() {
     return ! this.isInManualAlignMode && this.canCopyAllAnnotations

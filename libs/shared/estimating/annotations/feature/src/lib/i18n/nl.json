@@ -184,7 +184,7 @@
       "message": "Waarschuwing: Alle bestaande en nieuwe annotaties worden geassocieerd met de actieve tekening en niet met de overlay",
       "closeButton": "Overlay sluiten"
     },
-    "vs": "vs."
+    "versusAbbreviation": "vs."
   },
   "quantityPopup": {
     "lengthMeasurement": "Lengte afmeting",

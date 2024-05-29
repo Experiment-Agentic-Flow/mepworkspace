@@ -1,6 +1,6 @@
 <div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
   <div id="leftDiv" class="left-division">
-    <div id="saveOverlayDrawingNamesText" *ngIf="drawingNamesText && !isInManualAlignMode" class="drawing-name-row">
+    <div id="saveOverlayDrawingNamesText" *ngIf="originalDrawingName && revisedDrawingName && !isInManualAlignMode" class="drawing-name-row">
       <div class ="drawing-name-label">{{ originalDrawingName }}</div>
       <div class ="versus-name-label">{{ versusName }}</div>
       <div class ="drawing-name-label">{{ revisedDrawingName }}</div>
