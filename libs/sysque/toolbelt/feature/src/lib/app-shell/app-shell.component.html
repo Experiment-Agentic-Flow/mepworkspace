@@ -134,8 +134,8 @@
   <div *ngIf="isWorksharingSyncNecessary" class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
-        <p class="dialog-title">{{ dialogTitle }}</p>
-        <p class="dialog-body">{{ dialogBody }}</p>
+        <p class="dialog-title">{{ worksharingDialogTitle }}</p>
+        <p class="dialog-body">{{ worksharingDialogBody }}</p>
       </div>
       <div class="button-grid">
         <button class="button-yes-no" (click)="okClickWorksharingSync()">OK</button>
@@ -146,8 +146,8 @@
   <div *ngIf="isDuplicateTypeNotFound" class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
-        <p class="dialog-title">{{ dialogTitle }}</p>
-        <p class="dialog-body">{{ dialogBody }}</p>
+        <p class="dialog-title">{{ worksharingDialogTitle }}</p>
+        <p class="dialog-body">{{ worksharingDialogBody }}</p>
       </div>
       <div class="button-grid">
         <button class="button-yes-no" (click)="okClickDuplicate()">OK</button>

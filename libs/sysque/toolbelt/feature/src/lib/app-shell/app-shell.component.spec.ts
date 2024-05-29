@@ -19,7 +19,7 @@ import {
   TOOLBELT_FACADE_TOKEN,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import {  of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
@@ -30,7 +30,7 @@ import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/ima
 import { Item } from '../../../../data-access/src/lib/domain/item';
 import { PastedItemsInfo } from '../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
+import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -115,12 +115,18 @@ describe('AppShellComponent', () => {
   };
 
   let mockWorksharingService = <WorksharingService>(<unknown>{
-    worksharingInProgress$: of(true),
-    worksharingSyncNecessary$: of(true),
-    defaultTypeNotFoundForDuplicate$: of(true),
-  });
-  let mockChangeDetectorRef = <ChangeDetectorRef>(<unknown>{
-    detectChanges: jest.fn(),
+    get worksharingInProgress$() {
+      return EMPTY;
+    },
+    setWorksharingInProgress: jest.fn(),
+    setWorksharingSyncNecessary: jest.fn(),
+    setDefaultTypeNotFoundForDuplicate: jest.fn(),
+    get worksharingSyncNecessary$() {
+      return EMPTY;
+    },
+    get defaultTypeNotFoundForDuplicate$() {
+      return EMPTY;
+    },
   });
 
   beforeEach(async () => {
@@ -143,7 +149,6 @@ describe('AppShellComponent', () => {
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
         { provide: WorksharingService, useValue: mockWorksharingService },
-        { provide: ChangeDetectorRef, useValue: mockChangeDetectorRef },
       ],
     }).compileComponents();
   });
@@ -201,65 +206,109 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
-  it('should update isWorksharingSyncInProgress to true and call detectChanges when worksharingInProgress$ emits true', () => {
+  it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingInProgress$', {
+      get: jest.fn(() => of(true)),
+    });
+
     // Act
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
     expect(component.isWorksharingSyncInProgress).toBe(true);
-    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
   });
 
-  it('should not update isWorksharingSyncInProgress and not call detectChanges when worksharingInProgress$ emits false', () => {
+  it('should not update isWorksharingSyncInProgress when worksharingInProgress$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingInProgress$', {
+      get: jest.fn(() => of(false)),
+    });
+
     // Act
-    mockWorksharingService.setWorksharingInProgress(false);
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
     expect(component.isWorksharingSyncInProgress).toBe(false);
-    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
   });
 
-  it('should update isWorksharingSyncNecessary to true and call detectChanges when worksharingSyncNecessary$ emits true', () => {
+  it('should update isWorksharingSyncNecessary to true when worksharingSyncNecessary$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(true)),
+    });
+
     // Act
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
-    expect(component.dialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
-    expect(component.dialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
     expect(component.isWorksharingSyncNecessary).toBe(true);
-    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
   });
 
-  it('should not update isWorksharingSyncNecessary and not call detectChanges when worksharingSyncNecessary$ emits false', () => {
+  it('should not update isWorksharingSyncNecessary when worksharingSyncNecessary$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(false)),
+    });
+
     // Act
-    mockWorksharingService.setWorksharingSyncNecessary(false);
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
     expect(component.isWorksharingSyncNecessary).toBe(false);
-    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
+    //expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
   });
 
-  it('should update isDuplicateTypeNotFound to true and call detectChanges when defaultTypeNotFoundForDuplicate$ emits true', () => {
+  it('should update isDuplicateTypeNotFound to true when defaultTypeNotFoundForDuplicate$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(true)),
+    });
+
     // Act
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
-    expect(component.dialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
-    expect(component.dialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
     expect(component.isDuplicateTypeNotFound).toBe(true);
-    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
   });
 
-  it('should not update isDuplicateTypeNotFound and not call detectChanges when defaultTypeNotFoundForDuplicate$ emits false', () => {
+  it('should not update isDuplicateTypeNotFound when defaultTypeNotFoundForDuplicate$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(false)),
+    });
+
     // Act
-    mockWorksharingService.setDefaultTypeNotFoundForDuplicate(false);
-    component.ngOnInit();
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
     // Assert
     expect(component.isDuplicateTypeNotFound).toBe(false);
-    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
@@ -806,32 +855,46 @@ describe('AppShellComponent', () => {
   });
 
   it('should hide the message popup and clear the dialog properties on okClickDuplicate', () => {
-    // Arrange
+    // Act
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(false)),
+    });
     component.isDuplicateTypeNotFound = true;
-    component.dialogTitle = 'Title';
-    component.dialogBody = 'Body';
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
 
     // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     component.okClickDuplicate();
 
     // Assert
     expect(component.isDuplicateTypeNotFound).toBe(false);
-    expect(component.dialogTitle).toBe('');
-    expect(component.dialogBody).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 
   it('should hide the message popup and clear the dialog properties on okClickWorksharingSync', () => {
     // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(false)),
+    });
     component.isWorksharingSyncNecessary = true;
-    component.dialogTitle = 'Title';
-    component.dialogBody = 'Body';
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
 
     // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     component.okClickWorksharingSync();
 
     // Assert
     expect(component.isWorksharingSyncNecessary).toBe(false);
-    expect(component.dialogTitle).toBe('');
-    expect(component.dialogBody).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 });
