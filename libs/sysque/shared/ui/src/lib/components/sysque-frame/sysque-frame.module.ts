@@ -7,8 +7,12 @@ import { CommonModule } from '@angular/common';
 import { SysQuePopupComponent } from './sysque-frame.component';
 
 @NgModule({
-  declarations: [SysQuePopupComponent],
+  declarations: [
+    // SysQuePopupComponent
+  ],
   imports: [CommonModule],
-  exports: [SysQuePopupComponent]
+  exports: [
+    // SysQuePopupComponent
+  ]
 })
 export class SysqueFrameModule {}

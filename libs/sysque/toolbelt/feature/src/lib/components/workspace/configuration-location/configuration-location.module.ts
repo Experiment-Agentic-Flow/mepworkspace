@@ -11,14 +11,18 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 @NgModule({
-  declarations: [ConfigurationLocationComponent],
+  declarations: [
+    // ConfigurationLocationComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueAlertModule
   ],
-  exports: [ConfigurationLocationComponent]
+  exports: [
+    // ConfigurationLocationComponent
+  ]
 })
 export class ConfigurationLocationModule { }

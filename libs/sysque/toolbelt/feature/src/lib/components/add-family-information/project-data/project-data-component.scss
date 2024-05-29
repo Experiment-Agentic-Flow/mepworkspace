@@ -271,3 +271,19 @@
   top: -12px;
   left: 2%;
 }
+
+
+::ng-deep .dx-overlay-content {
+  background-color: #ffffff !important;
+  color: rgba(0, 0, 0, 0.9)!important;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3)!important;
+  border-radius: 6px!important;
+  padding: 5px!important;
+
+  width: fit-content!important;
+  z-index: 1!important;
+}
+
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content {
+  text-align: left !important;
+}

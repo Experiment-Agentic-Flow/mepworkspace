@@ -11,7 +11,7 @@ import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes.co
 
 @NgModule({
   declarations: [
-    ConduitHangerAttributesComponent
+    // ConduitHangerAttributesComponent
   ],
   imports: [
     CommonModule,
@@ -19,10 +19,10 @@ import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes.co
     DxButtonModule,
     DxSelectBoxModule,
     DxNumberBoxModule,
-    SysqueAlertModule
+    // SysqueAlertModule
   ],
   exports: [
-    ConduitHangerAttributesComponent
+    // ConduitHangerAttributesComponent
   ]
 })
 export class ConduitHangerAttributesModule { }

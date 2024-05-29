@@ -4,6 +4,7 @@ namespace liveCount_e2e.TestData.DrawingData
   {
     public string autoCountDrawing1 { get; set; }
     public string autoCountDrawing2 { get; set; }
+    public string autoCountDrawing3 { get; set; }
     public string autoRenamedDrawing1 { get; set; }
     public string autoRenamedDrawing2 { get; set; }
     public string autoRenamedDrawing3 { get; set; }
