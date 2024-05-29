@@ -1,10 +1,8 @@
 <div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
-    <div id="versionDrawingsDescription">
-      {{ t('batchDrawingVersioning.selectThe') }}
-      <b>{{ t('batchDrawingVersioning.currentDrawingVersions') }}</b>
-      {{ t('batchDrawingVersioning.beReplaced') }}
-    </div>
-    <div id="version-drawings-list-container">
+  <div id="selectInstructions" *ngIf="showSelectInstructions">
+    <span [innerHTML]="t('batchDrawingVersioning.selectInstructions')"></span>
+  </div>
+  <div id="version-drawings-list-container">
       <mep-grid id="versionDrawingsListGrid" [gridOptions]="gridOptions"></mep-grid>
     </div>
     <div class="version-drawings-modal-buttons">
@@ -15,13 +13,14 @@
       <button
         id="version-drawings-cancel"
         class="theme-button-outline"
-        (click)="cancelVersionDrawingsModal()"
+        (click)="cancelClicked()"
       >
         {{ t('batchDrawingVersioning.cancel') }}
       </button>
       <button
         id="version-drawings-continue"
         class="theme-button-primary btn-primary"
+        (click)="continueClicked()"
       >
         {{ t('batchDrawingVersioning.continue') }}
       </button>

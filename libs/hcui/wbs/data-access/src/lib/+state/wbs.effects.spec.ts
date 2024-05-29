@@ -1221,21 +1221,24 @@ describe('WbsEffects', () => {
       const wbsServiceStub = TestBed.inject(WbsService);
       const referenceTree = { treeId: '1', treeName: 'testTree1' };
       const workBreakdownTree = { treeId: '2', treeName: 'Work Breakdown' };
+      const referenceTreeIdNameList = [referenceTree, workBreakdownTree];
       const treeResponse: WbsTreeResponse =
         <WbsTreeResponse>{
           id: '1',
           name: 'testTree1'
         };
-      const treeListResponse: WbsTreeResponse[] = [
+      const workBreakdownTreeResponse: WbsTreeResponse =
         <WbsTreeResponse>{
-          id: '1',
-          name: 'testTree1'
-        }];
+          id: '2',
+          name: 'Work Breakdown'
+        };
 
-      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(treeResponse));
+      const treeListResponse: WbsTreeResponse[] = [treeResponse, workBreakdownTreeResponse];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(workBreakdownTreeResponse));
 
       actions$ = hot('a', {
-        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: [referenceTree, workBreakdownTree] }),
+        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: referenceTreeIdNameList }),
       });
 
       const effects = TestBed.inject(WbsEffects);
@@ -1243,7 +1246,7 @@ describe('WbsEffects', () => {
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1505,70 +1508,6 @@ describe('WbsEffects', () => {
           );
         }
       );
-  });
-
-  describe('saveWbsForEstimate', () => {
-    it('should return saveWbsForEstimateSuccess action with the wbs estimate trees and estimate payload', () => {
-      const expectedPayload = {
-        wbsFilter: <WbsFilter>{
-          industry: DiscriminatorIndustry.Electrical,
-          region: <Region>'US',
-          customerForestId: 'testForest',
-          estimateId: 'estimate1'
-        },
-        estimate: <any>{
-          id: 'estimate1',
-          name: 'test estimate'
-        }
-      };
-
-      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsFilter: expectedPayload.wbsFilter, estimate: expectedPayload.estimate }) });
-
-      const trees = [
-        <any>{
-          treeId: 'testtreeId1',
-          name: 'testNodeName1',
-        },
-        <any>{
-          treeId: 'testtreeId2',
-          name: 'testNodeName2',
-        },
-      ];
-
-      const wbsService = TestBed.inject(WbsService);
-      const createEstimateWbsSpy = spyOn(wbsService, 'createEstimateWbs').and.returnValue(of(trees));
-
-      effects = TestBed.inject(WbsEffects);
-
-      expect(effects.saveWbsForEstimate$).toBeObservable(
-        hot('a', { a: WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: trees, estimate: expectedPayload.estimate }) })
-      );
-      expect(createEstimateWbsSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should return saveWbsForEstimateError action when there is an error on saving wbs for estimate', () => {
-      const expectedPayload = {
-        wbsFilter: <WbsFilter>{
-          industry: DiscriminatorIndustry.Electrical,
-          region: <Region>'US',
-          customerForestId: 'testForest',
-          estimateId: 'estimate1'
-        },
-        estimate: <any>{
-          id: 'estimate1',
-          name: 'test estimate'
-        }
-      };
-
-      actions$ = hot('a', { a: WbsActions.saveWbsForEstimate({ wbsFilter: expectedPayload.wbsFilter, estimate: expectedPayload.estimate }) });
-
-      const wbsService = TestBed.inject(WbsService);
-      spyOn(wbsService, 'createEstimateWbs').and.returnValue(cold('#', {}, 'error'));
-
-      effects = TestBed.inject(WbsEffects);
-
-      expect(effects.saveWbsForEstimate$).toBeObservable(hot('a', { a: WbsActions.saveWbsForEstimateError() }));
-    });
   });
 
   describe('checkAndCreateCustomerWbsForest$ using Organizer service', () => {

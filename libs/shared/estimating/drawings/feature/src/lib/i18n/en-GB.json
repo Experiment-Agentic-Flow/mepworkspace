@@ -58,14 +58,14 @@
     }
   },
   "batchDrawingVersioning": {
-    "versionDrawing": "Version Drawings",
-    "selectThe": "Select the ",
-    "currentDrawingVersions": "current drawing versions",
-    "beReplaced": " that will be replaced.",
+    "versionDrawings": "Version Drawings",
+    "selectInstructions": "Select the <strong>current drawing versions</strong> that will be replaced.",
+    "linkInstructions": "Link the current versions with the new versions. All drawings left unlinked will not be versioned.",
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
     "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
+    "copyAnnotationsButton": "Copy Annotations to New Versions",
     "cancel": "Cancel",
     "continue": "Continue"
   },

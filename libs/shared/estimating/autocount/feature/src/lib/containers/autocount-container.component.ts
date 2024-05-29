@@ -1,0 +1,367 @@
+import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { Annotation, CountTakeoffAnnotation, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import {
+  AutocountContextType,
+  PatternSearchArea,
+  SearchResult,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject, combineLatest } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
+import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
+import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
+
+@Component({
+  selector: 'mep-autocount-container',
+  templateUrl: './autocount-container.component.html',
+  styleUrls: ['./autocount-container.component.scss'],
+})
+export class AutoCountContainerComponent implements OnDestroy {
+  @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
+  autoCountReviewOnDrawingPanelComponent: AutocountReviewOnDrawingBottomPanelComponent;
+
+  @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
+
+  @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
+
+  readonly unsubscribe = new Subject<void>();
+  readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
+  readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
+  readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
+  readonly AutocountContextType = AutocountContextType;
+  readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
+
+  readonly autoCountSnackbarConfig$ = this.autocountFacade.activeContext$.pipe(
+    map((context): { config: SnackbarConfig; onCancel: () => void } => {
+      switch (context?.type) {
+        case AutocountContextType.DrawingPrimarySearch:
+          return {
+            config: this.getAutoCountSnackbarConfig(SnackbarNames.AutoCountDraw, 'autoCount.toast.toastContent'),
+            onCancel: () => this.autocountFacade.closeContext(),
+          };
+        case AutocountContextType.DrawingSecondarySearch:
+          return {
+            config: this.getAutoCountSnackbarConfig(
+              SnackbarNames.AutoCountDrawSecondary,
+              'autoCount.toast.toastContentDefineSecondarySearchArea'
+            ),
+            onCancel: () => this.autocountFacade.closeContext(),
+          };
+        default:
+          return null;
+      }
+    })
+  );
+
+  readonly autoTakeoffSearchResultsCount$ = this.autocountFacade.activeDrawingSearches$.pipe(
+    map((activeDrawingSearches) => {
+      if (!activeDrawingSearches) {
+        return 0;
+      }
+
+      const autoMatchesCount = activeDrawingSearches.reduce((count, autoCountSearch) => {
+        return autoCountSearch.isAutomated ? count + autoCountSearch.matches.length : count;
+      }, 0);
+      return autoMatchesCount;
+    }),
+    distinctUntilChanged()
+  );
+
+  readonly autoTakeoffReviewConfig$: Observable<FeatureSnackbarConfig> = combineLatest([
+    this.autocountContextType$,
+    this.annotationsFacade.annotationGroups$,
+  ]).pipe(
+    map(([contextType, annotationGroups]) => {
+      if (contextType !== AutocountContextType.NotifyingAutomatedFound || annotationGroups.length > 0) {
+        return undefined;
+      }
+      return {
+        id: 'automateTakeoff',
+        type: 'snack-feature',
+        okBtnText: this.translocoService.translate('automateTakeoff.toast.reviewBtn'),
+        icon: 'stars',
+        label: this.translocoService.translate('automateTakeoff.toast.label'),
+      };
+    })
+  );
+
+  autoCountSnackbarConfig: SnackbarConfig;
+  activeDrawing: Drawing = null;
+  selectedSearchId: string;
+  activeDrawingSearches: SearchResult[] = [];
+  activeCanvasToolName: string;
+  allCountableAnnotations: Annotation[] = [];
+
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private translocoService: TranslocoService,
+    private drawingsApi: DrawingsApi,
+    private annotationsFacade: AnnotationsFacade,
+    private annotationObjectInfo: AnnotationObjectInfo
+  ) {
+    this.drawingsApi.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
+      this.activeDrawing = drawing;
+    });
+
+    this.autocountFacade.selectedSearchId$.pipe(takeUntilDestroyed()).subscribe((selectedSearchId) => {
+      this.selectedSearchId = selectedSearchId;
+    });
+
+    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
+      this.activeDrawingSearches = searches;
+    });
+
+    this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
+      this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
+    });
+
+    this.sharedGraphicalTakeoffApi.activeTool$
+      .pipe(
+        filter((activeCanvasTool) => !!activeCanvasTool),
+        takeUntilDestroyed()
+      )
+      .subscribe((activeCanvasTool) => {
+        this.activeCanvasToolName = activeCanvasTool.name;
+      });
+
+    combineLatest([
+      this.autocountFacade.activeDrawingSearches$,
+      this.autocountFacade.isCountedUpdated$,
+      this.sharedGraphicalTakeoffApi.loadedDrawingId$,
+      this.annotationsFacade.annotationGroups$,
+    ])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([activeDrawingSearches, isCountedUpdated, loadedDrawingId, annotationGroups]) => {
+        this.activeDrawingSearches = activeDrawingSearches;
+
+        const isActiveDrawingLoaded = this.activeDrawing && this.activeDrawing.id === loadedDrawingId;
+
+        if (isActiveDrawingLoaded) {
+          const allCountableAnnotations = this.annotationObjectInfo.getCountableAnnotationsForGroups(annotationGroups);
+          if (isCountedUpdated) {
+            const differences = this.getDifferenceBetweenOldAndNewAnnotationsByPosition(
+              this.allCountableAnnotations,
+              allCountableAnnotations
+            );
+            if (differences.length > 0) {
+              this.updateCounted(allCountableAnnotations);
+            }
+          } else {
+            this.updateCounted(allCountableAnnotations);
+          }
+          this.allCountableAnnotations = allCountableAnnotations;
+        } else {
+          this.allCountableAnnotations = [];
+        }
+      });
+
+    this.handleAutoCountContextChange();
+    this.handleAutoCountToolCancelled();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  //called when the dx-popup is shown
+  onContentReady(e) {
+    //Unable to remove padding without use of ng-deep (without :host)
+    //so I have to set it here to keep change local to component
+    const contentElement = e.component.content();
+    if (e.element.id === this.autoCountReviewInGridPopupId || e.element.id === this.autoCountRepeatSearchPopupId) {
+      contentElement.style.padding = '0 16px';
+
+      // see: https://supportcenter.devexpress.com/ticket/details/t228438/it-is-not-possible-to-scroll-the-content-inside-dxpopup-drop-down-window-using-mouse-wheel
+      contentElement.onmousewheel = function (e) {
+        // only stop propagation on ng option, otherwise scroll view
+        // would not be scrollable.
+        if (e.target.classList.contains('ng-option')) {
+          e.stopPropagation();
+        }
+      };
+    } else if (e.element.id === this.autoCountSearchPatternPopupId) {
+      contentElement.style.padding = '0';
+      contentElement.parentElement.style.overflow = 'visible';
+      // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
+      contentElement.parentElement.classList.remove('dx-popup-normal');
+      // by removing the 'dx-popup-content-scrollable' class the native scrolling is disabled
+      // see HON-23300
+      contentElement.classList.remove('dx-popup-content-scrollable');
+    }
+  }
+
+  onShowAutoCountSearchResult(args: { searchId: string; subSearchId?: string }): void {
+    this.reviewAutoCountSearchResult(args.searchId, args.subSearchId);
+  }
+
+  onSecondaryAutoCountSnackbarCancelled(): void {
+    this.reviewAutoCountSearchResult(this.selectedSearchId);
+  }
+
+  onAutocountSearchPopupShown() {
+    this.autoCountSearchPopupComponent.selectNameInput();
+  }
+
+  drawAutocountSearch(secondarySearchArea?: SecondarySearchArea) {
+    if (secondarySearchArea) {
+      this.autocountFacade.drawSecondarySearch(secondarySearchArea);
+    } else {
+      this.autocountFacade.drawPrimarySearch();
+    }
+  }
+
+  onRepeatSearchClicked(): void {
+    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.autocountFacade.defineRepeatSearch();
+  }
+
+  closeContext(): void {
+    this.autocountFacade.closeContext();
+  }
+
+  onAutoTakeoffReviewOpened(): void {
+    this.autocountFacade.toggleListingResults();
+  }
+
+  private getDifferenceBetweenOldAndNewAnnotationsByPosition(
+    oldAnnotations: Annotation[],
+    newAnnotations: Annotation[]
+  ): Annotation[] {
+    // A comparer annotation by position.
+    const isSame = (a, b) => a.left === b.left && a.top === b.top;
+    // Get items that only occur in the left array,
+    // using the compareFunction to determine equality.
+    const onlyInLeft = (left, right, compareFunction) =>
+      left.filter((leftValue) => !right.some((rightValue) => compareFunction(leftValue, rightValue)));
+
+    const onlyInOld = onlyInLeft(oldAnnotations, newAnnotations, isSame);
+    const onlyInNew = onlyInLeft(newAnnotations, oldAnnotations, isSame);
+
+    return [...onlyInOld, ...onlyInNew];
+  }
+
+  private async updateCounted(countableAnnotations: CountTakeoffAnnotation[]) {
+    if (!this.activeDrawingSearches?.some((search) => search.isDone)) {
+      return;
+    }
+    //check if search results belong to the active drawing. It is enough to check the first one
+    if (this.activeDrawing?.pngPath !== this.activeDrawingSearches[0].url) {
+      return;
+    }
+
+    const counts = await this.sharedGraphicalTakeoffApi.getExistingCounts(countableAnnotations);
+    this.autocountFacade.updateCounts(this.activeDrawing?.pngPath, counts);
+  }
+
+  private reviewAutoCountSearchResult(searchId: string, subSearchId?: string) {
+    this.sharedGraphicalTakeoffApi.resetActiveTool();
+    this.autocountFacade.setSelectedSearchId(subSearchId || searchId);
+    this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
+    this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
+
+    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
+      this.autocountFacade.reviewSymbolsInGrid();
+    });
+  }
+
+  private getAutoCountSnackbarConfig(snackId: string, snackContent: string): SnackbarConfig {
+    return {
+      id: snackId,
+      content: this.translocoService.translate(snackContent),
+      type: 'snack-info',
+      cancelBtnText: this.translocoService.translate('autoCount.toast.cancelButton'),
+    };
+  }
+
+  private handleAutoCountContextChange() {
+    this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
+      this.autoCountSnackbarConfig = null;
+      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+        this.sharedGraphicalTakeoffApi.cancelRun(false);
+      }
+
+      switch (context?.type) {
+        case AutocountContextType.DrawingPrimarySearch: {
+          this.sharedGraphicalTakeoffApi.activateAutoCountTool();
+          break;
+        }
+        case AutocountContextType.DrawingSecondarySearch: {
+          this.sharedGraphicalTakeoffApi.activateAutoCountTool(context.secondarySearchArea);
+          break;
+        }
+        case AutocountContextType.DefiningPrimarySearch:
+        case AutocountContextType.DefiningSecondarySearch: {
+          const url = this.activeDrawing?.pngPath;
+          this.autoCountSearchPopupComponent.init(url, context.area, this.activeDrawing?.rotation);
+          break;
+        }
+        case AutocountContextType.EditingSearch: {
+          this.initEditAutoCountSearchPopup();
+          break;
+        }
+      }
+    });
+  }
+
+  private handleAutoCountToolCancelled() {
+    this.sharedGraphicalTakeoffApi.activeTool$
+      .pipe(
+        pairwise(),
+        filter(
+          ([previousCanvasTool, activeCanvasTool]) =>
+            previousCanvasTool?.source === 'canvasToolAutoCountSearch' &&
+            activeCanvasTool?.source !== 'canvasToolAutoCountSearch'
+        ),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
+          if (
+            context.type === AutocountContextType.DrawingPrimarySearch ||
+            context.type === AutocountContextType.DrawingSecondarySearch
+          ) {
+            this.autocountFacade.closeContext();
+          }
+        });
+      });
+  }
+
+  private initEditAutoCountSearchPopup() {
+    const searchResult = this.activeDrawingSearches.find((item) => item.searchId === this.selectedSearchId);
+    const match = this.getMatchWithHighestConfidence(searchResult);
+    const area: PatternSearchArea = {
+      patternHeight: match.height,
+      patternWidth: match.width,
+      patternX: match.centerX,
+      patternY: match.centerY,
+    };
+    this.autoCountSearchPopupComponent.init(
+      this.activeDrawing?.pngPath,
+      area,
+      this.activeDrawing?.rotation,
+      searchResult
+    );
+  }
+
+  private getMatchWithHighestConfidence(searchResult: SearchResult) {
+    let matchWithHighestConfidence = searchResult.matches[0];
+    searchResult.matches.forEach((match) => {
+      if (match.confidence > matchWithHighestConfidence.confidence) {
+        matchWithHighestConfidence = match;
+      }
+    });
+    return matchWithHighestConfidence;
+  }
+}

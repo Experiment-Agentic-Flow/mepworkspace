@@ -58,14 +58,14 @@
     }
   },
   "batchDrawingVersioning": {
-    "versionDrawing": "Pour versionner des dessins",
-    "selectThe": "Sélectionnez les ",
-    "currentDrawingVersions": "versions de dessin actuelles",
-    "beReplaced": " qui seront remplacées.",
+    "versionDrawings": "Pour versionner des dessins",
+    "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
     "drawingsSelected": "<strong>{{ count }}</strong> dessins sélectionnés",
+    "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
+    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
     "cancel": "Annuler",
     "continue": "Continuer"
   },
