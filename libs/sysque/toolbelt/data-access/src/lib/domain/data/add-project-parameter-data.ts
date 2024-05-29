@@ -1,12 +1,12 @@
-export class ProjectParameterVm {
-  parameterType: string = '';
-  parameterName: string = '';
-  discipline: string[] = ['Common', 'Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'];
-  parameterCategory: string = '';
-  parameterGroup: string = '';
-  grouping: string = '';
-  categories: string[] = [];
-  common: string[] = [
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+export const addProjectParameterData = {
+
+  discipline: ['Common', 'Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'],
+
+  common: [
     'Text',
     'Integer',
     'Number',
@@ -27,9 +27,9 @@ export class ProjectParameterVm {
     'Mass Density',
     'Time',
     'Speed',
-  ];
+  ],
 
-  structural: string[] = [
+  structural: [
     'Force',
     'Linear Force',
     'Area Force',
@@ -71,9 +71,9 @@ export class ProjectParameterVm {
     'Weight',
     'Weight per Unit Length',
     'Mass per Unit Area',
-  ];
+  ],
 
-  HVAC: string[] = [
+  HVAC: [
     'Density',
     'Friction',
     'Power',
@@ -103,9 +103,9 @@ export class ProjectParameterVm {
     'Duct Insulation Thickness',
     'Duct Lining Thickness',
     'Temperature Difference',
-  ];
+  ],
 
-  energy: string[] = [
+  energy: [
     'Energy',
     'Coefficient of Heat Transfer',
     'Thermal Resistance',
@@ -114,9 +114,9 @@ export class ProjectParameterVm {
     'Specific Heat',
     'Specific Heat of Vaporization',
     'Permeability',
-  ];
+  ],
 
-  Electrical: string[] = [
+  Electrical: [
     'Current',
     'Electrical Potential',
     'Frequency',
@@ -137,9 +137,9 @@ export class ProjectParameterVm {
     'Demand Factor',
     'Electrical Resistivity',
     'Temperature Difference',
-  ];
+  ],
 
-  Piping: string[] = [
+  Piping: [
     'Density',
     'Flow',
     'Friction',
@@ -156,7 +156,7 @@ export class ProjectParameterVm {
     'Mass',
     'Mass per Unit Length',
     'Temperature Difference',
-  ];
+  ],
 
-  Infrastructure: string[] = ['Stationing'];
-}
+  Infrastructure: ['Stationing']
+};

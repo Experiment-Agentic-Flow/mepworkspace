@@ -82,6 +82,7 @@ export class GlobalConstants {
   public static SHOW_NON_STANDARD_RESPONSE: string = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE: string = 'rotateElementResponse';
   public static SHIFT_SEGMENT_RESPONSE: string = 'shiftSegmentResponse';
+  public static PROJECT_DATA_CURRENT_CATEGORY: string = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -310,6 +311,22 @@ export class GlobalConstants {
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
 
+  //Project data keys
+  public static Common = 'Common';
+  public static Structural = 'Structural';
+  public static HVAC= 'HVAC';
+  public static Energy = 'Energy';
+  public static Electrical = 'Electrical';
+  public static Piping = 'Piping';
+  public static Infrastructure = 'Infrastructure';
+  public static SelectAllText = 'selectAllText';
+  public static IdentityData = 'Identity Data';
+  public static Categories = 'Categories';
+  public static Shared = 'Shared';
+  public static Project = 'Project';
+  public static Page = 'page';
+  public static All = 'all';
+
   //Keys for message handler
   public static HandleWpfDialogs: string = 'HandleWPpfDialogs';
   public static RightClickDrawingCommand: string = 'OnRightClickDrawingCommand';
@@ -398,6 +415,9 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static GetParamCategories = 'GetParamCategories';
+  public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
+  public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
 
   //general Keys
   public static ConduitId: string = 'ConduitId';
