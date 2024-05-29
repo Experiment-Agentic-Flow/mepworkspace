@@ -27,12 +27,12 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
   let fixture: ComponentFixture<AddFittingPanelFrameComponent>;
-  // let electricalStateService = <SysQueStateService>(<unknown>{
-  //   updateSrcProperty: jest.fn(),
-  //   updateProperty: jest.fn(),
-  //   setElectricalState: jest.fn(),
-  //   electricalState$: of({}).pipe(() => of({})),
-  // });
+  let electricalStateService = <SysQueStateService>(<unknown>{
+    updateSrcProperty: jest.fn(),
+    updateProperty: jest.fn(),
+    setElectricalState: jest.fn(),
+    electricalState$: of({}).pipe(() => of({})),
+  });
   let mockFacade = {
     getAddFittingState: jest.fn().mockReturnValue(new SysqueElectricalState()),
     updateLocalStorage: jest.fn(),
