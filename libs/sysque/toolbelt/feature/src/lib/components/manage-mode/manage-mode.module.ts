@@ -18,9 +18,9 @@ import { ManageModeDestPanelFrameModule } from '../manage-mode-dest-panel-frame'
     FormsModule,
     ReactiveFormsModule,
     RouterModule,
-    ManageModeSrcPanelFrameModule,
-    ManageModeDestPanelFrameModule,
-    SysqueAlertModule,
+    // ManageModeSrcPanelFrameModule,
+    // ManageModeDestPanelFrameModule,
+    // SysqueAlertModule,
     DxPopupModule,
     DxButtonModule
   ]

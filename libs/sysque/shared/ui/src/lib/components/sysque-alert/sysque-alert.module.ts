@@ -7,8 +7,12 @@ import { CommonModule } from '@angular/common';
 import { SysqueAlertComponent } from '../../..';
 
 @NgModule({
-  declarations: [SysqueAlertComponent],
+  declarations: [
+    // SysqueAlertComponent
+  ],
   imports: [CommonModule],
-  exports: [SysqueAlertComponent]
+  exports: [
+    // SysqueAlertComponent
+  ]
 })
 export class SysqueAlertModule {}

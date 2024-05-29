@@ -58,19 +58,13 @@ export interface IManageModePanelFrameFacade {
 
   getLocalStorageUpdate(): Observable<string>;
 
-  getLocalStorageUpdateForCopiedItems(): Item[];
-
-  getReplaceItemsUpdate(): PastedItemsInfo[];
-
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-
-  checkIfClearanceTypeMatchForBothSystems(srcSystem: string, destSystem: string): boolean;
 
   checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
 
   checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
 
-  logicToExecuteForCopyCategory(isReplace : boolean): void;
+  logicToExecuteForCopyCategory(isReplace: boolean): void;
 
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }

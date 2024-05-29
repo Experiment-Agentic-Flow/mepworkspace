@@ -5,8 +5,12 @@ import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 
 
 @NgModule({
-  declarations: [SysqueSelectBoxComponent],
+  declarations: [
+    // SysqueSelectBoxComponent
+  ],
   imports: [CommonModule, DxSelectBoxModule, DxTemplateModule],
-  exports: [SysqueSelectBoxComponent],
+  exports: [
+    // SysqueSelectBoxComponent
+  ],
 })
 export class SysqueSelectBoxModule {}
