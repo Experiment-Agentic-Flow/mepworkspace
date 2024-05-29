@@ -1,7 +1,7 @@
-import baseConfig from '../../../../../jest.config';
+import baseConfig from '../../../../jest.config';
 
 const libName = 'hcui-typicals-feature';
-const workspacePath = '../../../../../'; // Same as baseConfig
+const workspacePath = '../../../../'; // Same as baseConfig
 const jestJunitPath = '../../';
 
 const { pathsToModuleNameMapper } = require('ts-jest');
