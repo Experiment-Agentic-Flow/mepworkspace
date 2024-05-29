@@ -64,6 +64,9 @@ export class AssemblyTakeoffService {
       assemblyContents: assemblyItems
       .filter(child => child.calculationBaseType !== CalculationBaseType.Absolute)
       .map((child) => ({
+        assemblyProperties: {
+          calculationBaseType: child.calculationBaseType,
+        },
         discountMultiplier: 1,
         quantity: child.totalQuantity ?? 0,
         unitPrice: child.unitPrice ?? 0,
