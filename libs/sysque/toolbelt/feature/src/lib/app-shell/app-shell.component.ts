@@ -12,7 +12,7 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -77,17 +77,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public destSelectedSystem: string;
   @ViewChild(SystemPanelFrameComponent) systemPanelFrameComponent: SystemPanelFrameComponent;
 
-    //#endregion
+  //#endregion
 
-    //#region Worksharing members
+  //#region Worksharing members
 
-    public isWorksharingSyncNecessary = false;
-    public isDuplicateTypeNotFound = false;
-    public isWorksharingSyncInProgress = false;
-    public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
-    public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
-
-    //#endregion
+  public isWorksharingSyncNecessary = false;
+  public isDuplicateTypeNotFound = false;
+  public isWorksharingSyncInProgress = false;
+  public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
+  public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
+  private readonly closed$ = new Subject<void>();
+  
+  //#endregion
 
   constructor(
     @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
@@ -99,6 +100,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   public ngOnInit(): void {
@@ -111,12 +114,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
 
-    this.worksharingService.worksharingInProgress$.subscribe((value) => {
+    this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       this.cd.detectChanges();
     });
-    this.worksharingService.worksharingSyncNecessary$.subscribe((value) => this.setWorksharingSyncNecessary(value));
-    this.worksharingService.defaultTypeNotFoundForDuplicate$.subscribe((value) =>
+    this.worksharingService.worksharingSyncNecessary$.pipe(takeUntil(this.closed$)).subscribe((value) => this.setWorksharingSyncNecessary(value));
+    this.worksharingService.defaultTypeNotFoundForDuplicate$.pipe(takeUntil(this.closed$)).subscribe((value) =>
       this.setDefaultTypeNotFoundForDuplicate(value)
     );
   }
@@ -308,15 +311,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public okClickDuplicate(): void {
-    this.dialogTitle = '';
-    this.dialogBody = '';
-    this.isDuplicateTypeNotFound = false;
+    this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
   }
 
   public okClickWorksharingSync(): void {
-    this.dialogTitle = '';
-    this.dialogBody = '';
-    this.isWorksharingSyncNecessary = false;
+    this.worksharingService.setWorksharingSyncNecessary(false);
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -439,6 +438,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (value === true) {
       this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
       this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+    } else if (value === false){
+      this.dialogTitle = '';
+      this.dialogBody = '';
     }
 
     this.isWorksharingSyncNecessary = value;
@@ -449,7 +451,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (value === true) {
       this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
       this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+    } else if (value === false){
+      this.dialogTitle = '';
+      this.dialogBody = '';
     }
+
     this.isDuplicateTypeNotFound = value;
     this.cd.detectChanges();
   }

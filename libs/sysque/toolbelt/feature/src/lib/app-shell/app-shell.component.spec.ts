@@ -210,6 +210,16 @@ describe('AppShellComponent', () => {
     expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
   });
 
+  it('should not update isWorksharingSyncInProgress and not call detectChanges when worksharingInProgress$ emits false', () => {
+    // Act
+    mockWorksharingService.setWorksharingInProgress(false);
+    component.ngOnInit();
+
+    // Assert
+    expect(component.isWorksharingSyncInProgress).toBe(false);
+    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
+  });
+
   it('should update isWorksharingSyncNecessary to true and call detectChanges when worksharingSyncNecessary$ emits true', () => {
     // Act
     component.ngOnInit();
@@ -221,6 +231,16 @@ describe('AppShellComponent', () => {
     expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
   });
 
+  it('should not update isWorksharingSyncNecessary and not call detectChanges when worksharingSyncNecessary$ emits false', () => {
+    // Act
+    mockWorksharingService.setWorksharingSyncNecessary(false);
+    component.ngOnInit();
+
+    // Assert
+    expect(component.isWorksharingSyncNecessary).toBe(false);
+    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
+  });
+
   it('should update isDuplicateTypeNotFound to true and call detectChanges when defaultTypeNotFoundForDuplicate$ emits true', () => {
     // Act
     component.ngOnInit();
@@ -230,6 +250,16 @@ describe('AppShellComponent', () => {
     expect(component.dialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
     expect(component.isDuplicateTypeNotFound).toBe(true);
     expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
+  });
+
+  it('should not update isDuplicateTypeNotFound and not call detectChanges when defaultTypeNotFoundForDuplicate$ emits false', () => {
+    // Act
+    mockWorksharingService.setDefaultTypeNotFoundForDuplicate(false);
+    component.ngOnInit();
+
+    // Assert
+    expect(component.isDuplicateTypeNotFound).toBe(false);
+    expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
   });
 
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
