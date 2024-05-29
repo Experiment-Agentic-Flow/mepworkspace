@@ -126,25 +126,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  private setWorksharingSyncNecessary(value: boolean): void {
-    if (value === true) {
-      this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
-      this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
-    }
-
-    this.isWorksharingSyncNecessary = value;
-    this.cd.detectChanges();
-  }
-
-  private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
-    if (value === true) {
-      this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
-      this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
-    }
-    this.isDuplicateTypeNotFound = value;
-    this.cd.detectChanges();
-  }
-
   public checkInvalidShortcuts(): void {
     const result: Observable<ElectricalSettingsReturnCodes> = this.facade.checkInvalidShortcuts();
     result.subscribe((response) => {
@@ -326,13 +307,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.alertMessage = '';
   }
 
-  okClickDuplicate() {
+  public okClickDuplicate(): void {
     this.dialogTitle = '';
     this.dialogBody = '';
     this.isDuplicateTypeNotFound = false;
   }
 
-  okClickWorksharingSync(){
+  public okClickWorksharingSync(): void {
     this.dialogTitle = '';
     this.dialogBody = '';
     this.isWorksharingSyncNecessary = false;
@@ -453,4 +434,23 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   //#endregion
+
+  private setWorksharingSyncNecessary(value: boolean): void {
+    if (value === true) {
+      this.dialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
+      this.dialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+    }
+
+    this.isWorksharingSyncNecessary = value;
+    this.cd.detectChanges();
+  }
+
+  private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
+    if (value === true) {
+      this.dialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
+      this.dialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+    }
+    this.isDuplicateTypeNotFound = value;
+    this.cd.detectChanges();
+  }
 }
