@@ -3,6 +3,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using MEP.automation.quantityTakeoff.Configs;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Pages.Models
 {
@@ -21,6 +22,9 @@ namespace liveCount_e2e.Pages.Models
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
     private By _byItemTypesCheckbox = By.ClassName("item-types-label");
+    private By _byPropertiesCheckbox = By.ClassName("properties-label");
+    private By _byScrollbar = By.XPath("//*[@id=\"properties-container\"]/dx-scroll-view/div[1]/div/div[2]/div");
+    private By _byPropertySearchInput = By.ClassName("dx-texteditor-input");
 
     #endregion // By Locators
 
@@ -67,6 +71,32 @@ namespace liveCount_e2e.Pages.Models
       for (int i = 0; i < itemTypes.Length; i++)
       {
         SelectOrDeselectAItemTypeCheckboxByValue(itemTypes[i]);
+      }
+    }
+
+    public void MoveScrollbarDown(int[] coords)
+    {
+      ActionsHelper.MoveScrollbar(_byScrollbar, coords);
+    }
+
+    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
+    {
+      ActionsHelper.ClickOnEqualText(_byPropertiesCheckbox, property.ToString());
+    }
+
+    public void SearchPropertiesByName(String PropertyName)
+    {
+      ActionsHelper.Click(_byPropertySearchInput);
+      ActionsHelper.Clear(_byPropertySearchInput);
+      ActionsHelper.SendKeys(_byPropertySearchInput, PropertyName);
+    }
+
+    public void SelectOrDeselectPropertyByTheirValues(string[] properties)
+    {
+      for (int i = 0; i < properties.Length; i++)
+      {
+        SearchPropertiesByName(properties[i]);
+        SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
 

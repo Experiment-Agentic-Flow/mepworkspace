@@ -1,0 +1,8 @@
+{
+  "ModelPropertiesList": [
+    "AREAUNIT.Name",
+    "IsSolid",
+    "Location",
+    "Volume"
+  ]
+}
