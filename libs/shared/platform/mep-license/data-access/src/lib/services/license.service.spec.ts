@@ -106,7 +106,7 @@ describe('LicenseService', () => {
           const config = TestBed.inject(MepLicenseConfig);
           config.useLicenseV4 = testInput.useLicenseV4;
           const service: LicenseService = TestBed.inject(LicenseService);
-          const mapCustomerResponseToCustomerModelSpy = spyOn(service, 'mapCustomerResponseToCustomerModel');
+          const mapCustomerResponseToCustomerModelSpy = jest.spyOn(service, 'mapCustomerResponseToCustomerModel');
 
           const feature = { coreFeature: 'TEST-CORE-FEATURE', licenseType: LicenseType.EmsNamed };
           service.getCustomerData(feature, testInput.isEmsV4FeatureFlag).subscribe();
@@ -134,9 +134,9 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1', feature: 'FEA-MEP-POOL' },
       ];
 
-      const spy = spyOn(service as any, 'getCustomerData').and.returnValue(of(customers));
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(of(customers));
 
-      spyOn(service as any, 'getCustomers').and.callThrough();
+      jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
         expect(data.length).toEqual(2);
       });
@@ -149,9 +149,9 @@ describe('LicenseService', () => {
         { id: 124, name: 'test-1', accountId: 'test-1' },
       ];
 
-      let spy = spyOn(service as any, 'getCustomerData').and.returnValue(throwError('error'));
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
 
-      spyOn(service as any, 'getCustomers').and.callThrough();
+      jest.spyOn(service as any, 'getCustomers');
       service.getCustomers(true).subscribe((data) => {
         expect(data.length).toEqual(0);
       });
@@ -222,7 +222,7 @@ describe('LicenseService', () => {
             userId: '',
             email: '',
           };
-          const mapLicenseToTrimbleLicenseSpy = spyOn(service, 'mapLicenseToTrimbleLicense');
+          const mapLicenseToTrimbleLicenseSpy = jest.spyOn(service, 'mapLicenseToTrimbleLicense');
 
           service.checkoutLicense(license, testInput.isEmsV4FeatureFlag).subscribe();
 

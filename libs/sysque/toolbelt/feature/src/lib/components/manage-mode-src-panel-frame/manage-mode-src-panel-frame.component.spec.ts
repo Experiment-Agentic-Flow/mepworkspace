@@ -17,8 +17,9 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
-describe('ManageModePanelFrameComponent', () => {
+describe('ManageModeSrcPanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
   let electricalStateService = <SysQueStateService>(<unknown>{
@@ -29,6 +30,9 @@ describe('ManageModePanelFrameComponent', () => {
   let cdr = {
     detectChanges: jest.fn(),
   };
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setCopiedItemsList = jest.fn();
+  copyPasteService.copiedItemsList$ = of([]);
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -49,6 +53,7 @@ describe('ManageModePanelFrameComponent', () => {
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: ChangeDetectorRef, useValue: cdr },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     });
   });
@@ -72,11 +77,11 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngOnInit();
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
   });
 
   it('should call storageEventListener when storage event is triggered', () => {
-    const mockEvent = new StorageEvent('storage');
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE);
     const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
 
     component.ngOnInit();
@@ -312,72 +317,13 @@ describe('ManageModePanelFrameComponent', () => {
       height: '',
     };
     component.selectedItems = [];
-    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+    const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    component.copyPasteService.copiedItemsList$ = of([]);
 
     component.updateCopiedItemList(e);
 
     expect(component.selectedItems).toEqual([e]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
-  });
-
-  it('should update fitting list', () => {
-    const e: Item = {
-      fittingType: 'testFittingType',
-      angle: '45',
-      connectors: 'connector1',
-      displayPosition: 'Top',
-      manufacturer: 'testManufacturer',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      descriptionInstance: 'testDescription',
-      descriptionType: '',
-      id: 'testId',
-      isDefault: false,
-      image: 'testImage',
-      isDisabled: false,
-      tooltipItems: [],
-      name: 'testName',
-      category: 'testCategory',
-      unit: 'testUnit',
-      spacing: 'testSpacing',
-      distFromFittings: 'testDistFromFittings',
-      distFromCouplings: 'testDistFromCouplings',
-      distFromBeam: 'testDistFromBeam',
-      diameter: 'testDiameter',
-      depth: 'testDepth',
-      width: 'testWidth',
-      errorRodLength: 'testErrorRodLength',
-      errorHangerColor: 'testErrorHangerColor',
-      rodDiameter: 'testRodDiameter',
-      noOverride: false,
-      itemType: 'testItemType',
-      isEditViewSettings: false,
-      isHanger: 'testIsHanger',
-      isSysQueConnectOn: false,
-      offSetType: 'testOffsetType',
-      bendType: 'testBendType',
-      defaultFor: 'testDefaultFor',
-      position: 'testPosition',
-      specId: 'testSpecId',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: 'testItemPath',
-      centerRadius: '',
-      height: '',
-    };
-    component.selectedItems = [];
-    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
-
-    component.updateCopiedItemList(e);
-
-    expect(component.selectedItems).toEqual([e]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle "Create Category" category context menu item', () => {

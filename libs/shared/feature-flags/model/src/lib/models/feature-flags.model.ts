@@ -134,6 +134,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
+  TruEst_DEV_Typicals: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -207,4 +208,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
   TruEst_LC_DrawingVersioningSaga: false,
+  TruEst_DEV_Typicals: false
 };
