@@ -94,7 +94,11 @@
       </div>
     </ng-container>
     <ng-template #addressDetails>
-      <mep-address-details [order]="order" [isDraft]="isDraft"></mep-address-details>
+      <mep-address-details [order]="order"
+                           [erpJobCode]="erpJobCode"
+                           [vendorCode]="vendorCode"
+                           [isDraft]="isDraft"
+      ></mep-address-details>
     </ng-template>
   </div>
 </div>

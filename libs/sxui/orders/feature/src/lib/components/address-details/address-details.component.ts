@@ -24,6 +24,8 @@ export class AddressDetailsComponent implements OnInit {
   orderContacts$: Observable<Partial<Contact>[]>;
   allContacts$: Observable<Partial<Contact>[]>;
   @Input() order: OrderResponse;
+  @Input() erpJobCode: string;
+  @Input() vendorCode: string;
   @Input() isDraft: boolean;
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
@@ -33,6 +35,10 @@ export class AddressDetailsComponent implements OnInit {
 
   get contactEmailsControl() {
     return this.addressForm?.get('contactEmails');
+  }
+
+  get glCodeControl() {
+    return this.addressForm?.get('glCode');
   }
 
   constructor(private formBuilder: FormBuilder,
@@ -61,7 +67,14 @@ export class AddressDetailsComponent implements OnInit {
       deliveryMethod: new FormControl(this.deliveryMethods[0], [Validators.required]),
       requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
       contactEmails: [[], [this.contactEmailsValidator.bind(this), Validators.required]],
+      glCode: [null, [this.requiredValidator]],
     });
+  }
+
+  requiredValidator(control: AbstractControl) {
+    const value = control?.value;
+    const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
+    return isEmpty ? { required: true } : null;
   }
 
   requiredDateValidator(control: AbstractControl) {
@@ -121,6 +134,10 @@ export class AddressDetailsComponent implements OnInit {
 
   contactEmailHasValue(): boolean {
     return this.order.contactEmails === null || this.order.contactEmails?.length === 0;
+  }
+
+  getValue(value: string): string {
+    return value || '--';
   }
 
 }

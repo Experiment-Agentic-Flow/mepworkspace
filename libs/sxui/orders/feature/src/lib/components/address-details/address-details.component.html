@@ -76,6 +76,50 @@
     <div class="address-card">
       <div class="address-card-inner code-details">
         <div id="codeDetailsHeader" class="header-text">{{ t('codeDetails') }}</div>
+
+        <div>
+          <div class="pair-label"
+               id="glCodeLabel"
+               data-test-label="gl-code"
+               [class.theme-input-required-asterisk]="glCodeControl?.errors?.required && isSyncSubmitted">
+            {{ t('glCode') }}
+          </div>
+          <div class="pair-value">
+            <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" />
+            <div *ngIf="glCodeControl?.errors?.required && isSyncSubmitted"
+                 class="theme-input-error-message"
+                 data-test-error="gl-code">
+              {{ t('orderItems.requiredWarning') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="pair-label"
+               id="erpJobCodeLabel"
+               data-test-label="erp-job-code">
+            {{ t('erpJobCode') }}
+          </div>
+          <div class="pair-value">
+            <span id="erpJobCode">
+              {{ getValue(erpJobCode) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="pair">
+          <div class="pair-label"
+               id="vendorCodeLabel"
+               data-test-label="vendor-code">
+            {{ t('erpVendorCode') }}
+          </div>
+          <div class="pair-value">
+            <span id="vendorCode">
+              {{ getValue(vendorCode) }}
+            </span>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
