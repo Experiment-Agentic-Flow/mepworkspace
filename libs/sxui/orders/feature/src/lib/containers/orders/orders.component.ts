@@ -60,6 +60,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
   isQuote = false;
+  saveDisabled = true;
 
   hasUnsavedChanges$ = new BehaviorSubject<boolean>(false);
   sendButtonDisabledStatus$: Observable<any>;
@@ -67,6 +68,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   isEmailToSupplier$ = new BehaviorSubject<boolean>(false);
   isInvalid$ = new BehaviorSubject<boolean>(true);
   isEditingOrderLine$ = new BehaviorSubject<boolean>(false);
+  isEditingOrderLineSaved$ = new BehaviorSubject<boolean>(false);
   saveOrder$ = new Subject<void>();
   sendOrder$ = new Subject<void>();
 
@@ -174,14 +176,19 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsChanged(order: OrderResponse) {
     this.ordersFacade.orderDetailsChanged(order);
-    this.hasUnsavedChanges$.next(true);
-    if (this.orderItemsCardComponent) {
-      this.orderItemsCardComponent.enableSaveBtn();
-    }
+    this.hasUnsavedChanges$.next(true)
+    this.saveDisabled = false;
   }
 
   onOrderLineChanged() {
     this.hasUnsavedChanges$.next(true);
+    this.saveDisabled = false;
+  }
+
+  onEditingOrderLineSavedInGrid() {
+    this.isEditingOrderLineSaved$.next(true)
+    this.hasUnsavedChanges$.next(true);
+    this.saveDisabled = false;
   }
 
   onClearOrderChanges() {
@@ -794,9 +801,9 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   private setupSaveStream(hasZeroQuantityLines$: Observable<boolean>) {
     this.saveOrder$
       .pipe(
-        withLatestFrom(this.isEditingOrderLine$.asObservable(), this.isInvalid$.asObservable()),
-        filter(([_, isEditingLine, isInvalid]) =>
-          this.order.status.value !== OrderStatusEnum.Draft ? !isEditingLine && !isInvalid : !isEditingLine
+        withLatestFrom(this.isEditingOrderLineSaved$.asObservable(), this.isInvalid$.asObservable()),
+        filter(([_, isEditingLineSaved, isInvalid]) =>
+          this.order.status.value !== OrderStatusEnum.Draft ? isEditingLineSaved && !isInvalid : isEditingLineSaved
         ),
         switchMap((_) => {
           return hasZeroQuantityLines$.pipe(take(1));
@@ -815,6 +822,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   onSaveOrderBtnClick() {
     this.showSyncChangesToast = true;
     this.saveOrder$.next();
+    this.saveDisabled = true;
   }
 
   private setupSendStream(hasZeroQuantityLines$: Observable<boolean>) {

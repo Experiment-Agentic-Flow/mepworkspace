@@ -4,8 +4,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
 import { Observable, map, switchMap } from 'rxjs';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingsService } from '../services/drawings.service';
 import { DrawingsFacade } from '../+state/drawings.facade';
+import { DrawingsService } from '../services/drawings.service';
 
 /**
  * `DrawingsApiService`

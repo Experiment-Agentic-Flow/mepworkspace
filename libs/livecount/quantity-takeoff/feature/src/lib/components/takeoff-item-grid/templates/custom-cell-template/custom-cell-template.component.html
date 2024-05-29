@@ -1,0 +1,13 @@
+<div
+  class="custom-cell-template"
+  *dxTemplate="let cell of 'customCellTemplate'"
+  [attr.data-test-group-header]="cell.column.datafield"
+  [attr.data-test-group-value]="cell.key"
+  [ngClass]="{
+    'highlight-text': cell.row.isExpanded,
+  }"
+>
+  <span id="cellText">
+    {{ extensionMethods.customCellDisplayValue(cell) }}
+  </span>
+</div>

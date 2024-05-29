@@ -12,6 +12,10 @@ import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -108,6 +112,37 @@ describe('MenuEstimatesConfig', () => {
     allEstimatesManagement$: of([{ id: 'menuAllEstimates' } as Menu]),
   };
 
+  const region = 'UK';
+  const companyCategories = [
+    <WbsTreeResponse>{
+      forestId: 'forestId',
+      id: 'treeId1',
+      name: 'WorkBreakdown1',
+      industry: DiscriminatorIndustry.Electrical,
+      region: region,
+    },
+  ];
+  const companySettings: CompanySettings = <any>{
+    region: region,
+    selectedIndustries: [],
+  };
+
+  const wbsStateServiceStub: WbsStateService = <any>{
+    get featureProFixedWBS$() {
+      return of([false]);
+    },
+    get companySettings$() {
+      return of(companySettings);
+    },
+    get featureHvacIndustry$() {
+      return of([true]);
+    },
+  };
+
+  const wbsFacadeStub: WbsFacade = <any>{
+    getCompanyCategoriesWithoutTier() { return of(companyCategories); },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -121,6 +156,8 @@ describe('MenuEstimatesConfig', () => {
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
         {
           provide: AllEstimatesMenuService,
           useFactory: () => MockService(AllEstimatesMenuService, myAllEstimatesMenuServiceStub),
@@ -444,34 +481,211 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 
-  it(`should include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true`, () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of({ physicalDrawings: [], version: 2 } as Estimate);
+  [true, false].forEach((hvacEnabled) =>
+    it(`should include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true and estimate not contain company wbs`, () => {
+      const region = 'UK';
+      const companyCategories = [
+        <WbsTreeResponse>{
+          forestId: 'forestId',
+          id: 'treeId1',
+          name: 'WorkBreakdown1',
+          industry: DiscriminatorIndustry.Electrical,
+          region: region,
+        },
+        <WbsTreeResponse>{
+          forestId: 'forestId',
+          id: 'treeId3',
+          name: 'WorkBreakdown3',
+          industry: DiscriminatorIndustry.HVAC,
+          region: region,
+        },
+      ];
+      const companySettings: CompanySettings = <any>{
+        region: region,
+        selectedIndustries: [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.HVAC,
+          DiscriminatorIndustry.Mechanical,
+        ],
+      };
 
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    projectsFacade.selectedProjectId$ = of('1');
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureEstimateLevelWBS$ = of(true);
+      const wbsFacade = TestBed.inject(WbsFacade);
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
 
-    const subject = TestBed.inject(MenuEstimatesConfig);
+      const workBreakdownTreeList = [
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId2',
+          name: 'WorkBreakdown',
+        },
+      ];
 
-    const emissions = [];
-    subject.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of({
+        physicalDrawings: [],
+        workBreakdownTreeList: workBreakdownTreeList,
+        version: 2,
+      } as HcuiEstimate);
 
-    expect(emissions[0].menuTop.length).toEqual(11);
-    expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
-    expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
-    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-    expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
-    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
-  });
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('1');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(true);
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0].menuTop.length).toEqual(11);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+      expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+      expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
+    })
+  );
+
+  it(`should not include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag false`, () => {
+     const region = 'UK';
+
+     const companySettings: CompanySettings = <any>{
+       region: region,
+       selectedIndustries: null,
+     };
+
+     const wbsStateService = TestBed.inject(WbsStateService);
+     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
+
+     const estimatesFacade = TestBed.inject(EstimatesFacade);
+     estimatesFacade.selectedEstimate$ = of({
+       physicalDrawings: [],
+       version: 2,
+     } as HcuiEstimate);
+
+     const projectsFacade = TestBed.inject(ProjectsFacade);
+     projectsFacade.selectedProjectId$ = of('1');
+
+     const licenseFacade = TestBed.inject(LicenseFacade);
+     licenseFacade.featureEstimateLevelWBS$ = of(false);
+
+     const subject = TestBed.inject(MenuEstimatesConfig);
+
+     const emissions = [];
+     subject.menuOptions$.subscribe((v) => {
+       emissions.push(v);
+     });
+
+     expect(emissions[0].menuTop.length).toEqual(10);
+     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+     expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+     expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+     expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+   });
+
+  [true, false].forEach((hvacEnabled) =>
+    it(`should not include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true and estimate contain company wbs`, () => {
+      const region = 'UK';
+      const companyCategories = [
+        <WbsTreeResponse>{
+          forestId: 'forestId',
+          id: 'treeId1',
+          name: 'WorkBreakdown1',
+          industry: DiscriminatorIndustry.Electrical,
+          region: region,
+        },
+        <WbsTreeResponse>{
+          forestId: 'forestId',
+          id: 'treeId2',
+          name: 'WorkBreakdown2',
+          industry: DiscriminatorIndustry.Electrical,
+          region: region,
+        },
+        <WbsTreeResponse>{
+          forestId: 'forestId',
+          id: 'treeId3',
+          name: 'WorkBreakdown3',
+          industry: DiscriminatorIndustry.HVAC,
+          region: region,
+        },
+      ];
+      const companySettings: CompanySettings = <any>{
+        region: region,
+        selectedIndustries: [
+          DiscriminatorIndustry.Electrical,
+          DiscriminatorIndustry.HVAC,
+          DiscriminatorIndustry.Mechanical,
+        ],
+      };
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
+      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+
+      const workBreakdownTreeList = [
+        <WorkBreakdownTree>{
+          color: 'red',
+          id: 'treeId2',
+          name: 'WorkBreakdown',
+        },
+      ];
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of({
+        physicalDrawings: [],
+        workBreakdownTreeList: workBreakdownTreeList,
+        version: 2,
+      } as HcuiEstimate);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProjectId$ = of('1');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureEstimateLevelWBS$ = of(true);
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v) => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0].menuTop.length).toEqual(10);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
+      expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+      expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+      expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    })
+  );
 });

@@ -1,0 +1,27 @@
+<div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
+    <div id="versionDrawingsDescription">
+      {{ t('batchDrawingVersioning.selectThe') }}
+      <b>{{ t('batchDrawingVersioning.currentDrawingVersions') }}</b>
+      {{ t('batchDrawingVersioning.beReplaced') }}
+    </div>
+    <div id="drawings-list-container"></div>
+    <div class="version-drawings-modal-buttons">
+      <span id="selected-drawings-counter">
+        <b>{{ drawingsSelectedQuantity }}</b>
+        {{ t('batchDrawingVersioning.drawingsSelected') }}
+      </span>
+      <button
+        id="version-drawings-cancel"
+        class="theme-button-outline"
+        (click)="cancelVersionDrawingsModal()"
+      >
+        {{ t('batchDrawingVersioning.cancel') }}
+      </button>
+      <button
+        id="version-drawings-continue"
+        class="theme-button-primary btn-primary"
+      >
+        {{ t('batchDrawingVersioning.continue') }}
+      </button>
+    </div>
+</div>
