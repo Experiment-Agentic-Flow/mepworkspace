@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnInit } from "@angular/core";
+import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
@@ -56,7 +56,7 @@ export class ConduitFamilyInformation implements OnInit {
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
+  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade, private cdr: ChangeDetectorRef) { }
 
   public ngOnInit(): void {
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
@@ -342,6 +342,7 @@ export class ConduitFamilyInformation implements OnInit {
           this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
   });
+  this.addFamilyInformationFacade.updateItem(this.item);
   }
 
   public validateInput(): boolean {

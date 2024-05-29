@@ -106,6 +106,7 @@ describe('AddFamilyInformation', () => {
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getCableTrayConnectors: jest.fn(),
+      updateItem: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn(),

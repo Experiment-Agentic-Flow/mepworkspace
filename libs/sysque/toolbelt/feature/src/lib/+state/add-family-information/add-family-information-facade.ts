@@ -18,7 +18,8 @@ import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
 import { FamilyInformationReceiveController } from "../../receive-controllers/family-information-receive-controller";
 import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
-
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -59,6 +60,15 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getFamilyInformationResponse(): FamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
+  }
+
+  public updateItem(item: IFamilyInformationItem): void {
+    let state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+    const index = state.fittingList.findIndex((element: Item) => element.id === item.id);
+    if (index !== -1) {
+      state.fittingList[index] = item;
+    }
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
   public getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes> {

@@ -711,12 +711,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'familyInformationResponse') {
+    if (event.key === GlobalConstants.FAMILY_INFORMATION_RESPONSE) {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
+    }
+    if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
+      const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
+      this.fittingsList = fittings;
     }
   }
 

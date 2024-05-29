@@ -10,7 +10,9 @@ import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
-import { of } from 'rxjs';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -117,6 +119,15 @@ describe('AddFamilyInformationFacade', () => {
     facade.getJunctionBoxConnectors();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should update item correctly', () => {
+    const item: IFamilyInformationItem = { id: '1' } as IFamilyInformationItem;
+    const state = new SysqueElectricalState();
+    state.fittingList = [item];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
+    facade.updateItem(item);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
 
   it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {

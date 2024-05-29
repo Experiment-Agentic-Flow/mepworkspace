@@ -16,6 +16,7 @@ export interface IAddFamilyInformationFacade {
   convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
   getFamilyInformationItem(): IFamilyInformationItem;
   getFamilyInformationResponse(): FamilyInformationItem;
+  updateItem(item: IFamilyInformationItem): void;
   getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes>;
   getCableTrayConnectors(): connectorDescription[];
   getConduitConnectors(): connectorDescription[];
