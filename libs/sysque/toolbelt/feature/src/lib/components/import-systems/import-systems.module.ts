@@ -13,18 +13,18 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 
 @NgModule({
   declarations: [
-    ImportSystemsComponent
+    // ImportSystemsComponent
   ],
   imports: [
     CommonModule,
     FormsModule,
     DxButtonModule,
     DxTooltipModule,
-    SysqueFrameModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueAlertModule
   ],
   exports: [
-    ImportSystemsComponent
+    // ImportSystemsComponent
   ]
 })
 export class ImportSystemsModule { }

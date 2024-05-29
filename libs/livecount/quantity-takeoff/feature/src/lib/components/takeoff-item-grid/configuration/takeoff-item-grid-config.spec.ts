@@ -1,15 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, isNumber, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig } from './takeoff-item-grid-config';
-import { OriginTypeTranslated, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
+import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('TakeoffItemGridConfig', () => {
-  const stateServiceStub = MockService(StateService, {
+  let stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
+    model3DProperties$: EMPTY,
+  });
+
+  const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
+    getItemTypes: () => <any>{},
+    getDataSourceConfiguration: () => <any>{},
   });
 
   const origin: OriginTypeTranslated[] = [
@@ -38,6 +47,8 @@ describe('TakeoffItemGridConfig', () => {
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
+        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
       ],
     });
   });
@@ -56,7 +67,7 @@ describe('TakeoffItemGridConfig', () => {
       'grossVolume',
       'bottomSurfaceArea',
       'topSurfaceArea',
-      'endsSurfaceArea',      
+      'endsSurfaceArea',
       'referenceSideOpeningSurfaceArea',
       'oppositeReferenceSideOpeningSurfaceArea',
       'perimeter',
@@ -129,5 +140,129 @@ describe('TakeoffItemGridConfig', () => {
 
     const result = gridConfigFactory.getOriginValues();
     expect(result).toEqual(origin);
+  });
+
+  describe('getCustomCellDisplayValue', () => {
+    let gridConfigFactory: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+    });
+
+    it('should return the translated value for the item type', () => {
+      let cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        value: 'window',
+      };
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Window';
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+
+      expect(result).toEqual('Window');
+    });
+
+    it('should not throw error, instead should return empty string, if the value for the item type n is undefined or numeric', () => {
+      let cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        value: 1,
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('');
+    });
+
+    it('should return the document name', () => {
+      let cellData = {
+        column: {
+          dataField: 'instanceId',
+          name: 'itemType',
+        },
+        data: {
+          instanceId: '1-1',
+        },
+      };
+
+      stateServiceStub.getAllDocumentNames = () => {
+        return [{ id: '1-1', name: 'Document 1' }];
+      };
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual('Document 1');
+    });
+
+    it('should return the cell value if the column is not Item Type and Document Name', () => {
+      let cellData = {
+        column: {
+          dataField: 'count',
+          name: 'Count',
+        },
+        value: 1,
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual(1);
+    });
+  });
+
+  describe('loadCellLookupData', () => {
+    it('should return item types if the cell column data field is item type', () => {
+      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+        dataField: 'itemType',
+        caption: 'Item Type',
+        name: 'itemType',
+      });
+
+      const cell = { column: { dataField: 'itemType' } };
+      expect(gridConfigFactory.loadItemTypeCellLookupData(cell)).toEqual(gridConfigFactory.itemTypes);
+    });
+  });
+
+  describe('takeoffQuantityCellLookupData() ', () => {
+    it('should set the cell as read only or not based on the item type ', () => {
+      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      let cellData = {
+        column: {
+          dataField: 'count',
+          name: 'count',
+        },
+        row: {
+          data: { itemType: 'window' },
+        },
+        data: {
+          count: { value: 12, annotationId: '12-34' },
+        },
+      };
+
+      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      columnDefinitions.getDefaultColumnDefinitions('count', 'Count');
+
+      let result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
+      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
+
+      cellData = {
+        column: {
+          dataField: 'itemType',
+          name: 'itemType',
+        },
+        row: {
+          data: { itemType: 'window' },
+        },
+        data: {
+          count: { value: 12, annotationId: '12-34' },
+        },
+      };
+      result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
+      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
+    });
   });
 });

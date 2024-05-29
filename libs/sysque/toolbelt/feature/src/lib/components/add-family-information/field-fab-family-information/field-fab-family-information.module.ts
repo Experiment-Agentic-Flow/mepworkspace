@@ -10,15 +10,15 @@ import { FieldFabFamilyInformation } from './field-fab-family-information.compon
 
 @NgModule({
   declarations: [
-    FieldFabFamilyInformation
+    // FieldFabFamilyInformation
   ],
   imports: [
     CommonModule,
     DxButtonModule,
-    SysqueAlertModule
+    // SysqueAlertModule
   ],
   exports: [
-    FieldFabFamilyInformation
+    // FieldFabFamilyInformation
   ]
 })
 export class FieldFabFamilyInformationModule { }
