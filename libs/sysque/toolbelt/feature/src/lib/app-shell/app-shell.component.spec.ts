@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
@@ -16,16 +16,17 @@ import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -56,6 +57,15 @@ describe('AppShellComponent', () => {
     sendPopupRoutingAction: jest.fn(),
   };
 
+  let mockWorksharingService = <WorksharingService>(<unknown>{
+    worksharingInProgress$: of(true),
+    worksharingSyncNecessary$: of(true),
+    defaultTypeNotFoundForDuplicate$: of(true),
+  });
+  let mockChangeDetectorRef = <ChangeDetectorRef>(<unknown>{
+    detectChanges: jest.fn(),
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -74,6 +84,8 @@ describe('AppShellComponent', () => {
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+        { provide: WorksharingService, useValue: mockWorksharingService },
+        { provide: ChangeDetectorRef, useValue: mockChangeDetectorRef },
       ],
     }).compileComponents();
   });
@@ -129,6 +141,37 @@ describe('AppShellComponent', () => {
 
     component.resolvePopupVisibility(new SysquePopupConfig());
     expect(component.config).toBeTruthy();
+  });
+
+  it('should update isWorksharingSyncInProgress to true and call detectChanges when worksharingInProgress$ emits true', () => {
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.isWorksharingSyncInProgress).toBe(true);
+    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
+  });
+
+  it('should update isWorksharingSyncNecessary to true and call detectChanges when worksharingSyncNecessary$ emits true', () => {
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.dialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
+    expect(component.isWorksharingSyncNecessary).toBe(true);
+    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
+  });
+
+  it('should update isDuplicateTypeNotFound to true and call detectChanges when defaultTypeNotFoundForDuplicate$ emits true', () => {
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.dialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
+    expect(component.isDuplicateTypeNotFound).toBe(true);
+    expect(mockChangeDetectorRef.detectChanges).toHaveBeenCalled();
   });
 
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
@@ -272,6 +315,36 @@ describe('AppShellComponent', () => {
     expect(component.msgPopupVisible).toBe(false);
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
+    expect(component.dialogTitle).toBe('');
+    expect(component.dialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickDuplicate', () => {
+    // Arrange
+    component.isDuplicateTypeNotFound = true;
+    component.dialogTitle = 'Title';
+    component.dialogBody = 'Body';
+
+    // Act
+    component.okClickDuplicate();
+
+    // Assert
+    expect(component.isDuplicateTypeNotFound).toBe(false);
+    expect(component.dialogTitle).toBe('');
+    expect(component.dialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickWorksharingSync', () => {
+    // Arrange
+    component.isWorksharingSyncNecessary = true;
+    component.dialogTitle = 'Title';
+    component.dialogBody = 'Body';
+
+    // Act
+    component.okClickWorksharingSync();
+
+    // Assert
+    expect(component.isWorksharingSyncNecessary).toBe(false);
     expect(component.dialogTitle).toBe('');
     expect(component.dialogBody).toBe('');
   });

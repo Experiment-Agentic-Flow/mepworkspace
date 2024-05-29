@@ -17,7 +17,11 @@ describe('DockableReceiveController', () => {
     updateDispatchLocalStorage: jest.fn(),
   });
 
-  let worksharingService: WorksharingService = <WorksharingService>(<unknown>{});
+  let worksharingService: WorksharingService = <WorksharingService>(<unknown>{
+    setWorksharingInProgress: jest.fn(),
+    setWorksharingSyncNecessary: jest.fn(),
+    setDefaultTypeNotFoundForDuplicate: jest.fn(),
+  });
 
   beforeEach(() => {
     controller = new DockableReceiveController(localStorageService, worksharingService);
@@ -91,5 +95,29 @@ describe('DockableReceiveController', () => {
     const response = ShiftSegmentReturnCodes.Success;
     controller.ShiftSegmentResult(response);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.SHIFT_SEGMENT_RESPONSE, response);
+  });
+
+  it('should call setWorksharingInProgress with true when WorksharingProgressStartMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingInProgress');
+    controller.WorksharingProgressStartMessage();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setWorksharingInProgress with false when WorksharingProgressEndMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingInProgress');
+    controller.WorksharingProgressEndMessage();
+    expect(spy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setWorksharingSyncNecessary when WorksharingSyncMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingSyncNecessary');
+    controller.WorksharingSyncMessage();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setDefaultTypeNotFoundForDuplicate when DuplicationDefaultTypeNotFound is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setDefaultTypeNotFoundForDuplicate');
+    controller.DuplicationDefaultTypeNotFound();
+    expect(spy).toHaveBeenCalledWith(true);
   });
 });
