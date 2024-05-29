@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AppShellFacade } from './app-shell-facade';
 import {
@@ -216,5 +220,16 @@ describe('AppShellFacade', () => {
 
     expect(spy).toHaveBeenCalled();
     expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+  });
+
+  it('should update storage on updateStorage call', () => {
+    const key = 'testKey';
+    const value = 'testValue';
+    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateStorage');
+
+    facade.updateLocalStorage(key, value);
+
+    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
+    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
   });
 });

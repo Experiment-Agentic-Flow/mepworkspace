@@ -35,10 +35,11 @@ describe('CellValidationComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
+        DxDataGridModule,
+        DxTooltipModule,
       ],
       declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub],
     }).compileComponents();
