@@ -1,3 +1,5 @@
+@import 'trimbleThemes/core/colors.scss';
+
 :host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
   text-align: left !important;
 }
@@ -76,7 +78,7 @@
   margin: -10px;
   padding: 10px 2px;
   cursor: pointer;
-  color: #8C8B96;
+  color: $col_gray_6;
 }
 
 :host ::ng-deep  #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  

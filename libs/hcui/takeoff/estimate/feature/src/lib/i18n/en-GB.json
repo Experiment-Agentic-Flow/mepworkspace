@@ -29,6 +29,9 @@
   "disabledLinkButtonTooltip": "To link item to annotation, select an unlinked item",
   "editAssemblyButtonTooltip": "Edit assembly",
   "disabledEditAssemblyButtonTooltip": "To edit an assembly, select a row first",
+  "typicalsButtonTooltip": "Add item(s) to a typical",
+  "disabledTypicalsButtonTooltip": "To add items to a new or existing typical, select one or more rows",
+  "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
   "grid": {
     "source": "Source",

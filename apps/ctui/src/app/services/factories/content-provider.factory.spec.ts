@@ -72,14 +72,14 @@ describe('ContentProviderFactory', () => {
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
 
-  it('should return the NA Discovery provider when UK license is not used and Item library provider when CT_TrimbleCreatorReplacement is true ', (done) => {
+  it('should return the NA Discovery provider when UK license is not used and Item library provider when CT_AssemblyItemsEnhancements is true ', (done) => {
     const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAContentProvider);
     expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
     const expectedItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
     expectedItemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
 
     const featureFlagsDataMock = {
-      CT_TrimbleCreatorReplacement: true,
+      CT_AssemblyItemsEnhancements: true,
     } as FeatureToggleData;
 
     featureFlagsFacade.featureFlagData$ = of(featureFlagsDataMock)

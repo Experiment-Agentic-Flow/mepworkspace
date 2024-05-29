@@ -25,12 +25,12 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import {
   DrawingsResolver,
   TakeoffOptionsComponent,
@@ -311,18 +311,12 @@ const appRoutes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, FeatureGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureGuard],
     component: AssembliesComponent,
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
-      featureFlagGuard: {
-        name: 'CT_TrimbleCreatorReplacement',
-        redirectTo: ROUTE_PATHS.ASSEMBLIES,
-        useDefaultRedirect: false,
-      },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
   },
@@ -335,7 +329,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
-      assembliesGuard: { redirectTo: '' },
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },

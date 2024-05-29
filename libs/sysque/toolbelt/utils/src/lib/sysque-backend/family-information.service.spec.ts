@@ -29,26 +29,26 @@ describe('FamilyInformationService', () => {
       expect(service.getJunctionBoxFamilyInformationSaveResponse()).toEqual(AddFamilyInformationReturnCodes.Success);
     });
 
-    it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-        const service = TestBed.inject(FamilyInformationService);
-        service.getAddFamilyInformationDialogType({} as any);
-        expect(spy).toHaveBeenCalled();
-    });
+  it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const service = TestBed.inject(FamilyInformationService);
+    service.getAddFamilyInformationDialogType({} as any);
+    expect(spy).toHaveBeenCalled();
+  });
 
-    it('should return OK when getAddFamilyInformationDialogType is called', () => {
-        const service = TestBed.inject(FamilyInformationService);
-        service.getAddFamilyInformationDialogType({} as any).subscribe((res) => {
-            expect(res).toBe('OK');
-        });
+  it('should return OK when getAddFamilyInformationDialogType is called', () => {
+    const service = TestBed.inject(FamilyInformationService);
+    service.getAddFamilyInformationDialogType({} as any).subscribe((res) => {
+      expect(res).toBe('OK');
     });
+  });
 
-    it('should call sendRequest of DotNetRequestMessageService when saveFamilyInformationInXml is called', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-        const service = TestBed.inject(FamilyInformationService);
-        service.saveFamilyInformationInXml({} as any);
-        expect(spy).toHaveBeenCalled();
-    });
+  it('should call sendRequest of DotNetRequestMessageService when saveFamilyInformationInXml is called', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const service = TestBed.inject(FamilyInformationService);
+    service.saveFamilyInformationInXml({} as any);
+    expect(spy).toHaveBeenCalled();
+  });
 
     it('should return OK when saveFamilyInformationInXml is called', () => {
         const service = TestBed.inject(FamilyInformationService);
@@ -64,19 +64,19 @@ describe('FamilyInformationService', () => {
         expect(spy).toHaveBeenCalled();
     });
 
-    it('should call sendRequest of DotNetRequestMessageService when changeDialogDimensions is called', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-        const service = TestBed.inject(FamilyInformationService);
-        service.changeDialogDimensions(10);
-        expect(spy).toHaveBeenCalled();
-    });
+  it('should call sendRequest of DotNetRequestMessageService when changeDialogDimensions is called', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const service = TestBed.inject(FamilyInformationService);
+    service.changeDialogDimensions(10);
+    expect(spy).toHaveBeenCalled();
+  });
 
-    it('should return OK when changeDialogDimensions is called', () => {
-        const service = TestBed.inject(FamilyInformationService);
-        service.changeDialogDimensions(10).subscribe((res) => {
-            expect(res).toBe('OK');
-        });
+  it('should return OK when changeDialogDimensions is called', () => {
+    const service = TestBed.inject(FamilyInformationService);
+    service.changeDialogDimensions(10).subscribe((res) => {
+      expect(res).toBe('OK');
     });
+  });
 
     it('should call sendRequest of DotNetRequestMessageService when closeWindow is called', () => {
         const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue('OK');

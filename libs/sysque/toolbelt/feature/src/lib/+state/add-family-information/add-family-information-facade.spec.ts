@@ -23,10 +23,7 @@ describe('AddFamilyInformationFacade', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        AddFamilyInformationFacade,
-        provideMockStore()
-      ],
+      providers: [AddFamilyInformationFacade, provideMockStore()],
     });
     messageService = TestBed.inject(ReceiveMessageHandler);
     localStorageService = TestBed.inject(LocalStorageService);
@@ -113,11 +110,19 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.saveFamilyInformationInXml({} as any);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
-
+  
     facade.getJunctionBoxConnectors();
-
+  
     expect(spy).toHaveBeenCalled();
   });
 
@@ -130,10 +135,10 @@ describe('AddFamilyInformationFacade', () => {
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
 
-  it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {
+  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
-    facade.saveFamilyInformationInXml({} as any);
+    facade.saveJunctionBoxFamilyInformationInXml({} as any);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -160,5 +165,23 @@ describe('AddFamilyInformationFacade', () => {
     facade.sendClosePopupAction();
 
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch ClickedToOpenProjectData action when onClickedToOpenProjectData is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.onClickedToOpenProjectData();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch updateDispatchLocalStorage action when updateLocalStorage is called', () => {
+    const key = 'test-key';
+    const value = 'test-value';
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    facade.updateLocalStorage(key, value);
+
+    expect(spy).toHaveBeenCalledWith(key, value);
   });
 });

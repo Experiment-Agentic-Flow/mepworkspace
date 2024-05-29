@@ -2,30 +2,29 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { createAction, props } from "@ngrx/store";
-import { AddFamilyInformationActionsNames } from "./add-family-information-action-names";
-import { AddFamilyInformationReturnCodes, InputData } from "../../models/family-information-model";
-import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
-
+import { createAction, props } from '@ngrx/store';
+import { AddFamilyInformationActionsNames } from './add-family-information-action-names';
+import { AddFamilyInformationReturnCodes, InputData } from '../../models/family-information-model';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 
 export const GetAddFamilyInformationDialogType = createAction(
-    AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
-    props<{ data: InputData }>()
+  AddFamilyInformationActionsNames.GetAddFamilyInformationDialogType(),
+  props<{ data: InputData }>()
 );
 
 export const GetAddFamilyInformationDialogTypeSuccess = createAction(
-    AddFamilyInformationActionsNames.GetAddFamilyInformationDialogTypeSuccess(),
-    props<{ response: string }>()
+  AddFamilyInformationActionsNames.GetAddFamilyInformationDialogTypeSuccess(),
+  props<{ response: string }>()
 );
 
 export const SaveFamilyInformationInXml = createAction(
-    AddFamilyInformationActionsNames.SaveFamilyInformationInXml(),
-    props<{ item: IFamilyInformationItem }>()
+  AddFamilyInformationActionsNames.SaveFamilyInformationInXml(),
+  props<{ item: IFamilyInformationItem }>()
 );
 
 export const SaveFamilyInformationInXmlSuccess = createAction(
-    AddFamilyInformationActionsNames.SaveFamilyInformationInXmlSuccess(),
-    props<{ response: AddFamilyInformationReturnCodes }>()
+  AddFamilyInformationActionsNames.SaveFamilyInformationInXmlSuccess(),
+  props<{ response: AddFamilyInformationReturnCodes }>()
 );
 
 export const SaveJunctionBoxFamilyInformationInXml = createAction(
@@ -39,18 +38,19 @@ export const SaveJunctionBoxFamilyInformationInXmlSuccess = createAction(
 );
 
 export const ChangeFamilyInformationDialogDimensions = createAction(
-    AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensions(),
-    props<{ height: number }>()
-  );
-  
-  export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
-    AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensionsSuccess(),
-    props<{ response: string }>()
-  );
+  AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensions(),
+  props<{ height: number }>()
+);
+
+export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
+  AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensionsSuccess(),
+  props<{ response: string }>()
+);
 
 export const SendClosePopupAction = createAction(AddFamilyInformationActionsNames.SendClosePopupAction());
 
 export const SendClosePopupActionSuccess = createAction(
-    AddFamilyInformationActionsNames.SendClosePopupActionSuccess(),
+  AddFamilyInformationActionsNames.SendClosePopupActionSuccess(),
   props<{ response: string }>()
 );
+
