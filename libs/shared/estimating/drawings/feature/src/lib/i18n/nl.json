@@ -58,14 +58,14 @@
     }
   },
   "batchDrawingVersioning": {
-    "versionDrawing": "Versie tekeningen",
-    "selectThe": "Selecteer de ",
-    "currentDrawingVersions": "huidige tekeningversies",
-    "beReplaced": " die zullen worden vervangen.",
+    "versionDrawings": "Versie tekeningen",
+    "selectInstructions": "Selecteer de <strong>huidige tekeningversies</strong> die zullen worden vervangen.",
+    "linkInstructions": "Link de huidige versies aan de nieuwe versies. Van alle tekeningen die niet zijn gelinkt, wordt geen nieuwe versie aangemaakt.",
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
     "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
+    "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
     "cancel": "Annuleren",
     "continue": "Doorgaan"
   },
