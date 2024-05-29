@@ -1,4 +1,4 @@
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -96,7 +96,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCount: action.count,
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
-      if (item.measureType === ItemMeasureType.Count) {
+      if (item.calculationBaseType === CalculationBaseType.Count) {
         if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
           totalQuantity = (item.quantity * action.count) / item.frequency;
         } else {
@@ -112,7 +112,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyLength: action.length,
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
-      if (item.measureType === ItemMeasureType.Length) {
+      if (item.calculationBaseType === CalculationBaseType.Length) {
         if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
           totalQuantity = (item.quantity * action.length) / item.frequency;
         } else {
@@ -128,19 +128,19 @@ export const assemblyTakeoffReducer = createReducer(
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
-      if (item.measureType == ItemMeasureType.Count) {
+      if (item.calculationBaseType == CalculationBaseType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           action.count,
           state.assemblyCount,
           item.frequency
         );
-      } else if (item.measureType == ItemMeasureType.Length) {
+      } else if (item.calculationBaseType == CalculationBaseType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           action.count,
           state.assemblyLength,
           item.frequency
         );
-      } else if (item.measureType == ItemMeasureType.Absolute) {
+      } else if (item.calculationBaseType == CalculationBaseType.Absolute) {
         item.totalQuantity = action.count;
       }
       item.quantity = action.count;
@@ -200,8 +200,6 @@ export const assemblyTakeoffReducer = createReducer(
           state.assemblyLength,
           item.frequency
         );
-      } else if (action.measureType === ItemMeasureType.Absolute) {
-        totalQuantity = item.quantity;
       }
 
       item.measureType = action.measureType;
@@ -213,6 +211,39 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyType(items),
+    };
+  }),
+  on(AssemblyItemsAction.assemblyCalculationBaseTypeChanged, (state, action) => {
+    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
+    const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
+
+    if (!!item) {
+      let totalQuantity = 0;
+      if (action.calculationBaseType === CalculationBaseType.Count) {
+        totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
+          item.quantity,
+          state.assemblyCount,
+          item.frequency
+        );
+      } else if (action.calculationBaseType === CalculationBaseType.Length) {
+        totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
+          item.quantity,
+          state.assemblyLength,
+          item.frequency
+        );
+      } else if (action.calculationBaseType === CalculationBaseType.Absolute) {
+        totalQuantity = item.quantity;
+      }
+
+      item.calculationBaseType = action.calculationBaseType;
+      item.totalQuantity = totalQuantity;
+    }
+
+    return {
+      ...state,
+      contentCatalog: Catalog.EstimateAssembly,
+      assemblyItems: items,
+      assemblyType: AssemblyCalc.recalculateAssemblyTypeNew(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
