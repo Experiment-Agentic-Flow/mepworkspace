@@ -6,7 +6,6 @@ import { VersionDrawingsComponent } from './version-drawings.component';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { StateService } from '../../application-services/state.service';
 import { EMPTY, of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
@@ -15,7 +14,6 @@ describe('VersionDrawingsComponent', () => {
   let component: VersionDrawingsComponent;
   let fixture: ComponentFixture<VersionDrawingsComponent>;
   let drawingsFacade: DrawingsFacade;
-  let stateService: StateService;
 
   const versionDrawingsConfigMock = {
     getGridOptions() {
@@ -81,21 +79,6 @@ describe('VersionDrawingsComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
     });
 
-    stateService = MockService(StateService, {
-      userId$: EMPTY,
-      selectedEstimate$: EMPTY,
-      accessToken$: EMPTY,
-      selectedProject$: EMPTY,
-      enableTrimbleConnectProjects$: EMPTY,
-      updateAnnotationsScale() {},
-      updateEstimateItemsScale() {},
-      clearSession() {},
-      exportDrawings() {
-        return Promise.resolve();
-      },
-      featureBatchDrawingVersioning$: of(false),
-    });
-
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsComponent,
@@ -113,7 +96,6 @@ describe('VersionDrawingsComponent', () => {
       providers: [
         { provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
-        { provide: StateService, useFactory: () => stateService },
       ],
     }).compileComponents();
   });
@@ -322,7 +304,8 @@ describe('VersionDrawingsComponent', () => {
       fixture.detectChanges();
       expect(component.selectAll).toBe(undefined);
     });
-    it('should set the header checkbox in a mixed mode if some rows are selected', () => {
+
+    it('should set the header checkbox and drawingsSelected', () => {
       createComponent();
       const selectedRowsDataMock: Drawing[] = [{
         id: 'test',
