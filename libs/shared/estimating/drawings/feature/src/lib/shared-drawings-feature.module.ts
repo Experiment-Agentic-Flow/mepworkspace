@@ -59,6 +59,7 @@ import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/esti
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -124,6 +125,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
     PreviousDrawingsComponent,
+    NewVersionDrawingsGridComponent
   ],
   exports: [
     DrawingRotationComponent,
@@ -138,6 +140,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
+    NewVersionDrawingsGridComponent
   ],
   providers: [
     {

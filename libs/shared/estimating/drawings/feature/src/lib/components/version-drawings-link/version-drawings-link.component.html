@@ -2,7 +2,19 @@
     <div id="linkInstructions">
       {{t('batchDrawingVersioning.linkInstructions')}}
     </div>
-    <div id="drawings-list-container"></div>
+    <div id="drawings-list-container">
+      <div id="currentVersionsContainer">
+
+      </div>
+      <div id="newVersionsContainer">
+        <mep-new-version-drawings-grid></mep-new-version-drawings-grid>
+      </div>
+      <div id="linkedDrawingsContainer">
+       
+      </div>
+      
+
+    </div>
     <div class="version-drawings-modal-buttons">
       <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsSelected', { count: drawingsSelectedQuantity})"></span>
       <button
