@@ -96,8 +96,6 @@ $theme: mat.define-light-theme((
         .mdc-radio__inner-circle {
           width: calc($size / 2);
           height: calc($size / 2);
-          bottom: 8px;
-          left: 0;
           border-width: calc($size / 2);
         }
 
