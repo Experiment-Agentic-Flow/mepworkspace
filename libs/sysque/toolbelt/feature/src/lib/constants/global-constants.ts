@@ -632,8 +632,8 @@ export class GlobalConstants {
   public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
 
   public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
-  public static DuplicationDefaultTypeNotFoundBody = //todo check if there is a selected system and display message -> the selected system
-    ' does not have a Revit default system type to start from. ' +
+  public static DuplicationDefaultTypeNotFoundBody = //todo do we want to display the selected system name?
+    'The selected system does not have a Revit default system type to start from. ' +
     'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
