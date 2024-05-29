@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../../application-services/state.service';
-
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
@@ -28,17 +28,20 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private translocoService: TranslocoService
+
   ) {}
 
   drawingNamesText: string;
+  versusName: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.vs`);
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
   featureDrawingVersioningEnabled$ = this.stateService.featureDrawingVersioningEnabled$;
 
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
-      this.drawingNamesText = `${this.originalDrawingName} vs. ${this.revisedDrawingName}`;
+      this.drawingNamesText = `${this.originalDrawingName} ${this.versusName} ${this.revisedDrawingName}`;
     }
   }
 
