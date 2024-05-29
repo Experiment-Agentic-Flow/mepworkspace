@@ -518,7 +518,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureDevTypicals$ should return TruEst_DEV_Typicals FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_Typicals: value });
         }
