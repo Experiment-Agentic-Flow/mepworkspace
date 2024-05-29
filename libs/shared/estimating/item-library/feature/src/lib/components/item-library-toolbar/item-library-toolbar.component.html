@@ -2,10 +2,8 @@
     <dx-toolbar>
         <dxi-item *ngIf="showTrimbleLibrary" id="trimbleLibraryBtn" location="before"
             [template]="'trimbleLibraryTemplate'">
-
         </dxi-item>
         <dxi-item id="customLibraryBtn" location="before" [template]="'customLibraryTemplate'">
-
         </dxi-item>
 
         <div *dxTemplate="let data of 'trimbleLibraryTemplate'">
@@ -23,6 +21,5 @@
                 <svg-icon class="svg-icon-toolbar toolbar-icon"></svg-icon>
                 <span class="toolbar-tab-text">Custom Library</span></a>
         </div>
-
     </dx-toolbar>
 </div>

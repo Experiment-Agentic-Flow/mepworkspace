@@ -22,6 +22,7 @@ describe('ItemLibraryContainerComponent', () => {
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
       featureMigrateLegacyItems$: of(false),
+      featureTopazUserPricing$: of(false),
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -81,6 +82,22 @@ describe('ItemLibraryContainerComponent', () => {
     initComponent();
     expect(component).toBeTruthy();
   });
+
+  describe('Constructor', () => { 
+    it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is false', () => {
+      initComponent();
+
+      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
+    });
+
+    it('should set the active toolbar item to TrimbleLibrary if featureTopazUserPricing is true', () => {
+      stateService.featureTopazUserPricing$ = of(true);
+
+      initComponent();
+
+      expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
+    });
+  })
 
   describe('Content list configuration when active toolbar is CustomLibrary', () => {
     let contentListContainerQuery;

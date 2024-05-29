@@ -33,6 +33,12 @@ export class ItemLibraryContainerComponent {
         },
       });
     });
+
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
+    });
   }
 
   canDeactivate() {
@@ -51,7 +57,6 @@ export class ItemLibraryContainerComponent {
     this.activeToolbarItem = toolbarItem;
   }
 
-  
   get toolbarOptions() {
     return ItemLibraryToolbarOptions;
   }
