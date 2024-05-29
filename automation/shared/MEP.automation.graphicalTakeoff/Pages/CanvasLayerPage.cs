@@ -69,6 +69,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void WaitUntilLayerDropdownIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byToolbarLayerDropdown);
 
+    public void WaitUntilCloseLayerSliderButtonIsClickable() => WaitHelper.WaitUntilElementIsClickable(_byCloseLayerSliderButton);
+
     #endregion Methods
   }
 }

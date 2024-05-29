@@ -7,6 +7,7 @@ import { Match, MatchExtended, SearchResult } from '@hcworkspace/shared/estimati
 import {
   DxoTooltipTestDoubleComponent,
   DxSliderTestDoubleComponent,
+  DxTooltipTestDoubleComponent
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -59,6 +60,7 @@ describe('AutoCountReviewInGridComponent', () => {
         MockComponent(AutocountDrawComponent),
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
+        DxTooltipTestDoubleComponent,
       ],
       providers: [
         {

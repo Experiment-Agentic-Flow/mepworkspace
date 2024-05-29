@@ -15,18 +15,22 @@ import { ManageBtnModule } from '../manage-btn';
 import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
-  declarations: [AddFittingPanelFrameComponent],
+  declarations: [
+    // AddFittingPanelFrameComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
-    SelectSystemModule,
-    SysqueContextMenuModule,
-    SelectCategoryModule,
-    CategoryScopeModule,
+    // SelectSystemModule,
+    // SysqueContextMenuModule,
+    // SelectCategoryModule,
+    // CategoryScopeModule,
     DxContextMenuModule,
-    ManageBtnModule,
-    RootPathSelectorModule
+    // ManageBtnModule,
+    // RootPathSelectorModule
   ],
-  exports: [AddFittingPanelFrameComponent]
+  exports: [
+    // AddFittingPanelFrameComponent
+  ]
 })
 export class AddFittingPanelFrameModule { }

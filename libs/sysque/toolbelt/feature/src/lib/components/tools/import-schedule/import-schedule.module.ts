@@ -11,14 +11,18 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { ImportScheduleComponent } from './import-schedule.component';
 
 @NgModule({
-  declarations: [ImportScheduleComponent],
+  declarations: [
+    // ImportScheduleComponent
+  ],
   imports: [
     CommonModule,
     FormsModule,
     DxButtonModule,
-    SysqueFrameModule,
-    SysqueAlertModule
+    // SysqueFrameModule,
+    // SysqueAlertModule
   ],
-  exports: [ImportScheduleComponent]
+  exports: [
+    // ImportScheduleComponent
+  ]
 })
 export class ImportScheduleModule { }

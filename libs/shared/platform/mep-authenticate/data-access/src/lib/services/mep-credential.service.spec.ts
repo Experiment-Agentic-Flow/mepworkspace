@@ -4,6 +4,8 @@ import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data
 import { MepCredentialService } from './mep-credential.service';
 import { SessionToken } from '../models/session-token.model';
 import { SessionResponse } from '../models/session-response.model';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 describe('MepCredentialService', () => {
   let credentialsService: MepCredentialService;
@@ -16,8 +18,13 @@ describe('MepCredentialService', () => {
       authenticationURI: 'http://service/authentications',
     } as MepAuthenticateDataAccessConfig;
 
+    const routes: Routes = [{ path: 'apiError', component: MepCredentialService }];
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [
+        HttpClientTestingModule,
+        RouterTestingModule.withRoutes(routes),
+      ],
       providers: [MepCredentialService, { provide: MepAuthenticateDataAccessConfig, useValue: configStub }],
     });
 
@@ -32,7 +39,7 @@ describe('MepCredentialService', () => {
 
   describe('log in via tpass', () => {
     it('should log in', () => {
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => {});
+      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => { });
 
       const req = httpTestingController.expectOne('http://service/authentications/authentication/code/product');
       expect(req.request.method).toEqual('POST');
@@ -42,12 +49,15 @@ describe('MepCredentialService', () => {
     });
 
     it('should login and error', () => {
-      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => {});
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => { });
 
       const req = httpTestingController
         .expectOne('http://service/authentications/authentication/code/product')
         .error(new ErrorEvent('network error'));
       expect(req).toBeFalsy();
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
   });
 
@@ -112,14 +122,14 @@ describe('MepCredentialService', () => {
 
   describe('is the session valid', () => {
     it('should check session', () => {
-      credentialsService.isSessionValid().subscribe((_) => {});
+      credentialsService.isSessionValid().subscribe((_) => { });
 
       const req = httpTestingController.expectOne('http://service/authorizations/session');
       expect(req.request.method).toEqual('GET');
     });
 
     it('should error on session check', () => {
-      credentialsService.isSessionValid().subscribe((_) => {});
+      credentialsService.isSessionValid().subscribe((_) => { });
 
       const req = httpTestingController
         .expectOne('http://service/authorizations/session')
@@ -130,14 +140,14 @@ describe('MepCredentialService', () => {
 
   describe('it should log out', () => {
     it('should log out', () => {
-      credentialsService.logout('foobar').subscribe((_) => {});
+      credentialsService.logout('foobar').subscribe((_) => { });
 
       const req = httpTestingController.expectOne('http://service/authentications/authentication/foobar');
       expect(req.request.method).toEqual('DELETE');
     });
 
     it('should hit an error logging out', () => {
-      credentialsService.logout('foobar').subscribe((_) => {});
+      credentialsService.logout('foobar').subscribe((_) => { });
 
       const req = httpTestingController
         .expectOne('http://service/authentications/authentication/foobar')

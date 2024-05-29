@@ -8,11 +8,15 @@ import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [AboutDialogComponent],
+  declarations: [
+    // AboutDialogComponent
+  ],
   imports: [
     CommonModule,
     DxButtonModule
   ],
-  exports: [AboutDialogComponent]
+  exports: [
+    // AboutDialogComponent
+  ]
 })
 export class AboutDialogModule { }

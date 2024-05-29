@@ -29,13 +29,14 @@ describe('QuantityTakeoffService', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -77,6 +78,7 @@ describe('QuantityTakeoffService', () => {
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         estimateId: '',
+        parentId: 'testParentId',
       },
     };
     expect(() => quantityTakeoffService.getDataSourceConfiguration(requestOptions)).toThrow();
@@ -107,15 +109,15 @@ describe('QuantityTakeoffService', () => {
       filterOptions: <FilterOptions>{
         catalog: 'Custom',
         estimateId: 'testEstimateId',
+        parentId: 'testParentId',
       },
     };
 
-    
     const result: any = service.getDataSourceConfiguration(requestOptions);
 
     const store = TestBed.inject(MockStore);
     store.dispatch = jasmine.createSpy('dispatch');
-    
+
     expect(result).toBeDefined();
     expect(result.key()).toEqual('id');
 
@@ -150,6 +152,7 @@ describe('QuantityTakeoffService', () => {
     const requestoptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         estimateId: '123',
+        parentId: 'testParentId',
       },
     };
     quantityTakeoffService.getDataSourceConfiguration(requestoptions);
@@ -161,8 +164,7 @@ describe('QuantityTakeoffService', () => {
 
   it('should notify with a failed message for non-update request failures', () => {
     const toastService = TestBed.inject(MepToastService);
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    
+
     spyOn(toastService, 'error');
 
     const getMockStore = (options: any) => {
@@ -179,6 +181,7 @@ describe('QuantityTakeoffService', () => {
     const requestOptions: RequestOptions = {
       filterOptions: <FilterOptions>{
         estimateId: 'testEstimateId',
+        parentId: 'testParentId',
       },
     };
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
@@ -219,7 +222,7 @@ describe('QuantityTakeoffService', () => {
   it('should make a service call to delete takeoff item', () => {
     const deleteTakeoffItems = ['ItemID'];
 
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);;
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 

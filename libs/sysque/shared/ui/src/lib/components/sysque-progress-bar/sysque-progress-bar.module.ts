@@ -5,8 +5,12 @@ import { DxProgressBarModule } from 'devextreme-angular';
 import { SysqueProgressBarComponent } from './sysque-progress-bar.component';
 
 @NgModule({
-  declarations: [SysqueProgressBarComponent],
+  declarations: [
+    // SysqueProgressBarComponent
+  ],
   imports: [CommonModule, DxProgressBarModule],
-  exports: [SysqueProgressBarComponent],
+  exports: [
+    // SysqueProgressBarComponent
+  ],
 })
 export class SysqueProgressBarModule {}

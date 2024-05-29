@@ -10,9 +10,10 @@ import { Param, ParamSize } from '../../components/add-family-information/add-fa
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
-
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
+  let store: MockStore;
   let messageService: ReceiveMessageHandler;
   let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
@@ -37,6 +38,7 @@ describe('ProjectDataFacade', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
+        provideMockStore({ initialState: {} }),
         ProjectDataFacade,
         {
           provide: ReceiveMessageHandler,
@@ -49,7 +51,8 @@ describe('ProjectDataFacade', () => {
       ],
     });
     messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new ProjectDataFacade(projectDataServiceMock, localStorageService, messageService);
+    store = TestBed.inject(MockStore);
+    facade = new ProjectDataFacade(projectDataServiceMock, localStorageService, messageService,store);
   });
 
   it('should be created', () => {
@@ -136,14 +139,12 @@ describe('ProjectDataFacade', () => {
     expect(projectDataServiceMock.onCloseWindow).toHaveBeenCalled();
   });
 
-  it('should call onModifyMenuItemClick method of projectDataService', () => {
-    const dialogRoute = 'testDialogRoute';
-    const height = 500;
-    const width = 800;
-    jest.spyOn(projectDataServiceMock, 'onModifyMenuItemClick');
+  it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
+    const route = 'testRoute';   
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    
+    facade.sendPopupRoutingAction(route);
 
-    facade.onModifyMenuItemClick(dialogRoute, height, width);
-
-    expect(projectDataServiceMock.onModifyMenuItemClick).toHaveBeenCalledWith(dialogRoute, height, width);
+    expect(dispatchSpy).toHaveBeenCalled();
   });
 });

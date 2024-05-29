@@ -37,7 +37,7 @@ export class EstimateWbsGuard {
         const companyCategories = this.wbsFacade.getCompanyCategories(
           companySettings.region,
           tier,
-          this.setAvailableIndustry(companySettings.selectedIndustries, hvacIndustryEnabled)
+          this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
         );
         companyCategories.subscribe(
           (res) =>
@@ -60,8 +60,8 @@ export class EstimateWbsGuard {
   }
 
   private setAvailableIndustry(
-    companyIndustries: DiscriminatorIndustry[] = [],
-    hvacEnabled: boolean
+    hvacEnabled: boolean,
+    companyIndustries: DiscriminatorIndustry[] = []
   ): DiscriminatorIndustry[] {
     if (!hvacEnabled) {
       return companyIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);

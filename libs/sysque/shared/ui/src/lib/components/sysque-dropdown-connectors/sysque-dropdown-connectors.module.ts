@@ -8,8 +8,15 @@ import { SysqueDropdownConnectorsComponent } from './sysque-dropdown-connectors.
 import { SysqueSelectBoxModule } from '../sysque-select-box';
 
 @NgModule({
-  declarations: [SysqueDropdownConnectorsComponent],
-  imports: [CommonModule, SysqueSelectBoxModule],
-  exports: [SysqueDropdownConnectorsComponent],
+  declarations: [
+    SysqueDropdownConnectorsComponent
+  ],
+  imports: [
+    CommonModule, 
+    // SysqueSelectBoxModule
+  ],
+  exports: [
+    // SysqueDropdownConnectorsComponent
+  ],
 })
 export class SysqueDropdownConnectorsModule {}
