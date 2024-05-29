@@ -901,6 +901,15 @@ describe('ObjectEventsProcessor', () => {
 
       expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
     });
+
+    it('should not multi select if target group type is stickyNote', function () {
+      const objects = AnnotationsHelper.generateAnnotationObjects_stickyNotes(1);
+
+      const e = { target: objects[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
+    });
   });
 
   describe('onObjectSelected', () => {
