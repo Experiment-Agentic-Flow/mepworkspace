@@ -297,12 +297,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       case GlobalConstants.Edit: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromEdit = true;
+        famInfoItem.isFromDuplicate = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromDuplicate = true;
+        famInfoItem.isFromEdit = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
