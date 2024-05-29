@@ -49,6 +49,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     @Input() order: OrderResponse;
     @Input() isSubmitted: boolean;
     @Input() isOrdered: boolean;
+    @Input() isDraft: boolean;
     @Input() orderLines: OrderLineResponse[];
     @Input() syncToERPButtonEnabled = false;
     @Input() isSendToERPEnabled: boolean;
