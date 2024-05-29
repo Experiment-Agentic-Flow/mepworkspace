@@ -1,4 +1,4 @@
-<div id="itemLibraryToolbar">
+<div id="itemLibraryToolbar" *transloco="let t; read: 'itemLibrary.itemLibraryToolbar'">
     <dx-toolbar>
         <dxi-item *ngIf="showTrimbleLibrary" id="trimbleLibraryBtn" location="before"
             [template]="'trimbleLibraryTemplate'">
@@ -11,7 +11,7 @@
                 [class.active]="activeToolbarItem === toolbarOptions.TrimbleLibrary"
                 (click)="onItemLibraryToolbarItemClick(toolbarOptions.TrimbleLibrary)">
                 <svg-icon class="svg-icon-toolbar toolbar-icon"></svg-icon>
-                <span class="toolbar-tab-text">Trimble Library</span></a>
+                <span class="toolbar-tab-text">{{ t('trimbleLibrary') }}</span></a>
         </div>
 
         <div *dxTemplate="let data of 'customLibraryTemplate'">
@@ -19,7 +19,7 @@
                 [class.active]="activeToolbarItem === toolbarOptions.CustomLibrary"
                 (click)="onItemLibraryToolbarItemClick(toolbarOptions.CustomLibrary)">
                 <svg-icon class="svg-icon-toolbar toolbar-icon"></svg-icon>
-                <span class="toolbar-tab-text">Custom Library</span></a>
+                <span class="toolbar-tab-text">{{ t('customLibrary') }}</span></a>
         </div>
     </dx-toolbar>
 </div>
