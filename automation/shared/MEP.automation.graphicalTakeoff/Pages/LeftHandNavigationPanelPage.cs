@@ -3,7 +3,7 @@ using MEP.automation.core;
 using TechTalk.SpecFlow;
 using OpenQA.Selenium;
 
-namespace liveCount_e2e.Pages.LeftHandNavigationPanel
+namespace MEP.automation.graphicalTakeoff.Pages
 {
   [Binding]
   public class LeftHandNavigationPanelPage : BasePageModel

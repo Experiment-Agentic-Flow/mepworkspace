@@ -49,6 +49,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
 
     #endregion Private Variables
@@ -61,6 +62,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
      ScenarioContext scenarioContext
      )
@@ -70,6 +72,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _isMetric = scenarioContext.IsMetric();
       _defaultStyleData = common[15];
       _customStyleData = common[16];
@@ -99,7 +102,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     [When(@"the estimator draws a polygon annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAPolygonAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawBasicPolygonAnnotation();
     }
 
