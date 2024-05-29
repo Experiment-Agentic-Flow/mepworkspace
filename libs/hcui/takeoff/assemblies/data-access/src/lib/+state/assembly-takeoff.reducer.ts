@@ -63,7 +63,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItems: action.assembly.items.map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
 
-      if (item.measureType === ItemMeasureType.Count) {
+      if (item.calculationBaseType === CalculationBaseType.Count) {
         if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
           totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
         } else {
@@ -71,7 +71,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
       }
 
-      if (item.measureType === ItemMeasureType.Length) {
+      if (item.calculationBaseType === CalculationBaseType.Length) {
         if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
           totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
         } else {
@@ -79,7 +79,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
       }
 
-      if (item.measureType === ItemMeasureType.Absolute) {
+      if (item.calculationBaseType === CalculationBaseType.Absolute) {
         totalQuantity = item.quantity;
       } 
 
@@ -161,13 +161,13 @@ export const assemblyTakeoffReducer = createReducer(
       item.frequency = action.frequency;
       item.frequencyManuallyChanged = true;
 
-      if (item.measureType == ItemMeasureType.Length) {
+      if (item.calculationBaseType == CalculationBaseType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
           action.frequency
         );
-      } else if (item.measureType == ItemMeasureType.Count) {
+      } else if (item.calculationBaseType == CalculationBaseType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
@@ -232,6 +232,7 @@ export const assemblyTakeoffReducer = createReducer(
           item.frequency
         );
       } else if (action.calculationBaseType === CalculationBaseType.Absolute) {
+        item.frequency = 1;
         totalQuantity = item.quantity;
       }
 
