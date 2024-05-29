@@ -16,7 +16,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./version-drawings.component.scss'],
 })
 export class VersionDrawingsComponent implements OnInit, OnDestroy {
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Output() close = new EventEmitter();
   @Input() drawings: Drawing[];
 
