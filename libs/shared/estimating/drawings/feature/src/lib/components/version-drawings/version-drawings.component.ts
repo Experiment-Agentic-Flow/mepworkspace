@@ -20,10 +20,9 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
   drawingsSelectedQuantity: number;
   drawingsSelected: Drawing[];
   gridOptions: MEPGridOptions;
-  private unsubscribe$ = new Subject<void>();
   selectAll = false;
+  private unsubscribe$ = new Subject<void>();
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
-
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
