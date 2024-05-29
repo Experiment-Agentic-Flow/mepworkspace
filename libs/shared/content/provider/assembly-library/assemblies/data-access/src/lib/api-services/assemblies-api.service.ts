@@ -12,8 +12,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
  */
 @Injectable({ providedIn: 'root' })
 export class AssembliesApiService implements AssembliesApi {
-
-  featureDevTrimbleCreatorReplacement$: Observable<boolean>;
   featureDevAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(private licenceFacade: LicenseFacade) {
