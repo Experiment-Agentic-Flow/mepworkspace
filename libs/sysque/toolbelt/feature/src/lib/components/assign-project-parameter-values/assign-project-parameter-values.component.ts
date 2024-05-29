@@ -35,12 +35,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    */
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param[];
+    const projectParam = this.facade.getEditFamilyItem();
     this.paramName = projectParam[0].name;
     this.paramIndex = projectParam[0].index;
     this.item = this.facade.getFamilyInformationResponse();
 
-    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.initializeProjectParameters(projectParam[0]);
   }
 
@@ -174,11 +175,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Saves the data by updating the project parameter values and closing the window.
    */
   public saveData(): void {
-    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.localParams[this.paramIndex].lstSizes = this.projectParameters;
-    this.localParams[this.paramIndex].value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
-
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.localParams);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.localParams,
+      name: this.item.name,
+    });
     this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
 
     this.facade.closeWindow();

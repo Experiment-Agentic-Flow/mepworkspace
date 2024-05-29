@@ -16,6 +16,7 @@ export class AptrinsicService {
         (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments);
       };
     window['aptrinsic'].p = productKey;
+    window['aptrinsic'].c = { fullDomainCookie: true };
     const node = document.createElement('script');
     node.src = this.API_URL + '/aptrinsic.js?a=' + productKey;
     node.type = 'text/javascript';

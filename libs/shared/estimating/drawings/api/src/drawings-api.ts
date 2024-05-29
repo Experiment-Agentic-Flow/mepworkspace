@@ -16,6 +16,11 @@ export abstract class DrawingsApi {
   drawingOverlays$: Observable<DrawingOverlay[]>;
 
   /**
+   * Current active drawing for the currently selected estimate
+   */
+  selectedDrawing$: Observable<Drawing | undefined>;
+
+  /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
    */
   abstract checkDrawingNameExists(drawingName: string): Observable<boolean>;
@@ -24,11 +29,6 @@ export abstract class DrawingsApi {
    * The currently selected estimate id
    */
   abstract selectedEstimateId$: Observable<string>;
-
-  /**
-   * The currently selected estimate id
-   */
-  abstract selectedDrawing$: Observable<Drawing>;
 
   /**
    * Get all the drawing overlays for the specified estimate

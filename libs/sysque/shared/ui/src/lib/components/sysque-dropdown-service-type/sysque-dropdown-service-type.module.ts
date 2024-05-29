@@ -7,8 +7,12 @@ import { CommonModule } from '@angular/common';
 import { SysqueDropdownServiceTypeComponent } from './sysque-dropdown-service-type.component';
 
 @NgModule({
-  declarations: [SysqueDropdownServiceTypeComponent],
+  declarations: [
+    // SysqueDropdownServiceTypeComponent
+  ],
   imports: [CommonModule],
-  exports: [SysqueDropdownServiceTypeComponent]
+  exports: [
+    // SysqueDropdownServiceTypeComponent
+  ]
 })
 export class SysqueDropdownServiceTypeModule {}
