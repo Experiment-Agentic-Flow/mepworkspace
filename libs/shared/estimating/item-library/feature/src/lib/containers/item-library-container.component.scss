@@ -1,6 +1,9 @@
 :host ::ng-deep .item-library-container {
   .content-list-container {
-    height: 100% !important;
+    height: 100% !important;    
+  }
+  .content-list-tree {
+    height: calc(100% - 40px) !important;
   }
 }
 
