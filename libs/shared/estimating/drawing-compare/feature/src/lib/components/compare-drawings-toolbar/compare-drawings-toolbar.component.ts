@@ -20,7 +20,6 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() canCopyAllAnnotations: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
-
   @Output() activateManualAlignMode = new EventEmitter<void>();
   @Output() manualAlignCancel = new EventEmitter<void>();
   @Output() manualAlignNext = new EventEmitter<void>();
