@@ -10,7 +10,9 @@ import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 
 @NgModule({
-  declarations: [ElectricalSettingsComponent],
+  declarations: [
+    // ElectricalSettingsComponent
+  ],
   imports: [
     CommonModule,
     DxButtonModule,
@@ -18,8 +20,10 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
     DxSwitchModule,
     DxTooltipModule,
     FormsModule,
-    SysqueFrameModule
+    // SysqueFrameModule
   ],
-  exports: [ElectricalSettingsComponent]
+  exports: [
+    // ElectricalSettingsComponent
+  ]
 })
 export class ElectricalSettingsModule { }

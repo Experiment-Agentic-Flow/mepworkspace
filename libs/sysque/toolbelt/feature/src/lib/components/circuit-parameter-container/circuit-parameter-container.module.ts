@@ -12,15 +12,19 @@ import { ContainmentFilterModule } from './containment-filter';
 import { PanelCircuitFilterModule } from './panel-circuit-filter';
 
 @NgModule({
-  declarations: [CircuitParameterContainerComponent],
+  declarations: [
+    // CircuitParameterContainerComponent
+  ],
   imports: [
     CommonModule,
-    SysqueSelectBoxModule,
-    CircuitFilterModule,
-    ConduitFilterModule,
-    ContainmentFilterModule,
-    PanelCircuitFilterModule
+    // SysqueSelectBoxModule,
+    // CircuitFilterModule,
+    // ConduitFilterModule,
+    // ContainmentFilterModule,
+    // PanelCircuitFilterModule
   ],
-  exports: [CircuitParameterContainerComponent]
+  exports: [
+    // CircuitParameterContainerComponent
+  ]
 })
 export class CircuitParameterContainerModule { }

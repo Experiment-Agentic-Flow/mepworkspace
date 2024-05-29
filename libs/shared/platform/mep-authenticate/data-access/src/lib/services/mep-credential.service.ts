@@ -5,6 +5,7 @@ import { Observable, of } from 'rxjs';
 import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data-access.config';
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,7 @@ export class MepCredentialService {
   public logoutUrl: string;
 
   constructor(
+    protected router: Router,
     @Inject(MepAuthenticateDataAccessConfig) private env: MepAuthenticateDataAccessConfig,
     private http: HttpClient
   ) {
@@ -36,6 +38,7 @@ export class MepCredentialService {
       })
       .pipe(
         catchError((err) => {
+          this.showApiError(err);
           return of(null);
         })
       );
@@ -82,5 +85,9 @@ export class MepCredentialService {
     return () => {
       return of(true);
     };
+  }
+
+  private showApiError(error: any): void {
+    this.router.navigate(['apiError']);
   }
 }

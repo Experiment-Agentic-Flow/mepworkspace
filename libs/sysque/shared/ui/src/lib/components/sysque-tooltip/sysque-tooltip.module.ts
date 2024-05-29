@@ -4,8 +4,12 @@ import { SysqueTooltipComponent } from './sysque-tooltip.component';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [SysqueTooltipComponent],
+  declarations: [
+    // SysqueTooltipComponent
+  ],
   imports: [CommonModule, DxTooltipModule, DxTemplateModule],
-  exports: [SysqueTooltipComponent],
+  exports: [
+    // SysqueTooltipComponent
+  ],
 })
 export class SysqueTooltipModule {}

@@ -8,13 +8,16 @@ import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRa
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
+import { IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
 import { selectSaveResponse } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
+import { sendPopupRoutingAction } from '../toolbelt.actions';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
 import { FamilyInformationReceiveController } from "../../receive-controllers/family-information-receive-controller";
 import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
@@ -102,5 +105,25 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public sendClosePopupAction(): void {
     this.store.dispatch(SendClosePopupAction());
+  }
+
+  public getUpdatedProjectParameters(): Parameters {
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS) as Parameters;
+  }
+
+  public onClickedToOpenProjectData(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: GlobalConstants.PROJECT_DATA_DIALOG,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 }

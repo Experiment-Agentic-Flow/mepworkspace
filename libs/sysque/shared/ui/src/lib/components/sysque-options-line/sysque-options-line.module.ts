@@ -4,8 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { SysqueOptionsLineComponent } from './sysque-options-line.component';
 
 @NgModule({
-  declarations: [SysqueOptionsLineComponent],
+  declarations: [
+    // SysqueOptionsLineComponent
+  ],
   imports: [CommonModule, FormsModule],
-  exports: [SysqueOptionsLineComponent],
+  exports: [
+    // SysqueOptionsLineComponent
+  ],
 })
 export class SysqueOptionsLineModule {}

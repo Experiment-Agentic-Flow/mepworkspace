@@ -10,18 +10,18 @@ import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-ba
 
 @Injectable()
 export class FamilyInformationEffects {
-    constructor(private actions$: Actions, private familyInformationService: FamilyInformationService) { }
+  constructor(private actions$: Actions, private familyInformationService: FamilyInformationService) {}
 
-    getAddFamilyInformationDialogType$ = createEffect(() => {
-        return this.actions$.pipe(
-        ofType(GetAddFamilyInformationDialogType),
-        concatMap((action) =>
-            this.familyInformationService
-            .getAddFamilyInformationDialogType(action.data)
-            .pipe(map((data) => data && GetAddFamilyInformationDialogTypeSuccess({ response: data })))
-        )
-        );
-    });
+  getAddFamilyInformationDialogType$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetAddFamilyInformationDialogType),
+      concatMap((action) =>
+        this.familyInformationService
+          .getAddFamilyInformationDialogType(action.data)
+          .pipe(map((data) => data && GetAddFamilyInformationDialogTypeSuccess({ response: data })))
+      )
+    );
+  });
 
      saveFamilyInformationInXml$ = createEffect(() => {
         return this.actions$.pipe(
@@ -45,25 +45,25 @@ export class FamilyInformationEffects {
       );
   });
 
-    changeDialogDimensions$ = createEffect(() => {
-      return this.actions$.pipe(
-        ofType(ChangeFamilyInformationDialogDimensions),
-        concatMap((action) =>
-          this.familyInformationService
-            .changeDialogDimensions(action.height)
-            .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
-        )
-      );
-    });
+  changeDialogDimensions$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(ChangeFamilyInformationDialogDimensions),
+      concatMap((action) =>
+        this.familyInformationService
+          .changeDialogDimensions(action.height)
+          .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
+      )
+    );
+  });
 
-    sendClosePopupAction$ = createEffect(() => {
-        return this.actions$.pipe(
-          ofType(SendClosePopupAction),
-          concatMap(() =>
-            this.familyInformationService
-              .sendClosePopupAction()
-              .pipe(map((data) => data && SendClosePopupActionSuccess({ response: data })))
-          )
-        );
-      });
+  sendClosePopupAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SendClosePopupAction),
+      concatMap(() =>
+        this.familyInformationService
+          .sendClosePopupAction()
+          .pipe(map((data) => data && SendClosePopupActionSuccess({ response: data })))
+      )
+    );
+  }); 
 }
