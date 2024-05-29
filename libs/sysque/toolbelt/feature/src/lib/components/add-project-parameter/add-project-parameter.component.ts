@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { DxListTypes } from 'devextreme-angular/ui/list';
 import { SingleMultipleAllOrNone } from 'devextreme/common';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -10,13 +10,18 @@ import {
   IProjectDataFacade,
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
+import { Observable, Subscription } from 'rxjs';
+import { ParamCategory } from '../../models/add-project-parameter-category';
+import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Component({
   selector: 'sysque-add-project-parameter',
   templateUrl: './add-project-parameter.component.html',
   styleUrls: ['./add-project-parameter.component.scss'],
 })
-export class AddProjectParameterComponent {
+export class AddProjectParameterComponent implements OnInit {
   public categories: string[] = [];
   public disciplines: string[] = [];
   public parameterCategories: string[] = [];
@@ -27,72 +32,139 @@ export class AddProjectParameterComponent {
   public selectByClick = false;
   public alertType = AlertType.Warning;
   public warningMessage = '';
+  public paramCategories$: Observable<ParamCategory[]>;
+  public paramCategoriesSubscription: Subscription;
+  public addProjectParametersFromJson$: Observable<ProjectParameterDataItems[]>;
+  public projectParametersFromJsonSubscription: Subscription;
+  public definitionGroupParameters$: Observable<ProjectDataParamInfo[]>;
+  public definitionGroupParametersSubscription: Subscription;
+  public builtInGroupParameters$: Observable<ProjectDataParamInfo[]>;
+  public builtInGroupParametersSubscription: Subscription;
+  public parameterData: ProjectParameterDataItems[];
+  public selectedParameterCategory: string = '';
+  public selectedParameterGroup: string = '';
+  public selectedParameterGrouping: string = '';
+  public selectedCategory: string = '';
+  public isProjectParameter: boolean = true;
 
-  private parameterVm: ProjectParameterVm = new ProjectParameterVm();
+  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
-  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {
-    this.initMockData();
+  /// Public Methods
+  /**
+   * Initializes the component.
+   * Retrieves parameter categories, disciplines, parameter groups, and groupings.
+   * Sets the parameter categories to the common parameter categories.
+   */
+  public ngOnInit(): void {
+    this.getParamCategories();
+    this.getDiscipline();
+    this.getParameterGroups();
+    this.getGroupings();
+    this.parameterCategories = this.getParameterCategories(GlobalConstants.Common);
   }
 
-  private initMockData(): void {
-    this.categories = [
-      'A Long Name Category 1',
-      'A Long Name Category 2',
-      'A Long Name Category 3',
-      'A Long Name Category 4',
-      'A Long Name Category 5',
-      'A Long Name Category 6',
-      'A Long Name Category 7',
-      'A Long Name Category 8',
-      'A Long Name Category 9',
-      'A Long Name Category 10',
-      'A Long Name Category 11',
-      'A Long Name Category 12',
-      'A Long Name Category 13',
-      'A Long Name Category 14',
-      'A Long Name Category 15',
-      'A Long Name Category 16',
-    ];
-    this.disciplines = ['Discipline1', 'Discipline2', 'Discipline3'];
-    this.parameterCategories = ['ParameterCategory1', 'ParameterCategory2', 'ParameterCategory3'];
-    this.parameterGroups = ['ParameterGroup1', 'ParameterGroup2', 'ParameterGroup3'];
-    this.groupings = ['Grouping1', 'Grouping2', 'Grouping3'];
+  /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It unsubscribes from all the subscriptions to prevent memory leaks.
+   */
+  public ngOnDestroy(): void {
+    this.paramCategoriesSubscription.unsubscribe();
+    this.projectParametersFromJsonSubscription.unsubscribe();
+    this.definitionGroupParametersSubscription.unsubscribe();
+    this.builtInGroupParametersSubscription.unsubscribe();
   }
 
+  /**
+   * Retrieves the parameter categories based on the provided discipline.
+   * @param discipline - The discipline for which to retrieve the parameter categories.
+   * @returns An array of parameter categories.
+   */
+  public getParameterCategories(discipline: string): string[] {
+    switch (discipline) {
+      case GlobalConstants.Common:
+        return this.parameterData[0].projectParameterDataItems.common;
+      case GlobalConstants.Structural:
+        return this.parameterData[0].projectParameterDataItems.structural;
+      case GlobalConstants.HVAC:
+        return this.parameterData[0].projectParameterDataItems.HVAC;
+      case GlobalConstants.Energy:
+        return this.parameterData[0].projectParameterDataItems.energy;
+      case GlobalConstants.Electrical:
+        return this.parameterData[0].projectParameterDataItems.Electrical;
+      case GlobalConstants.Piping:
+        return this.parameterData[0].projectParameterDataItems.Piping;
+      case GlobalConstants.Infrastructure:
+        return this.parameterData[0].projectParameterDataItems.Infrastructure;
+    }
+  }
+
+  /**
+   * Handles the initialization event for the component.
+   * @param e - The event object.
+   */
   public onInitialized(e: any): void {
-    e.component.option('selectAllText', 'Categories');
+    e.component.option(GlobalConstants.SelectAllText, GlobalConstants.Categories);
   }
 
+  /**
+   * Handles the change event when the parameter name value is updated.
+   *
+   * @param name - The new value of the parameter name.
+   */
   public onParameterNameValueChange(name: string): void {
-    this.parameterVm.parameterName = name;
+    console.log(name);
   }
+  /**
+   * Handles the change event when the discipline value is changed.
+   * Updates the parameter categories based on the selected discipline value.
+   *
+   * @param e - The event object containing the new discipline value.
+   */
   public onDisciplineValueChanged(e: any): void {
-    this.parameterVm.parameterDiscipline = e.value;
+    this.parameterCategories = this.getParameterCategories(e.value);
   }
 
+  /**
+   * Handles the change event when the parameter category value is changed.
+   * @param e - The event object containing the new value.
+   */
   public onParameterCategoryValueChanged(e: any): void {
-    this.parameterVm.parameterCategory = e.value;
+    console.log(e.value);
   }
 
+  /**
+   * Handles the value change event of the parameter group.
+   * @param e - The event object containing the new value.
+   */
   public onParameterGroupValueChanged(e: any): void {
-    this.parameterVm.parameterGroup = e.value;
+    console.log(e.value);
   }
 
+  /**
+   * Handles the change event when the grouping value is changed.
+   * @param e - The event object containing the new value.
+   */
   public onGroupingValueChanged(e: any): void {
-    this.parameterVm.grouping = e.value;
+    console.log(e.value);
   }
 
+  /**
+   * Handles the selection change event of the categories list.
+   * @param e - The event object containing the added and removed items.
+   */
   public onCategoriesListSelectionChanged(e: any): void {
     if (e.addedItems.length === 0 && e.removedItems.length === 0) {
+      console.log(e.value);
       return;
     }
-
-    this.updateAddedItems(e.addedItems);
-    this.updateRemovedItems(e.removedItems);
   }
 
+  /**
+   * Handles the change event when the parameter type value is changed.
+   * @param e - The event object containing the new value.
+   */
   public onParameterTypeValueChanged(e: any): void {
-    this.parameterVm.parameterType = e.value;
+    this.isProjectParameter = e.value === GlobalConstants.Shared;
   }
 
   /**
@@ -103,28 +175,60 @@ export class AddProjectParameterComponent {
     this.warningMessage = '';
   }
 
-  private updateAddedItems(addedItems: any[]): void {
-    if (addedItems.length > 0) {
-      this.parameterVm.categories.push(...addedItems);
-      this.parameterVm.categories = [...new Set(this.parameterVm.categories)];
-    }
+  /// end of Public methods
+
+  /// Private Methods
+
+  /**
+   * Retrieves the built-in group parameters and sets the groupings array.
+   */
+  private getGroupings() {
+    this.builtInGroupParameters$ = this.facade.getBuiltInGroupParameters();
+    this.builtInGroupParametersSubscription = this.builtInGroupParameters$.subscribe((data) => {
+      this.groupings = data.map((item) => item.paramValue).sort();
+      this.selectedParameterGrouping =
+        this.groupings.findIndex((x) => x == GlobalConstants.IdentityData) >= 0 ? GlobalConstants.IdentityData : '-1';
+    });
   }
 
-  private updateRemovedItems(removedItems: any[]): void {
-    if (removedItems.length > 0) {
-      this.parameterVm.categories = this.parameterVm.categories.filter((item) => !removedItems.includes(item));
-    }
+  /**
+   * Retrieves the parameter groups from the facade and assigns them to the component's properties.
+   */
+  private getParameterGroups() {
+    this.definitionGroupParameters$ = this.facade.getDefinitionGroupParameters();
+    this.definitionGroupParametersSubscription = this.definitionGroupParameters$.subscribe((data) => {
+      this.parameterGroups = data.map((item) => item.paramValue).sort();
+      this.selectedParameterGroup =
+        this.parameterGroups.findIndex((x) => x == GlobalConstants.IdentityData) >= 0
+          ? GlobalConstants.IdentityData
+          : '-1';
+    });
   }
-}
 
-// please move this to a separate file
-// when we have a model for project parameter
-export class ProjectParameterVm {
-  parameterType: string = '';
-  parameterName: string = '';
-  parameterDiscipline: string = '';
-  parameterCategory: string = '';
-  parameterGroup: string = '';
-  grouping: string = '';
-  categories: string[] = [];
+  /**
+   * Retrieves the discipline data from the facade and assigns it to the component's `disciplines` property.
+   */
+  private getDiscipline() {
+    this.addProjectParametersFromJson$ = this.facade.initializeAddProjectParametersFromJson();
+    this.projectParametersFromJsonSubscription = this.addProjectParametersFromJson$.subscribe((data) => {
+      this.parameterData = data;
+      this.parameterData.forEach((item) => {
+        this.disciplines = item.projectParameterDataItems.discipline;
+      });
+    });
+  }
+
+  /**
+   * Retrieves the parameter categories based on the selected category.
+   * Sets the selected category and subscribes to the paramCategories$ observable to update the categories.
+   */
+  private getParamCategories() {
+    this.selectedCategory = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
+    this.paramCategories$ = this.facade.getParamCategories(this.selectedCategory);
+    this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
+      this.categories = data.map((item) => item.name);
+    });
+  }
+
+  /// end of Private methods
 }
