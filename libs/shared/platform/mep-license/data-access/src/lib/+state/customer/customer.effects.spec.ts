@@ -53,6 +53,7 @@ describe('CustomerEffects', () => {
             ebsAccountNumber: '',
             licenseType: LicenseType.EmsNamed,
             sku: 'sku-product-1',
+            productName: 'product-name-1',
             expiration: null,
             uuid: '',
           },
@@ -62,6 +63,7 @@ describe('CustomerEffects', () => {
             ebsAccountNumber: '',
             licenseType: LicenseType.EmsPooled,
             sku: 'sku-product-2',
+            productName: 'product-name-2',
             expiration: null,
             uuid: '',
           },
@@ -71,11 +73,12 @@ describe('CustomerEffects', () => {
 
         actions$ = hot('-a', { a: action });
         const response = cold('-a|', { a: moqCustomers });
-        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
+        licenseService.getCustomers = jest.fn().mockReturnValue(response);
 
         const expected = cold('--b', { b: outcome });
         expect(effects$.loadCustomers$).toBeObservable(expected);
-        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+        expect(licenseService.getCustomers).toHaveBeenCalledTimes(1);
+        expect(licenseService.getCustomers).toHaveBeenCalledWith(isEmsv4);
       });
     });
 
@@ -127,6 +130,7 @@ describe('CustomerEffects', () => {
             ebsAccountNumber: '',
             licenseType: LicenseType.EmsNamed,
             sku: 'sku-product-1',
+            productName: 'product-name-1',
             expiration: null,
             uuid: '',
           },
@@ -136,6 +140,7 @@ describe('CustomerEffects', () => {
             ebsAccountNumber: '',
             licenseType: LicenseType.EmsPooled,
             sku: 'sku-product-2',
+            productName: 'product-name-2',
             expiration: null,
             uuid: '',
           },
@@ -145,11 +150,12 @@ describe('CustomerEffects', () => {
 
         actions$ = hot('-a', { a: action });
         const response = cold('-a|', { a: moqCustomers });
-        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
+        licenseService.getCustomers = jest.fn().mockReturnValue(response);
 
         const expected = cold('--b', { b: outcome });
         expect(effects$.loadCustomersToSelect$).toBeObservable(expected);
-        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+        expect(licenseService.getCustomers).toHaveBeenCalledTimes(1);
+        expect(licenseService.getCustomers).toHaveBeenCalledWith(isEmsv4);
       });
     });
 
