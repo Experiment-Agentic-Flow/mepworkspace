@@ -47,6 +47,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   modalParameters: any;
   undoToolAsArray = [];
   featureDrawingVersioningEnabled = false;
+  featureDrawingVersioningSagaEnabled = false;
 
   constructor(
     private canvasManager: CanvasManager,
@@ -69,6 +70,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.stateService.featureDrawingVersioningEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
       this.featureDrawingVersioningEnabled = value
+    );
+
+    this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
+      this.featureDrawingVersioningSagaEnabled = value
     );
   }
 
@@ -171,10 +176,19 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      const overlay = this.getOverlay(
-        this.drawingCompareConfig.originalDrawing.name + versus + this.drawingCompareConfig.revisedDrawing.name
-      );
-      this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      if (this.featureDrawingVersioningSagaEnabled) {
+        this.stateService.orchestrateCopyAnnotations(
+          originalDrawing.id,
+          revisedDrawing.id,
+          this.currentMatrix
+        );
+      }
+      else{
+        const overlay = this.getOverlay(
+          this.drawingCompareConfig.originalDrawing.name + versus + this.drawingCompareConfig.revisedDrawing.name
+        );
+        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
     } else {
       this.deactivateDrawingCompareMode(false);
     }

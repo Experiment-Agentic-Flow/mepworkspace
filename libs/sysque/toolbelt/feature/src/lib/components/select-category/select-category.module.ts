@@ -9,14 +9,14 @@ import { SelectCategoryComponent } from './select-category.component';
 
 @NgModule({
   declarations: [
-    SelectCategoryComponent
+    // SelectCategoryComponent
   ],
   imports: [
     CommonModule,
     FormsModule
   ],
   exports: [
-    SelectCategoryComponent
+    // SelectCategoryComponent
   ]
 })
 export class SelectCategoryModule { }

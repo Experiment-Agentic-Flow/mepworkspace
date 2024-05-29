@@ -86,15 +86,9 @@ export class AssembliesTakeoffSearchConfigFactory implements OnDestroy {
         estimateIndustry,
       ])
     ) {
-      if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-        contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(DiscriminatorIndustry.Electrical)
-        );
-      } else {
-        contentSearchProviderConfigs.push(
-          this.workbenchAssembliesSearchConfigFactory.getSearchConfig(DiscriminatorIndustry.Mechanical)
-        );
-      }
+      contentSearchProviderConfigs.push(
+        this.workbenchAssembliesSearchConfigFactory.getSearchConfig()
+      );
     }
     return contentSearchProviderConfigs;
   }

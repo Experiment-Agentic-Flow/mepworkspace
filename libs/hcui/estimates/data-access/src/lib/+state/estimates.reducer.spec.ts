@@ -197,33 +197,4 @@ describe('HcuiEstimatesReducer', () => {
       });
     });
   });
-
-  describe('createEstimateWithWbs', () => {
-    it('should set isSpinnerVisible to true', () => {
-      const state = {
-        isSpinnerVisible: false,
-      } as HcuiEstimatesState;
-
-      const result = reducer(
-        state,
-        HcuiEstimateActions.createEstimateWithWbs({
-          estimate: { id: 'test' } as Estimate,
-        })
-      );
-
-      expect(result.isSpinnerVisible).toEqual(true);
-    });
-  });
-
-  describe('failedEstimateWithWbsCreation', () => {
-    it('should set isSpinnerVisible to false', () => {
-      const state = {
-        isSpinnerVisible: true,
-      } as HcuiEstimatesState;
-
-      const result = reducer(state, HcuiEstimateActions.failedEstimateWithWbsCreation());
-
-      expect(result.isSpinnerVisible).toEqual(false);
-    });
-  });
 });

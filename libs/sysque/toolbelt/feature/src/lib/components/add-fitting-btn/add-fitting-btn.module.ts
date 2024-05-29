@@ -8,13 +8,13 @@ import { AddFittingBtnComponent } from './add-fitting-btn.component';
 
 @NgModule({
   declarations: [
-    AddFittingBtnComponent
+    // AddFittingBtnComponent
   ],
   imports: [
     CommonModule
   ],
   exports: [
-    AddFittingBtnComponent
+    // AddFittingBtnComponent
   ]
 })
 export class AddFittingBtnModule { }
