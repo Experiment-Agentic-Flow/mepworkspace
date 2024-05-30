@@ -16,7 +16,7 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() drawings: Drawing[];
   @Output() close = new EventEmitter();
-  @Output() continueToLink = new EventEmitter();
+  @Output() continueToLink = new EventEmitter<Drawing[]>();
 
   drawingsSelectedQuantity: number;
   drawingsSelected: Drawing[];
@@ -154,7 +154,7 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
   }
 
   continueClicked() {
-    this.continueToLink.emit();
+    this.continueToLink.emit(this.drawingsSelected);
   }
 
   ngOnDestroy() {

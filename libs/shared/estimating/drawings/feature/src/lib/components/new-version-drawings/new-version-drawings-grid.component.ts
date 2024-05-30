@@ -85,7 +85,7 @@ export class NewVersionDrawingsGridComponent {
 
   private configureGridOptions() {
     this.gridOptions = this.newVersionDrawingsGridConfig.getGridOptions();
-    this.gridOptions.dataSource = this.drawings;
+    this.gridOptions.dataSource = this.selectedDrawings;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';

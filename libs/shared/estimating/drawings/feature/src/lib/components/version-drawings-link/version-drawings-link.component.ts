@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -7,6 +8,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class VersionDrawingsLinkComponent {
   @Output() close = new EventEmitter();
+  @Input() selectedDrawings: Drawing[]; 
 
   workFlowStep = 0;
   drawingsSelectedQuantity: string;
