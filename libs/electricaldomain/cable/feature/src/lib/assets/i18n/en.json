@@ -83,8 +83,8 @@
 
     "cpc" : {
         "separateConductor": "Separate Conductor",
-        "sheathedConductor": "Sheathed Conductor",
-        "armouredConductor": "Armoured Conductor",
+        "sheathedConductor": "Sheath",
+        "armouredConductor": "Armoured",
         "integralConductor": "Integral Conductor",
         "earthConductor": "Earth Conductor",
         "metallicConduitConductor": "Metallic Conduit Conductor",
