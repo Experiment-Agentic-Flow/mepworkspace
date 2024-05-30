@@ -16,8 +16,6 @@ export class SysQueContextMenuComponent {
 
   public isContextMenuVisible = false;
 
-  constructor() {}
-
   public contextMenuVisibility(event: MouseEvent): void {
     event.stopPropagation();
 
