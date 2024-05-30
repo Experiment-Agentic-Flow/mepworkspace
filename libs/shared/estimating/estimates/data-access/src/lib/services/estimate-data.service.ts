@@ -67,7 +67,8 @@ export class EstimateDataService {
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
-    templateEstimateId?: string
+    templateEstimateId?: string,
+    customerForestId?: string
   ): Observable<any> {
     const request = {
       isNewProject: isNewProject,
@@ -77,6 +78,7 @@ export class EstimateDataService {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
+      customerForestId: customerForestId
     };
 
     return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/estimate`, request);

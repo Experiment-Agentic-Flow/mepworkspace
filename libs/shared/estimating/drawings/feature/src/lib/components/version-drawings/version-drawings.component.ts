@@ -7,6 +7,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class VersionDrawingsComponent {
   @Output() close = new EventEmitter();
+  @Output() continueToLink = new EventEmitter();
 
   drawingsSelectedQuantity: string;
 
@@ -15,7 +16,11 @@ export class VersionDrawingsComponent {
     this.drawingsSelectedQuantity = "10";
   }
 
-  cancelVersionDrawingsModal() {
+  cancelClicked() {
     this.close.emit();
+  }
+
+  continueClicked() {
+    this.continueToLink.emit();
   }
 }

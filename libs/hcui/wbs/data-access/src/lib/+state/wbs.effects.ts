@@ -875,25 +875,6 @@ export class WbsEffects {
     { dispatch: false }
   );
 
-  saveWbsForEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.saveWbsForEstimate),
-      switchMap((action) => {
-        return this.wbsService
-          .createEstimateWbs(action.wbsFilter)
-          .pipe(
-            map((result) => {
-              return WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: result, estimate: action.estimate });
-            }),
-            catchError((error) => {
-              this.logsFacade.saveLog(`${error.message}`, 'error');
-              return of(WbsActions.saveWbsForEstimateError());
-            })
-          );
-      })
-    )
-  );
-
   private showToasterMessage(actionNodes) {
     let nodes = actionNodes.filter((node) => node.deleted === true);
     if (nodes.length != 0) {

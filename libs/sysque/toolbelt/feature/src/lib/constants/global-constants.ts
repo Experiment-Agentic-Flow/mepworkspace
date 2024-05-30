@@ -57,7 +57,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -81,8 +81,12 @@ export class GlobalConstants {
   public static UPDATE_PROJECT_PARAMS_SIZES = 'updateAssignParametersSizesState';
   public static SHOW_NON_STANDARD_RESPONSE = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE = 'rotateElementResponse';
-    public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+  public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+  public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
+  public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
+    public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
     public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
+
 
   //#region Annotation Settings data
 
@@ -414,6 +418,8 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
+  public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
@@ -688,6 +694,24 @@ export class GlobalConstants {
   public static DockableKey = 'sp';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
+
+  //#endregion
+
+  //#region Worksharing alerts
+
+  public static WorksharingSyncNecessaryBody =
+    'SysQue has made changes to your electrical elements. ' +
+    'If you have other users that will require the use of SysQue Electrical elements, it is recommended that you Sync ' +
+    'your project to Central and relinquish your elements before continuing.';
+  public static WorksharingSyncNecessaryTitle = 'New changes in the model';
+
+  public static WorksharingProgressTitle = 'Synchronizing Generics';
+  public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
+
+  public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
+  public static DuplicationDefaultTypeNotFoundBody = //todo do we want to display the selected system name?
+    'The selected system does not have a Revit default system type to start from. ' +
+    'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
 }
