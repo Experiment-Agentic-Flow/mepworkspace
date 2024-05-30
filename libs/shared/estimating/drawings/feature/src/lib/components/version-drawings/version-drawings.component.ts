@@ -1,8 +1,7 @@
-import { Component, OnDestroy, OnInit, EventEmitter, Output, ViewChild, Input } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output, ViewChild, Input } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject } from 'rxjs';
 
 
 @Component({
@@ -10,7 +9,7 @@ import { Subject } from 'rxjs';
   templateUrl: './version-drawings.component.html',
   styleUrls: ['./version-drawings.component.scss'],
 })
-export class VersionDrawingsComponent implements OnInit, OnDestroy {
+export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() drawings: Drawing[];
   @Output() close = new EventEmitter();
@@ -21,7 +20,6 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
   drawingsSelected: Drawing[];
   gridOptions: MEPGridOptions;
   selectAll = false;
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
@@ -96,9 +94,5 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
 
   continueClicked() {
     this.continueToLink.emit();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
