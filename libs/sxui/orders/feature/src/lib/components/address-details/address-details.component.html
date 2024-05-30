@@ -3,62 +3,63 @@
     <div class="address-card">
       <div class="address-card-inner delivery-details">
         <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
-        <div>{{ t('deliveryMethod') }}</div>
-        <mat-radio-group formControlName="deliveryMethod">
-          <mat-radio-button class="address-details-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
-            <span [id]="method">{{ t(method) }}</span>
-          </mat-radio-button>
-        </mat-radio-group>
 
-        <div class="required-date-wrapper">
-          <label
-            class="theme-input-label margin-bottom-8"
-            data-test-label="required-date"
-            [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
-          >
-            {{ t('needByDate') }}
-          </label>
-
-          <dx-date-box
-            id="requiredByDate"
-            [inputAttr]="{id: 'inputRequiredByDate'}"
-            type="date"
-            name="requiredByDate"
-            formControlName="requiredByDate"
-            placeholder="{{ t('datePlaceholder') }}"
-            [useMaskBehavior]="true"
-            displayFormat="{{ t('dateDisplayFormat') }}"
-            pickerType="calendar"
-            applyValueMode="useButtons"
-            [min]="today"
-            cancelButtonText="{{ t('cancel') }}"
-            [showClearButton]="true"
-            class="height custom-border-theme"
-          >
-          </dx-date-box>
-
-          <label
-            *ngIf="addressForm.get('requiredByDate')?.errors?.required && (isSendSubmitted || isSyncSubmitted || isSaveSubmitted)"
-            class="theme-input-error-message"
-            data-test-error="required-date"
-          >
-            {{ t('requiredByDateWarning') }}
-          </label>
-
-          <label *ngIf="requiredByDateIsNotInFuture()"
-                 class="theme-input-error-message" data-test-error="required-future-date">
-            {{ t('requiredByDateFutureDateWarning') }}
-          </label>
+        <div class="delivery-method-required-date-wrapper">
+          <div class="delivery-method-wrapper">
+            <div class="delivery-method-label">{{ t('deliveryMethod') }}</div>
+            <mat-radio-group formControlName="deliveryMethod">
+              <mat-radio-button class="address-details-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
+                <span [id]="method">{{ t(method) }}</span>
+              </mat-radio-button>
+            </mat-radio-group>
+          </div>
+          <div class="required-date-wrapper">
+            <div
+              class="theme-input-label margin-bottom-8 required-date-label"
+              data-test-label="required-date"
+              [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
+            >
+              {{ t('needByDate') }}
+            </div>
+            <dx-date-box
+              id="requiredByDate"
+              [inputAttr]="{id: 'inputRequiredByDate'}"
+              type="date"
+              name="requiredByDate"
+              formControlName="requiredByDate"
+              placeholder="{{ t('datePlaceholder') }}"
+              [useMaskBehavior]="true"
+              displayFormat="{{ t('dateDisplayFormat') }}"
+              pickerType="calendar"
+              applyValueMode="useButtons"
+              [min]="today"
+              cancelButtonText="{{ t('cancel') }}"
+              [showClearButton]="true"
+              class="height custom-border-theme"
+            >
+            </dx-date-box>
+            <label
+              *ngIf="addressForm.get('requiredByDate')?.errors?.required && (isSendSubmitted || isSyncSubmitted || isSaveSubmitted)"
+              class="theme-input-error-message"
+              data-test-error="required-date"
+            >
+              {{ t('requiredByDateWarning') }}
+            </label>
+            <label *ngIf="requiredByDateIsNotInFuture()"
+                   class="theme-input-error-message" data-test-error="required-future-date">
+              {{ t('requiredByDateFutureDateWarning') }}
+            </label>
+          </div>
         </div>
 
         <div class="supplier-email-wrapper">
-          <label
-            class="theme-input-label margin-bottom-8"
+          <div
+            class="theme-input-label margin-bottom-8 supplier-email-label"
             data-test-label="contact-email"
             [class.theme-input-required-asterisk]="contactEmailHasValue()"
           >
             {{ t('supplierEmail') }}
-          </label>
+          </div>
 
           <mep-contact-select
             class="contact-select"

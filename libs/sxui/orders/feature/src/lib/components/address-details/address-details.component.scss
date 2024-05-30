@@ -36,6 +36,37 @@
         letter-spacing: 0.15px;
       }
 
+      .delivery-method-required-date-wrapper {
+        margin-top: 23px;
+        display: flex;
+
+        .delivery-method-wrapper {
+          width: 40%;
+
+          ::ng-deep {
+            .address-details-radio-button {
+              &:first-child {
+                .mdc-radio {
+                  padding-left: 4px !important;
+                }
+              }
+            }
+          }
+        }
+
+        .required-date-wrapper {
+          width: 60%;
+        }
+      }
+
+      .delivery-method-label, .required-date-label, .supplier-email-label {
+        padding-bottom: 7px;
+      }
+
+      .supplier-email-wrapper {
+        margin-top: 23px;
+      }
+
       .billing-address, .shipping-address {
         .radio-button-wrapper {
           .addresses-item-type {
