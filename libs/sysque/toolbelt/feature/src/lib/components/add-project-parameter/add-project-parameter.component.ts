@@ -15,6 +15,7 @@ import { ParamCategory } from '../../models/add-project-parameter-category';
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { GlobalConstants } from '../../constants/global-constants';
+import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -46,6 +47,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterGrouping: string = '';
   public selectedCategory: string = '';
   public isProjectParameter: boolean = true;
+  public newProjectParameterInfo: AddProjectParameterInfo;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -112,6 +114,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param name - The new value of the parameter name.
    */
   public onParameterNameValueChange(name: string): void {
+    this.newProjectParameterInfo.name = name;
     console.log(name);
   }
   /**
@@ -129,6 +132,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterCategoryValueChanged(e: any): void {
+    this.newProjectParameterInfo.parameterCategory = e.value;
     console.log(e.value);
   }
 
@@ -137,6 +141,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterGroupValueChanged(e: any): void {
+    this.newProjectParameterInfo.parameterGroup = e.value;
     console.log(e.value);
   }
 
@@ -145,6 +150,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onGroupingValueChanged(e: any): void {
+    this.newProjectParameterInfo.grouping = e.value;
     console.log(e.value);
   }
 
@@ -153,9 +159,9 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the added and removed items.
    */
   public onCategoriesListSelectionChanged(e: any): void {
-    if (e.addedItems.length === 0 && e.removedItems.length === 0) {
-      console.log(e.value);
-      return;
+    if (e.addedItems.length != 0 && e.removedItems.length != 0) {
+      const addedItems = e.addedItems.map((item) => item.text);
+      this.newProjectParameterInfo.categorySet = addedItems.join(',');
     }
   }
 
@@ -164,7 +170,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterTypeValueChanged(e: any): void {
-    this.isProjectParameter = e.value === GlobalConstants.Shared;
+    this.newProjectParameterInfo.isShared = e.value === GlobalConstants.Shared;
   }
 
   /**
@@ -173,6 +179,26 @@ export class AddProjectParameterComponent implements OnInit {
   public onDismissClick(): void {
     this.facade.changeDialogDimensions(615);
     this.warningMessage = '';
+  }
+
+  public saveData(): void {
+    if(!this.validateData())
+      {
+        return;
+      }
+      this.facade.addProjectParameter(this.newProjectParameterInfo);
+  }
+
+ private validateData(): boolean {
+    if(this.newProjectParameterInfo.name === undefined || this.newProjectParameterInfo.name === '') {
+      this.warningMessage = 'Parameter Name is required';
+      return false;
+    }
+    if(this.newProjectParameterInfo.categorySet === undefined || this.newProjectParameterInfo.categorySet.length === 0) {
+      this.warningMessage = 'Please select categories';
+      return false;
+    }
+    return true;
   }
 
   /// end of Public methods

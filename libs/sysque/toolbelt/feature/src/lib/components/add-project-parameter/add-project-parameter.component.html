@@ -60,7 +60,7 @@
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
         </div>
-        <div class="item-container" *ngIf="isProjectParameter">
+        <div class="item-container" *ngIf="newProjectParameterInfo.isShared">
           <div class="t-label">Grouping</div>
           <dx-select-box
             [items]="groupings"
