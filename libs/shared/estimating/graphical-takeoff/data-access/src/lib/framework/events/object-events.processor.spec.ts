@@ -902,10 +902,10 @@ describe('ObjectEventsProcessor', () => {
       expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
     });
 
-    it('should not multi select if target group type is stickyNote', function () {
-      const objects = AnnotationsHelper.generateAnnotationObjects_stickyNotes(1);
+    it('should not select if target group type is stickyNote', function () {
+      const object = AnnotationsHelper.generateAnnotationObjects_stickyNotes();
 
-      const e = { target: objects[0] };
+      const e = { target: object };
       objectEventsProcessor.onMouseDoubleClick(e);
 
       expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
