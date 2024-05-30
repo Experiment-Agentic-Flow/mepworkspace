@@ -2,8 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxTooltipModule } from 'devextreme-angular';
@@ -12,19 +11,9 @@ import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/component
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 @NgModule({
-  declarations: [
-    // ImportSystemsComponent
-  ],
-  imports: [
-    CommonModule,
-    FormsModule,
-    DxButtonModule,
-    DxTooltipModule,
-    // SysqueFrameModule,
-    // SysqueAlertModule
-  ],
-  exports: [
-    // ImportSystemsComponent
-  ]
+  declarations: [ImportSystemsComponent],
+  imports: [CommonModule, FormsModule, DxButtonModule, DxTooltipModule, SysqueFrameModule, SysqueAlertModule],
+  exports: [ImportSystemsComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ImportSystemsModule { }
+export class ImportSystemsModule {}

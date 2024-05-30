@@ -10,14 +10,17 @@ import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
   IRemoveSystemCategoryFacade,
-  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../constants/global-constants';
+import { ActivatedRoute } from '@angular/router';
 
 describe('RemoveSystemCategoryComponent', () => {
   let component: RemoveSystemCategoryComponent;
   let fixture: ComponentFixture<RemoveSystemCategoryComponent>;
   let facade: IRemoveSystemCategoryFacade;
+  let mockActivatedRoute;
   const localStorage = <LocalStorageService>{};
   const msgSystemName = 'system name';
   facade = {} as IRemoveSystemCategoryFacade;
@@ -28,6 +31,10 @@ describe('RemoveSystemCategoryComponent', () => {
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
+    mockActivatedRoute = {
+      data: of({ isSystemOperation: true })
+    };
+
     await TestBed.configureTestingModule({
       declarations: [RemoveSystemCategoryComponent],
       imports: [FormsModule, DxPopupModule, DxButtonModule],
@@ -37,6 +44,7 @@ describe('RemoveSystemCategoryComponent', () => {
           useValue: localStorage,
         },
         { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }
       ],
     }).compileComponents();
 
@@ -47,6 +55,18 @@ describe('RemoveSystemCategoryComponent', () => {
     data.msgSystemName = msgSystemName;
     component.data = data;
     fixture.detectChanges();
+  });
+
+  it('should set componentTitle to REMOVE_CATEGORY_NAME_DIALOG when isSystemOperation is false', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: false });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG);
+  });
+
+  it('should set componentTitle to REMOVE_SYSTEM_NAME_DIALOG when isSystemOperation is true', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: true });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
   });
 
   it('should get systemState from localStorage on ngOnInit', () => {
@@ -61,37 +81,37 @@ describe('RemoveSystemCategoryComponent', () => {
     // Arrange
     jest.spyOn(facade, 'closeWindow').mockReturnValue();
     jest.spyOn(component.close, 'emit');
-  
+
     // Act
     component.closeWindow();
-  
+
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
   });
-  
+
   it('should call removeSystemFacade.removeSystem, updateSystemInfo, and closeWindow when removeSystem is called and result is not null', () => {
-    // Arrange    
+    // Arrange
     jest.spyOn(facade, 'removeSystem');
     jest.spyOn(facade, 'updateSystemInfo');
     jest.spyOn(component, 'closeWindow');
-    
+
     // Act
     component.removeSystem();
-    
+
     // Assert
     expect(facade.removeSystem).toHaveBeenCalledWith('OnRemoveSystemDialogClick', component.data.msgSystemName);
     expect(facade.updateSystemInfo).toHaveBeenCalledWith(component.data.msgSystemName);
     expect(component.closeWindow).toHaveBeenCalled();
   });
-  
+
   it('should not call removeSystemFacade.updateSystemInfo or closeWindow when removeSystem is called and result is null', () => {
-    // Arrange 
-    const updateSys =jest.spyOn(facade, 'updateSystemInfo');
+    // Arrange
+    const updateSys = jest.spyOn(facade, 'updateSystemInfo');
     const close = jest.spyOn(component, 'closeWindow');
-    
+
     // Act
     component.removeSystem();
-    
+
     // Assert
     expect(facade.removeSystem).toHaveBeenCalledWith('OnRemoveSystemDialogClick', component.data.msgSystemName);
     expect(updateSys).toHaveBeenCalled();

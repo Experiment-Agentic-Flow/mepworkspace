@@ -49,6 +49,7 @@ import {
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
+  OrchestrateCopyAnnotationsToNewDrawing,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -544,6 +545,20 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         new EditMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' })
+      );
+    });
+  });
+
+  describe('orchestrateCopyAnnotations', () => {
+    it('should dispatch a OrchestrateCopyAnnotationsToNewDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.orchestrateCopyAnnotations('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
     });
   });

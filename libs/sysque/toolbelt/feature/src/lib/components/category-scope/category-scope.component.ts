@@ -16,15 +16,15 @@ import {
   Output,
   QueryList,
   ViewChild,
-  ViewChildren
+  ViewChildren,
 } from '@angular/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   CATEGORY_SCOPE_FACADE_TOKEN,
-  ICategoryScopeFacade
+  ICategoryScopeFacade,
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
@@ -37,9 +37,10 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { IImageLabel } from '../../models/image-label-interface';
 import { ITooltip } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip/sysque-tooltip-types';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
-import { AddFamilyInformationTypeDialog, FamilyInformationItem } from '../../models/family-information-model';
+import { FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -57,7 +58,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() showInEnclosingFolder: EventEmitter<Item> = new EventEmitter<Item>();
   @Output() categoryChanged: EventEmitter<any> = new EventEmitter<any>();
-  
+
   public windowName: string;
   public fittings: Item[];
   public defaultItems: MenuItems[];
@@ -72,7 +73,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public downloadProgress = 10;
   public dialogTitle = '';
   public dialogBody = '';
-  public buttonOkOrYes = '';
+  public buttonName = '';
   public isButtonNoDisabled = true;
   public rightClickOption = '';
   public itemName = '';
@@ -85,14 +86,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public copiedItemNameList: string[] = [];
   public defaultCategory: string;
 
-  private dialogType$: Observable<AddFamilyInformationTypeDialog>;
   private dialogTypeSubscription: Subscription;
-  private item: Item;
   private dockedState: SysqueElectricalState;
-  private currentParentItem: string;
+
+  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
+    public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     public cdr: ChangeDetectorRef
   ) {}
@@ -106,12 +107,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       });
     }
     this.categoryFacade.windowKey.next(this.key);
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    this.categoryFacade.registerControllers();
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   public onItemClick(item: Item): void {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== 'sp') {
+    if (this.key !== GlobalConstants.DockableKey) {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -193,16 +195,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     switch (this.key) {
-      case 'src': {
-        this.windowName = 'ManageMode';
+      case GlobalConstants.ManageSrcKey: {
+        this.windowName = GlobalConstants.ManageMode;
         break;
       }
-      case 'adf': {
-        this.windowName = 'AddFittings';
+      case GlobalConstants.AddFittingsKey: {
+        this.windowName = GlobalConstants.AddFittings;
         break;
       }
-      case 'sp': {
-        this.windowName = 'Dockable';
+      case GlobalConstants.DockableKey: {
+        this.windowName = GlobalConstants.Dockable;
         break;
       }
     }
@@ -288,19 +290,21 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.Copy: {
-        this.setStyle(GlobalConstants.Copy, item);
+        this.setStyle(item);
         this.copiedItemListChanged.emit(item);
         break;
       }
       case GlobalConstants.Edit: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromEdit = true;
+        famInfoItem.isFromDuplicate = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromDuplicate = true;
+        famInfoItem.isFromEdit = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
@@ -316,7 +320,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateManageDest(): void {
-    if (this.key === 'src') {
+    if (this.key === GlobalConstants.ManageSrcKey) {
       this.categoryFacade.getLocalStorageUpdateForManageDest();
     }
   }
@@ -368,7 +372,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public setErrorDialogMessages(): void {
     this.dialogTitle = GlobalConstants.TitleForUnableToDownloadLatestFitting;
     this.dialogBody = GlobalConstants.BodyForUnableToDownloadLatestFitting;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -431,7 +435,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = itemName + GlobalConstants.BodyForUnavailableDefaultPosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -439,7 +443,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -447,7 +451,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDefaultPosition;
     this.dialogBody = GlobalConstants.BodyForErrorDefaultPosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -491,7 +495,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForNoSystemDef;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -499,7 +503,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDisableEnablePosition;
     this.dialogBody = GlobalConstants.BodyForErrorDisableEnablePosition;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -507,38 +511,24 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   //#region Copy logic
 
-  public setStyle(value: string, item: Item): void {
-    this.copiedItemNameList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
-    let img;
-    let divElement;
-    switch (this.key) {
-      case 'src': {
-        img = document.getElementById('s_' + item.displayPosition + '-src');
-        divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
-        break;
-      }
-      case 'adf': {
-        img = document.getElementById('s_' + item.displayPosition + '-adf');
-        divElement = document.getElementById('s_' + item.displayPosition + '-adf-d');
-        break;
-      }
-      case 'sp': {
-        img = document.getElementById('s_' + item.displayPosition + '-sp');
-        divElement = document.getElementById('s_' + item.displayPosition + '-sp-d');
-        break;
-      }
+  public setStyle(item: Item): void {
+    this.copyPasteService.copiedItemsName$.pipe(takeUntil(this.closed$)).subscribe((copiedItems) => {
+      this.copiedItemNameList = copiedItems;
+    });
+    item.isCopyState = true;
+
+    const itemPosition = 's_' + item.displayPosition;
+    if (!this.copiedItemNameList.includes(itemPosition)) {
+      this.copiedItemNameList.push(itemPosition);
     }
-    if (value == GlobalConstants.Copy) {
-      this.copiedItemNameList.push('s_' + item.displayPosition);
-      img.style.opacity = '0.5';
-      img.style.border = '2px solid rgba(0, 0, 0, 0.22)';
-      divElement.style.backgroundColor = '#f3f3f3';
-    }
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, this.copiedItemNameList);
+    this.copyPasteService.setCopiedItemsName(this.copiedItemNameList);
   }
 
   public resetStyle(item: Item, cancel: boolean): void {
-    const itemIdList = this.categoryFacade.getLocalStorageUpdateForCopiedItems();
+    let itemIdList: string[] = [];
+    this.copyPasteService.copiedItemsName$.pipe(takeUntil(this.closed$)).subscribe((copiedItems) => {
+      itemIdList = copiedItems;
+    });
     if (cancel) {
       this.cancelClick(itemIdList, item);
     } else {
@@ -548,26 +538,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public replaceItems(itemIdList: string[]): void {
     itemIdList.forEach((element) => {
-      const img = document.getElementById(element + '-src');
-      const divElement = document.getElementById(element + '-src-d');
-      this.setImgStyle(img, divElement);
+      const displayPosition = element.split('_')[1];
+      this.fittingsList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, []);
-  }
-
-  public setImgStyle(img: HTMLElement, divElement: HTMLElement): void {
-    img.style.border = 'none';
-    divElement.style.backgroundColor = 'transparent';
-    img.style.opacity = 'unset';
+    this.copyPasteService.setCopiedItemsName([]);
   }
 
   public cancelClick(itemIdList: string[], item: Item): void {
     const fIndex = itemIdList.findIndex((element) => element === 's_' + item.displayPosition);
     itemIdList.splice(fIndex, 1);
-    this.categoryFacade.updateLocalStorage(GlobalConstants.CopiedItems, itemIdList);
-    const img = document.getElementById('s_' + item.displayPosition + '-src');
-    const divElement = document.getElementById('s_' + item.displayPosition + '-src-d');
-    this.setImgStyle(img, divElement);
+    this.copyPasteService.setCopiedItemsName(itemIdList);
+    item.isCopyState = false;
   }
 
   //#endregion
@@ -578,7 +559,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForDeleteFitting;
-    this.buttonOkOrYes = 'YES';
+    this.buttonName = GlobalConstants.Yes;
     this.isButtonNoDisabled = false;
     this.rightClickOption = GlobalConstants.Delete;
     this.itemName = itemName;
@@ -606,7 +587,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForUnableDelete + this.selectedCategory + ' is required.';
     this.dialogBody = GlobalConstants.BodyForUnableDelete + this.selectedCategory;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -614,7 +595,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.isError = true;
     this.dialogTitle = GlobalConstants.TitleForDeleteFitting;
     this.dialogBody = GlobalConstants.BodyForErrorDelete;
-    this.buttonOkOrYes = 'OK';
+    this.buttonName = GlobalConstants.Dismiss;
     this.isButtonNoDisabled = true;
   }
 
@@ -640,7 +621,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public onOkClick(): void {
-    if (this.buttonOkOrYes === 'OK') {
+    if (this.buttonName === GlobalConstants.Dismiss) {
       this.isError = false;
       return;
     }
@@ -710,12 +691,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'familyInformationResponse') {
+    if (event.key === GlobalConstants.FAMILY_INFORMATION_RESPONSE) {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
+    }
+    if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
+      const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
+      this.fittingsList = fittings;
     }
   }
 
