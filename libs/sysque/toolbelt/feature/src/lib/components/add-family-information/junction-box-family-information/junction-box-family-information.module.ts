@@ -20,8 +20,8 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [JunctionBoxFamilyInformation],
-  imports: [
-    CommonModule,
+    imports: [
+      CommonModule,
     RouterModule.forChild(routes),
     SysquePropertiesListModule,
     SysqueNumberBoxOptionsLineModule,
@@ -29,8 +29,8 @@ const routes: Routes = [
     SysqueToggleButtonModule,
     SysqueDropdownConnectorsModule,
     SysqueAlertModule,
-    DxButtonModule
-  ],
+      DxButtonModule
+    ],
   exports: [JunctionBoxFamilyInformation],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

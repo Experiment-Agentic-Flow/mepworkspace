@@ -82,14 +82,6 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.setIsOnManageEstimate, (state, action) => ({
     ...state,
     isOnManageEstimate: action.isOnManageEstimate,
-  })),
-  on(HcuiEstimateActions.createEstimateWithWbs, (state, action) => ({
-    ...state,
-    isSpinnerVisible: true,
-  })),
-  on(HcuiEstimateActions.failedEstimateWithWbsCreation, (state, action) => ({
-    ...state,
-    isSpinnerVisible: false,
   }))
 );
 

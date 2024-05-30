@@ -297,12 +297,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       case GlobalConstants.Edit: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromEdit = true;
+        famInfoItem.isFromDuplicate = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
       case GlobalConstants.Duplicate: {
         const famInfoItem = item as IFamilyInformationItem;
         famInfoItem.isFromDuplicate = true;
+        famInfoItem.isFromEdit = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
         break;
       }
@@ -689,7 +691,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'familyInformationResponse') {
+    if (event.key === GlobalConstants.FAMILY_INFORMATION_RESPONSE) {
       if (event.newValue === '') {
         return;
       }
@@ -697,9 +699,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
     }
     if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
-      this.dockedState = event.newValue && JSON.parse(event.newValue);
-      this.fittingsList = this.dockedState.fittingList;
-      this.categoryList$ = of(this.dockedState.categoryList);
+      const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
+      this.fittingsList = fittings;
     }
   }
 
