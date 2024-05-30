@@ -18,7 +18,6 @@ import { Action, ActionReducer, MetaReducer, State } from '@ngrx/store';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
-import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 
 export interface AppState {}
 
@@ -51,7 +50,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       USER_SETTINGS_FEATURE_KEY,
       STYLES_FEATURE_KEY,
       LAYERS_FEATURE_KEY,
-      ORCHESTRATION_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       MODELS_FEATURE_KEY,
