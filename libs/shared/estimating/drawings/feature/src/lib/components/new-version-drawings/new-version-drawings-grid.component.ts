@@ -44,16 +44,14 @@ export class NewVersionDrawingsGridComponent {
   }
 
   private configureGridOptions() {
-    this.gridOptions = this.newVersionDrawingsGridConfig.getGridOptions();
-    this.gridOptions.dataSource = this.selectedDrawings;
+    this.gridOptions = this.newVersionDrawingsGridConfig.getGridOptions();    
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'single';
-    this.gridOptions.selection.showRowSelector = true;    
-    this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
+    this.gridOptions.selection.showRowSelector = true;       
     this.gridOptions.hoverStateEnabled = true;   
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.toolbarOptions.visible = true;
@@ -62,32 +60,6 @@ export class NewVersionDrawingsGridComponent {
       visible: true,      
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
-  }
-
-  //Emits when a checkbox on a row is checked/unchecked
-  onRowSelectionChanged({ selectedRowKeys, component, selectedRowsData }: any) {
-    if (selectedRowsData.some((x) => x.isConverting)) {
-      return;
-    }
-
-    if (selectedRowKeys.length === component.totalCount()) {
-      this.selectAll = true; //sets the header checkbox in a checked mode
-    } else if (selectedRowKeys.length === 0) {
-      this.selectAll = false; //sets the header checkbox in a unchecked mode
-    } else {
-      this.selectAll = undefined; //sets the header checkbox in a 'mixed' mode.
-    }
-
-    // Angular change detection does not kick in when you simply change a property of a complex object bound to the grid's 'gridOptions' property.
-    this.gridOptions = {
-      ...this.gridOptions,
-      selection: {
-        ...this.gridOptions.selection,
-        selectAll: this.selectAll,
-      },
-    };
-
-    this.drawingsSelected = selectedRowsData;
   }
 
   ngOnDestroy() {
