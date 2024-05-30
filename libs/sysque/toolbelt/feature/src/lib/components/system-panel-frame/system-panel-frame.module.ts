@@ -2,23 +2,34 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SystemPanelFrameComponent } from './system-panel-frame.component';
 import { RootPathSelectorModule } from '../root-path-selector';
+import { SelectSystemModule } from '../select-system';
+import { CategoryScopeModule } from '../category-scope';
+import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
+import { SysqueContextMenuModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu';
+import { PanelSystemModule } from '../system-options/panel-system';
+import { CableTraySystemModule } from '../system-options/cable-tray-system';
+import { DxButtonModule } from 'devextreme-angular';
 
 @NgModule({
-  declarations: [
-    // SystemPanelFrameComponent
-  ],
+  declarations: [SystemPanelFrameComponent],
   imports: [
     CommonModule,
     FormsModule,
-    // RootPathSelectorModule
+    RootPathSelectorModule,
+    SelectSystemModule,
+    CategoryScopeModule,
+    SysqueAlertModule,
+    SysqueContextMenuModule,
+    PanelSystemModule,
+    CableTraySystemModule,
+    DxButtonModule,
   ],
-  exports: [
-    // SystemPanelFrameComponent
-  ]
+  exports: [SystemPanelFrameComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SystemPanelFrameModule { }
+export class SystemPanelFrameModule {}

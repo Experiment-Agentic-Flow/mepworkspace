@@ -7,7 +7,6 @@ import { CableTrayItemNumberTagComponent } from './cable-tray-item-number-tag.co
 import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
 import { Guid } from 'guid-typescript';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { SysQueSharedUiModule } from '../../../../../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
@@ -68,7 +67,7 @@ describe('CableTrayItemNumberTagComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTrayItemNumberTagComponent],
-      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
+      imports: [FormsModule, DxButtonModule],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
       ]
