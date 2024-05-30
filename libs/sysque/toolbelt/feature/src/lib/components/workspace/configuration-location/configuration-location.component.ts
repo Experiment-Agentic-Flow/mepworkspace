@@ -23,10 +23,14 @@ import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-
   styleUrls: ['./configuration-location.component.scss'],
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
-  @Input() data: ConfigurationLocationInfo;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: ConfigurationLocationInfo = {
+    pathLabel : '',
+    applyName : '',
+    revertName : ''
+  }
+  public componentTitle = '';
   revertButtonClicked: boolean = false;
   systemInfo$: Observable<SystemInfo[]>;
   stateSystemInfo$: Observable<SystemInfo[]>;
@@ -56,6 +60,10 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.data.pathLabel = GlobalConstants.PathLabel;
+    this.data.applyName = GlobalConstants.ApplyButton;
+    this.data.revertName = GlobalConstants.RevertButton;
+    this.componentTitle = GlobalConstants.ConfigurationLocationDialogName;
     this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }

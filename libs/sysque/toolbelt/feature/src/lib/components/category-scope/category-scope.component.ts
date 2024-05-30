@@ -18,7 +18,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, of, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { DxContextMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
@@ -695,6 +695,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
+    }
+    if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
+      this.dockedState = event.newValue && JSON.parse(event.newValue);
+      this.fittingsList = this.dockedState.fittingList;
+      this.categoryList$ = of(this.dockedState.categoryList);
     }
   }
 
