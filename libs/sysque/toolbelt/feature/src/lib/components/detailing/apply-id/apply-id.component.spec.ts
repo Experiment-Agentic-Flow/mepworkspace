@@ -2,19 +2,21 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ApplyIdComponent } from './apply-id.component';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { ActivatedRoute } from '@angular/router';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
+  let mockActivatedRoute;
   const mockApplyIdFacade = {
     windowResize: jest.fn(),
     validateApplySelection: jest.fn().mockReturnValue(of(true)),
@@ -22,10 +24,16 @@ describe('ApplyIdComponent', () => {
   };
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      data: of({ isConduitIdDialog: true })
+    };
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
-      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
-      providers: [{ provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade }],
+      imports: [FormsModule, DxButtonModule],
+      providers: [
+        { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+      ],
     }).compileComponents();
   });
 
@@ -39,6 +47,21 @@ describe('ApplyIdComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
+  });
+
+  it('should set textId and componentTitle for Conduit ID dialog', () => {
+    component.ngOnInit();
+    expect(component.data.textId).toEqual(GlobalConstants.ConduitId);
+    expect(component.componentTitle).toEqual(GlobalConstants.APPLY_CONDUIT_ID_DIALOG);
+  });
+
+  it('should set textId and componentTitle for Equipment / Device ID dialog', () => {
+    mockActivatedRoute.data = of({ isConduitIdDialog: false });
+    fixture = TestBed.createComponent(ApplyIdComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    expect(component.data.textId).toEqual(GlobalConstants.EquipmentDeviceId);
+    expect(component.componentTitle).toEqual(GlobalConstants.APPLY_EQUIPMENT_DEVICE_ID_DIALOG);
   });
 
   it('should add an event listener for storage events on initialization', () => {
