@@ -1,10 +1,8 @@
 import { Component, OnDestroy, OnInit, EventEmitter, Output, ViewChild, Input } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject } from 'rxjs';
-import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 
 
 @Component({
@@ -18,71 +16,30 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Output() continueToLink = new EventEmitter();
 
+  versionDrawings: Drawing[] = [];
   drawingsSelectedQuantity: number;
   drawingsSelected: Drawing[];
   gridOptions: MEPGridOptions;
   selectAll = false;
   private unsubscribe$ = new Subject<void>();
-  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
-    private drawingsFacade: DrawingsFacade,
   ) {}
 
   ngOnInit(): void {
     this.drawingsSelectedQuantity = 0;
+    this.versionDrawings = this.drawings;
     this.configureGridOptions();
-
-    this.drawingsFacade.activeSort$
-      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
-      .subscribe((activeSort) => {
-        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
-          return;
-        }
-
-        const { columns } = this.gridOptions;
-        const activeSortExists = columns.find((c) => c.dataField === activeSort.sortBy);
-        if (!activeSortExists) {
-          activeSort = { sortBy: 'name', sortOrder: 'asc' }; //set default sort order
-        }
-
-        this.currentOrDefaultSortOrder = activeSort;
-
-        columns.forEach((c) => {
-          delete c.sortOrder;
-        });
-        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
-        newCol.sortOrder = activeSort.sortOrder as any;
-        setTimeout(() => {
-          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(
-              this.currentOrDefaultSortOrder.sortBy,
-              'sortOrder',
-              this.currentOrDefaultSortOrder.sortOrder
-            );
-
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
-          }
-        }, 0);
-
-        this.gridOptions = {
-          ...this.gridOptions,
-          columns: [...columns, newCol],
-        };
-        this.configureGridOptions();
-      });
   }
 
   private configureGridOptions() {
     this.gridOptions = this.versionDrawingsGridConfig.getGridOptions();
-    this.gridOptions.dataSource = this.drawings;
+    this.gridOptions.dataSource = this.versionDrawings;
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
+    this.gridOptions.sorting.mode = 'single';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'multiple';
@@ -93,22 +50,6 @@ export class VersionDrawingsComponent implements OnInit, OnDestroy {
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.onContentReady = ({ component }) => this.setSortingOrderInState(component);
-  }
-
-  setSortingOrderInState(component) {
-    const state = component.state();
-    const col = state.columns.find((c) => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
-    if (sortBy !== col.name || sortOrder !== col.sortOrder) {
-      this.currentOrDefaultSortOrder = {
-        sortBy: col.name,
-        sortOrder: col.sortOrder,
-      };
-      if (col.sortIndex === 0) {
-        this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
-      }
-    }
   }
 
   //Emits when the header checkbox's value is changed.
