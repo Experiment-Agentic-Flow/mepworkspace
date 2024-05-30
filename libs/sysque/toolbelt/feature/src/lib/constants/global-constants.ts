@@ -37,6 +37,7 @@ export class GlobalConstants {
   public static OBJECT_UNITE_DIALOG = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
+  public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -56,7 +57,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -81,6 +82,10 @@ export class GlobalConstants {
   public static SHOW_NON_STANDARD_RESPONSE = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE = 'rotateElementResponse';
   public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+  public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
+  public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
+  public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
+
 
   //#region Annotation Settings data
 
@@ -224,6 +229,7 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
+  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -397,9 +403,11 @@ export class GlobalConstants {
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
   public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
+  public static GetWorksharingStatus = 'GetWorksharingStatus';
 
   //general Keys
-  public static ConduitId = 'ConduitId';
+  public static ConduitId = 'Conduit ID';
+  public static EquipmentDeviceId = 'Equipment / Device ID';
   public static AddDataParameters = 'Add Data Parameters';
   public static ConvertSystem = 'Convert System';
   public static PlaceCouplings = 'Place Couplings';
@@ -670,6 +678,24 @@ export class GlobalConstants {
   public static ManageSrcKey = 'src';
 
   //#endregion
+
+  //#region Worksharing alerts
+
+  public static WorksharingSyncNecessaryBody =
+    'SysQue has made changes to your electrical elements. ' +
+    'If you have other users that will require the use of SysQue Electrical elements, it is recommended that you Sync ' +
+    'your project to Central and relinquish your elements before continuing.';
+  public static WorksharingSyncNecessaryTitle = 'New changes in the model';
+
+  public static WorksharingProgressTitle = 'Synchronizing Generics';
+  public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
+
+  public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
+  public static DuplicationDefaultTypeNotFoundBody = //todo do we want to display the selected system name?
+    'The selected system does not have a Revit default system type to start from. ' +
+    'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
+
+  //#endregion
 }
 
 // map between routing and the dialog name
@@ -698,7 +724,7 @@ export const dialogMap = new Map<string, string>([
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
-  ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
+  ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
   ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
