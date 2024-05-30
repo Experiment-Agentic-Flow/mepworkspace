@@ -260,7 +260,7 @@ namespace hcui_e2e.Helpers.Summary
         _waitHelper.PowerNap("large");
         _summaryPage.ClickSupplierTextBox(index);
         _waitHelper.PowerNap("large");
-        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 19);
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
         _waitHelper.PowerNap("large");
         _waitHelper.PowerNap("large");
       }
