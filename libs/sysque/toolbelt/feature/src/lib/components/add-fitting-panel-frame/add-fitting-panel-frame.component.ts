@@ -17,7 +17,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -524,23 +524,33 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        this.storageEventCreateSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventCreateSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        this.storageEventDeleteSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDeleteSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        this.storageEventRenameSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventRenameSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        this.storageEventDuplicateImportReorderedSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDuplicateImportReorderedSystem();
+        }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        this.storageEventListenerForCategories(event.key);
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventListenerForCategories(event.key);
+        }
         break;
       case GlobalConstants.CanExecutePasteLogic:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
@@ -629,6 +639,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
+      event: 'create'
     });
   }
 
@@ -637,7 +648,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventRenameSystem(): void {
     let systemsList: SystemInfo[] = [];
-    this.systemInfo$.subscribe((response) => {
+    this.systemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
     this.updateSystemsList();
@@ -653,6 +664,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
+      event: 'rename'
     });
   }
 
@@ -661,7 +673,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventDeleteSystem(): void {
     let systemsList: SystemInfo[] = [];
-    this.systemInfo$.subscribe((response) => {
+    this.systemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
     this.updateSystemsList();
@@ -670,7 +682,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.addFittingState.systemList[0].name) {
       this.addFittingState.selectedSystem = this.addFittingState.systemList[0].name;
-    } else {
+    } else if(systemsList[systemsList.length - 1].name !== this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name){
+      this.addFittingState.selectedSystem = this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
+    }else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.addFittingState.systemList[index].name) {
           this.addFittingState.selectedSystem = this.addFittingState.systemList[index - 1].name;
@@ -682,6 +696,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
+      event: 'delete'
     });
   }
 

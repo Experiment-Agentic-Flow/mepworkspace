@@ -77,6 +77,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
 
   public validateApply(): void {
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();
+    console.log(new Date(), '     ', this.systemState);
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
     if (
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
