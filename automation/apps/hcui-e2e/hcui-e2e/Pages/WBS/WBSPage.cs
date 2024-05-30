@@ -9,9 +9,9 @@ using System.Threading.Tasks;
 
 namespace hcui_e2e.Pages.WBS
 {
-  public class CompanyWBSPage : BasePageModel
+  public class WBSPage : BasePageModel
   {
-    public CompanyWBSPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public WBSPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
     private By _byCategories = By.CssSelector(".dx-row.dx-data-row.dx-column-lines");
