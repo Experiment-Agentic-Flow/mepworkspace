@@ -46,6 +46,7 @@ export interface CableOptions {
   euroClassification?: CableEuroClassificationOptions;
   complianceRules?: ComplianceRuleOptions;
   installationMethod?: InstallationMethodOptions;
+  conduitTrunkingMaterial? : ConduitTrunkingMaterialOptions;
   inGroundProperties?: InGroundPropertiesOptions;
   configuration?: SelectionOptions<CableConfig>;
   thermalInsulation?: CableThermalInsulationOptions;
@@ -463,4 +464,11 @@ export interface CpcOptions {
   sheathedConductor?: GenericCpcConductorOptions;
   metallicTrunking?: GenericCpcConductorOptions;
   metallicConduit?: GenericCpcConductorOptions;
+}
+
+export interface ConduitTrunkingMaterialOptions {
+  conduitTrunkingMaterial? : SelectionOptions<ConduitTrunkingMaterial>;
+  isConduitInstMethod?: boolean;
+  available?: boolean;
+  notAvailableReason?: string;
 }

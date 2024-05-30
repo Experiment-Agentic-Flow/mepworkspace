@@ -47,6 +47,8 @@
         "compliant": "Conform",
         "nonCompliant": "Niet-Conform",
         "distance": "Afstand",
+        "conduit": "Buis",
+        "trunking": "Kabelgoot",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
             "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",

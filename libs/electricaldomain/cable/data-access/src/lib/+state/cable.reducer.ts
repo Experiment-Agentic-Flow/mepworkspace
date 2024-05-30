@@ -693,6 +693,21 @@ on(CableActions.initCpc, (state) => (
 )
 
 ),
+
+on(CableActions.updateConduitTrunkingMaterial, (state, {ctMat}) => (
+  {
+    ...state,
+    cableEntity : {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        conduitTrunkingMaterial: ctMat,
+      }
+    }
+  }
+)
+
+),
 on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
 on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
 
