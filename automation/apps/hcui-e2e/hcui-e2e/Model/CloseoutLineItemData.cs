@@ -2,6 +2,9 @@ namespace hcui_e2e.Model
 {
   public class CloseoutLineItemData
   {
+    //Final Pricing adjustment
+    public string Adjustment { get; set; }
+
     //Rental Equipments
     public string Equipment { get; set; }
     public string Quantity { get; set; }

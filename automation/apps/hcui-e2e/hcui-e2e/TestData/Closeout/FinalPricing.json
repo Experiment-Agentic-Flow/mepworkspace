@@ -1,0 +1,9 @@
+[
+  //Add adjustment in General Expense final pricing page
+  {
+    "Adjustment": "5",
+	"GeneralExpense": "5",
+	"ProjectTotal": "5",
+	"TotalLaborHours": "5"	
+  }
+]
