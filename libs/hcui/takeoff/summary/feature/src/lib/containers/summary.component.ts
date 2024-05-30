@@ -91,7 +91,7 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.setUpdatePricesButtonState(
             selectedEstimateIndustry,
             selectedEstimateRegion,
-            devTopazDiscoveryNAMechStatus,
+            devTopazDiscoveryNAMechStatus
           );
         }
       );
@@ -144,7 +144,7 @@ export class SummaryComponent implements CanComponentDeactivate {
   private setUpdatePricesButtonState(
     selectedEstimateIndustry: DiscriminatorIndustry,
     selectedEstimateRegion: Discriminator,
-    devTopazDiscoveryNAMechStatus: boolean,
+    devTopazDiscoveryNAMechStatus: boolean
   ) {
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
@@ -240,11 +240,19 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   onUpdatePricesButtonClicked() {
     if (this.featureCalculationsStateMachine) {
-      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(this.estimateId, Guid.create().toString());
+      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
+        Guid.create().toString(),
+        this.estimateId,
+        Guid.create().toString()
+      );
       return;
     }
 
-    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
+    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
+      this.manufacturerPriceUpdateId,
+      this.estimateId,
+      this.featureTruEstDevTopazPriceUpdateMock
+    );
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
@@ -277,11 +285,15 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
-      this.toastService.success(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`));
+      this.toastService.success(
+        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`)
+      );
     }
     if (pricingUpdateStatus?.progressText === ManufacturerPriceUpdateStatus.PricingUpdateFailed) {
       this.progressDialogRef?.close();
-      this.toastService.error(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`));
+      this.toastService.error(
+        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`)
+      );
     }
   }
 
