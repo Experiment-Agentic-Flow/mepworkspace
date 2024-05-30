@@ -18,11 +18,9 @@ import { ApplyEquipmentIdDialog } from './dialogs/apply-equipment-id-dialog';
 import { AddFittingsDialog } from './dialogs/add-fittings-dialog';
 import { ElectricalSettingsDialog } from './dialogs/electrical-settings-dialog';
 import { AnnotationSettingsDialog } from './dialogs/annotation-settings-dialog';
-import { SpecificationSettingsDialog } from './dialogs/specification-settings-dailog';
 import { CableTrayFamilyInformationDialog } from './dialogs/cable-tray-family-information-dialog';
 import { FieldFabFamilyInformationDialog } from './dialogs/field-fab-family-information';
 import { SystemManagerDialog } from './dialogs/system-manager-dialog';
-import { AddNewProjectDialog } from './dialogs/add-new-project-dialog';
 import { ProjectDataDialog } from './dialogs/project-data-dialog';
 import { ImportSystemsDialog } from './dialogs/import-systems-dialog';
 import { DuplicateSystemCategoryDialog } from './dialogs/duplicate-system-dialog';
@@ -139,13 +137,6 @@ export class AnnotationSettingsDialogCreator extends PopupDialogCreator {
   }
 }
 
-//Create an instance for Specification Settings Dialog
-export class SpecificationSettingsDialogCreator extends PopupDialogCreator {
-  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-    return new SpecificationSettingsDialog().create(sysquePopupConfig);
-  }
-}
-
 //Create an instance for Cable Tray Family Information Dialog
 export class CableTrayFamilyInformationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
@@ -164,7 +155,7 @@ export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {
 export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreator {
 
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig as SysquePopupConfig);
+    return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig);
   }
 }
 
@@ -179,13 +170,6 @@ export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {
 export class SystemManagerDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new SystemManagerDialog().create(sysquePopupConfig);
-  }
-}
-
-//Create an instance for Add New Project Dialog
-export class AddNewProjectDialogCreator extends PopupDialogCreator {
-  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
-    return new AddNewProjectDialog().create(sysquePopupConfig);
   }
 }
 

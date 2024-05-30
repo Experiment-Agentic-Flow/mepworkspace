@@ -7,8 +7,11 @@ export class AddFamilyInformationActionsNames {
   static GetAddFamilyInformationDialogTypeSuccess = (): string =>
     '[AddFamilyInformation] GetAddFamilyInformationDialogType Success';
 
-  static SaveFamilyInformationInXml = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml';
-  static SaveFamilyInformationInXmlSuccess = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml Success';
+    static SaveFamilyInformationInXml = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml';
+    static SaveFamilyInformationInXmlSuccess = (): string => '[AddFamilyInformation] SaveFamilyInformationInXml Success';
+
+    static SaveJunctionBoxFamilyInformationInXml = (): string => '[AddFamilyInformation] SaveJunctionBoxFamilyInformationInXml';
+    static SaveJunctionBoxFamilyInformationInXmlSuccess = (): string => '[AddFamilyInformation] SaveJunctionBoxFamilyInformationInXml Success';
 
   static ChangeFamilyInformationDialogDimensions = (): string => '[AddFamilyInformation] ChangeDialogDimensions';
   static ChangeFamilyInformationDialogDimensionsSuccess = (): string =>

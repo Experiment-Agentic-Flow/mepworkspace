@@ -27,10 +27,17 @@
             <!-- The below is a workaround to allow for test automation -->
             <ng-option [value]="customer" *ngFor="let customer of customers">
               <span id="{{ customer.accountId }}">
-                {{ customer.accountName }}
+                {{ customer.accountName }} | {{ customer.productName ?? customer.sku }}
               </span>
             </ng-option>
           </ng-select>
+
+          <div class="license-container">
+            <label id="company-license" class="selectLabel">
+              {{ t('license') }}
+            </label>
+            <span id="customerSku"> {{ selectedCustomer.sku }} </span>
+          </div>
 
           <div class="button-container">
             <button id="company-submit" type="submit" class="btn btn-primary submitButton">

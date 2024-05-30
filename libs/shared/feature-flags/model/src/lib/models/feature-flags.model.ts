@@ -58,6 +58,7 @@ export interface IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
+  TruEst_LC_DrawingVersioningSaga: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -128,6 +129,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
+  TruEst_LC_DrawingVersioningSaga: boolean;
+  TruEst_DEV_Typicals: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -197,5 +200,7 @@ export const initialFeatureData: FeatureToggleData = {
   CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
-  TruEst_Calculations_State_Machine: false
+  TruEst_Calculations_State_Machine: false,
+  TruEst_LC_DrawingVersioningSaga: false,
+  TruEst_DEV_Typicals: false
 };

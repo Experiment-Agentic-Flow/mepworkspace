@@ -218,6 +218,25 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('orchestrateCopyAnnotationsToNewDrawing', () => {
+      it('should send a post request to orchestrate the copy annotations and swap drawings process', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.orchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }).subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/orchestrate`);
+        expect(req.request.method).toEqual('POST');
+        expect(req.request.body).toEqual({ 
+          originalDrawingId: 'drawing1', 
+          revisedDrawingId: "drawing2", 
+          transformMatrix: "1,2,3,4,5,6"
+        });
+
+        req.flush([]);
+      });
+    });
+
     describe('updateDrawingRotation', () => {
       it('should send a patch request to replace drawing rotation', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

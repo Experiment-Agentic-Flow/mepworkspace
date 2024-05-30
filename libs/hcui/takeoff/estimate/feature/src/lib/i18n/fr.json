@@ -29,6 +29,9 @@
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "editAssemblyButtonTooltip": "Modifier le assemblage",
   "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez d'abord une ligne",
+  "typicalsButtonTooltip": "Ajouter de(s) article(s) à un type",
+  "disabledTypicalsButtonTooltip": "Pour ajouter des articles à un nouveau type ou à un type existant, sélectionnez une ou plusieurs lignes",
+  "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Saisie",
   "grid": {
     "source": "Source",

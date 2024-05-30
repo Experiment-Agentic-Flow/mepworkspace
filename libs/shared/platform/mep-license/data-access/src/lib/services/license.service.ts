@@ -1,7 +1,13 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { Customer, Feature, License, LicenseV4Using, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
+import {
+  Customer,
+  Feature,
+  License,
+  LicenseV4Using,
+  TrimbleLicense,
+} from '@hcworkspace/shared/platform/mep-license/model';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
@@ -14,7 +20,7 @@ export class LicenseService {
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
-  ) { }
+  ) {}
 
   getCustomers(isLicenseV4Enabled: boolean): Observable<Customer[]> {
     const customers$: Observable<Customer[]>[] = [];
@@ -32,7 +38,8 @@ export class LicenseService {
   }
 
   checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
-    const licenseUrl = (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
+    const licenseUrl =
+      (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
 
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((licenseResponse) => {
@@ -58,9 +65,7 @@ export class LicenseService {
   getCustomerData(feature: Feature, isLicenseV4Enabled: boolean): Observable<Customer[]> {
     const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
     return this.httpClient
-      .get<Customer[]>(
-        licenseUrl + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`
-      )
+      .get<Customer[]>(licenseUrl + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`)
       .pipe(
         map((customers) => {
           if (customers) {
@@ -81,6 +86,7 @@ export class LicenseService {
       ebsAccountNumber: customer.ebsAccountNumber,
       licenseType: customer.licenseType,
       sku: customer.sku,
+      productName: customer.productName,
       feature: feature.coreFeature,
       expiration: null,
       uuid: null,
