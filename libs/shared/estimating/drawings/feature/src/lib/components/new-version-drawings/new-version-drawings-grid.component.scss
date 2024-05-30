@@ -2,10 +2,16 @@
 
 
 #newVersionGridHeader{
-  height: 40px;
-  background-color: grey;
+  height: 32px;
+  background-color: $col_neutral_gray_light;
+  padding: 4px 16px 4px 24px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: $col_neutral_gray_2;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: 24px;
 }
-
 
 ::ng-deep #newVersionDrawingsGrid {
   & .dx-toolbar-before{
