@@ -7,19 +7,30 @@
 
 .upload-area,
 #dropZone,
-#dropZoneMessageArea {
+#dropZoneError,
+#dropZoneMessageArea,
+#dropZoneErrorMessageArea{
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
+#dropZoneContainer {
+  cursor: pointer;
+  width: 70%;
+}
+
 #dropZone {
   background-color: $col_neutral_gray_light;
   border: 2px dashed $col_neutral_gray_6;
-  cursor: pointer;
   height: 270px;
-  width: 70%;
+}
+
+#dropZoneError {
+  background-color: $col_red_pale;
+  border: 2px dashed $col_red_dark;
+  height: 270px;
 }
 
 .uploadIcon {
@@ -27,7 +38,8 @@
   opacity: 0.6;
 }
 
-#dropZoneMessageArea {
+#dropZoneMessageArea,
+#dropZoneErrorMessageArea {
   display: flex;
   flex-direction: row;
   gap: 7px;
@@ -37,9 +49,24 @@
   margin-bottom: 30px;
 }
 
+#dropZoneErrorMessageArea {
+  color: $col_red_dark;
+}
+
+.upload-area-message-error {
+  color: $col_red_dark;
+  font-size: 20px;
+  font-weight: 400;
+}
+
 .upload-area-browse-message {
   font-weight: 600;
   color: $col_blue;
+  text-decoration: underline;
+}
+
+.upload-area-browse-message-error {
+  font-weight: 600;
   text-decoration: underline;
 }
 

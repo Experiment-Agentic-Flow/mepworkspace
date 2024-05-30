@@ -9,7 +9,13 @@ export class ImportItemsComponent {
   @Input() isPopupVisible: boolean;
   @Output() popupClosed: EventEmitter<boolean> = new EventEmitter();
 
+  invalidFileFormat = false;
+
   cancelImport() {
     this.popupClosed.emit();
+  }
+
+  uploadFile(e): void {
+    this.invalidFileFormat = e.value[0].type !== "application/json";
   }
 }
