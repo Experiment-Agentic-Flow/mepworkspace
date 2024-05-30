@@ -3,16 +3,16 @@
  */
 
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { JunctionBoxFamilyInformation } from './junction-box-family-information.component';
-import { RouterModule, Routes } from '@angular/router';
-import { SysquePropertiesListModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueNumberBoxOptionsLineModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueTextBoxDescriptionModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueToggleButtonModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-switch-button';
-import { SysqueDropdownConnectorsModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
+import { CommonModule } from '@angular/common';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule } from 'devextreme-angular';
+import { RouterModule, Routes } from '@angular/router';
 
 const routes: Routes = [
   { path: 'dialog/junction-box-family-information-dialog', component: JunctionBoxFamilyInformation },
@@ -20,8 +20,8 @@ const routes: Routes = [
 
 @NgModule({
   declarations: [JunctionBoxFamilyInformation],
-    imports: [
-      CommonModule,
+  imports: [
+    CommonModule,
     RouterModule.forChild(routes),
     SysquePropertiesListModule,
     SysqueNumberBoxOptionsLineModule,
@@ -29,8 +29,8 @@ const routes: Routes = [
     SysqueToggleButtonModule,
     SysqueDropdownConnectorsModule,
     SysqueAlertModule,
-      DxButtonModule
-    ],
+    DxButtonModule
+  ],
   exports: [JunctionBoxFamilyInformation],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

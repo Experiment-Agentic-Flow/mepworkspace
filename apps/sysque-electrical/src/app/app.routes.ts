@@ -5,25 +5,25 @@
 import { Route } from '@angular/router';
 import { AuthGuard } from './auth-guard';
 import { ImportScheduleComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/import-schedule';
-import { AnnotationSettingsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/annotation-settings/annotation-settings.component';
-import { ConfigurationLocationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/configuration-location/configuration-location.component';
+import { AnnotationSettingsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/annotation-settings';
+import { ConfigurationLocationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/configuration-location';
 import { SystemManagerComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/system-manager/system-manager.component';
 import { ElectricalSettingsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/electrical-settings';
 import { ConvertOptionsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options';
-import { ApplyPanelDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data/apply-panel-data.component';
-import { RemoveSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.component';
-import { CableTrayFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
-import { ConduitFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information/conduit-family-information.component';
+import { ApplyPanelDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data';
+import { RemoveSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/remove-system-category';
+import { CableTrayFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information';
+import { ConduitFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information';
 import { FieldFabFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information';
-import { JunctionBoxFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information/junction-box-family-information.component';
-import { AppShellComponent } from 'libs/sysque/toolbelt/feature/src/lib/app-shell/app-shell.component';
+import { JunctionBoxFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information';
+import { AppShellComponent } from 'libs/sysque/toolbelt/feature/src/lib/app-shell';
 import { AboutDialogComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/about-dialog';
 import { ApplyIdComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-id';
 import { AddFittingPopupComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-fitting-popup';
-import { SysqueSystemCategoryOptionsComponent } from 'libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.component';
+import { SysqueSystemCategoryOptionsComponent } from 'libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options';
 import { PopupRoutingComponent } from 'libs/sysque/toolbelt/feature/src/lib/popup-routing/popup-routing.component';
 import { NoAccessComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/no-access';
-import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data/project-data-component';
+import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data';
 
 export const appRoutes: Route[] = [
   {
