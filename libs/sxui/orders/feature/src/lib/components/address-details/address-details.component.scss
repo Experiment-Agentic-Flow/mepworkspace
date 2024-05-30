@@ -16,6 +16,10 @@
     flex-direction: column;
     width: 40%;
     row-gap: 16px;
+
+    .delivery-details {
+      min-height: 355px;
+    }
   }
 
   .right-wrapper {
@@ -65,6 +69,24 @@
 
       .supplier-email-wrapper {
         margin-top: 23px;
+      }
+
+      .notes-wrapper {
+        .add-note-button {
+          margin-top: 8px;
+          color: $col_trimble_blue;
+          background-color: rgba($col_trimble_blue, 0.18);
+          border-radius: 4px;
+          border: 0;
+          width: 93px;
+          height: 24px;
+          padding: 4px 8px;
+          font-size: $font-size-12;
+          font-weight: 600;
+          line-height: 16px;
+          letter-spacing: 0.0025em;
+          text-align: left;
+        }
       }
 
       .billing-address, .shipping-address {
