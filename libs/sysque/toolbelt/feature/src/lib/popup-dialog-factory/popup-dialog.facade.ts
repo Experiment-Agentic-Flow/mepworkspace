@@ -28,9 +28,9 @@ import {
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
   ConduitFamilyInformationDialogCreator,
-  
   AssignProjectDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
+  AddNewProjectParameterDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -93,6 +93,9 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new AssignProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.IMPORT_SYSTEMS_DIALOG:
       return create(new ImportSystemsDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG:
+      return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
+
     default:
       return null;
   }
