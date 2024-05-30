@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { AddFittingPopupFacade } from "./add-fitting-popup-facade";
 import { InitializeSystemInfo, sendClosePopupAction, setManageModeAction } from "../toolbelt.actions";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";

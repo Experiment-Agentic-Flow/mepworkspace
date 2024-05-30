@@ -1,0 +1,8 @@
+@import 'trimbleThemes/core/colors-legacy.scss';
+@import 'trimbleThemes/theme.scss';
+
+.custom-cell-template {
+  &.highlight-text {
+    font-weight: 700 !important;
+  }
+}
