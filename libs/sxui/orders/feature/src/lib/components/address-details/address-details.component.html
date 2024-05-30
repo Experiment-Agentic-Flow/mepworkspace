@@ -5,7 +5,7 @@
         <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
         <div>{{ t('deliveryMethod') }}</div>
         <mat-radio-group formControlName="deliveryMethod">
-          <mat-radio-button class="custom-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
+          <mat-radio-button class="address-details-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
             <span [id]="method">{{ t(method) }}</span>
           </mat-radio-button>
         </mat-radio-group>
@@ -85,7 +85,7 @@
             {{ t('glCode') }}
           </div>
           <div class="pair-value">
-            <input id="glCode" class="theme-input" name="glCode" formControlName="glCode" />
+            <input id="glCode" class="theme-input" name="glCode" formControlName="glCode"/>
             <div *ngIf="glCodeControl?.errors?.required && isSyncSubmitted"
                  class="theme-input-error-message"
                  data-test-error="gl-code">
@@ -129,35 +129,55 @@
         <div class="shipping-address">
           <div id="shippingAddressHeader" class="header-text">{{ t('shippingAddress') }}</div>
           <mat-radio-group formControlName="shippingAddress">
-            <mat-radio-button class="custom-radio-button">
-              <span >{{ getAddress('delivery') }}</span>
-              <span class="project-addresses-item-status">
-                {{ t('project') }}
-              </span>
-            </mat-radio-button>
-            <mat-radio-button class="custom-radio-button">
-              <span >{{ getAddress('delivery') }}</span>
-              <span class="project-addresses-item-status">
-                {{ t('project') }}
-              </span>
-            </mat-radio-button>
+            <div class="radio-button-wrapper">
+              <mat-radio-button class="address-details-radio-button">
+                <span>{{ getAddress('delivery') }}</span>
+                <span class="addresses-item-type">
+                  {{ t('project') }}
+                </span>
+                <span class="edit-address">
+                  {{ t('editAddress') }}
+                </span>
+              </mat-radio-button>
+            </div>
+            <div class="radio-button-wrapper">
+              <mat-radio-button class="address-details-radio-button">
+                <span>{{ getAddress('delivery') }}</span>
+                <span class="addresses-item-type">
+                  {{ t('shipping') }}
+                </span>
+                <span class="edit-address">
+                  {{ t('editAddress') }}
+                </span>
+              </mat-radio-button>
+            </div>
           </mat-radio-group>
         </div>
         <div class="billing-address">
           <div id="billingAddressHeader" class="header-text">{{ t('billingAddress') }}</div>
-          <mat-radio-group formControlName="shippingAddress">
-            <mat-radio-button class="custom-radio-button">
-              <span >{{ getAddress('billing') }}</span>
-              <span class="project-addresses-item-status">
-                {{ t('project') }}
-              </span>
-            </mat-radio-button>
-            <mat-radio-button class="custom-radio-button">
-              <span >{{ getAddress('billing') }}</span>
-              <span class="project-addresses-item-status">
-                {{ t('project') }}
-              </span>
-            </mat-radio-button>
+          <mat-radio-group formControlName="billingAddress">
+            <div class="radio-button-wrapper">
+              <mat-radio-button class="address-details-radio-button">
+                <span>{{ getAddress('billing') }}</span>
+                <span class="addresses-item-type">
+                  {{ t('project') }}
+                </span>
+                <span class="edit-address">
+                  {{ t('editAddress') }}
+                </span>
+              </mat-radio-button>
+            </div>
+            <div class="radio-button-wrapper">
+              <mat-radio-button class="address-details-radio-button">
+                <span>{{ getAddress('billing') }}</span>
+                <span class="addresses-item-type">
+                  {{ t('billing') }}
+                </span>
+                <span class="edit-address">
+                  {{ t('editAddress') }}
+                </span>
+              </mat-radio-button>
+            </div>
           </mat-radio-group>
         </div>
       </div>

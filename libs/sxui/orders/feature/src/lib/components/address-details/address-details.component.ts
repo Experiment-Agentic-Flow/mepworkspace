@@ -68,6 +68,8 @@ export class AddressDetailsComponent implements OnInit {
       requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
       contactEmails: [[], [this.contactEmailsValidator.bind(this), Validators.required]],
       glCode: [null, [this.requiredValidator]],
+      shippingAddress: [null, [Validators.required]],
+      billingAddress: [null, [Validators.required]],
     });
   }
 
