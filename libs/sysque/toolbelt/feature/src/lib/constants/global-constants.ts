@@ -57,7 +57,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
-  public static SYSQUE_ELECTRICAL_STATE_KEY = "dockedSystemState";
+  public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -81,8 +81,11 @@ export class GlobalConstants {
   public static UPDATE_PROJECT_PARAMS_SIZES = 'updateAssignParametersSizesState';
   public static SHOW_NON_STANDARD_RESPONSE = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE = 'rotateElementResponse';
-    public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
-    public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
+  public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+  public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
+  public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
+  public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
+  public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -278,8 +281,7 @@ export class GlobalConstants {
   public static ACCESORIES_TAB = "Please add content to 'Accessories' tab";
   public static CONDUIT_FIELD_FAB_TAB = "Please add content to 'Conduit/FieldFab' tab";
   public static LADDER_CABLE_TRAY_TAB = "Please add content to 'Ladder Cable Tray' tab";
-  public static CLEARANCE_FITTINGS =
-    'Clearance and non-Clearance type fittings/tray cannot be in the same system';
+  public static CLEARANCE_FITTINGS = 'Clearance and non-Clearance type fittings/tray cannot be in the same system';
   public static CHANNEL_CABLE_TRAY = "Please add content to 'Channel Cable Tray' tab";
   public static WIRE_MESH_CABLE_TRAY = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
   public static FAMILY_NOT_FOUND = 'Family not found';
@@ -314,7 +316,7 @@ export class GlobalConstants {
   //Project data keys
   public static Common = 'Common';
   public static Structural = 'Structural';
-  public static HVAC= 'HVAC';
+  public static HVAC = 'HVAC';
   public static Energy = 'Energy';
   public static Electrical = 'Electrical';
   public static Piping = 'Piping';
@@ -414,6 +416,8 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
+  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
+  public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
@@ -523,8 +527,7 @@ export class GlobalConstants {
   public static TitleForDefaultPosition = 'Setting default position';
   public static BodyForUnavailableDefaultPosition = ' not available to set Default Position.';
   public static BodyForNoSystemDef = 'No SystemDef available.';
-  public static BodyForErrorDefaultPosition =
-    'Error encountered while setting default position. Please try again.';
+  public static BodyForErrorDefaultPosition = 'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition = 'Error encountered while disable/enable. Please try again.';
   public static ProcessEnabledStop = 'To resume, toggle "Processing Enabled" in your Toolbelt';
@@ -532,7 +535,8 @@ export class GlobalConstants {
   public static AssemblySelected =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure = 'Please select proper structure for rotation.';
-  public static RotateElementInvalidSelection = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static RotateElementInvalidSelection =
+    'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
 
   //#region Keys for download missing/unreferenced families messages
@@ -592,8 +596,7 @@ export class GlobalConstants {
 
   //Keys for messages for copy fitting in manage mode
   public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
-  public static BothSelectedSystemSame =
-    'Fittings are copied from selected system. Please paste in another system.';
+  public static BothSelectedSystemSame = 'Fittings are copied from selected system. Please paste in another system.';
   public static ClearanceSystemTypeMisMatch =
     'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
   public static DoReplaceExistingItem = "'already exists. Do you want to replace?";
@@ -688,6 +691,24 @@ export class GlobalConstants {
   public static DockableKey = 'sp';
   public static AddFittingsKey = 'adf';
   public static ManageSrcKey = 'src';
+
+  //#endregion
+
+  //#region Worksharing alerts
+
+  public static WorksharingSyncNecessaryBody =
+    'SysQue has made changes to your electrical elements. ' +
+    'If you have other users that will require the use of SysQue Electrical elements, it is recommended that you Sync ' +
+    'your project to Central and relinquish your elements before continuing.';
+  public static WorksharingSyncNecessaryTitle = 'New changes in the model';
+
+  public static WorksharingProgressTitle = 'Synchronizing Generics';
+  public static WorksharingProgressBody = 'Includes Generic families, SysQue Connect, Annotations and Materials';
+
+  public static DuplicationDefaultTypeNotFoundTitle = 'Default Conduit/CableTray type not available';
+  public static DuplicationDefaultTypeNotFoundBody = //todo do we want to display the selected system name?
+    'The selected system does not have a Revit default system type to start from. ' +
+    'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
 }

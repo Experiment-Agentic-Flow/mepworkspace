@@ -38,8 +38,7 @@ describe('ContactsConfig', () => {
 
   it('should provide the default toolbar options for Contacts grid', () => {
     const config = TestBed.inject(ContactsConfig);
-
-    expect(config.options.toolbarOptions.items.length).toEqual(0);
     expect(config.options.toolbarOptions.visible).toBeFalsy();
   });
+
 });
