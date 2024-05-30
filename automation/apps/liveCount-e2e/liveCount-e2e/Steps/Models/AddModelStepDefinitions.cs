@@ -89,8 +89,8 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.ClickAddModelContinueButton();
       _waitHelper.PowerNap("large");
 
-      //Selects the properties
-      _modelsPage.SelectOrDeselectPropertyByTheirValues(_modelProperties.modelPropertiesList.ToArray());
+      // Selects the properties
+      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }
