@@ -868,7 +868,7 @@ describe('CompareDrawingsComponent', () => {
 
         const expectedOverlay = {
           id: null,
-          name: 'Original_Drawing' + component.versus + 'Revised_drawing',
+          name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
           estimateId: 'Est_56789',
           initialDrawingId: 'orig_1234',
           initialDrawingPath: 'http://test_original_imagePath',
@@ -930,7 +930,7 @@ describe('CompareDrawingsComponent', () => {
 
             const expectedOverlay = {
               id: null,
-              name: 'Original_Drawing' + component.versus + 'Revised_drawing',
+              name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
               estimateId: 'Est_56789',
               initialDrawingId: 'orig_1234',
               initialDrawingPath: 'http://test_original_imagePath',
@@ -1046,7 +1046,7 @@ describe('CompareDrawingsComponent', () => {
 
           const expectedOverlay = {
             id: null,
-            name: 'Original_Drawing' + component.versus + 'Revised_drawing',
+            name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
             initialDrawingPath: 'http://test_original_pngPath',
