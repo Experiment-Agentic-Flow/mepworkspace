@@ -29,7 +29,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
     private int index = 1;
     private int selectRowIndex = 2;
-
     public FinalPricingSteps(FinalPricingPage finalPricingPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, CloseoutPage closeoutPage, GeneralExpensesPage generalExpensesPage, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
     {
       _finalPricingPage = finalPricingPage;
@@ -44,7 +43,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-
     [Given(@"the estimator navigates to Final Pricing page after takenoff an item and added general expenses")]
     public void GivenTheEstimatorNavigatesToFinalPricingPageAfterTakenoffAnItemAndAddedGeneralExpenses()
     {
@@ -57,15 +55,31 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingPage.EnterAdjustment(closeoutDataList[0].Adjustment, index);
     }
 
-    [Then(@"all totals should be calculated correctly updated")]
+    [When(@"the estimator Edit an adjustment to general expenses")]
+    public void WhenTheEstimatorEditAnAdjustmentToGeneralExpenses()
+    {
+      WhenTheEstimatorAddsAnAdjustmentToGeneralExpenses();
+      _finalPricingPage.EnterAdjustment(closeoutDataList[1].Adjustment, index);
+    }
+
+    [Then(@"Final General Expense, Project Total, Total Labor Hours should be calculated correctly")]
     public void ThenAllTotalsShouldBeCalculatedCorrectlyUpdated()
     {
       _waitHelper.PowerNap("medium");
       Assert.Equal(closeoutDataList[0].GeneralExpense, _finalPricingPage.ReturnTotalGeneralExpenseAfterAdjustment());
-      Assert.Equal(closeoutDataList[0].ProjectTotal, _closeoutPage.ReturnTotalLaborHours());
+      Assert.Equal(closeoutDataList[0].ProjectTotal, _closeoutPage.ReturnProjectTotal());
       Assert.Equal(closeoutDataList[0].TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      _projectHelper.DeleteAllProjects();
     }
 
-
+    [Then(@"Final General Expense, Project Total, Total Labor Hours should be updated correctly")]
+    public void ThenFinalGeneralExpenseProjectTotalTotalLaborHoursShouldBeUpdatedCorrectly()
+    {
+      _waitHelper.PowerNap("medium");
+      Assert.Equal(closeoutDataList[1].GeneralExpense, _finalPricingPage.ReturnTotalGeneralExpenseAfterAdjustment());
+      Assert.Equal(closeoutDataList[1].ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      Assert.Equal(closeoutDataList[1].TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
