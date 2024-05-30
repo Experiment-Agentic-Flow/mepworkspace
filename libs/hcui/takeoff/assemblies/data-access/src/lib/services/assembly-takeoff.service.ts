@@ -4,7 +4,6 @@ import { AssemblyItem, AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } 
 import { Observable, of } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -62,7 +61,6 @@ export class AssemblyTakeoffService {
       assemblyCount: assemblyCount,
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems
-      .filter(child => child.calculationBaseType !== CalculationBaseType.Absolute)
       .map((child) => ({
         assemblyProperties: {
           calculationBaseType: child.calculationBaseType,

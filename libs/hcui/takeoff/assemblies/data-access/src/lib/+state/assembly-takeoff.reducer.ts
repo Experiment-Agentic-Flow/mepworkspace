@@ -217,6 +217,7 @@ export const assemblyTakeoffReducer = createReducer(
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
+    //Handle the case where the assembly only contains Absolute items ?
     if (!!item) {
       let totalQuantity = 0;
       if (action.calculationBaseType === CalculationBaseType.Count) {
@@ -249,7 +250,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    alignCalculationBaseType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
     
     const assemblyItem: AssemblyItem = {
       ...action.item,
@@ -261,13 +262,13 @@ export const assemblyTakeoffReducer = createReducer(
     };
 
     let totalQuantity = 0;
-    if (assemblyItem.measureType === ItemMeasureType.Count) {
+    if (assemblyItem.calculationBaseType === CalculationBaseType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.frequency
       );
-    } else if (assemblyItem.measureType === ItemMeasureType.Length) {
+    } else if (assemblyItem.calculationBaseType === CalculationBaseType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
@@ -288,20 +289,20 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    alignCalculationBaseType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
 
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
     let totalQuantity = 0;
-    if (assemblyItem.measureType === ItemMeasureType.Count) {
+    if (assemblyItem.calculationBaseType === CalculationBaseType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.frequency
       );
-    } else if (assemblyItem.measureType === ItemMeasureType.Length) {
+    } else if (assemblyItem.calculationBaseType === CalculationBaseType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
@@ -342,13 +343,13 @@ export const assemblyTakeoffReducer = createReducer(
  * enforce the incoming item measure type to match that of the assembly when dealing with a count only or length only assembly
  * as we cannot change the assembly type once it is linked.
  */
-const alignItemMeasureType = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string, isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
+const alignCalculationBaseType = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string, isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
   if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
     if (assemblyType === AssemblyType.Count) {
-      item.measureType = ItemMeasureType.Count; // All items must be count based
+      item.calculationBaseType = CalculationBaseType.Count; // All items must be count based
     }
     if (assemblyType === AssemblyType.Length) {
-      item.measureType = ItemMeasureType.Length; // All items must be length based
+      item.calculationBaseType = CalculationBaseType.Length; // All items must be length based
     }
   }
 };
