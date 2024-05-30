@@ -9,7 +9,6 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class WorksharingService {
-  constructor() {}
 
   private worksharingSyncNecessarySubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   public worksharingSyncNecessary$: Observable<boolean> = this.worksharingSyncNecessarySubject.asObservable();
