@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
-import { DrawingsFacade, StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Observable, Subject, distinctUntilChanged, take, takeUntil } from 'rxjs';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Subject, takeUntil } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
@@ -14,16 +14,10 @@ import { featureScopeName } from '../../transloco.scope';
 })
 export class NewVersionDrawingsGridComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  @Output() close = new EventEmitter();
-  @Output() continueToLink = new EventEmitter();
   @Input() selectedDrawings: Drawing[];
 
-  drawingsSelectedQuantity: string;
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
-  drawings$: Observable<Drawing[]>;
-  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
-  selectedEstimateId: string;
   drawings: Drawing[] = [];
   selectAll = false;
   drawingsSelected: Drawing[];
@@ -31,57 +25,23 @@ export class NewVersionDrawingsGridComponent {
   constructor( 
     private newVersionDrawingsGridConfig: NewVersionDrawingsGridConfig,
     private drawingsFacade: DrawingsFacade,
-    private readonly stateService: StateService,
     private translocoService: TranslocoService,
   ) {
-    //NOTE: TODO Placeholder for the selected number of drawings
-    this.drawingsSelectedQuantity = "10";
   }
 
   ngOnInit(): void {
-    this.drawingsSelectedQuantity = '0';
     this.configureGridOptions();
 
-    this.drawingsFacade.activeSort$
-      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
-      .subscribe((activeSort) => {
-        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
-          return;
-        }
-        this.currentOrDefaultSortOrder = activeSort;
-
-        const { columns } = this.gridOptions;
-        columns.forEach((c) => {
-          delete c.sortOrder;
-        });
-        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
-        newCol.sortOrder = activeSort.sortOrder as any;
-        setTimeout(() => {
-          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(
-              this.currentOrDefaultSortOrder.sortBy,
-              'sortOrder',
-              this.currentOrDefaultSortOrder.sortOrder
-            );
-
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
-          }
-        }, 0);
-
-        this.gridOptions = {
-          ...this.gridOptions,
-          columns: [...columns, newCol],
-        };
-        this.configureGridOptions();
+    this.drawingsFacade.currentActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentActiveDrawings) => {
+      const updatedDrawingsList = currentActiveDrawings.filter((activeDrawing) => {
+        return activeDrawing.isDigitalDrawing 
+        && !activeDrawing.hasAnnotations
+        && !this.selectedDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id);
       });
-
-    this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
+     
+      this.gridOptions = { ...this.gridOptions, dataSource: [...updatedDrawingsList] };
     });
   }
-
 
   private configureGridOptions() {
     this.gridOptions = this.newVersionDrawingsGridConfig.getGridOptions();
@@ -89,7 +49,6 @@ export class NewVersionDrawingsGridComponent {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.showColumnLines = false;
     this.gridOptions.selection.mode = 'single';
@@ -103,17 +62,6 @@ export class NewVersionDrawingsGridComponent {
       visible: true,      
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
-  }
- 
-  //Emits when the header checkbox's value is changed.
-  onHeaderCheckboxSelectionValueChanged({ value: selectAllChecked }: any) {
-    const grid = this.mepGrid?.dxGrid?.instance;
-
-    if (selectAllChecked === true) {
-      grid.selectAll();
-    } else if (selectAllChecked === false) {
-      grid.deselectAll();
-    }
   }
 
   //Emits when a checkbox on a row is checked/unchecked
@@ -140,17 +88,6 @@ export class NewVersionDrawingsGridComponent {
     };
 
     this.drawingsSelected = selectedRowsData;
-    this.drawingsSelectedQuantity = this.drawingsSelected.length.toString();
-  }
-
-
-
-  cancelClicked() {
-    this.close.emit();
-  }
-
-  continueClicked() {
-    this.continueToLink.emit();
   }
 
   ngOnDestroy() {

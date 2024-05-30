@@ -16,15 +16,6 @@ export class NewVersionDrawingsGridColumnDefinition {
     private translocoService: TranslocoService,
   ) {}
 
-  get selection(): MEPColumnOptions {
-    return <Partial<MEPColumnOptions>>{
-      type: 'selection',
-      width: '10%',
-      headerCellTemplate: 'multiSelection',
-      cssClass: 'large-checkbox',
-    };
-  }
-
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
@@ -35,31 +26,8 @@ export class NewVersionDrawingsGridColumnDefinition {
       allowSorting: true,
       allowEditing: false,
       allowSearch: true,
-      width: '40%',
+      width: '75%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
-    });
-  }
-
-  get versionText(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'versionText',
-      caption: this.translocoService.translate('drawingsFeature.newDrawingList.versionText'),
-      cssClass: 'read-only-cell',
-      sortOrder: 'asc',
-      sortingMethod: this.sortingMethod,
-      allowSorting: true,
-      allowEditing: false,
-      allowSearch: true,
-      width: '20%',
-      calculateCellValue: (rowData: Drawing) => {
-        // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
-        let versionText = rowData?.versionText;
-        if ( ! versionText) {
-          versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
-        }
-
-        return versionText;
-      },
     });
   }
 
@@ -70,8 +38,7 @@ export class NewVersionDrawingsGridColumnDefinition {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '30%',
-      allowSorting: true,
+      width: '25%',
     });
   }
 
