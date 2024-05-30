@@ -11,8 +11,9 @@ import { ISelectCategoryFacade, SELECT_CATEGORY_FACADE_TOKEN } from '../../../..
   templateUrl: './select-category.component.html'
 })
 export class SelectCategoryComponent implements OnInit, OnDestroy {
-
+  @Input() selectedCategory: string ;
   @Input()categories$: Observable<any[]>;
+  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   disabled = false;
   key = "tabName";
   showClearButton = false;
@@ -22,8 +23,7 @@ export class SelectCategoryComponent implements OnInit, OnDestroy {
   height = "30px";
   className = "select-category-box"
   isManageModeSubscription: Subscription;
-  @Input() selectedCategory: string ;
-  @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+ 
 
   constructor(@Inject(SELECT_CATEGORY_FACADE_TOKEN) private selectCategoryFacade: ISelectCategoryFacade) { }
 
