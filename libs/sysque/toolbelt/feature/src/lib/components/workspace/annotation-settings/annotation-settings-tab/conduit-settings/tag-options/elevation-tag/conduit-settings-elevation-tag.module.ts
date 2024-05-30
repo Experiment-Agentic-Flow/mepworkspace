@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
@@ -13,20 +13,17 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
 import { ConduitSettingsElevationTagComponent } from './conduit-settings-elevation-tag.component';
 
 @NgModule({
-  declarations: [
-    // ConduitSettingsElevationTagComponent
-  ],
+  declarations: [ConduitSettingsElevationTagComponent],
   imports: [
     CommonModule,
     FormsModule,
-    // SysqueDropdownOptionsLineModule,
-    // SysqueNumberBoxOptionsLineModule,
-    // SysqueRadioButtonOptionsLineModule,
-    // SysqueCheckBoxOptionsLineModule,
-    // SysqueLocationOptionsLineModule
+    SysqueDropdownOptionsLineModule,
+    SysqueNumberBoxOptionsLineModule,
+    SysqueRadioButtonOptionsLineModule,
+    SysqueCheckBoxOptionsLineModule,
+    SysqueLocationOptionsLineModule
   ],
-  exports: [
-    // ConduitSettingsElevationTagComponent
-  ]
+  exports: [ConduitSettingsElevationTagComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ConduitSettingsElevationTagModule { }
+export class ConduitSettingsElevationTagModule {}
