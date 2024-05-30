@@ -15,16 +15,19 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      width= "700px"
-      height="auto"
+      height="80%"
+      minHeight="600px"
+      width="40%"
+      minWidth="800px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       title="{{ t('batchDrawingVersioning.versionDrawings') }}"
-      [wrapperAttr]="{ class: 'drawing-versions-dialog' }"      
+      [wrapperAttr]="{ class: 'version-drawings-modal' }"
     >
       <mep-version-drawings
+        [drawings]="drawings"
         (close)="closeVersionDrawingsModal()"
         (continueToLink)="continueToVersionDrawingsLinkModal()"
       ></mep-version-drawings>
@@ -46,7 +49,7 @@
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       title="{{ t('batchDrawingVersioning.versionDrawings') }}"
-      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"      
+      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"
     >
       <mep-version-drawings-link
         (close)="closeVersionDrawingsLinkModal()"

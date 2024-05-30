@@ -64,7 +64,7 @@
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "{{ count }} drawings selected",
+    "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
     "copyAnnotationsButton": "Copy Annotations to New Versions",
     "cancel": "Cancel",
     "continue": "Continue"
