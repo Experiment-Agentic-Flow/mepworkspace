@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -83,7 +83,8 @@ export class CableFacade {
   overrideCgOpts$ = this.store.pipe(select(CableSelectors.overrideCgOpts));
   spacing$ = this.store.pipe(select(CableSelectors.spacing));
   spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
-
+  conduitTrunkingMaterial$ = this.store.pipe(select(CableSelectors.conduitTrunkingMaterial));
+  conduitTrunkingMaterialOpts$ = this.store.pipe(select(CableSelectors.conduitTrunkingMaterialOpts));
   cpc$ = this.store.pipe(select(CableSelectors.cpc));
   cpcOpts$ = this.store.pipe(select(CableSelectors.cpcOptions));
   separateCpc$ = this.store.pipe(select(CableSelectors.separateCpc));
@@ -237,5 +238,7 @@ export class CableFacade {
   updateMetallicTrunkingCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicTrunkingCpc({ metallicTrunkingCpc: cpc })); }
 
   updateMetallicConduitCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicConduitCpc({ metallicConduitCpc: cpc })); }
+
+  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); }
 
 }

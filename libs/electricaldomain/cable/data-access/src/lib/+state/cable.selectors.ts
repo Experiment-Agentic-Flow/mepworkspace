@@ -62,6 +62,9 @@ export const overrideCgOpts = createSelector(getCableState, (state: CableState) 
 export const spacing = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.spacing);
 export const spacingOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.spacing);
 
+export const conduitTrunkingMaterial = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.conduitTrunkingMaterial);
+export const conduitTrunkingMaterialOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.conduitTrunkingMaterial);
+
 export const cpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc);
 export const cpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc);
 export const separateCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.separateConductor);
