@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, Subscription, filter, of, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, filter, of, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -553,28 +553,34 @@ export class SystemPanelFrameComponent implements OnInit {
         this.showAddFittingBtn = null;
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        this.storageEventCreateSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventCreateSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        this.storageEventDeleteSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDeleteSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        this.storageEventRenameSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventRenameSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        this.storageEventDuplicateImportReorderedSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDuplicateImportReorderedSystem();
+        }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        this.retrieveCategories(this.dockedState.selectedSystem);
-        this.onCategoryChanged({ value: this.dockedState.selectedCategory });
-        break;
-      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
-        this.facade.updateSystemList();
-        this.stateSystemInfo$ = this.facade.selectSystems();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.retrieveCategories(this.dockedState.selectedSystem);
+          this.onCategoryChanged({ value: this.dockedState.selectedCategory });
+        }
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
         this.enableApplyBtn(JSON.parse(event.newValue));
@@ -612,6 +618,7 @@ export class SystemPanelFrameComponent implements OnInit {
     // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
+      event: 'create'
     });
   }
 
@@ -620,7 +627,7 @@ export class SystemPanelFrameComponent implements OnInit {
    */
   private storageEventRenameSystem(): void {
     let systemsList: SystemInfo[] = [];
-    this.stateSystemInfo$.subscribe((response) => {
+    this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
     this.updateSystemsList();
@@ -636,6 +643,7 @@ export class SystemPanelFrameComponent implements OnInit {
     // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
+      event: 'rename'
     });
   }
 
@@ -644,7 +652,7 @@ export class SystemPanelFrameComponent implements OnInit {
    */
   private storageEventDeleteSystem(): void {
     let systemsList: SystemInfo[] = [];
-    this.stateSystemInfo$.subscribe((response) => {
+    this.stateSystemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
     this.updateSystemsList();
@@ -653,7 +661,7 @@ export class SystemPanelFrameComponent implements OnInit {
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.dockedState.systemList[0].name) {
       this.dockedState.selectedSystem = this.dockedState.systemList[0].name;
-    } else if(systemsList[systemsList.length - 1] !== this.dockedState.systemList[this.dockedState.systemList.length - 1]){
+    } else if(systemsList[systemsList.length - 1].name !== this.dockedState.systemList[this.dockedState.systemList.length - 1].name){
       this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
     }else {
       for (let index = 1; index < systemsList.length; index++) {
@@ -667,6 +675,7 @@ export class SystemPanelFrameComponent implements OnInit {
     // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
+      event: 'delete'
     });
   }
 

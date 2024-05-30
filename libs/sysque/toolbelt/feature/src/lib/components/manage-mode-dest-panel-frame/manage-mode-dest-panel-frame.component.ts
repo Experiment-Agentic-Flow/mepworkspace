@@ -16,7 +16,7 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
+import { Observable, Subject, of, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -410,23 +410,33 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         this.cd.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        this.updateSystemsList();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.updateSystemsList();
+        }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        this.storageEventDeleteSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDeleteSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        this.storageEventRenameSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventRenameSystem();
+        }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        this.storageEventDuplicateImportReorderedSystem();
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventDuplicateImportReorderedSystem();
+        }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        this.storageEventListenerForCategories(event.key);
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+          this.storageEventListenerForCategories(event.key);
+        }
         break;
       case GlobalConstants.CanExecutePasteLogic:
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
@@ -528,8 +538,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
    * Handle the events for Rename System
    */
   private storageEventRenameSystem(): void {
+    const selectedSystem = this.state.selectedSystem;
     let systemsList: SystemInfo[] = [];
-    this.systemInfo$.subscribe((response) => {
+    this.systemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
 
@@ -549,18 +560,22 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
 
-    // Update the state
-    this.onValueChanged({
-      value: this.state.selectedSystem,
-    });
+    // Update the state if selectedSystem changed
+    if(selectedSystem === this.state.selectedSystem){
+      this.onValueChanged({
+        value: this.state.selectedSystem,
+        event: 'rename'
+      });
+    }
   }
 
   /**
    * Handle the events for Delete System
    */
   private storageEventDeleteSystem(): void {
+    const selectedSystem = this.state.selectedSystem;
     let systemsList: SystemInfo[] = [];
-    this.systemInfo$.subscribe((response) => {
+    this.systemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response;
     });
 
@@ -574,7 +589,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.state.systemList[0].name) {
       this.state.selectedSystem = this.state.systemList[0].name;
-    } else {
+    } else if(systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name){
+      this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
+    }else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.state.systemList[index].name) {
           this.state.selectedSystem = this.state.systemList[index - 1].name;
@@ -583,10 +600,13 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
 
-    // Update the state
-    this.onValueChanged({
-      value: this.state.selectedSystem,
-    });
+    // Update the state if selectedSystem changed
+    if(selectedSystem === this.state.selectedSystem){
+      this.onValueChanged({
+        value: this.state.selectedSystem,
+        event: 'delete'
+      });
+    }
   }
 
   /**
@@ -617,7 +637,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
    */
   private getSystemsNameList(): string[] {
     let systemsList: string[] = [];
-    this.systemInfo$.subscribe((response) => {
+    this.systemInfo$.pipe(take(1)).subscribe((response) => {
       systemsList = response.map((system) => system.name);
     });
     return systemsList;

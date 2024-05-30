@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { ISystemCategoryOptionsFacade } from '../../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
-import { Observable, of } from 'rxjs';
+import { Observable, of, take } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
@@ -15,6 +15,7 @@ import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-inf
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +24,8 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
-    public backendService: BackendService
+    public backendService: BackendService,
+    private sysqueStateService: SysQueStateService
   ) {}
 
   public requestSystemOptions(
@@ -75,6 +77,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
 
   public getSystemState(): SysqueElectricalState {
     const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
-    return this.localStorageService.getStorage(scope) as SysqueElectricalState;
+    if (scope === GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE) {
+      this.sysqueStateService.manageSrc$.pipe(take(1)).subscribe((state) => {
+        return state;
+      });
+    } else {
+      return this.localStorageService.getStorage(scope) as SysqueElectricalState;
+    }
   }
 }
