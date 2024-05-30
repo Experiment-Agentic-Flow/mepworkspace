@@ -78,7 +78,7 @@ export class TakeoffItemGridConfig {
       )
       .subscribe((columnOptions) => {
         this.jobModelProperties = columnOptions.jobModelProperties;
-        this.columnsToShow = columnOptions.visibleColumns;
+        this.columnsToShow = columnOptions.defaultVisibleColumns;
       });
 
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
@@ -211,42 +211,6 @@ export class TakeoffItemGridConfig {
         return event.value !== null || (event.value === null && event.previousValue !== null);
       }
     }
-  }
-
-  getColumnsByRowsItemType(gridItems: any[]) {
-    let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
-    this.columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
-    return this.columnsToShow;
-  }
-
-  private getUniqueItemTypes(gridItems: any[]) {
-    let uniqueItemTypes = [];
-    if (gridItems) {
-      uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
-    }
-    return uniqueItemTypes;
-  }
-
-  private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
-    if (uniqueItemTypes) {
-      let tempCol = [];
-      uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.itemTypesQuantitiesMapping[itemType];
-        tempCol.push(...columnNames);
-      });
-      let result = this.removeDuplicateColumns(tempCol);
-      return result;
-    }
-  }
-
-  private removeDuplicateColumns(tempCol: any[]) {
-    let result = [];
-    Object.values(QuantityNames).forEach((col) => {
-      if (tempCol.includes(col) && !result.includes(col)) {
-        result.push(col);
-      }
-    });
-    return result;
   }
 
   getAllApplicableColumns() {
