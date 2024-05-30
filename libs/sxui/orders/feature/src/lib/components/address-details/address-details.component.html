@@ -128,9 +128,37 @@
       <div class="address-card-inner">
         <div class="shipping-address">
           <div id="shippingAddressHeader" class="header-text">{{ t('shippingAddress') }}</div>
+          <mat-radio-group formControlName="shippingAddress">
+            <mat-radio-button class="custom-radio-button">
+              <span >{{ getAddress('delivery') }}</span>
+              <span class="project-addresses-item-status">
+                {{ t('project') }}
+              </span>
+            </mat-radio-button>
+            <mat-radio-button class="custom-radio-button">
+              <span >{{ getAddress('delivery') }}</span>
+              <span class="project-addresses-item-status">
+                {{ t('project') }}
+              </span>
+            </mat-radio-button>
+          </mat-radio-group>
         </div>
         <div class="billing-address">
           <div id="billingAddressHeader" class="header-text">{{ t('billingAddress') }}</div>
+          <mat-radio-group formControlName="shippingAddress">
+            <mat-radio-button class="custom-radio-button">
+              <span >{{ getAddress('billing') }}</span>
+              <span class="project-addresses-item-status">
+                {{ t('project') }}
+              </span>
+            </mat-radio-button>
+            <mat-radio-button class="custom-radio-button">
+              <span >{{ getAddress('billing') }}</span>
+              <span class="project-addresses-item-status">
+                {{ t('project') }}
+              </span>
+            </mat-radio-button>
+          </mat-radio-group>
         </div>
       </div>
     </div>
