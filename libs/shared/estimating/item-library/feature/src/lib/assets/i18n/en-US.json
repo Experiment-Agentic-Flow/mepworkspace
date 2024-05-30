@@ -5,6 +5,7 @@
     "uploadAreaDragFileHereMessage": "Drag a file here or ",
     "uploadAreaBrowseMessage": "browse",
     "uploadAreaUploadMessage": " to upload",
+    "uploadAreaErrorMessage": "Only .json files are supported",
     "cancel": "Cancel",
     "import": "Import"
   },
