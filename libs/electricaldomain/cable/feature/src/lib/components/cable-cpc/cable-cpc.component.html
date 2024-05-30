@@ -1,5 +1,8 @@
 <ng-container *ngIf="(cpc$ | async) as cpc">
-    <ng-container *ngIf="cpc != null && cpc != undefined">
+    <ng-container *ngIf="cpc != null && cpc != undefined &&
+    (cpc.integralConductor != undefined || cpc.separateConductor != undefined || cpc.earthConductor != undefined || 
+    cpc.metallicTrunking != undefined || cpc.metallicConduit != undefined || cpc.sheathedConductor != undefined ||
+    cpc.armouredConductor != undefined)">
         <div style="display: flex; flex-direction: column; padding: 16px;">
             <label style="padding-bottom: 16px;" class="section-header-text">Cpc</label>
             <mep-cable-separate-cpc></mep-cable-separate-cpc>
