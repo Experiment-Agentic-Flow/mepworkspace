@@ -4,6 +4,12 @@
   height: 100%;
   display: flex;
   flex-direction: column;
+  ::ng-deep.dx-sort {
+    visibility: hidden !important;
+  }
+  ::ng-deep .dx-datagrid-headers {
+   height:40px;
+  }
 
   #selectInstructions {
     font-size: $font-size-14;
