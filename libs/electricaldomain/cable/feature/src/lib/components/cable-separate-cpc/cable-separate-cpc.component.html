@@ -1,12 +1,12 @@
 <ng-container *ngIf="{ val: separateCpc$ | async, opts: separateCpcOpts$ | async} as sepCpc">
     <ng-container
         *ngIf="sepCpc.val !== undefined && sepCpc.opts !== undefined && sepCpc.opts.isUsed.available === true">
-        <div *transloco="let t" style="padding: 0px 0px 16px 0px;">
+        <div *transloco="let t">
             <modus-checkbox [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
                 [checked]="sepCpc.val.isUsed"
                 (checkboxClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
             </modus-checkbox>
-            <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked">
+            <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 16px;">
                 <div class="cable-dropdown-label-icon-container">
                     <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                     <div class="common-override-button-container">
