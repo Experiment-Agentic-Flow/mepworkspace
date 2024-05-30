@@ -84,9 +84,8 @@ export class GlobalConstants {
   public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
   public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
   public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
-    public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
-    public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
-
+  public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
+  public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -282,8 +281,7 @@ export class GlobalConstants {
   public static ACCESORIES_TAB = "Please add content to 'Accessories' tab";
   public static CONDUIT_FIELD_FAB_TAB = "Please add content to 'Conduit/FieldFab' tab";
   public static LADDER_CABLE_TRAY_TAB = "Please add content to 'Ladder Cable Tray' tab";
-  public static CLEARANCE_FITTINGS =
-    'Clearance and non-Clearance type fittings/tray cannot be in the same system';
+  public static CLEARANCE_FITTINGS = 'Clearance and non-Clearance type fittings/tray cannot be in the same system';
   public static CHANNEL_CABLE_TRAY = "Please add content to 'Channel Cable Tray' tab";
   public static WIRE_MESH_CABLE_TRAY = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
   public static FAMILY_NOT_FOUND = 'Family not found';
@@ -318,7 +316,7 @@ export class GlobalConstants {
   //Project data keys
   public static Common = 'Common';
   public static Structural = 'Structural';
-  public static HVAC= 'HVAC';
+  public static HVAC = 'HVAC';
   public static Energy = 'Energy';
   public static Electrical = 'Electrical';
   public static Piping = 'Piping';
@@ -529,8 +527,7 @@ export class GlobalConstants {
   public static TitleForDefaultPosition = 'Setting default position';
   public static BodyForUnavailableDefaultPosition = ' not available to set Default Position.';
   public static BodyForNoSystemDef = 'No SystemDef available.';
-  public static BodyForErrorDefaultPosition =
-    'Error encountered while setting default position. Please try again.';
+  public static BodyForErrorDefaultPosition = 'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition = 'Error encountered while disable/enable. Please try again.';
   public static ProcessEnabledStop = 'To resume, toggle "Processing Enabled" in your Toolbelt';
@@ -538,7 +535,8 @@ export class GlobalConstants {
   public static AssemblySelected =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure = 'Please select proper structure for rotation.';
-  public static RotateElementInvalidSelection = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static RotateElementInvalidSelection =
+    'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
 
   //#region Keys for download missing/unreferenced families messages
@@ -598,8 +596,7 @@ export class GlobalConstants {
 
   //Keys for messages for copy fitting in manage mode
   public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
-  public static BothSelectedSystemSame =
-    'Fittings are copied from selected system. Please paste in another system.';
+  public static BothSelectedSystemSame = 'Fittings are copied from selected system. Please paste in another system.';
   public static ClearanceSystemTypeMisMatch =
     'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
   public static DoReplaceExistingItem = "'already exists. Do you want to replace?";
