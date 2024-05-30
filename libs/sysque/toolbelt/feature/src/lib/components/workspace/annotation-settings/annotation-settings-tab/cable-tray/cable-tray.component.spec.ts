@@ -119,6 +119,8 @@ describe('CableTrayComponent', () => {
     expect(mockAnnotationSettingsFacade.getCableTrayDataFromXml).toHaveBeenCalled();
   });
 
+    // TODO Fix tests
+
   // it('should get tag data from local storage', () => {
   //   component.ngOnInit();
   //   expect(mockAnnotationSettingsFacade.getTagDataFromLocalStorageByTagName).toHaveBeenCalled();

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyIdComponent } from './apply-id.component';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
