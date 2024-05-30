@@ -2,30 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AddFittingModeComponent } from './add-fitting-mode.component';
 import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
 import { ResultContainerModule } from '../result-container';
 import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 @NgModule({
   declarations: [
-    // AddFittingModeComponent
+    AddFittingModeComponent
   ],
   imports: [
     CommonModule,
-    // AddFittingTabModule,
-    // ResultContainerModule,
-    DxPopupModule,
-    // AddFittingPanelFrameModule,
-    // SysqueAlertModule,
-    DxButtonModule
+    AddFittingTabModule,
+    ResultContainerModule,
+    AddFittingPanelFrameModule,
+    SysqueAlertModule,
+    DxButtonModule,
   ],
-  exports: [
-    // AddFittingModeComponent
-  ]
+  exports: [AddFittingModeComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AddFittingModeModule { }
