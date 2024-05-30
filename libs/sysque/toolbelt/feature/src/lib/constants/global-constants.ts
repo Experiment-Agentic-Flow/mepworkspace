@@ -37,6 +37,7 @@ export class GlobalConstants {
   public static OBJECT_UNITE_DIALOG = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
+  public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -80,7 +81,8 @@ export class GlobalConstants {
   public static UPDATE_PROJECT_PARAMS_SIZES = 'updateAssignParametersSizesState';
   public static SHOW_NON_STANDARD_RESPONSE = 'showNonStandardResponse';
   public static ROTATE_ELEMENT_RESPONSE = 'rotateElementResponse';
-  public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+    public static SHIFT_SEGMENT_RESPONSE = 'shiftSegmentResponse';
+    public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -309,6 +311,22 @@ export class GlobalConstants {
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
 
+  //Project data keys
+  public static Common = 'Common';
+  public static Structural = 'Structural';
+  public static HVAC= 'HVAC';
+  public static Energy = 'Energy';
+  public static Electrical = 'Electrical';
+  public static Piping = 'Piping';
+  public static Infrastructure = 'Infrastructure';
+  public static SelectAllText = 'selectAllText';
+  public static IdentityData = 'Identity Data';
+  public static Categories = 'Categories';
+  public static Shared = 'Shared';
+  public static Project = 'Project';
+  public static Page = 'page';
+  public static All = 'all';
+
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
   public static RightClickDrawingCommand = 'OnRightClickDrawingCommand';
@@ -396,7 +414,9 @@ export class GlobalConstants {
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
-  public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
+  public static GetParamCategories = 'GetParamCategories';
+  public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
+  public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
 
   //general Keys
   public static ConduitId = 'ConduitId';
@@ -709,4 +729,5 @@ export const dialogMap = new Map<string, string>([
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
+  ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
 ]);
