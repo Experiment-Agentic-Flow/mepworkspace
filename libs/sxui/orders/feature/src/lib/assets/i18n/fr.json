@@ -28,6 +28,9 @@
   "cancel": "Annuler",
   "shippingAddress": "Adresse de livraison",
   "billingAddress": "Adresse de facturation",
+  "editAddress": "Edit address",
+  "shipping": "Shipping",
+  "billing": "Billing",
   "internalNotes": "Notes internes",
   "save": "Enregistrer",
   "applyChanges": {
