@@ -1,4 +1,4 @@
 export interface ColumnOptions {
-  visibleColumns: string[];
+  defaultVisibleColumns: string[];
   jobModelProperties: string[];
 }

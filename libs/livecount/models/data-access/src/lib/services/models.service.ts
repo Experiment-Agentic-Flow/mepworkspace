@@ -1,6 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { AddModelDetails, Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  ColumnOptions,
+  Model3D,
+  add3DModelTakeoffItemsInput,
+} from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
@@ -68,8 +73,8 @@ export class ModelsService {
     );
   }
 
-  loadColumnOptions(estimateId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
+  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
+    return this.httpClient.get<ColumnOptions>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
   }
 
   loadModelProperties(connectFileId: string): Observable<any> {
