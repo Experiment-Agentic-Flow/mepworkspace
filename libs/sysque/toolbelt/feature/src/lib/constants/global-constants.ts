@@ -421,6 +421,7 @@ export class GlobalConstants {
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
+  public static AddNewProjectParameter = 'AddNewProjectParameter';
 
   //general Keys
   public static ConduitId = 'ConduitId';
