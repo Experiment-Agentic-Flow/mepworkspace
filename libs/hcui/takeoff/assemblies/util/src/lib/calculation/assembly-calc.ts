@@ -24,6 +24,7 @@ export const recalculateAssemblyType = (items: AssemblyItem[]): AssemblyType => 
   return AssemblyType.Length;
 };
 
+//Handle the case where the assembly only contains Absolute items
 export const recalculateAssemblyTypeNew = (items: AssemblyItem[]): AssemblyType => {
   const countEnabled = items.some((item) => item.calculationBaseType === CalculationBaseType.Count);
   const lengthEnabled = items.some((item) => item.calculationBaseType === CalculationBaseType.Length);

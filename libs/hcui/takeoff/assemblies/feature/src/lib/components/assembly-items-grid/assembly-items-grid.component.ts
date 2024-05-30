@@ -141,7 +141,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       const hasAllCountItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Count);
       const hasAllLengthItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Length);
 
-      // It is tricky to get the MEP grid to refresh s that have not changed, which 
+      // It is tricky to get the MEP grid to refresh lines that have not changed, which 
       // is needed here.  So we determinine these cases ourselves and manually refesh.
       const needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
 
@@ -301,7 +301,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
     const change = e.changes[0];
     if (change) {
-      console.log(change);
       const changeKeys = Object.keys(change.data);
       e.cancel = true;
       if (changeKeys.includes(this.columnDefinitions.howOften.dataField)) {
@@ -309,6 +308,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
       } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
+        //Hide under feature flag/ IF condition
         this.assemblyItemsFacade.itemCalculationBaseTypeChanged(change.key.assemblyItemId, change.data.calculationBaseType);
       }
     }
