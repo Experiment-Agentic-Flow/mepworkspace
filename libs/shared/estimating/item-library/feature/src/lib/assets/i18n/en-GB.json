@@ -6,7 +6,11 @@
     "uploadAreaBrowseMessage": "browse",
     "uploadAreaUploadMessage": " to upload",
     "cancel": "Cancel",
-    "import": "Import"
+    "import": "Import",
+    "uploadingFile": {
+      "message": "Step 1 of 2, Uploading the file",
+      "delete": "Delete"
+    }
   },
   "columns": {
     "description": {

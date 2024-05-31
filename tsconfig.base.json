@@ -181,9 +181,9 @@
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/feature": ["libs/hcui/projects/feature/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
+      "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/shared/ui": ["libs/hcui/shared/ui/src/index.ts"],
       "@hcworkspace/hcui/shared/util/breadcrumbs": ["libs/hcui/shared/util/breadcrumbs/src/index.ts"],
-      "@hcworkspace/hcui/shared/reports/feature": ["libs/hcui/shared/reports/feature/src/index.ts"],
       "@hcworkspace/hcui/split-primary-drawing/data-access": [
         "libs/hcui/split-primary-drawing/data-access/src/index.ts"
       ],
@@ -334,9 +334,7 @@
       "@hcworkspace/shared/content/provider/topaz/discovery/util": [
         "libs/shared/content/provider/topaz/discovery/util/src/index.ts"
       ],
-      "@hcworkspace/shared/content/provider/topaz/tokens": [
-        "libs/shared/content/provider/topaz/tokens.ts"
-      ],
+      "@hcworkspace/shared/content/provider/topaz/tokens": ["libs/shared/content/provider/topaz/tokens.ts"],
       "@hcworkspace/shared/content/unified-search/data-access": [
         "libs/shared/content/unified-search/data-access/src/index.ts"
       ],
@@ -414,6 +412,9 @@
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
         "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/custom-assemblies/api": [
+        "libs/shared/estimating/custom-assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
         "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
       ],
@@ -423,9 +424,7 @@
       "@hcworkspace/shared/estimating/custom-assemblies/model": [
         "libs/shared/estimating/custom-assemblies/model/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/custom-assemblies/tokens": [
-        "libs/shared/estimating/custom-assemblies/tokens.ts"
-      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/tokens": ["libs/shared/estimating/custom-assemblies/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/data-access": [
         "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
@@ -488,8 +487,14 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/data-access": [
+        "libs/shared/estimating/item-library/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/item-library/feature": [
         "libs/shared/estimating/item-library/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/item-library/tokens": [
+        "libs/shared/estimating/item-library/tokens.ts"
       ],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
@@ -606,7 +611,6 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
-      "@hcworkspace/shared/estimating/custom-assemblies/api": [ "libs/shared/estimating/custom-assemblies/api/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
@@ -657,4 +661,4 @@
     }
   },
   "exclude": ["node_modules", "tmp"]
-} 
+}
