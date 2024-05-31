@@ -27,21 +27,6 @@ export interface OrchestrationPartialState {
 export const initialState: OrchestrationState = {
   actionsWithFeatureFlag: [
     {
-      flag: 'TruEst_LC_SymbolPoints',
-      action: SymbolPointsAction.loadSymbolPoints(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_SymbolPoints',
-      action: SymbolPointsAction.loadSelectedSymbolPointIds(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_CustomSymbolPoints',
-      action: SymbolPointsAction.loadCompanySelectedSymbolPointIds(),
-      isExecuted: false,
-    },
-    {
       flag: 'TruEst_MCAA_Labor',
       action: MccaActions.authenticateMcaaTokenOnLogin(),
       isExecuted: false,

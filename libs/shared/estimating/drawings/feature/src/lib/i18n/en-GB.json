@@ -175,5 +175,12 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Run AI",
+    "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
+    "runAIProcesses": "Run AI Processes",
+    "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
+    "receptacleRecognition": "Receptacle recognition"
   }
 }
