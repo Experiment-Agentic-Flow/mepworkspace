@@ -6,7 +6,11 @@
     "uploadAreaBrowseMessage": "parcourez-le",
     "uploadAreaUploadMessage": " pour le télécharger",
     "cancel": "Annuler",
-    "import": "Importation"
+    "import": "Importation",
+    "uploadingFile": {
+      "message": "Étape 1 de 2, téléchargement du fichier",
+      "delete": "Supprimer"
+    }
   },
   "columns": {
     "description": {
