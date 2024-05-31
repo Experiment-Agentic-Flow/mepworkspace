@@ -23,8 +23,6 @@ import { SelectModelComponent } from './components/add-models/select-model/selec
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
 import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
 import {SelectToiBuilderPropertiesComponent} from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
-import { FormsModule } from '@angular/forms';
-import { MatIconModule } from '@angular/material/icon';
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
 @NgModule({
@@ -42,7 +40,6 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
     LivecountModelsDataAccessModule,
-    FormsModule
   ],
   declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],

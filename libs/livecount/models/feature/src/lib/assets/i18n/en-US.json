@@ -33,7 +33,9 @@
       "title": "TOI Builder",
       "description": "Organize elements in your takeoff manager by choosing the properties and arranging them in your desired sequence. The sequence of property values will dictate how the takeoff elements are categorized into takeoff items in your takeoff manager.",
       "warningMessage": "Please be aware that separate takeoff items will be created in cases where the underlying takeoff elements have different item types.",
-      "header":"Takeoff Item Builder"
+      "header": "Takeoff Item Builder",
+      "propertyStructure": "Property Structure",
+      "infoText": "You can drag the properties to reorder them."
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
