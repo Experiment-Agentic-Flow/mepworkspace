@@ -207,7 +207,7 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseDown(mouseEvent, target);
 
       expect(target.set).toHaveBeenCalledWith(
-        selected === true ? { baseFill: REVIEW_COLOR.red } : { baseFill: REVIEW_COLOR.green }
+        selected === true ? { baseFill: REVIEW_COLOR.fillRed } : { baseFill: REVIEW_COLOR.fillGreen }
       );
     });
   });
