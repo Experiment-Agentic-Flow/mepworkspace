@@ -60,7 +60,7 @@
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
         </div>
-        <div class="item-container" *ngIf="newProjectParameterInfo.isShared">
+        <div class="item-container" *ngIf="isProjectParameter">
           <div class="t-label">Grouping</div>
           <dx-select-box
             [items]="groupings"
@@ -104,7 +104,7 @@
   <div class="b-line"></div>
   <div class="b-inner-container">
     <div class="action-container">
-      <dx-button id="apply-button" class="apply" text="Apply"> </dx-button>
+      <dx-button id="apply-button" class="apply" text="Apply" (onClick)="saveData()"> </dx-button>
     </div>
   </div>
 </div>

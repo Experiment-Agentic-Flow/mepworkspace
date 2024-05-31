@@ -127,6 +127,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public onClickedToOpenProjectData(): void {
+    debugger;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
     this.store.dispatch(

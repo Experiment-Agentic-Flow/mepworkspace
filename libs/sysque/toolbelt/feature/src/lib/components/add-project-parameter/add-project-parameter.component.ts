@@ -16,6 +16,7 @@ import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature'
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { tr } from 'date-fns/locale';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -31,7 +32,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectAllModeValue: DxListTypes.SelectAllMode = 'allPages';
   public selectionModeValue: SingleMultipleAllOrNone = 'all';
   public selectByClick = false;
-  public alertType = AlertType.Warning;sng
+  public alertType = AlertType.Warning;
   public warningMessage = '';
   public paramCategories$: Observable<ParamCategory[]>;
   public paramCategoriesSubscription: Subscription;
@@ -62,7 +63,18 @@ export class AddProjectParameterComponent implements OnInit {
     this.getDiscipline();
     this.getParameterGroups();
     this.getGroupings();
+    this.newProjectParameterInfo = new AddProjectParameterInfo();
     this.parameterCategories = this.getParameterCategories(GlobalConstants.Common);
+    this.setDefaultProjectParameterValues();
+
+  }
+
+  private setDefaultProjectParameterValues() {
+    this.newProjectParameterInfo.isShared = true;
+    this.newProjectParameterInfo.grouping = GlobalConstants.IdentityData;
+    this.newProjectParameterInfo.parameterGroup = GlobalConstants.IdentityData;
+    this.newProjectParameterInfo.parameterCategory = this.parameterCategories[0];
+    this.newProjectParameterInfo.categorySet = this.selectedCategory;
   }
 
   /**
@@ -115,7 +127,6 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public onParameterNameValueChange(name: string): void {
     this.newProjectParameterInfo.name = name;
-    console.log(name);
   }
   /**
    * Handles the change event when the discipline value is changed.
@@ -133,7 +144,6 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public onParameterCategoryValueChanged(e: any): void {
     this.newProjectParameterInfo.parameterCategory = e.value;
-    console.log(e.value);
   }
 
   /**
@@ -142,7 +152,6 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public onParameterGroupValueChanged(e: any): void {
     this.newProjectParameterInfo.parameterGroup = e.value;
-    console.log(e.value);
   }
 
   /**
@@ -151,7 +160,6 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public onGroupingValueChanged(e: any): void {
     this.newProjectParameterInfo.grouping = e.value;
-    console.log(e.value);
   }
 
   /**
@@ -159,10 +167,15 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the added and removed items.
    */
   public onCategoriesListSelectionChanged(e: any): void {
-    if (e.addedItems.length != 0 && e.removedItems.length != 0) {
-      const addedItems = e.addedItems.map((item) => item.text);
-      this.newProjectParameterInfo.categorySet = addedItems.join(',');
-    }
+    e.addedItems.length > 0 ? this.updateAddedItems(e.addedItems) : this.updateRemovedItems(e.removedItems);
+  }
+
+  private updateAddedItems(addedItems: any[]): void {
+    this.newProjectParameterInfo.categorySet = this.newProjectParameterInfo.categorySet+','+addedItems;
+  }
+
+  private updateRemovedItems(removedItems: any[]): void {
+    this.newProjectParameterInfo.categorySet.replace(removedItems + ',', '');
   }
 
   /**
@@ -170,33 +183,36 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterTypeValueChanged(e: any): void {
-    this.newProjectParameterInfo.isShared = e.value === GlobalConstants.Shared;
+    this.isProjectParameter = e.value === GlobalConstants.Shared;
+    this.onDismissClick();
   }
 
   /**
    * Handles the click event when the dismiss button is clicked.
    */
   public onDismissClick(): void {
-    this.facade.changeDialogDimensions(615);
+    this.isProjectParameter ? this.facade.changeDialogDimensions(645) : this.facade.changeDialogDimensions(620);
     this.warningMessage = '';
   }
 
   public saveData(): void {
-    if(!this.validateData())
-      {
-        return;
-      }
-      this.facade.addProjectParameter(this.newProjectParameterInfo);
+    if (!this.validateData()) {
+      return;
+    }
+    this.facade.addProjectParameter(this.newProjectParameterInfo);
   }
 
- private validateData(): boolean {
-    if(this.newProjectParameterInfo.name === undefined || this.newProjectParameterInfo.name === '') {
+  private validateData(): boolean {
+    if (this.newProjectParameterInfo.name === undefined || this.newProjectParameterInfo.name === '') {
       this.warningMessage = 'Parameter Name is required';
-      return false;
+      return this.getWarningInfo();
     }
-    if(this.newProjectParameterInfo.categorySet === undefined || this.newProjectParameterInfo.categorySet.length === 0) {
+    if (
+      this.newProjectParameterInfo.categorySet === undefined ||
+      this.newProjectParameterInfo.categorySet.length === 0
+    ) {
       this.warningMessage = 'Please select categories';
-      return false;
+      return this.getWarningInfo();
     }
     return true;
   }
@@ -205,6 +221,15 @@ export class AddProjectParameterComponent implements OnInit {
 
   /// Private Methods
 
+  /**
+   * Gets the warning information.
+   * Sets the alert type to Warning and changes the dialog dimensions.
+   */
+  private getWarningInfo(): boolean {
+    this.alertType = AlertType.Warning;
+    this.isProjectParameter ? this.facade.changeDialogDimensions(740) : this.facade.changeDialogDimensions(715);
+    return false;
+  }
   /**
    * Retrieves the built-in group parameters and sets the groupings array.
    */
