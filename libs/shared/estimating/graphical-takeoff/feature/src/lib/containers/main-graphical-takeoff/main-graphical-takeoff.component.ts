@@ -533,10 +533,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
-
-      // TODO: why hide merge/split snackbars here? why just the snackbars rather than cancelling the merge/split entirely?
-      this.snackbarService.toggleAnnotationMerge(false);
-      this.snackbarService.toggleAnnotationSplit(false);
     });
 
     this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
