@@ -2,11 +2,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ItemLibraryToolbarComponent } from './item-library-toolbar.component';
 import { StateService } from '../../application-services/state.service';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxToolbarModule } from 'devextreme-angular';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('ItemLibraryToolbarComponent', () => {
   let component: ItemLibraryToolbarComponent;
@@ -19,8 +21,7 @@ describe('ItemLibraryToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        ItemLibraryToolbarComponent,
-        MockModule(AngularSvgIconModule),
+        ItemLibraryToolbarComponent,        
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -28,6 +29,9 @@ describe('ItemLibraryToolbarComponent', () => {
             defaultLang: 'en',
           },
         }),
+        DxToolbarModule,
+        AngularSvgIconModule.forRoot(),
+        HttpClientTestingModule,
       ],
       providers: [{ provide: StateService, useValue: stateService }],
     }).compileComponents();
