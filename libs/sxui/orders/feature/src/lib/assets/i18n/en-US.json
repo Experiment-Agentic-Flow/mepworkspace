@@ -35,6 +35,7 @@
   "notesToSupplier": "Notes to Supplier",
   "addNote": "Add note",
   "hideNote": "Hide note",
+  "showNote": "Show note",
   "save": "Save",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",
@@ -260,6 +261,7 @@
   "erpVendorCode": "ERP Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
+  "sameShippingAddress": "Same as Shipping Address",
   "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
   "deliveryDetailsTab": "DELIVERY DETAILS",
