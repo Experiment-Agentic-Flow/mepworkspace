@@ -186,7 +186,7 @@ export class AddressDetailsComponent implements OnInit {
     this.addressForm = this.formBuilder.group({
       contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
-      glCode: [null, [this.requiredValidator]],
+      glCode: [null, [Validators.required]],
       internalNotes: null,
       supplier: [[], [this.requiredValidator.bind(this)]],
       deliveryMethod: [this.deliveryMethods[0], Validators.required],

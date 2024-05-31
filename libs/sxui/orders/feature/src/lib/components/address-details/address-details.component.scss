@@ -159,6 +159,14 @@
             cursor: pointer;
           }
         }
+
+        .add-address-button {
+          padding: 4px 16px;
+          color: $col_black;
+          border-color: $col_black;
+          height: 24px;
+          border-radius: 4px;
+        }
       }
     }
 
