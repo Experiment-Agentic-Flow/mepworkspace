@@ -64,7 +64,7 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "tekeningen geselecteerd",
+    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
     "cancel": "Annuleren",
     "continue": "Doorgaan"
