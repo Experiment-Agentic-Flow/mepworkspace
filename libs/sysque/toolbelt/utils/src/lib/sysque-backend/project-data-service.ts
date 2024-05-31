@@ -8,12 +8,12 @@ import { Observable, of } from 'rxjs';
 import {
   Param,
   ParamSize,
-} from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
-import { ParamCategory } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-category';
+} from '../../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
-import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-data-params-info';
+import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
 import { addProjectParameterData } from '../../../../data-access/src/lib/domain/data/add-project-parameter-data';
 import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
@@ -25,11 +25,15 @@ import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/mo
  * Represents a service for handling project data events.
  */
 export class ProjectDataService {
-  
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-  addProjectParameter(newProjectParameterInfo: AddProjectParameterInfo) {
-    this.messageHandler.sendRequest(GlobalConstants.AddNewProjectParameter,[newProjectParameterInfo]);
+  /**
+   * Adds a new project parameter.
+   *
+   * @param addProjectParameterInfo - The information of the project parameter to be added.
+   */
+  public addProjectParameter(addProjectParameterInfo: AddProjectParameterInfo): void {
+    this.messageHandler.sendRequest(GlobalConstants.AddNewProjectParameter, [addProjectParameterInfo]);
   }
 
   /**

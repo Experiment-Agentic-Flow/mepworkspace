@@ -12,9 +12,7 @@ import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/component
 import { DxListModule, DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 
-const routes: Routes = [
-  { path: 'dialog/project-data-dialog', component: AssignProjectParameterValuesComponent },
-];
+const routes: Routes = [{ path: 'dialog/project-data-dialog', component: AssignProjectParameterValuesComponent }];
 
 @NgModule({
   declarations: [AssignProjectParameterValuesComponent],
@@ -29,6 +27,6 @@ const routes: Routes = [
     RouterModule.forChild(routes),
   ],
   exports: [AssignProjectParameterValuesComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AssignProjectParameterValuesModule {}

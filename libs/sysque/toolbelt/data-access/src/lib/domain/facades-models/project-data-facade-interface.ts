@@ -16,7 +16,7 @@ import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/model
 import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 export interface IProjectDataFacade {
-  addProjectParameter(newProjectParameterInfo: AddProjectParameterInfo): void;
+  addProjectParameter(addProjectParameterInfo: AddProjectParameterInfo): void;
   closeWindow(): void;
   getStorage(key: string): SysqueElectricalState | Param[] | string;
   getFamilyInformationResponse(): IFamilyInformationItem;

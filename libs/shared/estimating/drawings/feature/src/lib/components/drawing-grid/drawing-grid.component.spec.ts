@@ -8,24 +8,26 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import {
+  DevextremeTestDoublesModule,
   DxContextMenuDoubleComponent,
-  DxPopupTestDoubleComponent,
-  DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
+import { featureScopeName } from '../../transloco.scope';
 import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
+import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
@@ -108,7 +110,7 @@ describe('DrawingGridComponent', () => {
   const partialExpectedGridOptions = {
     masterDetail: {
       enabled: false,
-      template: 'previousVersionsTemplate'
+      template: 'previousVersionsTemplate',
     },
     keyExpr: 'id',
     sorting: {
@@ -146,6 +148,7 @@ describe('DrawingGridComponent', () => {
       accessToken$: EMPTY,
       selectedProject$: EMPTY,
       enableTrimbleConnectProjects$: EMPTY,
+      featureFlags$: EMPTY,
       updateAnnotationsScale() {},
       updateEstimateItemsScale() {},
       clearSession() {},
@@ -177,12 +180,12 @@ describe('DrawingGridComponent', () => {
         MockComponent(AddDrawingsComponent),
         MockComponent(ConnectDrawingsDropdownFoldersComponent),
         MockComponent(AddDrawingsWithoutConnectComponent),
-        DxPopupTestDoubleComponent,
         DevExtremeFileUploaderStubComponent,
         DxContextMenuDoubleComponent,
-        DxTemplateTestDoubleDirective,
+        DevextremeTestDoublesModule,
         MockDirective(SpinnerDirective),
         MockDirective(MEPTemplateDirective),
+        MockComponent(AutomateSearchCategoryComponent),
       ],
 
       providers: [
@@ -305,6 +308,12 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
+    it('should set enableAutomateTakeoff to true if the feature flag is enabled', () => {
+      stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+      createComponent();
+      expect(component.enableAutomateTakeoff).toBeTrue();
+    });
+
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
       createComponent();
       spyOn(component, 'onMenuItemClick');
@@ -360,10 +369,9 @@ describe('DrawingGridComponent', () => {
       const result = component.createGridRowDrawings(drawings);
 
       expect(result).toEqual(<any>[
-        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
-        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: false }},
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false } },
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: false } },
       ]);
-
     });
 
     it('should set expanded to true if the drawing row was already expanded', () => {
@@ -380,10 +388,9 @@ describe('DrawingGridComponent', () => {
       const result = component.createGridRowDrawings(drawings);
 
       expect(result).toEqual(<any>[
-        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false }},
-        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: true }},
+        { id: '1', activeVersionId: null, previousVersions: { hasPreviousDrawings: true, expanded: false } },
+        { id: '5', activeVersionId: null, previousVersions: { hasPreviousDrawings: false, expanded: true } },
       ]);
-
     });
   });
 
@@ -1186,16 +1193,16 @@ describe('DrawingGridComponent', () => {
     it('should set the class row expanded when the row has previous version and expanded is true', () => {
       createComponent();
 
-      const selectedRow = { classList: { add: jasmine.createSpy('add') }};
+      const selectedRow = { classList: { add: jasmine.createSpy('add') } };
       const event = <any>{
         component: {
-          getRowElement(index){}
+          getRowElement(index) {},
         },
         row: {
           data: {
             previousVersions: {
               expanded: true,
-            }
+            },
           },
           rowIndex: 7
         },
@@ -1207,7 +1214,6 @@ describe('DrawingGridComponent', () => {
       expect(event.component.getRowElement).toHaveBeenCalledWith(7);
     });
   });
-
 
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
@@ -1257,9 +1263,9 @@ describe('DrawingGridComponent', () => {
       component.expandedRows = ['test123'];
 
       const event = <any>{
-        component:{
+        component: {
           collapseRow: jasmine.createSpy('collapseRow'),
-          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123'),
         },
         rowType: 'data',
         column: { dataField: 'previousVersions' },
@@ -1268,8 +1274,8 @@ describe('DrawingGridComponent', () => {
             id: 'test123',
             previousVersions: { expanded: true }
           },
-          rowIndex: 7
-        }
+          rowIndex: 7,
+        },
       };
 
       component.onCellClick(event);
@@ -1283,10 +1289,10 @@ describe('DrawingGridComponent', () => {
 
       const selectedRow = { classList: { add: jasmine.createSpy('add') }};
       const event = <any>{
-        component:{
-          getRowElement(index){},
+        component: {
+          getRowElement(index) {},
           expandRow: jasmine.createSpy('expandRow'),
-          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123')
+          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').and.returnValue('test123'),
         },
         rowType: 'data',
         column: { dataField: 'previousVersions' },
@@ -1295,8 +1301,8 @@ describe('DrawingGridComponent', () => {
             id: 'test123',
             previousVersions: { expanded: false, hasPreviousDrawings: true }
           },
-          rowIndex: 7
-        }
+          rowIndex: 7,
+        },
       };
       spyOn(event.component, 'getRowElement').and.returnValue([selectedRow]);
       component.onCellClick(event);
@@ -1674,6 +1680,106 @@ describe('DrawingGridComponent', () => {
         versionDrawingsButton.itemClicked(undefined);
 
         expect(component.isVersionDrawingsModalVisible).toEqual(true);
+      });
+    });
+
+    describe('Run AI button', () => {
+      it('should not display the button when the feature flag is not present', () => {
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        expect(runAIButton).toBeFalsy();
+      });
+
+      it('should display the button when the feature flag is true', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        expect(runAIButton).toBeTruthy();
+      });
+
+      it('should trigger the Run AI modal when click button', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+        component.isRunAIForSelectedDrawingsShowPopup = false;
+        runAIButton.itemClicked(undefined);
+
+        expect(component.isRunAIForSelectedDrawingsShowPopup).toEqual(true);
+      });
+
+      it('should disable the button when no drawings are selected', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: boolean;
+        runAIButton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should enable the button when drawings are selected', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: boolean;
+        runAIButton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should display the tooltip when the button is disabled', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: string;
+        runAIButton.tooltipText$.subscribe((showTooltip) => (expected = showTooltip));
+        component.noDigitalDrawingsSelected$.next(true);
+
+        expect(expected).toEqual(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`);
+      });
+
+      it('should not display the tooltip when the button is enabled', () => {
+        stateService.featureFlags$ = of({ TruEst_LC_2DCanvas_AutomateTakeoff: true } as FeatureToggleData);
+
+        createComponent();
+
+        const runAIButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'runAIForDrawingsMenuButton'
+        );
+
+        let expected: string;
+        runAIButton.tooltipText$.subscribe((showTooltip) => (expected = showTooltip));
+        component.noDigitalDrawingsSelected$.next(false);
+
+        expect(expected).toBeFalsy();
       });
     });
   });

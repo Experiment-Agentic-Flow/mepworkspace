@@ -52,8 +52,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
 
-  addProjectParameter(newProjectParameterInfo: AddProjectParameterInfo): void {
-    this.projectDataService.addProjectParameter(newProjectParameterInfo);
+  public addProjectParameter(addProjectParameterInfo: AddProjectParameterInfo): void {
+    this.projectDataService.addProjectParameter(addProjectParameterInfo);
   }
 
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
