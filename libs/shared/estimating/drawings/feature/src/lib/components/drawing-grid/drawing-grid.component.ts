@@ -94,7 +94,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
-  versionDrawingsModalSelectedDrawings: Drawing[] = []; 
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
@@ -744,7 +743,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   continueToVersionDrawingsLinkModal(selectedDrawings: Drawing[]) {
-    this.versionDrawingsModalSelectedDrawings = selectedDrawings ?? [];
+    this.selectedDrawingsForLinking = selectedDrawings ?? [];
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
   }  
