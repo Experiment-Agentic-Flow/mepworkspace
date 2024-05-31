@@ -2,6 +2,8 @@ import { Component, OnInit, EventEmitter, Output, ViewChild, Input } from '@angu
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
 
 
 @Component({
@@ -23,6 +25,7 @@ export class VersionDrawingsComponent implements OnInit {
 
   constructor(
     private versionDrawingsGridConfig: VersionDrawingsConfig,
+    private translocoService: TranslocoService,
   ) {}
 
   ngOnInit(): void {
@@ -48,6 +51,11 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.searchPanel = {
+      visible: true,
+      width: 240,
+      placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
+    };
   }
 
   //Emits when the header checkbox's value is changed.
