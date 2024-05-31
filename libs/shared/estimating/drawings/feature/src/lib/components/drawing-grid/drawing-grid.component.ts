@@ -56,6 +56,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateName: string;
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
+  selectedDrawingsForLinking: Drawing[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -741,7 +742,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isVersionDrawingsLinkModalVisible = false;
   }
 
-  continueToVersionDrawingsLinkModal() {
+  continueToVersionDrawingsLinkModal(e: Drawing[]) {
+    this.selectedDrawingsForLinking = e;
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
   }  
