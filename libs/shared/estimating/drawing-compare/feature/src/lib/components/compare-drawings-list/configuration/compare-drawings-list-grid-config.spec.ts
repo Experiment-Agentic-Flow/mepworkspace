@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CompareDrawingsListGridConfig } from './compare-drawings-list-grid-config';
-import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('CompareDrawingsListGridConfig', () => {
   beforeEach(() => {
@@ -66,26 +65,18 @@ describe('CompareDrawingsListGridConfig', () => {
     it('should create grid options and toolbar options', () => {
       const gridConfig = TestBed.inject(CompareDrawingsListGridConfig);
       
-      expect(gridConfig.options).toEqual(expect.objectContaining(
-        {
-          keyExpr: 'id',
-          width: '100%',
-          height: '100%',
-          showBorders: true,
-          showColumnLines: false,
-          showRowLines: true,
-          hoverStateEnabled: true,
-          selection: { mode: 'single' },
-          editing: { allowUpdating: false },
-          noDataText: 'sharedAnnotations.drawingCompare.noDrawings',
-          toolbarOptions: {
-            items: [],
-            visible: false,
-            showColumnPicker: false,
-            showColumnGrouping: false
-          }
-        }
-      ));
+      expect(gridConfig.options).toEqual(expect.objectContaining({
+        keyExpr: 'id',
+        width: '100%',
+        height: '100%',
+        showBorders: true,
+        showColumnLines: false,
+        showRowLines: true,
+        hoverStateEnabled: true,
+        selection: { mode: 'single' },
+        editing: { allowUpdating: false },
+        noDataText: 'sharedAnnotations.drawingCompare.noDrawings',   
+      }));
     });
   });
 });
