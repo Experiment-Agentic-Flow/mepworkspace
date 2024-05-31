@@ -311,8 +311,8 @@ describe('EstimateTakeoffStateService', () => {
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
           {
-            providerKey: 'AssemblyLibrary',
-            contentSearchConfig: <any>{ providerName: 'AssemblyLibrary' },
+            providerKey: 'TopazComponent',
+            contentSearchConfig: <any>{ providerName: 'TopazComponent' },
           },
         ])
       );
@@ -329,7 +329,43 @@ describe('EstimateTakeoffStateService', () => {
       const result = [];
       service.contentProviderConfigs$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual([{ providerName: 'AssemblyLibrary' }, { providerName: 'ItemLibrary' }]);
+      expect(result[0]).toEqual([{ providerName: 'TopazComponent' }, { providerName: 'ItemLibrary' }]);
+    });
+
+    it('should apply filter for providers configurations from ContentProviderFactory and ignore ItemLibrary, Assemblies and AssemblyLibrary when New Item Library flag is enabled', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureItemLibraryNew$ = of(true);
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
+        of(<Estimate>{ region: 'NA' as Region })
+      );
+
+      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+        of(<ContentProvider[]>[
+          {
+            providerKey: 'ItemLibrary',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'ItemLibrary' },
+          },
+          {
+            providerKey: 'Assemblies',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'Assemblies' },
+          },
+          {
+            providerKey: 'AssemblyLibrary',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'AssemblyLibrary' },
+          },
+        ])
+      );
+
+      const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(of());
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.contentProviderConfigs$.subscribe((res) => result.push(res));
+
+      expect(result.length).toEqual(0);
     });
   });
 
