@@ -5,10 +5,16 @@
   display: flex;
   flex-direction: column;
   ::ng-deep.dx-sort {
-    visibility: hidden !important;
+    float: right;
   }
   ::ng-deep .dx-datagrid-headers {
-   height:40px;
+    height: 40px;
+  }
+  ::ng-deep .dx-column-indicators {
+    float: right;
+  }
+  ::ng-deep .dx-datagrid-text-content {
+    float: left;
   }
 
   #selectInstructions {

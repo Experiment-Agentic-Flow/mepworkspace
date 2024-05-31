@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { VersionDrawingsComponent } from './version-drawings.component';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
@@ -13,7 +12,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 describe('VersionDrawingsComponent', () => {
   let component: VersionDrawingsComponent;
   let fixture: ComponentFixture<VersionDrawingsComponent>;
-  let drawingsFacade: DrawingsFacade;
 
   const versionDrawingsConfigMock = {
     getGridOptions() {
@@ -32,7 +30,6 @@ describe('VersionDrawingsComponent', () => {
           enabled: false,
         },
         selectedRowKeys: [],
-        onContentReady: undefined,
         selection: {
           mode: 'multiple',
           showRowSelector: true,
@@ -58,7 +55,7 @@ describe('VersionDrawingsComponent', () => {
     const partialExpectedGridOptions = {
       keyExpr: 'id',
       sorting: {
-        mode: 'multiple',
+        mode: 'single',
       },
       editing: {
         allowUpdating: false,
@@ -72,13 +69,6 @@ describe('VersionDrawingsComponent', () => {
     };
 
   beforeEach(async () => {
-    drawingsFacade = MockService(DrawingsFacade, {
-      activeSort$: EMPTY,
-      busy$: of(false),
-      convertingDrawings$: EMPTY,
-      currentActiveAndInactiveDrawings$: EMPTY,
-    });
-
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsComponent,
@@ -95,7 +85,6 @@ describe('VersionDrawingsComponent', () => {
       ],
       providers: [
         { provide: VersionDrawingsConfig, useFactory: () => versionDrawingsConfigMock },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
       ],
     }).compileComponents();
   });
@@ -153,87 +142,6 @@ describe('VersionDrawingsComponent', () => {
       const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
-    });
-  });
-
-  describe('onContentReady', () => {
-    it('should call sortDrawings when currentOrDefaultSortOrder is not same as column sort order ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'desc',
-      };
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 0 }] }),
-        },
-      };
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
-    });
-
-    it('should not call sortDrawings when sortIndex is 1 ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'desc',
-      };
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 1 }] }),
-        },
-      };
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'sortDrawings');
-      drawingsFacade.activeSort$ = of({ sortBy: 'versionText', sortOrder: 'asc' });
-      createComponent();
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'asc',
-      };
-
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'versionText', sortOrder: 'asc', sortIndex: 1 }, { name: 'name' }] }),
-        },
-      };
-
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should not update columns when activeSort$ is undefined', () => {
-      const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.activeSort$ = of(undefined);
-      createComponent();
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.columns = [{ dataField: 'versionText', sortOrder: 'asc' }, { dataField: 'name' }];
-
-      fixture.detectChanges();
-      expect(component.gridOptions.columns).toEqual([{ dataField: 'versionText', sortOrder: 'asc' }, { dataField: 'name' }]);
     });
   });
 
@@ -365,87 +273,6 @@ describe('VersionDrawingsComponent', () => {
       const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
-    });
-  });
-
-  describe('onContentReady', () => {
-    it('should call sortDrawings when currentOrDefaultSortOrder is not same as column sort order ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'desc',
-      };
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 0 }] }),
-        },
-      };
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
-    });
-
-    it('should not call sortDrawings when sortIndex is 1 ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
-      spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'desc',
-      };
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 1 }] }),
-        },
-      };
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, 'sortDrawings');
-      drawingsFacade.activeSort$ = of({ sortBy: 'versionText', sortOrder: 'asc' });
-      createComponent();
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'versionText',
-        sortOrder: 'asc',
-      };
-
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jasmine
-            .createSpy('state')
-            .and.returnValue({ columns: [{ name: 'versionText', sortOrder: 'asc', sortIndex: 1 }, { name: 'name' }] }),
-        },
-      };
-
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
-    it('should not update columns when activeSort$ is undefined', () => {
-      const drawingFacade = TestBed.inject(DrawingsFacade);
-      drawingFacade.activeSort$ = of(undefined);
-      createComponent();
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-
-      mepGrid.gridOptions.columns = [{ dataField: 'versionText', sortOrder: 'asc' }, { dataField: 'name' }];
-
-      fixture.detectChanges();
-      expect(component.gridOptions.columns).toEqual([{ dataField: 'versionText', sortOrder: 'asc' }, { dataField: 'name' }]);
     });
   });
 
