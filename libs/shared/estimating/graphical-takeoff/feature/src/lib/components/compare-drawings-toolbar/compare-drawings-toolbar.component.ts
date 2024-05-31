@@ -3,7 +3,6 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
@@ -26,12 +25,9 @@ export class CompareDrawingsToolbarComponent {
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
   
-  versusName: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
-
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService
 
   ) {}
 

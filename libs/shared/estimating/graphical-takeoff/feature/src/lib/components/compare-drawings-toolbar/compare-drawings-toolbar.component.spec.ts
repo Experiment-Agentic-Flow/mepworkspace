@@ -211,7 +211,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       component.isInManualAlignMode = false;
       component.originalDrawingName = 'Test Text';
       component.revisedDrawingName = 'Test Text';
-      // component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
@@ -225,7 +224,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       component.isInManualAlignMode = true;
       component.originalDrawingName = 'Test Text';
       component.revisedDrawingName = 'Test Text';
-      // component.drawingNamesText = 'Test Text';
 
       fixture.detectChanges();
 
