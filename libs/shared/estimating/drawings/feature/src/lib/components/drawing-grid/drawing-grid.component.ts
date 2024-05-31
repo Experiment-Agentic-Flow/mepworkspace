@@ -56,6 +56,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateName: string;
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
+  selectedDrawingsForLinking: Drawing[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([

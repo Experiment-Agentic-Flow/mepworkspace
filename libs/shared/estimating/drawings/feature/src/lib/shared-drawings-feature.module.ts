@@ -61,6 +61,7 @@ import { RequestConnectAccessComponent } from './components/request-connect-acce
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
+import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -127,6 +128,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
     PreviousDrawingsComponent,
+    NewVersionDrawingsGridComponent,
     AutomateSearchCategoryComponent,
   ],
   exports: [
@@ -143,6 +145,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
+    NewVersionDrawingsGridComponent
   ],
   providers: [
     {

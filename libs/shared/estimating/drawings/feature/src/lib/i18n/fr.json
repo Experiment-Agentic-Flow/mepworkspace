@@ -70,7 +70,8 @@
     "currentVersionsColumnLabel": "Versions actuelles",
     "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
     "cancel": "Annuler",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "selectNewVersions": "Sélectionnez de nouvelles versions"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
