@@ -9,6 +9,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
@@ -114,10 +115,12 @@ namespace hcui_e2e.Hooks
       IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
       if (windowsCount.Count > 1)
       {
-        _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[1]).Close();
-
+        for (int i = windowsCount.Count - 1; i >= 1; i--)
+        {
+          _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
+        }
         _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
-      }
+      }       
     }
 
     //[AfterTestRun]
