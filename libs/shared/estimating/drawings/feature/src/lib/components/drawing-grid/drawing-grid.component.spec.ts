@@ -31,6 +31,7 @@ import { AutomateSearchCategoryComponent } from '../automate-search-category/aut
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -185,6 +186,7 @@ describe('DrawingGridComponent', () => {
         DevextremeTestDoublesModule,
         MockDirective(SpinnerDirective),
         MockDirective(MEPTemplateDirective),
+        MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(AutomateSearchCategoryComponent),
       ],
 
@@ -1958,15 +1960,16 @@ describe('DrawingGridComponent', () => {
   });
 
   describe('continueToVersionDrawingsLinkModal', () => {
-    it('should hide the Version Drawings modal and open the Link modal', () => {
+    it('should hide the Version Drawings modal and open the Link modal and set the selectedDrawingsForLinking to the value passed in', () => {
       createComponent();
       component.isVersionDrawingsModalVisible = true;
       component.isVersionDrawingsLinkModalVisible = false;
 
-      component.continueToVersionDrawingsLinkModal();
+      component.continueToVersionDrawingsLinkModal([<any>{id: 'drawing-1'}]);
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
+      expect(component.selectedDrawingsForLinking).toEqual([<any>{id: 'drawing-1'}]);
     });
   });
 

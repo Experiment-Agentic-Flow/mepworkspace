@@ -67,7 +67,8 @@
     "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
     "copyAnnotationsButton": "Copy Annotations to New Versions",
     "cancel": "Cancel",
-    "continue": "Continue"
+    "continue": "Continue",
+    "selectNewVersions": "Select new versions"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",

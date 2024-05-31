@@ -13,7 +13,7 @@ export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() drawings: Drawing[];
   @Output() close = new EventEmitter();
-  @Output() continueToLink = new EventEmitter();
+  @Output() continueToLink = new EventEmitter<Drawing[]>();
 
   versionDrawings: Drawing[] = [];
   drawingsSelectedQuantity: number;
@@ -93,6 +93,6 @@ export class VersionDrawingsComponent implements OnInit {
   }
 
   continueClicked() {
-    this.continueToLink.emit();
+    this.continueToLink.emit(this.drawingsSelected);
   }
 }

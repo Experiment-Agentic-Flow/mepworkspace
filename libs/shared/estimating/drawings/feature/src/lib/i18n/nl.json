@@ -67,7 +67,8 @@
     "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
     "cancel": "Annuleren",
-    "continue": "Doorgaan"
+    "continue": "Doorgaan",
+    "selectNewVersions": "Selecteer nieuwe versies"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
