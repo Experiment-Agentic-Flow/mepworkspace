@@ -60,12 +60,15 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Pour versionner des dessins",
     "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
+    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
     "drawingsSelected": "dessins sélectionnés",
+    "drawingsOfSelected": "<strong>{{ count }} des {{ of }}</strong> drawings selected",
+    "searchPlaceholder": "Rechercher",
+    "currentVersionsColumnLabel": "Versions actuelles",
     "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
-    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
     "cancel": "Annuler",
     "continue": "Continuer"
   },

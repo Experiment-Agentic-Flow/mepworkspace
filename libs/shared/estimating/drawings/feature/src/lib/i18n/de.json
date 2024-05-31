@@ -60,11 +60,14 @@
   "batchDrawingVersioning": {
     "versionDrawings": "Version der Zeichnungen",
     "selectInstructions": "Wählen Sie die <strong>aktuellen Zeichnungsversionen</strong>, die ersetzt werden sollen.",
+    "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
     "drawingName": "Zeichnungsname",
     "versionText": "Version",
     "uploaded": "Hochgeladen",
     "drawingsSelected": "ausgewählte Zeichnungen",
-    "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
+    "drawingsOfSelected": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
+    "currentVersionsColumnLabel": "Aktuelle Versionen",
+    "searchPlaceholder": "Suchen",
     "cancel": "Abbrechen",
     "continue": "Fortsetzen"
   },  
