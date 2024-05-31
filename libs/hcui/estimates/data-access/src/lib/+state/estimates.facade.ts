@@ -34,16 +34,13 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
-  createEstimateWithWbs(estimate: HcuiEstimateViewModel) {
-    this.store.dispatch(HcuiEstimateActions.createEstimateWithWbs({ estimate }));
-  }
-
   createEstimateJob(
     estimate: Estimate,
     isNewProject: boolean,
     userId?: string,
     projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
-    templateEstimateId?: string
+    templateEstimateId?: string,
+    customerForestId?: string
   ) {
     this.store.dispatch(
       HcuiEstimateActions.createEstimateJob({
@@ -51,7 +48,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
         isNewProject: isNewProject,
         projectInfo: projectInfo,
         userId: userId,
-        templateEstimateId: templateEstimateId
+        templateEstimateId: templateEstimateId,
+        customerForestId: customerForestId
       })
     );
   }

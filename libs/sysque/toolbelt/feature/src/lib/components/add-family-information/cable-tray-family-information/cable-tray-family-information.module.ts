@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableTrayFamilyInformation } from './cable-tray-family-information.component';
 import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
@@ -14,25 +14,26 @@ import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/s
 import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxButtonModule } from 'devextreme-angular';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [{ path: 'dialog/cable-tray-family-information-dialog', component: CableTrayFamilyInformation }];
 
 @NgModule({
-  declarations: [
-    // CableTrayFamilyInformation
-  ],
+  declarations: [CableTrayFamilyInformation],
   imports: [
     CommonModule,
-    // SysquePropertiesListModule,
-    // SysqueNumberBoxOptionsLineModule,
-    // SysqueDropdownServiceTypeModule,
-    // SysqueDropdownConnectorsModule,
-    // SysqueToggleButtonModule,
-    // SysqueTextBoxDescriptionModule,
-    // SysqueDatagridSizeRangeModule,
-    // SysqueAlertModule,
-    DxButtonModule
+    SysquePropertiesListModule,
+    SysqueNumberBoxOptionsLineModule,
+    SysqueDropdownServiceTypeModule,
+    SysqueDropdownConnectorsModule,
+    SysqueToggleButtonModule,
+    SysqueTextBoxDescriptionModule,
+    SysqueDatagridSizeRangeModule,
+    SysqueAlertModule,
+    DxButtonModule,
+    RouterModule.forChild(routes)
   ],
-  exports: [
-    // CableTrayFamilyInformation
-  ]
+  exports: [CableTrayFamilyInformation],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CableTrayFamilyInformationModule { }
+export class CableTrayFamilyInformationModule {}
