@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
@@ -15,7 +15,7 @@ import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
-// import { SysQueStateService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'sysque-system-category-options',
@@ -23,9 +23,11 @@ import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cab
   styleUrls: ['./sysque-system-category-options.component.scss'],
 })
 export class SysqueSystemCategoryOptionsComponent implements OnInit {
-  @Input() data: SystemOptions;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: SystemOptions = {
+    buttonLabel: '',
+  };
+  public componentTitle = '';
   systemName = '';
   systemOrCategoryName = '';
   oldSystemName = '';
@@ -56,10 +58,28 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
-    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade // private service: SysQueStateService
+    @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
+    private route: ActivatedRoute
   ) {}
 
   public ngOnInit(): void {
+    this.route.data.subscribe((data) => {
+      this.data.buttonLabel = data.isCreateDialog ? GlobalConstants.CreateButton : GlobalConstants.ApplyButton;
+
+      if (data.isCreateDialog && data.isSystemOperation) {
+        this.componentTitle = GlobalConstants.CREATE_SYSTEM_NAME_DIALOG;
+      } else if (!data.isCreateDialog && data.isSystemOperation) {
+        this.componentTitle = GlobalConstants.RENAME_SYSTEM_NAME_DIALOG;
+      } else if (data.isCreateDialog && !data.isSystemOperation) {
+        this.componentTitle = GlobalConstants.CREATE_CATEGORY_NAME_DIALOG;
+      } else if(!data.isCreateDialog && !data.isSystemOperation && !data.isDuplicateOperation){
+        this.componentTitle = GlobalConstants.RENAME_CATEGORY_NAME_DIALOG;
+      }
+      else{
+        this.data.buttonLabel = GlobalConstants.DuplicateButton;
+        this.componentTitle = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
+      }
+    });
     this.windowType =
       this.componentTitle && this.componentTitle.includes(GlobalConstants.System)
         ? GlobalConstants.System
@@ -117,15 +137,8 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     }
   }
 
-  public onDismissClick(event: any): void {
-    let height;
-    if (event) {
-      if (this.windowType === 'Category') {
-        height = this.nonAlertHeightCategory;
-      } else {
-        height = this.nonAlertHeightSystem;
-      }
-    }
+  public onDismissClick(): void {
+    this.hideAlert();
   }
 
   public showAlert(): void {
@@ -167,14 +180,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   }
 
   public hideAlert(): void {
-    let height;
-    if (this.windowType === 'Category') {
-      height = this.alertHeightCategory;
-      this.contentHeight = 83;
-    } else {
-      height = this.alertHeightSystem;
-      this.contentHeight = 117;
-    }
     this.setNonAlertHeight();
     this.showOrNotShow = false;
     this.showClose = false;
@@ -186,8 +191,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
     let height;
     if (this.windowType === GlobalConstants.Category) {
       height = this.nonAlertHeightCategory;
+      this.contentHeight = 83;
     } else {
       height = this.nonAlertHeightSystem;
+      this.contentHeight = 117;
     }
     this.systemCategoryOptionsFacade.windowResize(height);
   }

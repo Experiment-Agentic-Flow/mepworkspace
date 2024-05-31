@@ -3,6 +3,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using System;
 using System.Collections.Generic;
 using Xunit;
 
@@ -146,40 +147,30 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
-    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    public void UpdateField(string value, int index, bool scroll, Action<string, int> enterDataAction)
     {
       if (scroll)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-      _summaryPage.ClickDiscountMultiplierTextbox(0);
-      _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
+      enterDataAction(value, index);
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
+    }
+
+    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    {
+      UpdateField(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextbox);
     }
 
     public void UpdateLabor(string labor, int index, bool scroll)
     {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickLaborTextbox(0);
-      _summaryPage.EnterDataInLaborTextbox(labor, index);
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+      UpdateField(labor, index, scroll, _summaryPage.EnterDataInLaborTextbox);
     }
 
     public void UpdateNetPrice(string netPrice, int index, bool scroll)
     {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickNetPriceTextbox(0);
-      _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+      UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
     }
 
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)

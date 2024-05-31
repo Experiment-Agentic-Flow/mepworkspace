@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsElevationTagComponent } from './conduit-settings-elevation-tag.component';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { SysQueSharedUiModule } from '../../../../../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
@@ -69,7 +68,7 @@ describe('ConduitSettingsElevationTagComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConduitSettingsElevationTagComponent],
-      imports: [SysQueSharedUiModule, FormsModule, DxButtonModule],
+      imports: [FormsModule, DxButtonModule],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
       ]

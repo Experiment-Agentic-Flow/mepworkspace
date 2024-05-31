@@ -6,23 +6,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import {
   SysqueSystemCategoryOptionsComponent,
-  SystemOptionsReturnCodes
+  SystemOptionsReturnCodes,
 } from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import {
   ISystemCategoryOptionsFacade,
-  SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN
+  SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { of } from 'rxjs';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
+import { ActivatedRoute } from '@angular/router';
 
 describe('SysqueSystemCategoryOptionsComponent', () => {
   let component: SysqueSystemCategoryOptionsComponent;
   let fixture: ComponentFixture<SysqueSystemCategoryOptionsComponent>;
+  let mockActivatedRoute;
   const buttonLabel = 'button label';
   let systemFacade: ISystemCategoryOptionsFacade;
   const localStorage = <LocalStorageService>{};
@@ -36,6 +38,9 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
+    mockActivatedRoute = {
+      data: of({ isCreateDialog: true, isSystemOperation: true }),
+    };
     await TestBed.configureTestingModule({
       declarations: [SysqueSystemCategoryOptionsComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
@@ -45,6 +50,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
           useValue: localStorage,
         },
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: systemFacade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
     }).compileComponents();
 
@@ -63,6 +69,56 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set buttonLabel and componentTitle for create system operation', () => {
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getSystemState');
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
+    mockActivatedRoute.data = of({ isCreateDialog: true, isSystemOperation: true });
+    component.ngOnInit();
+    expect(component.data.buttonLabel).toEqual(GlobalConstants.CreateButton);
+    expect(component.componentTitle).toEqual(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+  });
+
+  it('should set buttonLabel and componentTitle for rename system operation', () => {
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getSystemState');
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
+    mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: true });
+    component.ngOnInit();
+    expect(component.data.buttonLabel).toEqual(GlobalConstants.ApplyButton);
+    expect(component.componentTitle).toEqual(GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
+  });
+
+  it('should set buttonLabel and componentTitle for create category operation', () => {
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getSystemState');
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
+    mockActivatedRoute.data = of({ isCreateDialog: true, isSystemOperation: false });
+    component.ngOnInit();
+    expect(component.data.buttonLabel).toEqual(GlobalConstants.CreateButton);
+    expect(component.componentTitle).toEqual(GlobalConstants.CREATE_CATEGORY_NAME_DIALOG);
+  });
+
+  it('should set buttonLabel and componentTitle for rename category operation', () => {
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getSystemState');
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
+    mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: false });
+    component.ngOnInit();
+    expect(component.data.buttonLabel).toEqual(GlobalConstants.ApplyButton);
+    expect(component.componentTitle).toEqual(GlobalConstants.RENAME_CATEGORY_NAME_DIALOG);
+  });
+
+  it('should set buttonLabel and componentTitle for duplicate system operation', () => {
+    component.selectedCategory = 'Test Category';
+    jest.spyOn(systemFacade, 'getSystemState');
+    jest.spyOn(component.categories, 'findIndex').mockReturnValue(0);
+    mockActivatedRoute.data = of({ isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: true });
+    component.ngOnInit();
+    expect(component.data.buttonLabel).toEqual(GlobalConstants.DuplicateButton);
+    expect(component.componentTitle).toEqual(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
   });
 
   it('should close the window and emit close event when closeWindow is called', () => {
@@ -404,7 +460,11 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     component.create();
 
-    expect(systemFacade.requestSystemOptions).toHaveBeenCalledWith(GlobalConstants.DuplicateSystemRequestName, component.systemOrCategoryName, component.oldSystemName);
+    expect(systemFacade.requestSystemOptions).toHaveBeenCalledWith(
+      GlobalConstants.DuplicateSystemRequestName,
+      component.systemOrCategoryName,
+      component.oldSystemName
+    );
     expect(systemFacade.updateSystemInfo).toHaveBeenCalled();
     expect(component.notifyForUpdateSystemList).toHaveBeenCalled();
     expect(component.closeWindow).toHaveBeenCalled();

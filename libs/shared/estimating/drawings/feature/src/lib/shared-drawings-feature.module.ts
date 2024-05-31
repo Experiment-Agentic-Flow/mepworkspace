@@ -42,6 +42,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
+import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
@@ -116,6 +117,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     VersionDrawingsComponent,
+    VersionDrawingsLinkComponent,
     RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
@@ -132,6 +134,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     TakeoffOptionsComponent,
     AddDrawingsComponent,
     VersionDrawingsComponent,
+    VersionDrawingsLinkComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
