@@ -7,6 +7,7 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -26,6 +27,7 @@ import { AutoCountReviewInGridComponent } from './components/autocount-review-in
 import { AutocountReviewOnDrawingBottomPanelComponent } from './components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
+import { AutoCountContainerComponent } from './containers/autocount-container.component';
 import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
@@ -49,8 +51,10 @@ import { featureScopeFactory } from './transloco.scope';
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepSnackbarModule,
   ],
   declarations: [
+    AutoCountContainerComponent,
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountReviewInGridComponent,
@@ -59,13 +63,7 @@ import { featureScopeFactory } from './transloco.scope';
     AutocountReviewOnDrawingBottomPanelComponent,
     AutocountDrawComponent,
   ],
-  exports: [
-    AutoCountSidePanelComponent,
-    AutoCountSearchPopupComponent,
-    AutoCountReviewInGridComponent,
-    AutocountRepeatSearchComponent,
-    AutocountReviewOnDrawingBottomPanelComponent,
-  ],
+  exports: [AutoCountContainerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

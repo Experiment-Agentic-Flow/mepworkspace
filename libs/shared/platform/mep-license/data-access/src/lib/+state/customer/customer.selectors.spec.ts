@@ -12,6 +12,7 @@ describe('Customer Selectors', () => {
     accountName: name || `name-${id}`,
     licenseType: licenseType,
     ebsAccountNumber: '',
+    productName: `product-name-${id}`,
     sku: sku,
     expiration: null,
     uuid: '',
@@ -126,7 +127,7 @@ describe('Customer Selectors', () => {
           error: ERROR_MSG,
           loaded: true,
           showCustomerSelection: false,
-          customer: selectedCustomer
+          customer: selectedCustomer,
         },
       };
 
@@ -147,7 +148,7 @@ describe('Customer Selectors', () => {
           error: ERROR_MSG,
           loaded: true,
           showCustomerSelection: false,
-          customer: undefined
+          customer: undefined,
         },
       };
       const result = customerQuery.getSku(storeState);

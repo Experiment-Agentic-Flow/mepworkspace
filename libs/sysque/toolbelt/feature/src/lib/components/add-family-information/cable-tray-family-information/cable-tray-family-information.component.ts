@@ -180,7 +180,7 @@ export class CableTrayFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ');
+    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
@@ -363,6 +363,7 @@ export class CableTrayFamilyInformation implements OnInit {
         this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
     });
+    this.addFamilyInformationFacade.updateItem(this.item);
   }
 
   public validateInput(): boolean {

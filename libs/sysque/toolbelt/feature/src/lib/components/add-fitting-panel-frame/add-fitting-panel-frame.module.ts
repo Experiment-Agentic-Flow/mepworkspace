@@ -2,9 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { AddFittingPanelFrameComponent } from './add-fitting-panel-frame.component';
 import { SelectSystemModule } from '../select-system';
 import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
@@ -15,22 +14,18 @@ import { ManageBtnModule } from '../manage-btn';
 import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
-  declarations: [
-    // AddFittingPanelFrameComponent
-  ],
+  declarations: [AddFittingPanelFrameComponent],
   imports: [
     CommonModule,
-    FormsModule,
-    // SelectSystemModule,
-    // SysqueContextMenuModule,
-    // SelectCategoryModule,
-    // CategoryScopeModule,
+    SelectSystemModule,
+    SysqueContextMenuModule,
+    SelectCategoryModule,
+    CategoryScopeModule,
     DxContextMenuModule,
-    // ManageBtnModule,
-    // RootPathSelectorModule
+    ManageBtnModule,
+    RootPathSelectorModule
   ],
-  exports: [
-    // AddFittingPanelFrameComponent
-  ]
+  exports: [AddFittingPanelFrameComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class AddFittingPanelFrameModule { }
+export class AddFittingPanelFrameModule {}

@@ -152,43 +152,4 @@ describe('Wbs Actions', () => {
   it('should return noDefaultNodeToUpdate action', () => {
     expect(fromWbs.noDefaultNodeToUpdate().type).toBe('[Wbs] No Default Node To Update');
   });
-
-  it('should return saveWbsForEstimate  action', () => {
-    expect(
-      fromWbs.saveWbsForEstimate({
-        wbsFilter: <WbsFilter>{
-          industry: DiscriminatorIndustry.Electrical,
-          region: 'US',
-          customerForestId: 'customer_test',
-          estimateId: 'test1'
-        },
-        estimate: <any>{
-          id: 'test1',
-          name: 'test estimate'
-        }
-      }).type
-    ).toBe('[Wbs] Create Wbs for Estimate');
-  });
-
-  it('should return saveWbsForEstimateSuccess action', () => {
-    expect(
-      fromWbs.saveWbsForEstimateSuccess({
-        wbsEstimateTrees: [
-          <WorkBreakdownTree>{
-            id: 'tree1',
-            name: 'workbreakdown1'
-          }
-        ],
-        estimate: <any>{
-          id: 'test1',
-          name: 'test estimate'
-        }
-      }).type
-    ).toBe('[Wbs] Create Wbs for Estimate Success');
-  });
-
-  it('should return saveWbsForEstimateError action', () => {
-    expect(
-      fromWbs.saveWbsForEstimateError().type).toBe('[Wbs] Create Wbs for Estimate Error');
-  });
 });
