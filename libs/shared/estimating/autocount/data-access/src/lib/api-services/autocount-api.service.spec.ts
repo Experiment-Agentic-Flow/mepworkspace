@@ -24,4 +24,32 @@ describe('AutocountApiService', () => {
       expect(api.activeContext$).toBe(autocountFacade.activeContext$);
     });
   });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should call runAIForSelectedDrawings on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const estimateId = 'estimateId';
+      const drawingsUrl = ['drawingsPngPath'];
+      const categories = ['categories1'];
+
+      spyOn(autocountFacade, 'runAIForSelectedDrawings');
+
+      api.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
+
+      expect(autocountFacade.runAIForSelectedDrawings).toHaveBeenCalledWith(estimateId, drawingsUrl, categories);
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should call loadDoneAIDetectionsForEstimate on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const estimateId = 'estimateId';
+
+      spyOn(autocountFacade, 'loadDoneAIDetectionsForEstimate');
+
+      api.loadDoneAIDetectionsForEstimate(estimateId);
+
+      expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
+    });
+  });
 });

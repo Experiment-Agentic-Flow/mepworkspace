@@ -406,6 +406,13 @@ export default class AnnotationsHelper {
       })
     );
   }
+
+  static generateAnnotationObjects_stickyNotes() {
+    return Object.assign(AnnotationsHelper.generateAnnotationObject(), {
+      groupId: 'stickyNotes_GroupId',
+      groupType: 'stickyNote',
+    });
+  }
 }
 
 function getRandomInt(max = 100) {

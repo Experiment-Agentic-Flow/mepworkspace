@@ -32,4 +32,8 @@ export abstract class AutocountApi {
    * All pending missed symbols are saved when the context changes.
    */
   abstract pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]);
+
+  abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
+
+  abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
 }

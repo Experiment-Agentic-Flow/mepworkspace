@@ -26,4 +26,12 @@ export class AutocountApiService implements AutocountApi {
   pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
     this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
   }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string): void {
+    this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
+  }
+
+  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
+    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
+  }
 }
