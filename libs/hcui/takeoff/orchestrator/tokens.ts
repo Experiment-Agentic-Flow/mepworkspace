@@ -7,7 +7,7 @@ export const TAKEOFF_ORCHESTRATOR_URI_BASE = new InjectionToken<string>('TAKEOFF
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE);
 
-    return `${serviceHostOverrideURI || platformServicesURI}/takeofforchestrators/takeofforchestrator`;
+    return `https://localhost:57947/takeofforchestrators/takeofforchestrator`;
   },
 });
 
@@ -24,7 +24,7 @@ export const TAKEOFF_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: stri
 
     return {
       hubName: 'TakeoffHub',
-      url: `${serviceHostOverrideURI || platformServicesURI}/takeofforchestrators/takeoffhub`,
+      url: `https://localhost:57947/takeofforchestrators/takeoffhub`,
     };
   },
 });
