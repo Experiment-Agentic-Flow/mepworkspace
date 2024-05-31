@@ -68,7 +68,6 @@
     "drawingsOfSelected": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
     "currentVersionsColumnLabel": "Aktuelle Versionen",
     "searchPlaceholder": "Suchen",
-    "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
     "cancel": "Abbrechen",
     "continue": "Fortsetzen"
   },
