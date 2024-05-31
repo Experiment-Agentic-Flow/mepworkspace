@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsComponent } from './annotation-settings.component';
 import { Annotation, AnnotationSettingsInfo, AnnotationSettingsTabType} from '../../../models/annotation-settings';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { ANNOTATION_SETTINGS_TOKEN, IAnnotationSettingsInterface } from "../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface";
@@ -95,7 +94,7 @@ describe('AnnotationSettingsComponent', () => {
     getTagDataFromLocalStorageByTagName: jest.fn(),
     saveAnnotationSettings: jest.fn(),
     getActivePropertyByTagName: jest.fn(),
-    isCurrentSelectionValid: jest.fn().mockReturnValue(of(true)),
+    isCurrentSelectionValid: jest.fn().mockReturnValue(of({ validForCableTray: true, validForConduit: false })),
     getCableTrayDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getDuctDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
     getPipeDataFromXml: jest.fn().mockReturnValue(of([itemsFromXml])),
@@ -129,7 +128,7 @@ describe('AnnotationSettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AnnotationSettingsComponent],
-      imports: [SysQueSharedUiModule, FormsModule],
+      imports: [FormsModule],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
         { provide: ANNOTATION_SETTINGS_TOKEN, useValue: mockAnnotationSettings }]
@@ -137,7 +136,12 @@ describe('AnnotationSettingsComponent', () => {
 
     fixture = TestBed.createComponent(AnnotationSettingsComponent);
     component = fixture.componentInstance;
-    component.data = new AnnotationSettingsInfo();
+    component.data = {
+      discardButtonName: "Discard",
+      saveButtonName: "Save",
+      applyToSelectionButtonName: "Apply to Selection",
+      textId: ''
+    };
     fixture.detectChanges();
   });
 
@@ -146,13 +150,12 @@ describe('AnnotationSettingsComponent', () => {
   });
 
   it('should buttonName be apply to selection', () => {
-    component.currentSelectionResult = { validForCableTray: true, validForConduit: false };
     component.ngOnInit();
     expect(component.buttonName).toBe(component.data.applyToSelectionButtonName);
   });
 
   it('should buttonName be save', () => {
-    component.currentSelectionResult = { validForCableTray: false, validForConduit: true };
+    mockAnnotationSettingsFacade.isCurrentSelectionValid.mockReturnValue(of({ validForCableTray: false, validForConduit: false }));
     component.ngOnInit();
     expect(component.buttonName).toBe(component.data.saveButtonName);
   });
