@@ -157,7 +157,7 @@
     <div class="address-card">
       <div class="address-card-inner">
         <div class="shipping-address">
-          <div id="shippingAddressHeader" class="header-text">{{ t('shippingAddress') }}</div>
+          <div id="shippingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isShippingAddressMissing()">{{ t('shippingAddress') }}</div>
           <mat-radio-group formControlName="shippingAddress">
             <div class="radio-button-wrapper">
               <mat-radio-button class="address-details-radio-button">
@@ -184,7 +184,7 @@
           </mat-radio-group>
         </div>
         <div class="billing-address">
-          <div id="billingAddressHeader" class="header-text">{{ t('billingAddress') }}</div>
+          <div id="billingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isBillingAddressMissing()">{{ t('billingAddress') }}</div>
           <mat-radio-group formControlName="billingAddress">
             <div class="radio-button-wrapper">
               <mat-radio-button class="address-details-radio-button">
