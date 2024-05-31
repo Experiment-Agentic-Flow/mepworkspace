@@ -9,7 +9,6 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   closeContext,
@@ -71,7 +70,7 @@ export interface AutocountPartialState {
 }
 
 export const initialState: AutocountState = {
-  activeContext: { type: AutocountContextType.ListingResults },
+  activeContext: { type: AutocountContextType.None },
   activeDrawingUrl: null,
   activeDrawingSearches: [],
   deletedSearchIds: [],
@@ -381,7 +380,6 @@ const reducer = createReducer(
   }),
   on(commitPendingMissedSymbols, (state, action) => {
     const activeDrawingSearches = [...state.activeDrawingSearches];
-    const selectedMatches = [...state.selectedMatches]; // TODO: add pending symbols to selected matches
 
     const { search, searchIndex } = findSearch(activeDrawingSearches, action.pendingMissedSymbols.searchId);
     if (search) {
@@ -389,6 +387,14 @@ const reducer = createReducer(
       searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
       activeDrawingSearches[searchIndex] = searchClone;
     }
+
+    const selectedMatches = state.selectedMatches.concat(
+      action.addMatchesRequest.matchesToAdd.map((m) => ({
+        className: m.className,
+        searchId: action.pendingMissedSymbols.searchId,
+        selected: true,
+      }))
+    );
 
     state = {
       ...state,
