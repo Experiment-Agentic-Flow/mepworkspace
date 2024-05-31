@@ -8,30 +8,16 @@
         <h2>{{ t('newModelList.toiBuilder.header') }}</h2>
         <div class="message">
           <img src="assets/images/warning.svg" alt="info" class="icon" />
-          <p>
-            Please be aware that separate takeoff items will be created in cases where the underlying takeoff elements
-            have different item types.
-          </p>
+          <p>{{ t('newModelList.toiBuilder.warningMessage') }}</p>
         </div>
         <div class="form-group">
-          <label for="propertyStructure">Property Structure</label>
+          <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure') }}</label>
           <div style="width: 622px">
-            <modus-autocomplete
-              id="with-chips"
-              [multiple]="true"
-              [showOptionsOnFocus]="true"
-              [options]="properties"
-              [includeSearchIcon]="false"
-              [optionSelected]="optionSelected(event)"
-            >
+            <modus-autocomplete [showOptionsOnFocus]="true" [options]="properties" [includeSearchIcon]="false">
             </modus-autocomplete>
           </div>
-          <!-- <select id="propertyStructure" [(ngModel)]="selectedProperty">
-            <option *ngFor="let property of selectedProperties" [value]="property">{{ property }}</option>
-          </select> -->
           <small class="info-text"
-            ><img src="assets/images/info.svg" alt="info" class="icon" /> You can drag the properties to reorder
-            them.</small
+            ><img src="assets/images/info.svg" alt="info" class="icon" /> {{ t('newModelList.toiBuilder.infoText') }}</small
           >
         </div>
       </div>
