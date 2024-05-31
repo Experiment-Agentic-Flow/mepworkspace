@@ -106,8 +106,8 @@
       <div class="address-card-inner code-details">
         <div id="codeDetailsHeader" class="header-text">{{ t('codeDetails') }}</div>
 
-        <div>
-          <div class="pair-label"
+        <div class="gl-code-wrapper">
+          <div class="pair-label gl-code-label"
                id="glCodeLabel"
                data-test-label="gl-code"
                [class.theme-input-required-asterisk]="glCodeControl?.errors?.required && isSyncSubmitted">
@@ -123,29 +123,30 @@
           </div>
         </div>
 
-        <div class="pair">
-          <div class="pair-label"
-               id="erpJobCodeLabel"
-               data-test-label="erp-job-code">
-            {{ t('erpJobCode') }}
-          </div>
-          <div class="pair-value">
+        <div class="job-code-vendor-code-wrapper">
+          <div class="pair">
+            <label class="pair-label"
+                   id="erpJobCodeLabel"
+                   data-test-label="erp-job-code">
+              {{ t('erpJobCode') }}
+            </label>
+            <div class="pair-value">
             <span id="erpJobCode">
               {{ getValue(erpJobCode) }}
             </span>
+            </div>
           </div>
-        </div>
-
-        <div class="pair">
-          <div class="pair-label"
-               id="vendorCodeLabel"
-               data-test-label="vendor-code">
-            {{ t('erpVendorCode') }}
-          </div>
-          <div class="pair-value">
+          <div class="pair">
+            <label class="pair-label"
+                   id="vendorCodeLabel"
+                   data-test-label="vendor-code">
+              {{ t('erpVendorCode') }}
+            </label>
+            <div class="pair-value">
             <span id="vendorCode">
               {{ getValue(vendorCode) }}
             </span>
+            </div>
           </div>
         </div>
 
