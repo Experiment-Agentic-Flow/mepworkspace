@@ -1,15 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NewVersionDrawingsComponent } from './new-version-drawings-grid.component';
+import { NewVersionDrawingsGridComponent } from './new-version-drawings-grid.component';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { MockService } from 'ng-mocks';
 
-describe('VersionDrawingsComponent', () => {
-  let component: NewVersionDrawingsComponent;
-  let fixture: ComponentFixture<NewVersionDrawingsComponent>;
+describe('NewVersionDrawingsGridComponent', () => {
+  let component: NewVersionDrawingsGridComponent;
+  let fixture: ComponentFixture<NewVersionDrawingsGridComponent>;
+  let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade);
     await TestBed.configureTestingModule({
       declarations: [
-        VersionDrawingsComponent,
+        NewVersionDrawingsGridComponent,
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -20,17 +24,16 @@ describe('VersionDrawingsComponent', () => {
           },
         }),
       ],
-      providers: [],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+      ],
     }).compileComponents();
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(VersionDrawingsComponent);
+    fixture = TestBed.createComponent(NewVersionDrawingsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-    spyOn(component.close, 'emit');
-    spyOn(component.continueToLink, 'emit');
   }
 
   it('should create', () => {
@@ -38,21 +41,5 @@ describe('VersionDrawingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('cancelClicked', () => {
-    it('should close the Version Drawings modal', () => {
-      createComponent();
-      component.cancelClicked();
-
-      expect(component.close.emit).toHaveBeenCalled();
-    });
-  });
-
-  describe('continueClicked', () => {
-    it('should close the Version Drawings modal', () => {
-      createComponent();
-      component.continueClicked();
-
-      expect(component.continueToLink.emit).toHaveBeenCalled();
-    });
-  });  
+ 
 });
