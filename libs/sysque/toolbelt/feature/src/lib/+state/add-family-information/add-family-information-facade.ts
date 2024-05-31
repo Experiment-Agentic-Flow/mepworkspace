@@ -4,63 +4,115 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
+import { IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
 import { selectSaveResponse } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
-
+import { sendPopupRoutingAction } from '../toolbelt.actions';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
+import { FamilyInformationReceiveController } from "../../receive-controllers/family-information-receive-controller";
+import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
+import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { SysqueElectricalState } from "../../models/sysque-electrical-state";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
-    constructor(
-        private localStorageService: LocalStorageService,
-        private store: Store<AddFamilyInformationState>
-    ) { }
+  constructor(
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private localStorageService: LocalStorageService,
+    private store: Store<AddFamilyInformationState>,
+    private familyInformationService: FamilyInformationService
+  ) { }
 
-    public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertCableTrayStringToSysqueSizeRangeVM(data);
-    }
+  public registerControllers(): void {
+    this.receiveMessageHandler.registerController(
+      new FamilyInformationReceiveController(this.familyInformationService)
+    );
+
+  }
+
+  public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertCableTrayStringToSysqueSizeRangeVM(data);
+  }
 
   public convertCableTraySysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
     return convertCableTraySysqueSizeRangeVMToString(data);
   }
 
-    public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
-        return convertConduitStringToSysqueSizeRangeVM(data);
-    }
+  public convertConduitStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
+    return convertConduitStringToSysqueSizeRangeVM(data);
+  }
 
-    public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
-        return convertConduitSysqueSizeRangeVMToString(data);
-    }
+  public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
+    return convertConduitSysqueSizeRangeVMToString(data);
+  }
 
-    public getFamilyInformationItem(): IFamilyInformationItem {
-        return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
-    }
+  public getFamilyInformationItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_ITEM) as IFamilyInformationItem;
+  }
 
   public getFamilyInformationResponse(): FamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
+  }
+
+  public updateItem(item: IFamilyInformationItem): void {
+    let state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+
+    // Define the predicate function based on the item.isFromEdit flag
+    let predicate = item.isFromEdit
+      ? (element: Item) => element.id === item.id && element.name === item.name
+      : (element: Item) => element.id === item.id;
+
+    let index = state.fittingList.findIndex(predicate);
+
+    // If the item is not found, exit the function
+    if (index === -1) {
+      return;
+    }
+
+    if (item.isFromEdit) {
+      state.fittingList[index] = item;
+    } else {
+      state.fittingList.splice(index + 1, 0, item);
+    }
+
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+  }
+
+  public getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes> {
+    return this.familyInformationService.junctionBoxFamilyInformationSaveResult$;
   }
 
   public getCableTrayConnectors(): connectorDescription[] {
     return getCableTrayConnectors();
   }
 
-    public getConduitConnectors(): connectorDescription[] {
-        return getConduitConnectors();
-    }
+  public getConduitConnectors(): connectorDescription[] {
+    return getConduitConnectors();
+  }
 
-    public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-        this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-        return this.store.select(selectSaveResponse);
-    }
+  public getJunctionBoxConnectors(): connectorDescription[] {
+    return getJunctionBoxConnectors();
+  }
+
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+    this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
+    return this.store.select(selectSaveResponse);
+  }
+
+  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void {
+    this.store.dispatch(SaveJunctionBoxFamilyInformationInXml({ item: item }));
+  }
 
   public windowResize(height: number): void {
     this.store.dispatch(ChangeFamilyInformationDialogDimensions({ height: height }));
@@ -68,5 +120,25 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public sendClosePopupAction(): void {
     this.store.dispatch(SendClosePopupAction());
+  }
+
+  public getUpdatedProjectParameters(): Parameters {
+    return this.localStorageService.getStorage(GlobalConstants.PROJECT_PARAMS) as Parameters;
+  }
+
+  public onClickedToOpenProjectData(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+    createDialog(sysquePopupConfig, GlobalConstants.PROJECT_DATA_DIALOG);
+    this.store.dispatch(
+      sendPopupRoutingAction({
+        route: GlobalConstants.PROJECT_DATA_DIALOG,
+        width: sysquePopupConfig.width,
+        height: sysquePopupConfig.height,
+      })
+    );
+  }
+
+  public updateLocalStorage(key: string, value: any): void {
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 }

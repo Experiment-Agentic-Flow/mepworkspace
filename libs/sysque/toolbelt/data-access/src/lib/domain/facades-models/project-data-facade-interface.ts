@@ -10,17 +10,27 @@ import {
 } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
+import { ParamCategory } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-category';
+import { ProjectParameterData, ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-data-params-info';
 
 export interface IProjectDataFacade {
   closeWindow(): void;
-  getStorage(key: string): SysqueElectricalState | Param[];
+  getStorage(key: string): SysqueElectricalState | Param[] | string;
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
-  onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void;
+  sendPopupRoutingAction(dialogRoute:string): void
   updateLocalStorage(key: string, value: any): void;
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
   changeDialogDimensions(height: number): Observable<string>;
+  getProjectParametersFromStorage():  Param[];
+  getEditFamilyItem(): Param[];
+  getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
+  selectParamCategories(): Observable<ParamCategory[]>;
+  initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]>;
+  getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
+  getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

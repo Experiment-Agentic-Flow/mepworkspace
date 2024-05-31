@@ -16,7 +16,11 @@
     ></sysque-select-system>
     <div class="group-context-menu">
       <div class="group-btn">
-        <modus-button id="system-button" button-style="borderless" (click)="systemContextMenu.contextMenuVisibility($event)">
+        <modus-button
+          id="system-button"
+          button-style="borderless"
+          (click)="systemContextMenu.contextMenuVisibility($event)"
+        >
           <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
         </modus-button>
       </div>
@@ -32,10 +36,18 @@
 
   <ng-container style="height: 350px">
     <div style="display: flex; height: 30px">
-      <sysque-select-category (valueChanged)="onCategoryChanged($event)" [categories$]="categoryList$" [selectedCategory]="defaultCategory"></sysque-select-category>
+      <sysque-select-category
+        (valueChanged)="onCategoryChanged($event)"
+        [categories$]="categoryList$"
+        [selectedCategory]="defaultCategory"
+      ></sysque-select-category>
       <div class="group-context-menu">
         <div class="group-btn">
-          <modus-button id="category-button" button-style="borderless" (click)="categoryContextMenu.contextMenuVisibility($event)">
+          <modus-button
+            id="category-button"
+            button-style="borderless"
+            (click)="categoryContextMenu.contextMenuVisibility($event)"
+          >
             <img alt="logo" src="assets/img/Group.png" style="transform: rotate(-90deg)" />
           </modus-button>
         </div>
@@ -48,7 +60,7 @@
         ></sysque-context-menu>
       </div>
     </div>
-   
+
     <sysque-category-scope
       [key]="key"
       [addFittingMode]="true"
@@ -58,19 +70,18 @@
       [defaultCategory]="defaultCategory"
       [selectedSystem]="system"
       (categoryChanged)="onCategoryChanged($event)"
-      (copiedItemListChanged) ="updateCopiedItemList($event)"     
+      (copiedItemListChanged)="updateCopiedItemList($event)"
     >
     </sysque-category-scope>
 
-    <dx-context-menu 
+    <dx-context-menu
       class="context-menu"
       *ngIf="this.key === 'dest'"
-      [dataSource]="destinationMenuItems" 
-      target="#right-click-target-id-{{key}}" 
-      (onShowing)="onContextMenuShowing($event)"    
-      >
+      [dataSource]="destinationMenuItems"
+      target="#right-click-target-id-{{ key }}"
+      (onShowing)="onContextMenuShowing($event)"
+    >
     </dx-context-menu>
- 
   </ng-container>
 
   <div

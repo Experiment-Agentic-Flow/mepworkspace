@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, DestroyRef, inject } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import cloneDeep from 'lodash/cloneDeep';
@@ -6,6 +6,7 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-directlabor',
@@ -16,6 +17,8 @@ export class DirectlaborComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
+
+  private readonly destroy: DestroyRef = inject(DestroyRef);
 
   currentRateType: number;
   laborModel: LaborPayloadModel;
@@ -29,9 +32,9 @@ export class DirectlaborComponent implements OnInit {
     private aptrinsicService: AptrinsicService,
     private translocoService: TranslocoService
   ) {}
-
-  ngOnInit() {
-    this.closeoutFacade.labor$.subscribe((data) => {
+ 
+  ngOnInit() {    
+    this.closeoutFacade.labor$.pipe(takeUntilDestroyed(this.destroy)).subscribe((data) => {
       this.laborModel = cloneDeep(data);
     });
   }

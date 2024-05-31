@@ -30,6 +30,9 @@ describe('EstimatesStateService', () => {
       get featureProFixedWBS$() {
         return of(false);
       },
+      get featureEstimateLevelWBS$() {
+        return of(false);
+      },
       featureFlagData$: of(),
     };
 
@@ -58,7 +61,11 @@ describe('EstimatesStateService', () => {
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
+      get customerForestId$() {
+        return EMPTY;
+      },
       getRegionalWbsReferenceDataByTier() { },
+      getRegionalWbsReferenceData() { },
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -211,6 +218,47 @@ describe('EstimatesStateService', () => {
       expect(result[0]).toEqual(wbsReferenceDataTree);
       expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledWith(region, tier);
     });
+
+    it('should call getRegionalWbsReferenceData when featureEstimateLevelWBS is true', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      const region = 'UK';
+      spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const treeName = 'WorkBreakdown';
+      const wbsReferenceDataTree: WbsReferenceData[] = [
+        {
+          industry: DiscriminatorIndustry.Electrical,
+          region: region,
+          tier: Tier.Base,
+          color: 'red',
+          forestId: 'forestId123',
+          id: '123',
+          treeId: 'treeId',
+          treeName: treeName,
+        },
+        {
+          industry: DiscriminatorIndustry.Mechanical,
+          region: region,
+          tier: Tier.Pro,
+          color: 'red',
+          forestId: 'forestId1234',
+          id: '1234',
+          treeId: 'treeId',
+          treeName: treeName,
+        },
+      ];
+      const spyOnGetRegionalWbsReferenceData = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(
+        of(wbsReferenceDataTree)
+      );
+      const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
+      const result = [];
+      service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
+
+      expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledWith(region);
+      expect(result[0]).toEqual(wbsReferenceDataTree);
+    });
   });
 
   it('ngOnDestroy() should set alive to false', () => {
@@ -273,5 +321,17 @@ describe('EstimatesStateService', () => {
     stateService.loadCustomerProjects();
 
     expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
+  });
+
+  it('should set customerForest$ with the object returned from customerForestId$ selector', () => {
+    const wbsFacade = TestBed.inject(WbsFacade);
+    const expectedCustomerForest = 'customerForest1';
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(expectedCustomerForest));
+
+    const subject = TestBed.inject(EstimatesStateService);
+    const result = [];
+    subject.customerForest$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(expectedCustomerForest);
   });
 });

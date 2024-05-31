@@ -8,9 +8,10 @@ import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return
 import { FamilyInformationItem } from '../models/family-information-model';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 export class DockableReceiveController {
-  constructor(private localStorageService: LocalStorageService) {}
+  constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService) {}
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
@@ -32,6 +33,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
+  public JunctionBoxFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
   public ShowNonStandardResult(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHOW_NON_STANDARD_RESPONSE, response);
   }
@@ -42,5 +47,21 @@ export class DockableReceiveController {
 
   public ShiftSegmentResult(response: ShiftSegmentReturnCodes): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHIFT_SEGMENT_RESPONSE, response);
+  }
+
+  public WorksharingProgressStartMessage(): void {
+    this.worksharingService.setWorksharingInProgress(true);
+  }
+
+  public WorksharingProgressEndMessage(): void {
+    this.worksharingService.setWorksharingInProgress(false);
+  }
+
+  public WorksharingSyncMessage(): void {
+    this.worksharingService.setWorksharingSyncNecessary(true);
+  }
+
+  public DuplicationDefaultTypeNotFound(): void {
+    this.worksharingService.setDefaultTypeNotFoundForDuplicate(true);
   }
 }

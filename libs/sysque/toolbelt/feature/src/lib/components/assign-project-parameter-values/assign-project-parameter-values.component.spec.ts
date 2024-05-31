@@ -129,9 +129,11 @@ describe('AssignProjectParameterValuesComponent', () => {
     totalBendRun: '',
     addedWireLength: '',
     isEquipment: false,
+    jBoxType: ''
   };
   const mockFacade = {
-    getStorage: jest.fn().mockReturnValue(parameterList),
+    getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),
+    getEditFamilyItem: jest.fn().mockReturnValue(parameterList),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     updateLocalStorage: jest.fn(),
     changeDialogDimensions: jest.fn(),
@@ -263,7 +265,7 @@ describe('AssignProjectParameterValuesComponent', () => {
   it('should update localStorage and close window on saveData call', () => {
     component.paramName = 'name';
     component.projectParameters = [{ id: '11', value: 'Size 11' }] as ParamSize[];
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -276,20 +278,20 @@ describe('AssignProjectParameterValuesComponent', () => {
       isPushOption: true,
       index: 0,
     };
-    component.localParams = [item];
-    const getStorageSpy = jest.spyOn(mockFacade, 'getStorage').mockReturnValue([item]);
+    component.localParams = [param];
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[param]});
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
 
     component.saveData();
 
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, component.localParams);
-    expect(getStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {"updatedProjectParameters":component.localParams,name: "dummyName"});
+    expect(getStorageSpy).toHaveBeenCalled();
     expect(closeWindowSpy).toHaveBeenCalled();
   });
   it('should initialize component properties correctly', () => {
     // Arrange
-    const paramSizes: ParamSize[] = [
+    const paramSizeList: ParamSize[] = [
       {
         id: '1x2',
         value: '',
@@ -303,57 +305,94 @@ describe('AssignProjectParameterValuesComponent', () => {
         value: '',
       },
     ];
-    const mockFacade = {
-      getStorage: jest.fn().mockReturnValue([{ name: 'param', lstSizes: paramSizes }]),
-      getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
-      updateLocalStorage: jest.fn(),
-      changeDialogDimensions: jest.fn(),
-    };
+    const param: Param = {
+      name: 'paramNew',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: paramSizeList,
+      isPushOption: true,
+      index: 0,
+    };  
+
+    item.sizeRange = '1x2,2x3,3x4';
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue([{"updatedProjectParameters":[param],"name": "dummyName"}]);
     const component = new AssignProjectParameterValuesComponent(mockFacade as any);
 
     // Act
     component.ngOnInit();
 
     // Assert
-    expect(component.paramName).toBe('param');
-    expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
-    expect(component.projectParameters).toEqual(paramSizes);
+    expect(component.paramName).toBe('name');
+    expect(component.item).toEqual(item);
+    expect(component.projectParameters).toEqual(paramSizeList);
   });
 
   it('should initialize component properties correctly is parameter size is empty', () => {
     // Arrange
-    const paramSizes: ParamSize[] = [
+    const paramSizeList: ParamSize[] = [
       {
         id: '1x2',
-        value: '',
+        value: '2',
       },
       {
         id: '2x3',
-        value: '',
+        value: '3',
       },
       {
         id: '3x4',
-        value: '',
+        value: '4',
       },
     ];
-    const mockFacade = {
-      getStorage: jest.fn().mockReturnValue([{ name: 'param', lstSizes: [] }]),
-      getFamilyInformationResponse: jest.fn().mockReturnValue({ name: 'item', sizeRange: '1x2,2x3,3x4' }),
-      updateLocalStorage: jest.fn(),
-      changeDialogDimensions: jest.fn(),
-    };
+    const param: Param = {
+      name: 'paramNew',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: paramSizeList,
+      isPushOption: true,
+      index: 0,
+    };  
+
+    item.sizeRange = '1x2,2x3,3x4';
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue([{"updatedProjectParameters":[param],"name": "dummyName"}]);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+   
     const component = new AssignProjectParameterValuesComponent(mockFacade as any);
 
     // Act
     component.ngOnInit();
 
     // Assert
-    expect(component.paramName).toBe('param');
-    expect(component.item).toEqual({ name: 'item', sizeRange: '1x2,2x3,3x4' });
-    expect(component.projectParameters).toEqual(paramSizes);
+    expect(component.paramName).toBe('paramNew');
+    expect(component.item).toEqual( item );
+    expect(component.projectParameters).toEqual(paramSizeList);
   });
 
   it('should remove the storage event listener on ngOnDestroy', () => {
+    const param: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [{ id: '1', value: 'Size 1' }],
+      isPushOption: true,
+      index: 0,
+    };   
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[param],name: "dummyName"});
     const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
     const component = new AssignProjectParameterValuesComponent(mockFacade as any);
 

@@ -9,6 +9,7 @@ import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return
 import { FamilyInformationItem } from '../models/family-information-model';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -16,8 +17,14 @@ describe('DockableReceiveController', () => {
     updateDispatchLocalStorage: jest.fn(),
   });
 
+  let worksharingService: WorksharingService = <WorksharingService>(<unknown>{
+    setWorksharingInProgress: jest.fn(),
+    setWorksharingSyncNecessary: jest.fn(),
+    setDefaultTypeNotFoundForDuplicate: jest.fn(),
+  });
+
   beforeEach(() => {
-    controller = new DockableReceiveController(localStorageService);
+    controller = new DockableReceiveController(localStorageService, worksharingService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -61,6 +68,15 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
 
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.JunctionBoxFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
   it('should update local storage with SHOW_NON_STANDARD_RESPONSE', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     controller.ShowNonStandardResult(true);
@@ -79,5 +95,29 @@ describe('DockableReceiveController', () => {
     const response = ShiftSegmentReturnCodes.Success;
     controller.ShiftSegmentResult(response);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.SHIFT_SEGMENT_RESPONSE, response);
+  });
+
+  it('should call setWorksharingInProgress with true when WorksharingProgressStartMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingInProgress');
+    controller.WorksharingProgressStartMessage();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setWorksharingInProgress with false when WorksharingProgressEndMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingInProgress');
+    controller.WorksharingProgressEndMessage();
+    expect(spy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setWorksharingSyncNecessary when WorksharingSyncMessage is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setWorksharingSyncNecessary');
+    controller.WorksharingSyncMessage();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setDefaultTypeNotFoundForDuplicate when DuplicationDefaultTypeNotFound is called', () => {
+    const spy = jest.spyOn(worksharingService, 'setDefaultTypeNotFoundForDuplicate');
+    controller.DuplicationDefaultTypeNotFound();
+    expect(spy).toHaveBeenCalledWith(true);
   });
 });

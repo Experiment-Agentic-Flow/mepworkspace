@@ -6,15 +6,24 @@ import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { FamilyInformationItem } from '../models/family-information-model';
 import { SysQueStateService } from '../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { AddToSystemReturnCodes } from '../models/add-to-system-return-codes';
 
 export class AddFittingsReceiveController {
   constructor(private localStorageService: LocalStorageService, private sysqueStateService: SysQueStateService) {}
+
+  public AddToSystemResult(response: AddToSystemReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ADD_FITTING_INFO, response);
+  }
 
   public CableTrayFamilyInformationResult(response: FamilyInformationItem): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
   public ConduitFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public JunctionBoxFamilyInformationResult(response: FamilyInformationItem): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 

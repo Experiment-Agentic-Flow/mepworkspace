@@ -40,15 +40,18 @@ describe('SetProjectComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
-      imports: [RouterTestingModule, 
+      imports: [
+        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxPopupModule, ScrollingModule, FormsModule
+        DxPopupModule,
+        ScrollingModule,
+        FormsModule,
       ],
       providers: [
         { provide: ProjectsFacade, useValue: projectsFacade },
@@ -212,10 +215,15 @@ describe('SetProjectComponent', () => {
 
       createComponent();
 
+      component.selectedExistingProjectId = 'project-id-new';
+
       component.selectProject();
 
-      expect(projectsFacade.selectProject).toHaveBeenCalledWith(estimate.projectId);
-      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
+      expect(projectsFacade.selectProject).toHaveBeenCalledWith('project-id-new');
+      expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+        id: estimate.id,
+        projectId: 'project-id-new',
+      } as Estimate);
     });
   });
 
@@ -238,7 +246,10 @@ describe('SetProjectComponent', () => {
 
     projectStatusSubject.next(ProjectStatus.CreateProjectSuccess);
 
-    expect(estimatesFacade.editEstimate).toHaveBeenCalledWith(estimate);
+    expect(estimatesFacade.editEstimate).toHaveBeenCalledWith({
+      id: 'estimate-id',
+      projectId: 'selected-project-id',
+    } as Estimate);
   });
 
   it('should load the projects just one time', () => {

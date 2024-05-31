@@ -27,7 +27,8 @@
     },
     "selectProperties":{
       "title": "Select Properties",
-      "description": "Select the properties available from the previously selected item types to use in your takeoff. These properties will also be used to define your takeoff items. A maximum of <b>40 properties</b> can be selected."
+      "description": "Select the properties available from the previously selected item types to use in your takeoff. These properties will also be used to define your takeoff items. A maximum of <b>40 properties</b> can be selected.",
+      "search": "Search"
     },
     "toiBuilder": {
       "title": "TOI Builder",

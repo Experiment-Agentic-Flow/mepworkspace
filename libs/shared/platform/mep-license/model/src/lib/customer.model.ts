@@ -6,6 +6,7 @@ export interface Customer {
   expiration: string;
   sku: string;
   uuid: string;
+  productName: string;
   ebsAccountNumber?: string;
   licenseType?: LicenseType;
   feature?: string;
