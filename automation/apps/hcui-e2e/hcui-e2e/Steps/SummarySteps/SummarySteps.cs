@@ -44,6 +44,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
     private string quantity = "  10  ";
+    private int index = 1;
     private TradeServiceHelper _tradeServiceHelper;
 
     public SummarySteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper,
@@ -288,19 +289,19 @@ namespace hcui_e2e.Steps.SummarySteps
     [When(@"the estimator edits net price for the content search item")]
     public void WhenTheEstimatorEditsNetPriceForTheContentSearchItem()
     {
-      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, 19, false);
+      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, true);
     }
 
     [When(@"the estimator edits discount multiplier for the content search item")]
     public void WhenTheEstimatorEditsDiscountMultiplierForTheContentSearchItem()
     {
-      _summaryHelper.UpdateDiscountMultiplier(EditNetPrice.UpdatedDiscountMultiplier, 19, false);
+      _summaryHelper.UpdateDiscountMultiplier(EditNetPrice.UpdatedDiscountMultiplier, index, true);
     }
 
     [When(@"the estimator edits labor for the content search item")]
     public void WhenTheEstimatorEditsLaborForTheContentSearchItem()
     {
-      _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, 19, false);
+      _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, index, true);
     }
 
     [Then(@"the correct Summary grid data and footer Price shown after editing net price for a count based trade service item")]
