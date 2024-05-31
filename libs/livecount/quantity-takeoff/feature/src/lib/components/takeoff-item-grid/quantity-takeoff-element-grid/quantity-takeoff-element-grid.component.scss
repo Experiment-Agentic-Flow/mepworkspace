@@ -1,11 +1,10 @@
 @import 'trimbleThemes/core/colors-legacy.scss';
 @import 'trimbleThemes/theme.scss';
 
-.takeoff-item-element-container {
-  height: 100%;
-}
-
 :host #takeoff-item-element-container {
+  height: 400px;
+  overflow: hidden;
+
   ::ng-deep .dx-datagrid-headers {
     display: none;
   }

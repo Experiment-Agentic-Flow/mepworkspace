@@ -466,16 +466,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered = true;
     }
     //show loader on expand
-    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
-    //Takeoff Element Grid Data Fetch Call
-    this.gridConfig
-      .getDataSourceConfiguration(this.selectedEstimateId, rowData.id)
-      .load()
-      .then((data) => {
-        this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered = false;
-        this.takeoffItems.items().find((item) => item.id === rowData.id).elementsList = data;
-        this.mepGrid.dxGrid.instance.instance().endCustomLoading();
-      });
+    //this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 
   private updateTakeoffItemExpandedList(rowData: any, isExpanded: boolean) {
