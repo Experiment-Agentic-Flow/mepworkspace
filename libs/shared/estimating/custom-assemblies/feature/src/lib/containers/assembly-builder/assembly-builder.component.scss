@@ -1,4 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+
 :host ::ng-deep .assembly-builder-container {
   width: 100%;
   height: 100%;
@@ -8,10 +9,16 @@
     height: 35px;
   }
 
-  //use default cursor and don't underline text because the breadcrumb folders are not navigable.
+  //Fixed width to prevent overflowing over the buttons
+  .breadcrumbs {
+    width: calc(80%);
+  }
+
+  //use default cursor and don't underline text because the breadcrumb lists are not navigable.
   .breadcrumb-inactive {
     display: flex;
     cursor: default !important;
+
     a {
       &:hover {
         text-decoration: none !important;
@@ -19,8 +26,24 @@
     }
   }
 
+  .breadcrumb {
+
+    //Prevent overflowing only for the last breadcrumb
+    &:has(.breadcrumb-active) {
+      overflow: hidden;
+    }
+
+    &-active {
+      overflow: hidden; //Required for text-overflow: ellipsis to work
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+
   .breadcrumb-ellipsis-item:hover {
     cursor: default !important;
+
     a {
       text-decoration: none !important;
     }
@@ -42,11 +65,3 @@
 #closeAssemblyButton {
   margin: 0px 8px 8px 8px;
 }
-
-#webgl-viewer {
-  height: 100%;
-  width: 100%;
-  border-left: 1px solid $col_gray_2;
-}
-
-

@@ -6,12 +6,11 @@
 }
 
 #tree-view-container {
-  height: 385px;
   width: 300px;
   padding-left: 8px;
 }
 
 #file-list-container {
-  height: 385px;
-  width: 359px;
+  flex: 1;
+  margin-bottom: -1px;
 }

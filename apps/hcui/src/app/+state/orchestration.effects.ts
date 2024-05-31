@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -34,9 +33,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Guid } from 'guid-typescript';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -182,47 +179,6 @@ export class OrchestrationEffects {
     )
   );
 
-  createWbsForEstimates$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateWithWbs),
-      withLatestFrom(this.wbsFacade.customerForestId$),
-      map(([action, customerForestId ]) => {
-        const estimate = action.estimate;
-        estimate.id = action.estimate.id ?? Guid.create().toString();
-        var wbsFilter: WbsFilter = {
-          industry: action.estimate.industry,
-          region: action.estimate.region,
-          customerForestId: customerForestId,
-          estimateId: estimate.id
-        };
-
-        return WbsActions.saveWbsForEstimate({ wbsFilter: wbsFilter, estimate: estimate });
-      })
-    )
-  );
-
-  createEstimateWhenWbsWasCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.saveWbsForEstimateSuccess),
-      map((action) => {
-        const newEstimate = action.estimate;
-        newEstimate.id = action.estimate.id;
-        newEstimate.workBreakdownTreeList = action.wbsEstimateTrees;
-
-        return EstimateActions.createEstimate({ estimate: newEstimate });
-      }
-    )
-  ));
-
-  failedEstimateWithWbsCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.saveWbsForEstimateError),
-      map((action) => {
-        return HcuiEstimateActions.failedEstimateWithWbsCreation();
-      })
-    )
-  );
-
   clearDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.clearSelectedEstimate),
@@ -265,17 +221,15 @@ export class OrchestrationEffects {
   createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$, this.licenseFacade.featureEstimateLevelWBS$),
-      filter(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => pendingEstimateMode === PendingEstimateMode.Create),
-      mergeMap(([action, pendingEstimate, pendingEstimateMode, featureEstimateLevelWBS]) => {
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([action, pendingEstimate, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
+      mergeMap(([action, pendingEstimate, pendingEstimateMode]) => {
         const newPendingEstimate = { ...pendingEstimate };
         newPendingEstimate.projectId = action.payload.id;
         pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          featureEstimateLevelWBS ?
-            HcuiEstimateActions.createEstimateWithWbs({ estimate: pendingEstimate })
-            : EstimateActions.createEstimate({ estimate: pendingEstimate })
+          EstimateActions.createEstimate({ estimate: pendingEstimate })
         ];
       })
     )
@@ -297,19 +251,6 @@ export class OrchestrationEffects {
         });
       })
     )
-  );
-
-  getRootFoldersFailure$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActions.getRootFoldersFailure, AssembliesActions.getRootFoldersEmpty),
-        map((_) => {
-          const error = this.translocoService.translate('takeoff.assemblyLibraryUnavailable');
-          this.toastService.error('', 'toastError', 5000, [error]);
-          this.router.navigate([this.router.url]);
-        })
-      ),
-    { dispatch: false }
   );
 
   createEstimateJobSuccess$ = createEffect(() =>

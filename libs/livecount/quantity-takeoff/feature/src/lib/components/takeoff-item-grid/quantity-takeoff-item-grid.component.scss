@@ -18,6 +18,15 @@
       padding: 0;
     }
   }
+
+  .dx-datagrid tr.dx-master-detail-row > td.dx-master-detail-cell {
+    padding-left: 28px !important;
+    padding-top: 0px;
+    padding-right: 0px;
+    padding-bottom: 0px;
+    border: none;
+    width: inherit !important;
+  }
 }
 
 :host ::ng-deep .ng-select.ng-select-single .ng-select-container {
@@ -49,4 +58,6 @@
   }
 }
 
-
+.highlight-text {
+  font-weight: 700;
+}

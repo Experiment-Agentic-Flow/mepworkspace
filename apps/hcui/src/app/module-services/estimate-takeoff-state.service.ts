@@ -19,7 +19,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -97,6 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
+  isTypicalsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -112,7 +112,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
-    private assembliesFacade: AssembliesFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
@@ -130,7 +129,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
               providers
                 .filter(
                   (provider) =>
-                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies
+                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
                 )
                 .map((provider) => provider.contentSearchConfig)
             )
@@ -146,7 +145,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
           return this.contentProviderFactory.contentProviders$.pipe(
             map((providers) =>
               providers
-                .filter((provider) => provider.providerKey !== Catalog.Assemblies)
+                .filter((provider) => provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary)
                 .map((provider) => provider.contentSearchConfig)
             )
           );
@@ -223,26 +222,19 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
 
     this.isAssembliesTakeoffEnabled$ = combineLatest([
-      this.assembliesFacade.isRootFoldersLoaded$,
       this.estimatesFacade.selectedEstimateIndustry$,
       this.applicationSettingsFacade.applicationSettings$,
       this.licenseFacade.isNALicenseFlag$,
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      map(([isRootFoldersLoaded, estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
-        if (isRootFoldersLoaded) {
-          return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            environment.workbenchRegionsIndustries,
-            applicationSettings.region,
-            [estimateIndustry]
-          );
-        }
-        return (
-          (isNALicense && estimateIndustry === DiscriminatorIndustry.Electrical) ||
-          (isUkLicense &&
-            (estimateIndustry === DiscriminatorIndustry.Electrical ||
-              estimateIndustry === DiscriminatorIndustry.Mechanical))
+      // TODOSS - according to the conversations with David (PM) we should always have assemblies takeoff enabled
+      // check if this can be removed completely or replaced with an actual licence check.
+      map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
+        return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
+          environment.workbenchRegionsIndustries,
+          applicationSettings.region,
+          [estimateIndustry]
         );
       })
     );
@@ -275,6 +267,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
 
     this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
+
+    this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }
 
   getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {

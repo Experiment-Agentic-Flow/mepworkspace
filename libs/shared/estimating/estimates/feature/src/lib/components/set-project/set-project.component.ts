@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
+import cloneDeep from 'lodash/cloneDeep';
 import { Subject } from 'rxjs';
 import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
 
@@ -31,7 +32,7 @@ export class SetProjectComponent implements OnDestroy {
     });
 
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
-      this.selectedEstimate = estimate;
+      this.selectedEstimate = cloneDeep(estimate);
     });
 
     this.projectsFacade.projectStatus$

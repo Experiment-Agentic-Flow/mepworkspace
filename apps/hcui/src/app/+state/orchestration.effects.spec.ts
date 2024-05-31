@@ -32,8 +32,6 @@ import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Orchestration effects', () => {
@@ -191,123 +189,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: ProjectsActions.selectProject('test'),
           b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
-        })
-      );
-    });
-    it('should dispatch actions to selectProject and createEstimateWithWbs when createProjectFromEstimateCreationSuccess is dispatched and featureEstimateLevelWBS', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
-      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(true);
-
-      actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('(ab)', {
-          a: ProjectsActions.selectProject('test'),
-          b: HcuiEstimateActions.createEstimateWithWbs({ estimate: <any>{ projectId: 'test' } }),
-        })
-      );
-    });
-  });
-
-  describe('createWbsForEstimates$', () => {
-    it('should dispatch a saveWbsForEstimate action when createEstimateWithWbs is dispatched', () => {
-      const CUSTOMER_FOREST_ID = 'customerForestId';
-      const ESTIMATE_ID = 'estimateId';
-      const wbsFacade = TestBed.inject(WbsFacade);
-      wbsFacade.customerForestId$ = of(CUSTOMER_FOREST_ID);
-
-      actions$ = hot('a', {
-        a: HcuiEstimateActions.createEstimateWithWbs({
-          estimate: {
-            id: ESTIMATE_ID,
-            region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
-          } as HcuiEstimateViewModel,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createWbsForEstimates$).toBeObservable(
-        hot('a', {
-          a: WbsActions.saveWbsForEstimate({
-            wbsFilter: {
-              industry: DiscriminatorIndustry.Electrical,
-              region: 'US',
-              customerForestId: CUSTOMER_FOREST_ID,
-              estimateId: ESTIMATE_ID,
-            },
-            estimate: <any>{
-              id: ESTIMATE_ID,
-              region: 'US',
-              industry: DiscriminatorIndustry.Electrical,
-            },
-          }),
-        })
-      );
-    });
-
-    it('should dispatch a createEstimate action when saveWbsForEstimateSuccess is dispatched', () => {
-      actions$ = hot('a', {
-        a: WbsActions.saveWbsForEstimateSuccess({
-          wbsEstimateTrees: <WorkBreakdownTree[]>[
-            {
-              id: 'treeId',
-              name: 'treeName',
-              color: 'red',
-              description: 'estimateId',
-            },
-          ],
-          estimate: <HcuiEstimateViewModel>{
-            id: 'estimateId',
-            industry: DiscriminatorIndustry.Electrical,
-            region: 'US',
-            workBreakdownTreeList: [],
-          },
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createEstimateWhenWbsWasCreated$).toBeObservable(
-        hot('a', {
-          a: EstimateActions.createEstimate({
-            estimate: <any>{
-              id: 'estimateId',
-              industry: DiscriminatorIndustry.Electrical,
-              region: 'US',
-              workBreakdownTreeList: [
-                {
-                  id: 'treeId',
-                  name: 'treeName',
-                  color: 'red',
-                  description: 'estimateId',
-                },
-              ],
-            },
-          }),
-        })
-      );
-    });
-
-    it('should dispatch a failedEstimateWithWbsCreation action when saveWbsForEstimateError is dispatched', () => {
-      actions$ = hot('a', {
-        a: WbsActions.saveWbsForEstimateError(),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.failedEstimateWithWbsCreation$).toBeObservable(
-        hot('a', {
-          a: HcuiEstimateActions.failedEstimateWithWbsCreation(),
         })
       );
     });
@@ -753,32 +634,6 @@ describe('Orchestration effects', () => {
     const effect = TestBed.inject(OrchestrationEffects);
 
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
-  });
-
-  describe('getRootFoldersFailure$', () => {
-    [AssembliesActions.getRootFoldersFailure({ error: 'error' }), AssembliesActions.getRootFoldersEmpty()].forEach(
-      (action) => {
-        it('should call the toastService error', () => {
-          const router = TestBed.inject(Router);
-          spyOn(router, 'navigate');
-          actions$ = hot('-a', {
-            a: action,
-          });
-          const toastService = TestBed.inject(ToastService);
-          spyOn(toastService, 'error');
-
-          const effect = TestBed.inject(OrchestrationEffects);
-
-          effect.getRootFoldersFailure$.subscribe();
-          getTestScheduler().flush();
-
-          expect(toastService.error).toHaveBeenCalledWith('', 'toastError', 5000, [
-            'takeoff.assemblyLibraryUnavailable',
-          ]);
-          expect(router.navigate).toHaveBeenCalledWith(['current url']);
-        });
-      }
-    );
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},

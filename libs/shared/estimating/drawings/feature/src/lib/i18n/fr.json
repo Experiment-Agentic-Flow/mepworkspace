@@ -57,6 +57,18 @@
       "feet": "Pieds"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawings": "Pour versionner des dessins",
+    "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
+    "drawingName": "Nom de dessin",
+    "versionText": "Version",
+    "uploaded": "Téléchargé",
+    "drawingsSelected": "<strong>{{ count }}</strong> dessins sélectionnés",
+    "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
+    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
+    "cancel": "Annuler",
+    "continue": "Continuer"
+  },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
     "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
@@ -70,9 +82,10 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
-    "showPreviousVersions": "Afficher les versions précédentes",    
-    "hidePreviousVersions": "Masquer les versions précédentes",     
+    "showPreviousVersions": "Afficher les versions précédentes",
+    "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
+    "hideAddedDrawings": "Masquer les dessins ajoutés",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",
     "addFromFile": "Gestionnaire de documents",
@@ -161,5 +174,12 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Exécuter l'IA",
+    "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
+    "runAIProcesses": "Exécuter des processus d'IA",
+    "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
+    "receptacleRecognition": "Reconnaissance des prises"
   }
 }

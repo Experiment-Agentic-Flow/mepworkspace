@@ -36,10 +36,10 @@ export enum AddFamilyInformationTypeDialog {
     CableTrayDialog = 1,
     FieldFabDialog = 2,
     UserCustomContentDialog = 3,
-    AddHandAndMachineBendFamilyInformationDialog = 4,
-    KickAddHandAndMachineBendFamilyInformationDialog = 5,
-    AddJunctionBoxFamilyInformationDialog = 6,
-    AddDeviceEquipmentFamilyInformationDialog = 7,
+    HandAndMachineBendFamilyInformationDialog = 4,
+    KickHandAndMachineBendFamilyInformationDialog = 5,
+    JunctionBoxFamilyInformationDialog = 6,
+    DeviceEquipmentFamilyInformationDialog = 7,
     HangerSpecificationDialog = 8
 
 }
@@ -72,6 +72,8 @@ export interface AddFamilyInformationData
     Material: string;
     PanelCircuitChecked: boolean;
     IsEquipment: boolean;
+    JBoxType: string;
+    Manufacturer: string;
 }
 
 export interface ServiceType {
@@ -92,7 +94,7 @@ export enum AddFamilyInformationReturnCodes {
 }
 
 //Conectors data structure
-export class connectorDescription{
+export interface connectorDescription{
     connector: string;
     connectsTo: string;
     notation: number;
