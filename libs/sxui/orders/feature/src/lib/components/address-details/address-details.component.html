@@ -9,7 +9,7 @@
             <div class="delivery-method-label">{{ t('deliveryMethod') }}</div>
             <mat-radio-group formControlName="deliveryMethod">
               <mat-radio-button class="address-details-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
-                <span [id]="method">{{ t(method) }}</span>
+                <span [id]="method.toLowerCase()" [attr.data-test-assign-delivery-select-item]="method">{{ t(method.toLowerCase()) }}</span>
               </mat-radio-button>
             </mat-radio-group>
           </div>
