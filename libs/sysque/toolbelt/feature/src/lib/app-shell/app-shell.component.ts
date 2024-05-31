@@ -12,7 +12,7 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { ToolGroup } from '../models/tool-item-group';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
@@ -31,6 +31,7 @@ import { SystemPanelFrameComponent } from '../components/system-panel-frame/syst
 import { PastedItemsInfo } from '../models/pasted-items-info';
 import { Item } from '../../../../data-access/src/lib/domain/item';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -78,15 +79,31 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#endregion
 
+  //#region Worksharing members
+
+  public isWorksharingSyncNecessary = false;
+  public isDuplicateTypeNotFound = false;
+  public isWorksharingSyncInProgress = false;
+  public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
+  public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
+  public worksharingDialogTitle = '';
+  public worksharingDialogBody = '';
+  private readonly closed$ = new Subject<void>();
+  
+  //#endregion
+
   constructor(
     @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
     public copyPasteService: SysQueCopyPasteService,
+    private worksharingService: WorksharingService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
 
   public ngOnDestroy(): void {
     window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   public ngOnInit(): void {
@@ -98,6 +115,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.selectSysquePopup$.subscribe((comp: SysquePopupConfig) => this.resolvePopupVisibility(comp));
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
+
+    this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isWorksharingSyncInProgress = value;
+      this.cd.detectChanges();
+    });
+    this.worksharingService.worksharingSyncNecessary$.pipe(takeUntil(this.closed$)).subscribe((value) => this.setWorksharingSyncNecessary(value));
+    this.worksharingService.defaultTypeNotFoundForDuplicate$.pipe(takeUntil(this.closed$)).subscribe((value) =>
+      this.setDefaultTypeNotFoundForDuplicate(value)
+    );
   }
 
   public ngAfterViewInit(): void {
@@ -286,6 +312,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.alertMessage = '';
   }
 
+  public okClickDuplicate(): void {
+    this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
+  }
+
+  public okClickWorksharingSync(): void {
+    this.worksharingService.setWorksharingSyncNecessary(false);
+  }
+
   public handleStorageEvent(event: StorageEvent): void {
     this.msgPopupVisible = false;
     if (JSON.parse(event.newValue) === '') {
@@ -401,4 +435,30 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   //#endregion
+
+  private setWorksharingSyncNecessary(value: boolean): void {
+    if (value === true) {
+      this.worksharingDialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
+      this.worksharingDialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
+    } else if (value === false){
+      this.worksharingDialogTitle = '';
+      this.worksharingDialogBody = '';
+    }
+
+    this.isWorksharingSyncNecessary = value;
+    this.cd.detectChanges();
+  }
+
+  private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
+    if (value === true) {
+      this.worksharingDialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
+      this.worksharingDialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
+    } else if (value === false){
+      this.worksharingDialogTitle = '';
+      this.worksharingDialogBody = '';
+    }
+
+    this.isDuplicateTypeNotFound = value;
+    this.cd.detectChanges();
+  }
 }
