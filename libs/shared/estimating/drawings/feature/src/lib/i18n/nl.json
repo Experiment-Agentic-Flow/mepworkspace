@@ -174,5 +174,12 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "AI uitvoeren",
+    "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
+    "runAIProcesses": "AI-processen uitvoeren",
+    "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
+    "receptacleRecognition": "Wandcontactdozen herkenning"
   }
 }
