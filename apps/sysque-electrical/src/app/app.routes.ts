@@ -26,6 +26,7 @@ import { NoAccessComponent } from '../../../../libs/sysque/toolbelt/feature/src/
 import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data';
 import { ImportSystemsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/import-systems/import-systems.component';
 import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values/assign-project-parameter-values.component';
+import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
 
 export const appRoutes: Route[] = [
   {
@@ -280,6 +281,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values'
       ).then((m) => m.AssignProjectParameterValuesModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/add-new-project-parameter',
+    component: AddProjectParameterComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter'
+      ).then((m) => m.AddProjectParameterModule),
     canActivate: [AuthGuard],
   },
   {
