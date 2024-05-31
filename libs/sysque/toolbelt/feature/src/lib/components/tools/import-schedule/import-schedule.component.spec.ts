@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportScheduleComponent } from './import-schedule.component';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -25,7 +24,7 @@ describe('ImportScheduleComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
-      imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
+      imports: [DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [{ provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }],
     }).compileComponents();
   });

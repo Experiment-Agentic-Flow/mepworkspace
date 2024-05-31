@@ -58,14 +58,14 @@
     }
   },
   "batchDrawingVersioning": {
-    "versionDrawing": "Version Drawings",
-    "selectThe": "Select the ",
-    "currentDrawingVersions": "current drawing versions",
-    "beReplaced": " that will be replaced.",
+    "versionDrawings": "Version Drawings",
+    "selectInstructions": "Select the <strong>current drawing versions</strong> that will be replaced.",
+    "linkInstructions": "Link the current versions with the new versions. All drawings left unlinked will not be versioned.",
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "drawings selected",
+    "drawingsSelected": "{{ count }} drawings selected",
+    "copyAnnotationsButton": "Copy Annotations to New Versions",
     "cancel": "Cancel",
     "continue": "Continue"
   },
@@ -174,5 +174,12 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Run AI",
+    "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
+    "runAIProcesses": "Run AI Processes",
+    "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
+    "receptacleRecognition": "Receptacle recognition"
   }
 }
