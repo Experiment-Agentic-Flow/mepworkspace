@@ -8,10 +8,10 @@ import { ProjectDataService } from './project-data-service';
 import {
   ParamSize,
   Parameters,
-} from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
-import { ParamCategory } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-category';
-import { ProjectParameterDataItems } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-items';
-import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-data-params-info';
+} from '../../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
+import { ProjectParameterDataItems } from '../../../../feature/src/lib/models/add-project-parameter-items';
+import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
 
 const paramList: Parameters = {
   parameters: [
