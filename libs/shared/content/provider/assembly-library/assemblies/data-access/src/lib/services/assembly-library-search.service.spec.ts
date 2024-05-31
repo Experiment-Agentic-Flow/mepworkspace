@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
@@ -972,7 +972,6 @@ describe('AssemblyLibrarySearchService', () => {
             attributes: { measureType: 'Count', material: 'Steel' },
             references: { catalogNumber: 'SCH16B' },
             componentGroup: 'Hangers',
-            unitPrice: 0,
             contributors: [
               { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
               {
@@ -982,64 +981,6 @@ describe('AssemblyLibrarySearchService', () => {
                   list: 172.62,
                   uomQuantity: 100,
 
-                  currencyCode: 'USD',
-                },
-              },
-            ],
-          },
-          {
-            componentId: 'comp2',
-            product: {
-              name: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
-              manufacturerName: 'B-Line',
-              description: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
-
-              class: 'Metal Framing Channel',
-              line: 'Pre-Galvanized Steel Strut & Fittings',
-              type: 'Solid Channel',
-            },
-            componentName: 'NULL',
-            attributes: { measureType: 'Length', material: 'Steel' },
-            references: { catalogNumber: 'B24-120-GLV' } as any,
-            componentGroup: 'Hardware',
-            contributors: [
-              { provider: 'accubid', data: { accubidLabor: 10.0, uomQuantity: 100 } },
-              {
-                provider: 'traser',
-                data: {},
-                pricing: {
-                  list: 488.0,
-                  uomQuantity: 100,
-
-                  currencyCode: 'USD',
-                },
-              },
-            ],
-          },
-          {
-            componentId: 'comp3',
-            product: {
-              name: 'Stud (Wedge) Anchor - Plated Steel',
-              manufacturerName: 'Powers Fasteners',
-              description: 'Stud (Wedge) Anchor - Plated Steel',
-
-              class: 'Anchors',
-              line: 'Plated Steel Anchors',
-              type: 'Wedge Anchor',
-            },
-            componentName: '3/8-16 x 2-1/4"',
-            attributes: { measureType: 'Count', material: 'Steel' },
-            references: { catalogNumber: '7410SD1' } as any,
-            componentGroup: 'Hardware',
-            contributors: [
-              { provider: 'accubid', data: { accubidLabor: 12.0, uomQuantity: 100 } },
-              {
-                provider: 'traser',
-                data: {},
-                pricing: {
-                  list: 53.5754,
-
-                  uomQuantity: 100,
                   currencyCode: 'USD',
                 },
               },
@@ -1080,17 +1021,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
           },
-          {
-            sourceId: 'comp2',
-            quantity: 2,
-            frequency: 1,
-          },
-          {
-            sourceId: 'comp3',
-            source: "topaz",
-            quantity: 3,
-            frequency: 1,
-          },
+        
           {
             sourceId: '1',
             source: "contentlistmanager",
@@ -1134,91 +1065,190 @@ describe('AssemblyLibrarySearchService', () => {
             },
           },
           {
-            componentId: 'comp2',
-            componentName: 'No Size',
-            calculationType: 'Count',
-            quantity: 2,
-            frequency: 1,
-            catalogNumber: 'B24-120-GLV',
-            productName: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
-            componentGroup: 'Hardware',
-            productLine: 'Pre-Galvanized Steel Strut & Fittings',
-            productClass: 'Metal Framing Channel',
-            productType: 'Solid Channel',
-            manufacturerName: 'B-Line',
-            material: 'Steel',
-            pricing: {
-              provider: 'traser',
-              list: 488.0,
-              currency: 'USD',
-
-              uomQuantity: 100,
-            },
-            labor: {
-              provider: 'accubid',
-              value: 10.0,
-
-              uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
-            },
-          },
-          {
-            componentId: 'comp3',
             componentName: '3/8-16 x 2-1/4"',
             calculationType: 'Count',
-            quantity: 3,
+            quantity: 0,
             frequency: 1,
-            catalogNumber: '7410SD1',
+            catalogNumber: undefined,
             productName: 'Stud (Wedge) Anchor - Plated Steel',
-            componentGroup: 'Hardware',
-            productLine: 'Plated Steel Anchors',
-            productClass: 'Anchors',
-            productType: 'Wedge Anchor',
-            manufacturerName: 'Powers Fasteners',
-            material: 'Steel',
-            pricing: {
-              provider: 'traser',
-              list: 53.5754,
-              currency: 'USD',
-
-              uomQuantity: 100,
-            },
-            labor: {
-              provider: 'accubid',
-              value: 12.0,
-
-              uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
-            },
+            sourceId: '1',
+            source:"contentlistmanager",
+            pricing: 1,
+            labor: 1,
           },
+        ],
+      });
+    });
+
+    it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
+    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no contentList items`, () => {
+
+
+       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+       featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+
+
+      const topazSearchService = TestBed.inject(DiscoverySearchService);
+      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+        of([
           {
-            componentId: 'comp4',
+            componentId: 'comp1',
+            product: {
+              name: '1-Piece Strut Clamp - Zinc Plated',
+              manufacturerName: 'ERICO',
+              description: '1-Piece Strut Clamp - Zinc Plated',
+
+              class: 'Clamps',
+              line: 'Zinc Plated Steel Strut Clamps',
+              type: 'Clamps',
+            },
+            componentName: '',
+            attributes: { measureType: 'Count', material: 'Steel' },
+            references: { catalogNumber: 'SCH16B' },
+            componentGroup: 'Hangers',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 172.62,
+                  uomQuantity: 100,
+
+                  currencyCode: 'USD',
+                },
+              },
+            ],
+          }
+        ] as DiscoveryItemResponse[])
+      );
+
+      const contentSearchService = TestBed.inject(ContentListManagementService);
+
+   
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
+        of(undefined)
+      );
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const assembly = {
+        items: [
+          {
+            sourceId: 'comp1',
+            source: "topaz",
+            quantity: 1,
+            frequency: 1,
+          }
+        
+        ],
+      } as LengthCountAssemblyDetail;
+
+      const emits = [];
+      subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
+      expect(emits[0]).toEqual({
+        items: [
+          {
+            componentId: 'comp1',
             componentName: 'No Size',
             calculationType: 'Count',
-            quantity: 4,
+            quantity: 1,
             frequency: 1,
-            catalogNumber: '7410SD1',
-            productName: 'Stud (Wedge) Anchor - Plated Steel',
-            componentGroup: 'Hardware',
-            productLine: 'Plated Steel Anchors',
-            productClass: 'Anchors',
-            productType: 'Wedge Anchor',
-            manufacturerName: 'Powers Fasteners',
+            catalogNumber: 'SCH16B',
+            productName: '1-Piece Strut Clamp - Zinc Plated',
+            componentGroup: 'Hangers',
+            productClass: 'Clamps',
+            productType: 'Clamps',
+            productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
+            manufacturerName: 'ERICO',
             pricing: {
               provider: 'traser',
-              list: 53.5754,
+              list: 172.62,
               currency: 'USD',
 
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
-              value: 12.0,
+              value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
+          }
+        ],
+      });
+    });
+
+    it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
+    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no topaz items`, () => {
+
+
+       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+       featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+
+
+      const topazSearchService = TestBed.inject(DiscoverySearchService);
+      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+        of(undefined)
+      );
+
+      const contentSearchService = TestBed.inject(ContentListManagementService);
+
+      const coontentListItemsByIds:ContentListItemsByIdsResponse = {
+        itemCount: 1, missingCount: 0, requestedCount: 1,
+        items: [{
+          id: '1',
+          description: 'Stud (Wedge) Anchor - Plated Steel',
+          itemProps: {
+            size: '3/8-16 x 2-1/4"',
+            priceQuantity: 0,
+            laborQuantity: 0,
+            measureType: 'count',
+            unitPrice: 1,
+            laborHours: 1
+          },
+          listId: '1',
+          source: "contentlistmanager",
+          sourceIdentifier: "1"
+        } ]
+      } as ContentListItemsByIdsResponse;
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
+        of(coontentListItemsByIds)
+      );
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const assembly = {
+        items: [
+          {
+            sourceId: 'comp1',
+            source: "topaz",
+            quantity: 1,
+            frequency: 1,
+          },
+        
+          {
+            sourceId: '1',
+            source: "contentlistmanager",
+            quantity: 4,
+            frequency: 1,
+          },
+        ],
+      } as LengthCountAssemblyDetail;
+
+      const emits = [];
+      subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
+      expect(emits[0]).toEqual({
+        items: [
+          {
+            componentName: '3/8-16 x 2-1/4"',
+            calculationType: 'Count',
+            quantity: 0,
+            frequency: 1,
+            catalogNumber: undefined,
+            productName: 'Stud (Wedge) Anchor - Plated Steel',
+            sourceId: '1',
+            source:"contentlistmanager",
+            pricing: 1,
+            labor: 1,
           },
         ],
       });

@@ -148,21 +148,20 @@ export class AssemblyLibrarySearchService {
       const itemsListContentListIds = itemsListContentList.map((item) => item.sourceId);
 
       var topazObs = this.discoverySearchService.getMultipleItemsDetails(itemListTopazIds).pipe(
-        map((items) => {
-          return this.mapTopazItemDetailsToAssemblyComponents(items, itemsListTopaz);
+        map((topazItemsResponse) => {
+          if (!topazItemsResponse || topazItemsResponse.length === 0) {
+            return [];
+          }
+          return this.mapTopazItemDetailsToAssemblyComponents(topazItemsResponse, itemsListTopaz);
         })
       );
 
       let contentListObs = this.contentListManagerService.getItemsByIds(itemsListContentListIds).pipe(
         map((itemsResponse) => {
-
           if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount) {
             return [];
           }
-          console.log("first"+itemsResponse);
-          console.log("second"+itemsResponse.items[0]);
-          let mappedItems = this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, itemsListContentList);
-          return mappedItems;
+          return this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, itemsListContentList);
         }));
       return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
         assembly.items = [...topazItems, ...contentListItems];
@@ -223,8 +222,6 @@ export class AssemblyLibrarySearchService {
       productName: contentListItem.description,
       pricing: contentListItem.itemProps.unitPrice,
       labor: contentListItem.itemProps.laborHours,
-      
-
       //TODO: Ask if catalog should be set here or not 
     }
   }

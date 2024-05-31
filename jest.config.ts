@@ -3,7 +3,7 @@ export default {
   //projects: getJestProjects(),
   preset: 'jest-preset-angular',
   automock: false,
-  testMatch: ['**/assembly-library-search.service.spec.ts'],
+  testMatch:  ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
   coverageThreshold: {
