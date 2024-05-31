@@ -84,6 +84,7 @@
     },
 
     "cpc" : {
+        "headerLabel": "CPC",
         "separateConductor": "Separate Conductor",
         "sheathedConductor": "Sheath",
         "armouredConductor": "Armoured",
@@ -91,6 +92,10 @@
         "earthConductor": "Earth Conductor",
         "metallicConduitConductor": "Metallic Conduit Conductor",
         "metallicTrunkingConductor": "Metallic Trunking Conductor",
-        "size": "Size"
+        "size": "Size",
+        "errors":{
+            "intSepBothChecked": "Separate or Integral Cpc conductor cannot be selected together.",
+            "atleastOneCpc": "Atleast one Cpc should be selected."
+        }
     }
 }
