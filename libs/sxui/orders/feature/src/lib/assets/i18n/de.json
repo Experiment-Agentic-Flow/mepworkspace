@@ -36,6 +36,7 @@
   "addNote": "Add note",
   "hideNote": "Hide note",
   "showNote": "Show note",
+  "addAddress": "Add Address",
   "save": "Speichern",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",

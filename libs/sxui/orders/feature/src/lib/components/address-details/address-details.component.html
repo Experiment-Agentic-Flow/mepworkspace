@@ -73,7 +73,7 @@
         </div>
 
         <div class="notes-wrapper">
-          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="!order.internalNotes && !internalNotesVisible" (click)="showNotes()">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="!order.internalNotes && !internalNotesVisible" (click)="changeInternalNotesVisibility()">
             <i class="ticons ticons-add small-icon"></i>
             <span>{{t('addNote')}}</span>
           </button>
@@ -187,6 +187,10 @@
               </mat-radio-button>
             </div>
           </mat-radio-group>
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-address-button">
+            <i class="ticons ticons-add small-icon"></i>
+            <span>{{t('addAddress')}}</span>
+          </button>
         </div>
         <div class="billing-address">
           <div id="billingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isBillingAddressMissing()">{{ t('billingAddress') }}</div>
