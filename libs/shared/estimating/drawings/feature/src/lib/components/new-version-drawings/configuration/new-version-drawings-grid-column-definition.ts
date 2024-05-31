@@ -49,8 +49,4 @@ export class NewVersionDrawingsGridColumnDefinition {
     // Determines whether two strings are equivalent in the current locale
     return value1.localeCompare(value2, undefined, { numeric: true, sensitivity: 'base' });
   }
-
-  formatVersionText(versionNumber: number): string {
-    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
-  }
 }
