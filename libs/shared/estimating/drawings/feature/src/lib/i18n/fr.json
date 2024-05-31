@@ -63,7 +63,7 @@
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
-    "drawingsSelected": "dessins sélectionnés",
+    "drawingsSelected": "<strong>{{ count }}</strong> dessins sélectionnés",
     "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
     "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
     "cancel": "Annuler",
