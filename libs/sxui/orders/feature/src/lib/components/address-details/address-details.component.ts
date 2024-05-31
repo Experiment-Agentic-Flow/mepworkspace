@@ -1,12 +1,14 @@
-import { Component, Input, OnInit, ViewChild } from "@angular/core";
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
-import { OrderResponse } from "@hcworkspace/sxui/orders/model";
-import { Observable, of } from "rxjs";
+import { Component, EventEmitter, Input, OnInit, ViewChild } from "@angular/core";
+import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
+import { Observable, of, Subject } from "rxjs";
 import { Contact } from "@hcworkspace/shared/platform/mep-contacts/model";
-import { filter, map } from "rxjs/operators";
+import { filter, map, takeUntil } from "rxjs/operators";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contacts-ui";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
+import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
+import isEqual from 'lodash.isequal';
 
 @Component({
   selector: 'mep-address-details',
@@ -25,6 +27,12 @@ export class AddressDetailsComponent implements OnInit {
   allContacts$: Observable<Partial<Contact>[]>;
   INTERNAL_NOTES_MAX_LENGTH = 500;
   internalNotesVisible: boolean = false;
+  sameAddressIsCheck: boolean;
+  sameAddressEvent: EventEmitter<boolean> = new EventEmitter<boolean>();
+  isChecked: boolean;
+  isOrderReadonly = false;
+  isQuote = false;
+  private unsubscribe$ = new Subject<void>();
   @Input() order: OrderResponse;
   @Input() erpJobCode: string;
   @Input() vendorCode: string;
@@ -34,27 +42,35 @@ export class AddressDetailsComponent implements OnInit {
   get contactEmailsControl() {
     return this.addressForm?.get('contactEmails');
   }
+
   get requiredByDateControl() {
     return this.addressForm?.get('requiredByDate');
   }
+
   get glCodeControl() {
     return this.addressForm?.get('glCode');
   }
+
   get internalNotesControl() {
     return this.addressForm?.get('internalNotes');
   }
+
   get statusControl() {
     return this.addressForm?.get('status');
   }
+
   get supplierControl() {
     return this.addressForm?.get('supplier');
   }
+
   get deliveryMethodControl() {
     return this.addressForm?.get('deliveryMethod');
   }
+
   get shippingAddressControl() {
     return this.addressForm?.get('shippingAddress');
   }
+
   get billingAddressControl() {
     return this.addressForm?.get('billingAddress');
   }
@@ -78,6 +94,92 @@ export class AddressDetailsComponent implements OnInit {
         email: contact.email
       })) : [])
     );
+
+    this.sameAddressEvent.subscribe((event: boolean) => {
+      event
+        ? this.shippingAddressControl?.patchValue(this.billingAddressControl?.value)
+        : this.shippingAddressControl?.patchValue(null);
+    });
+
+    this.ordersFacade.order$
+      .pipe(
+        filter(order => !!order),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(order => {
+        this.checkOrderRequiredByDate(this.order);
+
+        this.addressesAreEqual();
+
+        this.isOrderReadonly =
+          this.order.isDigital &&
+          (this.order.status.value === OrderStatusEnum.Submitted ||
+            this.order.status.value === OrderStatusEnum.Resubmitted ||
+            this.order.status.value === OrderStatusEnum.ChangesPending
+          );
+
+        this.disableOrderFields();
+
+        this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
+        this.addressForm.patchValue(
+          {
+            contactEmails: this.order.contactEmails,
+            requiredByDate: this.order.requiredByDate,
+            internalNotes: this.order.internalNotes,
+            glCode: this.order.erpSync.glCode,
+            supplier: this.order.supplierName,
+            deliveryMethod: this.order.deliveryMethod
+          },
+          {emitEvent: false}
+        );
+
+        if (this.order.internalNotes) {
+          this.internalNotesVisible = true;
+        }
+
+      });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
+
+  private disableOrderFields() {
+    if (this.isOrderReadonly) {
+      this.requiredByDateControl.disable();
+      this.glCodeControl.disable();
+      this.internalNotesControl.disable();
+      this.supplierControl.disable();
+      this.deliveryMethodControl.disable();
+    }
+  }
+
+  // the requiredByDate comes with a min value from the server
+  // we don't want to display that so we change the value to null
+  private checkOrderRequiredByDate(order: OrderResponse) {
+    if (order.requiredByDate != null) {
+      const orderDate = new Date(this.order.requiredByDate).toISOString();
+      const minDate = new Date('0001-01-01T00:00:00Z').toISOString();
+
+      if (orderDate === minDate) {
+        order.requiredByDate = null;
+      }
+    }
+  }
+
+  addressesAreEqual() {
+    let isBillingEpmty = this.addressIsEmpty(this.order.billing);
+    let isDeliveryEmpty = this.addressIsEmpty(this.order.delivery);
+
+    this.isChecked = isBillingEpmty && isDeliveryEmpty ? false : isEqual(this.order.billing, this.order.delivery);
+  }
+
+  private addressIsEmpty(civicAddress: CivicAddress): boolean {
+    return this.allPropertiesAreNullOrEmpty(civicAddress);
+  }
+
+  private allPropertiesAreNullOrEmpty(obj: CivicAddress): boolean {
+    return Object.values(obj).every((val) => val === '' || val === null || val === undefined);
   }
 
   setupAddressForm() {
@@ -96,7 +198,7 @@ export class AddressDetailsComponent implements OnInit {
   requiredValidator(control: AbstractControl) {
     const value = control?.value;
     const isEmpty = !value || (typeof value === 'string' && value.trim() === '');
-    return isEmpty ? { required: true } : null;
+    return isEmpty ? {required: true} : null;
   }
 
   requiredDateValidator(control: AbstractControl) {
@@ -186,8 +288,13 @@ export class AddressDetailsComponent implements OnInit {
     return '--';
   }
 
-  showNotes() {
+  changeInternalNotesVisibility() {
     this.internalNotesVisible = !this.internalNotesVisible;
+  }
+
+  onSameAddressCheckChange(event: { value: boolean }) {
+    this.sameAddressIsCheck = event.value;
+    this.sameAddressEvent.emit(event.value);
   }
 
 }
