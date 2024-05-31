@@ -14,13 +14,17 @@
       </div>
 
       <div id="newVersionsContainer">
-        
+        <mep-new-version-drawings-grid
+          [selectedDrawings]="selectedDrawings"
+        ></mep-new-version-drawings-grid>
       </div>
+      
       <div id="linkedDrawingsContainer">
        
       </div>
-    </div>
+      
 
+    </div>
     <div class="version-drawings-modal-buttons">
       <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsOfSelected', { count: drawingsSelectedQuantity, of: drawingsSelectedOfQuantity})"></span>
       <button

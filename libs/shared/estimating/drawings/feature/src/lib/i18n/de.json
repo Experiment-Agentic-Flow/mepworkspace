@@ -69,7 +69,8 @@
     "currentVersionsColumnLabel": "Aktuelle Versionen",
     "searchPlaceholder": "Suchen",
     "cancel": "Abbrechen",
-    "continue": "Fortsetzen"
+    "continue": "Fortsetzen",
+    "selectNewVersions": "[Select new versions]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
