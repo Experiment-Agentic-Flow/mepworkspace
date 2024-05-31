@@ -63,8 +63,15 @@
         }
       }
 
-      .delivery-method-label, .required-date-label, .supplier-email-label {
+      .delivery-method-label,
+      .required-date-label,
+      .supplier-email-label,
+      .internal-notes-label {
         padding-bottom: 7px;
+      }
+
+      .internal-notes-label {
+        margin-top: 20px;
       }
 
       .supplier-email-wrapper {
@@ -86,6 +93,10 @@
           line-height: 16px;
           letter-spacing: 0.0025em;
           text-align: left;
+        }
+
+        #internalNotes {
+          height: 67px;
         }
       }
 

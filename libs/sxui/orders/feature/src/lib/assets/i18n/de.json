@@ -32,7 +32,9 @@
   "shipping": "Shipping",
   "billing": "Billing",
   "internalNotes": "Interne Notizen",
+  "notesToSupplier": "Notes to Supplier",
   "addNote": "Add note",
+  "hideNote": "Hide note",
   "save": "Speichern",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",
