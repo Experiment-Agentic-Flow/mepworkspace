@@ -831,7 +831,7 @@ export class CanvasManager {
     }
   }
 
-  async loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {
+  async loadAnnotations(annotations: UngroupedAnnotation[]) {
     if (!annotations) {
       return;
     }
@@ -841,21 +841,33 @@ export class CanvasManager {
     const defaultSelectedIds = this.getActiveObjectIds();
 
     ActiveCanvas.processEvent.select = false;
-    const oldObjects = ActiveCanvas.canvas.getObjects();
-    const editingStickyId = (oldObjects as any[]).find(
+
+    const objectsToRemove = ActiveCanvas.canvas.getObjects().filter((obj) => {
+      if (
+        'groupType' in obj &&
+        (obj.groupType === MiscFabricGroupType.reviewCircle ||
+          obj.groupType === MiscFabricGroupType.autocountMissedSymbol)
+      ) {
+        // keep autocount review objects, they are added and removed with separate methods
+        return false;
+      }
+
+      return true;
+    });
+    const editingStickyId = (objectsToRemove as any[]).find(
       (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
     )?.id;
-    ActiveCanvas.canvas.remove(...oldObjects);
+    ActiveCanvas.canvas.remove(...objectsToRemove);
 
     ActiveCanvas.requestRenderAll();
 
     // waiting for drawing to be loaded to ensure that the scale is set correctly
-    const drawingLoaded = await this.activeCanvasService.waitDrawingLoadedForAnnotations(annotations.objects);
+    const drawingLoaded = await this.activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
     if (!drawingLoaded) {
       return;
     }
 
-    const enlivenedObjects = this.enlivenObjects(annotations.objects);
+    const enlivenedObjects = this.enlivenObjects(annotations);
     ActiveCanvas.canvas.add(...enlivenedObjects);
 
     this.updateAnnotationVersion();
@@ -1048,13 +1060,6 @@ export class CanvasManager {
     }
 
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool.name === TOOLS.patternSearch) {
-        this.utilities.hideAnnotations([
-          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-          AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-        ]);
-      }
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
       Utilities.disableAll();
@@ -1106,11 +1111,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (
-      ActiveTool.tool?.name !== TOOLS.patternSearch &&
-      ActiveTool.tool?.name !== MiscFabricGroupType.autocountMissedSymbol &&
-      !this.activeCanvasService.hideAnnotations
-    ) {
+    if (!this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1675,11 +1676,7 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
-      if (!inReviewOnDrawing) {
-        Utilities.showAnnotations();
-      }
-    });
+    Utilities.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1874,9 +1871,6 @@ export class CanvasManager {
         ObjectUtils.destroy(obj);
       }
     });
-
-    Utilities.showAnnotations();
-    this.utilities.enableAll();
   }
 
   nextOnDrawingCompare() {
@@ -2053,14 +2047,6 @@ export class CanvasManager {
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
     });
-
-    this.disableAllObjectsSelection();
-
-    this.utilities.hideAnnotations([
-      AnnotationGroupType.polygonWorkspace,
-      AnnotationGroupType.rectangularWorkspace,
-      MiscFabricGroupType.reviewCircle,
-    ]);
 
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
