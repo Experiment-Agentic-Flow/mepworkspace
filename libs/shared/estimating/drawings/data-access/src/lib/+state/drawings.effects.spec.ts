@@ -100,6 +100,9 @@ import {
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
   DeleteDrawingsError,
+  OrchestrateCopyAnnotationsToNewDrawing,
+  OrchestrateCopyAnnotationsToNewDrawingSuccess,
+  OrchestrateCopyAnnotationsToNewDrawingError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -1188,6 +1191,38 @@ describe('DrawingsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
+    it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch OrchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
+      actions$ = hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }) });
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
+        of("Result")
+      );
+
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
+        hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawingSuccess() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch OrchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
+      actions$ = hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }) });
+      const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
+      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
+        throwError('Error')
+      );
+      const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
+        hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawingError() })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
 
   describe('swapDrawings$', () => {
     it('should call swapDrawings and dispatch SwapDrawingsSuccess() and LoadDrawings() actions when service result is valid', () => {

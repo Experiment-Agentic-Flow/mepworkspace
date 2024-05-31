@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -29,13 +29,18 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
   styleUrls: ['./system-manager.component.scss'],
 })
 export class SystemManagerComponent implements OnInit {
-  @Input() data: SystemManagerInfo;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
 
   //#region Public members
-
+  public data: SystemManagerInfo = {
+    importButton: '',
+    columnsName: [],
+    addButton: '',
+    exportButton: '',
+    cancelRequestButton: '',
+  };
+  public componentTitle = '';
   public systemsChecked: string[] = [];
   public systemsSwitched: string[] = [];
   public isChecked = false;
@@ -73,6 +78,12 @@ export class SystemManagerComponent implements OnInit {
   //#region Public methods
 
   ngOnInit(): void {
+    this.data.addButton = GlobalConstants.AddSystemButton;
+    this.data.importButton = GlobalConstants.ImportSystemsButton;
+    this.data.columnsName = GlobalConstants.ColumnsName;
+    this.data.exportButton = GlobalConstants.ExportButton;
+    this.data.cancelRequestButton = GlobalConstants.CancelRequestButton;
+    this.componentTitle = GlobalConstants.SYSTEM_MANAGER_DIALOG;
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
 
     // Get the visible and invisible systems
@@ -456,7 +467,7 @@ export class SystemManagerComponent implements OnInit {
     // Check if the export button is clicked for the first time
     if (!this.exportButtonClicked) {
       this.exportButtonClicked = true;
-      
+
       // All the systems will be unselected
       this.resetSelectedSystems();
 
@@ -494,16 +505,19 @@ export class SystemManagerComponent implements OnInit {
   public onCheckboxChange(event: Event): void {
     this.isChecked = (event.target as HTMLInputElement).checked;
 
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+
+    const updatedSystems = systems.map((system) => ({
+      ...system,
+      selected: this.isChecked,
+    }));
+
     // All systems will be selected or unselected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({
-          ...system,
-          selected: this.isChecked,
-        })))
-      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({
-          ...system,
-          selected: this.isChecked,
-        })));
+    if (this.allSystemsSelected) {
+      this.visibleInvisibleSystems = updatedSystems;
+    } else {
+      this.specificMenuSystems = updatedSystems;
+    }
   }
 
   /**
@@ -678,7 +692,7 @@ export class SystemManagerComponent implements OnInit {
         }
       });
     } else if (!this.allSystemsSelected && !this.exportButtonClicked) {
-      this.specificMenuSystems.find((system) => {
+      this.specificMenuSystems.forEach((system) => {
         if (system.index !== index) {
           // If the system is not the selected one, it will be unselected
           system.selected = false;
@@ -871,10 +885,16 @@ export class SystemManagerComponent implements OnInit {
    * Reset the selected systems to false
    */
   private resetSelectedSystems(): void {
+    const updatedSystems = this.allSystemsSelected
+      ? this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false }))
+      : this.specificMenuSystems.map((system) => ({ ...system, selected: false }));
+
     // All the systems will be unselected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems = this.visibleInvisibleSystems.map((system) => ({ ...system, selected: false })))
-      : (this.specificMenuSystems = this.specificMenuSystems.map((system) => ({ ...system, selected: false })));
+    if (this.allSystemsSelected) {
+      this.visibleInvisibleSystems = updatedSystems;
+    } else {
+      this.specificMenuSystems = updatedSystems;
+    }
   }
 
   /**
