@@ -13,7 +13,7 @@
         "details": "Details",
         "connection": "Aansluiten",
         "grouping": "Groeperen",
-        "protection": "Beveiligingsgeleider"
+        "protection": "Beveiliging"
     },
     "details": {
         "cableType": "Kabel type",
@@ -83,13 +83,18 @@
         }
     },
     "cpc" : {
+        "headerLabel": "Beveiligingsgeleider",
         "separateConductor": "Afzonderlijke geleider",
         "sheathedConductor": "Afscherming",
         "armouredConductor": "Aardegeleider",
-        "integralConductor": "Geïntegreerd geleider",
+        "integralConductor": "Geïntegreerde geleider",
         "earthConductor": "Aardscherm",
         "metallicConduitConductor": "Metalen buis",
         "metallicTrunkingConductor": "Metalen kabelgoten",
-        "size": "Doorsnede"
+        "size": "Doorsnede",
+        "errors":{
+            "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
+            "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
+        }
     }
 }
