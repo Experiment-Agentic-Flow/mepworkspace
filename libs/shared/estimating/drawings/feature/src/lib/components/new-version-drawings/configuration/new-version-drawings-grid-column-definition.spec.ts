@@ -25,29 +25,16 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       {
-        propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '10%' },
-      },
-      {
         propertyName: 'name',
         expected: {
           dataField: 'name',
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '40%',
+          width: '75%',
         },
       },
-      {
-        propertyName: 'versionText',
-        expected: {
-          dataField: 'versionText',
-          alignment: 'left',
-          allowSorting: true,
-          cssClass: 'read-only-cell',
-          width: '20%',
-        },
-      },
+     
       {
         propertyName: 'uploaded',
         expected: {
@@ -55,7 +42,7 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '30%',
+          width: '25%',
         },
       }
     ];
