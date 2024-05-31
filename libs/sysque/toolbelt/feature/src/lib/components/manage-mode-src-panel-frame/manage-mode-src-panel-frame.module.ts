@@ -2,9 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ManageModeSrcPanelFrameComponent } from './manage-mode-src-panel-frame.component';
 import { DxContextMenuModule } from 'devextreme-angular/ui/context-menu';
 import { SelectSystemModule } from '../select-system';
@@ -14,21 +13,17 @@ import { CategoryScopeModule } from '../category-scope';
 import { RootPathSelectorModule } from '../root-path-selector';
 
 @NgModule({
-  declarations: [
-    // ManageModeSrcPanelFrameComponent
-  ],
+  declarations: [ManageModeSrcPanelFrameComponent],
   imports: [
     CommonModule,
-    FormsModule,
     DxContextMenuModule,
-    // SelectSystemModule,
-    // SysqueContextMenuModule,
-    // SelectCategoryModule,
-    // CategoryScopeModule,
-    // RootPathSelectorModule
+    SelectSystemModule,
+    SysqueContextMenuModule,
+    SelectCategoryModule,
+    CategoryScopeModule,
+    RootPathSelectorModule
   ],
-  exports: [
-    // ManageModeSrcPanelFrameComponent
-  ]
+  exports: [ManageModeSrcPanelFrameComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ManageModeSrcPanelFrameModule { }
+export class ManageModeSrcPanelFrameModule {}
