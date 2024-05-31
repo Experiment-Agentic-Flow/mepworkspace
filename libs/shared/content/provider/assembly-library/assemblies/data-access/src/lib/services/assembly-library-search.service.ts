@@ -21,6 +21,7 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 })
 export class AssemblyLibrarySearchService {
   private featureDevAssemblyItemsEnhancements: boolean = false;
+  private assemblyItemsEnhancements: boolean = false;
 
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
@@ -32,6 +33,10 @@ export class AssemblyLibrarySearchService {
   ) {
     this.assembliesApi.featureDevAssemblyItemsEnhancements$.subscribe((value) => {
       this.featureDevAssemblyItemsEnhancements = value;
+    });
+
+    this.assembliesApi.assemblyItemsEnhancements$.subscribe((value) => {
+      this.assemblyItemsEnhancements = true;
     });
   }
 
@@ -136,7 +141,7 @@ export class AssemblyLibrarySearchService {
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
 
-    if (this.featureDevAssemblyItemsEnhancements) {
+    if (this.assemblyItemsEnhancements) {
       const itemsListTopaz = assembly.items.filter(item => item.source === "topaz");
       const itemListTopazIds = itemsListTopaz.map((item) => item.sourceId);
       const itemsListContentList = assembly.items.filter(item => item.source === "contentlistmanager");
@@ -148,9 +153,15 @@ export class AssemblyLibrarySearchService {
         })
       );
 
-      let contentListObs = this.getContentListItemsDetails(itemsListContentListIds).pipe(
-        map((items) => {
-          let mappedItems = this.mapContenItemDetailsToAssemblyComponents(items, itemsListContentList);
+      let contentListObs = this.contentListManagerService.getItemsByIds(itemsListContentListIds).pipe(
+        map((itemsResponse) => {
+
+          if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount) {
+            return [];
+          }
+          console.log("first"+itemsResponse);
+          console.log("second"+itemsResponse.items[0]);
+          let mappedItems = this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, itemsListContentList);
           return mappedItems;
         }));
       return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
@@ -169,16 +180,6 @@ export class AssemblyLibrarySearchService {
     }
   }
 
-  getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]> {
-    let requests: Observable<any>[] = [];
-    if (itemIds == null || itemIds.length == 0) return of([]);
-    itemIds.forEach(itemId => {
-      requests.push(this.contentListManagerService.getItem(itemId))
-    });
-
-    return forkJoin(requests);
-
-  }
   mapTopazItemDetailsToAssemblyComponents(
     disoveryItems: DiscoveryItemResponse[],
     components: LengthCountAssemblyComponent[]
@@ -222,6 +223,8 @@ export class AssemblyLibrarySearchService {
       productName: contentListItem.description,
       pricing: contentListItem.itemProps.unitPrice,
       labor: contentListItem.itemProps.laborHours,
+      
+
       //TODO: Ask if catalog should be set here or not 
     }
   }
