@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AIDetectionStatus,
   Count,
   MatchSelection,
   RepeatSearchOptions,
@@ -42,8 +43,8 @@ describe('AutocountEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -654,6 +655,234 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.updateSubSearch$).toBeObservable(
         hot('-a-|', {
           a: AutocountActions.updateSubSearchFailure({ error: 'error' }),
+        })
+      );
+    });
+  });
+
+  describe('runAIForSelectedDrawings$', () => {
+    it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
+          categories: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [
+              { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
+              { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+            ],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
+        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+      ]);
+    });
+
+    it('should dispatch runAIForSelectedDrawingsError on success without data', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of({ data: false });
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
+          categories: ['category1', 'category2'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' }),
+        })
+      );
+    });
+
+    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is in pending for selected drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl',
+          categories: ['category1', 'category2'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl'],
+          categories: ['category1', 'category2'],
+        }),
+      });
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+    it('should not dispatch runAIForSelectedDrawingsSuccess if AI is already done for selected drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl', categories: ['category1', 'category2'] }]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl'],
+          categories: ['category1', 'category2'],
+        }),
+      });
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+    it('should dispatch runAIForSelectedDrawingsFailure on error', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl'],
+          categories: ['category1', 'category2'],
+        }),
+      });
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsFailure({ error: 'error' }),
+        })
+      );
+    });
+
+    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is in pending for other drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2'],
+        },
+      ]);
+      autocountFacade.doneAIDetections$ = of([]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl1'],
+          categories: ['category3', 'category4'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }],
+          }),
+        })
+      );
+
+      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+        { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
+      ]);
+    });
+
+    it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is already done for other drawings', () => {
+      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+        return of({ data: true });
+      });
+      autocountFacade.pendingAIDetections$ = of([]);
+      autocountFacade.doneAIDetections$ = of([{ drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] }]);
+      actions$ = hot('-a-|', {
+        a: AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl1'],
+          categories: ['category3', 'category4'],
+        }),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+      expect(autocountEffects.runAIForSelectedDrawings$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.runAIForSelectedDrawingsSuccess({
+            drawings: [{ drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] }],
+          }),
+        })
+      );
+      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+        { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
+      ]);
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate$', () => {
+    it('should dispatch loadDoneAIDetectionsForEstimateSuccess on success', () => {
+      const doneAIStatus: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl', categories: ['category1', 'category2'] }];
+
+      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.callFake(() => {
+        return of({ data: doneAIStatus });
+      });
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadDoneAIDetectionsForEstimate$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
+            drawings: doneAIStatus,
+          }),
+        })
+      );
+      expect(autocountService.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimateId');
+    });
+
+    it('should dispatch loadDoneAIDetectionsForEstimateFailure on error', () => {
+      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.returnValue(
+        cold('#', {}, { error: 'error' })
+      );
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadDoneAIDetectionsForEstimate$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadDoneAIDetectionsForEstimateFailure({ error: 'error' }),
         })
       );
     });
