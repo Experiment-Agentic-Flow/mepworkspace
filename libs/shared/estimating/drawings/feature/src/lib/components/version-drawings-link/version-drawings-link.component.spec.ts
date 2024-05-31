@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -43,6 +44,16 @@ describe('VersionDrawingsLinkComponent', () => {
       component.cancelClicked();
 
       expect(component.close.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onDrawingSelected', () => {
+    it('should close the Version Drawings modal', () => {
+      createComponent();
+      component.drawings = [ { name: 'hello', id: '1234'}, { name: 'goodbye', id: '5678'}] as Drawing[];
+      component.onDrawingSelected('5678');
+
+      expect(component.selectedDrawing.name).toBe('goodbye');
     });
   });
 });

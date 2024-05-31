@@ -1963,8 +1963,9 @@ describe('DrawingGridComponent', () => {
       component.isVersionDrawingsModalVisible = true;
       component.isVersionDrawingsLinkModalVisible = false;
 
-      component.continueToVersionDrawingsLinkModal();
+      component.continueToVersionDrawingsLinkModal([]);
 
+      expect(component.versionDrawingsModalSelectedDrawings.length).toEqual(0);
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
     });

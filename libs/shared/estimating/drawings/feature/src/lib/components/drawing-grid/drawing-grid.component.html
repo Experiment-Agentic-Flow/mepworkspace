@@ -38,7 +38,7 @@
       [visible]="isVersionDrawingsLinkModalVisible"
       width="calc(100% - 32px)"
       maxWidth="1600px"
-      height="auto"
+      height="80%"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
@@ -48,6 +48,7 @@
     >
       <mep-version-drawings-link
         (close)="closeVersionDrawingsLinkModal()"
+        [drawings]="versionDrawingsModalSelectedDrawings"
       ></mep-version-drawings-link>
     </dx-popup>
   </div>
