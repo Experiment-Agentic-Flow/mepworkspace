@@ -197,6 +197,8 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
 
+    public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
+
     public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
 
     public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
@@ -275,7 +277,9 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
-    public void WaitForMissingLaborButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byLabor);
+    public void WaitForMissingLaborViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingLaborViewButton);
+
+    public void WaitForMissingPriceViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingPriceViewButton);
 
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 

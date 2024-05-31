@@ -2,6 +2,7 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
 using System;
 using System.Collections.Generic;
@@ -40,7 +41,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.IsNotificationIconEnabled();
       _summaryPage.IsNotificationIconVisible();
       _summaryPage.ClickNotificationIcon();
-      _summaryPage.WaitForMissingLaborButtonToBeVisible();
+      _summaryPage.WaitForMissingLaborViewButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
@@ -67,7 +68,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyPriceByClickingShowAllRows()
     {
+      _summaryPage.IsMissingLaborViewButtonEnabled();
       _summaryPage.IsMissingPriceViewButtonEnabled();
+      _summaryPage.WaitForMissingPriceViewButtonToBeVisible();
       _summaryPage.ClickMissingPriceButton();
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
@@ -77,7 +80,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyLaborByClickingShowAllRows()
     {
-      _summaryPage.WaitForMissingLaborButtonToBeVisible();
+      _summaryPage.IsMissingPriceViewButtonEnabled();
+      _summaryPage.IsMissingLaborViewButtonEnabled();
+      _summaryPage.WaitForMissingLaborViewButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
@@ -176,6 +181,7 @@ namespace hcui_e2e.Helpers.Summary
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
