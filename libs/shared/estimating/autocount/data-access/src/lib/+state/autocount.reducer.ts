@@ -1,4 +1,5 @@
 import {
+  AIDetectionStatus,
   AutocountContext,
   AutocountContextType,
   Match,
@@ -26,6 +27,7 @@ import {
   drawResults,
   drawSecondarySearch,
   editSearch,
+  loadDoneAIDetectionsForEstimateSuccess,
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
@@ -33,6 +35,7 @@ import {
   rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
+  runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
   toggleAddingMissedSymbols,
@@ -59,6 +62,8 @@ export interface AutocountState {
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
+  pendingAIDetections: AIDetectionStatus[];
+  doneAIDetections: AIDetectionStatus[];
 }
 
 export interface AutocountPartialState {
@@ -79,6 +84,9 @@ export const initialState: AutocountState = {
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
+
+  pendingAIDetections: [],
+  doneAIDetections: [],
 };
 
 const reducer = createReducer(
@@ -473,6 +481,56 @@ const reducer = createReducer(
       activeDrawingSearches: updatedSearchResults,
     };
 
+    return state;
+  }),
+  on(runAIForSelectedDrawingsSuccess, (state, action) => {
+    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+
+    action.drawings.forEach((drawing) => {
+      const existPendingAIDetection = newPendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+      );
+
+      if (!existPendingAIDetection) {
+        newPendingAIDetections.push(drawing);
+      } else {
+        const newCategories = [...new Set([...existPendingAIDetection.categories, ...drawing.categories])];
+        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
+        newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+      }
+    });
+
+    state = {
+      ...state,
+      pendingAIDetections: [...newPendingAIDetections],
+    };
+    return state;
+  }),
+  on(loadDoneAIDetectionsForEstimateSuccess, (state, action) => {
+    const newPendingAIDetections: AIDetectionStatus[] = cloneDeep(state.pendingAIDetections);
+
+    action.drawings.forEach((drawing) => {
+      const existPendingAIDetection = newPendingAIDetections.find(
+        (pendingAIDetection) => pendingAIDetection.drawingUrl === drawing.drawingUrl
+      );
+
+      if (existPendingAIDetection) {
+        const newCategories = existPendingAIDetection.categories.filter((cat) => !drawing.categories.includes(cat));
+        const index = newPendingAIDetections.findIndex((x) => x.drawingUrl === existPendingAIDetection.drawingUrl);
+
+        if (newCategories.length === 0) {
+          newPendingAIDetections.splice(index, 1);
+        } else {
+          newPendingAIDetections[index] = { drawingUrl: drawing.drawingUrl, categories: newCategories };
+        }
+      }
+    });
+
+    state = {
+      ...state,
+      pendingAIDetections: [...newPendingAIDetections],
+      doneAIDetections: [...action.drawings],
+    };
     return state;
   })
 );

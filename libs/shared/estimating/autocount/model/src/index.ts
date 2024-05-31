@@ -1,3 +1,5 @@
+export * from './lib/ai-detection-status.model';
+export * from './lib/autocount-ai-category';
 export * from './lib/autocount-context';
 export * from './lib/count.model';
 export * from './lib/match-extended';

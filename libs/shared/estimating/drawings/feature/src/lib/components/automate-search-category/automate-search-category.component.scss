@@ -1,0 +1,22 @@
+@import 'trimbleThemes/theme.scss';
+
+.description-label {
+  font-size: $font-size-14;
+  margin-bottom: $spacing-03;
+}
+
+.category-item-label {
+  margin-left: $spacing-02;
+  display: flex;
+  align-items: center;
+  gap: $spacing-02;
+  font-size: $font-size-14;
+}
+
+.buttons-section {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $spacing-02;
+  margin-top: $spacing-03;
+}
