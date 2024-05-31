@@ -20,7 +20,7 @@ export abstract class AutocountApi {
    * See https://miro.com/app/board/uXjVN55XH98=/ for documentation on the different AutoCount contexts and possible
    * transitions between them.
    */
-  readonly activeContext: Signal<AutocountContext>; // TODO: is this used anywhere?
+  readonly activeContext: Signal<AutocountContext>;
 
   /**
    * Toggles between the AddingMissedSymbols and the ReviewOnDrawing context.
