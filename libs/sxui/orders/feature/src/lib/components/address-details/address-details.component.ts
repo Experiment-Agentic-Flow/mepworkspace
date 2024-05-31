@@ -17,7 +17,7 @@ import isEqual from 'lodash.isequal';
 })
 export class AddressDetailsComponent implements OnInit {
 
-  deliveryMethods = ['delivery', 'pickup'];
+  deliveryMethods = ['Delivery', 'Pickup'];
   addressForm: FormGroup;
   isSendSubmitted = false;
   isSyncSubmitted = false;
