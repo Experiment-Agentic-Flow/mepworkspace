@@ -24,7 +24,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
  * This component is responsible for displaying and managing project parameters and their values.
  */
 export class ProjectDataComponent implements OnInit {
-  @Input() componentTitle: string;
+  public componentTitle = '';
   public showCloseButton = true;
   public warningMessage = '';
   public alertType = AlertType.Warning;
@@ -50,6 +50,7 @@ export class ProjectDataComponent implements OnInit {
    * Use this method to perform any initialization logic for the component.
    */
   public ngOnInit(): void {
+    this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
 
     this.editFamilyItem = this.facade.getFamilyInformationResponse();
