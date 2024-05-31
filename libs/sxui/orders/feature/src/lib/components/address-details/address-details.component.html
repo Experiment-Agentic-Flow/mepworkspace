@@ -73,9 +73,30 @@
         </div>
 
         <div class="notes-wrapper">
-          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="!internalNotesVisible" (click)="showNotes()">
             <i class="ticons ticons-add small-icon"></i>
             <span>{{t('addNote')}}</span>
+          </button>
+
+          <div class="fx-layout-column" *ngIf="internalNotesVisible">
+            <div class="fx-layout-align-space-between-center">
+              <div class="theme-input-label margin-bottom-10 internal-notes-label">{{ t('notesToSupplier') }}</div>
+              <div class="theme-input-label margin-top-8 internal-notes-label">
+                {{ addressForm.get('internalNotes')?.value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</div>
+              </div>
+
+              <textarea
+                [id]="order.isDigital ? 'customInternalNotes': 'internalNotes'"
+                class="theme-input"
+                name="internalNotes"
+                formControlName="internalNotes"
+                maxlength="500"
+              ></textarea>
+          </div>
+
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="internalNotesVisible" (click)="showNotes()">
+            <i class="ticons ticons-eye_visibility_off small-icon"></i>
+            <span>{{t('hideNote')}}</span>
           </button>
         </div>
 

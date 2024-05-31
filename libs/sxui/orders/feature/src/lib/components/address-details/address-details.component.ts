@@ -23,22 +23,34 @@ export class AddressDetailsComponent implements OnInit {
   today = new Date().setHours(0, 0, 0, 0);
   orderContacts$: Observable<Partial<Contact>[]>;
   allContacts$: Observable<Partial<Contact>[]>;
+  INTERNAL_NOTES_MAX_LENGTH = 500;
+  internalNotesVisible: boolean = false;
   @Input() order: OrderResponse;
   @Input() erpJobCode: string;
   @Input() vendorCode: string;
   @Input() isDraft: boolean;
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
-  get requiredByDateControl() {
-    return this.addressForm?.get('requiredByDate');
-  }
-
   get contactEmailsControl() {
     return this.addressForm?.get('contactEmails');
   }
-
+  get requiredByDateControl() {
+    return this.addressForm?.get('requiredByDate');
+  }
   get glCodeControl() {
     return this.addressForm?.get('glCode');
+  }
+  get internalNotesControl() {
+    return this.addressForm?.get('internalNotes');
+  }
+  get statusControl() {
+    return this.addressForm?.get('status');
+  }
+  get supplierControl() {
+    return this.addressForm?.get('supplier');
+  }
+  get deliveryMethodControl() {
+    return this.addressForm?.get('deliveryMethod');
   }
 
   constructor(private formBuilder: FormBuilder,
@@ -64,10 +76,12 @@ export class AddressDetailsComponent implements OnInit {
 
   setupAddressForm() {
     this.addressForm = this.formBuilder.group({
-      deliveryMethod: new FormControl(this.deliveryMethods[0], [Validators.required]),
+      contactEmails: [[], [this.contactEmailsValidator.bind(this)]],
       requiredByDate: [null, [this.requiredDateValidator.bind(this), this.minDateValidator.bind(this)]],
-      contactEmails: [[], [this.contactEmailsValidator.bind(this), Validators.required]],
       glCode: [null, [this.requiredValidator]],
+      internalNotes: null,
+      supplier: [[], [this.requiredValidator.bind(this)]],
+      deliveryMethod: [this.deliveryMethods[0], Validators.required],
       shippingAddress: [null, [Validators.required]],
       billingAddress: [null, [Validators.required]],
     });
@@ -156,6 +170,10 @@ export class AddressDetailsComponent implements OnInit {
       return items.every(item => !item) ? '--' : items.filter(item => item).join(' ');
     }
     return '--';
+  }
+
+  showNotes() {
+    this.internalNotesVisible = !this.internalNotesVisible;
   }
 
 }
