@@ -194,7 +194,7 @@
         </div>
         <div class="billing-address">
           <div id="billingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isBillingAddressMissing()">{{ t('billingAddress') }}</div>
-          <div class="fx-layout-row margin-top-10">
+          <div class="fx-layout-row margin-top-10 same-address">
             <dx-check-box class="margin-right-10"
                           [attr.data-test-checkbox]="'same-address'"
                           id="sameAddressCheckbox"

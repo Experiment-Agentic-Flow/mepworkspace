@@ -135,6 +135,8 @@
 
       .billing-address, .shipping-address {
         .radio-button-wrapper {
+          margin-left: 14px;
+
           .addresses-item-type {
             margin: 0 16px 0 8px;
             display: inline-block;
@@ -161,11 +163,20 @@
         }
 
         .add-address-button {
+          margin: 16px 0 24px 24px;
           padding: 4px 16px;
           color: $col_black;
           border-color: $col_black;
           height: 24px;
           border-radius: 4px;
+        }
+
+        .same-address {
+          margin: 13px 0 8px 0;
+
+          #sameAddressCheckbox {
+            margin-right: 8px;
+          }
         }
       }
     }
