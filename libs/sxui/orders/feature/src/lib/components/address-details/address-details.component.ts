@@ -52,6 +52,12 @@ export class AddressDetailsComponent implements OnInit {
   get deliveryMethodControl() {
     return this.addressForm?.get('deliveryMethod');
   }
+  get shippingAddressControl() {
+    return this.addressForm?.get('shippingAddress');
+  }
+  get billingAddressControl() {
+    return this.addressForm?.get('billingAddress');
+  }
 
   constructor(private formBuilder: FormBuilder,
               private ordersFacade: OrdersFacade,
@@ -118,7 +124,15 @@ export class AddressDetailsComponent implements OnInit {
   }
 
   isRequiredByDateMissing(): boolean {
-    return (this.order.isDigital || (this.isDraft && this.requiredByDateControl?.errors?.required) || this.addressForm.get('isEmailToSupplier')?.value) && this.requiredByDateControl?.errors?.required
+    return (this.order.isDigital || this.isDraft) && this.requiredByDateControl?.errors?.required;
+  }
+
+  isShippingAddressMissing(): boolean {
+    return this.shippingAddressControl?.errors?.required;
+  }
+
+  isBillingAddressMissing(): boolean {
+    return this.billingAddressControl?.errors?.required;
   }
 
   requiredByDateIsNotInFuture(): boolean {
