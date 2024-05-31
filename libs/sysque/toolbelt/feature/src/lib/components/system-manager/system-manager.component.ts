@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -29,13 +29,18 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
   styleUrls: ['./system-manager.component.scss'],
 })
 export class SystemManagerComponent implements OnInit {
-  @Input() data: SystemManagerInfo;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
   @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
 
   //#region Public members
-
+  public data: SystemManagerInfo = {
+    importButton: '',
+    columnsName: [],
+    addButton: '',
+    exportButton: '',
+    cancelRequestButton: '',
+  };
+  public componentTitle = '';
   public systemsChecked: string[] = [];
   public systemsSwitched: string[] = [];
   public isChecked = false;
@@ -73,6 +78,12 @@ export class SystemManagerComponent implements OnInit {
   //#region Public methods
 
   ngOnInit(): void {
+    this.data.addButton = GlobalConstants.AddSystemButton;
+    this.data.importButton = GlobalConstants.ImportSystemsButton;
+    this.data.columnsName = GlobalConstants.ColumnsName;
+    this.data.exportButton = GlobalConstants.ExportButton;
+    this.data.cancelRequestButton = GlobalConstants.CancelRequestButton;
+    this.componentTitle = GlobalConstants.SYSTEM_MANAGER_DIALOG;
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
 
     // Get the visible and invisible systems

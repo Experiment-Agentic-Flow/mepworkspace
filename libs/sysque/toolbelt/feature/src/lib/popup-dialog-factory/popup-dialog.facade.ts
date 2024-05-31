@@ -19,11 +19,9 @@ import {
   AddFittingsDialogCreator,
   ElectricalSettingsDialogCreator,
   AnnotationSettingsDialogCreator,
-  SpecificationSettingsDialogCreator,
   CableTrayFamilyInformationDialogCreator,
   FieldFabFamilyInformationDialogCreator,
   SystemManagerDialogCreator,
-  AddNewProjectDialogCreator,
   ProjectDataDialogCreator,
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
@@ -73,8 +71,6 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ANNOTATION_SETTINGS_DIALOG:
       return create(new AnnotationSettingsDialogCreator(), sysquePopupConfig);
-    case GlobalConstants.SPECIFICATION_SETTINGS_DIALOG:
-      return create(new SpecificationSettingsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG:
       return create(new CableTrayFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG:
@@ -85,8 +81,6 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new FieldFabFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
-    case GlobalConstants.ADD_NEW_PROJECT_DIALOG:
-      return create(new AddNewProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.PROJECT_DATA_DIALOG:
       return create(new ProjectDataDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ASSIGN_PROJECT_DIALOG:

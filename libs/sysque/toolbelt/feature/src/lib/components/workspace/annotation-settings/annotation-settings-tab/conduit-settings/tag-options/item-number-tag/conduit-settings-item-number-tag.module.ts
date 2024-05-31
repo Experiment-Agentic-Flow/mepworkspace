@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ConduitSettingsItemNumberTagComponent } from './conduit-settings-item-number-tag.component';
 import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
@@ -10,17 +10,14 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [
-    // ConduitSettingsItemNumberTagComponent
-  ],
+  declarations: [ConduitSettingsItemNumberTagComponent],
   imports: [
     CommonModule,
-    // SysqueDropdownOptionsLineModule,
-    // SysqueCheckBoxOptionsLineModule,
-    // SysqueLocationOptionsLineModule
+    SysqueDropdownOptionsLineModule,
+    SysqueCheckBoxOptionsLineModule,
+    SysqueLocationOptionsLineModule,
   ],
-  exports: [
-    // ConduitSettingsItemNumberTagComponent
-  ]
+  exports: [ConduitSettingsItemNumberTagComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ConduitSettingsItemNumberTagModule { }
+export class ConduitSettingsItemNumberTagModule {}

@@ -91,6 +91,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
+  isVersionDrawingsLinkModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
@@ -699,9 +700,18 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 
-  toggleVersionDrawingModal() {
-    this.isVersionDrawingsModalVisible = !this.isVersionDrawingsModalVisible;
+  closeVersionDrawingsModal() {
+    this.isVersionDrawingsModalVisible = false;
   }
+
+  closeVersionDrawingsLinkModal() {
+    this.isVersionDrawingsLinkModalVisible = false;
+  }
+
+  continueToVersionDrawingsLinkModal() {
+    this.isVersionDrawingsModalVisible = false;
+    this.isVersionDrawingsLinkModalVisible = true;
+  }  
 }
 
 export enum AddDrawingsMode {
