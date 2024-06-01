@@ -6,7 +6,7 @@
                 [checked]="sepCpc.val.isUsed"
                 (checkboxClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
             </modus-checkbox>
-            <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 16px;">
+            <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 16px; padding-right: 8px;">
                 <div class="cable-dropdown-label-icon-container">
                     <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                     <div class="common-override-button-container">
