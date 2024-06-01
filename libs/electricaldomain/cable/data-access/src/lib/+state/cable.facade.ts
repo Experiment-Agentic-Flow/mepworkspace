@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -240,5 +240,26 @@ export class CableFacade {
   updateMetallicConduitCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicConduitCpc({ metallicConduitCpc: cpc })); }
 
   updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); }
+
+  isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+
+    console.log("Cpc:", cpc);
+    console.log("CpcOpts", cpcOpts);
+    return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : true) &&
+          (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : true) ;
+  }
+
+  areNoneChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+  
+    console.log("Cpc:", cpc);
+    console.log("CpcOpts", cpcOpts);
+    return (cpcOpts.armouredConductor?.isUsed.available! ? !cpc.armouredConductor?.isUsed! : true) &&
+       (cpcOpts.earthConductor?.isUsed.available! ? !cpc.earthConductor?.isUsed! : true) &&
+       (cpcOpts.integralConductor?.isUsed.available! ? !cpc.integralConductor?.isUsed! : true) &&
+       (cpcOpts.metallicConduit?.isUsed.available! ? !cpc.metallicConduit?.isUsed! : true) &&
+       (cpcOpts.metallicTrunking?.isUsed.available! ? !cpc.metallicTrunking?.isUsed! : true) &&
+       (cpcOpts.separateConductor?.isUsed.available! ? !cpc.separateConductor?.isUsed! : true) &&
+       (cpcOpts.sheathedConductor?.isUsed.available! ? !cpc.sheathedConductor?.isUsed! : true);
+  }
 
 }

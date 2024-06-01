@@ -1,6 +1,6 @@
 import { Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableEntity, CableFacade, Cpc, CpcOptions, SeparateCpcConductor, cpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableEntity, CableFacade, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
 import { CableSheathedCpcComponent } from '../cable-sheathed-cpc/cable-sheathed-cpc.component';
 import { CableArmouredCpcComponent } from '../cable-armoured-cpc/cable-armoured-cpc.component';
@@ -42,19 +42,13 @@ export class CableCpcComponent {
   }
  
   isSepIntError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
-    this.isSepAndIntChecked = cpc.separateConductor?.isUsed! && cpc.integralConductor?.isUsed!;
+    this.isSepAndIntChecked = this.cableFacade.isSepAndIntChecked(cpc, cpcOpts);
     return this.isSepAndIntChecked;
   }
 
   areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
-    this.areNoneChecked = (cpcOpts.armouredConductor?.isUsed.available! ? !cpc.armouredConductor?.isUsed! : true) &&
-       (cpcOpts.earthConductor?.isUsed.available! ? !cpc.earthConductor?.isUsed! : true) &&
-       (cpcOpts.integralConductor?.isUsed.available! ? !cpc.integralConductor?.isUsed! : true) &&
-       (cpcOpts.metallicConduit?.isUsed.available! ? !cpc.metallicConduit?.isUsed! : true) &&
-       (cpcOpts.metallicTrunking?.isUsed.available! ? !cpc.metallicTrunking?.isUsed! : true) &&
-       (cpcOpts.separateConductor?.isUsed.available! ? !cpc.separateConductor?.isUsed! : true) &&
-       (cpcOpts.sheathedConductor?.isUsed.available! ? !cpc.sheathedConductor?.isUsed! : true);
-
+    this.areNoneChecked = this.cableFacade.areNoneChecked(cpc, cpcOpts);
     return this.areNoneChecked;
   }
+
 }
