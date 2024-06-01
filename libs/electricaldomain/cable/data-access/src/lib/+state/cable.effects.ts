@@ -226,44 +226,18 @@ this.actions$.pipe(
 )
 );
 
-setSeparateCpc$ = createEffect(() => 
+
+setIndividualCpc$ = createEffect(() => 
   this.actions$.pipe(
-    ofType(CableActions.setSeparateCpc),
+    ofType( CableActions.setIntegralCpc, CableActions.setSeparateCpc,
+            CableActions.setArmouredCpc, CableActions.setEarthCpc, CableActions.setSheathedCpc,
+            CableActions.setMetallicConduitCpc, CableActions.setMetallicTrunkingCpc),
     withLatestFrom(this.cableFacade$.cpc$),
     withLatestFrom(this.cableFacade$.cpcOpts$),
     switchMap(
-      ([[action,cpc], cpcOpts]) => {
-        if(cpc !== undefined && cpc!.integralConductor !== undefined && cpcOpts!.integralConductor!.isUsed.available){
-          cpc.integralConductor.isUsed = cpc.integralConductor.isUsed ? false : cpc.integralConductor.isUsed;
-        }
-        return [CableActions.setCpc({cpc: cpc!})]
-      }  
-    )
-  )
-);
-
-setIntegralCpc$ = createEffect(() => 
-  this.actions$.pipe(
-    ofType(CableActions.setIntegralCpc),
-    withLatestFrom(this.cableFacade$.cpc$),
-    switchMap(
-      ([action,cpc]) => {
-        if(cpc !== undefined && cpc.separateConductor !== undefined){
-          cpc.separateConductor.isUsed = cpc.separateConductor.isUsed ? false : cpc.separateConductor.isUsed;
-        }
-        return [CableActions.setCpc({cpc: cpc!})]
-      }  
-    )
-  )
-);
-
-setGenericCpc$ = createEffect(() => 
-  this.actions$.pipe(
-    ofType(CableActions.setArmouredCpc, CableActions.setEarthCpc, CableActions.setSheathedCpc,
-           CableActions.setMetallicConduitCpc, CableActions.setMetallicTrunkingCpc),
-    withLatestFrom(this.cableFacade$.cpc$),
-    switchMap(
-      ([action, cpc]) => [CableActions.setCpc({cpc: cpc!})]
+      
+      ([[action, cpc], cpcOpts]) => [CableActions.setApplyEnabled({isApplyEnabled: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
+                                                                                   !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
     )        
   )
 );
