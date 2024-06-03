@@ -212,6 +212,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'itemType', caption: 'Item Type' },
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
+        addColumn: jasmine.createSpy('addColumn'),
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: new DataSource({
@@ -1117,6 +1118,7 @@ describe('TakeoffItemGridComponent', () => {
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
       expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
       expect(component.isColumnOptionsChangesPending).toBeFalsy();
+      expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1155,82 +1157,29 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   describe('onCellPrepared', () => {
-    it('should get elements list if the item row is expanded', () => {
+    it('should show loader if the item row is expanded', () => {
       createComponent();
       let event = {
         rowType: 'data',
         row: { isExpanded: true, data: { id: '1' } },
       };
-      component.quantityTakeoffItemExpandedList = [];
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(0);
-      const expectedRequestOptions = {
-        filterOptions: {
-          estimateId: '1',
-          parentId: '1',
-        },
-      };
-      component.takeoffItems.items = () => {
-        return [{ id: '1' }];
-      };
 
       component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
-      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
+      expect(component.mepGrid.dxGrid.instance.instance().beginCustomLoading).toHaveBeenCalledTimes(1);
+      expect(component.loaderEnabled).toBeTruthy();
     });
 
-    it('should get elements list if the item row is expanded and element list is not available', () => {
+    it('should end loader if the data is loaded', () => {
+      let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
       createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: true, data: { id: '1' } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-      component.isGetElementsCallTriggered = [{ id: '1', isCallTriggered: false }];
+      fixture.detectChanges();
 
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      const expectedRequestOptions = {
-        filterOptions: {
-          estimateId: '1',
-          parentId: '1',
-        },
-      };
-      component.takeoffItems.items = () => {
-        return [{ id: '1' }];
-      };
+      component.loaderEnabled = true;
+      component.ngOnInit();
 
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
-      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
-    });
-
-    it('should not get elements list if the item row is collapsed', () => {
-      createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: false, data: { id: '1' } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: false }]);
-    });
-
-    it('should not get elements list if the row contains it already', () => {
-      createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: true, data: { id: '1', elementsList: [{ id: '12' }] } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
+      expect(component.mepGrid.dxGrid.instance.instance().endCustomLoading).toHaveBeenCalledTimes(1);
+      expect(component.loaderEnabled).toBeFalsy();
     });
   });
 });

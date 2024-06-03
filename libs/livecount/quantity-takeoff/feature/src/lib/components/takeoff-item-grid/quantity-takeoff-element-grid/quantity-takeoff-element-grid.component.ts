@@ -99,7 +99,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private buildStore() {
     let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
-    console.log('dataSource====', dataSource);
     return dataSource;
   }
 
