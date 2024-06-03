@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Output } from '@angular/core';
 import { DeleteSystemCategory } from '../models/delete-system-category';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
@@ -24,7 +24,7 @@ import { ActivatedRoute } from '@angular/router';
 export class DeleteSystemCategoryComponent {
   @Output() close = new EventEmitter();
   public data: DeleteSystemCategory = {
-    msgSystemCategorymName: ''
+    msgSystemCategorymName: '',
   };
   public componentTitle = '';
   public result: Observable<SystemOptionsReturnCodes>;
@@ -47,11 +47,10 @@ export class DeleteSystemCategoryComponent {
   ) {}
 
   public ngOnInit(): void {
-    this.route.data.subscribe((data)=>{
-      if(data.isSystemOperation){
+    this.route.data.subscribe((data) => {
+      if (data.isSystemOperation) {
         this.componentTitle = GlobalConstants.DELETE_SYSTEM_NAME_DIALOG;
-      }
-      else if(!data.isSystemOperation){
+      } else if (!data.isSystemOperation) {
         this.componentTitle = GlobalConstants.DELETE_CATEGORY_NAME_DIALOG;
       }
     });

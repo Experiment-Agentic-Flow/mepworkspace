@@ -251,7 +251,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -285,7 +285,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const system1: SystemInfo = {
       name: 'test1',
@@ -318,7 +318,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const system1: SystemInfo = {
       name: 'test1',
@@ -360,7 +360,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     let systems: SystemInfo[] = [
       {
@@ -395,7 +395,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -429,7 +429,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should update systems list if key is IMPORT_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -463,7 +463,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
   it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -642,12 +642,8 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
       newValue: 'true',
     });
-    const mockCategories1: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }
-    ];
-    const mockCategories2: TabDescription[] = [
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
+    const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
+    const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }];
     component.state.categoryList = mockCategories1;
     component.state.selectedCategory = 'test1';
     component.state.selectedSystem = 'system1';
@@ -677,7 +673,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
         systemShape: 'test',
         isHangerEnabled: true,
         isClearance: true,
-      }
+      },
     ];
     component.systemInfo$ = of(systemList);
     component.state.categoryList = mockCategories;

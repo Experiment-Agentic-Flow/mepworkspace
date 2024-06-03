@@ -406,7 +406,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -441,7 +441,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const mockSystemInfo: SystemInfo[] = [
       {
@@ -451,7 +451,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -460,7 +460,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System3',
@@ -469,8 +469,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     component.systemInfo$ = of(mockSystemInfo);
     component.state = {
@@ -490,22 +490,22 @@ describe('ManageModeDestPanelFrameComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     jest.spyOn(component, 'onValueChanged');
     jest.spyOn(facade, 'updateSystemList');
     jest.spyOn(facade, 'selectSystems').mockReturnValue(of([mockSystemInfo[0], mockSystemInfo[2]]));
     jest.spyOn(component, 'onValueChanged');
-  
+
     component.storageEventListener(event);
-  
+
     expect(component.state.selectedSystem).toEqual('System1');
   });
 
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     let mockSystemInfo: SystemInfo[] = [
       {
@@ -515,7 +515,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -524,7 +524,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System3',
@@ -533,8 +533,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     component.systemInfo$ = of([mockSystemInfo[0], mockSystemInfo[1]]);
     jest.spyOn(component, 'onValueChanged');
@@ -558,18 +558,18 @@ describe('ManageModeDestPanelFrameComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
-  
+
     component.storageEventListener(event);
-  
+
     expect(component.state.selectedSystem).toEqual('System3');
   });
 
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS, IMPORT_SYSTEMS_SUCCESS or REORDERED_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const mockSystemInfo: SystemInfo[] = [
       {
@@ -579,7 +579,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System2',
@@ -588,7 +588,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
+        isClearance: false,
       },
       {
         name: 'System3',
@@ -597,8 +597,8 @@ describe('ManageModeDestPanelFrameComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     component.systemInfo$ = of(mockSystemInfo);
     component.state = {
@@ -618,13 +618,13 @@ describe('ManageModeDestPanelFrameComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     jest.spyOn(facade, 'updateSystemList');
     jest.spyOn(facade, 'selectSystems').mockReturnValue(of(mockSystemInfo));
-  
+
     component.storageEventListener(event);
-  
+
     expect(component.state.systemList).toEqual(mockSystemInfo);
   });
 
@@ -1221,9 +1221,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
-    const mockCategories2: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-    ];
+    const mockCategories2: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
     component.state.selectedSystem = 'abc';
     component.state.selectedCategory = 'test2';
 

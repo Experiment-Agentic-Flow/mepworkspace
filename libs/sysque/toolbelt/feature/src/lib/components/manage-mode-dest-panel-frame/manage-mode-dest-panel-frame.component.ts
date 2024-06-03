@@ -292,7 +292,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
     this.initializeSystem(e.value);
     this.systemInfo$ = of(this.state.systemList);
-    
+
     this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
 
     this.updateMenuItems();
@@ -475,7 +475,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     });
 
     this.retrieveCategories(this.state.selectedSystem);
-    
+
     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       this.storageEventRenameCategory(categoryList);
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {

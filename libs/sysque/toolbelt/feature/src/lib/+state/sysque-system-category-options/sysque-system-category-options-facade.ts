@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { ISystemCategoryOptionsFacade } from '../../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
-import { Observable, Subject, of, takeUntil } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';

@@ -473,10 +473,10 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
-    component.menuItems = [ {}, { disabled: false }, { disabled: false }];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    component.menuItems = [{}, { disabled: false }, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     const systems: SystemInfo[] = [
       {
         name: 'test',
@@ -509,10 +509,10 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
-    component.menuItems = [ {}, { disabled: false }, { disabled: false }];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    component.menuItems = [{}, { disabled: false }, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     const system1: SystemInfo = {
       name: 'test1',
       unitType: '',
@@ -544,10 +544,10 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should select the previous system when a system other than the first one is deleted and the key is SYSTEM_DELETED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
-    component.menuItems = [ {}, { disabled: false }, { disabled: false }];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    component.menuItems = [{}, { disabled: false }, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     const system1: SystemInfo = {
       name: 'test1',
       unitType: '',
@@ -588,10 +588,10 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
-    component.menuItems = [ {}, { disabled: false }, { disabled: false }];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    component.menuItems = [{}, { disabled: false }, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     let systems: SystemInfo[] = [
       {
         name: 'test',
@@ -614,7 +614,6 @@ describe('AddFittingPanelFrameComponent', () => {
     ];
     component.systemInfo$ = of([systems[0]]);
 
-
     jest.spyOn(mockFacade, 'updateSystemList');
     jest.spyOn(mockFacade, 'selectSystems').mockReturnValue(of([systems[1]]));
 
@@ -626,7 +625,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -660,7 +659,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should update systems list if key is IMPORT_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.IMPORT_SYSTEMS_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -694,7 +693,7 @@ describe('AddFittingPanelFrameComponent', () => {
   it('should update systems list if key is REORDERED_SYSTEMS_SUCCESS', () => {
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
-      newValue: 'true'
+      newValue: 'true',
     });
     const systems: SystemInfo[] = [
       {
@@ -756,7 +755,7 @@ describe('AddFittingPanelFrameComponent', () => {
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.addFittingState.selectedCategory = 'test1';
     component.addFittingState.selectedSystem = 'system1';
     component.addFittingState.categoryList = [mockCategories[0]];
@@ -773,13 +772,9 @@ describe('AddFittingPanelFrameComponent', () => {
       key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
       newValue: 'true',
     });
-    const mockCategories1: TabDescription[] = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }
-    ];
-    const mockCategories2: TabDescription[] = [
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    component.categoryMenuItems = [ {}, { disabled: false }, { disabled: false }];
+    const mockCategories1: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
+    const mockCategories2: TabDescription[] = [{ tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }];
+    component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.addFittingState.categoryList = mockCategories1;
     component.addFittingState.selectedCategory = 'test1';
     component.addFittingState.selectedSystem = 'system1';
@@ -809,7 +804,7 @@ describe('AddFittingPanelFrameComponent', () => {
         systemShape: 'test',
         isHangerEnabled: true,
         isClearance: true,
-      }
+      },
     ];
     component.systemInfo$ = of(systemList);
     component.addFittingState.categoryList = mockCategories;
