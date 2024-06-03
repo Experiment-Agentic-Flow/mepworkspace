@@ -42,7 +42,7 @@
         <div class="point-style-item-label">{{ data.label }}</div>
       </div>
     </ng-template>
-    <ng-template ng-footer-tmp *ngIf="enableCustomSymbolPointsFeature$ | async">
+    <ng-template ng-footer-tmp>
       <div id="manage-symbol-points" (click)="onManageSymbolPoint()">
         {{ t('manageCustomSymbolPoint') }}
       </div>

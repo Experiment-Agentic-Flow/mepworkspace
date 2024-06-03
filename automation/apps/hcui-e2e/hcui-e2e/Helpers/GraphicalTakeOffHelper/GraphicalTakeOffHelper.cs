@@ -22,7 +22,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private NavigationHelper _navigationHelper;
     private WaitHelper _waitHelper;
     private Spinners _spinners;
-    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+    private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
     //private int[] xyCoords = { 200, 200, 400, 400 };
     private int[] xyCoords = { -725, -205, -525, -5 };

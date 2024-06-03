@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab.component';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { SysQueSharedUiModule } from '../../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { FormsModule } from '@angular/forms';
 import { Guid } from 'guid-typescript';
 import { GlobalConstants } from "../../../../constants/global-constants";
@@ -112,7 +111,7 @@ describe('AnnotationSettingsTabComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AnnotationSettingsTabComponent],
-      imports: [SysQueSharedUiModule, FormsModule],
+      imports: [FormsModule],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }]
     }).compileComponents();

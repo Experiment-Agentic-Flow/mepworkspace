@@ -114,3 +114,7 @@ export const getResultsToReviewOnDrawing = createSelector(
     return reviewResults;
   }
 );
+
+export const getPendingAIDetections = createSelector(getAutocountState, (state) => state.pendingAIDetections);
+
+export const getDoneAIDetections = createSelector(getAutocountState, (state) => state.doneAIDetections);
