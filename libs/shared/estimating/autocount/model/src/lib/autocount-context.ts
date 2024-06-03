@@ -65,4 +65,5 @@ export type AutocountContext =
     }
   | {
       type: AutocountContextType.AddingMissedSymbols;
+      radius: number;
     };

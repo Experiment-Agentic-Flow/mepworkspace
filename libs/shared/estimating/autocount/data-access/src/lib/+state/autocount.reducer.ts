@@ -354,7 +354,10 @@ const reducer = createReducer(
       activeContext:
         state.activeContext.type === AutocountContextType.AddingMissedSymbols
           ? { type: AutocountContextType.ReviewingOnDrawing }
-          : { type: AutocountContextType.AddingMissedSymbols },
+          : {
+              type: AutocountContextType.AddingMissedSymbols,
+              radius: getRadiusFromHighestConfidenceActiveMatch(state.activeDrawingSearches, state.selectedSearchId),
+            },
     };
     return state;
   }),
@@ -623,4 +626,18 @@ export function findSearch(primarySearches: SearchResult[], id: string) {
   }
 
   return {};
+}
+
+function getRadiusFromHighestConfidenceActiveMatch(activeDrawingSearches: SearchResult[], selectedSearchId: string) {
+  const selectedSearch = activeDrawingSearches.find((search) => search.searchId === selectedSearchId);
+  if (!selectedSearch) {
+    return;
+  }
+
+  const highestConfidenceMatch = selectedSearch.matches.reduce((prev, current) =>
+    prev.confidence > current.confidence ? prev : current
+  );
+
+  const radius = Math.max(highestConfidenceMatch.width, highestConfidenceMatch.height);
+  return radius;
 }

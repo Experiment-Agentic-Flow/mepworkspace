@@ -26,6 +26,8 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   constructor(private autocountFacade: AutocountFacade, private searchResultService: SearchResultService) {}
 
   init(searchId: string, subSearchId: string, rotation: number) {
+
+    //TODO: hide toggle when secondary search
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
     this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {

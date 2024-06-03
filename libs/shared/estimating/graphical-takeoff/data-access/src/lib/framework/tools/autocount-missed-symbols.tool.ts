@@ -9,6 +9,7 @@ import { CancelRunCallBackData } from '../core/callback.data';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { AnnotationTool } from './tool.annotation';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 
 export class AutocountMissedSymbolsTool extends AnnotationTool {
   protected readonly addedMissedSymbols: FabricReviewCircle[] = [];
@@ -47,11 +48,17 @@ export class AutocountMissedSymbolsTool extends AnnotationTool {
   }
 
   private addMissedSymbol(pointer: { x: number; y: number }) {
+    const activeAutoCountContext = this.autocountApi.activeContext();
+    let radius = 50;
+    if (activeAutoCountContext.type === AutocountContextType.AddingMissedSymbols) {
+      radius = activeAutoCountContext.radius;
+    }
+
     const missedSymbol = this.objectFactory.buildCircleForReview(
       this.options,
       pointer.x,
       pointer.y,
-      50 // TODO: radius should match the symbol with the highest confidence
+      radius
     );
 
     this.addedMissedSymbols.push(missedSymbol);
