@@ -37,6 +37,8 @@ export class GlobalConstants {
   public static OBJECT_UNITE_DIALOG = 'Object Unite';
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
+  public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
+  public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -84,7 +86,7 @@ export class GlobalConstants {
   public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
   public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
   public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
-
+  public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -228,6 +230,7 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
+  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -280,8 +283,7 @@ export class GlobalConstants {
   public static ACCESORIES_TAB = "Please add content to 'Accessories' tab";
   public static CONDUIT_FIELD_FAB_TAB = "Please add content to 'Conduit/FieldFab' tab";
   public static LADDER_CABLE_TRAY_TAB = "Please add content to 'Ladder Cable Tray' tab";
-  public static CLEARANCE_FITTINGS =
-    'Clearance and non-Clearance type fittings/tray cannot be in the same system';
+  public static CLEARANCE_FITTINGS = 'Clearance and non-Clearance type fittings/tray cannot be in the same system';
   public static CHANNEL_CABLE_TRAY = "Please add content to 'Channel Cable Tray' tab";
   public static WIRE_MESH_CABLE_TRAY = "Please add content to 'Wire Mesh Cable Tray / BusWay / WireWay' tab";
   public static FAMILY_NOT_FOUND = 'Family not found';
@@ -312,6 +314,22 @@ export class GlobalConstants {
   public static Category = 'Category';
   public static CreateCategoryRequestName = 'CreateCategory';
   public static RenameCategoryRequestName = 'RenameCategory';
+
+  //Project data keys
+  public static Common = 'Common';
+  public static Structural = 'Structural';
+  public static HVAC = 'HVAC';
+  public static Energy = 'Energy';
+  public static Electrical = 'Electrical';
+  public static Piping = 'Piping';
+  public static Infrastructure = 'Infrastructure';
+  public static SelectAllText = 'selectAllText';
+  public static IdentityData = 'Identity Data';
+  public static Categories = 'Categories';
+  public static Shared = 'Shared';
+  public static Project = 'Project';
+  public static Page = 'page';
+  public static All = 'all';
 
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
@@ -402,9 +420,13 @@ export class GlobalConstants {
   public static ShowNonStandardCall = 'OnShowNonStandard';
   public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
+  public static GetParamCategories = 'GetParamCategories';
+  public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
+  public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
 
   //general Keys
-  public static ConduitId = 'ConduitId';
+  public static ConduitId = 'Conduit ID';
+  public static EquipmentDeviceId = 'Equipment / Device ID';
   public static AddDataParameters = 'Add Data Parameters';
   public static ConvertSystem = 'Convert System';
   public static PlaceCouplings = 'Place Couplings';
@@ -508,8 +530,7 @@ export class GlobalConstants {
   public static TitleForDefaultPosition = 'Setting default position';
   public static BodyForUnavailableDefaultPosition = ' not available to set Default Position.';
   public static BodyForNoSystemDef = 'No SystemDef available.';
-  public static BodyForErrorDefaultPosition =
-    'Error encountered while setting default position. Please try again.';
+  public static BodyForErrorDefaultPosition = 'Error encountered while setting default position. Please try again.';
   public static TitleForDisableEnablePosition = 'Enable/disable position';
   public static BodyForErrorDisableEnablePosition = 'Error encountered while disable/enable. Please try again.';
   public static ProcessEnabledStop = 'To resume, toggle "Processing Enabled" in your Toolbelt';
@@ -517,7 +538,8 @@ export class GlobalConstants {
   public static AssemblySelected =
     'The current selection contains one or more assemblies. Please disassemble or redefine the selection.';
   public static RotateElementIncorrectStructure = 'Please select proper structure for rotation.';
-  public static RotateElementInvalidSelection = 'Coupling besides the fitting/straight should be selected for rotation.';
+  public static RotateElementInvalidSelection =
+    'Coupling besides the fitting/straight should be selected for rotation.';
   public static ShiftElementFieldFabSelected = "Can't move FieldFabConduit.";
 
   //#region Keys for download missing/unreferenced families messages
@@ -577,8 +599,7 @@ export class GlobalConstants {
 
   //Keys for messages for copy fitting in manage mode
   public static CustomContentFitting = 'Fittings belong to CustomContent tab. Please paste in CustomContent tab.';
-  public static BothSelectedSystemSame =
-    'Fittings are copied from selected system. Please paste in another system.';
+  public static BothSelectedSystemSame = 'Fittings are copied from selected system. Please paste in another system.';
   public static ClearanceSystemTypeMisMatch =
     'Clearance and non-Clearance type fittings/trays cannot be in the same system.';
   public static DoReplaceExistingItem = "'already exists. Do you want to replace?";
@@ -721,7 +742,7 @@ export const dialogMap = new Map<string, string>([
   ['cable-tray-family-information-dialog', GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG],
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
-  ['field_fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
+  ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
   ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
@@ -732,4 +753,5 @@ export const dialogMap = new Map<string, string>([
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
+  ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
 ]);

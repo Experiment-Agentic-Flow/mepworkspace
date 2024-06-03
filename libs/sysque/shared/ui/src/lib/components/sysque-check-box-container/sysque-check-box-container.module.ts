@@ -2,17 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SysqueCheckBoxContainerComponent } from './sysque-check-box-container.component';
 
 @NgModule({
-  declarations: [
-    // SysqueCheckBoxContainerComponent
-  ],
+  declarations: [SysqueCheckBoxContainerComponent],
   imports: [CommonModule],
-  exports: [
-    // SysqueCheckBoxContainerComponent
-  ],
+  exports: [SysqueCheckBoxContainerComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SysqueCheckBoxContainerModule {}

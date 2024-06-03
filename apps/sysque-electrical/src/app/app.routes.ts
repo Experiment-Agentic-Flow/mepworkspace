@@ -3,29 +3,313 @@
  */
 
 import { Route } from '@angular/router';
-import { AppShellComponent, NoAccessComponent, PopupRoutingComponent } from '@hcworkspace/sysque/toolbelt/feature';
 import { AuthGuard } from './auth-guard';
+import { ImportScheduleComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/import-schedule';
+import { AnnotationSettingsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/annotation-settings';
+import { ConfigurationLocationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/workspace/configuration-location';
+import { SystemManagerComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/system-manager/system-manager.component';
+import { ElectricalSettingsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/electrical-settings';
+import { ConvertOptionsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options';
+import { ApplyPanelDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data';
+import { RemoveSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/remove-system-category';
+import { CableTrayFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information';
+import { ConduitFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information';
+import { FieldFabFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information';
+import { JunctionBoxFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information';
+import { AppShellComponent } from 'libs/sysque/toolbelt/feature/src/lib/app-shell';
+import { AboutDialogComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/about-dialog';
+import { ApplyIdComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-id';
+import { AddFittingPopupComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-fitting-popup';
+import { SysqueSystemCategoryOptionsComponent } from 'libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options';
+import { PopupRoutingComponent } from 'libs/sysque/toolbelt/feature/src/lib/popup-routing/popup-routing.component';
+import { NoAccessComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/no-access';
+import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data';
+import { ImportSystemsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/import-systems/import-systems.component';
+import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values/assign-project-parameter-values.component';
+import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
 
 export const appRoutes: Route[] = [
-    {
-        path: '',
-        component: AppShellComponent,
-        canActivate: [AuthGuard],
-      },
-      {
-        path: 'dialog/:dialog-name',
-        component: PopupRoutingComponent,
-        canActivate: [AuthGuard],
-      },  
+  {
+    path: '',
+    component: AppShellComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/app-shell/app-shell.module').then(
+        (m) => m.AppShellModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/about-dialog',
+    component: AboutDialogComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/about-dialog').then(
+        (m) => m.AboutDialogModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/import-schedule-dialog',
+    component: ImportScheduleComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/import-schedule').then(
+        (m) => m.ImportScheduleModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/annotation-settings-dialog',
+    component: AnnotationSettingsComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/annotation-settings').then(
+        (m) => m.AnnotationSettingsModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/configuration-location-dialog',
+    component: ConfigurationLocationComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/configuration-location').then(
+        (m) => m.ConfigurationLocationModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/system-manager-dialog',
+    component: SystemManagerComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/system-manager').then(
+        (m) => m.SystemManagerModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/electrical-settings-dialog',
+    component: ElectricalSettingsComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/electrical-settings').then(
+        (m) => m.ElectricalSettingsModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/place-coupling-dialog',
+    component: ConvertOptionsComponent,
+    data: { componentTitle: 'Place Couplings' },
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options').then(
+        (m) => m.ConvertOptionsModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/convert-system-dialog',
+    component: ConvertOptionsComponent,
+    data: { componentTitle: 'Convert System' },
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options').then(
+        (m) => m.ConvertOptionsModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/apply-conduit-id',
+    component: ApplyIdComponent,
+    data: { isConduitIdDialog: true },
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-id').then(
+        (m) => m.ApplyIdModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/apply-equipment-device-id',
+    component: ApplyIdComponent,
+    data: { isConduitIdDialog: false },
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-id').then(
+        (m) => m.ApplyIdModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/apply-panel-data-dialog',
+    component: ApplyPanelDataComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data').then(
+        (m) => m.ApplyPanelDataModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/add-fitting',
+    component: AddFittingPopupComponent,
+    loadChildren: () =>
+      import('../../../../libs/sysque/toolbelt/feature/src/lib/components/add-fitting-popup').then(
+        (m) => m.AddFittingPopupModule
+      ),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/create-system-dialog',
+    component: SysqueSystemCategoryOptionsComponent,
+    data: { isCreateDialog: true, isSystemOperation: true, isDuplicateOperation: false },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
+      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/rename-system-dialog',
+    component: SysqueSystemCategoryOptionsComponent,
+    data: { isCreateDialog: false, isSystemOperation: true, isDuplicateOperation: false },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
+      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/create-category-dialog',
+    component: SysqueSystemCategoryOptionsComponent,
+    data: { isCreateDialog: true, isSystemOperation: false, isDuplicateOperation: false },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
+      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/rename-category-dialog',
+    component: SysqueSystemCategoryOptionsComponent,
+    data: { isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: false },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
+      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/duplicate-system-dialog',
+    component: SysqueSystemCategoryOptionsComponent,
+    data: { isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: true },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.module'
+      ).then((m) => m.SysqueSystemCategoryOptionsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/remove-system-dialog',
+    component: RemoveSystemCategoryComponent,
+    data: { isSystemOperation: true },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
+      ).then((m) => m.RemoveSystemCategoryModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/remove-category-dialog',
+    component: RemoveSystemCategoryComponent,
+    data: { isSystemOperation: false },
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
+      ).then((m) => m.RemoveSystemCategoryModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/cable-tray-family-information-dialog',
+    component: CableTrayFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information'
+      ).then((m) => m.CableTrayFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/conduit-family-information-dialog',
+    component: ConduitFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information'
+      ).then((m) => m.ConduitFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/junction-box-family-information-dialog',
+    component: JunctionBoxFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/junction-box-family-information/junction-box-family-information.module'
+      ).then((m) => m.JunctionBoxFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/field-fab-family-information-dialog',
+    component: FieldFabFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information'
+      ).then((m) => m.FieldFabFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/project-data-dialog',
+    component: ProjectDataComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/project-data'
+      ).then((m) => m.ProjectDataModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/import-systems-dialog',
+    component: ImportSystemsComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/import-systems'
+      ).then((m) => m.ImportSystemsModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/assign-project-data',
+    component: AssignProjectParameterValuesComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values'
+      ).then((m) => m.AssignProjectParameterValuesModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/add-new-project-parameter',
+    component: AddProjectParameterComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter'
+      ).then((m) => m.AddProjectParameterModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/:dialog-name',
+    component: PopupRoutingComponent,
+    canActivate: [AuthGuard],
+  },
 
-      {
-        path: 'no-access',
-        component: NoAccessComponent
-      },
-      
-      {
-        path: '**',
-        component: AppShellComponent,
-        canActivate: [AuthGuard],
-      },
+  {
+    path: 'no-access',
+    component: NoAccessComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/no-access'
+      ).then((m) => m.NoAccessModule)
+  },
+
+  {
+    path: '**',
+    component: AppShellComponent,
+    canActivate: [AuthGuard],
+  },
 ];

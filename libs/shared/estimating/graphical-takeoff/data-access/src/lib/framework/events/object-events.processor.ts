@@ -156,7 +156,7 @@ export class ObjectEventsProcessor {
 
     if (e.target.counted !== undefined) {
       //these are decorative annotations, not takeoff, so they'll never be counted
-      if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
+      if (e.target.type !== AnnotationType.note && e.target.type !== AnnotationType.path) {
         if (e.target.counted === false) {
           this.utilities.setObjectSpecialStyle(e.target);
         }
@@ -440,7 +440,7 @@ export class ObjectEventsProcessor {
     }
 
     const groupId = this.getTargetGroupId(e.target);
-    if (groupId) {
+    if (groupId && e.target.groupType !== AnnotationGroupType.note) {
       this.sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds([groupId]);
     }
   }
