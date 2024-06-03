@@ -41,7 +41,7 @@ export class LicenseFacade {
   featureDevFavouritesNewUX$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_FavouritesNewUX));
   featureDevSaveEditedAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_SaveEditedAssembly));
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
-  featureDevAssemblyItemsEnhancements$ = this.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
+  featureAssemblyItemsEnhancements$ = this.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock)
   );

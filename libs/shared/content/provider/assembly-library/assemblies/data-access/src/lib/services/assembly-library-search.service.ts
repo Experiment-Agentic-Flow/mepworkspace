@@ -20,8 +20,7 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
-  private featureDevAssemblyItemsEnhancements: boolean = false;
-  private assemblyItemsEnhancements: boolean = false;
+  private featureAssemblyItemsEnhancements: boolean = false;
   private readonly ITEM_LIBRARY_PROVIDER_KEY = "ItemLibrary";
   private readonly TOPAZ_COMPONENT_PROVIDER_KEY = "TopazComponent";
   private readonly TOPAZ_SOURCE_KEY = "topaz";
@@ -35,12 +34,8 @@ export class AssemblyLibrarySearchService {
     private contentListManagerService: ContentListManagementService,
     private assembliesApi: AssembliesApi
   ) {
-    this.assembliesApi.featureDevAssemblyItemsEnhancements$.subscribe((value) => {
-      this.featureDevAssemblyItemsEnhancements = value;
-    });
-
-    this.assembliesApi.assemblyItemsEnhancements$.subscribe((value) => {
-      this.assemblyItemsEnhancements = value;
+    this.assembliesApi.featureAssemblyItemsEnhancements$.subscribe((value) => {
+      this.featureAssemblyItemsEnhancements = value;
     });
   }
 
@@ -144,7 +139,7 @@ export class AssemblyLibrarySearchService {
 
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-    if (this.assemblyItemsEnhancements) {
+    if (this.featureAssemblyItemsEnhancements) {
       // topaz items list
       const topazItems = assembly.items.filter(item => item.source === this.TOPAZ_SOURCE_KEY);
       const topazItemIds = topazItems.map((item) => item.sourceId);

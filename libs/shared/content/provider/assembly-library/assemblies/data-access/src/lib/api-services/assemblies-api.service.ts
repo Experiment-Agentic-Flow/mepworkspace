@@ -12,11 +12,10 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
  */
 @Injectable({ providedIn: 'root' })
 export class AssembliesApiService implements AssembliesApi {
-  featureDevAssemblyItemsEnhancements$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$: Observable<boolean>;
   assemblyItemsEnhancements$: Observable<any>;
 
   constructor(private licenceFacade: LicenseFacade) {
-    this.featureDevAssemblyItemsEnhancements$ = this.licenceFacade.featureDevAssemblyItemsEnhancements$;
-    this.assemblyItemsEnhancements$ = this.licenceFacade.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
+    this.featureAssemblyItemsEnhancements$ = this.licenceFacade.featureAssemblyItemsEnhancements$;
   }
 }

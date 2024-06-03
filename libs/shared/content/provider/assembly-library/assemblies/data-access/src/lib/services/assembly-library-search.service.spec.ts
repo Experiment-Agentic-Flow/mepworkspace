@@ -19,8 +19,7 @@ import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
     const assembliesApi = MockService({
-      featureDevAssemblyItemsEnhancements$: of(false),
-      assemblyItemsEnhancements$: of(false),
+      featureAssemblyItemsEnhancements$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -41,9 +40,9 @@ describe('AssemblyLibrarySearchService', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should set featureDevAssemblyItemsEnhancements', () => {
+  it('should set featureAssemblyItemsEnhancements', () => {
     const assembliesApi = TestBed.inject(AssembliesApi);
-    assembliesApi.featureDevAssemblyItemsEnhancements$ = of(true);
+    assembliesApi.featureAssemblyItemsEnhancements$ = of(true);
 
     const subject = TestBed.inject(AssemblyLibrarySearchService);
     expect(subject).toBeDefined();
@@ -955,9 +954,9 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
-    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true`, () => {
+    and map this to the expected output, when featureAssemblyItemsEnhancements is true`, () => {
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
@@ -1088,9 +1087,9 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
-    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no contentList items`, () => {
+    and map this to the expected output, when featureAssemblyItemsEnhancements is true and no contentList items`, () => {
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
@@ -1183,9 +1182,9 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
-    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no topaz items`, () => {
+    and map this to the expected output, when featureAssemblyItemsEnhancements is true and no topaz items`, () => {
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
@@ -1260,7 +1259,7 @@ describe('AssemblyLibrarySearchService', () => {
 
 
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
