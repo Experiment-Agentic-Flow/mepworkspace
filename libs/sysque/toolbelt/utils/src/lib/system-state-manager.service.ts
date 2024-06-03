@@ -15,7 +15,6 @@ import { LocalStorageService } from './local-storage/local-storage.service';
 @Injectable({
   providedIn: 'root',
 })
-
 export class SystemStateManager {
   stateChangeTrigger: BehaviorSubject<string> = new BehaviorSubject<string>('');
   dockedModeState!: SysqueElectricalState;
@@ -24,9 +23,7 @@ export class SystemStateManager {
   manageModeDestinationState: SysqueElectricalState = new SysqueElectricalState();
   manageModeSourceState: SysqueElectricalState = new SysqueElectricalState();
 
-  constructor(private sysqueStateService: SysQueStateService,
-    private localStorageService: LocalStorageService
-  ) {}
+  constructor(private sysqueStateService: SysQueStateService, private localStorageService: LocalStorageService) {}
 
   public saveChanges(workflowKey: string): void {
     switch (workflowKey) {
@@ -91,7 +88,7 @@ export class SystemStateManager {
     return this.dockedModeState;
   }
 
-  getAddFittingModeState(): SysqueElectricalState {
+  public getAddFittingModeState(): SysqueElectricalState {
     this.addFittingModeState = this.sysqueStateService.getElectricalState();
     return this.addFittingModeState;
   }

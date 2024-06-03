@@ -8,6 +8,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   StatusType,
+  TransformMatrix,
   UploadRequest,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
@@ -49,6 +50,7 @@ import {
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
+  OrchestrateCopyAnnotationsToNewDrawing,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -301,5 +303,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(new OrchestrateCopyAnnotationsToNewDrawing(originalDrawingId, revisedDrawingId, matrix));
   }
 }

@@ -2,7 +2,19 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import {AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output, QueryList, ViewChild, ViewChildren, ChangeDetectorRef} from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  EventEmitter,
+  Inject,
+  Input,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -21,6 +33,7 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-manage-mode-dest-panel-frame',
@@ -66,7 +79,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   constructor(
     @Inject(MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN) public facade: IManageModePanelFrameFacade,
     private cd: ChangeDetectorRef,
-    private sysqueStateService: SysQueStateService
+    private sysqueStateService: SysQueStateService,
+    public copyPasteService: SysQueCopyPasteService
   ) {}
 
   public ngAfterViewInit(): void {
@@ -85,8 +99,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe(state => {
-      console.log(state)
+    this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
+      console.log(state);
     });
     this.menuItems = [
       { label: 'Create System', disabled: false },
@@ -136,12 +150,15 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
   public removeItem(item: Item): void {
     this.resetItemStyle(item, true);
-    const srcCopied = this.facade.getLocalStorageUpdateForCopiedItems();
+    let srcCopied: Item[] = [];
+    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      srcCopied = data;
+    });
     const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
     if (srcCopiedIndex !== -1) {
       srcCopied.splice(srcCopiedIndex, 1);
     }
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, srcCopied);
+    this.copyPasteService.setCopiedItemsList(srcCopied);
     this.facade.updateLocalStorage(GlobalConstants.DuplicateItemsUpdate, true);
   }
 
@@ -149,7 +166,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.facade.executePasteItemsAction(copiedItems);
     this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
     this.updateStatus();
-    this.resetItemStyle(null, false);
     this.resetItemStyle(null, false);
   }
 
@@ -163,8 +179,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.categoryList$ = of(this.state.categoryList);
     this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     this.fittingsList$ = of(this.fittingsList);
-    this.facade.updateLocalStorage(GlobalConstants.SrcCopiedItems, []);
-    this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
   }
 
   public resetItemStyle(item: Item, isCancel: boolean): void {
@@ -211,10 +228,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.getSelectedItemsDetails();
     const result = this.categories.some((category) => category.text == this.copiedItemInfo.category);
     if (result) {
-      const response = this.facade.checkIfClearanceTypeMatchForBothSystems(
-        this.sourceState.selectedSystem,
-        this.state.selectedSystem
-      );
+      const isSrcClearance = sourceState.systemList.find((x) => x.name === sourceState.selectedSystem)?.isClearance;
+      const isDestClearance = destState.systemList.find((x) => x.name === destState.selectedSystem)?.isClearance;
+      const response = isSrcClearance === isDestClearance;
       if (!response) {
         this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
         return false;
@@ -229,7 +245,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public getSelectedItemsDetails(): void {
-    const list = this.IsCopyCategory ? this.sourceState.fittingList : this.facade.getLocalStorageUpdateForCopiedItems();
+    let copiedItems: Item[] = [];
+    this.copyPasteService.copiedItemsList$.subscribe((data) => {
+      copiedItems = data;
+    });
+    const list = this.IsCopyCategory ? this.sourceState.fittingList : copiedItems;
     this.copiedItemList = [];
     Object.values(list).forEach((item) => {
       this.copiedItemInfo = new PastedItemsInfo();
@@ -240,7 +260,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.copiedItemInfo.destCategory = this.state.selectedCategory;
       this.copiedItemInfo.isDestCustomContent = this.state.categoryList.filter(
         (category) => category.tabName == this.state.selectedCategory
-      )[0].isCustomContent;
+      )[0]?.isCustomContent;
       this.copiedItemList.push(this.copiedItemInfo);
     });
   }
@@ -385,7 +405,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
     const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
@@ -413,7 +433,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       this.fittingsList = [];
     }
     if (event && event.key == GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
-      this.copiedItemList = this.facade.getReplaceItemsUpdate();
+      this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+        this.copiedItemList = data;
+      });
       this.onPasteEventLogic(this.copiedItemList);
     }
 

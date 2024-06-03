@@ -2,14 +2,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
-    const assemblyLibrarySearchServiceNewStub = MockService(AssemblyLibrarySearchServiceNew);
+    const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const toastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
@@ -24,7 +24,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
       ],
       providers: [
         AssemblyLibrarySearchAdapterFactory,
-        { provide: AssemblyLibrarySearchServiceNew, useFactory: () => assemblyLibrarySearchServiceNewStub },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
       ],
     });
@@ -37,7 +37,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
 
   it('should provide a search adapter with root folder path', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchServiceNew);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
     const toastService = TestBed.inject(MepToastService);
     const translocoService = TestBed.inject(TranslocoService);
 
