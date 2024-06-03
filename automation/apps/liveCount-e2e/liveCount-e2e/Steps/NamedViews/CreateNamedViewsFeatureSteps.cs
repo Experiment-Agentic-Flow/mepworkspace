@@ -1,4 +1,3 @@
-using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.NamedViews.Common;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -16,7 +15,7 @@ namespace liveCount_e2e.Steps.NamedViews
   {
     private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
     private Common namedViewCommonTestValues = JsonConvert.DeserializeObject<List<Common>>(File.ReadAllText(@"TestData/NamedViews/Common/Common.json"))[0];
 
@@ -24,13 +23,13 @@ namespace liveCount_e2e.Steps.NamedViews
      (
       CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-     CanvasSetupHelper canvasSetupHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      WaitHelper waitHelper
      )
     {
       _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
     }
 
@@ -85,7 +84,7 @@ namespace liveCount_e2e.Steps.NamedViews
     [When(@"the estimator launches takeoff")]
     public void WhenTheEstimatorLaunchesTakeoff()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
 
     [When(@"the estimator sets canvas view to Fit to Window")]

@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -63,6 +62,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -82,6 +82,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       HeaderPage headerpage,
       LC_AssertHelper assertHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -98,6 +99,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _userSettingsPage = userSettingsPage;
@@ -264,7 +266,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expectedStyleData = _defaultStyleData;
       }
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
