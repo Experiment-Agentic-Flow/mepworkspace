@@ -46,7 +46,6 @@ import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-wi
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
-import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-link/version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
@@ -62,6 +61,7 @@ import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-op
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
