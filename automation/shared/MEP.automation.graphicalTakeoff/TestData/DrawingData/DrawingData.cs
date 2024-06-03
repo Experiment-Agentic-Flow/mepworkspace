@@ -1,4 +1,4 @@
-namespace liveCount_e2e.TestData.DrawingData
+namespace MEP.automation.graphicalTakeoff.TestData.DrawingData
 {
   public class DrawingData
   {

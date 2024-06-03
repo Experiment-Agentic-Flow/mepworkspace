@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;

@@ -1,4 +1,3 @@
-using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -45,7 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
 
     #region Private Variables
 
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
 
@@ -53,13 +52,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
 
     public UndoUnlinkedManualCountFeatureSteps
     (
-      CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper
     )
     {
-      _canvasSetupHelper = canvasSetupHelper;
-
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
     }
@@ -86,7 +84,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
         xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedManualCount", "Click", xyCoords);
     }
   }

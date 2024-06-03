@@ -1,4 +1,4 @@
-namespace liveCount_e2e.TestData.DefaultDrawingScales
+namespace MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales
 {
   public class DefaultDrawingScales
   {
