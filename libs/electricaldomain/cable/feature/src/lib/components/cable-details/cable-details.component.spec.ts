@@ -1,10 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDetailsComponent } from './cable-details.component';
-import { AllowanceType, CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Phase, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('CableDetailsComponent', () => {
   let component: CableDetailsComponent;
@@ -247,7 +248,13 @@ describe('CableDetailsComponent', () => {
     },
     calculatedCs: 0,
     showSoilResistivityDropDown: false
-  }
+  };
+  let cndTrnkMatOpts : ConduitTrunkingMaterialOptions = {
+    available: true,
+    conduitTrunkingMaterial: {available: true, availableOptions: [], notAvailableReason: ''},
+    isConduitInstMethod: true,
+    notAvailableReason: ''
+  };
 
   let cableFacade: Partial<CableFacade> = {
     //store: {},
@@ -305,7 +312,8 @@ describe('CableDetailsComponent', () => {
     overrideCgOpts$: undefined,
     spacing$: undefined,
     spacingOpts$: undefined,
-    
+    conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
+    conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts)
   }
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -316,7 +324,8 @@ describe('CableDetailsComponent', () => {
           defaultLang: 'en',
         }
       })],
-      providers: [{ provide: CableFacade, useValue: cableFacade} ]
+      providers: [{ provide: CableFacade, useValue: cableFacade} ],
+      schemas:[NO_ERRORS_SCHEMA]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableDetailsComponent);
@@ -325,6 +334,6 @@ describe('CableDetailsComponent', () => {
   });
 
   it('should create', () => {
-    expect(1 == 1).toBeTruthy();
+    expect(component).toBeTruthy();
   });
 });

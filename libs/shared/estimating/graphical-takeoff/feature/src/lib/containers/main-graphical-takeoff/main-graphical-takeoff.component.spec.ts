@@ -42,7 +42,11 @@ import {
   PatternSearchArea,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
+import {
+  CompareDrawingsListComponent,
+  DrawingCompareSidePanelComponent,
+  SavedOverlaysService,
+} from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -90,14 +94,12 @@ import { AutocountReviewOnDrawingBottomPanelComponent } from 'libs/shared/estima
 import { AutoCountContainerComponent } from 'libs/shared/estimating/autocount/feature/src/lib/containers/autocount-container.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, EMPTY, Observable, ReplaySubject, Subject, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddImageComponent } from '../../components/add-image/add-image.component';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
-import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
 import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
@@ -2446,6 +2448,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
 
+    describe('cancelDrawingCompareCallBack', () => {
+      it('should close the drawing compare panel but not call processCommand', () => {
+        createComponent();
+        component.isDrawingComparePanelOpen = true;
+
+        spyOn(component, 'processCommand');
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
+        } as CanvasCallback);
+
+        expect(component.processCommand).not.toHaveBeenCalled();
+        expect(component.isDrawingComparePanelOpen).toBe(false);
+      });
+    });
+
     describe('drawingLoadedCallback', () => {
       it('should activate connected line tool if multi page run is in progress and drawing is different and scale is set and groupType is connectedLine', () => {
         createComponent();
@@ -4576,6 +4594,31 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const compiled = fixture.nativeElement;
       expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toBeTruthy();
+    });
+  });
+
+  describe('onDrawingComparePanelCancelled', () => {
+    it('should close the drawing compare panel and call processCommand if toolbarClicked is false ', () => {
+      createComponent();
+      component.isDrawingComparePanelOpen = true;
+
+      spyOn(component, 'processCommand');
+
+      component.onDrawingComparePanelCancelled(false);
+
+      expect(component.processCommand).toHaveBeenCalledWith(<any>{
+        id: 'canvasDrawingCompare',
+        type: 'custom',
+        command: 'drawingCompare',
+        category: 'drawing',
+        executeImmediately: true,
+        name: 'canvas.drawingCompare',
+        svgIcon: '/assets/estimation/images/drawing_compare.svg',
+        enabled: true,
+        state: false,
+        commandArgs: false,
+      });
+      expect(component.isDrawingComparePanelOpen).toBe(false);
     });
   });
 });

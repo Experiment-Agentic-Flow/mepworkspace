@@ -1,0 +1,32 @@
+<div *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsList'" id="compareDrawingsList">
+  <h4>{{ t('drawingCompareSelectionHint') }}</h4>
+
+  <div id="drawingCompareGridContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsList'">
+    <div class="project-folders-container">
+      <div class="all-drawings-button" (click)="onSelectAll()">
+        <span>{{ t('allDrawings') }}</span>
+        <i
+          *ngIf="(currentDrawingsSelection$ | async)?.type === 'all'"
+          class="ticons ticons-check check-icon"
+        ></i>
+      </div>
+      <div>
+        <mep-tree-view-folders 
+          [filesOrFolders]="activeDrawingsFilesAndFolders$ | async" 
+          [showCheckboxes]="false"
+          [selectedFolderId]="(currentDrawingsSelection$ | async)?.type === 'folder' ? (currentDrawingsSelection$ | async)?.id : null" 
+          (onFolderSelected)="onFolderSelectionChanged($event)"
+        ></mep-tree-view-folders>
+      </div>
+      <div class="unmanaged-drawings-button" *ngIf="(unmanagedActiveDrawings$ | async)?.length > 0"
+        (click)="onUnmanagedDrawingSelection()">
+        <span>{{ t('unmanagedDrawings') }}</span>
+        <i *ngIf="(currentDrawingsSelection$ | async)?.type === 'unmanaged'"
+          class="ticons ticons-check check-icon"></i>
+      </div>
+    </div>
+    <div id="file-list-container" class="mep-grid mep-grid-list">
+      <mep-grid id="drawingCompareList" [gridOptions]="gridOptions"></mep-grid>
+    </div>
+  </div>
+</div>

@@ -32,6 +32,15 @@
     </mep-main-graphical-takeoff-toolbar>
   </div>
 
+  <mep-annotation-properties
+    *ngIf="isAnnotationPropertiesVisible"
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
+    [showPointText]="showPointText$ | async"
+    [isIsometric]="isIsometric"
+    [customPanel]="customAnnotationPropertiesPanel"
+  >
+  </mep-annotation-properties>
+
   <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-drawings-list-panel
       leftCanvasPanel
@@ -255,15 +264,6 @@
       </div>
     </dx-popup>
   </div>
-
-  <mep-annotation-properties
-    *ngIf="isAnnotationPropertiesVisible"
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-    [customPanel]="customAnnotationPropertiesPanel"
-  >
-  </mep-annotation-properties>
 
   <mep-drawing-compare-side-panel
     [isOpen]="isDrawingComparePanelOpen"
