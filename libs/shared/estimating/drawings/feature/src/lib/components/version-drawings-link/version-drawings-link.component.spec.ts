@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { MockComponent } from 'ng-mocks';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -10,6 +12,7 @@ describe('VersionDrawingsLinkComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsLinkComponent,
+        MockComponent(NewVersionDrawingsGridComponent)
       ],
       imports: [
         TranslocoTestingModule.forRoot({

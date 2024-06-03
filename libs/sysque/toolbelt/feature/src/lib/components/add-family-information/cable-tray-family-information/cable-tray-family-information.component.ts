@@ -20,12 +20,10 @@ import {
   AddFamilyInformationReturnCodes,
   FamilyInformationItem,
 } from '../../../models/family-information-model';
-import { GlobalConstants, dialogMap } from '../../../constants/global-constants';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { IFamilyInformationItem, Param, Parameters } from '../add-family-information-types';
-import { SysquePopupConfig } from '../../../models/sysque-popup-config';
-import { createDialog } from '../../../popup-dialog-factory/popup-dialog.facade';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -329,7 +327,8 @@ export class CableTrayFamilyInformation implements OnInit {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach((element) => {
-      selectedSizeRangeData.find((x) => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
+      const selectedSizeRangeItem = selectedSizeRangeData.find((x) => x.id === element.id);
+      element.isChecked = selectedSizeRangeItem ? 1 : 0;
     });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
@@ -450,7 +449,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.isProjectDataBtnDisabled) {
       this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as Parameters;
+    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
   }  
 }

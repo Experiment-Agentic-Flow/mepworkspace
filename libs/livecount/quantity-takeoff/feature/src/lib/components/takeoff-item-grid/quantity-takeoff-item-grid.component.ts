@@ -117,12 +117,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           });
         } else {
           //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
-          this.setUpColumnsByRowsItemType();
+          if (!this.isGridLoaded) {
+            this.setUpColumns();
+          }
           // rowselector column needs to be fixed in order to show up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
           //on grid setup, all collumns are not available so do this after populating columns
           this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-
           this.hasAnnotation = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
@@ -272,7 +273,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       rowRenderingMode: 'virtual',
       mode: 'virtual',
     };
-    this.gridOptions.paging.pageSize = 50;
+    this.gridOptions.paging.pageSize = 100;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
@@ -485,44 +486,45 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = isExpanded;
     }
   }
+  setUpColumns() {
+    if (!this.mepGrid?.dxGrid) {
+      return; // Exit early if the grid is not available
+    }
 
-  setUpColumnsByRowsItemType() {
-    //set up the grid's visible columns based on the data
-    //after grid initialization, update directly on grid on item type change or on new item addition
-    let gridItems = this.takeoffItems?.items();
-    let columnsToShow = this.gridConfig.getColumnsByRowsItemType(gridItems);
-    if (this.mepGrid?.dxGrid) {
-      const allColumns = this.gridOptions.columns.map((col) => col?.name) as string[];
-      allColumns.forEach((columnName) => {
-        if (this.gridConfig.quantityTakeoffItemDetailColumns.indexOf(columnName) === -1) {
-          this.mepGrid.dxGrid.instance.columnOption(
-            columnName,
-            'visible',
-            columnsToShow.indexOf(columnName) > -1 &&
-              (this.selectedView?.hiddenColumnsInfo?.length > 0
-                ? this.selectedView?.hiddenColumnsInfo?.findIndex((col) => col === columnName) === -1
-                : true)
-          );
-        }
-      });
-      const columnVisibilityMap = new Map();
-      (this.selectedView?.gridConfig?.columns || []).forEach((col: any, index: any) => {
-        columnVisibilityMap.set(col, index);
-      });
-      let currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns, ...columnsToShow];
-      //set the visible index of the columns only for the visible columns in order
-      currentVisibleColumns.forEach((column) => {
+    const allColumns = this.gridOptions.columns.map((col) => col?.name) as string[];
+    const columnVisibilityMap = new Map();
+
+    // Populate columnVisibilityMap with index information
+    (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
+      columnVisibilityMap.set(col, index);
+    });
+
+    const currentVisibleColumns = [
+      ...this.gridConfig.quantityTakeoffItemDetailColumns,
+      ...this.gridConfig.columnsToShow,
+    ];
+    // Set visibility to false for other columns
+    allColumns.forEach((column) => {
+      if (currentVisibleColumns.includes(column)) {
         const visibleIndex = columnVisibilityMap.has(column)
           ? columnVisibilityMap.get(column)
           : currentVisibleColumns.indexOf(column);
+
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visible', true);
         this.mepGrid.dxGrid.instance.columnOption(column, 'visibleIndex', visibleIndex);
-      });
-    }
-    //before grid initialization, update the grid option
-    this.gridOptions.columns?.map((column) => {
-      let columnName = column?.name;
-      if (columnName && this.gridConfig.quantityTakeoffItemDetailColumns.indexOf(columnName) === -1 && columnsToShow) {
-        column.visible = columnsToShow.indexOf(columnName) > -1;
+      } else {
+        this.mepGrid.dxGrid.instance.columnOption(column, 'visible', false);
+      }
+    });
+
+    this.gridOptions.columns?.forEach((column) => {
+      const columnName = column?.name;
+      if (
+        columnName &&
+        !this.gridConfig.quantityTakeoffItemDetailColumns.includes(columnName) &&
+        this.gridConfig.columnsToShow
+      ) {
+        column.visible = this.gridConfig.columnsToShow.includes(columnName);
       }
     });
   }
@@ -622,6 +624,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           return { text: column.name.includes(',') ? column.name : column.caption, id: column.name };
         });
       this.visibleColumnsListChange$.next(visibleColumnsInView);
+    } else {
+      this.setUpColumns();
     }
   }
 

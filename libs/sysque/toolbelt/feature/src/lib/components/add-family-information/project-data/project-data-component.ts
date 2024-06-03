@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
@@ -37,7 +37,6 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-  public textValue = '';
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -122,6 +121,7 @@ export class ProjectDataComponent implements OnInit {
     } else {
       this.getCategoryForAddDefaultItems();
     }
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY, this.currentCategory);
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
@@ -286,9 +286,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public getParameterTextValue(event: Param): string {
     if (event.lstSizes != undefined && event.lstSizes.length > 0) {
-      return (this.textValue = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES);
+      // Return a constant value for parameters with multiple sizes
+      return GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
     }
-    return (this.textValue = event.value);
+    return event.value;
   }
 
   /**
@@ -383,6 +384,10 @@ export class ProjectDataComponent implements OnInit {
   public onDismissClick(): void {
     this.facade.changeDialogDimensions(590);
     this.warningMessage = '';
+  }
+
+  public addNewProjectParameter(): void {
+    this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
   }
 
   //#end region

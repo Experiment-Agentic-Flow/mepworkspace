@@ -25,7 +25,6 @@ namespace hcui_e2e.Pages.Summary
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
-    private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
     private By _byGroupItemSelector = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byIconTrash = By.Id("iconTrash");
@@ -62,6 +61,7 @@ namespace hcui_e2e.Pages.Summary
     private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"15\"] .dx-texteditor-input");
     private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
     private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
+    private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
 
     #endregion By locators
 
@@ -149,7 +149,7 @@ namespace hcui_e2e.Pages.Summary
       WaitHelper.PowerNap("large");
     }
 
-    public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+    public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(byInputGridCellSupplier, value + Keys.Enter, index: index);
 
     public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
 
@@ -196,6 +196,8 @@ namespace hcui_e2e.Pages.Summary
     public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
 
     public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
+
+    public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
 
     public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
 
@@ -275,7 +277,9 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
-    public void WaitForMissingLaborButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byLabor);
+    public void WaitForMissingLaborViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingLaborViewButton);
+
+    public void WaitForMissingPriceViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingPriceViewButton);
 
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
