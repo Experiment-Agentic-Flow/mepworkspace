@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  AIDetectionStatus,
   Count,
   RepeatSearchOptions,
   RepeatSearchSource,
@@ -113,5 +114,21 @@ export class AutocountService {
       `${this.patternBaseUri}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
       requestData
     );
+  }
+
+  runAIForSelectedDrawings(
+    estimateId: string,
+    drawings: { drawingUrl: string; categories: string[] }[]
+  ): Observable<{ data: boolean }> {
+    const body = {
+      estimateId,
+      drawings,
+    };
+
+    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
+  }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string): Observable<{ data: AIDetectionStatus[] }> {
+    return this.httpClient.get<{ data: AIDetectionStatus[] }>(`${this.patternBaseUri}/pattern/ai/status/${estimateId}`);
   }
 }
