@@ -17,7 +17,7 @@ export class AutomateSearchCategoryComponent {
     {
       id: AutocountAICategory.ReceptacleRecognition,
       name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.receptacleRecognition`),
-      checked: false,
+      checked: true,
     },
   ];
 
@@ -30,10 +30,12 @@ export class AutomateSearchCategoryComponent {
     private drawingsFacade: DrawingsFacade,
     private autocountApi: AutocountApi,
     private translocoService: TranslocoService
-  ) {}
+  ) {
+    this.setCheckedCategories();
+  }
 
   categorySelectionChanged() {
-    this.areCheckedCategories = this.AICategories.some((x) => x.checked);
+    this.setCheckedCategories();
   }
 
   runAIForSelectedDrawings() {
@@ -58,5 +60,9 @@ export class AutomateSearchCategoryComponent {
 
   onCancel() {
     this.onClose.emit();
+  }
+
+  private setCheckedCategories() {
+    this.areCheckedCategories = this.AICategories.some((x) => x.checked);
   }
 }
