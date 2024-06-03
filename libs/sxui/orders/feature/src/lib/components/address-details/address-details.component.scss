@@ -138,6 +138,10 @@
         .radio-button-wrapper {
           margin-left: 14px;
 
+          ::ng-deep .dx-radiobutton {
+            padding-top: 8px;
+          }
+
           .addresses-item-type {
             margin: 0 16px 0 8px;
             display: inline-block;
