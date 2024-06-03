@@ -313,7 +313,6 @@ describe('ContentListManagementService', () => {
     });
   });
 
-  
   describe('getItemsByIds', () => {
     it('should call the specified URI with selected items Ids', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
@@ -344,7 +343,6 @@ describe('ContentListManagementService', () => {
       expect(emits[0]).toEqual(items);
     });
   });
-
 
   describe('searchListItems', () => {
     it('should search list items based on keyword', () => {

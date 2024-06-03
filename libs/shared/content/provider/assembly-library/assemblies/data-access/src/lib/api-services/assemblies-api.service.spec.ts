@@ -35,8 +35,7 @@ describe('AssembliesApiService', () => {
       licenseFacade.featureFlagData$ = of({ CT_AssemblyItemsEnhancements: true } as FeatureToggleData);
       const subject = TestBed.inject(AssembliesApiService);
 
-      subject.featureDevAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });
-      
+      subject.featureDevAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });     
       subject.assemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });
     });
   });
