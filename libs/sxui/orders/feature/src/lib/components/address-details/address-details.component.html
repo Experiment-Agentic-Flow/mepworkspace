@@ -73,7 +73,9 @@
         </div>
 
         <div class="notes-wrapper">
-          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="!order.internalNotes && !internalNotesVisible" (click)="changeInternalNotesVisibility()">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button"
+                  *ngIf="!order.internalNotes && !internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
             <i class="ticons ticons-add small-icon"></i>
             <span>{{t('addNote')}}</span>
           </button>
@@ -94,12 +96,16 @@
               ></textarea>
           </div>
 
-          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button" *ngIf="internalNotesVisible" (click)="changeInternalNotesVisibility()">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button"
+                  *ngIf="internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
             <i class="ticons ticons-eye_visibility_off small-icon"></i>
             <span>{{t('hideNote')}}</span>
           </button>
 
-          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button show-note-button" *ngIf="!internalNotesVisible" (click)="changeInternalNotesVisibility()">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button show-note-button"
+                  *ngIf="order.internalNotes && !internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
             <i class="ticons ticons-eye_visibility small-icon"></i>
             <span>{{t('showNote')}}</span>
           </button>
