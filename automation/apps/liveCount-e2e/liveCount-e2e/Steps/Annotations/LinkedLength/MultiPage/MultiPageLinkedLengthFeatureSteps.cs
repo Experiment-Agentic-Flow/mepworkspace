@@ -5,7 +5,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using liveCount_e2e.TestData;
 using Newtonsoft.Json;
 using System.IO;
 using System.Collections.Generic;
@@ -14,7 +13,7 @@ using Xunit;
 using liveCount_e2e.TestData.GeneralDrawData;
 using liveCount_e2e.TestData.LinkedLength.MultiPage;
 using MEP.automation.drawingUpload.Pages;
-using liveCount_e2e.TestData.DrawingData;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
 {
@@ -47,6 +46,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -65,6 +65,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
         DrawingsHelper drawingsHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         WaitHelper waitHelper
       )
     {
@@ -78,6 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
     }
 
@@ -323,7 +325,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
         xy300CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsDrawing1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);

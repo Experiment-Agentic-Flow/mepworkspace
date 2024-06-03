@@ -43,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     public RectangularWorkspaceCalibrateScaleFeatureSteps
       (
@@ -51,8 +52,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
-
+        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -61,6 +62,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
     }
 
     [Then(@"the estimator validates the rectangular workspace with default name and calibrated drawn on custom layer and style via the Annotation Properties Side Panel for (.*)")]
@@ -146,7 +148,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CalibrateScale
     {
       int[] xyCoords1 = { xy500CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord, xy1200CanvasCoordinates.xCoord, xy550CanvasCoordinates.yCoord, };
       int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords1);
       _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");
     }

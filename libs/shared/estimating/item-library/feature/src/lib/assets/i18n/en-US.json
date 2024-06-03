@@ -34,5 +34,9 @@
     "catalogNumber": "Catalog Number",
     "priceQuantity": "Price Unit",
     "laborQuantity": "Labor Unit"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Trimble Library",
+    "customLibrary": "Custom Library"
   }
 }

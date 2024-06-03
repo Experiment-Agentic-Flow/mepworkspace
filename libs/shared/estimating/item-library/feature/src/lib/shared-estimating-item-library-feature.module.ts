@@ -11,6 +11,7 @@ import { ItemLibraryListItemResolver } from './services/item-library-list-item.r
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModule } from 'devextreme-angular';
 import { ImportItemsComponent } from './components/import-items.component';
+import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -32,8 +33,8 @@ export const itemLibraryRoutes: Route[] = [
     DxProgressBarModule,
     DxTooltipModule,
   ],
-  declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
-  exports: [ItemLibraryContainerComponent, ImportItemsComponent],
+  declarations: [ItemLibraryContainerComponent, ImportItemsComponent, ItemLibraryToolbarComponent],
+  exports: [ItemLibraryContainerComponent, ImportItemsComponent, ItemLibraryToolbarComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

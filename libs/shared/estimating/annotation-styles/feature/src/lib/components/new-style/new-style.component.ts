@@ -112,7 +112,7 @@ export class NewStyleComponent implements OnInit {
     private linePatternOptions: LinePatternProvider
   ) {
     //Join the default points styles with the selected symbol points, used on the template as the data source.
-    this.pointStyles$ = this.symbolPointsFacade.selectedSymbolPoints$.pipe(
+    this.pointStyles$ = this.symbolPointsFacade.allSelectedSymbolPoints$.pipe(
       map((points) => {
         return [
           ...this.defaultPointStyles,
