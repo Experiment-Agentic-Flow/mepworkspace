@@ -73,6 +73,10 @@
   #properties-container {
     height: calc(100vh - 400px);
     padding-left: 20px;
+
+    label{
+      margin-bottom: 0px;
+    }
   }
 
   ::ng-deep .dx-list-item {
@@ -97,6 +101,10 @@
 
   ::ng-deep .dx-item.dx-list-item.dx-state-focused {
     background-color: transparent;
+  }
+
+  ::ng-deep .dx-list-item-content{
+    padding: 7px 0px;
   }
 
 }

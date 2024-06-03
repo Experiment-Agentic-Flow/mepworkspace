@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import {
   DrawingsActionTypes,
   DrawingsFacade,
   DrawingsLoaded,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { Observable, combineLatest, merge, of, throwError, zip } from 'rxjs';
-import { filter, map, mapTo, switchMap, switchMapTo, take } from 'rxjs/operators';
+import { Observable, merge, of, throwError } from 'rxjs';
+import { filter, switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -17,6 +17,7 @@ import { StateService } from '../application-services/state.service';
 export class DrawingsResolver {
   constructor(
     private actions$: Actions,
+    private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
     private router: Router,
     private stateService: StateService
@@ -28,6 +29,7 @@ export class DrawingsResolver {
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
       selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
+      this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
     });
 
     this.drawingsFacade.loaded$

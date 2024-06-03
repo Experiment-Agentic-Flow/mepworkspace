@@ -43,7 +43,10 @@ import {
   SystemManagerReducer,
   FamilyInformationEffects,
   AddFamilyInformationKey,
-  AddFamilyInformationReducer
+  AddFamilyInformationReducer,
+  ProjectDataReducer,
+  ProjectDataKey,
+  ProjectDataEffects,
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
@@ -116,7 +119,6 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
     DxTemplateModule,
     BrowserModule,
     RouterModule.forRoot(appRoutes),
-    DxTemplateModule,
     HttpClientModule,
     StoreModule.forRoot(
       {},
@@ -140,6 +142,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
     StoreModule.forFeature(AnnotationSettingsKey, AnnotationSettingsReducer),
     StoreModule.forFeature(SystemManagerKey, SystemManagerReducer),
     StoreModule.forFeature(AddFamilyInformationKey, AddFamilyInformationReducer),
+    StoreModule.forFeature(ProjectDataKey, ProjectDataReducer),
 
     EffectsModule.forFeature([
       ToolbeltEffects,
@@ -153,6 +156,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
       AnnotationSettingsEffects,
       SystemManagerEffects,
       FamilyInformationEffects,
+      ProjectDataEffects
     ]),
     StoreDevtoolsModule.instrument({ maxAge: 25 , connectInZone: true}),
   ],
@@ -208,6 +212,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
         { provide: PROJECT_DATA_FACADE_TOKEN, useClass: ProjectDataFacade }, 
         { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade },
       ],
-    bootstrap: [AppComponent],    
+    bootstrap: [AppComponent], 
+    exports: [RouterModule]   
 })
 export class AppModule {}

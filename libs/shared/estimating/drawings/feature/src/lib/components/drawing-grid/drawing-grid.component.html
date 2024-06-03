@@ -15,17 +15,46 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      [width]="'700px'"
-      [height]="'auto'"
+      height="80%"
+      minHeight="600px"
+      width="40%"
+      minWidth="800px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
-      title="{{ t('batchDrawingVersioning.versionDrawing') }}"
+      title="{{ t('batchDrawingVersioning.versionDrawings') }}"
+      [wrapperAttr]="{ class: 'version-drawings-modal' }"
     >
       <mep-version-drawings
-        (close)="toggleVersionDrawingModal()"
+        [drawings]="drawings"
+        (close)="closeVersionDrawingsModal()"
+        (continueToLink)="continueToVersionDrawingsLinkModal($event)"
       ></mep-version-drawings>
+    </dx-popup>
+  </div>
+
+  <div *ngIf="isVersionDrawingsLinkModalVisible">
+    <dx-popup
+      *transloco="let t; read: 'drawingsFeature'"
+      id="versionDrawingsLinkModalId"
+      [visible]="isVersionDrawingsLinkModalVisible"
+      width="calc(100% - 32px)"
+      maxWidth="1600px"
+      height="80%"
+      width="80%"
+      minWidth="1000px"
+      [dragEnabled]="false"
+      [showCloseButton]="false"
+      [hideOnOutsideClick]="false"
+      [showTitle]="true"
+      title="{{ t('batchDrawingVersioning.versionDrawings') }}"
+      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"
+    >
+      <mep-version-drawings-link
+        [selectedDrawings]="selectedDrawingsForLinking"
+        (close)="closeVersionDrawingsLinkModal()"
+      ></mep-version-drawings-link>
     </dx-popup>
   </div>
 
@@ -61,9 +90,7 @@
       title="{{ t('newDrawingList.requestAccess.title') }}"
       [wrapperAttr]="{ class: 'request-access-dialog' }"
     >
-      <mep-request-connect-access
-        (close)="toggleAddDrawingModal()"
-      ></mep-request-connect-access>
+      <mep-request-connect-access (close)="toggleAddDrawingModal()"></mep-request-connect-access>
     </dx-popup>
 
     <dx-popup
@@ -87,11 +114,28 @@
     </dx-popup>
   </div>
 
-  <mep-grid id="newDrawingsListGrid" [gridOptions]="gridOptions">
+  <dx-popup
+    *transloco="let t; read: 'drawingsFeature.runAIOnDrawings'"
+    id="runAIForSelectedDrawingsPopup"
+    [visible]="isRunAIForSelectedDrawingsShowPopup"
+    [width]="'440px'"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [showCloseButton]="false"
+    [hideOnOutsideClick]="false"
+    [showTitle]="true"
+    title="{{ t('runAIProcesses') }}"
+  >
+    <mep-automate-search-category
+      *ngIf="isRunAIForSelectedDrawingsShowPopup"
+      [selectedDrawingIds]="drawingsGrid?.dxGrid?.selectedRowKeys"
+      (onClose)="isRunAIForSelectedDrawingsShowPopup = !isRunAIForSelectedDrawingsShowPopup"
+    ></mep-automate-search-category>
+  </dx-popup>
+
+  <mep-grid #drawingsGrid id="newDrawingsListGrid" [gridOptions]="gridOptions">
     <div *mepTemplate="let itemData of 'previousVersionsTemplate'">
-      <mep-previous-drawings
-        [key]="itemData.key"
-      ></mep-previous-drawings>
+      <mep-previous-drawings [key]="itemData.key"></mep-previous-drawings>
     </div>
   </mep-grid>
 </div>

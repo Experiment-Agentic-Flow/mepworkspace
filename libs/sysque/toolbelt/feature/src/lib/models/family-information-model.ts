@@ -94,7 +94,7 @@ export enum AddFamilyInformationReturnCodes {
 }
 
 //Conectors data structure
-export class connectorDescription{
+export interface connectorDescription{
     connector: string;
     connectsTo: string;
     notation: number;

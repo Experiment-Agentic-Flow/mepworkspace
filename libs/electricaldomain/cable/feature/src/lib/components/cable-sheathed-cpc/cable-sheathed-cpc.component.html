@@ -1,0 +1,11 @@
+<ng-container *ngIf="{val: sheathedCpc$ | async, opts: sheathedCpcOpts$ | async } as shCpc">
+    <ng-container *ngIf="shCpc.val !== undefined && shCpc.opts !== undefined && shCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox id="sheathedCpcId" #sheathedCpcVar
+                [label]="t('cable.cpc.sheathedConductor')"
+                [checked]="shCpc.val.isUsed"
+                (checkboxClick)="updateSheathedCpc(shCpc.val, sheathedCpcVar.checked)">
+            </modus-checkbox>
+        </div>
+    </ng-container>
+</ng-container>

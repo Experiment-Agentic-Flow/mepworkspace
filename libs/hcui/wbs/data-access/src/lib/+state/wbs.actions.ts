@@ -121,18 +121,6 @@ export const categorySelected = createAction(
   props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
 
-export const saveWbsForEstimate = createAction(
-  '[Wbs] Create Wbs for Estimate',
-  props<{ wbsFilter: WbsFilter, estimate: HcuiEstimateViewModel }>()
-);
-
-export const saveWbsForEstimateSuccess = createAction(
-  '[Wbs] Create Wbs for Estimate Success',
-  props<{ wbsEstimateTrees: WorkBreakdownTree[], estimate: HcuiEstimateViewModel }>()
-);
-
-export const saveWbsForEstimateError = createAction('[Wbs] Create Wbs for Estimate Error');
-
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
