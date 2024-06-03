@@ -30,5 +30,9 @@
     "catalogNumber": "Référence catalogue",
     "priceQuantity": "Unité de prix",
     "laborQuantity": "Unité de travail"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Bibliothèque Trimble",
+    "customLibrary": "Bibliothèque personnalisée"
   }
 }

@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Observable, switchMap } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { Observable, map, switchMap } from 'rxjs';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 
@@ -16,14 +18,21 @@ import { DrawingsService } from '../services/drawings.service';
   providedIn: 'root',
 })
 export class DrawingsApiService implements DrawingsApi {
-  readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-  readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly allActiveDrawings$: Observable<Drawing[]>;
+  readonly drawingOverlays$: Observable<DrawingOverlay[]>;
+  readonly selectedDrawing$: Observable<Drawing>;
+  readonly selectedEstimateId$: Observable<string>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
-  ) {}
+  ) {
+    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+    this.selectedEstimateId$ = this.estimatesApi.selectedEstimateId$;
+  }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
     return this.estimatesApi.selectedEstimateId$.pipe(
@@ -32,4 +41,16 @@ export class DrawingsApiService implements DrawingsApi {
       })
     );
   }
+
+  getDrawingOverlays(estimateId: string) {
+    this.drawingsFacade.getDrawingOverlays(estimateId);
+  }  
+
+  deleteDrawingOverlay(drawingOverlayId: string) {
+    this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
+  }  
+
+  updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
+    this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
+  }  
 }

@@ -11,6 +11,7 @@ import { ItemLibraryListItemResolver } from './services/item-library-list-item.r
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { DxFileUploaderModule, DxPopupModule } from 'devextreme-angular';
 import { ImportItemsComponent } from './components/import-items.component';
+import { ItemLibraryToolbarComponent } from "./components/item-library-toolbar/item-library-toolbar.component";
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -21,28 +22,29 @@ export const itemLibraryRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    RouterModule.forChild(itemLibraryRoutes),
-    TranslocoModule,
-    TranslocoLocaleModule,
-    SharedContentListManagementFeatureModule,
-    DxPopupModule,
-    DxFileUploaderModule,
-  ],
-  declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
-  exports: [ItemLibraryContainerComponent, ImportItemsComponent],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    {
-      provide: CONTENT_LIST_ITEM_RESOLVER,
-      useClass: ItemLibraryListItemResolver,
-      multi: true,
-    },
-  ],
+    declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
+    exports: [ItemLibraryContainerComponent, ImportItemsComponent],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        {
+            provide: CONTENT_LIST_ITEM_RESOLVER,
+            useClass: ItemLibraryListItemResolver,
+            multi: true,
+        },
+    ],
+    imports: [
+        CommonModule,
+        RouterModule.forChild(itemLibraryRoutes),
+        TranslocoModule,
+        TranslocoLocaleModule,
+        SharedContentListManagementFeatureModule,
+        DxPopupModule,
+        DxFileUploaderModule,
+        ItemLibraryToolbarComponent
+    ]
 })
 export class SharedEstimatingItemLibraryFeatureModule {}
