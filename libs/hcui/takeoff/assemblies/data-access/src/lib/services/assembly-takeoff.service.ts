@@ -63,7 +63,7 @@ export class AssemblyTakeoffService {
       assemblyContents: assemblyItems
       .map((child) => ({
         assemblyProperties: {
-          calculationBaseType: child.calculationBaseType,
+          calculationBase: child.calculationBase,
         },
         discountMultiplier: 1,
         quantity: child.totalQuantity ?? 0,

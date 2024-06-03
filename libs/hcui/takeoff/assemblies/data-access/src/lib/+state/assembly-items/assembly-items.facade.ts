@@ -40,9 +40,9 @@ export class AssemblyItemsFacade {
     );
   }
 
-  itemCalculationBaseTypeChanged(assemblyItemId: string, calculationBaseType: CalculationBaseType) {
+  itemCalculationBaseChanged(assemblyItemId: string, calculationBase: CalculationBaseType) {
     this.store.dispatch(
-      AssemblyItemsAction.assemblyCalculationBaseTypeChanged({ assemblyItemId: assemblyItemId, calculationBaseType: calculationBaseType })
+      AssemblyItemsAction.assemblyCalculationBaseChanged({ assemblyItemId: assemblyItemId, calculationBase: calculationBase })
     );
   }
 

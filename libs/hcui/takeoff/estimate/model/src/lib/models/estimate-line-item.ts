@@ -62,7 +62,7 @@ export interface EstimateLineItem {
 export interface AssemblyProperties {
   itemFrequency?: number; // how often
   itemQuantity?: number; // how many
-  calculationBaseType?: CalculationBaseType; // base
+  calculationBase?: CalculationBaseType; // base
 }
 
 export interface AnnotationProperties {
