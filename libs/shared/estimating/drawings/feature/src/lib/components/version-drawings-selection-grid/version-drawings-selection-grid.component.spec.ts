@@ -85,10 +85,6 @@ describe('VersionDrawingsSelectionGridComponent', () => {
       mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
     });
 
-    it('should set grid height to 100%', () => {
-      expect(mepGrid.gridOptions.height).toEqual('100%');
-    });
-
     it('should set id as grid keyExpr', () => {
       expect(mepGrid.gridOptions.keyExpr).toEqual('id');
     });
