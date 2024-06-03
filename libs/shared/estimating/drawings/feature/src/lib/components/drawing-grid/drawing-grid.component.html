@@ -15,18 +15,21 @@
       *transloco="let t; read: 'drawingsFeature'"
       id="versionDrawingsModalId"
       [visible]="isVersionDrawingsModalVisible"
-      width= "700px"
-      height="auto"
+      height="80%"
+      minHeight="600px"
+      width="40%"
+      minWidth="800px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       title="{{ t('batchDrawingVersioning.versionDrawings') }}"
-      [wrapperAttr]="{ class: 'drawing-versions-dialog' }"      
+      [wrapperAttr]="{ class: 'version-drawings-modal' }"
     >
       <mep-version-drawings
+        [drawings]="drawings"
         (close)="closeVersionDrawingsModal()"
-        (continueToLink)="continueToVersionDrawingsLinkModal()"
+        (continueToLink)="continueToVersionDrawingsLinkModal($event)"
       ></mep-version-drawings>
     </dx-popup>
   </div>
@@ -38,15 +41,18 @@
       [visible]="isVersionDrawingsLinkModalVisible"
       width="calc(100% - 32px)"
       maxWidth="1600px"
-      height="auto"
+      height="80%"
+      width="80%"
+      minWidth="1000px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
       title="{{ t('batchDrawingVersioning.versionDrawings') }}"
-      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"      
+      [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"
     >
       <mep-version-drawings-link
+        [selectedDrawings]="selectedDrawingsForLinking"
         (close)="closeVersionDrawingsLinkModal()"
       ></mep-version-drawings-link>
     </dx-popup>

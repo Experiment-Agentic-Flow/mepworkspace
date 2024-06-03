@@ -63,11 +63,12 @@
     "drawingName": "Zeichnungsname",
     "versionText": "Version",
     "uploaded": "Hochgeladen",
-    "drawingsSelected": "ausgewählte Zeichnungen",
+    "drawingsSelected": "<strong>{{ count }}</strong> ausgewählte Zeichnungen",
     "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
     "cancel": "Abbrechen",
-    "continue": "Fortsetzen"
-  },  
+    "continue": "Fortsetzen",
+    "selectNewVersions": "[Select new versions]"
+  },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
     "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
