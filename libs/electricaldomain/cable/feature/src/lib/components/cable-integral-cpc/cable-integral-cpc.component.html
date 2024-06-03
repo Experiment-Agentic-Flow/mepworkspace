@@ -1,0 +1,11 @@
+<ng-container *ngIf="{ val: integralCpc$ | async, opts: integralCpcOpts$ | async } as intCpc">
+    <ng-container *ngIf="intCpc.val !== undefined && intCpc.opts !== undefined && intCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox id="integralCpcId" #integralCpcVar
+                [label]="t('cable.cpc.integralConductor')"
+                [checked]="intCpc.val.isUsed && intCpc.opts.isInteractable"
+                (checkboxClick)="updateIntegralCpc(intCpc.val, integralCpcVar.checked)">
+            </modus-checkbox>
+        </div>
+    </ng-container>
+</ng-container>

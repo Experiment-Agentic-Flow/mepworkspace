@@ -21,7 +21,7 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
