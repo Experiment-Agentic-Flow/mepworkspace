@@ -21,7 +21,13 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxCheckBoxModule,
+  DxDateBoxModule,
+  DxRadioGroupModule,
+  DxSelectBoxModule,
+  DxTooltipModule
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -51,7 +57,6 @@ import { SyncChangesComponent } from "./components/sync-changes-component/sync-c
 import { StepperComponent } from "./components/stepper/stepper.component";
 import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
 import { AddressDetailsComponent } from "./components/address-details/address-details.component";
-import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -111,8 +116,7 @@ export const ordersFeatureRoutes: Route[] = [
     MatMenu,
     MatMenuItem,
     MatMenuModule,
-    MatRadioButton,
-    MatRadioGroup
+    DxRadioGroupModule
   ],
   declarations: [
     OrdersComponent,
