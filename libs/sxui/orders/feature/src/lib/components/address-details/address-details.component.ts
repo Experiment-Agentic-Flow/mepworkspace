@@ -281,7 +281,13 @@ export class AddressDetailsComponent implements OnInit {
   }
 
   getAddress(property: string): string {
+    const fullAddress = this.getFullAddress(property);
+    return fullAddress ? fullAddress : '--';
+  }
+
+  getFullAddress(property: string): string {
     const address = this.order[property];
+    let fullAddress: string;
     if (address) {
       const items = [
         address.address1,
@@ -291,9 +297,9 @@ export class AddressDetailsComponent implements OnInit {
         address.postalCode,
         address.country
       ];
-      return items.every(item => !item) ? '--' : items.filter(item => item).join(' ');
+      fullAddress = items.every(item => !item) ? null : items.filter(item => item).join(' ');
     }
-    return '--';
+    return fullAddress;
   }
 
   changeInternalNotesVisibility() {
