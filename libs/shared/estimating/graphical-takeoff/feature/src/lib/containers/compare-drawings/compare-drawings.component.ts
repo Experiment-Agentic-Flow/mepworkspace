@@ -298,10 +298,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
-      label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
-      cancel: this.translocoService.translate(`sharedAnnotations.drawingCompare.cancelButton`),
-      submit: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveButton`),
+      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),

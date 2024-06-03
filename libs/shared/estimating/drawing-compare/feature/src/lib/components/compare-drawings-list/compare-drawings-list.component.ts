@@ -52,7 +52,7 @@ export class CompareDrawingsListComponent implements OnInit, OnDestroy {
     this.gridOptions.searchPanel = { 
       visible: true, 
       width: 240, 
-      placeholder: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawings.search'),
+      placeholder: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsList.searchPlaceholder'),
     }
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }

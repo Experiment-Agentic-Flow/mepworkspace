@@ -143,6 +143,10 @@ describe('CompareDrawingsListComponent', () => {
   let component: CompareDrawingsListComponent;
   let fixture: ComponentFixture<CompareDrawingsListComponent>;
 
+  afterEach(() => {    
+    jest.clearAllMocks();
+  });
+
   beforeEach(async () => {
     const drawingsFacade = MockService(DrawingsFacade,{
       currentActiveDrawings$: of([]),
@@ -206,7 +210,7 @@ describe('CompareDrawingsListComponent', () => {
   describe('onUnmanagedDrawingSelection', () => {
     it('should set the Current Drawings Selection to unmanaged', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      drawingsFacade.setCurrentDrawingsSelection = jest.fn();
       
       component.onUnmanagedDrawingSelection();
 
@@ -217,7 +221,7 @@ describe('CompareDrawingsListComponent', () => {
   describe('onFolderSelectionChanged', () => {
     it('should set the Current Drawings Selection to all when the folder is null', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      drawingsFacade.setCurrentDrawingsSelection = jest.fn();
       
       component.onFolderSelectionChanged(null);
 
@@ -226,7 +230,7 @@ describe('CompareDrawingsListComponent', () => {
 
     it('should set the Current Drawings Selection to all when the folder is not selected', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      drawingsFacade.setCurrentDrawingsSelection = jest.fn();
       
       component.onFolderSelectionChanged(<any>{selected: false});
 
@@ -235,7 +239,7 @@ describe('CompareDrawingsListComponent', () => {
 
     it('should set the Current Drawings Selection to folder wit the name and id', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.setCurrentDrawingsSelection = jasmine.createSpy();
+      drawingsFacade.setCurrentDrawingsSelection = jest.fn();
       
       component.onFolderSelectionChanged(<any>{id: '1', name: 'Folder123', selected: true});
 
@@ -270,27 +274,27 @@ describe('CompareDrawingsListComponent', () => {
   });
 
   it('should create a grid options for mep-grid', () => {
-    const configSpy = spyOn(component, 'getGridConfigs');
+    const configSpy = jest.spyOn(component, 'getGridConfigs');
     component.ngOnInit();
     expect(configSpy).toHaveBeenCalled();
   });
 
   it('should run onSelectionChanged default config method', () => {
-    spyOn(component, 'onSelectionChanged');
+    jest.spyOn(component, 'onSelectionChanged');
     fixture.detectChanges();
     component.gridOptions.onSelectionChanged(gridMockData);
     expect(component.onSelectionChanged).toHaveBeenCalled();
   });
 
   it('should emit the row selection event to the drawing base for drawing compare', () => {
-    spyOn(component.drawingSelectedForComparison, 'emit');
+    jest.spyOn(component.drawingSelectedForComparison, 'emit');
     fixture.detectChanges();
     component.onSelectionChanged(gridMockData);
     expect(component.drawingSelectedForComparison.emit).toHaveBeenCalled();
   });
 
   it('should not emit the row selection event to the drawing base for drawing compare', () => {
-    spyOn(component.drawingSelectedForComparison, 'emit');
+    jest.spyOn(component.drawingSelectedForComparison, 'emit');
     const gridMockDataClone = { ...gridMockData, selectedRowKeys: [] };
     fixture.detectChanges();
     component.onSelectionChanged(gridMockDataClone);
@@ -312,7 +316,7 @@ describe('CompareDrawingsListComponent', () => {
   it('should clear the grid row selection', () => {
     component.gridOptions = getMockGridOptions();
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
-    spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    jest.spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
     component.clearRowSelection();
     fixture.detectChanges();
     expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalled();
@@ -321,7 +325,7 @@ describe('CompareDrawingsListComponent', () => {
   describe('getGridConfigs', () => {
     it('should create the grid options', () => {
       const compareDrawingsListGridConfig = TestBed.inject(CompareDrawingsListGridConfig);
-      spyOn(compareDrawingsListGridConfig, 'getGridOptions').and.returnValue(<any>{
+      jest.spyOn(compareDrawingsListGridConfig, 'getGridOptions').mockReturnValue(<any>{
         scrolling: { showScrollbar: '' },
         toolbarOptions: { 
           visible: false,
@@ -333,7 +337,7 @@ describe('CompareDrawingsListComponent', () => {
       component = fixture.componentInstance;
       component.getGridConfigs();
 
-      expect(component.gridOptions).toEqual(jasmine.objectContaining({                 
+      expect(component.gridOptions).toEqual(expect.objectContaining({                 
         toolbarOptions: {
           visible: true,
           elementAttr: { id: 'drawingCompareList' }
@@ -341,7 +345,7 @@ describe('CompareDrawingsListComponent', () => {
         searchPanel: { 
           visible: true, 
           width: 240, 
-          placeholder: 'sharedGraphicalTakeoffFeature.drawings.search'
+          placeholder: 'sharedDrawingCompareFeature.compareDrawingsList.searchPlaceholder'
         }
       }));
     });

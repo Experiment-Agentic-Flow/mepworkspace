@@ -1,4 +1,4 @@
-<div class="drawingCompareSidePanelContainer" *transloco="let t; read: 'sharedAnnotations.drawingCompare'">
+<div class="drawingCompareSidePanelContainer" *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsSidePanel'">
   <mep-slider-panel
     id="drawingCompareSlider"
     [canTrapFocus]="false"
@@ -52,7 +52,7 @@
                 class="theme-button-primary"
                 (click)="onCompareDrawingsButtonClicked()"
               >
-                {{ t('compareDrawings') }}
+                {{ t('compareDrawingsButton') }}
               </button>
             </div>
           </ng-template>
@@ -66,7 +66,7 @@
             (click)="onExportOverlayClicked()"
             [hidden]="(allOverlaysForEstimate$ | async)?.length < 1"
           >
-            <span>{{ t('exportOverlay') }}</span>
+            <span>{{ t('exportOverlayButton') }}</span>
           </button>
         </div>
       </div>
@@ -89,7 +89,7 @@
             mepEllipsify
             (click)="onExportOverlayClicked()"
           >
-            <span>{{ t('exportOverlay') }}</span>
+            <span>{{ t('exportOverlayButton') }}</span>
           </button>
 
           <button
@@ -98,7 +98,7 @@
             mepEllipsify
             (click)="onCompareDrawingsButtonClicked()"
           >
-            <span>{{ t('compareDrawings') }}</span>
+            <span>{{ t('compareDrawingsButton') }}</span>
           </button>
         </div>
       </div>
