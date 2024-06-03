@@ -153,10 +153,23 @@ export class ModelsEffects {
 
   modelsListUpdated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
+      ofType(ModelsActions.modelsLoaded, ModelsActions.add3DModelTakeoffItemsSuccess, ModelsActions.deleteModelSuccess),
       withLatestFrom(this.modelsFacade.models$),
       switchMap(([_action, models]) => {
-        return of(ModelsActions.loadModelProperties({ modelId: models[0].connectFileId }));
+        return of(ModelsActions.loadColumnOptions({ estimateId: models[0].estimateId }));
+      })
+    )
+  );
+
+  loadColumnOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.loadColumnOptions),
+      switchMap((_action) => {
+        return this.modelsService.loadColumnOptions(_action.estimateId).pipe(
+          map((columnOptions) => {
+            return ModelsActions.columnOptionsLoaded({ columnOptions });
+          })
+        );
       })
     )
   );
