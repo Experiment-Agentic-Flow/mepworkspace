@@ -1,25 +1,36 @@
 @import 'trimbleThemes/theme.scss';
 
-#version-drawings-selection-grid {
-  width: 30%;
-  height: 100%;
+#version-drawings-selection-grid-header-text{
+  height: 32px;
+  background-color: $col_neutral_gray_light;
+  padding: 4px 16px 4px 24px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: $col_neutral_gray_2;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+  line-height: 24px;
 }
 
-:host ::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused) > td {
-  background-color: $col_blue_pale !important;
+::ng-deep #version-drawings-selection-grid {
+  & .dx-toolbar-before{
+    width: 100%;
+  }
+  & .dx-datagrid-search-panel {
+    width: 100% !important;
+  }
+  & .dx-datagrid-borders > .dx-datagrid-header-panel {
+    border-width: 0px 1px 0px 1px;
+    border-style: solid;
+    border-color: $col_neutral_gray_2;
+  }
+  & .dx-datagrid-borders .dx-datagrid-rowsview {
+    border-width: 0px 1px 1px 1px;
+    border-style: solid;
+    border-color: $col_neutral_gray_2;// #ddd;
+  }
 }
 
-:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
-  &.dx-state-hover td {
-    background-color: $col_blue_pale !important;
-  }
-  & div.dx-template-wrapper {
-    background-color: transparent !important;
-  }
-  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
-    & > td.editable-cell:not(.dx-focused),
-    & > td:not(.dx-focused) {
-      background-color: $col_blue_pale !important;
-    }
-  }
+#version-drawings-selection-grid-container {
+  height: calc(100% - 32px); 
 }
