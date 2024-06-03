@@ -1,8 +1,6 @@
 <ng-container *ngIf="{val: cpc$ | async, opts: cpcOpts$ | async} as cpc">
-    <ng-container *ngIf="cpc.val != null && cpc.val != undefined && cpc.opts != null && cpc.opts != undefined &&
-    (cpc.integralConductor != undefined || cpc.separateConductor != undefined || cpc.earthConductor != undefined || 
-cpc.metallicTrunking != undefined || cpc.metallicConduit != undefined || cpc.sheathedConductor != undefined ||
-cpc.armouredConductor != undefined)">
+    <ng-container *ngIf="cpc.val != null && cpc.val != undefined && cpc.opts != null && cpc.opts != undefined
+    && cpc.val.separateConductor != undefined">
         <div class="cpc-container" *transloco="let t">
             <label style="padding-bottom: 16px;" class="section-header-text">{{t('cable.cpc.headerLabel')}}</label>
             <div class="cpc-sub-container" [ngClass]="{'error': areNoneCheckedError(cpc.val, cpc.opts)}">
