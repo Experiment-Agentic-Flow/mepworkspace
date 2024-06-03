@@ -22,12 +22,14 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   Annotation,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
   MeasurementReportRequest,
+  UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -139,7 +141,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group: AnnotationGroup) => group.annotations);
+    (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group: AnnotationGroup) => group.annotations || []);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -204,7 +206,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         adderValue: 15,
       } as CanvasSettings),
       updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
-      activeDrawingSearches$: of([]),
       selectedEstimate$: EMPTY,
       updateCurrentAdderOrElevationValue(value) {},
       drawingsListFilterText$: of(''),
@@ -280,15 +281,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade);
-    // drawingsFacade.allActiveDrawings$ = of([drawing]);
     (drawingsFacade.allActiveDrawings$ = of([
       drawing,
-      // {
-      //   id: 'mockDrawingId1',
-      //   name: 'MockSVGDrawing',
-      //   order: 1,
-      //   isDigitalDrawing: true,
-      // },
       {
         id: 'mockDrawingId3',
         name: 'MockSVGDrawing3',
@@ -766,7 +760,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
-      autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols });
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -2914,16 +2908,199 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('baseFilters$ subscribe in ngOnInit', () => {
-    it('TODO: should cancel merge and split on annotation filter change', () => {});
-    it('TODO: test `this.drawingChanged = false` - how is it relevant?', () => {});
-    it('TODO: test filteredAnnotationGroups$', () => {});
-    it('TODO: test activeAnnotations$', () => {});
-    it('TODO: test annotationFiltersInUse$ - does it still exist?', () => {});
+  describe('annotationGroups$', () => {
+    it('should filter groups by sub-job id', async () => {
+      const annotationGroups$ = new BehaviorSubject([
+        { id: 'gid1', subJobId: 'subJobId1' },
+        { id: 'gid2', subJobId: 'subJobId2' },
+        { id: 'gid3' },
+      ] as AnnotationGroup[]);
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+
+      const selectedSubJob$ = new BehaviorSubject(undefined as SubJob);
+      stateService.selectedSubJob$ = selectedSubJob$;
+
+      createComponent();
+
+      // no sub-job => keep everything
+      expect(await firstValueFrom(component.annotationGroups$)).toEqual([
+        { id: 'gid1', subJobId: 'subJobId1' },
+        { id: 'gid2', subJobId: 'subJobId2' },
+        { id: 'gid3' },
+      ] as AnnotationGroup[]);
+
+      selectedSubJob$.next({ id: 'subJobId1' } as SubJob);
+      expect(await firstValueFrom(component.annotationGroups$)).toEqual([
+        { id: 'gid1', subJobId: 'subJobId1' },
+      ] as AnnotationGroup[]);
+    });
+  });
+
+  describe('activeAnnotations$', () => {
+    it('happy', async () => {
+      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+      const baseFilters$ = new BehaviorSubject({
+        users: [
+          {
+            id: '1',
+            name: 'Zaphod',
+            isChecked: true,
+          },
+        ],
+      } as AnnotationFilterState);
+      annotationFiltersService.baseFilters$ = baseFilters$;
+      const autocountContext$ = new BehaviorSubject({ type: AutocountContextType.None } as AutocountContext);
+      autocountFacade.activeContext$ = autocountContext$;
+      const activeDrawing$ = new BehaviorSubject({ id: 'test-drawingId' } as Drawing);
+      drawingsFacade.selectedDrawing$ = activeDrawing$;
+
+      createComponent();
+
+      // should emit based on initial values
+      {
+        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([]);
+      }
+
+      // should emit based on annotationGroups$
+      {
+        annotationGroups$.next([
+          {
+            id: 'gid1',
+            drawingId: 'test-drawingId',
+            annotations: [
+              { id: 'aid1-1', groupType: AnnotationGroupType.manualCountTakeoff },
+              { id: 'aid1-2', groupType: AnnotationGroupType.manualCountTakeoff },
+            ],
+          },
+          {
+            id: 'gid2',
+            drawingId: 'test-drawingId',
+            annotations: [{ id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace }],
+          },
+          {
+            id: 'gid3',
+            drawingId: 'test-drawingId',
+            annotations: [{ id: 'aid3-1', groupType: AnnotationGroupType.circle }],
+          },
+          {
+            id: 'gid4',
+            drawingId: 'test-drawingId',
+            annotations: [{ id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace }],
+          },
+        ] as AnnotationGroup[]);
+
+        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
+          { id: 'aid1-1', groupType: AnnotationGroupType.manualCountTakeoff },
+          { id: 'aid1-2', groupType: AnnotationGroupType.manualCountTakeoff },
+          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
+          { id: 'aid3-1', groupType: AnnotationGroupType.circle },
+          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
+        ] as UngroupedAnnotation[]);
+      }
+
+      // should reapply filtering when baseFilters$ emits
+      {
+        (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.callFake((groups: AnnotationGroup[]) =>
+          groups.filter((g) => g.annotations[0].groupType !== AnnotationGroupType.manualCountTakeoff)
+        );
+        baseFilters$.next({} as AnnotationFilterState);
+
+        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
+          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
+          { id: 'aid3-1', groupType: AnnotationGroupType.circle },
+          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
+        ] as UngroupedAnnotation[]);
+      }
+
+      // should only keep workspaces when reviewing autocount on drawing
+      {
+        autocountContext$.next({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+
+        expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
+          { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },
+          { id: 'aid4-1', groupType: AnnotationGroupType.polygonWorkspace },
+        ] as UngroupedAnnotation[]);
+      }
+    });
+
+    it('should cancel merge and split on annotation filter change', () => {
+      const baseFilters$ = new BehaviorSubject({
+        users: [
+          {
+            id: '1',
+            name: 'Zaphod',
+            isChecked: true,
+          },
+        ],
+      } as AnnotationFilterState);
+      annotationFiltersService.baseFilters$ = baseFilters$;
+
+      createComponent();
+
+      (drawingCanvasSnackbarService.toggleAnnotationMerge as jasmine.Spy).calls.reset();
+      (canvasManager.cancelMerge as jasmine.Spy).calls.reset();
+      (drawingCanvasSnackbarService.toggleAnnotationSplit as jasmine.Spy).calls.reset();
+      (canvasManager.cancelSplit as jasmine.Spy).calls.reset();
+
+      baseFilters$.next({
+        users: [
+          {
+            id: '1',
+            name: 'Zaphod',
+            isChecked: false,
+          },
+        ],
+      } as AnnotationFilterState);
+
+      expect(drawingCanvasSnackbarService.toggleAnnotationMerge).toHaveBeenCalledWith(false);
+      expect(canvasManager.cancelMerge).toHaveBeenCalled();
+      expect(drawingCanvasSnackbarService.toggleAnnotationSplit).toHaveBeenCalledWith(false);
+      expect(canvasManager.cancelSplit).toHaveBeenCalled();
+    });
   });
 
   describe('updateAnnotationFilterCategories()', () => {
-    it('TODO: should update annotation filter categories when annotations or layers change', () => {});
+    it('should update annotation filter categories when annotations or layers change', () => {
+      const annotationGroups$ = new BehaviorSubject([
+        { id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] },
+      ] as AnnotationGroup[]);
+      annotationsFacade.annotationGroups$ = annotationGroups$;
+
+      const allLayers$ = new BehaviorSubject([{ id: 'lid1' }] as LayerNode[]);
+      stateService.allLayers$ = allLayers$;
+
+      const update = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+      createComponent();
+
+      expect(update).toHaveBeenCalledWith(
+        [{ id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] }],
+        [{ id: 'lid1' }],
+        true // reset on first try
+      );
+      update.calls.reset();
+
+      allLayers$.next([{ id: 'lid1' }, { id: 'lid2' }] as LayerNode[]);
+      expect(update).toHaveBeenCalledWith(
+        [{ id: 'gid1', drawingId: 'did1', annotations: [{ id: 'aid1' }] }],
+        [{ id: 'lid1' }, { id: 'lid2' }],
+        false // drawing did not change
+      );
+      update.calls.reset();
+
+      annotationGroups$.next([
+        { id: 'gid2', drawingId: 'did2', annotations: [{ id: 'aid2' }] },
+        { id: 'gid3', drawingId: 'did2', annotations: [{ id: 'aid3' }] },
+      ] as AnnotationGroup[]);
+      expect(update).toHaveBeenCalledWith(
+        [
+          { id: 'gid2', drawingId: 'did2', annotations: [{ id: 'aid2' }] },
+          { id: 'gid3', drawingId: 'did2', annotations: [{ id: 'aid3' }] },
+        ],
+        [{ id: 'lid1' }, { id: 'lid2' }],
+        true // drawing changed
+      );
+    });
 
     it('should update annotation filter categories when "sharedAnnotations" translations loaded successfully', () => {
       const annotationGroups = [
