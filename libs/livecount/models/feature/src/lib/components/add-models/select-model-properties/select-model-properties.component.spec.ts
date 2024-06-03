@@ -92,6 +92,7 @@ describe('AddModelsComponent', () => {
   });
   
   it('should get the correct text from the search field', () => {
+    createComponent();
     fixture.whenStable().then(() => {
       fixture.detectChanges();
       component.getSearchText();
