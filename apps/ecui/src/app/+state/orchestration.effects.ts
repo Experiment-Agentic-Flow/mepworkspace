@@ -3,22 +3,16 @@ import { Router } from '@angular/router';
 import { UserAppSettingManager } from '@hcworkspace/ecui/shared/components';
 import { EstimatesActionTypes } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as UserSettingsActions from '@hcworkspace/shared/platform/user-settings-data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, take, tap, withLatestFrom } from 'rxjs/operators';
+import { map, take, tap } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
-import * as OrchestrationActions from './orchestration.actions';
-import { OrchestrationFacade } from './orchestration.facade';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private orchestrationFacade: OrchestrationFacade,
-    private licenseFacade: LicenseFacade,
     private userAppSettingManager: UserAppSettingManager
   ) {}
 
@@ -42,76 +36,6 @@ export class OrchestrationEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  doWorkBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.doWorkBehindFeatureFlag),
-      map(() => {
-        return OrchestrationActions.checkNextActionWithFeatureFlag();
-      })
-    )
-  );
-
-  handleWorkBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.checkNextActionWithFeatureFlag),
-      withLatestFrom(this.orchestrationFacade.actionsWithFeatureFlag$),
-      map(([_, actionsWithFeatureFlag]) => {
-        const nextActionToDispatch = actionsWithFeatureFlag.find((item) => item.isExecuted === false);
-        if (nextActionToDispatch == null) {
-          return OrchestrationActions.workBehindFeatureFlagDone();
-        }
-        return OrchestrationActions.executeActionWithFeatureFlag({ payload: nextActionToDispatch });
-      })
-    )
-  );
-
-  executeActionBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.executeActionWithFeatureFlag),
-      withLatestFrom(this.licenseFacade.featureFlagData$),
-      map(([action, featureFlagData]) => {
-        if (featureFlagData[action.payload.flag] === true) {
-          return action.payload.action;
-        }
-        return OrchestrationActions.checkNextActionWithFeatureFlag();
-      })
-    )
-  );
-
-  loadSymbolPoints$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadSelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadSelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  workBehindFeatureFlagDone$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.workBehindFeatureFlagDone),
-      map(() => OrchestrationActions.loginAndCustomerSetupDone())
-    )
   );
 
   selectOrCreateEstimate$ = createEffect(() =>

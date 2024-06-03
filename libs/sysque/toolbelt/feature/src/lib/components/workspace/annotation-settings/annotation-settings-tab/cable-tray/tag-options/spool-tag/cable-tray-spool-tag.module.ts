@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableTraySpoolTagComponent } from './cable-tray-spool-tag.component';
 import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
@@ -11,18 +11,15 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [
-    // CableTraySpoolTagComponent
-  ],
+  declarations: [CableTraySpoolTagComponent],
   imports: [
     CommonModule,
-    // SysqueDropdownOptionsLineModule,
-    // SysqueNumberBoxOptionsLineModule,
-    // SysqueCheckBoxOptionsLineModule,
-    // SysqueLocationOptionsLineModule
+    SysqueDropdownOptionsLineModule,
+    SysqueNumberBoxOptionsLineModule,
+    SysqueCheckBoxOptionsLineModule,
+    SysqueLocationOptionsLineModule
   ],
-  exports: [
-    // CableTraySpoolTagComponent
-  ]
+  exports: [CableTraySpoolTagComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CableTraySpoolTagModule { }
+export class CableTraySpoolTagModule {}

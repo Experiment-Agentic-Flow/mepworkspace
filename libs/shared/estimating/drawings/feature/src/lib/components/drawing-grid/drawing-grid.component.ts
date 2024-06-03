@@ -60,6 +60,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateName: string;
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
+  selectedDrawingsForLinking: Drawing[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -96,6 +97,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
+  isVersionDrawingsLinkModalVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
@@ -762,8 +764,18 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isAddDrawingsModalVisible = !this.isAddDrawingsModalVisible;
   }
 
-  toggleVersionDrawingModal() {
-    this.isVersionDrawingsModalVisible = !this.isVersionDrawingsModalVisible;
+  closeVersionDrawingsModal() {
+    this.isVersionDrawingsModalVisible = false;
+  }
+
+  closeVersionDrawingsLinkModal() {
+    this.isVersionDrawingsLinkModalVisible = false;
+  }
+
+  continueToVersionDrawingsLinkModal(e: Drawing[]) {
+    this.selectedDrawingsForLinking = e;
+    this.isVersionDrawingsModalVisible = false;
+    this.isVersionDrawingsLinkModalVisible = true;
   }
 }
 

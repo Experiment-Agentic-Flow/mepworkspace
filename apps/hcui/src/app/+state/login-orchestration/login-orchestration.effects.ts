@@ -196,30 +196,13 @@ export class LoginOrchestrationEffects {
       ),
       withLatestFrom(this.licenseFacade.license$),
       mergeMap(([action, license]) => {
-        if (
-          license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
-          this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
-            environment.workbenchRegionsIndustries,
-            action.applicationSettings.region,
-            action.applicationSettings.selectedIndustries
-          )
-        ) {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroups({
-              groups: [action.applicationSettings.region, license?.accountId],
-            }),
-            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          ];
-        } else {
-          return [
-            OrchestrationActions.sendGainsightInfo(),
-            LicenseActions.loadFeatureFlagsByGroups({
-              groups: [action.applicationSettings.region, license?.accountId],
-            }),
-            ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
-          ];
-        }
+        return [
+          OrchestrationActions.sendGainsightInfo(),
+          LicenseActions.loadFeatureFlagsByGroups({
+            groups: [action.applicationSettings.region, license?.accountId],
+          }),
+          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        ];
       })
     )
   );
@@ -284,33 +267,6 @@ export class LoginOrchestrationEffects {
   mcaaAuthenticationTokenNotFound$ = createEffect(() =>
     this.actions$.pipe(
       ofType(McaaActions.authenticateMcaaTokenOnLoginCalled, McaaActions.mcaaAuthenticationTokenNotFound),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadSymbolPoints$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  LoadSelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadSelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
-      ),
       map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
     )
   );
