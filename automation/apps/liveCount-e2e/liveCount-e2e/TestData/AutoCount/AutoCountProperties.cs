@@ -13,5 +13,6 @@ namespace liveCount_e2e.TestData.AutoCount
     public string secondaryAutoCountSearchCount { get; set; }
     public string secondaryAutoCountSearchName { get; set; }
     public int selectedSearchResultCount { get; set; }
+    public string uncountedSearchesResultsModal { get; set; }
   }
 }
