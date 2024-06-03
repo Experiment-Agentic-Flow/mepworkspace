@@ -1,6 +1,6 @@
-import { Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CableEntity, CableFacade, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, Cpc, CpcOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
 import { CableSheathedCpcComponent } from '../cable-sheathed-cpc/cable-sheathed-cpc.component';
 import { CableArmouredCpcComponent } from '../cable-armoured-cpc/cable-armoured-cpc.component';
@@ -10,7 +10,6 @@ import { CableMetallicConduitCpcComponent } from '../cable-metallic-conduit-cpc/
 import { CableMetallicTrunkingCpcComponent } from '../cable-metallic-trunking-cpc/cable-metallic-trunking-cpc.component';
 import { CableEarthCpcComponent } from '../cable-earth-cpc/cable-earth-cpc.component';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -35,8 +34,8 @@ export class CableCpcComponent {
   cpc$: Observable<Cpc | undefined>;
   cpcOpts$: Observable<CpcOptions | undefined>;
   isSepAndIntChecked: boolean = false;
-  areNoneChecked: boolean = false;
-  constructor(private cableFacade: CableFacade, private store : Store<CableEntity>) {
+  areNoneCheckedVar: boolean = false;
+  constructor(private cableFacade: CableFacade) {
     this.cpc$ = cableFacade.cpc$;
     this.cpcOpts$ = cableFacade.cpcOpts$;
   }
@@ -47,8 +46,8 @@ export class CableCpcComponent {
   }
 
   areNoneCheckedError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
-    this.areNoneChecked = this.cableFacade.areNoneChecked(cpc, cpcOpts);
-    return this.areNoneChecked;
+    this.areNoneCheckedVar = this.cableFacade.areNoneChecked(cpc, cpcOpts);
+    return this.areNoneCheckedVar;
   }
 
 }
