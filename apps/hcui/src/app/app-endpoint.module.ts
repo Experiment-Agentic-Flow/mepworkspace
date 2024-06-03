@@ -78,7 +78,6 @@ import { IMPORT_ITEMS_HOST_URI_OVERRIDE, IMPORT_ITEMS_SIGNALR_HOST_OVERRIDE_URL 
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
     // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
     // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
-    // { provide: IMPORT_ITEMS_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:48959' },
   ],
 })
 export class AppEndpointModule {}

@@ -1,7 +1,7 @@
 import { Action } from '@ngrx/store';
 
 import * as ImportItemsActions from './import-items.actions';
-import { ImportItemsState, initialImportItemsState, importItemsReducer, clearFeatureState } from './import-items.reducer';
+import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -22,37 +22,37 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('fileSelected', () => {
-    it('should set id when file selected for upload', () => {
+  describe('uploadFile', () => {
+    it('should set id when upload file', () => {
       const file = new File([''], 'filename');
       const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.fileSelected({ file, id }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
 
-      expect(result.selectedFile.id).toEqual(id);
+      expect(result.selectedFile.id).toBeDefined();
     });
 
-    it('should set file data when file selected for upload', () => {
+    it('should set file data when upload file', () => {
       const file = new File([''], 'filename');
       const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.fileSelected({ file, id }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
 
       expect(result.selectedFile.file).toEqual(file);
     });
 
-    it('should set file progress value to 0 when file selected for upload', () => {
+    it('should set file progress value to 0 when upload file', () => {
       const file = new File([''], 'filename');
       const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.fileSelected({ file, id }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
 
       expect(result.selectedFile.progressValue).toEqual(0);
     });
   });
 
-  describe('uploadFileInProgress', () => {
-    it('should set file progress value when upload file in progress', () => {
+  describe('fileUploadInProgress', () => {
+    it('should set file progress value when file upload in progress', () => {
       const result = importItemsReducer(
         { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
-        ImportItemsActions.uploadFileInProgress({ progressValue: '50' })
+        ImportItemsActions.fileUploadInProgress({ progressValue: '50' })
       );
 
       expect(result.selectedFile.progressValue).toEqual(50);
@@ -60,37 +60,24 @@ describe('Import Item Reduced', () => {
   });
 
   describe('uploadFileCompleted', () => {
-    it('should set file progress value to 100 when upload file is completed', () => {
-      const result = importItemsReducer({ ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } }, ImportItemsActions.uploadFileCompleted());
+    it('should set file progress value to 100 when file upload is completed', () => {
+      const result = importItemsReducer(
+        { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
+        ImportItemsActions.fileUploadCompleted()
+      );
 
       expect(result.selectedFile.progressValue).toEqual(100);
     });
   });
 
-  describe('Metareducer clearFeatureState', () => {
-    [
-      ImportItemsActions.fileUploadCancelled
-    ].forEach((clearAction) => {
-      it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
-        const populatedState = {
-          selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 }
-        };
-        const reducer = clearFeatureState(importItemsReducer);
-        const reducedState = reducer(populatedState, clearAction);
+  describe('clearSelectedFile', () => {
+    it('should clear selected file', () => {
+      const result = importItemsReducer(
+        { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
+        ImportItemsActions.clearSelectedFile()
+      );
 
-        expect(reducedState).toEqual(state);
-      });
-    });
-
-    it('should NOT clear the state when a regular action is received', () => {
-      const populatedState = {
-        selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 }
-      };
-
-      const reducer = clearFeatureState(importItemsReducer);
-      const reducedState = reducer(populatedState, { type: 'action' });
-
-      expect(reducedState).toEqual(populatedState);
+      expect(result.selectedFile).toBeUndefined();
     });
   });
 });

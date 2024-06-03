@@ -23,18 +23,16 @@ export class ImportItemsComponent {
   uploadFile(event) {
     if (event.value.length === 0) return;
 
-    this.importItemFacade.fileSelected(Guid.create().toString(), event.value[0]);
+    this.importItemFacade.uploadFile(event.value[0]);
   }
 
   cancelImport() {
-    if (!!this.selectedFile) {
-      this.importItemFacade.fileUploadCancelled(this.selectedFile);
-    }
+    this.importItemFacade.fileImportCancelled();
 
     this.popupClosed.emit();
   }
 
   cancelFileUpload() {
-    this.importItemFacade.fileUploadCancelled(this.selectedFile);
+    this.importItemFacade.fileUploadCancelled();
   }
 }

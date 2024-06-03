@@ -6,14 +6,11 @@ import * as fromImportItems from './+state/import-items.reducer';
 import { ImportItemsEffects } from './+state/import-items.effects';
 import { ImportItemsFacade } from './+state/import-items.facade';
 import { SignalREffects } from 'ngrx-signalr-core';
-import { clearFeatureState } from './+state/import-items.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromImportItems.IMPORT_ITEMS_FEATURE_KEY, fromImportItems.importItemsReducer, {
-      metaReducers: [clearFeatureState],
-    }),
+    StoreModule.forFeature(fromImportItems.IMPORT_ITEMS_FEATURE_KEY, fromImportItems.importItemsReducer),
     EffectsModule.forFeature([ImportItemsEffects, SignalREffects]),
   ],
   providers: [ImportItemsFacade],
