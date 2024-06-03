@@ -3,7 +3,6 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { featureScopeName } from '../../transloco.scope';
 
 
 @Component({
@@ -54,7 +53,7 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
+      placeholder: this.translocoService.translate(`drawingsFeature.batchDrawingVersioning.searchPlaceholder`),
     };
   }
 

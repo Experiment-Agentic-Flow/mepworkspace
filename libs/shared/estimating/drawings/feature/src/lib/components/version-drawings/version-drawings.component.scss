@@ -39,3 +39,16 @@
 #version-drawings-list-container{
   height: calc(100% - 85px);
 }
+
+::ng-deep #version-drawings-grid {
+  & .dx-toolbar-before{
+    width: 100%;
+  }
+  & .dx-toolbar-after {
+    width: 100%;
+    padding-left: 0px;
+  }
+  & .dx-datagrid-search-panel {
+    margin-left: 0px;
+  }
+}

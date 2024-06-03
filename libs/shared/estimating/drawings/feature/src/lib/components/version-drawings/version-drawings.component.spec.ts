@@ -41,6 +41,9 @@ describe('VersionDrawingsComponent', () => {
           data: [{ id: 'test' }],
         },
         hoverStateEnabled: false,
+        searchPanel: {
+          visible: true,
+        },
         stateStoring: { storageKey: '' },
         toolbarOptions: {
           elementAttr: '',
