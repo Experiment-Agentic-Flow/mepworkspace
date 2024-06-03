@@ -3,10 +3,10 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { TranslocoService } from '@ngneat/transloco';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -43,22 +43,22 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   isExportOverlayPopupOpen = false;
 
   constructor(
-    private stateService: StateService, 
+    private drawingsApi: DrawingsApi, 
     private canvasManager: CanvasManager,
     private translocoService: TranslocoService,
   ) {
-    stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
-      this.stateService.getDrawingOverlays(estimateId);
+    this.drawingsApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+      this.drawingsApi.getDrawingOverlays(estimateId);
     });
 
-    stateService.allActiveDrawings$.pipe(takeUntil(this.unsubscribe))
+    this.drawingsApi.allActiveDrawings$.pipe(takeUntil(this.unsubscribe))
       .subscribe(allDrawings => this.allDrawings = allDrawings);
 
-    this.allOverlaysForEstimate$ = stateService.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
+    this.allOverlaysForEstimate$ = this.drawingsApi.drawingOverlays$.pipe(takeUntil(this.unsubscribe));
   }
 
   ngOnInit(): void {
-    this.overlaysForDrawing$ = combineLatest([this.stateService.drawingOverlays$, this.stateService.selectedDrawing$]).pipe(
+    this.overlaysForDrawing$ = combineLatest([this.drawingsApi.drawingOverlays$, this.drawingsApi.selectedDrawing$]).pipe(
       takeUntil(this.unsubscribe),
       map(([savedOverlays, selectedDrawing]) => {
 
@@ -102,7 +102,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
       this.currentOverlay = null;
       this.setCurrentOverlay(null);
     }
-    this.stateService.deleteDrawingOverlay(this.selectedItem?.id);
+    this.drawingsApi.deleteDrawingOverlay(this.selectedItem?.id);
   }
 
   onShowOverlayClicked(e) {
@@ -146,7 +146,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
           this.currentOverlay.initialDrawingTransparency = event.transparency;
       }
 
-      this.stateService.updateDrawingOverlay(this.currentOverlay);      
+      this.drawingsApi.updateDrawingOverlay(this.currentOverlay);      
     }
   }
 
