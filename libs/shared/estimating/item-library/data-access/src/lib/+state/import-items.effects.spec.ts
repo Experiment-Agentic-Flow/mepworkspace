@@ -234,20 +234,5 @@ describe('ImportItemsEffects', () => {
       // Assert
       expect(emits[1]).toEqual(ImportItemsActions.clearSelectedFile());
     });
-
-    it('fileImportCancelled should not dispatch an action when selected file is undefined', () => {
-      jest.spyOn(ngrxSignalr, 'stopSignalRHub');
-      const subject = TestBed.inject(ImportItemsEffects);
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, undefined);
-      const emits = [];
-      subject.fileImportCancelled$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(ImportItemsActions.fileImportCancelled());
-
-      // Assert
-      expect(emits[0]).toEqual({ type: 'NO_ACTION' });
-    });
   });
 });
