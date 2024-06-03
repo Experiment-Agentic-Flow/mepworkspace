@@ -31,7 +31,6 @@ import { KeyboardShortcutsManagementComponent } from './components/keyboard-shor
 import { MaximumZoomLevelComponent } from './components/maximum-zoom-level/maximum-zoom-level.component';
 import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 import { PolarSettingsComponent } from './components/polar-settings/polar-settings.component';
-import { SymbolPointsManagementComponent } from './components/symbol-points-management/symbol-points-management.component';
 import { SettingsManagementComponent } from './containers/settings-management/settings-management.component';
 import { SettingsToolbarComponent } from './containers/settings-toolbar/settings-toolbar.component';
 import { featureScopeFactory } from './transloco.scope';
@@ -78,7 +77,6 @@ export const graphicalTakeoffSettingsRoute: Route[] = [
     CanvasSettingsComponent,
     SettingsToolbarComponent,
     PolarSettingsComponent,
-    SymbolPointsManagementComponent,
     PerformanceSettingsComponent,
     KeyboardShortcutsManagementComponent,
     MaximumZoomLevelComponent,

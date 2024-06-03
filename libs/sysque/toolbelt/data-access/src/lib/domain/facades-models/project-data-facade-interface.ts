@@ -11,7 +11,7 @@ import {
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 import { ParamCategory } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-category';
-import { ProjectParameterData, ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-data-params-info';
 import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 

@@ -80,7 +80,6 @@ export class ToolbeltEffects {
   });
 
   SendPopupRoutingAction$ = createEffect(() => {
-    debugger;
     return this.actions$.pipe(
       ofType(sendPopupRoutingAction),
       concatMap((action) =>

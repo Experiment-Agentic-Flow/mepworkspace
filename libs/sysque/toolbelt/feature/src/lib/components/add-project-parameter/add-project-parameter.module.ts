@@ -8,15 +8,21 @@ import { DxRadioGroupModule, DxSelectBoxModule, DxListModule, DxButtonModule } f
 import { AddProjectParameterComponent } from './add-project-parameter.component';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { RouterModule, Routes } from '@angular/router';
-const routes: Routes = [
-  { path: 'dialog/project-data-dialog', component: AddProjectParameterComponent },
-];
+
+const routes: Routes = [{ path: 'dialog/add-new-project-parameter', component: AddProjectParameterComponent }];
+
 @NgModule({
   declarations: [AddProjectParameterComponent],
-  imports: [CommonModule, DxRadioGroupModule, DxSelectBoxModule, DxListModule, DxButtonModule, SysqueAlertModule,RouterModule.forChild(routes),],
+  imports: [
+    CommonModule,
+    DxRadioGroupModule,
+    DxSelectBoxModule,
+    DxListModule,
+    DxButtonModule,
+    SysqueAlertModule,
+    RouterModule.forChild(routes)
+  ],
   exports: [AddProjectParameterComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  
-  
 })
 export class AddProjectParameterModule {}
