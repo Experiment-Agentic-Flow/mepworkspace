@@ -2,6 +2,7 @@ import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
+import { Guid } from 'guid-typescript';
 
 export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
@@ -19,26 +20,30 @@ export const initialImportItemsState: ImportItemsState = {
 
 const reducer = createReducer(
   initialImportItemsState,
-  on(ImportItemsActions.fileSelected, (state, { file, id }) => ({
+  on(ImportItemsActions.clearSelectedFile, (state) => ({
     ...state,
-    selectedFile: {
-      file,
-      id,
-      progressValue: 0,
-    },
+    selectedFile: undefined,
   })),
-  on(ImportItemsActions.uploadFileInProgress, (state, { progressValue }) => ({
+  on(ImportItemsActions.fileUploadInProgress, (state, { progressValue }) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: parseInt(progressValue),
     },
   })),
-  on(ImportItemsActions.uploadFileCompleted, (state) => ({
+  on(ImportItemsActions.fileUploadCompleted, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: 100,
+    },
+  })),
+  on(ImportItemsActions.uploadFile, (state, { file }) => ({
+    ...state,
+    selectedFile: {
+      file,
+      id: Guid.create().toString(),
+      progressValue: 0,
     },
   }))
 );
@@ -46,13 +51,3 @@ const reducer = createReducer(
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
   return reducer(state, action);
 }
-
-const clearStateActionTypes = [ImportItemsActions.fileUploadCancelled.type] as string[];
-export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
-  return (state: T, action: Action) => {
-    if (clearStateActionTypes.includes(action?.type)) {
-      return reducer(undefined, { type: INIT });
-    }
-    return reducer(state, action);
-  };
-};

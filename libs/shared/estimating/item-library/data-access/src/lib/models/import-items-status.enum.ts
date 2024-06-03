@@ -1,4 +1,4 @@
 export enum ImportItemsStatus {
-    uploadFileInProgress = 'uploadFileInProgress',
-    uploadFileCompleted = 'uploadFileCompleted',
+    fileUploadInProgress = 'fileUploadInProgress',
+    fileUploadCompleted = 'fileUploadCompleted',
 }
