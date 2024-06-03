@@ -178,11 +178,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationGroups$,
     this.annotationFiltersService.baseFilters$, // baseFilters included in combine so that we call `filterAnnotationGroups` when it changes; TODO: filtering logic feels like it should be somewhere in the annotations data-access lib
     this.autocountFacade.activeContext$,
+    this.activeDrawing$,
   ]).pipe(
-    map(([annotationGroups, _baseFilters, autocountContext]) => {
+    map(([annotationGroups, _baseFilters, autocountContext, activeDrawing]) => {
       let filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
         annotationGroups,
-        this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
+        this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id)
       );
 
       filteredAnnotationGroups = this.filterAnnotationGroupsByAutocountContext(
