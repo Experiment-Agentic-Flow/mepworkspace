@@ -7,11 +7,7 @@
         <div class="delivery-method-required-date-wrapper">
           <div class="delivery-method-wrapper">
             <div class="delivery-method-label">{{ t('deliveryMethod') }}</div>
-            <mat-radio-group formControlName="deliveryMethod">
-              <mat-radio-button class="address-details-radio-button" *ngFor="let method of deliveryMethods" [value]="method">
-                <span [id]="method.toLowerCase()" [attr.data-test-assign-delivery-select-item]="method">{{ t(method.toLowerCase()) }}</span>
-              </mat-radio-button>
-            </mat-radio-group>
+            <dx-radio-group layout="horizontal" formControlName="deliveryMethod" [dataSource]="deliveryMethods"></dx-radio-group>
           </div>
           <div class="required-date-wrapper">
             <div
@@ -169,30 +165,17 @@
       <div class="address-card-inner">
         <div class="shipping-address">
           <div id="shippingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isShippingAddressMissing()">{{ t('shippingAddress') }}</div>
-          <mat-radio-group formControlName="shippingAddress">
-            <div class="radio-button-wrapper">
-              <mat-radio-button class="address-details-radio-button">
-                <span>{{ getAddress('delivery') }}</span>
-                <span class="addresses-item-type">
-                  {{ t('project') }}
+          <dx-radio-group formControlName="shippingAddress" [dataSource]="['project', 'shipping']" class="radio-button-wrapper">
+            <div *dxTemplate="let address of 'item'">
+              <span>{{ getAddress('delivery') }}</span>
+              <span class="addresses-item-type">
+                  {{ t(address) }}
                 </span>
-                <span class="edit-address">
+              <span class="edit-address">
                   {{ t('editAddress') }}
-                </span>
-              </mat-radio-button>
+              </span>
             </div>
-            <div class="radio-button-wrapper">
-              <mat-radio-button class="address-details-radio-button">
-                <span>{{ getAddress('delivery') }}</span>
-                <span class="addresses-item-type">
-                  {{ t('shipping') }}
-                </span>
-                <span class="edit-address">
-                  {{ t('editAddress') }}
-                </span>
-              </mat-radio-button>
-            </div>
-          </mat-radio-group>
+          </dx-radio-group>
           <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-address-button">
             <i class="ticons ticons-add small-icon"></i>
             <span>{{t('addAddress')}}</span>
@@ -211,30 +194,21 @@
             ></dx-check-box>
             <div class="theme-input-label">{{ t('sameShippingAddress') }}</div>
           </div>
-          <mat-radio-group formControlName="billingAddress">
-            <div class="radio-button-wrapper">
-              <mat-radio-button class="address-details-radio-button">
-                <span>{{ getAddress('billing') }}</span>
-                <span class="addresses-item-type">
-                  {{ t('project') }}
+          <dx-radio-group formControlName="billingAddress" [dataSource]="['project', 'billing']" class="radio-button-wrapper">
+            <div *dxTemplate="let address of 'item'">
+              <span>{{ getAddress('billing') }}</span>
+              <span class="addresses-item-type">
+                  {{ t(address) }}
                 </span>
-                <span class="edit-address">
+              <span class="edit-address">
                   {{ t('editAddress') }}
-                </span>
-              </mat-radio-button>
+              </span>
             </div>
-            <div class="radio-button-wrapper">
-              <mat-radio-button class="address-details-radio-button">
-                <span>{{ getAddress('billing') }}</span>
-                <span class="addresses-item-type">
-                  {{ t('billing') }}
-                </span>
-                <span class="edit-address">
-                  {{ t('editAddress') }}
-                </span>
-              </mat-radio-button>
-            </div>
-          </mat-radio-group>
+          </dx-radio-group>
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-address-button">
+            <i class="ticons ticons-add small-icon"></i>
+            <span>{{t('addAddress')}}</span>
+          </button>
         </div>
       </div>
     </div>
