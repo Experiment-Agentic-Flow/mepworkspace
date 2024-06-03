@@ -95,7 +95,7 @@
         "size": "Size",
         "errors":{
             "intSepBothChecked": "Separate and Integral Cpc conductor cannot be selected together.",
-            "atleastOneCpc": "Atleast one Cpc should be selected."
+            "atleastOneCpc": "At least one Cpc should be selected."
         }
     }
 }
