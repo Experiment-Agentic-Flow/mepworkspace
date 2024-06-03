@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, ViewChild } from "@angular/core";
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
 import { Observable, of, Subject } from "rxjs";
@@ -9,6 +9,7 @@ import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contact
 import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
 import isEqual from 'lodash.isequal';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-address-details',
@@ -37,6 +38,7 @@ export class AddressDetailsComponent implements OnInit {
   @Input() erpJobCode: string;
   @Input() vendorCode: string;
   @Input() isDraft: boolean;
+  @Output() detailsChanged = new EventEmitter();
   @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
 
   get contactEmailsControl() {
@@ -53,14 +55,6 @@ export class AddressDetailsComponent implements OnInit {
 
   get internalNotesControl() {
     return this.addressForm?.get('internalNotes');
-  }
-
-  get statusControl() {
-    return this.addressForm?.get('status');
-  }
-
-  get supplierControl() {
-    return this.addressForm?.get('supplier');
   }
 
   get deliveryMethodControl() {
@@ -127,7 +121,6 @@ export class AddressDetailsComponent implements OnInit {
             requiredByDate: this.order.requiredByDate,
             internalNotes: this.order.internalNotes,
             glCode: this.order.erpSync.glCode,
-            supplier: this.order.supplierName,
             deliveryMethod: this.order.deliveryMethod
           },
           {emitEvent: false}
@@ -149,7 +142,6 @@ export class AddressDetailsComponent implements OnInit {
       this.requiredByDateControl.disable();
       this.glCodeControl.disable();
       this.internalNotesControl.disable();
-      this.supplierControl.disable();
       this.deliveryMethodControl.disable();
     }
   }
@@ -193,6 +185,22 @@ export class AddressDetailsComponent implements OnInit {
       shippingAddress: [null, [Validators.required]],
       billingAddress: [null, [Validators.required]],
     });
+
+    this.addressForm.valueChanges
+      .pipe(
+        filter(() => !this.addressForm.pristine),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        const order = cloneDeep(this.order);
+        order.contactEmails = this.contactEmailsControl.value;
+        order.requiredByDate = this.requiredByDateControl.value;
+        order.internalNotes = this.internalNotesControl.value;
+        order.erpSync.glCode = this.glCodeControl.value;
+        order.deliveryMethod = this.deliveryMethodControl.value;
+        this.order = order;
+        this.detailsChanged.emit(this.order);
+      });
   }
 
   requiredValidator(control: AbstractControl) {

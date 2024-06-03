@@ -98,6 +98,7 @@
                            [erpJobCode]="erpJobCode"
                            [vendorCode]="vendorCode"
                            [isDraft]="isDraft"
+                           (detailsChanged)="detailsChanged.emit($event)"
       ></mep-address-details>
     </ng-template>
   </div>

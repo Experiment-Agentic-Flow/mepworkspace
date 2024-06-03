@@ -67,6 +67,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
     @Output() editingChanged = new EventEmitter<boolean>();
     @Output() orderLineChanged = new EventEmitter<boolean>();
+    @Output() detailsChanged = new EventEmitter();
     @Output() clearOrderChanges = new EventEmitter();
     readonly translationBaseSelector = 'orders.orderItems';
     gridOptions: MEPGridOptions;
