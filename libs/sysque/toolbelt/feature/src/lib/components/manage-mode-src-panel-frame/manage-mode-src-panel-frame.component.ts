@@ -196,6 +196,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
       this.sysqueStateService.updateSrcProperty('categoryList', categories);
+      this.state.categoryList = categories;
     });
     this.updateState();
   }
@@ -235,9 +236,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
-      this.state.selectedCategory.toLocaleLowerCase()
-    );
     this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
       this.state.selectedCategory.toLocaleLowerCase()
     );
@@ -245,10 +243,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public handleContextMenuItem(item: string): void {
-    const scope = this.isSystemSource
-      ? GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE
-      : GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE;
-    this.facade.updateLocalStorage(GlobalConstants.SCOPE, scope);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateSystem:
@@ -284,6 +279,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
   }
 
   public handleCategoryContextMenuItem(item: string): void {
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateCategory:
@@ -326,31 +322,31 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
         this.cd.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventRenameSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -369,39 +365,24 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
    */
   private storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
-    this.categoryList$.subscribe((categories) => {
-      categoryList = categories;
+    this.categoryList$.pipe(take(1)).subscribe((response) => {
+      categoryList = response;
     });
 
     this.retrieveCategories(this.state.selectedSystem);
 
     // Handle category changes
-    switch (key) {
-      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
-        this.storageEventCreateCategory();
-        break;
-      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
-        this.storageEventRenameCategory(categoryList);
-        break;
-      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        this.storageEventDeleteCategory();
-        break;
-    };
-    
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+      this.storageEventRenameCategory(categoryList);
+    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
+      this.storageEventDeleteCategory();
+    }
+
     // Update state
     this.onCategoryChanged({
       value: this.state.selectedCategory,
       event: 'event from storage event listener',
     });
-  }
-
-  /**
-   * Handles storage event for category creation
-   */
-  private storageEventCreateCategory(): void {
-    // When a new category is created, the selected category should remain the same
-    const currentCategory = this.state.selectedCategory;
-    this.state.selectedCategory = currentCategory;
   }
 
   /**
@@ -436,13 +417,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.updateSystemsList();
 
     // Select the newly created system
-    this.state.selectedSystem =
-      this.state.systemList[this.state.systemList.length - 1].name;
+    this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
+
+    // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
 
     // Update the state
     this.onValueChanged({
       value: this.state.selectedSystem,
-      event: 'create'
+      event: 'create',
     });
   }
 
@@ -465,9 +448,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+
+    // Update the state
     this.onValueChanged({
       value: this.state.selectedSystem,
-      event: 'rename'
+      event: 'rename',
     });
   }
 
@@ -485,9 +471,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.state.systemList[0].name) {
       this.state.selectedSystem = this.state.systemList[0].name;
-    } else if(systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name){
+    } else if (
+      systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name
+    ) {
       this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
-    }else {
+    } else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.state.systemList[index].name) {
           this.state.selectedSystem = this.state.systemList[index - 1].name;
@@ -497,9 +485,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+
+    // Update the state
     this.onValueChanged({
       value: this.state.selectedSystem,
-      event: 'delete'
+      event: 'delete',
     });
   }
 

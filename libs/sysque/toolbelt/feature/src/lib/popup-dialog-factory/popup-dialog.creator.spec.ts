@@ -80,7 +80,6 @@ describe('PopupDialogCreator', () => {
     cableTrayFamilyInformationDialogCreator = new CableTrayFamilyInformationDialogCreator();
     conduitFamilyInformationDialogCreator = new ConduitFamilyInformationDialogCreator();
     junctionBoxFamilyInformationDialogCreator = new JunctionBoxFamilyInformationDialogCreator();
-    addNewProjectDialogCreator = new AddNewProjectDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();

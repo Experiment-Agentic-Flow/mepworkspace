@@ -53,7 +53,6 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
   }
 
   public getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage('scope');
-    return this.localStorageService.getStorage(scope);
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
   }
 }

@@ -289,14 +289,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
-    this.state.selectedSystem = e.value;
-    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
 
-    this.clearFittingsAndCategories();
-    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
+    this.systemInfo$ = of(this.state.systemList);
+    
+    this.facade.updateLocalStorage(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE, this.state);
+
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
@@ -410,31 +408,34 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         this.cd.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.updateSystemsList();
+
+          // Update the state
+          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventRenameSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -447,12 +448,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         }
         break;
       case GlobalConstants.CopyCategoryReplaceDuplicate:
-        if(event.newValue === 'true' || event.newValue === 'false'){
+        if (event.newValue === 'true' || event.newValue === 'false') {
           this.executeCopyCategoryLogic(JSON.parse(event.newValue));
         }
         break;
       case GlobalConstants.CopyCategoryIsHangerSetUp:
-        if(event.newValue === 'true' || event.newValue === 'false'){
+        if (event.newValue === 'true' || event.newValue === 'false') {
           this.isHangerSetUp = JSON.parse(event.newValue);
           this.checkForDuplicateItemsForCopyCategory();
         }
@@ -469,28 +470,19 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   private storageEventListenerForCategories(key: string): void {
     this.sourceState = this.sysqueStateService.getManageSrcState();
     let categoryList: TabDescription[];
-    this.categoryList$.subscribe((categories) => {
-      categoryList = categories;
+    this.categoryList$.pipe(take(1)).subscribe((response) => {
+      categoryList = response;
     });
+
     this.retrieveCategories(this.state.selectedSystem);
-    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
-      this.storageEventCreateCategory();
-    } else if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+    
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       this.storageEventRenameCategory(categoryList);
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
     }
-    
-    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
-  }
 
-  /**
-   * Handles storage event for category creation
-   */
-  private storageEventCreateCategory(): void {
-    // When a new category is created, the selected category should remain the same
-    const currentCategory = this.state.selectedCategory;
-    this.state.selectedCategory = currentCategory;
+    this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
   }
 
   /**
@@ -498,7 +490,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
    */
   private storageEventRenameCategory(categoryList: TabDescription[]): void {
     // When a category is renamed, the selected category should be updated
-    if(this.state.selectedSystem !== this.sourceState.selectedSystem){
+    if (this.state.selectedSystem !== this.sourceState.selectedSystem) {
       return;
     }
 
@@ -521,7 +513,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
    */
   private storageEventDeleteCategory(): void {
     // When a category is deleted, the selected category should be the first one
-    if(this.state.selectedSystem !== this.sourceState.selectedSystem){
+    if (this.state.selectedSystem !== this.sourceState.selectedSystem) {
       return;
     }
 
@@ -546,7 +538,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
     this.updateSystemsList();
 
-    if(this.getSystemsNameList().includes(this.state.selectedSystem)){
+    if (this.getSystemsNameList().includes(this.state.selectedSystem)) {
       return;
     }
 
@@ -560,11 +552,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
 
+    // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+
     // Update the state if selectedSystem changed
-    if(selectedSystem === this.state.selectedSystem){
+    if (selectedSystem !== this.state.selectedSystem) {
       this.onValueChanged({
         value: this.state.selectedSystem,
-        event: 'rename'
+        event: 'rename',
       });
     }
   }
@@ -581,7 +576,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
     this.updateSystemsList();
 
-    if(this.getSystemsNameList().includes(this.state.selectedSystem)){
+    if (this.getSystemsNameList().includes(this.state.selectedSystem)) {
       return;
     }
 
@@ -589,9 +584,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.state.systemList[0].name) {
       this.state.selectedSystem = this.state.systemList[0].name;
-    } else if(systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name){
+    } else if (
+      systemsList[systemsList.length - 1].name !== this.state.systemList[this.state.systemList.length - 1].name
+    ) {
       this.state.selectedSystem = this.state.systemList[this.state.systemList.length - 1].name;
-    }else {
+    } else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.state.systemList[index].name) {
           this.state.selectedSystem = this.state.systemList[index - 1].name;
@@ -600,11 +597,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
       }
     }
 
+    // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.state);
+
     // Update the state if selectedSystem changed
-    if(selectedSystem === this.state.selectedSystem){
+    if (selectedSystem !== this.state.selectedSystem) {
       this.onValueChanged({
         value: this.state.selectedSystem,
-        event: 'delete'
+        event: 'delete',
       });
     }
   }

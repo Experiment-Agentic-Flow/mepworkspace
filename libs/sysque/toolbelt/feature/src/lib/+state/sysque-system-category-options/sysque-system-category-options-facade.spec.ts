@@ -125,10 +125,11 @@ describe('SystemCategoryOptionsFacade', () => {
   });
 
   it('should get a systemState item when getSystemState is called', () => {
-    localStorage.getItem = jest.fn().mockReturnValue('test');
+    localStorage.getStorage = jest.fn().mockReturnValue('test');
     const value = 'test';
 
     const result = facade.getSystemState();
+    
     expect(result).toEqual(value);
   });
 });

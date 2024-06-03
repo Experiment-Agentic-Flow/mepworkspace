@@ -616,6 +616,7 @@ export class GlobalConstants {
   public static GenericTab = 'Generic Tab name not allowed in CustomContent';
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
+  public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
 
   // Keys for System Manager
   public static ContainmentKey = 'Containment';

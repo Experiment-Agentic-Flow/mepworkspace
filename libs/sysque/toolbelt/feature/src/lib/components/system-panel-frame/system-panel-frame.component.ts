@@ -553,33 +553,32 @@ export class SystemPanelFrameComponent implements OnInit {
         this.showAddFittingBtn = null;
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventRenameSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
-          this.retrieveCategories(this.dockedState.selectedSystem);
-          this.onCategoryChanged({ value: this.dockedState.selectedCategory });
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventListenerForCategories(event.key);
         }
         break;
       case GlobalConstants.ELEMENT_SELECTION_STATUS:
@@ -616,9 +615,12 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
+    // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
-      event: 'create'
+      event: 'create',
     });
   }
 
@@ -641,9 +643,12 @@ export class SystemPanelFrameComponent implements OnInit {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
+    // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
-      event: 'rename'
+      event: 'rename',
     });
   }
 
@@ -661,9 +666,12 @@ export class SystemPanelFrameComponent implements OnInit {
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.dockedState.systemList[0].name) {
       this.dockedState.selectedSystem = this.dockedState.systemList[0].name;
-    } else if(systemsList[systemsList.length - 1].name !== this.dockedState.systemList[this.dockedState.systemList.length - 1].name){
+    } else if (
+      systemsList[systemsList.length - 1].name !==
+      this.dockedState.systemList[this.dockedState.systemList.length - 1].name
+    ) {
       this.dockedState.selectedSystem = this.dockedState.systemList[this.dockedState.systemList.length - 1].name;
-    }else {
+    } else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.dockedState.systemList[index].name) {
           this.dockedState.selectedSystem = this.dockedState.systemList[index - 1].name;
@@ -673,9 +681,12 @@ export class SystemPanelFrameComponent implements OnInit {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+
+    // Update the state
     this.onValueChanged({
       value: this.dockedState.selectedSystem,
-      event: 'delete'
+      event: 'delete',
     });
   }
 
@@ -699,6 +710,78 @@ export class SystemPanelFrameComponent implements OnInit {
     this.stateSystemInfo$.subscribe((response) => {
       this.dockedState.systemList = response;
     });
+  }
+
+  //#endregion
+
+  //#region Category operations
+
+  /**
+   * Handles storage events for category options
+   * @param key - key to identify the storage event
+   */
+  private storageEventListenerForCategories(key: string): void {
+    let categoryList: TabDescription[];
+    this.categoryList$.pipe(take(1)).subscribe((response) => {
+      categoryList = response;
+    });
+
+    this.retrieveCategories(this.dockedState.selectedSystem);
+
+    // Handle category changes
+     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+      this.storageEventRenameCategory(categoryList);
+    } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
+      this.storageEventDeleteCategory();
+    }
+
+    // Update state
+    this.onCategoryChanged({
+      value: this.dockedState.selectedCategory,
+      event: 'event from storage event listener',
+    });
+  }
+
+  /**
+   * Handles storage event for category renaming
+   */
+  private storageEventRenameCategory(categoryList: TabDescription[]): void {
+    const categoryNames: string[] = this.getCategoriesNames();
+
+    // If the selected category is in the list then there is no need to update selected category
+    if(categoryNames.includes(this.dockedState.selectedCategory)) {
+      return;
+    }
+
+    // When a category is renamed, the selected category should be updated
+    for (let i = 0; i < categoryList.length; i++) {
+      if (categoryList[i].tabName !== this.dockedState.categoryList[i].tabName) {
+        this.dockedState.selectedCategory = this.dockedState.categoryList[i].tabName;
+        break;
+      }
+    }
+  }
+
+  /**
+   * Handles storage event for category deletion
+   */
+  private storageEventDeleteCategory(): void {
+    const categoryNames: string[] = this.getCategoriesNames();
+
+    // If the selected category is in the list then there is no need to update selected category
+    if(categoryNames.includes(this.dockedState.selectedCategory)) {
+      return;
+    }
+    // When a category is deleted, the selected category should be the first one
+    this.dockedState.selectedCategory = this.dockedState.categoryList[0].tabName;
+  }
+
+  private getCategoriesNames(): string[] {
+    let categoryNames: string[] = [];
+    this.categoryList$.pipe(take(1)).subscribe((response) => {
+      categoryNames = response.map((category) => category.tabName);
+    });
+    return categoryNames;
   }
 
   //#endregion

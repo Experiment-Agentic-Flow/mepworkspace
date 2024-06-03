@@ -14,6 +14,7 @@ import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'sysque-delete-system-category',
@@ -21,19 +22,15 @@ import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
   styleUrls: ['./delete-system-category.component.scss'],
 })
 export class DeleteSystemCategoryComponent {
-  @Input() visible: boolean;
-  @Input() button: string;
-  @Input() width: number;
-  @Input() height: number;
-  @Input() dragEnabled: boolean;
-  @Input() hideOnOutsideClick: boolean;
-  @Input() showCloseButton: boolean;
-  @Input() data: DeleteSystemCategory;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: DeleteSystemCategory = {
+    msgSystemCategorymName: ''
+  };
+  public componentTitle = '';
   public result: Observable<SystemOptionsReturnCodes>;
   public systemState: SysqueElectricalState;
   public windowType = '';
+
   public alertMessage: string;
   public alertType: string;
   public alertName: string;
@@ -45,10 +42,19 @@ export class DeleteSystemCategoryComponent {
   public systemName = '';
 
   constructor(
-    @Inject(DELETE_SYSTEM_CATEGORY_FACADE_TOKEN) private deleteSystemCategoryFacade: IDeleteSystemCategoryFacade
+    @Inject(DELETE_SYSTEM_CATEGORY_FACADE_TOKEN) private deleteSystemCategoryFacade: IDeleteSystemCategoryFacade,
+    private route: ActivatedRoute
   ) {}
 
   public ngOnInit(): void {
+    this.route.data.subscribe((data)=>{
+      if(data.isSystemOperation){
+        this.componentTitle = GlobalConstants.DELETE_SYSTEM_NAME_DIALOG;
+      }
+      else if(!data.isSystemOperation){
+        this.componentTitle = GlobalConstants.DELETE_CATEGORY_NAME_DIALOG;
+      }
+    });
     this.windowType = this.componentTitle.includes(GlobalConstants.System)
       ? GlobalConstants.System
       : GlobalConstants.Category;
@@ -63,7 +69,6 @@ export class DeleteSystemCategoryComponent {
 
   public closeWindow(): void {
     this.deleteSystemCategoryFacade.closeWindow();
-    this.visible = false;
     this.close.emit();
   }
 
@@ -73,20 +78,18 @@ export class DeleteSystemCategoryComponent {
     this.alertName = 'Failure';
     this.alertMessage = alertMessage;
     this.contentHeight = 140;
-    this.height = this.alertHeight;
-    this.deleteSystemCategoryFacade.windowResize(this.height);
+    this.deleteSystemCategoryFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
 
     setTimeout(() => {
       this.showOrNotShow = false;
-      this.height = this.nonAlertHeight;
       this.contentHeight = 70;
-      this.deleteSystemCategoryFacade.windowResize(this.height);
+      this.deleteSystemCategoryFacade.windowResize(this.nonAlertHeight);
     }, 3000);
   }
 
   public onDismissClick(): void {
-    this.height = this.nonAlertHeight;
+    this.deleteSystemCategoryFacade.windowResize(this.nonAlertHeight);
     this.contentHeight = 70;
   }
 
@@ -129,7 +132,7 @@ export class DeleteSystemCategoryComponent {
           GlobalConstants.CustomContentDelete +
             this.data.msgSystemCategorymName +
             '... ' +
-            GlobalConstants.CustomContent
+            GlobalConstants.CustomContentTabRequired
         );
         break;
       case CategoryOptionsReturnCodes.Error:
