@@ -165,7 +165,7 @@
       <div class="address-card-inner">
         <div class="shipping-address">
           <div id="shippingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isShippingAddressMissing()">{{ t('shippingAddress') }}</div>
-          <dx-radio-group formControlName="shippingAddress" [dataSource]="['project', 'shipping']" class="radio-button-wrapper">
+          <dx-radio-group formControlName="shippingAddress" [dataSource]="['project', 'shipping']" class="radio-button-wrapper" *ngIf="getFullAddress('delivery')">
             <div *dxTemplate="let address of 'item'">
               <span>{{ getAddress('delivery') }}</span>
               <span class="addresses-item-type">
@@ -194,7 +194,7 @@
             ></dx-check-box>
             <div class="theme-input-label">{{ t('sameShippingAddress') }}</div>
           </div>
-          <dx-radio-group formControlName="billingAddress" [dataSource]="['project', 'billing']" class="radio-button-wrapper">
+          <dx-radio-group formControlName="billingAddress" [dataSource]="['project', 'billing']" class="radio-button-wrapper" *ngIf="getFullAddress('billing')">
             <div *dxTemplate="let address of 'item'">
               <span>{{ getAddress('billing') }}</span>
               <span class="addresses-item-type">
