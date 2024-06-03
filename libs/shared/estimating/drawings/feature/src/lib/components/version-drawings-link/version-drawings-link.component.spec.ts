@@ -53,7 +53,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onDrawingSelected', () => {
     it('should close the Version Drawings modal', () => {
       createComponent();
-      component.drawings = [ { name: 'hello', id: '1234'}, { name: 'goodbye', id: '5678'}] as Drawing[];
+      component.selectedDrawings = [ { name: 'hello', id: '1234'}, { name: 'goodbye', id: '5678'}] as Drawing[];
       component.onDrawingSelected('5678');
 
       expect(component.selectedDrawing.name).toBe('goodbye');
