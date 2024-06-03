@@ -2,7 +2,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { StateService } from '../../application-services/state.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
@@ -19,7 +20,6 @@ export class CompareDrawingsToolbarComponent implements OnInit {
   @Input() canCopyAllAnnotations: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
-
   @Output() activateManualAlignMode = new EventEmitter<void>();
   @Output() manualAlignCancel = new EventEmitter<void>();
   @Output() manualAlignNext = new EventEmitter<void>();
@@ -28,13 +28,13 @@ export class CompareDrawingsToolbarComponent implements OnInit {
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private stateService: StateService
+    private licenseFacade: LicenseFacade // this will go away very soon, since TruEst_LC_DrawingVersioning Feature Flag will go away very soon
   ) {}
 
   drawingNamesText: string;
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
-  featureDrawingVersioningEnabled$ = this.stateService.featureDrawingVersioningEnabled$;
+  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
 
   ngOnInit() {
     if (this.originalDrawingName && this.revisedDrawingName) {
