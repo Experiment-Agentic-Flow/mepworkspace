@@ -10,14 +10,20 @@ import {
   ViewChild
 } from "@angular/core";
 import {
-    OrderLineResponse,
-    OrderResponse, OrderStatusEnum, ProgressStatusEnum,
+  OrderLineResponse,
+  OrderResponse,
+  PhaseTypeEnum,
+  ProgressStatusEnum,
 } from "@hcworkspace/sxui/orders/model";
 import { BehaviorSubject, combineLatest, Subject } from "rxjs";
 import {
-    createExtensionMethods,
-    createScrollOptions, MEPCellNotificationOptions, MEPGridComponent,
-    MEPGridOptions, redCellNotificationOptions
+  createExtensionMethods,
+  createScrollOptions,
+  createSelectionOptions,
+  MEPCellNotificationOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  redCellNotificationOptions
 } from "@hcworkspace/shared/user-interface/mep-grid";
 import { OrdersTranslocoLoadService } from "../../orders-transloco-load.service";
 import { OrderItemsCardGridConfig } from "./configuration/order-items-card-grid.config";
@@ -28,7 +34,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { Column } from "devextreme/ui/data_grid";
-import { DOCUMENT } from "@angular/common";
+import { DOCUMENT, Location } from "@angular/common";
 import { Step } from "../stepper/step.model";
 
 @Component({
@@ -61,6 +67,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     @Output() validationChanged = new EventEmitter<{ isValid: boolean }>();
     @Output() editingChanged = new EventEmitter<boolean>();
     @Output() orderLineChanged = new EventEmitter<boolean>();
+    @Output() clearOrderChanges = new EventEmitter();
     readonly translationBaseSelector = 'orders.orderItems';
     gridOptions: MEPGridOptions;
     private unsubscribe$ = new Subject<void>();
@@ -76,6 +83,8 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     private mepGrid: MEPGridComponent;
     steps: Step[];
     orderItemsActive: boolean = true;
+    selectedRows$ = new BehaviorSubject<any[]>([]);
+    isQuote = false;
 
     constructor(private gridConfig: OrderItemsCardGridConfig,
                 private translocoService: TranslocoService,
@@ -84,6 +93,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
                 private toastService: MepToastService,
                 private ordersTranslocoLoadService: OrdersTranslocoLoadService,
                 private columnDefinitions: OrderItemsCardGridColumnDefinitions,
+                private location: Location,
                 @Inject(DOCUMENT) private document: Document) {
     }
 
@@ -99,6 +109,7 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
                 takeUntil(this.unsubscribe$)
             )
             .subscribe(([order, _]) => {
+                this.isQuote = order.phaseType === PhaseTypeEnum.Quote;
                 this.mepGrid.dxGrid.instance.beginUpdate();
                 this.mepGrid.dxGrid.instance.endUpdate();
                 if (order.erpSync.status) {
@@ -147,12 +158,87 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
         });
     }
 
-    moveItems() {
+    deleteOrderLine() {
+        const orderLineId = this.selectedRows$.value[0].id;
+        const numberOfItems = this.orderLines.length;
+        const deleteConfirmationKey = `${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteConfirmation': 'deleteOrderConfirmation'}`;
 
+        const confirmationDialogTitle = this.translocoService.translate(`${deleteConfirmationKey}.title`);
+        const confirmationDialogMessage =
+            numberOfItems > 1
+                ? this.translocoService.translate(`${deleteConfirmationKey}.message`)
+                : this.translocoService.translate(`${deleteConfirmationKey}.lastItemWarning`);
+        const confirmationDialogContinue = this.translocoService.translate(`${deleteConfirmationKey}.continue`);
+        const confirmationDialogCancel = this.translocoService.translate(`${deleteConfirmationKey}.cancel`);
+
+        const dialogOptions = createDialogOptions({
+            title: confirmationDialogTitle,
+            message: confirmationDialogMessage,
+            primaryButtonText: confirmationDialogContinue,
+            secondaryButtonText: confirmationDialogCancel,
+        });
+
+        const result = this.dialogService.customDialog(dialogOptions);
+
+        result.afterClosed$
+            .pipe(
+                filter((isSuccess) => !!isSuccess),
+                take(1)
+            )
+            .subscribe(() => {
+                this.deleteOrderItem(orderLineId, numberOfItems);
+            });
     }
 
-    deleteItems() {
+    private deleteOrderItem(orderLineId: string, numberOfItems: number) {
+        if (numberOfItems === 1) {
+            this.clearOrderChanges.emit();
+        }
 
+        this.ordersFacade.deleteOrderLine(orderLineId);
+
+        this.ordersFacade.isDeleteOrderLineSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.displaySuccessMessage();
+
+            if (numberOfItems === 1) {
+                setTimeout(() => {
+                  this.deleteOrder(this.order.id);
+                }, 600);
+            }
+        });
+
+        this.ordersFacade.isDeleteOrderLineFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.displayErrorMessage();
+        });
+    }
+
+    private displaySuccessMessage() {
+        this.toastService.success(
+            this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`),
+            null,
+            750
+        );
+    }
+
+    private displayErrorMessage() {
+        this.toastService.error(this.translocoService.translateObject(`${this.translationBaseSelector}.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`));
+    }
+
+    private deleteOrder(selectedOrderId: string) {
+        this.ordersFacade.deleteOrder(selectedOrderId);
+
+        this.ordersFacade.isDeleteOrderSuccess$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.toastService.success(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteSuccess': 'deleteOrderSuccess'}`), null, 800);
+            this.navigateToPreviousPage();
+        });
+
+        this.ordersFacade.isDeleteOrderFailure$.pipe(take(1), takeUntil(this.unsubscribe$)).subscribe(() => {
+            this.toastService.error(this.translocoService.translateObject(`orders.${this.isQuote ? 'deleteQuoteFailure': 'deleteOrderFailure'}`), null, 800);
+        });
+    }
+
+    private navigateToPreviousPage() {
+        this.location.back();
     }
 
     saveBtnClicked() {
@@ -191,12 +277,22 @@ export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
         this.gridOptions.extensionMethods = createExtensionMethods({
             showCellNotification: this.showCellNotification,
         });
+        this.gridOptions.selection = createSelectionOptions({
+          mode: 'multiple',
+          showCheckBoxesMode: 'always',
+          allowSelectAll: true,
+        });
+        this.gridOptions.onSelectionChanged = this.onSelectionChanged;
         this.gridOptions.onRowUpdating = this.onRowUpdating;
         this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
         this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
         this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
         this.gridOptions.onCellClick = this.onCellClick.bind(this);
     }
+
+    private onSelectionChanged = (event) => {
+      this.selectedRows$.next(event.selectedRowsData || []);
+    };
 
     onCellPrepared(e) {
         const columnName = e.column.name;

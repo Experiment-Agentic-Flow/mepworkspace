@@ -25,11 +25,11 @@
           class="theme-input-icon ticons ticons-more_vert action-icon">
         </button>
         <mat-menu #actionsMenu>
-          <button id="refreshPricesBtn" mat-menu-item (click)="moveItems()">
-            <span id="refreshPricesText" class="menu-item-text">{{ t('moveItems')}}</span>
+          <button id="moveItemsBtn" mat-menu-item>
+            <span id="moveItemsText" class="menu-item-text">{{ t('moveItems')}}</span>
           </button>
-          <button id="copyBtn" mat-menu-item (click)="deleteItems()">
-            <span id="copyText" class="menu-item-text">{{ t('deleteItems')}}</span>
+          <button id="deleteItemsBtn" mat-menu-item (click)="deleteOrderLine()">
+            <span id="deleteItemsText" class="menu-item-text">{{ t('deleteItems')}}</span>
           </button>
         </mat-menu>
       </div>
