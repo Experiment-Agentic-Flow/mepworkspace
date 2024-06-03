@@ -52,7 +52,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
   public categories = SystemCategories.getSystemCategories();
   public windowType = '';
   public textboxPlaceHolder = '';
-  
+
   private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
@@ -70,10 +70,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit {
         this.componentTitle = GlobalConstants.RENAME_SYSTEM_NAME_DIALOG;
       } else if (data.isCreateDialog && !data.isSystemOperation) {
         this.componentTitle = GlobalConstants.CREATE_CATEGORY_NAME_DIALOG;
-      } else if(!data.isCreateDialog && !data.isSystemOperation && !data.isDuplicateOperation){
+      } else if (!data.isCreateDialog && !data.isSystemOperation && !data.isDuplicateOperation) {
         this.componentTitle = GlobalConstants.RENAME_CATEGORY_NAME_DIALOG;
-      }
-      else{
+      } else {
         this.data.buttonLabel = GlobalConstants.DuplicateButton;
         this.componentTitle = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
       }

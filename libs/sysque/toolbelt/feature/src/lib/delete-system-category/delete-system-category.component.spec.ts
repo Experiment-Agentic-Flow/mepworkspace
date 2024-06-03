@@ -36,7 +36,7 @@ describe('DeleteSystemCategoryComponent', () => {
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     mockActivatedRoute = {
-      data: of({ isSystemOperation: true })
+      data: of({ isSystemOperation: true }),
     };
 
     await TestBed.configureTestingModule({
@@ -48,7 +48,7 @@ describe('DeleteSystemCategoryComponent', () => {
           useValue: localStorage,
         },
         { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
     }).compileComponents();
 
@@ -201,7 +201,10 @@ describe('DeleteSystemCategoryComponent', () => {
 
     //Assert
     expect(component.showAlertMessage).toHaveBeenCalledWith(
-      GlobalConstants.CustomContentDelete + data.msgSystemCategorymName + '... ' + GlobalConstants.CustomContentTabRequired
+      GlobalConstants.CustomContentDelete +
+        data.msgSystemCategorymName +
+        '... ' +
+        GlobalConstants.CustomContentTabRequired
     );
   });
 

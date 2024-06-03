@@ -729,7 +729,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.retrieveCategories(this.dockedState.selectedSystem);
 
     // Handle category changes
-     if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       this.storageEventRenameCategory(categoryList);
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
@@ -749,7 +749,7 @@ export class SystemPanelFrameComponent implements OnInit {
     const categoryNames: string[] = this.getCategoriesNames();
 
     // If the selected category is in the list then there is no need to update selected category
-    if(categoryNames.includes(this.dockedState.selectedCategory)) {
+    if (categoryNames.includes(this.dockedState.selectedCategory)) {
       return;
     }
 
@@ -769,7 +769,7 @@ export class SystemPanelFrameComponent implements OnInit {
     const categoryNames: string[] = this.getCategoriesNames();
 
     // If the selected category is in the list then there is no need to update selected category
-    if(categoryNames.includes(this.dockedState.selectedCategory)) {
+    if (categoryNames.includes(this.dockedState.selectedCategory)) {
       return;
     }
     // When a category is deleted, the selected category should be the first one
