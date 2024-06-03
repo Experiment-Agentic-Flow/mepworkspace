@@ -837,6 +837,17 @@ describe('TakeoffItemGridComponent', () => {
     expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 
+  it('On Cell click it should do nothing, if the select filed does not have annotation linked', () => {
+    createComponent();
+    let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+    component.onCellClick({
+      column: { name: 'width' },
+      data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
+    } as any);
+    expect(emitterSpy).toHaveBeenCalledWith('');
+  });
+
   it('should get Application Settings Group if exists', () => {
     createComponent();
     stateService.isApplicationSettingsGroupExists$ = of(true);
@@ -1064,6 +1075,29 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
 
+    it('should apply the visible columns settings order for 3D Model properties on Apply changes', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      component.hiddenColumnsList = undefined;
+      spyOn(component, 'getCurrentApplicableVisibleColumns').and.returnValue([
+        { name: 'itemDescription', caption: 'Item Description' },
+        { name: 'propertyName,pset', caption: 'propertyName,pset' },
+      ]);
+      component.onApplyChanges({
+        visibleList: [
+          { id: 'propertyName,pset', text: 'propertyName,pset' },
+          { id: 'itemDescription', text: 'Item Description' },
+        ],
+      });
+
+      expect(component.updatedVisibleColumnsList).toEqual([
+        { id: 'propertyName,pset', text: 'propertyName,pset' },
+        { id: 'itemDescription', text: 'Item Description' },
+      ]);
+      expect(component.isColumnOptionsChangesPending).toBeTruthy();
+    });
+    
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();

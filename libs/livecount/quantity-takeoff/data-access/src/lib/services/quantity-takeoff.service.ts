@@ -3,7 +3,6 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
 import { tap, take } from 'rxjs/operators';
-import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
@@ -38,7 +37,6 @@ export class QuantityTakeoffService {
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       reshapeOnPush: true,
     });
-    console.log('getDataSourceConfiguration', dataSource);
     return dataSource;
   }
 
