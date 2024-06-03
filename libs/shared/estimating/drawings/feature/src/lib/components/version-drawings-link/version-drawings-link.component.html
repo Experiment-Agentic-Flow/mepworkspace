@@ -1,0 +1,36 @@
+<div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
+    <div id="linkInstructions">
+      {{t('batchDrawingVersioning.linkInstructions')}}
+    </div>
+    <div id="drawings-list-container">
+      <div id="currentVersionsContainer">
+
+      </div>
+      <div id="newVersionsContainer">
+        <mep-new-version-drawings-grid
+          [selectedDrawings]="selectedDrawings"
+        ></mep-new-version-drawings-grid>
+      </div>
+      <div id="linkedDrawingsContainer">
+       
+      </div>
+      
+
+    </div>
+    <div class="version-drawings-modal-buttons">
+      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsSelected', { count: drawingsSelectedQuantity})"></span>
+      <button
+        id="version-drawings-cancel"
+        class="theme-button-outline"
+        (click)="cancelClicked()"
+      >
+        {{ t('batchDrawingVersioning.cancel') }}
+      </button>
+      <button 
+        id="version-drawings-copy-annotations"
+        class="theme-button-primary btn-primary"
+      >
+        {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
+      </button>
+    </div>
+</div>

@@ -21,11 +21,11 @@ import {
   DeleteDrawingOverlay,
   DeleteDrawings,
   EditDrawingName,
-  EditDrawingVersionText,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
+  EditDrawingVersionText,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
@@ -49,6 +49,7 @@ import {
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
+  OrchestrateCopyAnnotationsToNewDrawing,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -148,7 +149,7 @@ describe('DrawingsFacade', () => {
       const emits: Drawing[][] = [];
       subject.allActiveDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0].length).toEqual(1);
-      expect(emits[0]).toEqual(<Drawing[]>[{  id: 'id1', estimateId: 'estimate-id-1' }]);
+      expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'estimate-id-1' }]);
     });
   });
 
@@ -167,7 +168,10 @@ describe('DrawingsFacade', () => {
       const emits: Drawing[][] = [];
       subject.allActiveAndInactiveDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0].length).toEqual(2);
-      expect(emits[0]).toEqual(<Drawing[]>[{ id: 'id1', estimateId: 'estimate-id-1' }, { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' }]);
+      expect(emits[0]).toEqual(<Drawing[]>[
+        { id: 'id1', estimateId: 'estimate-id-1' },
+        { id: 'id3', estimateId: 'estimate-id-1', activeVersionId: 'id1' },
+      ]);
     });
   });
 
@@ -349,7 +353,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
-        runAutoDetection: true,
+        runAutoDetection: false,
         scaleId: NOT_SET_SCALE_ID,
       });
     });
@@ -466,7 +470,9 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingVersionText('drawing-id', 'new versionText', 'old versionText');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText')
+      );
     });
   });
 
@@ -548,6 +554,20 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('orchestrateCopyAnnotations', () => {
+    it('should dispatch a OrchestrateCopyAnnotationsToNewDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.orchestrateCopyAnnotations('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+      );
+    });
+  });
+
   describe('editDrawingStatus', () => {
     it('should dispatch a EditDrawingStatus action', () => {
       const mockStore = TestBed.inject(Store);
@@ -615,7 +635,6 @@ describe('DrawingsFacade', () => {
     });
   });
 
-
   describe('activeDrawingsFilesAndFolders$', () => {
     it('should provide all the connect files and folder from state', () => {
       const store = TestBed.inject(MockStore);
@@ -628,7 +647,9 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.activeDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
+      subject.activeDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) =>
+        emits.push(connectFileOrFolderItems)
+      );
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
     });
   });
@@ -645,7 +666,9 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const emits = [];
-      subject.activeAndInactiveDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) => emits.push(connectFileOrFolderItems));
+      subject.activeAndInactiveDrawingsFilesAndFolders$.subscribe((connectFileOrFolderItems) =>
+        emits.push(connectFileOrFolderItems)
+      );
       expect(emits[0][0].id).toEqual('connect-file-folder-item');
     });
   });
@@ -676,7 +699,8 @@ describe('DrawingsFacade', () => {
           id: 'unmanaged-drawing-id1',
         },
         {
-          id: 'unmanaged-drawing-id2', activeVersionId: 'unmanaged-drawing-id1'
+          id: 'unmanaged-drawing-id2',
+          activeVersionId: 'unmanaged-drawing-id1',
         },
       ]);
 

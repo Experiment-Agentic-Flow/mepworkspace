@@ -2,27 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
-import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular';
 import { ManageModeSrcPanelFrameModule } from '../manage-mode-src-panel-frame';
 import { ManageModeDestPanelFrameModule } from '../manage-mode-dest-panel-frame';
-
+import { ManageModeComponent } from './manage-mode.component';
 
 @NgModule({
+  declarations: [
+    ManageModeComponent
+  ],
   imports: [
     CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    RouterModule,
     ManageModeSrcPanelFrameModule,
     ManageModeDestPanelFrameModule,
     SysqueAlertModule,
-    DxPopupModule,
     DxButtonModule
-  ]
+  ],
+  exports: [
+    ManageModeComponent
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ManageModeModule { }

@@ -8,7 +8,7 @@ import {
   DrawingsSelectionOptions,
   Legend,
   StatusType,
-  UploadRequest,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store } from '@ngrx/store';
 import { map, take, withLatestFrom } from 'rxjs/operators';
@@ -21,16 +21,17 @@ import {
   DeleteDrawingOverlay,
   DeleteDrawings,
   EditDrawingName,
-  EditDrawingVersionText,
   EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
   EditDrawingStatus,
+  EditDrawingVersionText,
   EditMultipleDrawingsScale,
   GetDrawingOverlays,
   GetDrawingsWithAnnotations,
   LoadDrawings,
   NextDrawing,
+  OrchestrateCopyAnnotationsToNewDrawing,
   PreviousDrawing,
   RefreshDrawings,
   ReplaceDrawingOverlay,
@@ -88,7 +89,7 @@ export class DrawingsFacade {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
   );
-  
+
   allActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getAllActiveAndInactiveDrawings).pipe(
     withLatestFrom(this.stateService.selectedEstimateId$),
     map(([drawings, estId]) => {
@@ -126,7 +127,9 @@ export class DrawingsFacade {
 
   activeDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveDrawingsFilesAndFolders);
 
-  activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders);
+  activeAndInactiveDrawingsFilesAndFolders$ = this.store.select(
+    drawingsQuery.getActiveAndInactiveDrawingsFilesAndFolders
+  );
 
   unmanagedActiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveDrawings);
 
@@ -140,14 +143,12 @@ export class DrawingsFacade {
     return this.trimbleConversionService.uploadFiles(files, async (fileName, documentId, connectFileId) => {
       const resolvedConnectFileId = await connectFileId;
 
-      this.stateService.enableAutomateTakeoff$.pipe(take(1)).subscribe((enableAutomateTakeoff) => {
-        this.saveDocumentToConvert(fileName, {
-          estimateId,
-          connectFileId: resolvedConnectFileId,
-          documentId,
-          runAutoDetection: enableAutomateTakeoff,
-          scaleId: NOT_SET_SCALE_ID,
-        });
+      this.saveDocumentToConvert(fileName, {
+        estimateId,
+        connectFileId: resolvedConnectFileId,
+        documentId,
+        runAutoDetection: false,
+        scaleId: NOT_SET_SCALE_ID,
       });
     });
   }
@@ -216,7 +217,7 @@ export class DrawingsFacade {
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
     this.store.dispatch(new EditDrawingVersionText(drawingId, newVersionText, oldVersionText));
   }
-    
+
   editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
     this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
   }
@@ -301,5 +302,9 @@ export class DrawingsFacade {
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
     this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(new OrchestrateCopyAnnotationsToNewDrawing(originalDrawingId, revisedDrawingId, matrix));
   }
 }

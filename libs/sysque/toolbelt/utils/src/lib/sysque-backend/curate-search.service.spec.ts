@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { CurateSearchService } from './curate-search.service';
 import { BackendService } from './backend.service';
@@ -29,7 +33,6 @@ describe('CurateSearchService', () => {
         CurateSearchService,
         { provide: BackendService, useValue: backendService },
         { provide: BuildingDataApiService, useValue: buildDataApiService },
-
       ],
     });
     service = TestBed.inject(CurateSearchService);
@@ -55,7 +58,6 @@ describe('CurateSearchService', () => {
       });
     });
   });
-
 
   it('should return the correct result when there are no results', async () => {
     const mockQuery = new CurateSearchVm();
@@ -184,7 +186,6 @@ describe('CurateSearchService', () => {
       expect(result).toEqual(mockResultInfo);
     });
   }),
-
     it.each([
       { installType: '', componentGroup: '', productDisciplineId: 2, excepted: Discipline.PlumbingPiping },
       { installType: '', componentGroup: '', productDisciplineId: 4, excepted: Discipline.Electrical },
@@ -192,7 +193,7 @@ describe('CurateSearchService', () => {
       { installType: '', componentGroup: '', productDisciplineId: 6, excepted: Discipline.Mep },
       { installType: '', componentGroup: '', productDisciplineId: 8, excepted: Discipline.Discontinued },
       { installType: '', componentGroup: '', productDisciplineId: 9, excepted: Discipline.CableTray },
-      { installType: 'Hanger', componentGroup: 'Hanger', productDisciplineId: 8, excepted: Discipline.Hangers },
+      { installType: 'Hanger', componentGroup: 'Hanger', productDisciplineId: 8, excepted: Discipline.Hangers }
     ])(
       'should return the correct discipline',
       async ({ installType, componentGroup, productDisciplineId, excepted }) => {
@@ -204,7 +205,7 @@ describe('CurateSearchService', () => {
 
   it('should return the correct result for productDisciplineID', async () => {
     const mockQuery = new CurateSearchVm();
-    mockQuery.productDisciplineID = [0, 1]
+    mockQuery.productDisciplineID = [0, 1];
 
     service.getFittingDataByQuery(mockQuery, true, 0).then((result) => {
       expect(result.length).toEqual(2);
@@ -223,51 +224,62 @@ describe('CurateSearchService', () => {
     expect(result).toEqual(expectedDataSource);
   });
 
+  it('should return the correct data source when no sizes are provided', () => {
+    const expectedDataSource = [{ text: 'Add to System' }];
+
+    const result = service.getDataSource(['']);
+
+    expect(result).toEqual(expectedDataSource);
+  });
+
   it('should return the correct result information from tree view folder items', async () => {
-    const treeViewItems = [{
-      id: '1',
-      text: 'label1',
-      expanded: false,
-      isFolder: true,
-      scheduleID: '123',
-      image: 'image1',
-      fittingIDNumber: '123',
-      fittingEntryID: 0,
-      manufacturerName: 'manufacturer1',
-      items: [
-        {
-          id: '1_1',
-          text: 'label1_1',
-          expanded: false,
-          isFolder: false,
-          scheduleID: '123',
-          image: 'image1',
-          fittingIDNumber: '123',
-          fittingEntryID: 0,
-          manufacturerName: 'manufacturer1',
-          items: [],
-        },
-      ],
-    }] as FittingTreeView[];
+    const treeViewItems = [
+      {
+        id: '1',
+        text: 'label1',
+        expanded: false,
+        isFolder: true,
+        scheduleID: '123',
+        image: 'image1',
+        fittingIDNumber: '123',
+        fittingEntryID: 0,
+        manufacturerName: 'manufacturer1',
+        items: [
+          {
+            id: '1_1',
+            text: 'label1_1',
+            expanded: false,
+            isFolder: false,
+            scheduleID: '123',
+            image: 'image1',
+            fittingIDNumber: '123',
+            fittingEntryID: 0,
+            manufacturerName: 'manufacturer1',
+            items: []
+          },
+        ],
+      },
+    ] as FittingTreeView[];
 
     const result = await service.getResultInformationFromTreeViewFolderItems(treeViewItems);
 
-    const expectedInformation = [{
-      Discipline: 0,
-      FittingId: 0,
-      FittingIdNumber: '123',
-      ManufacturerResult: 'manufacturer1',
-      NameResult: 'label1',
-      Image: "image1",
-      ImagePath: "data:image/png;base64,image1",
-      sizes: [{
-        text: 'Add to System',
-      },
+    const expectedInformation = [
       {
-        text: 'Sizes',
-        items: []
-      }],
-    }];
+        Discipline: 0,
+        FittingId: 0,
+        FittingIdNumber: '123',
+        ManufacturerResult: 'manufacturer1',
+        NameResult: 'label1',
+        Image: 'image1',
+        ImagePath: 'data:image/png;base64,image1',
+        Path: "",
+        sizes: [
+          {
+            text: 'Add to System',
+          }
+        ],
+      },
+    ];
     expect(result).toEqual(expectedInformation);
   });
 });

@@ -1,13 +1,6 @@
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
-
-export const createEstimateWithWbs = createAction(
-  '[Estimate] Create Wbs For Estimate',
-  props<{ estimate: HcuiEstimateViewModel }>()
-);
-
-export const failedEstimateWithWbsCreation = createAction('[Estimate] Create Wbs For Estimate Failed');
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
@@ -45,7 +38,8 @@ export const createEstimateJob = createAction(
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
-    templateEstimateId?: string
+    templateEstimateId?: string;
+    customerForestId?: string;
   }>()
 );
 export const createEstimateJobSuccess = createAction(
