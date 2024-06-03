@@ -51,9 +51,8 @@
       [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"
     >
       <mep-version-drawings-link
-        [selectedDrawings]="selectedDrawingsForLinking"
+        [drawings]="selectedDrawingsForLinking"
         (close)="closeVersionDrawingsLinkModal()"
-        [drawings]="versionDrawingsModalSelectedDrawings"
       ></mep-version-drawings-link>
     </dx-popup>
   </div>

@@ -9,7 +9,6 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 export class VersionDrawingsLinkComponent {
   @Input() drawings: Drawing[] = [];
   @Output() close = new EventEmitter();
-  @Input() selectedDrawings: Drawing[]; 
 
   selectedDrawing: Drawing;
   drawingsSelectedQuantity: string;
