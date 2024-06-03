@@ -19,13 +19,11 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
-import { OrchestrationFacade } from './orchestration.facade';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -33,7 +31,6 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private orchestrationFacade: OrchestrationFacade,
     private livecountJobsFacade: LivecountJobsFacade
   ) {}
 
@@ -55,76 +52,6 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(selectRegionForApplicationSettings),
       map(() => OrchestrationActions.navigateToRegion())
-    )
-  );
-
-  doWorkBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.doWorkBehindFeatureFlag),
-      map(() => {
-        return OrchestrationActions.checkNextActionWithFeatureFlag();
-      })
-    )
-  );
-
-  handleWorkBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.checkNextActionWithFeatureFlag),
-      withLatestFrom(this.orchestrationFacade.actionsWithFeatureFlag$),
-      map(([_, actionsWithFeatureFlag]) => {
-        const nextActionToDispatch = actionsWithFeatureFlag.find((item) => item.isExecuted === false);
-        if (nextActionToDispatch == null) {
-          return OrchestrationActions.workBehindFeatureFlagDone();
-        }
-        return OrchestrationActions.executeActionWithFeatureFlag({ payload: nextActionToDispatch });
-      })
-    )
-  );
-
-  executeActionBehindFeatureFlag$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.executeActionWithFeatureFlag),
-      withLatestFrom(this.licenseFacade.featureFlagData$),
-      map(([action, featureFlagData]) => {
-        if (featureFlagData[action.payload.flag] === true) {
-          return action.payload.action;
-        }
-        return OrchestrationActions.checkNextActionWithFeatureFlag();
-      })
-    )
-  );
-
-  loadSymbolPoints$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadSelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadSelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  workBehindFeatureFlagDone$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrchestrationActions.workBehindFeatureFlagDone),
-      map(() => OrchestrationActions.loginAndCustomerSetupDone())
     )
   );
 
@@ -163,12 +90,11 @@ export class OrchestrationEffects {
       ])
     )
   );
-
   loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
-        return OrchestrationActions.doWorkBehindFeatureFlag();
+        return OrchestrationActions.loginAndCustomerSetupDone();
       })
     )
   );

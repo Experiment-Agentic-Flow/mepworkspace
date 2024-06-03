@@ -38,6 +38,7 @@ export class GlobalConstants {
   public static IMPORT_SYSTEMS_DIALOG = 'Import Systems';
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
+  public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -87,7 +88,7 @@ export class GlobalConstants {
   public static WORKSHARING_SYNC_NECESSARY = 'worksharingSyncNecessary';
   public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
   public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
-
+  public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
 
   //#region Annotation Settings data
 
@@ -314,6 +315,22 @@ export class GlobalConstants {
   public static System = 'System';
   public static Category = 'Category';
 
+  //Project data keys
+  public static Common = 'Common';
+  public static Structural = 'Structural';
+  public static HVAC = 'HVAC';
+  public static Energy = 'Energy';
+  public static Electrical = 'Electrical';
+  public static Piping = 'Piping';
+  public static Infrastructure = 'Infrastructure';
+  public static SelectAllText = 'selectAllText';
+  public static IdentityData = 'Identity Data';
+  public static Categories = 'Categories';
+  public static Shared = 'Shared';
+  public static Project = 'Project';
+  public static Page = 'page';
+  public static All = 'all';
+
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
   public static RightClickDrawingCommand = 'OnRightClickDrawingCommand';
@@ -407,6 +424,9 @@ export class GlobalConstants {
   public static RenameCategoryRequestName = 'RenameCategory';
   public static DeleteCategoryRequestName = 'DeleteCategory';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
+  public static GetParamCategories = 'GetParamCategories';
+  public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
+  public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -739,4 +759,5 @@ export const dialogMap = new Map<string, string>([
   ['object-unite', GlobalConstants.OBJECT_UNITE_DIALOG],
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
+  ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
 ]);
