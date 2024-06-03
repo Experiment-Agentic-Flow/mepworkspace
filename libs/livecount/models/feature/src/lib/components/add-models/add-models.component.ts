@@ -77,7 +77,6 @@ export class AddModelsComponent {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 itemTypes: this.selectedItemTypes,
                 modelProperties: this.selectedProperties,
-                groupProperties: selectedToiBuilderProperties,
               };
               this.modelsFacade.addModel(model);
             };
