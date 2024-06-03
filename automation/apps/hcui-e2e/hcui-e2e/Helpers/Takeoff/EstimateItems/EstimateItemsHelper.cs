@@ -5,6 +5,7 @@ using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Xunit;
@@ -92,6 +93,18 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       }
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
+
+      _createAndTakeoffItemSliderPage.WaitForCommitButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.WaitForCancelButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.IsCommitButtonEnabled();
+
+      _createAndTakeoffItemSliderPage.IsCancelButtonEnabled();
+
+      _spinners.WaitForTinyBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
+
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
 
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();

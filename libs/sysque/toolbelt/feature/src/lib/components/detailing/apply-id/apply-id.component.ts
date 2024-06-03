@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
@@ -11,6 +11,8 @@ import {
   APPLY_ID_FACADE_TOKEN,
   IApplyIdFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { ActivatedRoute } from '@angular/router';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-apply-id',
@@ -18,9 +20,12 @@ import {
   styleUrls: ['./apply-id.component.scss'],
 })
 export class ApplyIdComponent implements OnInit, OnDestroy {
-  @Input() data: ApplyIdInfo;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: ApplyIdInfo = {
+    textId : '',
+    buttonName : ''
+  }
+  public componentTitle = '';
   id: string = '';
   isApplyButtonDisabled: boolean = true;
   invalidSelection: boolean = false;
@@ -33,9 +38,21 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
   alertWidth = 416;
   nonAlertWidth = 350;
 
-  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade) {}
+  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
+    this.data.buttonName = GlobalConstants.ApplyButton;
+    this.route.data.subscribe(data => {
+      if(data.isConduitIdDialog === true){
+        this.data.textId = GlobalConstants.ConduitId;
+        this.componentTitle = GlobalConstants.APPLY_CONDUIT_ID_DIALOG;
+      }
+      else if(data.isConduitIdDialog === false){
+        this.data.textId = GlobalConstants.EquipmentDeviceId;
+        this.componentTitle = GlobalConstants.APPLY_EQUIPMENT_DEVICE_ID_DIALOG;
+      }
+    });
+    
     this.verifySelection();
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }

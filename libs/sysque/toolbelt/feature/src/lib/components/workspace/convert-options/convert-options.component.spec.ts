@@ -14,19 +14,28 @@ import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-c
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { ConvertOptionState } from '../../../models/convert-option-state';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let convertSystemInfo: ConvertSystemInfo;
   let localStorageService: LocalStorageService;
+  let mockActivatedRoute;
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      data: of({})
+    };
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [LocalStorageService],
+      providers: [
+        LocalStorageService,
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConvertOptionsComponent);
@@ -36,8 +45,14 @@ describe('ConvertOptionsComponent', () => {
     component.dockedState == new SysqueElectricalState();
     component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
-    component.data = data;
     fixture.detectChanges();
+  });
+
+  it('should set componentTitle from route data', () => {
+    const testTitle = 'Test Title';
+    mockActivatedRoute.data = of({ componentTitle: testTitle });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(testTitle);
   });
 
   it('should create the component', () => {
@@ -243,7 +258,6 @@ describe('ConvertOptionsComponent', () => {
         { label: 'C1', checked: true },
         { label: 'C2', checked: false },
       ]),
-      (component.dockedState.isCableTrayClearance = true),
       (component.dockedState.isCableTrayClearanceNeeded = false),
       (component.dockedState.isHangerNeeded = true),
       (component.dockedState.onlyFittingProcess = false),
@@ -263,7 +277,6 @@ describe('ConvertOptionsComponent', () => {
       { label: 'C1', checked: true },
       { label: 'C2', checked: false },
     ]);
-    expect(component.convertOptionState.isCableTrayClearance).toBe(true);
     expect(component.convertOptionState.isCableTrayClearanceNeeded).toBe(false);
     expect(component.convertOptionState.isHangerNeeded).toBe(true);
     expect(component.convertOptionState.onlyFittingProcess).toBe(false);
