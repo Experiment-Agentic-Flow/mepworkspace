@@ -7,7 +7,7 @@
     (showAttachments)="onShowAttachments($event)"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
-    (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"    
+    (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
   >
   </mep-takeoff-audit-trail-grid>
 
@@ -48,4 +48,6 @@
     *ngIf="isEditTakeoffPanelOpen"
     [editItem]="editItem"
   ></mep-edit-assembly-panel>
+
+  <router-outlet name="mep-typicals-content"></router-outlet>
 </div>
