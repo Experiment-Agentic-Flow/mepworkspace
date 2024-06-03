@@ -8,7 +8,6 @@ using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -36,6 +35,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private static AutoCountProperties _drawnCountWorkspace;
     private static AutoCountProperties _expectedAutoCountData;
     private static AutoCountProperties _expectedDrawnCount;
+    private static AutoCountProperties _expectedUncountedSearchResults;
     private static AutoCountProperties _ninetyRotation70Confidence;
     private static AutoCountProperties _ninetyRotation70ConfidenceDrawnCount;
     private static AutoCountProperties _originalRotation50Confidence;
@@ -75,9 +75,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -85,7 +83,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -112,9 +110,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -123,8 +119,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
       _originalRotation50Confidence = data[0];
       _ninetyRotation70Confidence = data[1];
@@ -173,6 +167,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheReturnedPrimarySearchResultCount()
     {
       _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedAutoCountData);
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
+      Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }
 
     [When(@"the estimator creates a primary Auto Count with custom rotation")]
@@ -265,6 +261,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(index);
       _waitHelper.PowerNap("large");
+      Assert.Equal(_expectedUncountedSearchResults.uncountedSearchesResultsModal, _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
       _graphicalTakeoffAutoCountPage.ClickDrawAndCloseButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
