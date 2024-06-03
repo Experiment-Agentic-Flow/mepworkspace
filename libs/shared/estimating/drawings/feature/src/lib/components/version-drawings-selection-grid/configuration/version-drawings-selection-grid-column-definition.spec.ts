@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-
 import { VersionDrawingsSelectionGridColumnDefinition } from './version-drawings-selection-grid-column-definition';
-import { featureScopeName } from '../../../../transloco.scope';
 
 describe('DrawingsSelectionGridColumnDefinition', () => {
   beforeEach(() => {
