@@ -66,15 +66,15 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: AutocountAICategory.ReceptacleRecognition,
           name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
-          checked: false,
+          checked: true,
         },
       ]);
     });
 
-    it('should set areCheckedCategories to false', () => {
+    it('should set areCheckedCategories to true', () => {
       createComponent();
 
-      expect(component.areCheckedCategories).toBeFalse();
+      expect(component.areCheckedCategories).toBeTrue();
     });
   });
 
