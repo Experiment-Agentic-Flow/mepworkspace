@@ -67,8 +67,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   updatedVisibleColumnsList: { id: string; text: string }[] = [];
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
-  isGetElementsCallTriggered: { id: string; isCallTriggered: boolean }[] = [];
-  quantityTakeoffItemExpandedList: { id: string; isExpanded: boolean }[] = [];
+  loaderEnabled: boolean;
 
   @Output() addTakeoff = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -115,6 +114,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.viewHiddenColumnInfo.emit({
             hiddenColumnInfo: this.hiddenColumnsList ? this.hiddenColumnsList.map((col) => col.id) : [],
           });
+        } else if (this.loaderEnabled) {
+          this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+          this.loaderEnabled = false;
         } else {
           //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
           this.setUpColumnsByRowsItemType();
@@ -318,24 +320,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onCellPrepared(e: any) {
-    let rowData = e.row?.data;
     if (!!e.row && e.row.isExpanded) {
-      if (
-        (this.isGetElementsCallTriggered.findIndex((item) => item.id === rowData.id) === -1 ||
-          this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered === false) &&
-        (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1 ||
-          !rowData.elementsList)
-      ) {
-        this.fetchElementsListForItem(rowData);
-      } else {
-        this.updateTakeoffItemExpandedList(rowData, true);
-      }
-    } else if (
-      !!e.row &&
-      !e.row.isExpanded &&
-      this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) !== -1
-    ) {
-      this.updateTakeoffItemExpandedList(rowData, false);
+      this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+      this.loaderEnabled = true;
     }
   }
 
@@ -455,25 +442,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (quantitiesWithAnnotation) {
       const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
       this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
-    }
-  }
-
-  private fetchElementsListForItem(rowData: any) {
-    this.updateTakeoffItemExpandedList(rowData, true);
-    if (this.isGetElementsCallTriggered.findIndex((item) => item.id === rowData.id) === -1) {
-      this.isGetElementsCallTriggered.push({ id: rowData.id, isCallTriggered: true });
-    } else {
-      this.isGetElementsCallTriggered.find((item) => item.id === rowData.id).isCallTriggered = true;
-    }
-    //show loader on expand
-    //this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
-  }
-
-  private updateTakeoffItemExpandedList(rowData: any, isExpanded: boolean) {
-    if (this.quantityTakeoffItemExpandedList.findIndex((item) => item.id === rowData.id) === -1) {
-      this.quantityTakeoffItemExpandedList.push({ id: rowData.id, isExpanded: isExpanded });
-    } else {
-      this.quantityTakeoffItemExpandedList.find((item) => item.id === rowData.id).isExpanded = isExpanded;
     }
   }
 
