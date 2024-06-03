@@ -118,7 +118,7 @@ export class WbsEffects {
 
               if (existingCategories != null && existingCategories.length > 0) {
                 categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                  existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null && referenceTree.treeName !== 'Work Breakdown');
               }
 
               existingCategories = existingCategories.map(tree => ({
@@ -531,7 +531,7 @@ export class WbsEffects {
 
               if (existingCategories != null && existingCategories.length > 0) {
                 categoriesToCreate =  action.referenceTreeIdNameList.filter(referenceTree =>
-                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                    existingCategories.find((category) => category.id === referenceTree.treeId) == null && referenceTree.treeName !== 'Work Breakdown');
               }
 
               if (categoriesToCreate.length > 0) {
@@ -544,7 +544,7 @@ export class WbsEffects {
               }
 
               return WbsActions.setCustomerTrees({
-                customerTrees: result,
+                customerTrees: existingCategories,
               });
             }),
             catchError((error) =>
