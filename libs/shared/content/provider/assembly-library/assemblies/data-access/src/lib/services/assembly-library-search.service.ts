@@ -144,7 +144,6 @@ export class AssemblyLibrarySearchService {
 
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
-
     if (this.assemblyItemsEnhancements) {
       // topaz items list
       const topazItems = assembly.items.filter(item => item.source === this.TOPAZ_SOURCE_KEY);
@@ -205,12 +204,10 @@ export class AssemblyLibrarySearchService {
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
-
       lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
       return lengthCountAssemblyComponent;
     });
   }
-
 
   mapContenItemDetailsToAssemblyComponents(
     contentListItems: ContentListItem[],
@@ -238,7 +235,6 @@ export class AssemblyLibrarySearchService {
       catalogNumber: contentListItem.itemProps.catalogNumber,
       manufacturerName: contentListItem.itemProps.manufacturer,
       material: contentListItem.itemProps.material,
-
       pricing:
       {
         list: Number(contentListItem.itemProps.unitPrice),
@@ -248,11 +244,8 @@ export class AssemblyLibrarySearchService {
       {
         value: contentListItem.itemProps.laborHours,
         uom: contentListItem.itemProps.laborQuantity
-
       },
-
       catalog: this.ITEM_LIBRARY_PROVIDER_KEY,
-      //TODO: Ask if catalog should be set here or not 
     }
   }
 
