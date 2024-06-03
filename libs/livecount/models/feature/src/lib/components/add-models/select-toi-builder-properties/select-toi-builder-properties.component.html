@@ -6,19 +6,12 @@
       </div>
       <div id="toi-builder-properties-container">
         <h2>{{ t('newModelList.toiBuilder.header') }}</h2>
-        <div class="message">
-          <img src="assets/images/warning.svg" alt="info" class="icon" />
-          <p>{{ t('newModelList.toiBuilder.warningMessage') }}</p>
-        </div>
         <div class="form-group">
           <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure') }}</label>
-          <div style="width: 622px">
+          <div class="property-dropdown">
             <modus-autocomplete [showOptionsOnFocus]="true" [options]="properties" [includeSearchIcon]="false">
             </modus-autocomplete>
           </div>
-          <small class="info-text"
-            ><img src="assets/images/info.svg" alt="info" class="icon" /> {{ t('newModelList.toiBuilder.infoText') }}</small
-          >
         </div>
       </div>
       <div class="buttons-section">

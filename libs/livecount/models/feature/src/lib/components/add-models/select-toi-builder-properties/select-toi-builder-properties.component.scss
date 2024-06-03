@@ -4,7 +4,7 @@
 
   #selectToiBuilderPropertiesDescription {
     font-size: $font-size-14;
-    margin: 18px 0px;
+    margin: 18px 20px 18px 0px;
     padding-left: 20px;
     font-family: Open Sans;
     font-weight: 400;
@@ -25,57 +25,28 @@
   #toi-builder-properties-container {
     height: calc(100vh - 420px);
     padding-left: 20px;
-    width: 622px;
+    width: 97%;
     font-size: $font-size-14;
+    font-family: Open Sans;
 
     .property-title{
       font-size: $font-size-12;
       line-height: 18px;
+      letter-spacing: 0.0015em;
     }
-  }
 
-  .message {
-    display: flex;
-    align-items: center;
-    padding: 10px;
-    background-color: #f5f5f5;
-    margin-bottom: 20px;
-    width: 622px;
-    height: 58px;
-    font-size: 14;
-    line-height: 21px;
-    letter-spacing: 0.0015em;
-  }
-
-  .message .icon {
-    margin-right: 10px;
-    width: 17px;
-    height: 17px;
-    top: 1.67px;
-    left: 1.67px;
-    gap: 0px;
-  }
-
-  .message p {
-    margin: 0;
-    font-size: 14px;
-    color: #333;
+    h2{
+      font-size: $font-size-16;
+      letter-spacing: 0.0015em;
+    }
   }
 
   .form-group {
     margin-bottom: 20px;
   }
 
-  .info-text {
-    display: block;
-    margin-top: 5px;
-    color: #464B52;
-    font-size: 11px;
-    font-family: Open Sans;
-    font-weight: 400;
-    line-height: 15px;
-    letter-spacing: 0.0015em;
-    text-align: left;
-    padding: 7px, 12px, 7px, 12px;
+  .property-dropdown{
+    width: 100%;
   }
+
 }

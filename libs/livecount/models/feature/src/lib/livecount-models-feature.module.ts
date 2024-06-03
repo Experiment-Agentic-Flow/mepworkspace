@@ -24,6 +24,9 @@ import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/d
 import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
 import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
+import { searchPropertyPipe } from './components/add-models/searchProperty.pipe';
+import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
+
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -45,7 +48,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, searchPropertyPipe, SelectToiBuilderPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {
