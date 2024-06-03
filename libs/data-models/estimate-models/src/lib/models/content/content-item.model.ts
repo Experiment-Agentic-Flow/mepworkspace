@@ -9,7 +9,7 @@ export interface ContentItem<T = any> {
   catalogNumber: string;
   children?: ContentItem[];
   assemblyItemFrequency?: number;
-  assemblyItemCalculationBaseType?: CalculationBaseType;
+  assemblyItemCalculationBase?: CalculationBaseType;
   itemType?: string;
   installationType?: string;
   material?: string;

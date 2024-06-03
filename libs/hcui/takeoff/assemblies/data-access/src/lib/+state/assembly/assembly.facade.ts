@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';

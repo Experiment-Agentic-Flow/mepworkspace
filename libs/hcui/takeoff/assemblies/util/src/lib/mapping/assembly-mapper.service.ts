@@ -28,7 +28,7 @@ export class AssemblyMapperService {
       assemblyItemId: Guid.create().toString(),
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
-      calculationBaseType: assemblyItemContent.assemblyItemCalculationBaseType,
+      calculationBase: assemblyItemContent.assemblyItemCalculationBase,
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
       itemId: assemblyItemContent.itemId,
@@ -58,7 +58,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
-      calculationBaseType: lineItem.assemblyProperties?.calculationBaseType,
+      calculationBase: lineItem.assemblyProperties?.calculationBase,
       frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
@@ -85,7 +85,7 @@ export class AssemblyMapperService {
       assemblyProperties: {
         itemFrequency: assemblyItem.frequency,
         itemQuantity: assemblyItem.quantity,
-        calculationBaseType: assemblyItem.calculationBaseType,
+        calculationBase: assemblyItem.calculationBase,
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
@@ -129,7 +129,7 @@ export class AssemblyMapperService {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
-      calculationBaseType: item.assemblyProperties?.calculationBaseType,  //calculation base
+      calculationBase: item.assemblyProperties?.calculationBase,  //calculation base
       frequency: item.assemblyProperties?.itemFrequency, //howOften
       frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,

@@ -59,7 +59,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   featureAssemblyItemsEnhancements = false;
 
   constructor(
-    private licenseFacade: LicenseFacade, // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
+    private licenseFacade: LicenseFacade,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -83,7 +83,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
-    //Change the base column based on ehancements feature flag to include Absolute Option
+    //Change the base column based on enhancements feature flag in order to include Absolute Option
     let columns: MEPColumnOptions[] = [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
@@ -307,9 +307,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.assemblyItemsFacade.itemFrequencyChanged(change.key.assemblyItemId, change.data.frequency);
       } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
-      } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
-        //Hide under feature flag/ IF condition
-        this.assemblyItemsFacade.itemCalculationBaseTypeChanged(change.key.assemblyItemId, change.data.calculationBaseType);
+      } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
+      } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) { //New column used only with CT_AssemblyItemsEnhancements
+        this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
       }
     }
   }

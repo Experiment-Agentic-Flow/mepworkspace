@@ -37,11 +37,10 @@ export const assemblyLibraryItemAdded = createAction(
     props<{ assemblyItemId: string; measureType: ItemMeasureType }>()
   );
 
-  export const assemblyCalculationBaseTypeChanged = createAction(
-    '[Assembly Takeoff] Assembly Calculation Base Type Changed',
-    props<{ assemblyItemId: string; calculationBaseType: CalculationBaseType }>()
+  export const assemblyCalculationBaseChanged = createAction(
+    '[Assembly Takeoff] Assembly Calculation Base Changed',
+    props<{ assemblyItemId: string; calculationBase: CalculationBaseType }>()
   );
-
 
   export const assemblyItemDetailsLoaded = createAction(
     '[Assembly Takeoff] Assembly Item Details Loaded',

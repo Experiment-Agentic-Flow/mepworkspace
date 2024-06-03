@@ -137,7 +137,6 @@ export class AssembliesUKMechanicalContentProvider implements ContentProvider {
           manufacturerName: component.manufacturerName,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
-          assemblyItemCalculationBaseType: component.calculationType,
           quantity: component.quantity,
           materialName: component.material,
           measureType: this.setMeasureType(component),
