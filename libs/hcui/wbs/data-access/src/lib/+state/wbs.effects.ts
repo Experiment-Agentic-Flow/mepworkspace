@@ -101,7 +101,7 @@ export class WbsEffects {
 
             //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
             if (featureEstimateLevelWBS) {
-              if (treeInformation.treeName !== "Work Breakdown") {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
                 categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
               }
             }
@@ -517,7 +517,7 @@ export class WbsEffects {
 
             //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
             if (featureEstimateLevelWBS) {
-              if (treeInformation.treeName !== "Work Breakdown") {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
                 categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
               }
             }
