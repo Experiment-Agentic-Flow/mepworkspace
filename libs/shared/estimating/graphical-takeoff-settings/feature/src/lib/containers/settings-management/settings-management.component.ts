@@ -22,8 +22,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
-  enableSymbolPointsFeature$ = this.stateService.enableSymbolPointsFeature$;
-  enableCustomSymbolPointsFeature$ = this.stateService.enableCustomSymbolPointsFeature$;
   keyboardShortcuts: KeyboardShortcuts;
   settingsToolbarSections: SettingsSection[] = [];
   selectedSettingLink: string;
@@ -61,17 +59,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       });
 
     companySettingsSection.links.push({ template: 'scalesList', name: 'scales' });
-
-    this.stateService.enableCustomSymbolPointsFeature$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableCustomSymbolPointsFeature) => {
-        if (enableCustomSymbolPointsFeature) {
-          companySettingsSection.links.push({
-            template: 'customSymbolPoints',
-            name: 'canvasSettings.customSymbolPoints',
-          });
-        }
-      });
+    companySettingsSection.links.push({
+      template: 'customSymbolPoints',
+      name: 'canvasSettings.customSymbolPoints',
+    });
 
     companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
 
@@ -79,14 +70,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
     });
-
-    combineLatest([this.enableSymbolPointsFeature$, this.enableCustomSymbolPointsFeature$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([enableSymbolPointsFeature, enableCustomSymbolPointsFeature]) => {
-        if (enableSymbolPointsFeature && !enableCustomSymbolPointsFeature) {
-          userSettingsSection.links.push({ template: 'symbolPoints', name: 'canvasSettings.symbolPointsSettings' });
-        }
-      });
 
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',

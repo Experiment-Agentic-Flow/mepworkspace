@@ -11,7 +11,6 @@ import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-la
 import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { UNITS_FEATURE_KEY } from '@hcworkspace/ecui/shared/units/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -72,7 +71,6 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       USER_SETTINGS_FEATURE_KEY,
       STYLES_FEATURE_KEY,
       LAYERS_FEATURE_KEY,
-      ORCHESTRATION_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       ESTIMATEITEMS_FEATURE_KEY,
       UNITS_FEATURE_KEY,
