@@ -1,4 +1,4 @@
-import { AutocountContext } from '@hcworkspace/shared/estimating/autocount/model';
+import { AIDetectionStatus, AutocountContext } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -12,6 +12,10 @@ export abstract class AutocountApi {
    * transitions between them.
    */
   readonly activeContext$: Observable<AutocountContext>;
+
+  readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
+
+  readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
 
   abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
 
