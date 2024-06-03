@@ -7,6 +7,7 @@
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-license-data-access"],
       "options": {
         "lintFilePatterns": [
           "libs/shared/platform/mep-license/data-access/**/*.ts",
@@ -15,19 +16,23 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/mep-license/data-access/src/test.ts",
-        "tsConfig": "libs/shared/platform/mep-license/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/mep-license/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/platform/mep-license/data-access/jest.config.ts",
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-license-data-access"]
-    }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:data-access"]
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    },
+    "generators": {
+      "@schematics/angular:component": {
+        "style": "scss"
+      }
+    },
+    "tags": ["scope:shared", "type:data-access"]
+  }
 }

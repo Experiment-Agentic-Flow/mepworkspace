@@ -6,17 +6,41 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ProjectDataService } from '../../../../../utils/src';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { Param, ParamSize } from '../../components/add-family-information/add-family-information-types';
+import {
+  IFamilyInformationItem,
+  Param,
+  ParamSize,
+} from '../../components/add-family-information/add-family-information-types';
 import { ProjectDataFacade } from './project-data-facade';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
-
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ProjectDataState } from './project-data-reducer';
+import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import {
+  GetBuiltInGroupParameters,
+  GetDefinitionGroupParameters,
+  GetParamCategory,
+  InitializeAddProjectParameters,
+} from './project-data-action';
+import {
+  selectAddProjectParameterData,
+  selectBuiltInProjectParameter,
+  selectDefinitionGroupProjectParameter,
+  selectParamCategories,
+} from './project-data-selector';
+import { ProjectParameterDataItems } from '../../models/add-project-parameter-items';
+import { ParamCategory } from '../../models/add-project-parameter-category';
+import { GlobalConstants } from '../../constants/global-constants';
+import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
+  let store: MockStore<ProjectDataState>;
   let messageService: ReceiveMessageHandler;
   let localStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
     updateDispatchLocalStorage: jest.fn(),
   });
+
   let projectDataServiceMock = <ProjectDataService>(<unknown>{
     readParametersFromDocument: jest.fn().mockReturnValue(true),
     onCloseWindow: jest.fn(),
@@ -25,7 +49,6 @@ describe('ProjectDataFacade', () => {
     importExcelClick: jest.fn(),
     changeDialogDimensions: jest.fn(),
     onModifyMenuItemClick: jest.fn(),
-
     messageHandler: {
       sendRequest: jest.fn(),
     },
@@ -37,6 +60,7 @@ describe('ProjectDataFacade', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
+        provideMockStore({ initialState: {} }),
         ProjectDataFacade,
         {
           provide: ReceiveMessageHandler,
@@ -49,7 +73,8 @@ describe('ProjectDataFacade', () => {
       ],
     });
     messageService = TestBed.inject(ReceiveMessageHandler);
-    facade = new ProjectDataFacade(projectDataServiceMock, localStorageService, messageService);
+    store = TestBed.inject(MockStore);
+    facade = new ProjectDataFacade(projectDataServiceMock, localStorageService, messageService, store);
   });
 
   it('should be created', () => {
@@ -114,6 +139,7 @@ describe('ProjectDataFacade', () => {
 
     expect(projectDataServiceMock.changeDialogDimensions).toHaveBeenCalledWith(height);
   });
+
   it('should update localStorage when updateLocalStorage is called', () => {
     const key = 'testKey';
     const value = 'testValue';
@@ -121,6 +147,7 @@ describe('ProjectDataFacade', () => {
     facade.updateLocalStorage(key, value);
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalled();
   });
+
   it('should call onCloseWindow method of projectDataService', () => {
     jest.spyOn(projectDataServiceMock, 'onCloseWindow');
 
@@ -128,6 +155,7 @@ describe('ProjectDataFacade', () => {
 
     expect(projectDataServiceMock.onCloseWindow).toHaveBeenCalled();
   });
+
   it('should call onCloseWindow method of projectDataService', () => {
     jest.spyOn(projectDataServiceMock, 'onCloseWindow');
 
@@ -136,14 +164,176 @@ describe('ProjectDataFacade', () => {
     expect(projectDataServiceMock.onCloseWindow).toHaveBeenCalled();
   });
 
-  it('should call onModifyMenuItemClick method of projectDataService', () => {
-    const dialogRoute = 'testDialogRoute';
-    const height = 500;
-    const width = 800;
-    jest.spyOn(projectDataServiceMock, 'onModifyMenuItemClick');
+  it('should dispatch sendPopupRoutingAction when sendPopupRoutingAction is called', () => {
+    const route = 'testRoute';
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade.onModifyMenuItemClick(dialogRoute, height, width);
+    facade.sendPopupRoutingAction(route);
 
-    expect(projectDataServiceMock.onModifyMenuItemClick).toHaveBeenCalledWith(dialogRoute, height, width);
+    expect(dispatchSpy).toHaveBeenCalled();
+  });
+
+  it('should get definition group parameters', () => {
+    const mockParams: ProjectDataParamInfo[] = [];
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select').mockReturnValue(of(mockParams));
+
+    facade.getDefinitionGroupParameters().subscribe((params) => {
+      expect(params).toEqual(mockParams);
+    });
+
+    expect(store.dispatch).toHaveBeenCalledWith(GetDefinitionGroupParameters());
+    expect(store.select).toHaveBeenCalledWith(selectDefinitionGroupProjectParameter);
+  });
+
+  it('should get built-in group parameters', () => {
+    const mockParams: ProjectDataParamInfo[] = [];
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select').mockReturnValue(of(mockParams));
+
+    facade.getBuiltInGroupParameters().subscribe((params) => {
+      expect(params).toEqual(mockParams);
+    });
+
+    expect(store.dispatch).toHaveBeenCalledWith(GetBuiltInGroupParameters());
+    expect(store.select).toHaveBeenCalledWith(selectBuiltInProjectParameter);
+  });
+
+  it('should initialize add project parameters from JSON', () => {
+    const mockParams: ProjectParameterDataItems[] = [];
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select').mockReturnValue(of(mockParams));
+
+    facade.initializeAddProjectParametersFromJson().subscribe((params) => {
+      expect(params).toEqual(mockParams);
+    });
+
+    expect(store.dispatch).toHaveBeenCalledWith(InitializeAddProjectParameters());
+    expect(store.select).toHaveBeenCalledWith(selectAddProjectParameterData);
+  });
+
+  it('should select param categories', () => {
+    const mockCategories: ParamCategory[] = [];
+    jest.spyOn(store, 'select').mockReturnValue(of(mockCategories));
+
+    facade.selectParamCategories().subscribe((categories) => {
+      expect(categories).toEqual(mockCategories);
+    });
+
+    expect(store.select).toHaveBeenCalledWith(selectParamCategories);
+  });
+
+  it('should get param categories', () => {
+    const currentCategory = 'testCategory';
+    const mockCategories: ParamCategory[] = [];
+    jest.spyOn(store, 'dispatch');
+    jest.spyOn(store, 'select').mockReturnValue(of(mockCategories));
+
+    facade.getParamCategories(currentCategory).subscribe((categories) => {
+      expect(categories).toEqual(mockCategories);
+    });
+
+    expect(store.dispatch).toHaveBeenCalledWith(GetParamCategory({ currentCategory }));
+    expect(store.select).toHaveBeenCalledWith(selectParamCategories);
+  });
+
+  it('should get project parameters from storage', () => {
+    const mockParams: Param[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
+
+    const result = facade.getProjectParametersFromStorage();
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS);
+  });
+
+  it('should get the edit family item from storage', () => {
+    const mockParams: Param[] = [];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockParams);
+
+    const result = facade.getEditFamilyItem();
+
+    expect(result).toEqual(mockParams);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
+  });
+  
+  it('should get the family information response from storage', () => {
+    const mockResponse: IFamilyInformationItem = {
+      isFromEdit: false,
+      isFromDuplicate: false,
+      systemName: '',
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      serviceTypeColor: '',
+      lineWeight: '',
+      linePattern: '',
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      parameters: undefined,
+      pushParameters: '',
+      material: '',
+      csvName: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      isEquipment: false,
+      jBoxType: '',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      centerRadius: '',
+      depth: '',
+      width: '',
+      height: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+    };
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
+
+    const result = facade.getFamilyInformationResponse();
+
+    expect(result).toEqual(mockResponse);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM);
   });
 });

@@ -2,10 +2,23 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, HostListener, Inject, Input, NgZone, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  HostListener,
+  Inject,
+  Input,
+  NgZone,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subscription, of } from 'rxjs';
+import { Observable, Subject, Subscription, filter, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -20,13 +33,17 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { RootPathSelectorComponent } from '../root-path-selector/root-path-selector.component';
-
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
 import { CircuitList } from '../../models/paneldata-info';
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
+import { DxContextMenuComponent } from 'devextreme-angular/ui/context-menu';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { SystemCategories } from '../../models/system-categories';
+import { CategoryScopeComponent } from '../category-scope/category-scope.component';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -40,69 +57,94 @@ export class SystemPanelFrameComponent implements OnInit {
   @Input() showAddFittingBtn: boolean;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
-  isPanelSystem = false;
-  system: string = '';
-  menuItems: any[] = [
-    { label: 'Create System', disabled: false },
-    { label: 'Rename System', disabled: this.system === '' },
-    { label: 'Remove System', disabled: this.system === '' },
+  public isPanelSystem = false;
+  public system: string = '';
+  public menuItems: any[] = [
+    { label: GlobalConstants.CreateSystem, disabled: false },
+    { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
+    { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
   ];
-  isContextMenuVisible: boolean = this.system != '';
-  fittingsList: Item[];
-  tooltipItems: TooltipItem[] = [];
-  selectedCategory: string;
-  dockedState = new SysqueElectricalState();
-  projectList$: Observable<string[]>;
-  panelList$: Observable<PanelDetails[]>;
-  circuitList$: Observable<string[]>;
-  panelType$: Observable<BooleanObject>;
-  panelsList: PanelDetails[] = [];
-  circuitList: string[] = [];
-  isHangerNeed: boolean = false;
-  isClearanceNeed: boolean = false;
-  isClearanceNeed$: Observable<BooleanObject>;
-  isHangerNeed$: Observable<BooleanObject>;
-  dockVars$: Observable<boolean[]>;
-  showClearance: boolean = false;
+  public isContextMenuVisible: boolean = this.system != '';
+  public fittingsList: Item[];
+  public tooltipItems: TooltipItem[] = [];
+  public selectedCategory: string;
+  public dockedState = new SysqueElectricalState();
+  public projectList$: Observable<string[]>;
+  public panelList$: Observable<PanelDetails[]>;
+  public circuitList$: Observable<string[]>;
+  public panelType$: Observable<BooleanObject>;
+  public panelsList: PanelDetails[] = [];
+  public circuitList: string[] = [];
+  public isHangerNeed: boolean = false;
+  public isClearanceNeed: boolean = false;
+  public isClearanceNeed$: Observable<BooleanObject>;
+  public isHangerNeed$: Observable<BooleanObject>;
+  public dockVars$: Observable<boolean[]>;
+  public showClearance: boolean = false;
   //as sample data
-  checkBoxConfigs: CheckBoxConfig[] = [];
-  checkedCircuit: CheckBoxConfig[] = [];
-  numberInput: SysqueNumberBoxVM[] = [];
-  systemInfo$: Observable<SystemInfo[]>;
-  stateSystemInfo$: Observable<SystemInfo[]>;
-  stateCategoryList$: Observable<TabDescription[]>;
-  stateFittingsList$: Observable<Item[]>;
-  isLoading = false;
-  areMissing = false;
-  isError = false;
-  dialogTitle = '';
-  dialogBody = '';
-  buttonOkOrYes = '';
-  isButtonNoDisabled = true;
-  alertType: string;
-  alertMessage: string;
-  showClose = false;
-  downloadProgress = 10;
-  disableApplyBtn = true;
-  selectedItem: SelectedPanelDataItem;
-  selectedCircuits: CircuitList[] = [];
-  showApplyBtn = false;
+  public checkBoxConfigs: CheckBoxConfig[] = [];
+  public checkedCircuit: CheckBoxConfig[] = [];
+  public numberInput: SysqueNumberBoxVM[] = [];
+  public systemInfo$: Observable<SystemInfo[]>;
+  public stateSystemInfo$: Observable<SystemInfo[]>;
+  public stateCategoryList$: Observable<TabDescription[]>;
+  public stateFittingsList$: Observable<Item[]>;
+  public isLoading = false;
+  public areMissing = false;
+  public isError = false;
+  public dialogTitle = '';
+  public dialogBody = '';
+  public buttonOkOrYes = '';
+  public buttonNo = GlobalConstants.No;
+  public isButtonNoDisabled = true;
+  public alertType: string;
+  public alertMessage: string;
+  public showClose = false;
+  public downloadProgress = 10;
+  public disableApplyBtn = true;
+  public selectedItem: SelectedPanelDataItem;
+  public selectedCircuits: CircuitList[] = [];
+  public showApplyBtn = false;
+  public ProjectList$: Observable<string[]>;
+  public projectSubscription: Subscription;
+  public WireSpecList$: Observable<string[]>;
+  public wireSpecSubscription: Subscription;
+  public projectList: string[] = [];
+  public wireSpecList: string[] = [];
+  public hangerNeededLabel = GlobalConstants.HangerNeeded;
+  public applyToSelectionButton = GlobalConstants.ApplyToSelection;
+
+  //#region Copy/Paste members
+
+  @Output() pasteError: EventEmitter<string> = new EventEmitter<string>();
+  @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
+  @ViewChild(CategoryScopeComponent) categoryScope: CategoryScopeComponent;
+  @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
+  public rightClickMenuItems = [{ text: GlobalConstants.Paste }];
+  public showRightClickMenu = false;
+  public selectedItems: Item[] = [];
+  public categories = SystemCategories.getSystemCategories().slice(2, 7);
+  public warningMsg: string = '';
+  public copiedItemInfo: PastedItemsInfo = new PastedItemsInfo();
+  public copiedItemList: PastedItemsInfo[] = [];
+  public duplicateItemList: PastedItemsInfo[];
+  public srcSelectedSystem: string;
+  public srcSelectedCategory: string;
+  public destSelectedSystem: string;
+  public destSelectedCategory: string;
+  private readonly closed$ = new Subject<void>();
+
+  //#endregion
 
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
+    public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
 
-  ProjectList$: Observable<string[]>;
-  projectSubscription: Subscription;
-  WireSpecList$: Observable<string[]>;
-  wireSpecSubscription: Subscription;
-  projectList: string[] = [];
-  wireSpecList: string[] = [];
-
-  ngOnInit(): void {
-    window.addEventListener('storage', this.storageEventListener.bind(this));
+  public ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
     this.system = '';
     this.showApplyBtn = false;
@@ -125,11 +167,14 @@ export class SystemPanelFrameComponent implements OnInit {
       this.dockedState.systemList = data;
     });
 
+    this.selectedItems = [];
+    this.updateCopyPasteValues();
+
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
-  ngAfterViewInit(): void {
+  public ngAfterViewInit(): void {
     if (this.roothPath) {
       this.roothPath.rootPathChanged.subscribe((value) => {
         if (value === true) {
@@ -152,6 +197,7 @@ export class SystemPanelFrameComponent implements OnInit {
       return;
     }
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     if (e.value) {
       this.initializeSystem(e.value);
     }
@@ -162,7 +208,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public onHangertValueChanged(event: any) : void {
+  public onHangertValueChanged(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isHangerNeeded = event.detail;
     this.facade.updateHangerNeeded(this.system, event.detail as boolean);
@@ -173,7 +219,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public updateIsClearance(event: boolean) : void {
+  public updateIsClearance(event: boolean): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.isCableTrayClearanceNeeded = event;
     this.facade.updateClearance(this.system, event);
@@ -184,7 +230,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public onProjectValueChanged(event: any) : void {
+  public onProjectValueChanged(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
@@ -204,7 +250,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.dockedState.wirefillSpec = '';
   }
 
-  public onWireFillValueChanged(event: any) : void {
+  public onWireFillValueChanged(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.wirefillSpec = event;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -216,11 +262,10 @@ export class SystemPanelFrameComponent implements OnInit {
       case DownloadFamiliesReturnCodes.Download:
         this.areMissing = true;
         this.isError = false;
-        this.buttonOkOrYes = 'YES';
+        this.buttonOkOrYes = GlobalConstants.Yes;
         this.isButtonNoDisabled = false;
-        this.dialogTitle = 'Download unreferenced families';
-        this.dialogBody =
-          'The system has found that there are unreferenced families in your systems, would you like the system to download these for you now?';
+        this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
+        this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
         break;
       case DownloadFamiliesReturnCodes.NotDownload:
         this.areMissing = false;
@@ -229,17 +274,17 @@ export class SystemPanelFrameComponent implements OnInit {
       case DownloadFamiliesReturnCodes.NoRootPath:
         this.areMissing = false;
         this.isError = true;
-        this.dialogTitle = 'No Root Path selected';
-        this.dialogBody = 'Please select Root Path for the families.';
-        this.buttonOkOrYes = 'OK';
+        this.dialogTitle = GlobalConstants.NoRootPath;
+        this.dialogBody = GlobalConstants.SelectRootPath;
+        this.buttonOkOrYes = GlobalConstants.Dismiss;
         this.isButtonNoDisabled = true;
         break;
       case DownloadFamiliesReturnCodes.Error:
         this.areMissing = false;
         this.isError = true;
-        this.dialogTitle = 'Unable to download unreferenced families';
-        this.dialogBody = 'Unable to download unreferenced families... Please contact administrator';
-        this.buttonOkOrYes = 'OK';
+        this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
+        this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
+        this.buttonOkOrYes = GlobalConstants.Dismiss;
         this.isButtonNoDisabled = true;
         break;
     }
@@ -247,11 +292,11 @@ export class SystemPanelFrameComponent implements OnInit {
 
   public onYesClick(): void {
     this.areMissing = false;
-    if (this.buttonOkOrYes === 'YES') {
+    if (this.buttonOkOrYes === GlobalConstants.Yes) {
       this.isLoading = true;
       this.showClose = false;
       this.alertType = AlertType.Info;
-      this.alertMessage = '<strong>Downloading</strong>  unreferenced families for ' + this.system;
+      this.alertMessage = '<strong>Downloading</strong>  ' + GlobalConstants.UnreferencedFamilies + this.system;
       this.downloadProgress = 10;
       const intervalId = setInterval(() => {
         this.zone.run(() => {
@@ -260,9 +305,9 @@ export class SystemPanelFrameComponent implements OnInit {
             clearInterval(intervalId);
             this.isError = !this.facade.downloadUnreferencedFamilies(this.system);
             if (this.isError) {
-              this.dialogTitle = 'Unable to download missing families';
-              this.dialogBody = 'Unable to download missing families... Please contact administrator';
-              this.buttonOkOrYes = 'OK';
+              this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
+              this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
+              this.buttonOkOrYes = GlobalConstants.Dismiss;
               this.isButtonNoDisabled = true;
             } else {
               this.onCategoryChanged({ value: this.selectedCategory });
@@ -282,7 +327,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.onCategoryChanged({ value: this.selectedCategory });
   }
 
-  public onTextInputChanged(event: any) : void {
+  public onTextInputChanged(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (this.numberInput.some((item) => item.label === event.label)) {
       this.numberInput = this.numberInput.filter((item) => item.label !== event.label);
@@ -298,7 +343,6 @@ export class SystemPanelFrameComponent implements OnInit {
   public clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    this.categoryList$ = of([]);
     this.circuitList$ = of([]);
     this.panelList$ = of([]);
     this.projectList$ = of([]);
@@ -312,6 +356,15 @@ export class SystemPanelFrameComponent implements OnInit {
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
+  }
+
+  public updateCopyPasteValues(): void {
+    this.copiedItemList = [];
+    this.duplicateItemList = [];
+    this.selectedItems = [];
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
   }
 
   private initializeSystem(selectedSystem: any): void {
@@ -366,7 +419,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.menuItems[2].disabled = this.system === '';
   }
 
-  private retrieveCategories(selectedSystem: string) {
+  private retrieveCategories(selectedSystem: string): void {
     this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$ = this.facade.selectCategories();
     this.stateCategoryList$ = this.facade.selectCategories();
@@ -393,7 +446,7 @@ export class SystemPanelFrameComponent implements OnInit {
     }
   }
 
-  public getUpdatedCircuit(event: any) : void {
+  public getUpdatedCircuit(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (event.checked === false) {
       this.checkedCircuit = this.checkedCircuit.filter((item) => item.label !== event.label);
@@ -403,14 +456,14 @@ export class SystemPanelFrameComponent implements OnInit {
     } else {
       this.checkedCircuit.push(event);
       const selectionExist = this.facade.getLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS);
-      this.disableApplyBtn = selectionExist === 'true' ? false : true;
+      this.disableApplyBtn = selectionExist === GlobalConstants.TRUE.toLocaleLowerCase() ? false : true;
     }
     this.dockedState.checkBoxConfigs = this.checkedCircuit;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.cd.detectChanges();
   }
 
-  public onPanelValueChanged(event: any) : void {
+  public onPanelValueChanged(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
@@ -431,7 +484,7 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public onCategoryChanged(e: any) : void {
+  public onCategoryChanged(e: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     if (e.value === undefined) {
       return;
@@ -445,12 +498,12 @@ export class SystemPanelFrameComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public handleContextMenuItem(item: string) : void {
+  public handleContextMenuItem(item: string): void {
     this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
-      case 'Create System':
+      case GlobalConstants.CreateSystem:
         createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
@@ -459,7 +512,7 @@ export class SystemPanelFrameComponent implements OnInit {
         );
         break;
 
-      case 'Rename System':
+      case GlobalConstants.RenameSystem:
         createDialog(sysquePopupConfig, GlobalConstants.RENAME_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.RENAME_SYSTEM_NAME_DIALOG,
@@ -468,7 +521,7 @@ export class SystemPanelFrameComponent implements OnInit {
         );
         break;
 
-      case 'Remove System':
+      case GlobalConstants.RemoveSystem:
         createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
         this.facade.sendPopupRoutingAction(
           GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
@@ -487,14 +540,16 @@ export class SystemPanelFrameComponent implements OnInit {
     this.showAddFittingBtn = false;
   }
 
-  public storageEventListener(event: StorageEvent) : void {
+  public storageEventListener(event: StorageEvent): void {
     if (!event) return;
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        this.fittingsList = this.dockedState.fittingList;
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.clearFittingsAndCategories();
+        this.categoryList$ = of([]);
         this.showAddFittingBtn = null;
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
@@ -502,10 +557,10 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
         this.facade.updateSystemList();
         this.stateSystemInfo$ = this.facade.selectSystems();
-        this.stateSystemInfo$.subscribe((response) =>{
+        this.stateSystemInfo$.subscribe((response) => {
           this.dockedState.systemList = response;
           this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-        })
+        });
         if (event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
           this.categoryList$ = of([]);
           this.fittingsList$ = of([]);
@@ -530,6 +585,14 @@ export class SystemPanelFrameComponent implements OnInit {
         break;
       case GlobalConstants.ADD_FITTING_MODE_CLICKED:
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+        break;
+      case GlobalConstants.CanExecutePasteLogic:
+        if (event.newValue === 'true') {
+          this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+            this.copiedItemList = data;
+          });
+          this.onPasteEventLogic(this.copiedItemList);
+        }
       default:
         console.log('Unhandled storage event key:', event.key);
     }
@@ -605,4 +668,177 @@ export class SystemPanelFrameComponent implements OnInit {
       this.disableApplyBtn = true;
     }
   }
+
+  //#region Copy-Paste logic
+
+  @HostListener('document:click', ['$event'])
+  public onDocumentClick(event: MouseEvent): void {
+    this.contextMenus?.forEach((contextMenu) => {
+      if (contextMenu.visible) {
+        contextMenu.visible = false;
+      }
+    });
+  }
+
+  public onRightClick(e: MouseEvent): void {
+    if (
+      this.selectedItems.length > 0 &&
+      this.srcSelectedSystem !== this.dockedState.selectedSystem &&
+      (e.target as Element).tagName.toLowerCase() !== 'img'
+    ) {
+      this.showRightClickMenu = true;
+      e.preventDefault();
+    } else {
+      this.showRightClickMenu = false;
+    }
+  }
+
+  public onContextMenuShowing(event): void {
+    this.contextMenus.forEach((contextMenu) => {
+      if (contextMenu !== event.component) {
+        contextMenu.visible = false;
+      }
+    });
+  }
+
+  public updateCopiedItemList(e: Item): void {
+    this.copyPasteService.copiedItemsList$
+      .pipe(
+        filter((data) => data && data.length > 0),
+        takeUntil(this.closed$)
+      )
+      .subscribe((data) => {
+        this.selectedItems = data;
+      });
+    if (!this.selectedItems.includes(e)) {
+      this.selectedItems.push(e);
+    }
+    this.srcSelectedSystem = this.dockedState.selectedSystem;
+    this.srcSelectedCategory = this.dockedState.selectedCategory;
+    this.copyPasteService.setCopiedItemsList(this.selectedItems);
+  }
+
+  public onContextMenuItemClick(event): void {
+    if (event.itemData.text === GlobalConstants.Paste) {
+      this.warningMsg = '';
+      this.copiedItemInfo = new PastedItemsInfo();
+      this.destSelectedSystem = this.dockedState.selectedSystem;
+      this.destSelectedCategory = this.dockedState.selectedCategory;
+      if (this.validatePasteScenario() === false) {
+        this.pasteError.emit(this.warningMsg);
+      } else {
+        this.checkForDuplicateItems();
+      }
+    }
+  }
+
+ public validatePasteScenario(): boolean {
+    const ifDestCategoryIsCustomContent = this.checkIfCustomContent(this.destSelectedSystem);
+    const ifSrcCategoryIsCustomContent = this.checkIfCustomContent(this.srcSelectedSystem);
+    if (this.destSelectedSystem === this.srcSelectedSystem) {
+      this.warningMsg = GlobalConstants.BothSelectedSystemSame;
+      return false;
+    }
+    if (ifSrcCategoryIsCustomContent != 'true') {
+      if (this.srcSelectedCategory !== this.destSelectedCategory) {
+        this.warningMsg =
+          GlobalConstants.FittingsBelogsTo +
+          this.srcSelectedCategory +
+          GlobalConstants.PleasePasteIn +
+          this.srcSelectedCategory +
+          "' tab.";
+        return false;
+      }
+    } else {
+      if (ifDestCategoryIsCustomContent != 'true') {
+        this.warningMsg = GlobalConstants.CustomContentFitting;
+        return false;
+      }
+    }
+
+    this.getSelectedItemsDetails();
+    const result = this.categories.filter((category) => {
+      if (category.text == this.copiedItemInfo.category) {
+        return true;
+      }
+    });
+    if (result) {
+      const isSrcClearance = this.dockedState.systemList.find(
+        (x) => x.name === this.srcSelectedSystem
+      )?.isClearance;
+      const isDestClearance = this.dockedState.systemList.find(
+        (x) => x.name === this.destSelectedSystem
+      )?.isClearance;
+      const response = isSrcClearance === isDestClearance;
+      if (!response) {
+        this.warningMsg = GlobalConstants.ClearanceSystemTypeMisMatch;
+        return false;
+      }
+    }
+    return true;
+  }
+
+  public checkIfCustomContent(categoryName: string): string {
+    const selectedCategory = this.dockedState.categoryList.find((category) => category.tabName === categoryName);
+    return selectedCategory ? selectedCategory.isCustomContent.toLowerCase() : '';
+  }
+
+  public checkForDuplicateItems(): void {
+    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItems(this.copiedItemList);
+    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
+    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
+      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
+      this.warningMsg = "'" + this.dockedState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+      this.showDuplicateError.emit(filteredList);
+    } else {
+      this.onPasteEventLogic(this.copiedItemList);
+    }
+  }
+
+  public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {
+    this.facade.executePasteItemsAction(copiedItems);
+    this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
+    this.updateStatus();
+    this.resetItemStyle(null, false);
+  }
+
+  public updateStatus(): void {
+    this.systemInfo$ = of(this.dockedState.systemList);
+    this.categoryList$ = of(this.dockedState.categoryList);
+    this.selectedItems = [];
+    this.onCategoryChanged({ value: this.dockedState.selectedCategory });
+    this.updateCopyPasteValues();
+  }
+
+  public resetItemStyle(item: Item, isCancel: boolean): void {
+    this.categoryScope.resetStyle(item, isCancel);
+  }
+
+  public getSelectedItemsDetails(): void {
+    this.copiedItemList = [];
+    this.selectedItems.forEach((item) => {
+      this.copiedItemInfo = new PastedItemsInfo();
+      this.copiedItemInfo.copiedItem = item;
+      this.copiedItemInfo.srcSystemName = this.srcSelectedSystem;
+      this.copiedItemInfo.destSystemName = this.destSelectedSystem;
+      this.copiedItemInfo.category = this.destSelectedCategory;
+      this.copiedItemList.push(this.copiedItemInfo);
+    });
+  }
+
+  public removeItem(item: Item): void {
+    this.resetItemStyle(item, true);
+    let srcCopied: Item[] = [];
+    this.copyPasteService.copiedItemsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      srcCopied = data;
+    });
+    const srcCopiedIndex = srcCopied.findIndex((i) => i.name === item.name);
+    if (srcCopiedIndex !== -1) {
+      srcCopied.splice(srcCopiedIndex, 1);
+    }
+    this.copyPasteService.setCopiedItemsList(srcCopied);
+    this.facade.updateLocalStorage(GlobalConstants.DuplicateItemsUpdate, true);
+  }
+
+  //#endregion
 }

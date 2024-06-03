@@ -800,7 +800,8 @@
     "customerRequired": "Le client est requis",
     "chooseYourCompany": "Choisir votre société",
     "company": "Société",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "license": "Licence"
   },
   "calendar": {
     "today": "Aujourd'hui"

@@ -2,13 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { ImportScheduleComponent } from './import-schedule.component';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [{ path: 'dialog/import-schedule-dialog', component: ImportScheduleComponent }];
 
 @NgModule({
   declarations: [ImportScheduleComponent],
@@ -17,8 +20,10 @@ import { ImportScheduleComponent } from './import-schedule.component';
     FormsModule,
     DxButtonModule,
     SysqueFrameModule,
-    SysqueAlertModule
+    SysqueAlertModule,
+    RouterModule.forChild(routes),
   ],
-  exports: [ImportScheduleComponent]
+  exports: [ImportScheduleComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ImportScheduleModule { }
+export class ImportScheduleModule {}

@@ -286,19 +286,13 @@ describe('LoginOrchestrationEffects', () => {
       it(`should dispatch
             SendGainsightInfo,
             LoadFeatureFlagsByGroups,
-            UpdateCompanySettingsLoading and
-            createFolderStructure when have
-              FEA-MEP-CRAFTTABLE feature and have
-              correct region and industries`, () => {
+            UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         const trimbleLicense = {
-          features: ['FEA-MEP-CRAFTTABLE'],
           accountId: 'account-id',
         } as TrimbleLicense;
 
         licenseFacade.license$ = of(trimbleLicense);
-
-        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -317,67 +311,19 @@ describe('LoginOrchestrationEffects', () => {
           })
         );
       });
-
-      [
-        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-      ].forEach((testCase) => {
-        it(`should dispatch
-          SendGainsightInfo,
-          LoadFeatureFlagsByGroups,
-          UpdateCompanySettingsLoading when
-          feature is ${testCase.feature} and
-          checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const trimbleLicense = {
-            features: [testCase.feature],
-            accountId: 'account-id',
-          } as TrimbleLicense;
-          licenseFacade.license$ = of(trimbleLicense);
-
-          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
-            testCase.checkRegionWithIndustries
-          );
-
-          const payload = 'UK';
-          actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess({
-              applicationSettings: { region: payload } as ApplicationSettings,
-            }),
-          });
-
-          const subject = TestBed.inject(LoginOrchestrationEffects);
-
-          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-            hot('(abc)', {
-              a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
-                isApplicationSettingsPending: true,
-              }),
-            })
-          );
-        });
-      });
     });
 
     describe('loadApplicationSettingsSuccess', () => {
       it(`should dispatch
             SendGainsightInfo,
             LoadFeatureFlagsByGroups,
-            UpdateCompanySettingsLoading and
-            createFolderStructure when
-              feature is FEA-MEP-CRAFTTABLE and
-              have correct region and industries `, () => {
+            UpdateCompanySettingsLoading`, () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
 
         const trimbleLicense = {
-          features: ['FEA-MEP-CRAFTTABLE'],
           accountId: 'account-id',
         } as TrimbleLicense;
         licenseFacade.license$ = of(trimbleLicense);
-        (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
         const payload = 'UK';
         actions$ = hot('a', {
@@ -395,49 +341,6 @@ describe('LoginOrchestrationEffects', () => {
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
-      });
-
-      [
-        { feature: 'FEA-MEP-CRAFTTABLE', checkRegionWithIndustries: false },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: true },
-        { feature: 'FEA-MEP-CORE', checkRegionWithIndustries: false },
-      ].forEach((testCase) => {
-        it(`should dispatch
-          SendGainsightInfo,
-          LoadFeatureFlagsByGroups,
-          UpdateCompanySettingsLoading when
-            feature is ${testCase.feature} and
-            checkIfSelectedRegionAndIndustriesAreSupported is ${testCase.checkRegionWithIndustries}`, () => {
-          const licenseFacade = TestBed.inject(LicenseFacade);
-
-          const trimbleLicense = {
-            features: [testCase.feature],
-            accountId: 'account-id',
-          } as TrimbleLicense;
-          licenseFacade.license$ = of(trimbleLicense);
-          (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(
-            testCase.checkRegionWithIndustries
-          );
-
-          const payload = 'UK';
-          actions$ = hot('a', {
-            a: ApplicationSettingsActionTypes.loadApplicationSettingsSuccess({
-              applicationSettings: { region: payload } as ApplicationSettings,
-            }),
-          });
-
-          const subject = TestBed.inject(LoginOrchestrationEffects);
-
-          expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
-            hot('(abc)', {
-              a: OrchestrationActions.sendGainsightInfo(),
-              b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
-              c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({
-                isApplicationSettingsPending: true,
-              }),
-            })
-          );
-        });
       });
     });
   });
@@ -787,96 +690,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.mcaaAuthenticationTokenNotFound$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('loadSymbolPoints$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadsymbolPointsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSymbolPointsSuccess,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadSymbolPoints$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadSymbolPointsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSymbolPointsFailure,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadSymbolPoints$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('LoadSelectedSymbolPointIds$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSelectedSymbolPointIdsFailure,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('loadCompanySelectedSymbolPointIds$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-      });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure,
-      });
-
-      const subject = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })

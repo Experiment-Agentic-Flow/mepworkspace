@@ -2,22 +2,25 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DxSelectBoxModule, DxButtonModule } from 'devextreme-angular';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
-
 import { ProjectDataComponent } from './project-data-component';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [
+  { path: 'dialog/project-data-dialog', component: ProjectDataComponent },
+];
 
 @NgModule({
-  declarations: [
-    ProjectDataComponent
-  ],
+  declarations: [ProjectDataComponent],
   imports: [
     CommonModule,
+    RouterModule.forChild(routes),
     FormsModule,
     DxSelectBoxModule,
     DxButtonModule,
@@ -25,8 +28,7 @@ import { ProjectDataComponent } from './project-data-component';
     SysqueTextButtonModule,
     SysqueAlertModule
   ],
-  exports: [
-    ProjectDataComponent
-  ]
+  exports: [ProjectDataComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class ProjectDataModule { }
+export class ProjectDataModule {}

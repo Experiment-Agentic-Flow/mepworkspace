@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
@@ -17,7 +17,7 @@ import { IFamilyInformationItem, Param, ParamSize } from '../add-family-informat
   styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
-  @Input() componentTitle: string;
+  public componentTitle = '';
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public projectParameters: ParamSize[];
@@ -34,13 +34,15 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * and initializes the component's properties.
    */
   public ngOnInit(): void {
+    this.componentTitle = 'Assign Project Parameter Values';
     window.addEventListener('storage', this.storageEventListener.bind(this));
-    const projectParam = this.facade.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM) as Param[];
+    const projectParam = this.facade.getEditFamilyItem();
     this.paramName = projectParam[0].name;
     this.paramIndex = projectParam[0].index;
     this.item = this.facade.getFamilyInformationResponse();
 
-    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.initializeProjectParameters(projectParam[0]);
   }
 
@@ -174,11 +176,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * Saves the data by updating the project parameter values and closing the window.
    */
   public saveData(): void {
-    this.localParams = this.facade.getStorage(GlobalConstants.PROJECT_PARAMS) as Param[];
+    const result = this.facade.getProjectParametersFromStorage();
+    this.localParams = result['updatedProjectParameters'];
     this.localParams[this.paramIndex].lstSizes = this.projectParameters;
-    this.localParams[this.paramIndex].value = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
-
-    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, this.localParams);
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: this.localParams,
+      name: this.item.name,
+    });
     this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
 
     this.facade.closeWindow();
