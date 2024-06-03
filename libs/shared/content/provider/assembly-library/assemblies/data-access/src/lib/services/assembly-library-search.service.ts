@@ -4,7 +4,7 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { Observable, forkJoin, of } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
@@ -22,6 +22,10 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 export class AssemblyLibrarySearchService {
   private featureDevAssemblyItemsEnhancements: boolean = false;
   private assemblyItemsEnhancements: boolean = false;
+  private readonly ITEM_LIBRARY_PROVIDER_KEY = "ItemLibrary";
+  private readonly TOPAZ_COMPONENT_PROVIDER_KEY = "TopazComponent";
+  private readonly TOPAZ_SOURCE_KEY = "topaz";
+  private readonly ITEM_SOURCE_KEY = "contentlistmanager";
 
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
@@ -36,7 +40,7 @@ export class AssemblyLibrarySearchService {
     });
 
     this.assembliesApi.assemblyItemsEnhancements$.subscribe((value) => {
-      this.assemblyItemsEnhancements = true;
+      this.assemblyItemsEnhancements = value;
     });
   }
 
@@ -142,27 +146,36 @@ export class AssemblyLibrarySearchService {
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
 
     if (this.assemblyItemsEnhancements) {
-      const itemsListTopaz = assembly.items.filter(item => item.source === "topaz");
-      const itemListTopazIds = itemsListTopaz.map((item) => item.sourceId);
-      const itemsListContentList = assembly.items.filter(item => item.source === "contentlistmanager");
-      const itemsListContentListIds = itemsListContentList.map((item) => item.sourceId);
+      // topaz items list
+      const topazItems = assembly.items.filter(item => item.source === this.TOPAZ_SOURCE_KEY);
+      const topazItemIds = topazItems.map((item) => item.sourceId);
 
-      var topazObs = this.discoverySearchService.getMultipleItemsDetails(itemListTopazIds).pipe(
-        map((topazItemsResponse) => {
-          if (!topazItemsResponse || topazItemsResponse.length === 0) {
-            return [];
-          }
-          return this.mapTopazItemDetailsToAssemblyComponents(topazItemsResponse, itemsListTopaz);
-        })
-      );
+      // items from content list manager 
+      const contentListItems = assembly.items.filter(item => item.source === this.ITEM_SOURCE_KEY);
+      const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
 
-      let contentListObs = this.contentListManagerService.getItemsByIds(itemsListContentListIds).pipe(
-        map((itemsResponse) => {
-          if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount) {
-            return [];
-          }
-          return this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, itemsListContentList);
-        }));
+      let topazObs = of([]);
+      if (topazItemIds.length && topazItemIds.length > 0) {
+        topazObs = this.discoverySearchService.getMultipleItemsDetails(topazItemIds).pipe(
+          map((topazItemsResponse) => {
+            if (!topazItemsResponse || topazItemsResponse.length === 0) {
+              return [];
+            }
+            return this.mapTopazItemDetailsToAssemblyComponents(topazItemsResponse, topazItems);
+          })
+        );
+      }
+
+      let contentListObs = of([]);
+      if (contentListItemIds && contentListItemIds.length > 0) {
+        contentListObs = this.contentListManagerService.getItemsByIds(contentListItemIds).pipe(
+          map((itemsResponse) => {
+            if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
+              return [];
+            }
+            return this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
+          }));
+      }
       return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
         assembly.items = [...topazItems, ...contentListItems];
         return assembly;
@@ -188,10 +201,13 @@ export class AssemblyLibrarySearchService {
       // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
       component.calculationType = 'Count';
 
-      return discoveryItemMapper.mapFromDiscoveryItemResponse(
+      let lengthCountAssemblyComponent = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
+
+      lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
+      return lengthCountAssemblyComponent;
     });
   }
 
@@ -216,12 +232,26 @@ export class AssemblyLibrarySearchService {
       calculationType: "Count",
       //TODO: this will be used for get correct calculation type after the support for length/count will be enable 
       //contentListItem.itemProps.measureType.toLowerCase() === ItemMeasureType.Count.toLowerCase() ? ItemMeasureType.Count : ItemMeasureType.Length,
+      productName: contentListItem.description,
       componentName: contentListItem.itemProps.size,
       quantity: contentListItem.itemProps.laborQuantity,
       catalogNumber: contentListItem.itemProps.catalogNumber,
-      productName: contentListItem.description,
-      pricing: contentListItem.itemProps.unitPrice,
-      labor: contentListItem.itemProps.laborHours,
+      manufacturerName: contentListItem.itemProps.manufacturer,
+      material: contentListItem.itemProps.material,
+
+      pricing:
+      {
+        list: Number(contentListItem.itemProps.unitPrice),
+        uom: contentListItem.itemProps.priceQuantity,
+      },
+      labor:
+      {
+        value: contentListItem.itemProps.laborHours,
+        uom: contentListItem.itemProps.laborQuantity
+
+      },
+
+      catalog: this.ITEM_LIBRARY_PROVIDER_KEY,
       //TODO: Ask if catalog should be set here or not 
     }
   }

@@ -6,21 +6,21 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
-import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { AssembliesApi } from '../../../../api/src';
-import { hot } from 'jest-marbles';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
+
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
     const assembliesApi = MockService({
       featureDevAssemblyItemsEnhancements$: of(false),
-      assemblyItemsEnhancements$:of(false),
+      assemblyItemsEnhancements$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -515,6 +515,7 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 1,
             frequency: 1,
+            catalog: 'TopazComponent',
             catalogNumber: 'SCH16B',
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
@@ -544,6 +545,7 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 2,
             frequency: 1,
+            catalog: 'TopazComponent',
             catalogNumber: 'B24-120-GLV',
             productName: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
             componentGroup: 'Hardware',
@@ -573,6 +575,7 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 3,
             frequency: 1,
+            catalog: 'TopazComponent',
             catalogNumber: '7410SD1',
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
@@ -602,6 +605,7 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 4,
             frequency: 1,
+            catalog: 'TopazComponent',
             catalogNumber: '7410SD1',
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
@@ -833,6 +837,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
+            catalog: "TopazComponent",
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -862,6 +867,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 2,
             frequency: 1,
             catalogNumber: 'B24-120-GLV',
+            catalog: "TopazComponent",
             productName: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
             componentGroup: 'Hardware',
             productLine: 'Pre-Galvanized Steel Strut & Fittings',
@@ -891,6 +897,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 3,
             frequency: 1,
             catalogNumber: '7410SD1',
+            catalog: "TopazComponent",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
             productLine: 'Plated Steel Anchors',
@@ -920,6 +927,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             catalogNumber: '7410SD1',
+            catalog: "TopazComponent",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
             productLine: 'Plated Steel Anchors',
@@ -950,8 +958,8 @@ describe('AssemblyLibrarySearchService', () => {
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true`, () => {
 
 
-       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-       featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
 
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -991,7 +999,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
-      const coontentListItemsByIds:ContentListItemsByIdsResponse = {
+      const coontentListItemsByIds: ContentListItemsByIdsResponse = {
         itemCount: 1, missingCount: 0, requestedCount: 1,
         items: [{
           id: '1',
@@ -1007,7 +1015,7 @@ describe('AssemblyLibrarySearchService', () => {
           listId: '1',
           source: "contentlistmanager",
           sourceIdentifier: "1"
-        } ]
+        }]
       } as ContentListItemsByIdsResponse;
       spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
         of(coontentListItemsByIds)
@@ -1021,7 +1029,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
           },
-        
           {
             sourceId: '1',
             source: "contentlistmanager",
@@ -1042,6 +1049,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
+            catalog: 'TopazComponent',
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -1070,11 +1078,14 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 0,
             frequency: 1,
             catalogNumber: undefined,
+            manufacturerName: undefined,
+            material: undefined,
+            catalog: "ItemLibrary",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             sourceId: '1',
-            source:"contentlistmanager",
-            pricing: 1,
-            labor: 1,
+            source: "contentlistmanager",
+            pricing: { list: 1, uom: 0 },
+            labor: { value: 1, uom: 0 }
           },
         ],
       });
@@ -1084,8 +1095,8 @@ describe('AssemblyLibrarySearchService', () => {
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no contentList items`, () => {
 
 
-       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-       featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
 
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -1125,7 +1136,6 @@ describe('AssemblyLibrarySearchService', () => {
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
-   
       spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
         of(undefined)
       );
@@ -1138,7 +1148,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
           }
-        
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1153,6 +1162,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
+            catalog: 'TopazComponent',
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -1183,8 +1193,8 @@ describe('AssemblyLibrarySearchService', () => {
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and no topaz items`, () => {
 
 
-       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
-       featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
 
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -1194,7 +1204,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
-      const coontentListItemsByIds:ContentListItemsByIdsResponse = {
+      const coontentListItemsByIds: ContentListItemsByIdsResponse = {
         itemCount: 1, missingCount: 0, requestedCount: 1,
         items: [{
           id: '1',
@@ -1210,7 +1220,7 @@ describe('AssemblyLibrarySearchService', () => {
           listId: '1',
           source: "contentlistmanager",
           sourceIdentifier: "1"
-        } ]
+        }]
       } as ContentListItemsByIdsResponse;
       spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
         of(coontentListItemsByIds)
@@ -1224,7 +1234,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
           },
-        
           {
             sourceId: '1',
             source: "contentlistmanager",
@@ -1246,11 +1255,122 @@ describe('AssemblyLibrarySearchService', () => {
             catalogNumber: undefined,
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             sourceId: '1',
-            source:"contentlistmanager",
-            pricing: 1,
-            labor: 1,
+            source: "contentlistmanager",
+            catalog: "ItemLibrary",
+            manufacturerName: undefined,
+            material: undefined,
+            pricing: { list: 1, uom: 0 },
+            labor: { value: 1, uom: 0 }
           },
         ],
+      });
+    });
+
+
+    it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
+    and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and and requestedcount is equal with missing count `, () => {
+
+
+      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      featureFlagsFacadeStub.assemblyItemsEnhancements$ = of(true)
+
+
+      const topazSearchService = TestBed.inject(DiscoverySearchService);
+      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
+        of([
+          {
+            componentId: 'comp1',
+            product: {
+              name: '1-Piece Strut Clamp - Zinc Plated',
+              manufacturerName: 'ERICO',
+              description: '1-Piece Strut Clamp - Zinc Plated',
+
+              class: 'Clamps',
+              line: 'Zinc Plated Steel Strut Clamps',
+              type: 'Clamps',
+            },
+            componentName: '',
+            attributes: { measureType: 'Count', material: 'Steel' },
+            references: { catalogNumber: 'SCH16B' },
+            componentGroup: 'Hangers',
+            contributors: [
+              { provider: 'accubid', data: { accubidLabor: 5.1, uomQuantity: 100 } },
+              {
+                provider: 'traser',
+                data: {},
+                pricing: {
+                  list: 172.62,
+                  uomQuantity: 100,
+
+                  currencyCode: 'USD',
+                },
+              },
+            ],
+          }
+        ] as DiscoveryItemResponse[])
+      );
+
+      const contentSearchService = TestBed.inject(ContentListManagementService);
+
+      const coontentListItemsByIds: ContentListItemsByIdsResponse = {
+        itemCount: 1, missingCount: 1, requestedCount: 1,
+        items: []
+      } as ContentListItemsByIdsResponse;
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
+        of(coontentListItemsByIds)
+      );
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      const assembly = {
+        items: [
+          {
+            sourceId: 'comp1',
+            source: "topaz",
+            quantity: 1,
+            frequency: 1,
+          },
+          {
+            sourceId: '1',
+            source: "contentlistmanager",
+            quantity: 4,
+            frequency: 1,
+          },
+        ],
+      } as LengthCountAssemblyDetail;
+
+      const emits = [];
+      subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
+      expect(emits[0]).toEqual({
+        items: [
+          {
+            componentId: 'comp1',
+            componentName: 'No Size',
+            calculationType: 'Count',
+            quantity: 1,
+            frequency: 1,
+            catalogNumber: 'SCH16B',
+            catalog: 'TopazComponent',
+            productName: '1-Piece Strut Clamp - Zinc Plated',
+            componentGroup: 'Hangers',
+            productClass: 'Clamps',
+            productType: 'Clamps',
+            productLine: 'Zinc Plated Steel Strut Clamps',
+            material: 'Steel',
+            manufacturerName: 'ERICO',
+            pricing: {
+              provider: 'traser',
+              list: 172.62,
+              currency: 'USD',
+
+              uomQuantity: 100,
+            },
+            labor: {
+              provider: 'accubid',
+              value: 5.1,
+
+              uomQuantity: 100,
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
+            },
+          }]
       });
     });
 
