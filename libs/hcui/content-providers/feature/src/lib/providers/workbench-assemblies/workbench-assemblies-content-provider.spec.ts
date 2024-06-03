@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
@@ -249,6 +249,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productType: 'undefined',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
+            catalog:"ItemLibrary",
             catalogNumber: 'component-catalog-number',
             quantity: 12,
             material: 'component-material',
@@ -267,7 +268,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+            catalog: "ItemLibrary",
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -300,6 +301,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
             catalogNumber: 'component-catalog-number',
+            catalog:"ItemLibrary", 
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
@@ -319,7 +321,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+            catalog: "ItemLibrary",
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',

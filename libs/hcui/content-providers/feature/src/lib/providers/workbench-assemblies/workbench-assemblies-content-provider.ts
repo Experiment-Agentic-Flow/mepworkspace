@@ -110,7 +110,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: component.catalog,
           assemblyItemFrequency: component.frequency,
         }
     );

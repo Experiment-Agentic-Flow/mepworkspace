@@ -89,6 +89,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
     const mappedItems = assemblyComponents.map(
       (component) =>
         <ContentItem>{
+          // here set assemblies cataog
           itemId: component.componentId,
           itemDescription: component.productName,
           itemType: component.productClass,
