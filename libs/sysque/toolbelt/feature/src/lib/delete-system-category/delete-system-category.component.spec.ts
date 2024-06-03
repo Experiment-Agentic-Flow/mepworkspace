@@ -16,11 +16,13 @@ import { LocalStorageService } from '../../../../utils/src/lib/local-storage/loc
 import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ActivatedRoute } from '@angular/router';
 
 describe('DeleteSystemCategoryComponent', () => {
   let component: DeleteSystemCategoryComponent;
   let fixture: ComponentFixture<DeleteSystemCategoryComponent>;
   let facade: IDeleteSystemCategoryFacade;
+  let mockActivatedRoute;
   const localStorage = <LocalStorageService>{};
   const msgSystemName = 'system name';
   facade = {} as IDeleteSystemCategoryFacade;
@@ -33,6 +35,10 @@ describe('DeleteSystemCategoryComponent', () => {
 
   beforeEach(async () => {
     localStorage.getStorage = jest.fn().mockReturnValue('test');
+    mockActivatedRoute = {
+      data: of({ isSystemOperation: true })
+    };
+
     await TestBed.configureTestingModule({
       declarations: [DeleteSystemCategoryComponent],
       imports: [FormsModule, DxPopupModule, DxButtonModule],
@@ -42,6 +48,7 @@ describe('DeleteSystemCategoryComponent', () => {
           useValue: localStorage,
         },
         { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }
       ],
     }).compileComponents();
 
@@ -52,6 +59,18 @@ describe('DeleteSystemCategoryComponent', () => {
     data.msgSystemCategorymName = msgSystemName;
     component.data = data;
     fixture.detectChanges();
+  });
+
+  it('should set componentTitle to DELETE_CATEGORY_NAME_DIALOG when isSystemOperation is false', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: false });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.DELETE_CATEGORY_NAME_DIALOG);
+  });
+
+  it('should set componentTitle to DELETE_SYSTEM_NAME_DIALOG when isSystemOperation is true', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: true });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
   });
 
   it('should get systemState from localStorage on ngOnInit', () => {
@@ -72,7 +91,6 @@ describe('DeleteSystemCategoryComponent', () => {
     component.closeWindow();
 
     // Assert
-    expect(component.visible).toBe(false);
     expect(component.close.emit).toHaveBeenCalled();
   });
 
@@ -85,15 +103,13 @@ describe('DeleteSystemCategoryComponent', () => {
     expect(component.alertName).toEqual('Failure');
     expect(component.alertMessage).toEqual(testAlertMessage);
     expect(component.contentHeight).toEqual(140);
-    expect(component.height).toEqual(component.alertHeight);
     expect(component.showOrNotShow).toEqual(true);
-    expect(facade.windowResize).toHaveBeenCalledWith(component.height);
+    expect(facade.windowResize).toHaveBeenCalledWith(component.alertHeight);
 
     setTimeout(() => {
       expect(component.showOrNotShow).toEqual(false);
-      expect(component.height).toEqual(component.nonAlertHeight);
       expect(component.contentHeight).toEqual(70);
-      expect(facade.windowResize).toHaveBeenCalledWith(component.height);
+      expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
       done();
     }, 3000);
   });
@@ -101,9 +117,8 @@ describe('DeleteSystemCategoryComponent', () => {
   it('should dismiss alert and resize window', () => {
     component.onDismissClick();
 
-    expect(component.height).toEqual(component.nonAlertHeight);
     expect(component.contentHeight).toEqual(70);
-    expect(facade.windowResize).toHaveBeenCalledWith(component.height);
+    expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
   });
 
   it('should call deleteSystemCategoryFacade.deleteSystem, updateSystemInfo, and closeWindow when window is System and result is not null', () => {
@@ -186,7 +201,7 @@ describe('DeleteSystemCategoryComponent', () => {
 
     //Assert
     expect(component.showAlertMessage).toHaveBeenCalledWith(
-      GlobalConstants.CustomContentDelete + data.msgSystemCategorymName + '... ' + GlobalConstants.CustomContent
+      GlobalConstants.CustomContentDelete + data.msgSystemCategorymName + '... ' + GlobalConstants.CustomContentTabRequired
     );
   });
 

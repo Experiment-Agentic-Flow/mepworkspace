@@ -107,7 +107,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    window.removeEventListener('storage', this.storageEventListener.bind(this));
+    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.closed$.next();
     this.closed$.complete();
   }
@@ -183,6 +183,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
     this.categoryList$.subscribe((categories) => {
       this.sysqueStateService.updateProperty('categoryList', categories);
+      this.addFittingState.categoryList = categories;
     });
     this.updateState();
   }
@@ -221,6 +222,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       this.sysqueStateService.updateProperty('fittingList', fittingList);
       this.fittingsList = fittingList;
     });
+    this.addFittingState.selectedCategory = this.selectedCategory;
     this.updateState();
   }
 
@@ -426,7 +428,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public handleContextMenuItem(item: string) {
-    this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateSystem:
@@ -462,7 +464,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public handleCategoryContextMenuItem(item: string): void {
-    this.facade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
     let sysquePopupConfig = new SysquePopupConfig();
     switch (item) {
       case GlobalConstants.CreateCategory:
@@ -524,31 +526,31 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventCreateSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDeleteSystem();
         }
         break;
       case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventRenameSystem();
         }
         break;
       case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventDuplicateImportReorderedSystem();
         }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:
       case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
       case GlobalConstants.CATEGORY_DELETED_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()){
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.storageEventListenerForCategories(event.key);
         }
         break;
@@ -570,16 +572,14 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventListenerForCategories(key: string): void {
     let categoryList: TabDescription[];
-    this.categoryList$.subscribe((categories) => {
-      categoryList = categories;
+    this.categoryList$.pipe(take(1)).subscribe((response) => {
+      categoryList = response;
     });
 
     this.retrieveCategories(this.addFittingState.selectedSystem);
 
     // Handle category changes
-    if (key === GlobalConstants.CATEGORY_CREATION_SUCCESS) {
-      this.storageEventCreateCategory();
-    } else if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
+    if (key === GlobalConstants.CATEGORY_RENAMED_SUCCESS) {
       this.storageEventRenameCategory(categoryList);
     } else if (key === GlobalConstants.CATEGORY_DELETED_SUCCESS) {
       this.storageEventDeleteCategory();
@@ -590,15 +590,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       value: this.addFittingState.selectedCategory,
       event: 'event from storage event listener',
     });
-  }
-
-  /**
-   * Handles storage event for category creation
-   */
-  private storageEventCreateCategory(): void {
-    // When a new category is created, the selected category should remain the same
-    const currentCategory = this.addFittingState.selectedCategory;
-    this.addFittingState.selectedCategory = currentCategory;
   }
 
   /**
@@ -637,9 +628,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
       this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+
+    // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
-      event: 'create'
+      event: 'create',
     });
   }
 
@@ -662,9 +656,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+
+    // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
-      event: 'rename'
+      event: 'rename',
     });
   }
 
@@ -682,9 +679,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Otherwise, select the system that was before the deleted one
     if (systemsList[0].name !== this.addFittingState.systemList[0].name) {
       this.addFittingState.selectedSystem = this.addFittingState.systemList[0].name;
-    } else if(systemsList[systemsList.length - 1].name !== this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name){
-      this.addFittingState.selectedSystem = this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
-    }else {
+    } else if (
+      systemsList[systemsList.length - 1].name !==
+      this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name
+    ) {
+      this.addFittingState.selectedSystem =
+        this.addFittingState.systemList[this.addFittingState.systemList.length - 1].name;
+    } else {
       for (let index = 1; index < systemsList.length; index++) {
         if (systemsList[index].name !== this.addFittingState.systemList[index].name) {
           this.addFittingState.selectedSystem = this.addFittingState.systemList[index - 1].name;
@@ -694,9 +695,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     }
 
     // Update the state
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.addFittingState);
+
+    // Update the state
     this.onValueChanged({
       value: this.addFittingState.selectedSystem,
-      event: 'delete'
+      event: 'delete',
     });
   }
 

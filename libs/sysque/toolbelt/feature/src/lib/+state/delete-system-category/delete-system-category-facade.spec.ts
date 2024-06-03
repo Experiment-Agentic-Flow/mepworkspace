@@ -84,6 +84,7 @@ describe('DeleteSystemFacade', () => {
     localStorageService.getStorage = jest.fn().mockReturnValue('test');
 
     const result = facade.getSystemState();
+    
     expect(result).toEqual(value);
   });
 
