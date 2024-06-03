@@ -116,11 +116,8 @@ export class ImportItemsEffects {
     this.actions$.pipe(
       ofType(ImportItemsActions.fileImportCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      filter(([_, selectedFile]) => !!selectedFile),
       switchMap(([_, selectedFile]) => {
-        if (!selectedFile) {
-          return of({ type: 'NO_ACTION' });
-        }
-
         const hub = {
           url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,

@@ -333,7 +333,6 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -619,7 +618,6 @@ import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     ReportsComponent,
-    SharedEstimatingItemLibraryDataAccessModule
   ],
   bootstrap: [AppComponent],
 })
