@@ -245,8 +245,8 @@ export class CableFacade {
 
     console.log("Cpc:", cpc);
     console.log("CpcOpts", cpcOpts);
-    return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : true) &&
-          (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : true) ;
+    return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
+          (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : false) ;
   }
 
   areNoneChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
