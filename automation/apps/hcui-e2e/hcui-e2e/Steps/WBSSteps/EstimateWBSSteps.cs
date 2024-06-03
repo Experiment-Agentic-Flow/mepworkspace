@@ -1,10 +1,14 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -24,12 +28,16 @@ namespace hcui_e2e.Steps.WBSSteps
     private AuditTrailPage _auditTrailPage;
     private EstimateItemsHelper _estimateItemsHelper;
     private NavigationMenuPage _navigationMenuPage;
+    private ContentSearchPage _contentSearchPage;
+    private ProjectHelper _projectHelper;
+    private AssertHelper _assertHelper;
+    private WaitHelper _waitHelper;
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
     string takeoffItemWithWbsTag;
-    public EstimateWBSSteps(CommonHelper commonHelper, WBSHelperNew wbsHelperNew, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage)
+    public EstimateWBSSteps(CommonHelper commonHelper, WBSHelperNew wbsHelperNew, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
     {
       _commonHelper = commonHelper;
       _wbsHelperNew = wbsHelperNew;
@@ -37,6 +45,10 @@ namespace hcui_e2e.Steps.WBSSteps
       _auditTrailPage = auditTrailPage;
       _estimateItemsHelper = estimateItemsHelper;
       _navigationMenuPage = navigationMenuPage;
+      _contentSearchPage = contentSearchPage;
+      _projectHelper = projectHelper;
+      _assertHelper = assertHelper;
+      _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _countBasedCustomItem.WorkBreakdown = _commonHelper.GenerateRandomValue();
@@ -58,6 +70,7 @@ namespace hcui_e2e.Steps.WBSSteps
       bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
       Assert.True(value);
       _wbsHelperNew.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _projectHelper.DeleteAllProjects();
     }
     [Given(@"the estimator navigates to estimate level wbs and adds new tag")]
     public void GivenTheEstimatorNavigatesToEstimateLevelWbsAndAddsNewTag()
@@ -76,6 +89,7 @@ namespace hcui_e2e.Steps.WBSSteps
     {
       bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
       Assert.False(value);
+      _projectHelper.DeleteAllProjects();
     }
     [When(@"the estimator takeoff an item with estimate level wbs")]
     public void WhenTheEstimatorTakeoffAnItemWithEstimateLevelWbs()
@@ -85,6 +99,18 @@ namespace hcui_e2e.Steps.WBSSteps
       _navigationMenuPage.ClickTakeoffLink();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
+    }
+    [Then(@"estimate item displayed with right estimate level wbs in audit trail")]
+    public void ThenEstimateItemDisplayedWithRightEstimateLevelWbsInAuditTrail()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _waitHelper.PowerNap("large");
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      _wbsPage.ClickCategory();
+      _wbsHelperNew.DeleteWBSTag(takeoffItemWithWbsTag);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

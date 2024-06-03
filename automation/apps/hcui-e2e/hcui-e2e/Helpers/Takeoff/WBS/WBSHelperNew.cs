@@ -5,26 +5,26 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
 {
   public class WBSHelperNew
   {
-    private WBSPage _companyWBSPage;
+    private WBSPage _wbsPage;
     private WaitHelper _waitHelper;
 
-    public WBSHelperNew(WBSPage companyWBSPage,WaitHelper waitHelper)
+    public WBSHelperNew(WBSPage wbsPage,WaitHelper waitHelper)
     {
-      _companyWBSPage = companyWBSPage;
+      _wbsPage = wbsPage;
       _waitHelper= waitHelper;
     }
     public void AddWBSTag(string tagName)
     {
-      _companyWBSPage.ClickCategory();
-      _companyWBSPage.ClickCreateTagButton();
-      _companyWBSPage.EnterTagName(tagName);
+      _wbsPage.ClickCategory();
+      _wbsPage.ClickCreateTagButton();
+      _wbsPage.EnterTagName(tagName);
       _waitHelper.PowerNap("large");
     }
     public void DeleteWBSTag(string tagName)
     {
-      _companyWBSPage.ClickOnWBSTagName(tagName);
-      _companyWBSPage.ClickDeleteTagIcon();
-      _companyWBSPage.ClickYesDeleteTagButton();
+      _wbsPage.ClickOnWBSTagName(tagName);
+      _wbsPage.ClickDeleteTagIcon();
+      _wbsPage.ClickYesDeleteTagButton();
       _waitHelper.PowerNap("large");
     }
   }

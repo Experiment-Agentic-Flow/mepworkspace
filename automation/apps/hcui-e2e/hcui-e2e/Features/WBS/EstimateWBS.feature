@@ -24,12 +24,11 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-
 Scenario:Takeoff an item with added WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
   When the estimator takeoff an item with estimate level wbs
-  Then estimate item displayed with right wbs in audit trail
+  Then estimate item displayed with right estimate level wbs in audit trail
 
 Examples:
   | regionIndustry |
