@@ -7,7 +7,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
   styleUrls: ['./version-drawings-link.component.scss'],
 })
 export class VersionDrawingsLinkComponent {
-  @Input() drawings: Drawing[] = [];
+  @Input() selectedDrawings: Drawing[]; 
   @Output() close = new EventEmitter();
 
   selectedDrawing: Drawing;
@@ -25,6 +25,6 @@ export class VersionDrawingsLinkComponent {
   }
 
   onDrawingSelected(drawingId: string) {
-    this.selectedDrawing = this.drawings.find(d => d.id === drawingId)
+    this.selectedDrawing = this.selectedDrawings.find(d => d.id === drawingId)
   }
 }
