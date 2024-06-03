@@ -312,5 +312,4 @@ export const appRoutes: Route[] = [
     component: AppShellComponent,
     canActivate: [AuthGuard],
   },
- 
 ];
