@@ -597,7 +597,7 @@ on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state,
         ...state.cableEntity?.currentState,
         cpc: {
           ...state.cableEntity?.currentState?.cpc,
-          integralCondutor: integralCpc
+          integralConductor: integralCpc
         }
       }
     }
