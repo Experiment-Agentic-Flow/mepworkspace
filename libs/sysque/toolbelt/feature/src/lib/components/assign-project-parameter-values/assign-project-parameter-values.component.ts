@@ -40,6 +40,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.paramName = projectParam[0].name;
     this.paramIndex = projectParam[0].index;
     this.item = this.facade.getFamilyInformationResponse();
+
     const result = this.facade.getProjectParametersFromStorage();
     this.localParams = result['updatedProjectParameters'];
     this.initializeProjectParameters(projectParam[0]);
