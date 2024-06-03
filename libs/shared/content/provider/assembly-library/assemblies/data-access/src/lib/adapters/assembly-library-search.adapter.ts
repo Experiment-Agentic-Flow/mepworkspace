@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { catchError, map, tap } from 'rxjs/operators';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import { AssemblyLibrarySearchServiceNew } from '../services/assembly-library-search-new.service';
+import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
@@ -22,7 +22,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   categorySearchLevel: 'leaf' | 'all' = 'all';
 
   constructor(
-    private assemblyLibrarySearchServiceNew: AssemblyLibrarySearchServiceNew,
+    private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
   ) {}
@@ -30,7 +30,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     let result: Observable<AssemblyLibrarySearchResponse>;
     if (!!pagedSearchParams.searchTerm) {
-      result = this.assemblyLibrarySearchServiceNew.getAssembliesByKeywordSearch(
+      result = this.assemblyLibrarySearchService.getAssembliesByKeywordSearch(
         pagedSearchParams.pageNumber,
         pagedSearchParams.pageSize,
         pagedSearchParams.searchTerm
@@ -40,7 +40,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
         ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
         : undefined;
       
-      result = this.assemblyLibrarySearchServiceNew.getAssemblies(
+      result = this.assemblyLibrarySearchService.getAssemblies(
         lastFilter?.filterKey,
         pagedSearchParams.pageNumber,
         pagedSearchParams.pageSize
@@ -68,7 +68,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchServiceNew.getRootFolders().pipe(
+    return this.assemblyLibrarySearchService.getRootFolders().pipe(
       map((folders) =>
         folders.map(
           (folder) =>
@@ -84,7 +84,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchServiceNew.getFoldersByParentId(categoryKey).pipe(
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
       map((folders) =>
         folders.map(
           (folder) =>

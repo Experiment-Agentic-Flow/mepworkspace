@@ -31,7 +31,7 @@ describe('AssemblyBuilderGuard', () => {
     it('should activate the route if the selectedList is initialized', (done) => {
       const route: ActivatedRouteSnapshot = <any>{
         data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies-new' },
+          assemblyBuilderGuard: { redirectTo: 'assemblies' },
         },
       };
 
@@ -46,14 +46,14 @@ describe('AssemblyBuilderGuard', () => {
     it('should navigate to redirect route if the selectedList is initialized', (done) => {
       const route: ActivatedRouteSnapshot = <any>{
         data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies-new' },
+          assemblyBuilderGuard: { redirectTo: 'assemblies' },
         },
       };
 
       assembliesFacade.selectedList$ = of(undefined as ContentList);
 
       guard.canActivate(route).subscribe((result) => {
-        let expected = router.parseUrl(`assemblies-new`);
+        let expected = router.parseUrl(`assemblies`);
         expect(result as UrlTree).toEqual(expected);
         done();
       });

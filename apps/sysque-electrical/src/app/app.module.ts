@@ -116,7 +116,6 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
     DxTemplateModule,
     BrowserModule,
     RouterModule.forRoot(appRoutes),
-    DxTemplateModule,
     HttpClientModule,
     StoreModule.forRoot(
       {},
@@ -208,6 +207,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
         { provide: PROJECT_DATA_FACADE_TOKEN, useClass: ProjectDataFacade }, 
         { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade },
       ],
-    bootstrap: [AppComponent],    
+    bootstrap: [AppComponent], 
+    exports: [RouterModule]   
 })
 export class AppModule {}

@@ -1,9 +1,13 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild} from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
+import { DxListComponent } from 'devextreme-angular/ui/list';
 
+export interface ListOptions {
+  searchValue?: string;
+}
 @Component({
   selector: 'mep-select-model-properties',
   templateUrl: './select-model-properties.component.html',
@@ -13,10 +17,12 @@ export class SelectModelPropertiesComponent {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter<string[]>();
   description: string;
+  searchText: string;
 
-  properties: any[] = [];
+  properties: { id: string; name: string; setName: string }[];
   private unsubscribe$ = new Subject<void>();
-  selectedProperties: any[] = [];
+  selectedProperties: string[] = [];
+  @ViewChild('list', { static: false }) list: DxListComponent;
 
   constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.description`);
@@ -29,8 +35,9 @@ export class SelectModelPropertiesComponent {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
-        let propertyUnsortedList = [...properties];
-        this.properties = propertyUnsortedList.sort();
+        this.properties = [...properties].sort().map((property) => {
+          return { id: property, name: property.split(',')[0], setName: property.split(',')[1] };
+        });
       });
   }
 
@@ -48,5 +55,9 @@ export class SelectModelPropertiesComponent {
     } else {
       this.selectedProperties = this.selectedProperties.filter((item) => item != property);
     }
+  }
+  getSearchText() {
+    let dxObject: ListOptions = this.list?.changedOptions;
+    this.searchText = dxObject?.searchValue;
   }
 }

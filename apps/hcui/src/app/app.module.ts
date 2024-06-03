@@ -338,6 +338,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -628,6 +629,7 @@ import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     ReportsComponent,
+    SharedEstimatingItemLibraryDataAccessModule
   ],
   bootstrap: [AppComponent],
 })

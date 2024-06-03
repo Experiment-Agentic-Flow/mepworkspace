@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Store } from '@ngrx/store';
-import { Observable, map, switchMap } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingsService } from '../services/drawings.service';
+import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
+import { DrawingsService } from '../services/drawings.service';
 
 /**
  * `DrawingsApiService`
@@ -18,15 +16,14 @@ import { DrawingsFacade } from '../+state/drawings.facade';
   providedIn: 'root',
 })
 export class DrawingsApiService implements DrawingsApi {
-  readonly allActiveDrawings$: Observable<Drawing[]>;
+  readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+  readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
-  ) {
-    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-  }
+  ) {}
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
     return this.estimatesApi.selectedEstimateId$.pipe(
