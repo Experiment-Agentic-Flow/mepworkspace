@@ -73,11 +73,12 @@ describe('CustomerEffects', () => {
 
         actions$ = hot('-a', { a: action });
         const response = cold('-a|', { a: moqCustomers });
-        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
+        licenseService.getCustomers = jest.fn().mockReturnValue(response);
 
         const expected = cold('--b', { b: outcome });
         expect(effects$.loadCustomers$).toBeObservable(expected);
-        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+        expect(licenseService.getCustomers).toHaveBeenCalledTimes(1);
+        expect(licenseService.getCustomers).toHaveBeenCalledWith(isEmsv4);
       });
     });
 
@@ -149,11 +150,12 @@ describe('CustomerEffects', () => {
 
         actions$ = hot('-a', { a: action });
         const response = cold('-a|', { a: moqCustomers });
-        licenseService.getCustomers = jasmine.createSpy('getCustomers').and.returnValue(response);
+        licenseService.getCustomers = jest.fn().mockReturnValue(response);
 
         const expected = cold('--b', { b: outcome });
         expect(effects$.loadCustomersToSelect$).toBeObservable(expected);
-        expect(licenseService.getCustomers).toHaveBeenCalledOnceWith(isEmsv4);
+        expect(licenseService.getCustomers).toHaveBeenCalledTimes(1);
+        expect(licenseService.getCustomers).toHaveBeenCalledWith(isEmsv4);
       });
     });
 

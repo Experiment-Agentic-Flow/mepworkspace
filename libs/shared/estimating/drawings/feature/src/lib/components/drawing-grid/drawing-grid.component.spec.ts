@@ -38,6 +38,8 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
+import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -180,6 +182,7 @@ describe('DrawingGridComponent', () => {
         DevextremeTestDoublesModule,
         MockDirective(SpinnerDirective),
         MockDirective(MEPTemplateDirective),
+        MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(AutomateSearchCategoryComponent),
       ],
 
@@ -2047,25 +2050,41 @@ describe('DrawingGridComponent', () => {
     });
   });
 
-  describe('toggleVersionDrawingModal', () => {
-    it('should show the Version Drawings modal', () => {
-      createComponent();
-      component.isVersionDrawingsModalVisible = false;
-
-      component.toggleVersionDrawingModal();
-
-      expect(component.isVersionDrawingsModalVisible).toEqual(true);
-    });
-
-    it('should NOT show the Version Drawings modal', () => {
+  describe('closeVersionDrawingsModal', () => {
+    it('should hide the Version Drawings modal', () => {
       createComponent();
       component.isVersionDrawingsModalVisible = true;
 
-      component.toggleVersionDrawingModal();
+      component.closeVersionDrawingsModal();
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
     });
   });
+
+  describe('continueToVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings modal and open the Link modal and set the selectedDrawingsForLinking to the value passed in', () => {
+      createComponent();
+      component.isVersionDrawingsModalVisible = true;
+      component.isVersionDrawingsLinkModalVisible = false;
+
+      component.continueToVersionDrawingsLinkModal([<any>{id: 'drawing-1'}]);
+
+      expect(component.isVersionDrawingsModalVisible).toEqual(false);
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
+      expect(component.selectedDrawingsForLinking).toEqual([<any>{id: 'drawing-1'}]);
+    });
+  });
+
+  describe('closeVersionDrawingsLinkModal', () => {
+    it('should hide the Version Drawings Link modal', () => {
+      createComponent();
+      component.isVersionDrawingsLinkModalVisible = true;
+
+      component.closeVersionDrawingsLinkModal();
+
+      expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
+    });
+  });  
 
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {

@@ -129,7 +129,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
               providers
                 .filter(
                   (provider) =>
-                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies
+                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
                 )
                 .map((provider) => provider.contentSearchConfig)
             )
@@ -145,7 +145,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
           return this.contentProviderFactory.contentProviders$.pipe(
             map((providers) =>
               providers
-                .filter((provider) => provider.providerKey !== Catalog.Assemblies)
+                .filter((provider) => provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary)
                 .map((provider) => provider.contentSearchConfig)
             )
           );

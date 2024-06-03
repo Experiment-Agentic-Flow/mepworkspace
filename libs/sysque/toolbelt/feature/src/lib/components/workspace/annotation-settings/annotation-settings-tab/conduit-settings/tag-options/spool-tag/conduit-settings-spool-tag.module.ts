@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ConduitSettingsSpoolTagComponent } from './conduit-settings-spool-tag.component';
@@ -12,19 +12,16 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [
-    // ConduitSettingsSpoolTagComponent
-  ],
+  declarations: [ConduitSettingsSpoolTagComponent],
   imports: [
     CommonModule,
     FormsModule,
-    // SysqueDropdownOptionsLineModule,
-    // SysqueNumberBoxOptionsLineModule,
-    // SysqueCheckBoxOptionsLineModule,
-    // SysqueLocationOptionsLineModule,
+    SysqueDropdownOptionsLineModule,
+    SysqueNumberBoxOptionsLineModule,
+    SysqueCheckBoxOptionsLineModule,
+    SysqueLocationOptionsLineModule
   ],
-  exports: [
-    // ConduitSettingsSpoolTagComponent
-  ],
+  exports: [ConduitSettingsSpoolTagComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class ConduitSettingsSpoolTagModule {}

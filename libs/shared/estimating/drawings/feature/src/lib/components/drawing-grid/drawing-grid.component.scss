@@ -1,5 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
+
+::ng-deep .version-drawings-modal {
+  .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 :host #drawings-container {
   height: calc(100vh - 52px);
   width: calc(100% - 1px); //needed to remove a scroolbar that appears when hovering over the edge of the table header
@@ -307,6 +316,20 @@
   margin-right: 10px;
 }
 
+::ng-deep .drawing-versions-dialog {
+  & .dx-popup-content {
+    padding: 0 20px;
+  }
+}
+
+::ng-deep .drawing-versions-link-dialog {
+  & .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+}
 
 :host ::ng-deep #runAIForDrawingsMenuButton {
   display: flex;

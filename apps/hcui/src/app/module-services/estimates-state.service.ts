@@ -43,6 +43,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   userId$: Observable<string>;
   trimbleConnectLicenseId$: Observable<string>;
   isProjectsLoaded$: Observable<boolean>;
+  customerForest$: Observable<string>;
   featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
@@ -93,6 +94,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     );
     this.userId$ = mepAuthenticateFacade.userId$;
     this.trimbleConnectLicenseId$ = projectsFacade.connectLicenseId$;
+    this.customerForest$ = wbsFacade.customerForestId$;
   }
 
   setProjectId(projectId: string) {
