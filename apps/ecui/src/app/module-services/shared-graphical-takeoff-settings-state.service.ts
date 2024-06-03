@@ -9,18 +9,15 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffSettingsStateService extends StateService {
-  allSymbolPoints$;
-  selectedSymbolPointIds$;
+  allSymbolPoints$: Observable<SymbolPoint[]>;
+  selectedSymbolPointIds$: Observable<string[]>;
   enableAddersElevationFeature$: Observable<boolean>;
-  enableSymbolPointsFeature$: Observable<boolean>;
-  enableCustomSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_CustomSymbolPoints)
-  );
   isEUContent$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
@@ -78,26 +75,12 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
       })
     );
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
-    this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
+    this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
-    );
     this.isEUContent$ = of(true);
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
-  }
-  public loadAllSymbolPoints() {
-    this.symbolPointsFacade.loadSymbolPoints();
-  }
-
-  public loadSelectedSymbolPointIds() {
-    this.symbolPointsFacade.loadSelectedSymbolPointIds();
-  }
-
-  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
-    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
   }
 
   public saveUserSettings(settings) {

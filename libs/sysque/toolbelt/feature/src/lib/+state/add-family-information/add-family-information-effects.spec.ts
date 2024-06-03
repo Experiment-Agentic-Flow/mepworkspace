@@ -2,45 +2,36 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
-import { FamilyInformationEffects } from './add-family-information-effects';
-import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
-import {
-  ChangeFamilyInformationDialogDimensions,
-  ChangeFamilyInformationDialogDimensionsSuccess,
-  GetAddFamilyInformationDialogType,
-  GetAddFamilyInformationDialogTypeSuccess,
-  SaveFamilyInformationInXml,
-  SaveFamilyInformationInXmlSuccess,
-  SendClosePopupAction,
-  SendClosePopupActionSuccess,
-} from './add-family-information-actions';
-import { InputData } from '../../models/family-information-model';
-import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
+import { FamilyInformationEffects } from "./add-family-information-effects";
+import { TestBed } from "@angular/core/testing";
+import { provideMockActions } from "@ngrx/effects/testing";
+import { Observable, of } from "rxjs";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { InputData } from "../../models/family-information-model";
+import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
 describe('FamilyInformationEffects', () => {
-  let actions$: Observable<any>;
-  let effects: FamilyInformationEffects;
-  const familyInformationService = <FamilyInformationService>{};
-  familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
-  familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(0));
-  familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
-  familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        FamilyInformationEffects,
-        provideMockActions(() => actions$),
-        {
-          provide: FamilyInformationService,
-          useValue: familyInformationService,
-        },
-      ],
+    let actions$: Observable<any>;
+    let effects: FamilyInformationEffects;
+    const familyInformationService = <FamilyInformationService>{};
+    familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
+    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(0));
+    familyInformationService.saveJunctionBoxFamilyInformationInXml = jest.fn(() => of('OK'));
+    familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
+    familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                FamilyInformationEffects,
+                provideMockActions(() => actions$),
+                {
+                    provide: FamilyInformationService, useValue: familyInformationService
+                }
+            ]
+        });
+        effects = TestBed.inject(FamilyInformationEffects);
     });
-    effects = TestBed.inject(FamilyInformationEffects);
-  });
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
@@ -77,15 +68,36 @@ describe('FamilyInformationEffects', () => {
     });
   });
 
-  it('should not dispatch SaveFamilyInformationInXmlSuccess action on failed SaveFamilyInformationInXml action', () => {
-    const item = {} as IFamilyInformationItem;
-    actions$ = of(SaveFamilyInformationInXml({ item: item }));
-    const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
-    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(null));
-    effects.saveFamilyInformationInXml$.subscribe((res) => {
-      expect(res).toBeUndefined();
-      expect(spy).toHaveBeenCalledTimes(1);
+    it('should not dispatch SaveFamilyInformationInXmlSuccess action on failed SaveFamilyInformationInXml action', () => {
+        const item = {} as IFamilyInformationItem;
+        actions$ = of(SaveFamilyInformationInXml({ item: item }));
+        const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
+        familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(null));
+        effects.saveFamilyInformationInXml$.subscribe((res) => {
+            expect(res).toBeUndefined();
+            expect(spy).toHaveBeenCalledTimes(1);
+        });
     });
+
+    it('should dispatch SaveJunctionBoxFamilyInformationInXmlSuccess action on successful SaveJunctionBoxFamilyInformationInXml action', () => {
+      const item = {} as IFamilyInformationItem;
+      actions$ = of(SaveJunctionBoxFamilyInformationInXml({ item: item }));
+      const spy = jest.spyOn(familyInformationService, 'saveJunctionBoxFamilyInformationInXml');
+      effects.saveJunctionBoxFamilyInformationInXml$.subscribe((res) => {
+          expect(res).toEqual(SaveJunctionBoxFamilyInformationInXmlSuccess({ response: 'OK' }));
+          expect(spy).toHaveBeenCalledTimes(1);
+      });
+  });
+
+  it('should not dispatch SaveJunctionBoxFamilyInformationInXmlSuccess action on failed SaveJunctionBoxFamilyInformationInXml action', () => {
+      const item = {} as IFamilyInformationItem;
+      actions$ = of(SaveJunctionBoxFamilyInformationInXml({ item: item }));
+      const spy = jest.spyOn(familyInformationService, 'saveJunctionBoxFamilyInformationInXml');
+      familyInformationService.saveJunctionBoxFamilyInformationInXml = jest.fn(() => of(null));
+      effects.saveJunctionBoxFamilyInformationInXml$.subscribe((res) => {
+          expect(res).toBeUndefined();
+          expect(spy).toHaveBeenCalledTimes(1);
+      });
   });
 
   it('should dispatch ChangeFamilyInformationDialogDimensionsSuccess action on successful ChangeFamilyInformationDialogDimensions action', () => {

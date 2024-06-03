@@ -2,21 +2,13 @@ import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model'
 import { createAction, props } from '@ngrx/store';
 
 export enum SymbolPointsActionTypes {
-  loadSymbolPoints = '[Symbol Points] Load Symbol Points',
-  loadSymbolPointsSuccess = '[Symbol Points] Load Symbol Points Success',
-  loadSymbolPointsFailure = '[Symbol Points] Load Symbol Points Failure',
+  loadAllSymbolPoints = '[Symbol Points] Load All Symbol Points',
+  loadAllSymbolPointsSuccess = '[Symbol Points] Load All Symbol Points Success',
+  loadAllSymbolPointsFailure = '[Symbol Points] Load All Symbol Points Failure',
 
-  loadSelectedSymbolPointIds = '[Symbol Points] Load User Selected Symbol Points',
-  loadSelectedSymbolPointIdsSuccess = '[Symbol Points] Load User Selected Symbol Points Success',
-  loadSelectedSymbolPointIdsFailure = '[Symbol Points] Load User Selected Symbol Points Failure',
-
-  loadCompanySelectedSymbolPointIds = '[Symbol Points] Load Company Selected Symbol Points',
-  loadCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Load Company Selected Symbol Points Success',
-  loadCompanySelectedSymbolPointIdsFailure = '[Symbol Points] Load Company Selected Symbol Points Failure',
-
-  loadUpdatedSymbolPointIds = '[Symbol Points] Load User Updated Symbol Points',
-  loadUpdatedSymbolPointIdsSuccess = '[Symbol Points] Load User Updated Symbol Points Success',
-  loadUpdatedSymbolPointIdsFailure = '[Symbol Points] Load User Updated Symbol Points Failure',
+  loadCompanySettings = '[Symbol Points] Load Company Settings',
+  loadCompanySettingsSuccess = '[Symbol Points] Load Company Settings Success',
+  loadCompanySettingsFailure = '[Symbol Points] Load Company Settings Failure',
 
   saveCompanySelectedSymbolPointIds = '[Symbol Points] Save Company Selected Symbol Points Ids',
   saveCompanySelectedSymbolPointIdsSuccess = '[Symbol Points] Save Company Selected Symbol Points Ids Success',
@@ -27,50 +19,27 @@ export enum SymbolPointsActionTypes {
   createCustomCompanySymbolPointFailure = '[Symbol Points] Create Custom Company Symbol Point Failure',
 }
 
-export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadSymbolPoints);
+export const loadSymbolPoints = createAction(SymbolPointsActionTypes.loadAllSymbolPoints);
 
 export const loadSymbolPointsSuccess = createAction(
-  SymbolPointsActionTypes.loadSymbolPointsSuccess,
+  SymbolPointsActionTypes.loadAllSymbolPointsSuccess,
   props<{ payload: SymbolPoint[] }>()
 );
 
-export const loadSymbolPointsFailure = createAction(SymbolPointsActionTypes.loadSymbolPointsFailure);
-
-export const loadSelectedSymbolPointIds = createAction(SymbolPointsActionTypes.loadSelectedSymbolPointIds);
-
-export const loadSelectedSymbolPointIdsSuccess = createAction(
-  SymbolPointsActionTypes.loadSelectedSymbolPointIdsSuccess,
-  props<{ payload: string[] }>()
-);
-
-export const loadSelectedSymbolPointIdsFailure = createAction(
-  SymbolPointsActionTypes.loadSelectedSymbolPointIdsFailure
-);
+export const loadSymbolPointsFailure = createAction(SymbolPointsActionTypes.loadAllSymbolPointsFailure);
 
 export const loadCompanySelectedSymbolPointIds = createAction(
-  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIds
+  SymbolPointsActionTypes.loadCompanySettings
 );
 
 export const loadCompanySelectedSymbolPointIdsSuccess = createAction(
-  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIdsSuccess,
+  SymbolPointsActionTypes.loadCompanySettingsSuccess,
   props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
 );
 
 export const loadCompanySelectedSymbolPointIdsFailure = createAction(
-  SymbolPointsActionTypes.loadCompanySelectedSymbolPointIdsFailure
+  SymbolPointsActionTypes.loadCompanySettingsFailure
 );
-
-export const loadUpdatedSymbolPointIds = createAction(
-  SymbolPointsActionTypes.loadUpdatedSymbolPointIds,
-  props<{ payload: string[] }>()
-);
-
-export const loadUpdatedSymbolPointIdsSuccess = createAction(
-  SymbolPointsActionTypes.loadUpdatedSymbolPointIdsSuccess,
-  props<{ payload: string[] }>()
-);
-
-export const loadUpdatedSymbolPointIdsFailure = createAction(SymbolPointsActionTypes.loadUpdatedSymbolPointIdsFailure);
 
 export const saveCompanySelectedSymbolPointIds = createAction(
   SymbolPointsActionTypes.saveCompanySelectedSymbolPointIds,
