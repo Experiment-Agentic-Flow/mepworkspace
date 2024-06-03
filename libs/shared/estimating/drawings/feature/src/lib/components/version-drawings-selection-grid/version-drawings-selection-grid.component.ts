@@ -38,8 +38,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.dataSource = this.drawings;
-    this.gridOptions.editing.allowUpdating = false;
-    this.gridOptions.height = '100%';
+    this.gridOptions.editing.allowUpdating = false;   
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.selection.mode = 'single';
@@ -50,8 +49,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = []; 
     this.gridOptions.searchPanel = {
-      visible: true,
-      width: 350,
+      visible: true,      
       placeholder: this.translocoService.translate('drawingsFeature.batchDrawingVersioning.searchPlaceholder'),
     };
   }
