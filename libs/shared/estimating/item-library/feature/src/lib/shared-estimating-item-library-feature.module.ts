@@ -32,9 +32,10 @@ export const itemLibraryRoutes: Route[] = [
     DxFileUploaderModule,
     DxProgressBarModule,
     DxTooltipModule,
+    ItemLibraryToolbarComponent
   ],
-  declarations: [ItemLibraryContainerComponent, ImportItemsComponent, ItemLibraryToolbarComponent],
-  exports: [ItemLibraryContainerComponent, ImportItemsComponent, ItemLibraryToolbarComponent],
+  declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
+  exports: [ItemLibraryContainerComponent, ImportItemsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
