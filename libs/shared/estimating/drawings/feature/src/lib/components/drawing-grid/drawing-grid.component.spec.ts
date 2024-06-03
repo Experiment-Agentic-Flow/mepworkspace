@@ -31,6 +31,7 @@ import { AddDrawingsWithoutConnectComponent } from '../add-drawings-without-conn
 import { AddDrawingsComponent } from '../add-drawings/add-drawings.component';
 import { AutomateSearchCategoryComponent } from '../automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from '../connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
+import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import {
   AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS,
@@ -38,8 +39,6 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
-import { AddDrawingsMode, DrawingGridComponent, GridRowDrawing } from './drawing-grid.component';
-import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -2067,11 +2066,11 @@ describe('DrawingGridComponent', () => {
       component.isVersionDrawingsModalVisible = true;
       component.isVersionDrawingsLinkModalVisible = false;
 
-      component.continueToVersionDrawingsLinkModal([<any>{id: 'drawing-1'}]);
+      component.continueToVersionDrawingsLinkModal([<any>{ id: 'drawing-1' }]);
 
       expect(component.isVersionDrawingsModalVisible).toEqual(false);
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(true);
-      expect(component.selectedDrawingsForLinking).toEqual([<any>{id: 'drawing-1'}]);
+      expect(component.selectedDrawingsForLinking).toEqual([<any>{ id: 'drawing-1' }]);
     });
   });
 
@@ -2084,7 +2083,7 @@ describe('DrawingGridComponent', () => {
 
       expect(component.isVersionDrawingsLinkModalVisible).toEqual(false);
     });
-  });  
+  });
 
   describe('estimateHasProjectId', () => {
     it('should be true when estimate has projectId', () => {

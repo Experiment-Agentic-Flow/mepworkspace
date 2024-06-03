@@ -3,11 +3,11 @@ import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devex
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockModule } from 'ng-mocks';
-import { AIDetectionCellTemplateComponent } from './ai-detection-cell-template.component';
+import { AIDetectionsCellTemplateComponent } from './ai-detections-cell-template.component';
 
-describe('AIDetectionCellTemplateComponent', () => {
-  let component: AIDetectionCellTemplateComponent;
-  let fixture: ComponentFixture<AIDetectionCellTemplateComponent>;
+describe('AIDetectionsCellTemplateComponent', () => {
+  let component: AIDetectionsCellTemplateComponent;
+  let fixture: ComponentFixture<AIDetectionsCellTemplateComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -23,10 +23,10 @@ describe('AIDetectionCellTemplateComponent', () => {
         MockModule(AngularSvgIconModule.forRoot()),
       ],
 
-      declarations: [AIDetectionCellTemplateComponent, DxTemplateTestDoubleDirective],
+      declarations: [AIDetectionsCellTemplateComponent, DxTemplateTestDoubleDirective],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AIDetectionCellTemplateComponent);
+    fixture = TestBed.createComponent(AIDetectionsCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
