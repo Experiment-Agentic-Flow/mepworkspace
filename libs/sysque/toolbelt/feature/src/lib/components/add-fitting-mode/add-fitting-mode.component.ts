@@ -40,6 +40,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   public alertType = AlertType.Warning;
   public fittingTreeView: FittingTreeViewComponent;
   public subscription: Subscription;
+  public componentTitle = '';
 
   @Input() isManageMode: boolean = false;
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();

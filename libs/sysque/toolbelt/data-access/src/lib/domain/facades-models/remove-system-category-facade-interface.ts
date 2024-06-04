@@ -3,7 +3,8 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { SysqueElectricalState, SystemOptionsReturnCodes } from '@hcworkspace/sysque/toolbelt/feature';
+import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
+import { SystemOptionsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
 
 export interface IRemoveSystemCategoryFacade {
