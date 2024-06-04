@@ -2,21 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { SelectCategoryComponent } from './select-category.component';
+import { SysqueSelectBoxModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-select-box';
 
 @NgModule({
-  declarations: [
-    // SelectCategoryComponent
-  ],
-  imports: [
-    CommonModule,
-    FormsModule
-  ],
-  exports: [
-    // SelectCategoryComponent
-  ]
+  declarations: [SelectCategoryComponent],
+  imports: [CommonModule, SysqueSelectBoxModule],
+  exports: [SelectCategoryComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SelectCategoryModule { }
+export class SelectCategoryModule {}

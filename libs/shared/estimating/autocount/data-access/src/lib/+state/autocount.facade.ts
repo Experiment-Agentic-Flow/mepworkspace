@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import {
-  AutocountContextType,
   Count,
   MatchSelection,
   PatternSearchArea,
@@ -37,6 +36,8 @@ export class AutocountFacade {
   selectedSearch$ = this.store.select(AutocountSelectors.getSelectedSearch);
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
+  pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
+  doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
   reviewOnDrawing$ = this.actions$.pipe(ofType(AutocountActions.reviewOnDrawing));
@@ -142,5 +143,13 @@ export class AutocountFacade {
 
   reviewSymbolsInGrid() {
     this.store.dispatch(AutocountActions.reviewSymbolsInGrid());
+  }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string) {
+    this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
+  }
+
+  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
+    this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }
 }

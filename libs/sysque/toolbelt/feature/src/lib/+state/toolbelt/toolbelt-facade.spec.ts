@@ -21,7 +21,6 @@ import { RotateElementDirection } from '../../models/rotate-element-direction';
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
   let store: MockStore<ToolBeltState>;
-  let receiveMessageHandlerMock: any;
   let backendService: BackendService;
   let actions$: Observable<any>;
   let localStorageService: LocalStorageService;
@@ -59,9 +58,6 @@ describe('ToolbeltFacade', () => {
       messageHandler: { sendRequest: jest.fn() }
     } as unknown as BackendService;
 
-    receiveMessageHandlerMock = {
-      registerController: jest.fn(),
-    };
     localStorage.getStorage = jest.fn().mockReturnValue('test');
 
     TestBed.configureTestingModule({
@@ -77,7 +73,7 @@ describe('ToolbeltFacade', () => {
       ],
     });
     store = TestBed.inject(MockStore);
-    facade = new ToolbeltFacade(receiveMessageHandlerMock, store, backendService, localStorageService);
+    facade = new ToolbeltFacade(store, backendService, localStorageService);
 
     state = {
       accordionGroups: [],

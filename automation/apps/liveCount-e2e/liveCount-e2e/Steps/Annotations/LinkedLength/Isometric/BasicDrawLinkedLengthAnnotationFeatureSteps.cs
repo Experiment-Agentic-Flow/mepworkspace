@@ -1,10 +1,10 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
-using liveCount_e2e.TestData.DrawingData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -59,6 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffIsometricHelper _graphicalTakeoffIsometricHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private JobsHelper _jobsHelper;
 
     #endregion Private Variables
@@ -73,7 +74,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffIsometricHelper graphicalTakeoffIsometricHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-     JobsHelper jobsHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+    JobsHelper jobsHelper,
      LC_AssertHelper assertHelper
      )
     {
@@ -84,6 +86,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffIsometricHelper = graphicalTakeoffIsometricHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _jobsHelper = jobsHelper;
       _expectedLinkState = common[13];
       _defaultStyleData = common[15];
@@ -123,7 +126,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
       _expectedIsometricData = _expectedImperialData;
 
       _jobsHelper.CreateIsometricJob();
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawBasicLinkedIsometricLength();
     }
 

@@ -2,16 +2,17 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { Observable } from 'rxjs';
 import {
   IRemoveSystemCategoryFacade,
-  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN
+  REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'sysque-remove-system-category',
@@ -19,16 +20,29 @@ import { GlobalConstants } from '../constants/global-constants';
   styleUrls: ['./remove-system-category.component.scss'],
 })
 export class RemoveSystemCategoryComponent {
-  @Input() data: RemoveSystem;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: RemoveSystem = {
+    msgSystemName: ''
+  };
+  public componentTitle = '';
   result: Observable<SystemOptionsReturnCodes>;
   systemState: SysqueElectricalState;
   windowType = '';
 
-  constructor(@Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade) {}
+  constructor(
+    @Inject(REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN) private removeSystemFacade: IRemoveSystemCategoryFacade,
+    private route: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
+    this.route.data.subscribe((data)=>{
+      if(data.isSystemOperation){
+        this.componentTitle = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
+      }
+      else if(!data.isSystemOperation){
+        this.componentTitle = GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG;
+      }
+    });
     this.windowType = this.componentTitle.includes(GlobalConstants.System)
       ? GlobalConstants.System
       : GlobalConstants.Category;

@@ -31,7 +31,7 @@ namespace MEP.automation.documentManager.Helper
       _documentManagerPage.UploadModel(modelFileName, modelFileExtension);
       _documentManagerPage.IsUploadCompleteTextDisplayed();
       _webDriverManager.WebDriver.SwitchTo().DefaultContent();
-      Thread.Sleep(30000);
+      Thread.Sleep(70000);
     }
 
     public void UploadDrawingToDocumentManager(string drawingName)
