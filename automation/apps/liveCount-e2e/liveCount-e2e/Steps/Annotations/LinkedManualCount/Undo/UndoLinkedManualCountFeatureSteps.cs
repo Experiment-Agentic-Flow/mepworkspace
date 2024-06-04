@@ -1,6 +1,7 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.ManualCountData;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
@@ -44,22 +45,22 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
 
     #region Private Variables
 
-    private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
     public UndoLinkedManualCountFeatureSteps
     (
-      CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
     )
     {
-      _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
     }
 
     [Then(@"the estimator validates the linked manual count with undo performed via the Annotation Properties Side Panel")]
@@ -84,7 +85,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
         xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
     }
   }
