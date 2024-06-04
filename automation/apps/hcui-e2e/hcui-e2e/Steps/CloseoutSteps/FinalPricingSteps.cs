@@ -2,8 +2,6 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
-using MEP.automation.core.Helpers;
-using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -15,21 +13,14 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class FinalPricingSteps
   {
     private CommonHelper _commonHelper;
-    private CloseoutPage _closeoutPage; 
     private FinalPricingPage _finalPricingPage;
     private FinalPricingHelper _finalPricingHelper;
-    private ProjectHelper _projectHelper;
-    private WaitHelper _waitHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
     private int index = 1;
-
-    public FinalPricingSteps(FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, ProjectHelper projectHelper, WaitHelper waitHelper, CloseoutPage closeoutPage, CommonHelper commonHelper)
+    public FinalPricingSteps(FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CommonHelper commonHelper)
     {
       _finalPricingPage = finalPricingPage;
       _finalPricingHelper = finalPricingHelper;
-      _projectHelper = projectHelper;
-      _closeoutPage = closeoutPage;
-      _waitHelper = waitHelper;
       _commonHelper = commonHelper;
     }
 
