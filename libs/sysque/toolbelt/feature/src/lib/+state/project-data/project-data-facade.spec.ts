@@ -33,6 +33,7 @@ import { ProjectParameterDataItems } from '../../models/add-project-parameter-it
 import { ParamCategory } from '../../models/add-project-parameter-category';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
   let store: MockStore<ProjectDataState>;
@@ -49,6 +50,7 @@ describe('ProjectDataFacade', () => {
     importExcelClick: jest.fn(),
     changeDialogDimensions: jest.fn(),
     onModifyMenuItemClick: jest.fn(),
+    addProjectParameter: jest.fn(),
     messageHandler: {
       sendRequest: jest.fn(),
     },
@@ -335,5 +337,21 @@ describe('ProjectDataFacade', () => {
 
     expect(result).toEqual(mockResponse);
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_ITEM);
+  });
+
+  it('should call addProjectParameter method of projectDataService', () => {
+    const addProjectParameterInfo: AddProjectParameterInfo = {
+      name: '',
+      categorySet: '',
+      parameterCategory: '',
+      parameterGroup: '',
+      grouping: '',
+      isShared: false
+    };
+    jest.spyOn(projectDataServiceMock, 'addProjectParameter');
+  
+    facade.addProjectParameter(addProjectParameterInfo);
+  
+    expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(addProjectParameterInfo);
   });
 });
