@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.LinkedLength.BasicDraw;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -22,27 +21,17 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
   internal class AddersLinkedLengthFeatureSteps
   {
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-
     private CanvasSetupHelper _canvasSetupHelper;
-
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
-
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
-
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
-
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
     private UserSettingsHelper _userSettingsHelper;
-
     private WaitHelper _waitHelper;
-
     private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-
     private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-
     private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
 
     //Coordinate Data
@@ -55,6 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+    GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
     HeaderPage headerpage,
     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
     UserSettingsHelper userSettingsHelper,
@@ -66,6 +56,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _userSettingsHelper = userSettingsHelper;
@@ -244,7 +235,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("adders");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawLinked3SegmentLengthWithVerticalContextMenu("adders", adderValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
@@ -274,7 +265,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.VerticalTakeoff
       _userSettingsHelper.UserSettingsSelectVerticalLength("adders");
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawLinked3SegmentLengthWithVerticalShortCutKey(adderValue, xyCoords, xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

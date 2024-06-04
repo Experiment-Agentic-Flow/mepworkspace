@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component } from '@angular/core';
 
 @Component({
@@ -5,8 +9,4 @@ import { Component } from '@angular/core';
   templateUrl: './no-access.html',
   styleUrls: ['./no-access.scss'],
 })
-export class NoAccessComponent {
-
-  
-  
-}
+export class NoAccessComponent {}

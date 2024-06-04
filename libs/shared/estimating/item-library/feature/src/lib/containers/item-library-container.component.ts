@@ -4,6 +4,8 @@ import { take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -14,10 +16,12 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
   isImportItemsPopupVisible = false;
+  activeToolbarItem: ItemLibraryToolbarOptions;
 
   constructor(
     private stateService: StateService,
-    private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition
+    private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
+    private importItemsFacade: ImportItemsFacade
   ) {
     this.stateService.featureMigrateLegacyItems$.pipe(take(1)).subscribe((featureMigrateLegacyItems) => {
       this.contentListOptions = createContentListOptions({
@@ -31,6 +35,12 @@ export class ItemLibraryContainerComponent {
         },
       });
     });
+
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
+    });
   }
 
   canDeactivate() {
@@ -43,5 +53,14 @@ export class ItemLibraryContainerComponent {
 
   closePopup() {
     this.isImportItemsPopupVisible = false;
+    this.importItemsFacade.fileImportCancelled();
+  }
+
+  onActiveToolbarItemChange(toolbarItem: ItemLibraryToolbarOptions) {
+    this.activeToolbarItem = toolbarItem;
+  }
+
+  get toolbarOptions() {
+    return ItemLibraryToolbarOptions;
   }
 }
