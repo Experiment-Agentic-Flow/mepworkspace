@@ -140,9 +140,9 @@ export enum PdSelectorAction {
   NoAction,
   Initialization,
   ShowMore,
-  ModifyCategoryFilter,
   ModifyManufacturerFilter,
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
+  ModifyCategoryFilter
 }
