@@ -42,6 +42,9 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   action: PdSelectorAction;
   PdSelectorAction = PdSelectorAction;
 
+  categoryFilterOpts: FilterOptions<string> | undefined;
+  selectedCategoryOpts: Array<string> | undefined;
+
   manufacturerFilterOpts: FilterOptions<string> | undefined;
   selectedManufacturerOpts: Array<string> | undefined;
 
@@ -85,6 +88,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
         switch (this.action) {
           case PdSelectorAction.Initialization:
+          case PdSelectorAction.ModifyCategoryFilter:  
           case PdSelectorAction.ModifyManufacturerFilter:
           case PdSelectorAction.ModifyFamilyFilter:
           case PdSelectorAction.ModifyTypeFilter:
@@ -135,6 +139,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   updateFilters(getFilteredResponse: GetFilteredResponse): void {
+    this.categoryFilterOpts = this.updateFilter(this.selectedCategoryOpts, getFilteredResponse.options.categories);
     this.manufacturerFilterOpts = this.updateFilter(this.selectedManufacturerOpts, getFilteredResponse.options.manufacturers);
     this.familyFilterOpts = this.updateFilter(this.selectedFamilyOpts, getFilteredResponse.options.families);
     this.typeFilterOpts = this.updateFilter(this.selectedTypeOpts, getFilteredResponse.options.types);
@@ -186,6 +191,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       regulation: Regulation.UkAmendment2,
       pageIndex: this.lastAddedPage! + 1,
       pageSize: 100,
+      categories: this.selectedCategoryOpts,
       manufacturers: this.selectedManufacturerOpts,
       families: this.selectedFamilyOpts,
       types: this.selectedTypeOpts,
@@ -200,6 +206,9 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.lastAddedPage = 0;
 
     switch (this.action) {
+      case PdSelectorAction.ModifyCategoryFilter:
+      this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
+      break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.onManufacturerFilterUpdated(filterOpts);
         break;
@@ -220,6 +229,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       regulation: Regulation.UkAmendment2,
       pageIndex: this.lastAddedPage,
       pageSize: 100,
+      categories: this.selectedCategoryOpts,
       manufacturers: this.selectedManufacturerOpts,
       families: this.selectedFamilyOpts,
       types: this.selectedTypeOpts,
