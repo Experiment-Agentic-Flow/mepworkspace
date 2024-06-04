@@ -13,7 +13,7 @@ namespace hcui_e2e.Pages.WBS
 
     #region By locators
 
-    private By _byAddWbsIcon = By.CssSelector("button[id='Work Breakdown'] i[class='ticons ticons-add_circle_outline']");
+    private By _byAddWbsIcon = By.CssSelector("button[id='Area'] i[class='ticons ticons-add_circle_outline']");
     private By _byCloseManageWbsPanel = By.Id("closePanel");
     private By _byDeleteWbsIcon = By.Id("deleteButton");
     private By _byEmptyAddWbsTag = By.CssSelector(".ticons.ticons-add_circle_outline");
