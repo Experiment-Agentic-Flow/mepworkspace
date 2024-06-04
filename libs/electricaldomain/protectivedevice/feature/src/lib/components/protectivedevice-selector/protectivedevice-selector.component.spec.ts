@@ -61,6 +61,11 @@ describe('ProtectivedeviceSelectorComponent', () => {
       totalItems: 0,
       items: [],
       options: {
+        categories: [
+          "1st category option",
+          "2nd category option",
+          "3rd category option"
+        ],
         manufacturers: [
           "1st manufacturer option",
           "2nd manufacturer option",

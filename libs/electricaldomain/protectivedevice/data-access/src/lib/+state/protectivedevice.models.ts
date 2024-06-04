@@ -19,6 +19,9 @@ export interface GetFilteredRequest {
   // The amount of devices that are displayed on one page.
   pageSize: number;
 
+  // The categories that are included for the filtering process.
+  categories: Array<string> | null | undefined;
+
   // The manufacturers that are included for the filtering process.
   manufacturers: Array<string> | null | undefined;
 
@@ -67,6 +70,9 @@ export interface DeviceData {
   // Id.
   id: DeviceDataId | null;
 
+  // Category.
+  category: string | null;
+
   // Manufacturer.
   manufacturer: string | null;
 
@@ -100,6 +106,9 @@ export interface DeviceDataId {
 
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
+  // The categories options. 
+  categories: Array<string>;
+
   // The manufacturers options. 
   manufacturers: Array<string>;
 
@@ -131,6 +140,7 @@ export enum PdSelectorAction {
   NoAction,
   Initialization,
   ShowMore,
+  ModifyCategoryFilter,
   ModifyManufacturerFilter,
   ModifyFamilyFilter,
   ModifyTypeFilter,
