@@ -1,0 +1,24 @@
+<ng-container *transloco="let t; read: 'drawingsFeature'">
+  <div class="description-label">{{ t('runAIOnDrawings.chooseWhichAIProcesses') }}</div>
+  <div *ngFor="let category of AICategories">
+    <label class="category-item-label">
+      <input
+        class="category-item-selector"
+        type="checkbox"
+        [(ngModel)]="category.checked"
+        (change)="categorySelectionChanged()"
+      />
+      {{ category.name }}
+    </label>
+  </div>
+  <div class="buttons-section">
+    <button class="theme-button-secondary btn-secondary" (click)="onCancel()">{{ t('cancel') }}</button>
+    <button
+      class="theme-button-primary btn-primary"
+      [disabled]="!areCheckedCategories"
+      (click)="runAIForSelectedDrawings()"
+    >
+      {{ t('runAIOnDrawings.runAIProcesses') }}
+    </button>
+  </div>
+</ng-container>

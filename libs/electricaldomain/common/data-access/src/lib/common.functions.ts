@@ -47,13 +47,13 @@ export const isNumberValid = (value: number, numberOptions: NumberOptions, ignor
     return false;
   }
 
-  if (ignoreDecimalPlaces) {
-    return true
-  }
-
   // Checks if the number must be an integer
   if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
     return false;
+  }
+
+  if (ignoreDecimalPlaces) {
+    return true
   }
 
   if (numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces) {
