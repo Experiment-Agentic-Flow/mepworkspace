@@ -21,11 +21,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -50,21 +50,21 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     (
     CanvasAnnotationHelper canvasAnnotationHelper,
     CanvasContextMenuHelper canvasContextMenuHelper,
-    CanvasSetupHelper canvasSetupHelper,
     CanvasToasterPage canvasToasterpage,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+    GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
     WaitHelper WaitHelper
     )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasSetupHelper = canvasSetupHelper;
       _canvasToasterPage = canvasToasterpage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = WaitHelper;
     }
 
@@ -234,7 +234,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("large");
@@ -258,7 +258,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
         //end xy
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsLength);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
@@ -282,7 +282,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
         //end xy
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsLength);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("large");
@@ -307,7 +307,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
