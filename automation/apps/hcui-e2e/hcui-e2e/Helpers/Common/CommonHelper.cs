@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
@@ -5,7 +6,9 @@ using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Helpers.Takeoff.WBS;
+using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
@@ -57,6 +60,9 @@ namespace hcui_e2e.Helpers.Common
     private FavoritesHelper _favoritesHelper;
     private FavoritesListsPage _favoritesListsPage;
     private GraphicalTakeOffHelper.GraphicalTakeOffHelper _graphicalTakeOffHelper;
+    private GeneralExpensesPage _generalExpensesPage;
+    private GeneralExpensesHelper _generalExpensesHelper;
+    private RentalEquipmentPage _rentalEquipmentPage;
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -91,6 +97,8 @@ namespace hcui_e2e.Helpers.Common
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int listIndex = 0;
+    private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
+
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -102,6 +110,9 @@ namespace hcui_e2e.Helpers.Common
       EstimateItemsHelper estimateItemsHelper, WBSHelper wbsHelper,
       FavoritesListsPage favoritesListsPage,
       GraphicalTakeOffHelper.GraphicalTakeOffHelper graphicalTakeOffHelper,
+      GeneralExpensesPage generalExpensesPage,
+      GeneralExpensesHelper generalExpensesHelper,
+      RentalEquipmentPage rentalEquipmentPage,
       ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       FavoritesListsPage NewFavoritesListsPage,
@@ -126,6 +137,8 @@ namespace hcui_e2e.Helpers.Common
       _favoritesHelper = favoritesHelper;
       _favoritesListsPage = favoritesListsPage;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
+      _generalExpensesPage = generalExpensesPage;
+      _generalExpensesHelper = generalExpensesHelper;
       _hcuiDrawingHelper = hcuiDrawingHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _lcuiDrawingHelper = lcuiDrawingsHelper;
@@ -134,6 +147,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage = navigationMenuPage;
       _newFavoritesListsPage = NewFavoritesListsPage;
       _projectHelper = projectHelper;
+      _rentalEquipmentPage = rentalEquipmentPage;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
@@ -1098,6 +1112,23 @@ namespace hcui_e2e.Helpers.Common
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
       _navigationMenuPage.ClickCloseoutLink();
+    }
+
+    public void CommonStepsToTakeoffCustomItemAndAddGeneralExpenseAndNavigateToFinalPricing()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickGeneralExpensesLink();
+      _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
+      _generalExpensesPage.ClickAddGeneralExpensesButton();
+      _generalExpensesHelper.AddANewGeneralExpenses(closeoutDataList[0]);
+      _waitHelper.PowerNap("small");
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+
     }
     public string GenerateRandomValue()
     {
