@@ -220,25 +220,30 @@ export class AssemblyLibrarySearchService {
 
   convertContentListItemToAssemblyComponent(contentListItem: ContentListItem, item: LengthCountAssemblyComponent): LengthCountAssemblyComponent {
     return {
-      ...item,
-      calculationType: "Count",
+      ...item, 
+      sourceId: item.sourceId,
+      componentId: item.sourceId,
+      calculationType: item.calculationType, 
+      frequency:item.frequency, 
+      quantity: item.quantity,
       //TODO: this will be used for get correct calculation type after the support for length/count will be enable 
       //contentListItem.itemProps.measureType.toLowerCase() === ItemMeasureType.Count.toLowerCase() ? ItemMeasureType.Count : ItemMeasureType.Length,
       productName: contentListItem.description,
+      productClass: contentListItem.itemProps.itemType,
       componentName: contentListItem.itemProps.size,
-      quantity: contentListItem.itemProps.laborQuantity,
       catalogNumber: contentListItem.itemProps.catalogNumber,
       manufacturerName: contentListItem.itemProps.manufacturer,
       material: contentListItem.itemProps.material,
       pricing:
-      {
+      <any>{
         list: Number(contentListItem.itemProps.unitPrice),
-        uom: contentListItem.itemProps.priceQuantity,
+        uomQuantity: contentListItem.itemProps.priceQuantity,
       },
       labor:
-      {
+      <any>{
         value: contentListItem.itemProps.laborHours,
-        uom: contentListItem.itemProps.laborQuantity
+        uomQuantity: contentListItem.itemProps.laborQuantity,
+        laborValues: contentListItem.itemProps.laborValues,
       },
       catalog: this.ITEM_LIBRARY_PROVIDER_KEY,
     }
