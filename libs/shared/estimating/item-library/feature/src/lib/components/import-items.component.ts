@@ -27,8 +27,6 @@ export class ImportItemsComponent {
   }
 
   cancelImport() {
-    this.importItemFacade.fileImportCancelled();
-
     this.popupClosed.emit();
   }
 
