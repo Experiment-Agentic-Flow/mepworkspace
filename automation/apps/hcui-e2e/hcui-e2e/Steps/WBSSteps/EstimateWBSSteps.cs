@@ -23,7 +23,7 @@ namespace hcui_e2e.Steps.WBSSteps
   public class EstimateWBSSteps
   {
     private CommonHelper _commonHelper;
-    private WBSHelperNew _wbsHelperNew;
+    private EstimateWBSHelper _estimateWbsHelper;
     private WBSPage _wbsPage;
     private AuditTrailPage _auditTrailPage;
     private EstimateItemsHelper _estimateItemsHelper;
@@ -37,10 +37,10 @@ namespace hcui_e2e.Steps.WBSSteps
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
     string takeoffItemWithWbsTag;
-    public EstimateWBSSteps(CommonHelper commonHelper, WBSHelperNew wbsHelperNew, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
+    public EstimateWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
     {
       _commonHelper = commonHelper;
-      _wbsHelperNew = wbsHelperNew;
+      _estimateWbsHelper = estimateWbsHelper;
       _wbsPage = wbsPage;
       _auditTrailPage = auditTrailPage;
       _estimateItemsHelper = estimateItemsHelper;
@@ -62,14 +62,14 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator adds new estimate level wbs tag")]
     public void WhenTheEstimatorAddsNewEstimateLevelWbsTag()
     {
-      _wbsHelperNew.AddWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.WorkBreakdown);
     }
     [Then(@"estimate level wbs tag should be added in the grid")]
     public void ThenEstimateLevelWbsTagShouldBeAddedInTheGrid()
     {
       bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
       Assert.True(value);
-      _wbsHelperNew.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
       _projectHelper.DeleteAllProjects();
     }
     [Given(@"the estimator navigates to estimate level wbs and adds new tag")]
@@ -81,7 +81,7 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator deletes estimate level wbs tag")]
     public void WhenTheEstimatorDeletesEstimateLevelWbsTag()
     {
-      _wbsHelperNew.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
     }
 
     [Then(@"estimate level wbs tag should be deleted from the grid")]
@@ -95,7 +95,7 @@ namespace hcui_e2e.Steps.WBSSteps
     public void WhenTheEstimatorTakeoffAnItemWithEstimateLevelWbs()
     {
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
-      _wbsHelperNew.AddWBSTag(takeoffItemWithWbsTag);
+      _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag);
       _navigationMenuPage.ClickTakeoffLink();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
@@ -109,7 +109,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
       _wbsPage.ClickCategory();
-      _wbsHelperNew.DeleteWBSTag(takeoffItemWithWbsTag);
+      _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
     }
   }

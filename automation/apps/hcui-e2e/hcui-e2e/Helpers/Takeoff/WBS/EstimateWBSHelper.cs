@@ -3,12 +3,12 @@ using MEP.automation.core.Helpers;
 
 namespace hcui_e2e.Helpers.Takeoff.WBS
 {
-  public class WBSHelperNew
+  public class EstimateWBSHelper
   {
     private WBSPage _wbsPage;
     private WaitHelper _waitHelper;
 
-    public WBSHelperNew(WBSPage wbsPage,WaitHelper waitHelper)
+    public EstimateWBSHelper(WBSPage wbsPage,WaitHelper waitHelper)
     {
       _wbsPage = wbsPage;
       _waitHelper= waitHelper;
