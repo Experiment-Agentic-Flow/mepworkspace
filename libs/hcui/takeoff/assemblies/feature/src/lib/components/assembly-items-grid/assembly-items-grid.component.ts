@@ -298,7 +298,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     return isDisabled;
   }
 
-  onSaving(e: { cancel: boolean; changes: { key: {assemblyItemId: string }; data: Partial<AssemblyItem>}[]}) {
+  onSaving(e: { cancel: boolean; changes: { key: { assemblyItemId: string }; data: Partial<AssemblyItem> }[] }) {
     const change = e.changes[0];
     if (change) {
       const changeKeys = Object.keys(change.data);
@@ -309,8 +309,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
       } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
         this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
-      } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) { //New column used only with CT_AssemblyItemsEnhancements
-        this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
+      } else if (this.featureAssemblyItemsEnhancements) { //New property used only with CT_AssemblyItemsEnhancements
+        if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) { 
+          this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
+        }
       }
     }
   }
