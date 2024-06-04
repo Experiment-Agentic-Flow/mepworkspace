@@ -1,0 +1,33 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CableSheathedCpcComponent } from './cable-sheathed-cpc.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { of } from 'rxjs';
+
+describe('CableSheathedCpcComponent', () => {
+  let component: CableSheathedCpcComponent;
+  let fixture: ComponentFixture<CableSheathedCpcComponent>;
+  let sheathCpc : GenericCpcConductor = { isUsed : true };
+  let sheathCpcOpts : GenericCpcConductorOptions = { isUsed: {available: true, notAvailableReason: ""}, }
+	let cableFacade: Partial<CableFacade> = {
+    sheathedCpc$: of(sheathCpc),
+    sheathedCpcOpts$: of(sheathCpcOpts)
+  }											  
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CableSheathedCpcComponent,
+        TranslocoTestingModule.forRoot({langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }})
+      ],
+      providers: [{provide: CableFacade, useValue: cableFacade}]
+    });
+    fixture = TestBed.createComponent(CableSheathedCpcComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
