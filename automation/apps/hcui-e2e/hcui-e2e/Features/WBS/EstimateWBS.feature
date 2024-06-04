@@ -2,7 +2,7 @@ Feature: EstimateWBS
 
 Tests to verify Estimate WBS
 
-Scenario:Add Tag to Company WBS
+Scenario:Add Tag to Estimate WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
   When the estimator navigates to estimate level wbs
@@ -13,7 +13,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario:Delete Tag from Company WBS
+Scenario:Delete Tag from Estimate WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
   And the estimator navigates to estimate level wbs and adds new tag
@@ -24,7 +24,7 @@ Examples:
   | regionIndustry |
   | USElec         |
 
-Scenario:Takeoff an item with added WBS
+Scenario:Takeoff an item with added Estimate WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator has created an estimate in a project
   When the estimator takeoff an item with estimate level wbs
