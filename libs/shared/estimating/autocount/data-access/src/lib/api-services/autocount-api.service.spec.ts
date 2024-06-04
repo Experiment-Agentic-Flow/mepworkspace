@@ -52,4 +52,29 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
     });
   });
+
+  describe('toggleAddingMissedSymbols', () => {
+    it('should call toggleAddingMissedSymbols on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+
+      spyOn(autocountFacade, 'toggleAddingMissedSymbols');
+
+      api.toggleAddingMissedSymbols();
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+    });
+  });
+
+  describe('pendingMissedSymbolsChanged', () => {
+    it('should call pendingMissedSymbolsChanged on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const missedSymbolsPatternCoords = [{ x: 1, y: 2 }];
+
+      spyOn(autocountFacade, 'pendingMissedSymbolsChanged');
+
+      api.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
+
+      expect(autocountFacade.pendingMissedSymbolsChanged).toHaveBeenCalledWith(missedSymbolsPatternCoords);
+    });
+  });
 });
