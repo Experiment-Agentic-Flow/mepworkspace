@@ -29,7 +29,7 @@
       <mep-version-drawings
         [drawings]="drawings"
         (close)="closeVersionDrawingsModal()"
-        (continueToLink)="continueToVersionDrawingsLinkModal()"
+        (continueToLink)="continueToVersionDrawingsLinkModal($event)"
       ></mep-version-drawings>
     </dx-popup>
   </div>
@@ -41,7 +41,9 @@
       [visible]="isVersionDrawingsLinkModalVisible"
       width="calc(100% - 32px)"
       maxWidth="1600px"
-      height="auto"
+      height="80%"
+      width="80%"
+      minWidth="1000px"
       [dragEnabled]="false"
       [showCloseButton]="false"
       [hideOnOutsideClick]="false"
@@ -50,6 +52,7 @@
       [wrapperAttr]="{ class: 'drawing-versions-link-dialog' }"
     >
       <mep-version-drawings-link
+        [selectedDrawings]="selectedDrawingsForLinking"
         (close)="closeVersionDrawingsLinkModal()"
       ></mep-version-drawings-link>
     </dx-popup>

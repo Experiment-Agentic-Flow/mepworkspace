@@ -1,5 +1,9 @@
 {
   "saveOverlayModal": {
+    "title": "Überlagerung speichern",    
+    "name": "Name",
+    "cancelButton": "Abbrechen",
+    "saveButton": "Speichern",    
     "saveOverlayUniqueName": "Geben Sie bitte einen eindeutigen Name ein"
   },
   "savedOverlays": {
@@ -19,6 +23,34 @@
     "exportErrorMessage": "Eine oder mehrere Überlagerungen konnten nicht heruntergeladen werden. Bitte versuchen Sie es erneut.",
     "exportButton": "Exportieren",
     "cancelButton": "Abbrechen"
+  },
+  "compareDrawingsSidePanel": {
+    "title": "Zeichnung vergleichen",
+    "compareDrawingsButton": "Zeichnungen vergleichen",
+    "noSavedOverlays": "Keine gespeicherten Überlagerungen",
+    "noSavedOverlaysPrompt": "Starten Sie den Zeichnungsvergleichsprozess, um eine neue Überlagerung zu speichern",
+    "exportOverlayButton": "Überlagerung exportieren",
+    "selectOverlayToDelete": "Die zu löschende Überlagerung auswählen"
+  },
+  "compareDrawingsList": {
+    "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll.",
+    "allDrawings": "Alle Zeichnungen",
+    "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
+    "searchPlaceholder": "[Search]"
+  },
+  "compareDrawingsToolbar": {
+    "searchPlaceholder": "Suchen",
+    "saveOverlayButton": "Überlagerung speichern",
+    "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
+    "copyAnnotationsToNewVersionButton": "Anmerkungen in die neue Version kopieren",
+    "cancelButton": "Abbrechen",
+    "exitButton": "Beenden",
+    "saveButton": "Speichern",
+    "manualAlignButton": "Manuell ausrichten",
+    "manualAlignAgainButton": "Erneut manuell ausrichten",
+    "nextButton": "Weiter",
+    "finishButton": "Beenden",
+    "versusAbbreviation": "[vs]"
   }
 }
 

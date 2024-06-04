@@ -6,7 +6,11 @@
     "uploadAreaBrowseMessage": "parcourez-le",
     "uploadAreaUploadMessage": " pour le télécharger",
     "cancel": "Annuler",
-    "import": "Importation"
+    "import": "Importation",
+    "uploadingFile": {
+      "message": "Étape 1 de 2, téléchargement du fichier",
+      "delete": "Supprimer"
+    }
   },
   "columns": {
     "description": {
@@ -30,5 +34,9 @@
     "catalogNumber": "Référence catalogue",
     "priceQuantity": "Unité de prix",
     "laborQuantity": "Unité de travail"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Bibliothèque Trimble",
+    "customLibrary": "Bibliothèque personnalisée"
   }
 }

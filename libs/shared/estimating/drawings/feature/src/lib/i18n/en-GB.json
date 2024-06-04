@@ -64,10 +64,14 @@
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
+    "drawingsSelected": "{{ count }} drawings selected",
+    "drawingsOfSelected": "<strong>{{ count }} of {{ of }}</strong> drawings selected",
+    "searchPlaceholder": "Search",
+    "currentVersionsColumnLabel": "Current versions",
     "copyAnnotationsButton": "Copy Annotations to New Versions",
     "cancel": "Cancel",
-    "continue": "Continue"
+    "continue": "Continue",
+    "selectNewVersions": "Select new versions"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -180,6 +184,8 @@
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "runAIProcesses": "Run AI Processes",
     "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
-    "receptacleRecognition": "Receptacle recognition"
+    "receptacleRecognition": "Receptacle recognition",
+    "automateTakeoffInProgress": "Automate Takeoff in progress",
+    "automateTakeoffProcessCompleted": "Automate Takeoff process completed"
   }
 }

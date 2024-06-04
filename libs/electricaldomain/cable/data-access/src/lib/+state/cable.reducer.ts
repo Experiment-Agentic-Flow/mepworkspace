@@ -574,6 +574,140 @@ on(CableActions.setNoOfSupports, (state, {noOfSupports}) => ({...state,
   }
   })),
 
+  on(CableActions.setSeparateCpc, (state, { separateCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          separateConductor: separateCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setIntegralCpc, (state, { integralCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          integralConductor: integralCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setArmouredCpc, (state, { armouredCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          armouredConductor: armouredCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setSheathedCpc, (state, { sheathedCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          sheathedConductor: sheathedCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setEarthCpc, (state, { earthCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          earthConductor: earthCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setMetallicConduitCpc, (state, { metallicConduitCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          metallicConduit: metallicConduitCpc
+        }
+      }
+    }
+  })
+  ),
+
+  on(CableActions.setMetallicTrunkingCpc, (state, { metallicTrunkingCpc }) => ({
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {
+          ...state.cableEntity?.currentState?.cpc,
+          metallicTrunking: metallicTrunkingCpc
+        }
+      }
+    }
+  })
+  ),
+
+on(CableActions.initCpc, (state) => (
+  {
+    ...state,
+    cableEntity: {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        cpc: {}
+      }
+    }
+  }
+)
+
+),
+
+on(CableActions.updateConduitTrunkingMaterial, (state, {ctMat}) => (
+  {
+    ...state,
+    cableEntity : {
+      ...state.cableEntity,
+      currentState: {
+        ...state.cableEntity?.currentState,
+        conduitTrunkingMaterial: ctMat,
+      }
+    }
+  }
+)
+
+),
 on(CableActions.setApplyEnabled, (state, {isApplyEnabled}) => ({...state,isApplyEnabled : isApplyEnabled})),
 on(CableActions.setApplyingStatus, (state, {isApplying}) => ({...state,isApplying : isApplying})),
 

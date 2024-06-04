@@ -41,9 +41,6 @@ import { CanvasNavigationToolbarComponent } from './components/canvas-navigation
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from './components/canvas/canvas.component';
 import { CanvasLayoutComponent } from './components/canvas/layout/canvas-layout.component';
-import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
-import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
-import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
@@ -116,11 +113,8 @@ import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-service
     CanvasNavigationToolbarComponent,
     CanvasToolbarComponent,
     CompareDrawingsComponent,
-    CompareDrawingsListComponent,
-    CompareDrawingsToolbarComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
-    DrawingCompareSidePanelComponent,
     DrawingsListPanelComponent,
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,

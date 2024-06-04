@@ -389,11 +389,12 @@ describe('VersionDrawingsComponent', () => {
   });
 
   describe('continueClicked', () => {
-    it('should close the Version Drawings modal', () => {
+    it('should emit the selected Drawings', () => {
       createComponent();
+      component.drawingsSelected = <any>[{ id: 'test' }];
       component.continueClicked();
 
-      expect(component.continueToLink.emit).toHaveBeenCalled();
+      expect(component.continueToLink.emit).toHaveBeenCalledWith(<any>[{ id: 'test' }]);
     });
   });
 });
