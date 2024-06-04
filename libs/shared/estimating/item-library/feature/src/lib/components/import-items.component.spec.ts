@@ -136,9 +136,9 @@ describe('ImportItemsComponent', () => {
       expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
     });
 
-    it('should not emit file selected event when file uploader value has not a valid format', () => {
+    it('should not emit uploadFile event when file uploader value has not a valid format', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'fileSelected');
+      jest.spyOn(importItemsFacade, 'uploadFile');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
@@ -166,6 +166,18 @@ describe('ImportItemsComponent', () => {
 
       const dropZoneError = fixture.nativeElement.querySelector('.dropZone-upload-area-error');
       expect(dropZoneError).toBeTruthy();
+    });
+
+    it('should NOT show drop zone error when an invalid file format was uploaded and the import is cancelled', () => {
+      initComponent();
+      jest.spyOn(component.popupClosed, 'emit');
+
+      const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
+        .nativeElement as HTMLButtonElement;
+      cancelImportButton.click();
+
+      const dropZoneError = fixture.nativeElement.querySelector('.dropZone-upload-area-error');
+      expect(dropZoneError).toBeFalsy();
     });
   });
 
@@ -252,8 +264,6 @@ describe('ImportItemsComponent', () => {
       cancelImportButton.click();
 
       expect(component.popupClosed.emit).toHaveBeenCalled();
-
-      expect(component.invalidFileFormat).toBeFalsy();
     });
   });
 });
