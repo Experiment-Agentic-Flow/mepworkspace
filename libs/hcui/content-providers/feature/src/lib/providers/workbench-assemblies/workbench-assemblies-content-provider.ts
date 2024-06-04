@@ -114,7 +114,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           assemblyItemFrequency: component.frequency,
         }
     );
-    console.log(mappedItems);
     return mappedItems;
   }
 
