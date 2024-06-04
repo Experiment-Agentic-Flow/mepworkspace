@@ -149,7 +149,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationObjectInfo);
 
     autocountFacade = MockService(AutocountFacade, {
-      activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
       inReviewOnDrawing$: EMPTY,
@@ -159,6 +158,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedSearch$: of({ searchId: 'searchId', isAutomated: false } as SearchResult),
     });
     spyOnAllFunctions(autocountFacade);
+    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     exportService = MockService(ExportService);
     spyOnAllFunctions(exportService);
@@ -344,10 +344,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     savedOverlaysService = MockService(SavedOverlaysService);
 
-    symbolPointsFacade = MockService(SymbolPointsFacade, {
-      activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
-    });
+    symbolPointsFacade = MockService(SymbolPointsFacade);
     spyOnAllFunctions(symbolPointsFacade);
+    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
 
     @Directive({ selector: '[mepSpinner]' })
     class MepSpinnerDirectiveStub {
@@ -442,8 +441,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   beforeEach(() => {
     fixture = undefined;
     component = undefined;
-    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
-    symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.none });
   });
 
   function createComponent() {
