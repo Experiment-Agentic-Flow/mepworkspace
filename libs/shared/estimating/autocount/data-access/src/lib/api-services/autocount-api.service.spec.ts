@@ -11,6 +11,8 @@ describe('AutocountApiService', () => {
   beforeEach(() => {
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
+      pendingAIDetections$: of([{ drawingUrl: 'drawingUrl_1', categories: ['category1', 'category2'] }]),
+      doneAIDetections$: of([{ drawingUrl: 'drawingUrl_2', categories: ['category3', 'category4'] }]),
     });
 
     TestBed.configureTestingModule({
@@ -50,6 +52,20 @@ describe('AutocountApiService', () => {
       api.loadDoneAIDetectionsForEstimate(estimateId);
 
       expect(autocountFacade.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
+    });
+  });
+
+  describe('pendingAIDetections$', () => {
+    it('should be pendingAIDetections$ from AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      expect(api.pendingAIDetections$).toBe(autocountFacade.pendingAIDetections$);
+    });
+  });
+
+  describe('doneAIDetections$', () => {
+    it('should be doneAIDetections$ from AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      expect(api.doneAIDetections$).toBe(autocountFacade.doneAIDetections$);
     });
   });
 });
