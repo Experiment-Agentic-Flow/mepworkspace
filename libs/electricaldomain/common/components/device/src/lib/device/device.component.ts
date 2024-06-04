@@ -25,13 +25,12 @@ import { loader } from '../transloco.scope';
 export class DeviceComponent {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) idPrefix: string = "<SPECIFYIDPREFIX>";
-  @Input({ required: true }) translocoService!: TranslocoService;
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
 
   isDeviceAdded: boolean;
 
-  constructor() {
+  constructor(private translocoService: TranslocoService) {
     this.isDeviceAdded = false;
   }
 

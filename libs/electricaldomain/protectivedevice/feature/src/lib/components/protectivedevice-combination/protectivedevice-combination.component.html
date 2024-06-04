@@ -12,8 +12,7 @@
                 <div class="common-content-area"
                     *ngIf="{getCombinationResponse: getCombinationResponse | async} as response">
                     <div *ngIf="showPdc(response.getCombinationResponse)">
-                        <mep-electricaldomain-protection [translocoService]=translocoService
-                            [ocpd]=response.getCombinationResponse!.ocpd!>
+                        <mep-electricaldomain-protection [ocpd]=response.getCombinationResponse!.ocpd!>
                         </mep-electricaldomain-protection>
                     </div>
                 </div>
