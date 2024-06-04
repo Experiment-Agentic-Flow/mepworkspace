@@ -26,20 +26,18 @@ export class ImportItemsComponent {
 
     this.invalidFileFormat = event.value[0].type !== "application/json";
     if (this.invalidFileFormat) return;
-
-    this.importItemFacade.fileSelected(Guid.create().toString(), event.value[0]);
+    
+    this.importItemFacade.uploadFile(event.value[0]);
   }
 
   cancelImport() {
     this.invalidFileFormat = false;
-    if (!!this.selectedFile) {
-      this.importItemFacade.fileUploadCancelled(this.selectedFile);
-    }
+    this.importItemFacade.fileImportCancelled();
 
     this.popupClosed.emit();
   }
 
   cancelFileUpload() {
-    this.importItemFacade.fileUploadCancelled(this.selectedFile);
+    this.importItemFacade.fileUploadCancelled();
   }
 }

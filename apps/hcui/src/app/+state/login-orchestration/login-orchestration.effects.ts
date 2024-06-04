@@ -271,33 +271,6 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadSymbolPoints$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  LoadSelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadSelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
-  loadCompanySelectedSymbolPointIds$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-        SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure
-      ),
-      map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-    )
-  );
-
   workBehindFeatureFlagDone$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrchestrationActions.workBehindFeatureFlagDone),

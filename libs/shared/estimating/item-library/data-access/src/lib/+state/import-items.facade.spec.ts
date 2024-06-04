@@ -1,13 +1,8 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
 
 import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';
-import { ImportItemsEffects } from './import-items.effects';
 import { ImportItemsFacade } from './import-items.facade';
-import { IMPORT_ITEMS_FEATURE_KEY, importItemsReducer } from './import-items.reducer';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 describe('ImportItemsFacade', () => {
@@ -40,12 +35,11 @@ describe('ImportItemsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const id = 'id-1';
       const file = new File([''], 'filename');
       const subject = TestBed.inject(ImportItemsFacade);
-      subject.fileSelected(id, file);
+      subject.uploadFile(file);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileSelected({ id, file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.uploadFile({ file }));
     });
   });
 
@@ -54,11 +48,22 @@ describe('ImportItemsFacade', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
-      const file = { id: 'id-1', file: new File([''], 'filename'), progressValue: 0 };
       const subject = TestBed.inject(ImportItemsFacade);
-      subject.fileUploadCancelled(file);
+      subject.fileUploadCancelled();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileUploadCancelled({ file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileUploadCancelled());
+    });
+  });
+
+  describe('fileImportCancelled', () => {
+    it('should dispatch the file import cancelled action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(ImportItemsFacade);
+      subject.fileImportCancelled();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileImportCancelled());
     });
   });
 });

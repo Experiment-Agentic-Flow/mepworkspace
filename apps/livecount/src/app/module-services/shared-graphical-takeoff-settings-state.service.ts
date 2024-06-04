@@ -15,12 +15,8 @@ import { SharedUserSettingsDataAccessStateService } from './shared-user-settings
 })
 export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   allSymbolPoints$: Observable<SymbolPoint[]>;
-  selectedSymbolPointIds$;
+  selectedSymbolPointIds$: Observable<string[]>;
   enableAddersElevationFeature$: Observable<boolean>;
-  enableSymbolPointsFeature$: Observable<boolean>;
-  enableCustomSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_CustomSymbolPoints)
-  );
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
 
@@ -90,27 +86,12 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
-    this.selectedSymbolPointIds$ = this.symbolPointsFacade.selectedSymbolPointIds$;
+    this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
     this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.enableSymbolPointsFeature$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_SymbolPoints || environmentFeatures.symbolPoints)
-    );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }
-  public loadAllSymbolPoints() {
-    this.symbolPointsFacade.loadSymbolPoints();
-  }
-
-  public loadSelectedSymbolPointIds() {
-    this.symbolPointsFacade.loadSelectedSymbolPointIds();
-  }
-
-  public updateSelectedSymbolPointIds(selectedSymbolPointIDs: string[]) {
-    this.symbolPointsFacade.saveSelectedSymbolPointIds(selectedSymbolPointIDs);
-  }
-
   public saveUserSettings(settings) {
     this.sharedUserSettingsFacade.saveUserSettings(settings);
   }

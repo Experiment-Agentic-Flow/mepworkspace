@@ -109,9 +109,9 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.visible).toBeFalsy();
     });
 
-    it('should emit file selected event when choose file from file uploader', () => {
+    it('should emit upload file event when choose file from file uploader', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'fileSelected');
+      jest.spyOn(importItemsFacade, 'uploadFile');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
@@ -121,19 +121,19 @@ describe('ImportItemsComponent', () => {
       });
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
-      expect(importItemsFacade.fileSelected).toHaveBeenCalledWith(expect.any(String), file);
+      expect(importItemsFacade.uploadFile).toHaveBeenCalledWith(file);
     });
 
-    it('should not emit file selected event when file uploader value changed without choosing file', () => {
+    it('should not emit upload event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'fileSelected');
+      jest.spyOn(importItemsFacade, 'uploadFile');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
       fileUploader.onValueChanged.emit({ value: [] } as any);
 
-      expect(importItemsFacade.fileSelected).not.toHaveBeenCalled();
+      expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
     });
 
     it('should not emit file selected event when file uploader value has not a valid format', () => {
@@ -146,7 +146,7 @@ describe('ImportItemsComponent', () => {
       const file = new File([''], 'test.txt');
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
-      expect(importItemsFacade.fileSelected).not.toHaveBeenCalled();
+      expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
     });
   });
 
@@ -204,7 +204,7 @@ describe('ImportItemsComponent', () => {
       ).nativeElement as HTMLButtonElement;
       cancelFileUpload.click();
 
-      expect(importItemsFacade.fileUploadCancelled).toHaveBeenCalledWith(selectedFile);
+      expect(importItemsFacade.fileUploadCancelled).toHaveBeenCalled();
     });
 
     describe('Progress Bar Configuration', () => {
@@ -247,7 +247,7 @@ describe('ImportItemsComponent', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       const selectedFile = { id: '1', file: new File([''], 'test.json'), progressValue: 0 };
       importItemsFacade.selectedFile$ = of(selectedFile);
-      jest.spyOn(importItemsFacade, 'fileUploadCancelled');
+      jest.spyOn(importItemsFacade, 'fileImportCancelled');
       initComponent();
       jest.spyOn(component.popupClosed, 'emit');
 
@@ -255,25 +255,10 @@ describe('ImportItemsComponent', () => {
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
 
-      expect(importItemsFacade.fileUploadCancelled).toHaveBeenCalledWith(selectedFile);
+      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
       expect(component.popupClosed.emit).toHaveBeenCalled();
 
       expect(component.invalidFileFormat).toBeFalsy();
-    });
-
-    it('should not emit event when cancel import without selected file', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = EMPTY;
-      jest.spyOn(importItemsFacade, 'fileUploadCancelled');
-      initComponent();
-      jest.spyOn(component.popupClosed, 'emit');
-
-      const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
-        .nativeElement as HTMLButtonElement;
-      cancelImportButton.click();
-
-      expect(importItemsFacade.fileUploadCancelled).not.toHaveBeenCalled();
-      expect(component.popupClosed.emit).toHaveBeenCalled();
     });
   });
 });

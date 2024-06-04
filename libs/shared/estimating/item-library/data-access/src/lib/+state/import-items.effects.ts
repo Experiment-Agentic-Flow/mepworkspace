@@ -38,12 +38,13 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
-  fileSelected$ = createEffect(() =>
+  uploadFile$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileSelected),
-      switchMap((action) => {
+      ofType(ImportItemsActions.uploadFile),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${action.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
@@ -57,15 +58,15 @@ export class ImportItemsEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onUploadFileInProgress$ = hub.on(ImportItemsStatus.uploadFileInProgress).pipe(
+        const onUploadFileInProgress$ = hub.on(ImportItemsStatus.fileUploadInProgress).pipe(
           map((progressValue: string) => {
-            return ImportItemsActions.uploadFileInProgress({ progressValue });
+            return ImportItemsActions.fileUploadInProgress({ progressValue });
           })
         );
 
-        const onUploadFileCompleted$ = hub.on(ImportItemsStatus.uploadFileCompleted).pipe(
+        const onUploadFileCompleted$ = hub.on(ImportItemsStatus.fileUploadCompleted).pipe(
           map(() => {
-            return ImportItemsActions.uploadFileCompleted();
+            return ImportItemsActions.fileUploadCompleted();
           })
         );
 
@@ -81,13 +82,13 @@ export class ImportItemsEffects {
       filter(([action, selectedFile]) => {
         return !!selectedFile && action.url === `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`;
       }),
-      map(() => ImportItemsActions.uploadFile())
+      map(() => ImportItemsActions.fileUploadStarted())
     )
   );
 
-  uploadFile$ = createEffect(() =>
+  fileUploadStarted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.uploadFile),
+      ofType(ImportItemsActions.fileUploadStarted),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
         return this.importItemsService
@@ -100,12 +101,28 @@ export class ImportItemsEffects {
   fileUploadCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.fileUploadCancelled),
-      switchMap((action) => {
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${action.file.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
           hubName: this.importItemsSignalrBaseConfig.hubName,
         };
-        return of(ngrxSignalr.stopSignalRHub(hub));
+        return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());
+      })
+    )
+  );
+
+  fileImportCancelled$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.fileImportCancelled),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      filter(([_, selectedFile]) => !!selectedFile),
+      switchMap(([_, selectedFile]) => {
+        const hub = {
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          hubName: this.importItemsSignalrBaseConfig.hubName,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub), ImportItemsActions.clearSelectedFile());
       })
     )
   );
