@@ -184,6 +184,8 @@
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
-    "receptacleRecognition": "Reconnaissance des prises"
+    "receptacleRecognition": "Reconnaissance des prises",
+    "automateTakeoffInProgress": "Décollage automatisé en cours",
+    "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé"
   }
 }
