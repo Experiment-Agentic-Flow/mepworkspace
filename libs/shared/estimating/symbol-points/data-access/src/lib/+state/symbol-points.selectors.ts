@@ -5,58 +5,32 @@ export const getSymbolPointsState = createFeatureSelector<SymbolPointsPartialSta
   SYMBOL_POINTS_FEATURE_KEY
 );
 
-export const getSymbolPoints = createSelector(getSymbolPointsState, (state) => state.symbolPoints);
-export const getSymbolPointsLoaded = createSelector(getSymbolPointsState, (state) => state.loaded);
+export const getAllSymbolPoints = createSelector(getSymbolPointsState, (state) => state.allSymbolPoints);
 
-export const getSelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => state.selectedSymbolPointIds);
-export const getSelectedSymbolPointIdsStatus = createSelector(
-  getSymbolPointsState,
-  (state) => state.loadedSelectedSymbolPointIds
-);
-
-export const updatedSymbolPointIds = createSelector(getSymbolPointsState, (state) => state.selectedSymbolPointIds);
-export const updatedSymbolPointIdsStatus = createSelector(
-  getSymbolPointsState,
-  (state) => state.loadedUpdatedSymbolPointIds
-);
-
-export const getSelectedSymbolPoints = createSelector(
-  getSymbolPointsState,
-  getSelectedSymbolPointIds,
-  (state, selectedIds) => {
-    return state.symbolPoints.filter((point) => selectedIds.includes(point.id));
-  }
-);
-
-export const getCompanySelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
-  return state.companySelectedSymbolPointIds;
+export const getSelectedCompanySymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.selectedCompanySymbolPointIds;
 });
 
-export const getCompanySelectedDefaultSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
-  return state.companySelectedDefaultSymbolPointIds;
+export const getSelectedDefaultSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.selectedDefaultSymbolPointIds;
 });
 
-export const getCompanyAllSelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
-  return state.companySelectedDefaultSymbolPointIds.concat(state.companySelectedSymbolPointIds);
+export const getAllSelectedSymbolPointIds = createSelector(getSymbolPointsState, (state) => {
+  return state.selectedDefaultSymbolPointIds.concat(state.selectedCompanySymbolPointIds);
 });
-export const getCompanyAllSelectedSymbolPoints = createSelector(
+
+export const getAllSelectedSymbolPoints = createSelector(
   getSymbolPointsState,
-  getCompanyAllSelectedSymbolPointIds,
+  getAllSelectedSymbolPointIds,
   (state, companyAllSelectedSymbolPointIds) => {
-    return state.symbolPoints.filter((symbolPoint) => companyAllSelectedSymbolPointIds.includes(symbolPoint.id));
+    return state.allSymbolPoints.filter((symbolPoint) => companyAllSelectedSymbolPointIds.includes(symbolPoint.id));
   }
 );
 
 export const symbolPointsQuery = {
-  getSymbolPoints,
-  getSymbolPointsLoaded,
-  getSelectedSymbolPointIds,
-  getSelectedSymbolPoints,
-  getSelectedSymbolPointIdsStatus,
-  updatedSymbolPointIds,
-  updatedSymbolPointIdsStatus,
-  getCompanySelectedSymbolPointIds,
-  getCompanySelectedDefaultSymbolPointIds,
-  getCompanyAllSelectedSymbolPointIds,
-  getCompanyAllSelectedSymbolPoints,
+  getAllSymbolPoints,
+  getSelectedCompanySymbolPointIds,
+  getSelectedDefaultSymbolPointIds,
+  getAllSelectedSymbolPointIds,
+  getAllSelectedSymbolPoints,
 };

@@ -19,7 +19,7 @@ export const IMPORT_ITEMS_HOST_URI_OVERRIDE = new InjectionToken<string>('IMPORT
 export const IMPORT_ITEMS_SIGNALR_BASE_CONFIG = new InjectionToken<string>('IMPORT_ITEMS_SIGNALR_BASE_CONFIG', {
   providedIn: 'root',
   factory: () => {
-    const serviceHostOverrideURL = inject(IMPORT_ITEMS_SIGNALR_HOST_OVERRIDE_URL);
+    const serviceHostOverrideURL = inject(IMPORT_ITEMS_HOST_URI_OVERRIDE);
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
 
     return {
@@ -28,11 +28,3 @@ export const IMPORT_ITEMS_SIGNALR_BASE_CONFIG = new InjectionToken<string>('IMPO
     } as any;
   },
 });
-
-export const IMPORT_ITEMS_SIGNALR_HOST_OVERRIDE_URL = new InjectionToken<string>(
-  'IMPORT_ITEMS_SIGNALR_HOST_OVERRIDE_URL',
-  {
-    providedIn: 'root',
-    factory: () => '',
-  }
-);

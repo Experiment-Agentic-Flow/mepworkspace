@@ -1,9 +1,8 @@
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Pages;
 using MEP.automation.documentManager.Helper;
 using MEP.automation.documentManager.Pages;
-using MEP.automation.drawingUpload.Pages;
 using MEP.automation.project.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using System;
 
 namespace liveCount_e2e.Helper

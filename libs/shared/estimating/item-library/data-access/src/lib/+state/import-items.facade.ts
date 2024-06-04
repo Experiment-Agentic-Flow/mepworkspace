@@ -3,7 +3,6 @@ import { Store } from '@ngrx/store';
 
 import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';
-import { UploadFile } from '../models/upload-file.model';
 
 @Injectable({ providedIn: 'root' })
 export class ImportItemsFacade {
@@ -11,11 +10,15 @@ export class ImportItemsFacade {
 
   selectedFile$ = this.store.select(ImportItemsSelectors.getSelectedFile);
 
-  fileSelected(id: string, file: File) {
-    this.store.dispatch(ImportItemsActions.fileSelected({ file, id }));
+  fileUploadCancelled() {
+    this.store.dispatch(ImportItemsActions.fileUploadCancelled());
   }
 
-  fileUploadCancelled(file: UploadFile) {
-    this.store.dispatch(ImportItemsActions.fileUploadCancelled({ file }));
+  fileImportCancelled() {
+    this.store.dispatch(ImportItemsActions.fileImportCancelled());
+  }
+
+  uploadFile(file: File) {
+    this.store.dispatch(ImportItemsActions.uploadFile({ file }));
   }
 }
