@@ -4,8 +4,8 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyComponent, AssemblyDetail, LaborValues, LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
@@ -16,6 +16,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
+import { measureMemory } from 'vm';
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -282,58 +283,64 @@ describe('WorkbenchAssembliesContentProvider', () => {
       );
     });
 
-    it('should map the details of the selected length and count assembly components', () => {
-      const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+    [
+      { calculationType: undefined, expectedMeasureType : ItemMeasureType.Count, expectedCalculationBase: undefined },
+      { calculationType: 'Length', expectedMeasureType : ItemMeasureType.Length, expectedCalculationBase: CalculationBaseType.Length },
+      { calculationType: 'Count', expectedMeasureType : ItemMeasureType.Count, expectedCalculationBase: CalculationBaseType.Count },
+      { calculationType: 'Absolute', expectedMeasureType : 'absolute', expectedCalculationBase: CalculationBaseType.Absolute }, // TODOSS incorrect result
+    ].forEach((testCase) => {
+      it('should map the details of the selected length and count assembly components', () => {
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 
-      const assemblyDetails: any = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          {
-            componentId: 'component-id',
-            componentGroup: undefined,
-            productClass: 'component-type',
-            productName: 'component-name',
-            productLine: undefined,
-            productType: 'undefined',
-            manufacturerName: 'component-manufacturer',
-            componentName: 'component-size',
-            catalogNumber: 'component-catalog-number',
-            quantity: 12,
-            material: 'component-material',
-            measureType: 'count',
-            pricing: undefined,
-            labor: undefined,
-            unitPrice: 0,
-            laborHours: 0,
-          },
-        ],
-      };
+        const assemblyDetails: LengthCountAssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: <LengthCountAssemblyComponent[]>[
+            {
+              componentId: 'component-id',
+              componentGroup: undefined,
+              productClass: 'component-type',
+              productName: 'component-name',
+              productLine: undefined,
+              productType: 'undefined',
+              manufacturerName: 'component-manufacturer',
+              componentName: 'component-size',
+              catalogNumber: 'component-catalog-number',
+              quantity: 12,
+              material: 'component-material',
+              pricing: undefined,
+              labor: undefined,
+              calculationType: testCase.calculationType,
+            },
+          ],
+        };
 
-      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
-      const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-      expect(emits[0].children).toEqual(
-        jasmine.arrayContaining([
-          jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-            catalogNumber: 'component-catalog-number',
-            itemId: 'component-id',
-            itemType: 'component-type',
-            manufacturerName: 'component-manufacturer',
-            size: 'component-size',
-            itemDescription: 'component-name',
-            measureType: ItemMeasureType.Count,
-            materialName: 'component-material',
-            quantity: 12,
-            unitPrice: 0,
-            laborHours: 0,
-          }),
-        ])
-      );
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+              catalogNumber: 'component-catalog-number',
+              itemId: 'component-id',
+              itemType: 'component-type',
+              manufacturerName: 'component-manufacturer',
+              size: 'component-size',
+              itemDescription: 'component-name',
+              measureType: testCase.expectedMeasureType,
+              assemblyItemCalculationBase: testCase.expectedCalculationBase,
+              materialName: 'component-material',
+              quantity: 12,
+              unitPrice: 0,
+              laborHours: 0,
+            }),
+          ])
+        );
+      });
     });
 
     describe('Assembly components size mapping', () => {

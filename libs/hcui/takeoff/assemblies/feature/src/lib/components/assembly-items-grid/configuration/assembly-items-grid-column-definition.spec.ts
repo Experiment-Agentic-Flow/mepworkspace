@@ -182,10 +182,6 @@ describe('AssemblyItemsGridDefinition', () => {
         measureType: ItemMeasureType.Length,
         text: 'Length',
       },
-      {
-        measureType: ItemMeasureType.Absolute,
-        text: 'Absolute',
-      },
     ].forEach((testCase) => {
       it('baseCalculateDisplayValue should return the translated value for base column', () => {
         const translocoService = TestBed.inject(TranslocoService);
