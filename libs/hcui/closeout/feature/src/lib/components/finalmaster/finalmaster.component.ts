@@ -48,7 +48,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   key: string;
   value: number;
   index: number;
-  isInitFinalPricing =false
+  isInitFinalPricing = false;
   ngOnInit() {
     this.closeoutFacade.finalPricing$.pipe(
       filter((data) => !!data),
