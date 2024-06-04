@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output} from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails } from '@hcworkspace/livecount/models/model';
@@ -14,6 +14,7 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
+  selectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -25,7 +26,7 @@ export class AddModelsComponent {
     selectedCustomerId: string;
   };
   selectedItemTypes: string[] = [];
-
+  selectedProperties: string[] = [];
   constructor(private modelsFacade: ModelsFacade) {}
 
   toggleAddModelModal() {
@@ -53,7 +54,7 @@ export class AddModelsComponent {
     this.selectedModelDetails = selectedModelDetails;
   }
 
-  addModel(selectedProperties: string[]) {
+  addModel(selectedToiBuilderProperties: string[]) {
     this.toggleSelectItemTypesModal();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
@@ -75,7 +76,7 @@ export class AddModelsComponent {
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 itemTypes: this.selectedItemTypes,
-                modelProperties: selectedProperties,
+                modelProperties: this.selectedProperties,
               };
               this.modelsFacade.addModel(model);
             };
@@ -95,5 +96,14 @@ export class AddModelsComponent {
   toggleSelectPropertiesModal() {
     this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
     this.close.emit();
+  }
+  toggleSelectToiBuilderPropertiesModal() {
+    this.selectToiBuilderPropertiesModalVisible = !this.selectToiBuilderPropertiesModalVisible;
+    this.close.emit();
+  }
+  continueToAddToiBuilderProperties(selectedProperties: string[]) {
+    this.selectedProperties = selectedProperties;
+    this.toggleSelectPropertiesModal();
+    this.toggleSelectToiBuilderPropertiesModal();
   }
 }
