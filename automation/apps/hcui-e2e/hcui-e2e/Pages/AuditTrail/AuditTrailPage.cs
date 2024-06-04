@@ -44,7 +44,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
-    private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown1\"]");
+    private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
 
     #endregion By elements
 
