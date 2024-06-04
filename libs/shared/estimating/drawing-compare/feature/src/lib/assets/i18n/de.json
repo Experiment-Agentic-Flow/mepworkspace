@@ -35,7 +35,8 @@
   "compareDrawingsList": {
     "drawingCompareSelectionHint": "Wählen Sie die Zeichnung aus, die mit der aktiven Zeichnung verglichen werden soll.",
     "allDrawings": "Alle Zeichnungen",
-    "unmanagedDrawings": "Nicht verwaltete Zeichnungen"
+    "unmanagedDrawings": "Nicht verwaltete Zeichnungen",
+    "searchPlaceholder": "[Search]"
   },
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Suchen",
@@ -48,7 +49,8 @@
     "manualAlignButton": "Manuell ausrichten",
     "manualAlignAgainButton": "Erneut manuell ausrichten",
     "nextButton": "Weiter",
-    "finishButton": "Beenden"
+    "finishButton": "Beenden",
+    "versusAbbreviation": "[vs]"
   }
 }
 

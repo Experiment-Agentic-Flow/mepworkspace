@@ -35,7 +35,8 @@
   "compareDrawingsList": {
     "drawingCompareSelectionHint": "Selecteer de tekening om te vergelijken met de actieve tekening.",
     "allDrawings": "Alle tekeningen",
-    "unmanagedDrawings": "Onbeheerde tekeningen"
+    "unmanagedDrawings": "Onbeheerde tekeningen",
+    "searchPlaceholder": "Zoeken"
   },
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Zoeken",
@@ -48,7 +49,8 @@
     "manualAlignButton": "Handmatig uitlijnen",
     "manualAlignAgainButton": "Opnieuw handmatig uitlijnen",
     "nextButton": "Volgende",
-    "finishButton": "Voltooien"  
+    "finishButton": "Voltooien",
+    "versusAbbreviation": "vs."  
   }
 }
 

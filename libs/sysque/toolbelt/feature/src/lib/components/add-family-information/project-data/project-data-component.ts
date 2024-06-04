@@ -399,7 +399,7 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForElectricalTypeItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
+      case GlobalConstants.LadderCableTray:
       case GlobalConstants.WireMeshCableTray:
       case GlobalConstants.ChannelCableTray:
       case GlobalConstants.BusWay:
@@ -418,15 +418,15 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForAddDefaultItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
-        case GlobalConstants.WireMeshCableTray:
-        case GlobalConstants.ChannelCableTray:
-        case GlobalConstants.BusWay:
-        case GlobalConstants.WireWay:
-        this.currentCategory =GlobalConstants.CableTrayFittings;
+      case GlobalConstants.LadderCableTray:
+      case GlobalConstants.WireMeshCableTray:
+      case GlobalConstants.ChannelCableTray:
+      case GlobalConstants.BusWay:
+      case GlobalConstants.WireWay:
+        this.currentCategory = GlobalConstants.CableTrayFittings;
         break;
-        case GlobalConstants.Conduits:
-          case GlobalConstants.FieldFabConduit:
+      case GlobalConstants.Conduits:
+      case GlobalConstants.FieldFabConduit:
         this.currentCategory = GlobalConstants.ConduitFittings;
         break;
     }
