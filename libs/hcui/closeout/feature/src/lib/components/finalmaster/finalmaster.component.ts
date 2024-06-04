@@ -13,6 +13,7 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-finalmaster',
@@ -47,9 +48,11 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   key: string;
   value: number;
   index: number;
-
+  isInitFinalPricing =false
   ngOnInit() {
-    this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe((x) => {
+    this.closeoutFacade.finalPricing$.pipe(
+      filter((data) => !!data),
+      takeWhile(() => this.alive)).subscribe((x) => {
       //making copy so component values are immutable and redux takes care of state change
       //without the if, page gets f12 errors
       if (x) {
@@ -64,6 +67,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
         this.subModelState = { ...x.subContractorsPricing };
         this.laborPricingState = { ...x.laborPricing };
         this.materialPricingState = { ...x.materialPricing };
+        this.isInitFinalPricing = true;
       }
     });
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
