@@ -18,6 +18,7 @@
     }"
   >
     <div *dxTemplate="let data of 'content'">
+      <h1>{{ d('scaleDetectedMsg') }}</h1>
       <p>{{ d('popUpContent') }}</p>
       <div class="dialog-buttons">
         <button id="cancelButton" class="theme-button-secondary" (click)="onScaleChangeCancelled()">
