@@ -125,7 +125,7 @@ export class ManufacturerPriceUpdateEffects {
       ofType(ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates),
       switchMap((action) => {
         return this.manufacturerPriceUpdateService
-          .applyManufacturerPriceUpdates(action.estimateId, action.requestId)
+          .applyManufacturerPriceUpdates(action.groupId, action.estimateId, action.requestId)
           .pipe(map(() => ({ type: 'NO_ACTION' })));
       })
     )
