@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
@@ -49,7 +49,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -249,7 +249,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productType: 'undefined',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
-            catalog:"ItemLibrary",
+            catalog: "ItemLibrary",
             catalogNumber: 'component-catalog-number',
             quantity: 12,
             material: 'component-material',
@@ -283,7 +283,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       );
     });
 
-    it('should map the details of the selected length and count assembly components', () => {
+    ["ItemLibrary", "TopazComponent", "DummyCatalog"].forEach(catalog => it('should map the details of the selected length and count assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
 
@@ -301,7 +301,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
             catalogNumber: 'component-catalog-number',
-            catalog:"ItemLibrary", 
+            catalog: catalog,
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
@@ -321,7 +321,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: "ItemLibrary",
+            catalog: catalog,
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -336,7 +336,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           }),
         ])
       );
-    });
+    }));
 
     describe('Assembly components size mapping', () => {
       it('should have no size for an assembly component if component name is undefined', () => {
