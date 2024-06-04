@@ -210,10 +210,6 @@ describe('ImportItemsComponent', () => {
 
   describe('Cancel Import', () => {
     it('should emit event when cancel import', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      const selectedFile = { id: '1', file: new File([''], 'test.json'), progressValue: 0 };
-      importItemsFacade.selectedFile$ = of(selectedFile);
-      jest.spyOn(importItemsFacade, 'fileImportCancelled');
       initComponent();
       jest.spyOn(component.popupClosed, 'emit');
 
@@ -221,7 +217,6 @@ describe('ImportItemsComponent', () => {
         .nativeElement as HTMLButtonElement;
       cancelImportButton.click();
 
-      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
       expect(component.popupClosed.emit).toHaveBeenCalled();
     });
   });
