@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.AutoCount;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -8,7 +7,6 @@ using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -75,9 +73,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -85,7 +81,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private GraphicalTakeoffAutoCountHelper _graphicalTakeoffAutoCountHelper;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -95,9 +90,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public PrimaryAutoCountFeatureSteps
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
-      CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
@@ -112,9 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -123,8 +114,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
       _originalRotation50Confidence = data[0];
       _ninetyRotation70Confidence = data[1];

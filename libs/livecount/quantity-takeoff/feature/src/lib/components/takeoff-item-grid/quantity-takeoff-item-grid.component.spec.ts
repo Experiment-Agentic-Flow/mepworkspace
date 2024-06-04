@@ -71,7 +71,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
-    model3DProperties$: EMPTY,
+    columnOptions$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -136,7 +136,10 @@ describe('TakeoffItemGridComponent', () => {
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
-    stateService.model3DProperties$ = of(['property1,prop', 'property2,prop']);
+    stateService.columnOptions$ = of({
+      defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
+      jobModelProperties: ['property1,prop', 'property2,prop'],
+    });
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
@@ -365,7 +368,14 @@ describe('TakeoffItemGridComponent', () => {
       },
     ];
 
-    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
+    let row1 = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: 'window',
+      origin: OriginType.manual,
+      instanceId: '1',
+      estimateId: '1',
+    };
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -376,12 +386,26 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-
-    component.setUpColumnsByRowsItemType();
+    component.setUpColumns();
 
     expect(component.gridOptions.columns.length).toEqual(3);
-    expect(component.gridOptions.columns[1].visible).toBeTruthy();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.gridOptions.columns[1].visible).toBeFalse();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(4); //based on column options default visible columns
+  });
+
+  it('should set up columns correctly based on view config', () => {
+    createComponent();
+    fixture.detectChanges();
+    const visibleColumns = ['column1', 'column2', 'column3'];
+    component.gridOptions = { columns: visibleColumns.map((name) => ({ name })) };
+    component.selectedView = {
+      id: 'default',
+      name: 'Default',
+      gridConfig: { columns: ['column1', 'column2', 'column3'] },
+    };
+    component.setUpColumns();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+    expect(component.mepGrid.dxGrid.instance.getVisibleColumns().length).toEqual(3);
   });
 
   it('should SET UP Takeoff manager columns when group row is expanded', () => {
@@ -445,10 +469,10 @@ describe('TakeoffItemGridComponent', () => {
       },
       hiddenColumnsInfo: ['count'],
     };
-    component.setUpColumnsByRowsItemType();
+    component.setUpColumns();
     expect(component.gridOptions.columns.length).toEqual(3);
-    expect(component.gridOptions.columns[1].visible).toBeTruthy();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.gridOptions.columns[1].visible).toBeFalse();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(4); //based on number of default visible columns
   });
 
   describe('itemClicked', () => {
@@ -465,7 +489,7 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should set up columns by rows item type when takeoff manager is loaded', () => {
+  it('should set up columns by job item type when takeoff manager is loaded for the first time', () => {
     let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
 
@@ -474,9 +498,9 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
     component.selectedView = { id: 'default', name: 'Default' };
 
-    let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
     component.ngOnInit();
-    expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
