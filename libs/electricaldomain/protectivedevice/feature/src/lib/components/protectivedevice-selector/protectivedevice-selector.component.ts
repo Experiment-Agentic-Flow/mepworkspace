@@ -207,7 +207,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     switch (this.action) {
       case PdSelectorAction.ModifyCategoryFilter:
-        this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
+        this.onCategoryFilterUpdated(filterOpts);
         break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.onManufacturerFilterUpdated(filterOpts);
@@ -236,6 +236,14 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       protections: this.selectedProtectionOpts,
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+  }
+
+  onCategoryFilterUpdated(categoryFilterOpts: FilterOptions<string>): void {
+    this.selectedCategoryOpts = this.updateSelectedOptions(categoryFilterOpts);
+    this.selectedManufacturerOpts = this.updateSelectedOptions(this.manufacturerFilterOpts!);
+    this.selectedFamilyOpts = this.updateSelectedOptionsWithKey(this.familyFilterOpts!, this.familiesByManufacturer!, this.selectedManufacturerOpts!);
+    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
+    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
   }
 
   onManufacturerFilterUpdated(manufacturerFilterOpts: FilterOptions<string>): void {
