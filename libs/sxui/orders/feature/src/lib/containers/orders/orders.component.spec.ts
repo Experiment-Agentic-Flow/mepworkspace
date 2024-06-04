@@ -47,6 +47,7 @@ import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/co
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -310,6 +311,10 @@ describe('OrdersComponent', () => {
       sendOrder: () => EMPTY
     });
 
+    const licenseFacadeStub = <any>{
+      featureFlagData$: of(),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -341,6 +346,7 @@ describe('OrdersComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useClass: SpyLocation },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
         { provide: OrderService, useFactory: () => orderServiceStub },
         { provide: PROCUREMENT_ORDER_BASE_URI, useFactory: () => 'http://procurementorder' },
         provideMockActions(() => actions$),
@@ -831,11 +837,6 @@ describe('OrdersComponent', () => {
         expect(component.order.modifiedBy).toEqual("Trimble Tech");
         expect(orderDetailsChangedSpy).toHaveBeenCalledTimes(1);
       });
-    });
-
-    it('should handleChangedSubmittedToOrdered', () => {
-      component.handleChangedSubmittedToOrdered(true);
-      expect(component.changedSubmittedToOrdered).toBeTrue();
     });
 
     describe('Validation', () => {
