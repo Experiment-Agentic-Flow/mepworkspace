@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ImportItemsFacade, UploadFile } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-import-items',
@@ -26,14 +25,12 @@ export class ImportItemsComponent {
 
     this.invalidFileFormat = event.value[0].type !== "application/json";
     if (this.invalidFileFormat) return;
-    
+
     this.importItemFacade.uploadFile(event.value[0]);
   }
 
   cancelImport() {
     this.invalidFileFormat = false;
-    this.importItemFacade.fileImportCancelled();
-
     this.popupClosed.emit();
   }
 
