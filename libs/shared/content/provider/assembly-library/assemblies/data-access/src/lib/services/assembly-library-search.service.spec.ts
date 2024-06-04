@@ -1023,12 +1023,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
+            calculationType:"Count"
           },
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
+            calculationType:"Count"
           },
         ],
       } as LengthCountAssemblyDetail;
@@ -1068,19 +1070,21 @@ describe('AssemblyLibrarySearchService', () => {
             },
           },
           {
+            componentId: '1',
             componentName: '3/8-16 x 2-1/4"',
             calculationType: 'Count',
-            quantity: 0,
+            quantity: 4,
             frequency: 1,
             catalogNumber: undefined,
             manufacturerName: undefined,
             material: undefined,
+            productClass:undefined,
             catalog: "ItemLibrary",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             sourceId: '1',
             source: "contentlistmanager",
-            pricing: { list: 1, uom: 0 },
-            labor: { value: 1, uom: 0 }
+            pricing: { list: 1, uomQuantity: 0 },
+            labor: { value: 1, uomQuantity: 0, laborValues:undefined }
           },
         ],
       });
@@ -1203,7 +1207,10 @@ describe('AssemblyLibrarySearchService', () => {
             laborQuantity: 0,
             measureType: 'count',
             unitPrice: 1,
-            laborHours: 1
+            laborHours: 1,
+            itemType: "Pipe",
+            catalogNumber: "123",
+            manufacturer: "testM"
           },
           listId: '1',
           source: "contentlistmanager",
@@ -1221,12 +1228,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
+            calculationType:"Count"
           },
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
+            calculationType:"Count"
           },
         ],
       } as LengthCountAssemblyDetail;
@@ -1236,19 +1245,21 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         items: [
           {
+            componentId: "1",
             componentName: '3/8-16 x 2-1/4"',
             calculationType: 'Count',
-            quantity: 0,
+            quantity: 4,
             frequency: 1,
-            catalogNumber: undefined,
+            catalogNumber: "123",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
+            productClass: "Pipe",
             sourceId: '1',
             source: "contentlistmanager",
             catalog: "ItemLibrary",
-            manufacturerName: undefined,
+            manufacturerName: "testM",
             material: undefined,
-            pricing: { list: 1, uom: 0 },
-            labor: { value: 1, uom: 0 }
+            pricing: { list: 1, uomQuantity: 0 },
+            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
           },
         ],
       });
