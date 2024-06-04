@@ -168,10 +168,9 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    let absoluteItems = this.assemblyItems.filter(item => item.calculationBase === CalculationBaseType.Absolute);
-    
-    // this property should be set to true if all items are absolute, as a different tooltip message is displayed in this case
-    this.allAssemblyItemsAbsolute = absoluteItems.length === this.assemblyItems.length;
+
+    // Prevent saving and display proper tooltip when all items have absolute calculation base
+    this.allAssemblyItemsAbsolute = this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
 
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
       && !this.allAssemblyItemsAbsolute;
