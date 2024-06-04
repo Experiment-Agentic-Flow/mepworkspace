@@ -17,6 +17,7 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   selectedSearch: SearchResult;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
+  private isSubSearch = false;
 
   addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
     map((context) => context.type === AutocountContextType.AddingMissedSymbols),
@@ -27,7 +28,7 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
 
   init(searchId: string, subSearchId: string, rotation: number) {
 
-    //TODO: hide toggle when secondary search
+    this.isSubSearch = !!subSearchId;
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
     this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
