@@ -1,0 +1,11 @@
+{
+    "device": {
+        "currentDevice": "<DUTCH> Current Device",
+        "on": "<DUTCH> On",
+        "changeDevice": "<DUTCH> Change Device",
+        "autoRating": "<DUTCH> Auto Rating"
+    },
+    "protection": {
+        "overcurrentProtectiveDevice": "<DUTCH> Overcurrent Protective Device"
+    }
+}

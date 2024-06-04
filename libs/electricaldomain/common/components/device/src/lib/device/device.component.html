@@ -1,0 +1,29 @@
+<div *ngIf="showDevice()">
+    <div style="margin-top:25px;">
+        <label class="common-content-area-section-header-text">
+            {{header}}
+        </label>
+    </div>
+
+    <ng-container *transloco="let t">
+        <div style="margin-top:25px;">
+            <modus-switch id="{{idPrefix}}_onOff" #onOff label="{{t('common.device.on')}}" [checked]="isCheckedOnOff()"
+                [disabled]="isDisabledOnOff()" (switchClick)="switchClickOnOff(onOff.checked)">
+            </modus-switch>
+        </div>
+
+        <div style="margin-top:5px; display:flex; flex-direction:row; align-items:flex-end;">
+            <div style="width:400px; display:flex; flex-direction:column;">
+                <modus-text-input id="{{idPrefix}}_deviceName" label="{{t('common.device.currentDevice')}}"
+                    read-only="true" value="{{getDeviceName()}}">
+                </modus-text-input>
+            </div>
+            <div style="display:flex; flex-direction:column; margin-left:15px;">
+                <modus-button id="{{idPrefix}}_changeDevice" button-style="outline" color="primary"
+                    (click)="changeDevice()">
+                    {{t('common.device.changeDevice')}}
+                </modus-button>
+            </div>
+        </div>
+    </ng-container>
+</div>
