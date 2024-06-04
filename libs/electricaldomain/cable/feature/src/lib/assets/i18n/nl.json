@@ -13,7 +13,7 @@
         "details": "Details",
         "connection": "Aansluiten",
         "grouping": "Groeperen",
-        "protection": "Beveiligingsgeleider"
+        "protection": "Beveiliging"
     },
     "details": {
         "cableType": "Kabel type",
@@ -47,12 +47,14 @@
         "compliant": "Conform",
         "nonCompliant": "Niet-Conform",
         "distance": "Afstand",
+        "conduit": "Buis",
+        "trunking": "Kabelgoot",
         "errors": {
             "cableLength": "Lengte van kabel moet tussen {{min}} m en {{max}} m zijn.",
             "overriddenDesignAllowance": "Ontwerptolerantie moet tussen {{min}} m en {{max}} m zijn.",
             "soilThermalRes": "Thermisch weerstandsvermogen bodem moet tussen {{min}} K.m/W en {{max}} K.m/W zijn.",
             "overriddenDeratingFactor": "Overschreven {{deratingFactor}} moet tussen {{min}} en {{max}} zijn.",
-            "temperature": "Temperatuur moet tussen {{min}} °C en {{max}} °C zijn.",
+            "temperature": "Temperatuur moet een geheel getal tussen {{min}} °C en {{max}} °C zijn.",
             "depthOfLay": "Diepte van ligging moet tussen {{min}} m en {{max}} m zijn.",
             "distance": "Afstand moet tussen {{min}} m en {{max}} m zijn."
         }
@@ -78,6 +80,21 @@
             "spacing": "Tussenruimte moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
             "noInGroup": "Aantal in groep moet een geheel getaal tussen {{min}} en {{max}} zijn.*",
             "parallelCables": "Aantal kabels in parallel moet een geheel getaal tussen {{min}} en {{max}} zijn.*"
+        }
+    },
+    "cpc" : {
+        "headerLabel": "Beveiligingsgeleider",
+        "separateConductor": "Afzonderlijke geleider",
+        "sheathedConductor": "Afscherming",
+        "armouredConductor": "Aardegeleider",
+        "integralConductor": "Geïntegreerde geleider",
+        "earthConductor": "Aardscherm",
+        "metallicConduitConductor": "Metalen buis",
+        "metallicTrunkingConductor": "Metalen kabelgoten",
+        "size": "Doorsnede",
+        "errors":{
+            "intSepBothChecked": "Afzonderlijke en geïntegreerde beveiligingsgeleider mogen niet tegelijkertijd geselecteerd worden!",
+            "atleastOneCpc": "Er moet tenminste één beveiligingsgeleider geselecteerd worden!"
         }
     }
 }
