@@ -207,8 +207,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     switch (this.action) {
       case PdSelectorAction.ModifyCategoryFilter:
-      this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
-      break;
+        this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
+        break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.onManufacturerFilterUpdated(filterOpts);
         break;
