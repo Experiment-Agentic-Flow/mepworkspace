@@ -130,6 +130,7 @@ export class CableFacade {
   }
 
   instMethodUpdated(installationMethod: InstallationMethod): void {
+    this.store.dispatch(CableActions.initCpc());
     this.store.dispatch(CableActions.setInstallationMethod({ installationMethod }));
   }
 
@@ -239,7 +240,10 @@ export class CableFacade {
 
   updateMetallicConduitCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicConduitCpc({ metallicConduitCpc: cpc })); }
 
-  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); }
+  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { 
+    this.store.dispatch(CableActions.initCpc());
+    this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); 
+  }
 
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
     return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
