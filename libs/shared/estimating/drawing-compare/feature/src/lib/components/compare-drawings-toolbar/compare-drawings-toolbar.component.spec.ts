@@ -51,21 +51,6 @@ describe('CompareDrawingsToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
-    it('should populate the names of the drawings to be compared', () => {
-      component.originalDrawingName = 'original';
-      component.revisedDrawingName = 'revised';
-      const expected = 'original vs. revised';
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      const drawings = fixture.debugElement.nativeElement.querySelector('#saveOverlayDrawingNamesText');
-
-      expect(drawings.textContent).toContain(expected);
-      expect(component.drawingNamesText).toBe(expected);
-    });
-  });
-
   describe('onCancel()', () => {
     it('should cancel drawing compare if not performing manual alignment', () => {
       jest.spyOn(component.cancelDrawingCompareMode, 'emit');
@@ -223,7 +208,8 @@ describe('CompareDrawingsToolbarComponent', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
-      component.drawingNamesText = 'Test Text';
+      component.originalDrawingName = 'Test Text';
+      component.revisedDrawingName = 'Test Text';
 
       fixture.detectChanges();
 
@@ -235,7 +221,8 @@ describe('CompareDrawingsToolbarComponent', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = true;
-      component.drawingNamesText = 'Test Text';
+      component.originalDrawingName = 'Test Text';
+      component.revisedDrawingName = 'Test Text';
 
       fixture.detectChanges();
 

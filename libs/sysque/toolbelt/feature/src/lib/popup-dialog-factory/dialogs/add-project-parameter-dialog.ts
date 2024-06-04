@@ -12,7 +12,7 @@ export class AddNewProjectParameterDialog implements PopupDialog {
         sysquePopupConfig.component = AddProjectParameterComponent;
         sysquePopupConfig.data = null;
         sysquePopupConfig.width = 620;
-        sysquePopupConfig.height = 615;
+        sysquePopupConfig.height = 610;
         sysquePopupConfig.componentTitle = "Add Project Parameter";
     }
 }
