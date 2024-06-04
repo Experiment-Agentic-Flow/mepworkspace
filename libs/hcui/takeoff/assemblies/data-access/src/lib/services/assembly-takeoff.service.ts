@@ -33,8 +33,6 @@ export class AssemblyTakeoffService {
       return of(<AssemblyPriceLabor>{unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0});
     }
 
-    console.log(assemblyItems);
-
     // This is the calculation that happens in the service call... or pretty close :)
     // We could avoid the service call and do the calculation here.
     // 

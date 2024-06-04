@@ -63,7 +63,9 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyItems: action.assembly.items.map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
 
-      if (item.calculationBase === CalculationBaseType.Count) {
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
           totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
         } else {
@@ -71,7 +73,7 @@ export const assemblyTakeoffReducer = createReducer(
         }
       }
 
-      if (item.calculationBase === CalculationBaseType.Length) {
+      if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
           totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
         } else {
@@ -96,7 +98,10 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCount: action.count,
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
-      if (item.calculationBase === CalculationBaseType.Count) {
+
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         if (typeof action.count === 'number' && !Number.isNaN(action.count)) {
           totalQuantity = (item.quantity * action.count) / item.frequency;
         } else {
@@ -112,7 +117,10 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyLength: action.length,
     assemblyItems: (state.assemblyItems ?? []).map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;
-      if (item.calculationBase === CalculationBaseType.Length) {
+
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         if (typeof action.length === 'number' && !Number.isNaN(action.length)) {
           totalQuantity = (item.quantity * action.length) / item.frequency;
         } else {
@@ -128,13 +136,16 @@ export const assemblyTakeoffReducer = createReducer(
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
-      if (item.calculationBase == CalculationBaseType.Count) {
+
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           action.count,
           state.assemblyCount,
           item.frequency
         );
-      } else if (item.calculationBase == CalculationBaseType.Length) {
+      } else if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           action.count,
           state.assemblyLength,
@@ -161,13 +172,15 @@ export const assemblyTakeoffReducer = createReducer(
       item.frequency = action.frequency;
       item.frequencyManuallyChanged = true;
 
-      if (item.calculationBase == CalculationBaseType.Length) {
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         item.totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
           action.frequency
         );
-      } else if (item.calculationBase == CalculationBaseType.Count) {
+      } else if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         item.totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
@@ -182,19 +195,23 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItems: items,
     };
   }),
+
   on(AssemblyItemsAction.assemblyItemMeasureTypeChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
     if (!!item) {
       let totalQuantity = 0;
-      if (action.measureType === ItemMeasureType.Count) {
+
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
           item.frequency
         );
-      } else if (action.measureType === ItemMeasureType.Length) {
+      } else if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
@@ -220,13 +237,16 @@ export const assemblyTakeoffReducer = createReducer(
     //Handle the case where the assembly only contains Absolute items ?
     if (!!item) {
       let totalQuantity = 0;
-      if (action.calculationBase === CalculationBaseType.Count) {
+
+      //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+      let calculationMeasurement = item.calculationBase ?? item.measureType;
+      if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
         totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
           item.frequency
         );
-      } else if (action.calculationBase === CalculationBaseType.Length) {
+      } else if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
         totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
@@ -245,12 +265,12 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyTypeNew(items),
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignCalculationBaseType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
     
     const assemblyItem: AssemblyItem = {
       ...action.item,
@@ -262,13 +282,18 @@ export const assemblyTakeoffReducer = createReducer(
     };
 
     let totalQuantity = 0;
-    if (assemblyItem.calculationBase === CalculationBaseType.Count) {
+
+    //TODO - GFO - Behaviour for custom and topaz items added to an assembly in takeoff panel
+    // May remove the calculationCheck declared below
+    //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+    let calculationMeasurement = assemblyItem.calculationBase ?? assemblyItem.measureType;
+    if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.frequency
       );
-    } else if (assemblyItem.calculationBase === CalculationBaseType.Length) {
+    } else if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
@@ -289,20 +314,23 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignCalculationBaseType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
+    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
 
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
     assemblyItem.quantity = 1;
 
     let totalQuantity = 0;
-    if (assemblyItem.calculationBase === CalculationBaseType.Count) {
+
+    //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
+    let calculationMeasurement = assemblyItem.calculationBase ?? assemblyItem.measureType;
+    if (calculationMeasurement === CalculationBaseType.Count || calculationMeasurement === ItemMeasureType.Count) {
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyCount,
         assemblyItem.frequency
       );
-    } else if (assemblyItem.calculationBase === CalculationBaseType.Length) {
+    } else if (calculationMeasurement === CalculationBaseType.Length || calculationMeasurement === ItemMeasureType.Length) {
       totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
         assemblyItem.quantity,
         state.assemblyLength,
@@ -343,13 +371,18 @@ export const assemblyTakeoffReducer = createReducer(
  * enforce the incoming item measure type to match that of the assembly when dealing with a count only or length only assembly
  * as we cannot change the assembly type once it is linked.
  */
-const alignCalculationBaseType = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string, isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
+const alignCalculationMeasurement = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string, isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
   if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
+    //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
     if (assemblyType === AssemblyType.Count) {
-      item.calculationBase = CalculationBaseType.Count; // All items must be count based
+      // All items must be count based
+      item.measureType = ItemMeasureType.Count; 
+      item.calculationBase = CalculationBaseType.Count; 
     }
     if (assemblyType === AssemblyType.Length) {
-      item.calculationBase = CalculationBaseType.Length; // All items must be length based
+      // All items must be length based
+      item.calculationBase = CalculationBaseType.Length;
+      item.measureType = ItemMeasureType.Length; 
     }
   }
 };
