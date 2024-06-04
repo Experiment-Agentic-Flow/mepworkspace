@@ -50,7 +50,10 @@ describe('AssemblyTakeoffService', () => {
           <any>{
             unitPrice: 1,
             laborHours: 2,
-            measureType: null,
+            measureType: null,            
+            assemblyProperties: {
+              calculationBase: null,
+            },
             priceQuantity: 0,
             laborQuantity: 0,
             totalQuantity: 1,
@@ -79,9 +82,12 @@ describe('AssemblyTakeoffService', () => {
             unitPrice: 1,
             laborHours: 2,
             measureType: null,
+            assemblyProperties: {
+              calculationBase: null,
+            },
             priceQuantity: 0,
             laborQuantity: 0,
-            totalQuantity: 1,
+            totalQuantity: 1,            
           },
         ])
         .subscribe((result) => (resultResponse = result));
@@ -101,7 +107,10 @@ describe('AssemblyTakeoffService', () => {
           <any>{
             unitPrice: undefined,
             laborHours: undefined,
-            measureType: null,
+            measureType: null,            
+            assemblyProperties: {
+              calculationBase: null,
+            },
             priceQuantity: undefined,
             laborQuantity: undefined,
             totalQuantity: undefined,

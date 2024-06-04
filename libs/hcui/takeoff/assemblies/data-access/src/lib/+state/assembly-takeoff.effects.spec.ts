@@ -873,6 +873,12 @@ describe('AssemblyTakeoffEffects', () => {
           measureType: ItemMeasureType.Count,
         }),
       },
+      {
+        action: AssemblyItemsAction.assemblyCalculationBaseChanged({
+          assemblyItemId: 'id1',
+          calculationBase: CalculationBaseType.Count,
+        }),
+      },
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
       { action: AssemblyAction.assemblyLengthChanged({ length: 1 }) },
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 1 }) },
