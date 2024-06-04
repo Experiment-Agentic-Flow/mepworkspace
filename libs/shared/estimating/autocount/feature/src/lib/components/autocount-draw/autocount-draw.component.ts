@@ -119,6 +119,7 @@ export class AutocountDrawComponent implements OnDestroy {
 
   private drawSelectedMatches() {
     if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
+      // toggle adding missed symbols off to commit any pending symbols before drawing
       this.autocountFacade.toggleAddingMissedSymbols();
     }
 

@@ -73,7 +73,10 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   });
 
   it('addingMissedSymbols$ should emit true when activeContext is AddingMissedSymbols', async () => {
-    const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.AddingMissedSymbols });
+    const activeContext$ = new BehaviorSubject<AutocountContext>({
+      type: AutocountContextType.AddingMissedSymbols,
+      radius: 50,
+    });
     autocountFacade.activeContext$ = activeContext$;
 
     createComponent();
@@ -84,7 +87,21 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   });
 
   describe('init', () => {
-    it('should init', () => {
+    it('primary search - happy', () => {
+      createComponent();
+      autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
+      autocountFacade.remainingSelectionCount$ = of(150);
+      spyOn(component.autoDrawComponent, 'init');
+
+      component.init('searchId', undefined, 90);
+
+      expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', undefined, 90);
+      expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
+      expect(component.remainingSelectionCount).toEqual(150);
+      expect(component.isSubSearch).toBe(false);
+    });
+
+    it('secondary search - happy', () => {
       createComponent();
       autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
       autocountFacade.remainingSelectionCount$ = of(150);
@@ -95,6 +112,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       expect(component.autoDrawComponent.init).toHaveBeenCalledWith('searchId', 'subSearchId', 90);
       expect(component.selectedSearch).toEqual({ searchId: 'expectedSearchId' } as SearchResult);
       expect(component.remainingSelectionCount).toEqual(150);
+      expect(component.isSubSearch).toBe(true);
     });
   });
 
