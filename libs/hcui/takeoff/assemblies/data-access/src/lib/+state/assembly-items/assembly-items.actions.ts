@@ -46,3 +46,8 @@ export const assemblyLibraryItemAdded = createAction(
     '[Assembly Takeoff] Assembly Item Details Loaded',
     props<{ item: AssemblyItem }>()
   );
+
+  export const assemblyItemsEnhancementsLoaded = createAction(
+    '[Assembly Takeoff] Assembly Item Enhancements Loaded',
+    props<{ assemblyItemsEnhancementsEnabled: boolean }>()
+  );
