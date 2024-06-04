@@ -20,6 +20,7 @@
   <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
     <span [ngClass]="{'stepper-opacity':!isSelectItemTypesModalVisible}"><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
     <span [ngClass]="{'stepper-opacity':!isSelectPropertiesModalVisible}"><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
+    <span [ngClass]="{'stepper-opacity':!selectToiBuilderPropertiesModalVisible}"><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
   </div>
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
@@ -29,6 +30,12 @@
   <mep-select-model-properties
     *ngIf="isSelectPropertiesModalVisible"
     (close)="toggleSelectPropertiesModal()"
-    (continue)="addModel($event)"
+    (continue)="continueToAddToiBuilderProperties($event)"
   ></mep-select-model-properties>
+  <mep-select-toi-builder-properties
+    *ngIf="selectToiBuilderPropertiesModalVisible"
+    (close)="toggleSelectToiBuilderPropertiesModal()"
+    (continue)="addModel($event)"
+    [selectedProperties]="selectedProperties"
+  ></mep-select-toi-builder-properties>
 </dx-popup>

@@ -5,7 +5,6 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 @Injectable()
@@ -26,17 +25,14 @@ export class EstimateWbsGuard {
     return this.estimatesFacade.selectedEstimate$.pipe(
       withLatestFrom(
         this.wbsStateService.companySettings$,
-        this.wbsStateService.featureProFixedWBS$,
         this.wbsStateService.featureHvacIndustry$
       ),
-      switchMap(([estimate, companySettings, featureProFixedWBS, hvacIndustryEnabled]) => {
+      switchMap(([estimate, companySettings, hvacIndustryEnabled]) => {
 
         let companyWbsList = [];
-        const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
 
-        const companyCategories = this.wbsFacade.getCompanyCategories(
+        const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
           companySettings.region,
-          tier,
           this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
         );
         companyCategories.subscribe(

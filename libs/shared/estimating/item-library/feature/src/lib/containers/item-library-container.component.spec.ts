@@ -13,6 +13,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -30,6 +31,8 @@ describe('ItemLibraryContainerComponent', () => {
         return [{ caption: 'caption', dataField: 'dataField' }];
       },
     });
+
+    const importItemsFacade = MockService(ImportItemsFacade);
 
     TestBed.configureTestingModule({
       imports: [
@@ -55,6 +58,10 @@ describe('ItemLibraryContainerComponent', () => {
         {
           provide: ItemLibraryGridColumnDefinition,
           useValue: itemLibraryGridColumnDefinition,
+        },
+        {
+          provide: ImportItemsFacade,
+          useFactory: () => importItemsFacade,
         },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -83,7 +90,7 @@ describe('ItemLibraryContainerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Constructor', () => { 
+  describe('Constructor', () => {
     it('should set the active toolbar item to CustomLibrary if featureTopazUserPricing is false', () => {
       initComponent();
 
@@ -97,7 +104,7 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
     });
-  })
+  });
 
   describe('Content list configuration when active toolbar is CustomLibrary', () => {
     let contentListContainerQuery;
@@ -226,6 +233,18 @@ describe('ItemLibraryContainerComponent', () => {
       component.closePopup();
 
       expect(component.isImportItemsPopupVisible).toBeFalsy();
+    });
+
+    it('should emit import cancel event when popup is closed', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'fileImportCancelled');
+      initComponent();
+
+      component.isImportItemsPopupVisible = true;
+
+      component.closePopup();
+
+      expect(importItemsFacade.fileImportCancelled).toHaveBeenCalled();
     });
   });
 
