@@ -33,12 +33,14 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byLength = By.CssSelector("[data-test-field='length']");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
     private By _byNoData = By.Id("noDataSpan");
     private By _byOrigin = By.CssSelector("[data-test-field='origin']");
     private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byReplaceIcon = By.Id("replace");
+    private By _byScrollBar = By.CssSelector(".dx-scrollable-scroll-content");
     private By _bySize = By.CssSelector("[data-test-field='sizeString']");
     private By _bySource = By.CssSelector("[data-test-field='catalog']");
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
@@ -56,9 +58,9 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
-    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
-
     public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
+
+    public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
 
     public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
 
@@ -71,6 +73,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickOnLineItem(int index) => ActionsHelper.Click(_byItemDescription, index: index);
 
     public void ClickOnReplaceIcon() => ActionsHelper.Click(_byReplaceIcon);
+
+    public void ClickScrollBar(int index) => ActionsHelper.Click(_byScrollBar, index: index);
 
     public void ClickWbsCell() => ActionsHelper.Click(_byWorkBreakdown);
 
@@ -93,6 +97,12 @@ namespace hcui_e2e.Pages.AuditTrail
     }
 
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
+
+    public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
+
+    public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
+
+    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
 
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
@@ -149,6 +159,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 
+    public void WaitForCountFieldToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byCount);
+
     public void WaitForDeleteIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDeleteButton);
 
     public void WaitForEditAssemblyIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byEditAssemblyIcon);
@@ -158,12 +170,6 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForItemDescriptionToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemDescription);
 
     public void WaitForLengthFieldToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byLength);
-
-    public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
-
-    public void WaitForCountFieldToBeVisible() => WaitHelper.WaitUntilElementIsClickable(_byCount);
-
-    public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
 
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
