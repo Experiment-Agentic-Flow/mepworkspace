@@ -21,6 +21,7 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 @Injectable()
 export class WbsEffects {
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
+  WORK_BREAKDOWN = 'Work Breakdown';
 
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
@@ -100,7 +101,7 @@ export class WbsEffects {
 
             //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
             if (featureEstimateLevelWBS) {
-              if (treeInformation.treeName !== "Work Breakdown") {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
                 categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
               }
             }
@@ -118,6 +119,7 @@ export class WbsEffects {
 
               if (existingCategories != null && existingCategories.length > 0) {
                 categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
                   existingCategories.find((category) => category.id === referenceTree.treeId) == null);
               }
 
@@ -161,7 +163,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
       switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {    
         //exclude the "Work Breakdown" tree from the list of trees to be created if the featureEstimateLevelWBS is enabled
-        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown'): action.referenceTreeIdNameList ;
+        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== this.WORK_BREAKDOWN): action.referenceTreeIdNameList ;
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
@@ -515,7 +517,7 @@ export class WbsEffects {
 
             //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
             if (featureEstimateLevelWBS) {
-              if (treeInformation.treeName !== "Work Breakdown") {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
                 categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
               }
             }
@@ -531,7 +533,8 @@ export class WbsEffects {
 
               if (existingCategories != null && existingCategories.length > 0) {
                 categoriesToCreate =  action.referenceTreeIdNameList.filter(referenceTree =>
-                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null );
               }
 
               if (categoriesToCreate.length > 0) {
@@ -544,7 +547,7 @@ export class WbsEffects {
               }
 
               return WbsActions.setCustomerTrees({
-                customerTrees: result,
+                customerTrees: existingCategories,
               });
             }),
             catchError((error) =>
