@@ -75,7 +75,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+
+        //TODO GFO - add proper comments
         this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
+        this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
       });
   }
 
@@ -103,6 +106,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.configureDeleteTooltipText();
     this.configureDeleteIsDisabled();
     this.setupGridOptions();
+
 
     combineLatest([
       this.assemblyItemsFacade.assemblyItems$, 
