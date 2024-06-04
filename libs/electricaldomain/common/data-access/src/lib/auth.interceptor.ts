@@ -1,7 +1,7 @@
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable, of, throwError } from "rxjs";
-import { RetryConfig, delay, mergeMap, retry, retryWhen } from 'rxjs/operators';
+import { RetryConfig, retry, tap } from 'rxjs/operators';
 import { ElectricalDomainAuthService } from "./auth.services";
 
 export const retryConfig: RetryConfig = {
@@ -23,10 +23,10 @@ export class ElectricalDomainAuthInterceptor implements HttpInterceptor {
         setHeaders: { 'Authorization': `Bearer ${token}` }
       });
       console.log('Outgoing request', authreq);
-      return next.handle(authreq).pipe(retry(retryConfig))
+      return next.handle(authreq).pipe(tap((error) => console.log("Error", error)),retry(retryConfig))
     }
     else {
-      return next.handle(req).pipe(retry(retryConfig));
+      return next.handle(req).pipe(tap((error) => console.log("Error", error)),retry(retryConfig));
     }
   }
 }

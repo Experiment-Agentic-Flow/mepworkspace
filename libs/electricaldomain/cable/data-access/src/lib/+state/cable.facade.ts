@@ -242,17 +242,11 @@ export class CableFacade {
   updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); }
 
   isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
-
-    console.log("Cpc:", cpc);
-    console.log("CpcOpts", cpcOpts);
     return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
           (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : false) ;
   }
 
   areNoneChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
-  
-    console.log("Cpc:", cpc);
-    console.log("CpcOpts", cpcOpts);
     return (cpcOpts.armouredConductor?.isUsed.available! ? !cpc.armouredConductor?.isUsed! : true) &&
        (cpcOpts.earthConductor?.isUsed.available! ? !cpc.earthConductor?.isUsed! : true) &&
        (cpcOpts.integralConductor?.isUsed.available! ? !cpc.integralConductor?.isUsed! : true) &&
