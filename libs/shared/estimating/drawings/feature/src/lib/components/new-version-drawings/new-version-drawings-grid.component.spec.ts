@@ -2,9 +2,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NewVersionDrawingsGridComponent } from './new-version-drawings-grid.component';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 
 describe('NewVersionDrawingsGridComponent', () => {
   let component: NewVersionDrawingsGridComponent;
@@ -76,6 +77,7 @@ describe('NewVersionDrawingsGridComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         NewVersionDrawingsGridComponent,
+        MockComponent(MEPGridComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
