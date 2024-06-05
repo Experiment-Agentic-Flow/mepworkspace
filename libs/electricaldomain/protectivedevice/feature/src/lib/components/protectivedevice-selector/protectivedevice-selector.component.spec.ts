@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
-import { FilterDictionary, PdSelectorAction } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
+import { PdSelectorAction } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
 
 describe('ProtectivedeviceSelectorComponent', () => {
@@ -41,21 +41,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
   });
 
   it('should updateFilters', () => {
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option", "2nd family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
-
-    let typesByFamily = {} as FilterDictionary;
-    typesByFamily["1st family option"] = ["1st type option", "2nd type option"];
-    typesByFamily["2nd family option"] = ["2nd type option"];
-    typesByFamily["3rd family option"] = ["3rd type option"];
-
-    let protectionsByType = {} as FilterDictionary;
-    protectionsByType["1st type option"] = ["1st protection option", "2nd protection option"];
-    protectionsByType["2nd type option"] = ["2nd protection option"];
-    protectionsByType["3rd type option"] = ["3rd protection option"];
-
     let getFilteredResponse = {
       pageIndex: 0,
       totalItems: 0,
@@ -85,10 +70,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
           "1st protection option",
           "2nd protection option",
           "3rd protection option"
-        ],
-        familiesByManufacturer: familiesByManufacturer,
-        typesByFamily: typesByFamily,
-        protectionsByType: protectionsByType
+        ]
       }
     };
     component.updateFilters(getFilteredResponse);
@@ -182,13 +164,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.protectionFilterOpts!.options[2].displayValue).toBe("3rd protection option");
     expect(component.protectionFilterOpts!.options[2].isSelected).toBe(false);
     expect(component.protectionFilterOpts!.options[2].value).toBe("3rd protection option");
-
-    //
-    // FilterDictionary
-    //
-    expect(component.familiesByManufacturer).toBe(familiesByManufacturer);
-    expect(component.typesByFamily).toBe(typesByFamily);
-    expect(component.protectionsByType).toBe(protectionsByType);
   });
 
   it('should updateFilter', () => {
@@ -222,13 +197,10 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onManufacturerFilterUpdated', () => {
     component.familyFilterOpts = { options: [] };
-    component.familiesByManufacturer = {} as FilterDictionary;
     component.selectedManufacturerOpts = [];
     component.typeFilterOpts = { options: [] };
-    component.typesByFamily = {} as FilterDictionary;
     component.selectedFamilyOpts = [];
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let manufacturerFilterOpts = {
@@ -251,10 +223,8 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onFamilyFilterUpdated', () => {
     component.typeFilterOpts = { options: [] };
-    component.typesByFamily = {} as FilterDictionary;
     component.selectedFamilyOpts = [];
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let familyFilterOpts = {
@@ -277,7 +247,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onTypeFilterUpdated', () => {
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let typeFilterOpts = {
@@ -331,44 +300,5 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     expect(selectedOpts[0]).toBe("1st option");
     expect(selectedOpts[1]).toBe("3rd option");
-  });
-
-  it('should getKeyByContainsInValue', () => {
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
-
-    let key = component.getKeyByContainsInValue(familiesByManufacturer, "2nd family option");
-
-    expect(key).not.toBeUndefined;
-    expect(key).toBe("2nd manufacturer option");
-  });
-
-  it('should updateSelectedOptionsWithKey', () => {
-    let familyFilterOpts = {
-      options: [
-        { displayValue: "display 1st family option", isSelected: true, value: "1st family option" },
-        { displayValue: "display 2nd family option", isSelected: true, value: "2nd family option" },
-        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option" }
-      ]
-    };
-
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
-
-    let selectedManufacturerOpts = [
-      "1st manufacturer option",
-      "3rd manufacturer option"
-    ];
-
-    let selectedFamilyOpts = component.updateSelectedOptionsWithKey(familyFilterOpts, familiesByManufacturer, selectedManufacturerOpts);
-
-    expect(selectedFamilyOpts.length).toBe(2);
-
-    expect(selectedFamilyOpts[0]).toBe("1st family option");
-    expect(selectedFamilyOpts[1]).toBe("3rd family option");
   });
 });

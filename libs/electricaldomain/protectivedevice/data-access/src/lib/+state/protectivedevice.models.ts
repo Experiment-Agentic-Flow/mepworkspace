@@ -120,15 +120,6 @@ export interface GetFilteredResponseOptions {
 
   // The protection options.
   protections: Array<string>;
-
-  // The families by manufacturer dictionary.
-  familiesByManufacturer: FilterDictionary | undefined;
-
-  // The types by family dictionary.
-  typesByFamily: FilterDictionary | undefined;
-
-  // The protections by type dictionary.
-  protectionsByType: FilterDictionary | undefined;
 }
 
 export interface FilterDictionary {
