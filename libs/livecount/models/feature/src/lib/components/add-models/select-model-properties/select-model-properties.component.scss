@@ -31,14 +31,11 @@
 
     span {
       align-content: center;
-      font-family: 'Open Sans';
-      font-size: 14px;
-      font-weight: 400;
+      font-family: $primary-font;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
       padding: 0px 8px;
-      letter-spacing: 0.0015em;
       color: #464b52;
-      line-height: 21px;
-      gap: 8px;
     }
   }
 
