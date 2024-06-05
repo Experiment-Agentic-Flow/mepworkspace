@@ -483,6 +483,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     }
 
     this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
+
+    
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   /**
@@ -506,6 +509,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         break;
       }
     }
+    
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   /**
@@ -520,6 +525,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     // If source system is the same as the destination system
     // The selected category should be the first one
     this.state.selectedCategory = this.state.categoryList[0].tabName;
+    
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   //#endregion
@@ -562,6 +569,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         event: 'rename',
       });
     }
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   /**
@@ -607,6 +615,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         event: 'delete',
       });
     }
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   /**
@@ -618,6 +627,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.updateSystemsList();
 
     this.state.selectedSystem = systemSelected;
+
+    this.sysqueStateService.setManageDestState(this.state);
   }
 
   /**
