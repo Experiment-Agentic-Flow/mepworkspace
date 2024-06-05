@@ -70,11 +70,12 @@ describe('ManufacturerPriceUpdateFacade', () => {
 
     const subject = new ManufacturerPriceUpdateFacade(<any>storeStub);
 
-    subject.applyManufacturerPriceUpdates('estimateId', 'requestId');
+    subject.applyManufacturerPriceUpdates('groupId', 'estimateId', 'requestId');
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(
       ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
+        groupId: 'groupId',
         estimateId: 'estimateId',
         requestId: 'requestId',
       })

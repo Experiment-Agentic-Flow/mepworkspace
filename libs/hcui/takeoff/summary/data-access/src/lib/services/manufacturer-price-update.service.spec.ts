@@ -57,9 +57,9 @@ describe('ManufacturerPriceUpdateService', () => {
     it('should call httpClient get with correct URL', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ManufacturerPriceUpdateService);
-      const manufacturerPrices = { estimateId: 'estimateId' , requestId: 'requestId'};
+      const manufacturerPrices = { groupId: 'groupId', estimateId: 'estimateId', requestId: 'requestId' };
 
-      subject.applyManufacturerPriceUpdates('estimateId', 'requestId').subscribe();
+      subject.applyManufacturerPriceUpdates('groupId', 'estimateId', 'requestId').subscribe();
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl = estimateLineItemURI + '/price/applymanufacturerpriceupdates';
       const request = httpTestingController.expectOne(expectedUrl);
