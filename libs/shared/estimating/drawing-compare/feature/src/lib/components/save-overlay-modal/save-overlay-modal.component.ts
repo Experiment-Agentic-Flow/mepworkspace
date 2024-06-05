@@ -7,7 +7,13 @@ import { of } from 'rxjs';
   styleUrls: ['./save-overlay-modal.component.scss'],
 })
 export class SaveOverlayModalComponent {
-  @Input() data: any;
+  @Input() data = { 
+    input: '',       
+    existingOverlays$: of([]), 
+    submitButtonIsEnabled: () => false,
+    secondaryCallback: () => {},
+    primaryCallback: () => {}, 
+  };
 
   constructor() {}
 }
