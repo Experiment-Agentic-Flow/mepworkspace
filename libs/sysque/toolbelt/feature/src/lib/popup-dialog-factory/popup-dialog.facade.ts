@@ -29,6 +29,7 @@ import {
   AssignProjectDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
   AddNewProjectParameterDialogCreator,
+  FittingPrioritizationDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -89,6 +90,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new ImportSystemsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG:
       return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.CHANGE_PRIORITY_DIALOG:
+      return create(new FittingPrioritizationDialogCreator(), sysquePopupConfig);
 
     default:
       return null;
