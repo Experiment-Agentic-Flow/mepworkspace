@@ -23,7 +23,7 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
+import { IFamilyInformationItem } from '../add-family-information-types';
 
 @Component({
   selector: 'cable-tray-family-information',

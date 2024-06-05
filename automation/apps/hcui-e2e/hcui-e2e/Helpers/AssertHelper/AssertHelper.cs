@@ -19,11 +19,13 @@ namespace hcui_e2e.Helpers.AssertHelper
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private EstimatesPage _estimatesPage;
+    private int index = 2;
+    private int[] xyCoords = { 0, 0, 500, 0 };
+    private ItemsPage _itemsPage;
+    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private ItemsPage _itemsPage;
-    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
     public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
@@ -81,6 +83,8 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.Labor, _auditTrailPage.ReturnTextForLaborHrs(lineItemRowindex));
       Assert.Equal(estimateLineItemData.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(lineItemRowindex));
       Assert.Equal(estimateLineItemData.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(lineItemRowindex));
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       Assert.Equal(estimateLineItemData.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(lineItemRowindex));
       Assert.Equal(estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
       Assert.Equal(estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
