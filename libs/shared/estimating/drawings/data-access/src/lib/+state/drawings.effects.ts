@@ -104,6 +104,9 @@ import {
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
   UpdateDrawingOverlaySuccess,
+  OrchestrateCopyAnnotationsToNewDrawing,
+  OrchestrateCopyAnnotationsToNewDrawingSuccess,
+  OrchestrateCopyAnnotationsToNewDrawingError,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 
@@ -364,6 +367,22 @@ export class DrawingsEffects implements OnInitEffects {
           }),
           catchError((_) => {
             return of(new GetDrawingsWithAnnotationsError());
+          })
+        );
+      })
+    )
+  );
+
+  orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<OrchestrateCopyAnnotationsToNewDrawing>(DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawing),
+      concatMap((action) => {
+        return this.drawingService.orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix).pipe(
+          map((returnString: string) => {
+            return new OrchestrateCopyAnnotationsToNewDrawingSuccess();
+          }),
+          catchError((_) => {
+            return of(new OrchestrateCopyAnnotationsToNewDrawingError());
           })
         );
       })

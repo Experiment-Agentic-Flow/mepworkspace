@@ -6,7 +6,6 @@ import {
   Component,
   EventEmitter,
   Inject,
-  Input,
   OnDestroy,
   OnInit,
   Output,
@@ -36,8 +35,13 @@ import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settin
   styleUrls: ['./annotation-settings.component.scss'],
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
-  @Input() data: AnnotationSettingsInfo;
-  @Input() componentTitle: string;
+  public data: AnnotationSettingsInfo = {
+    textId: '',
+    discardButtonName: '',
+    saveButtonName: '',
+    applyToSelectionButtonName: '',
+  };
+  public componentTitle = '';
 
   @Output() close = new EventEmitter();
   @ViewChildren('child') childComponents!: QueryList<IAnnotationSettingsInterface>;
@@ -55,10 +59,14 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 
   ngOnInit(): void {
+    this.data.discardButtonName = "Discard";
+    this.data.saveButtonName = "Save";
+    this.data.applyToSelectionButtonName = "Apply to Selection";
+    this.componentTitle = "Annotation Settings";
+    
     // get data from xml file
     this.dataFromXml$ = this.annotationSettingsFacade.getAnnotationSettings();
     this.dataFromXmlSubscription = this.dataFromXml$.subscribe((data) => {
-      console.log('Annotation settings', data);
       this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
     });
 

@@ -38,14 +38,18 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
         result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
         break;
       case GlobalConstants.OnRenameSystemDialogClick:
-        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, oldSystemName, selectedSystemOrCategory]);
+        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [
+          systemName,
+          oldSystemName,
+          selectedSystemOrCategory,
+        ]);
         break;
       case GlobalConstants.DuplicateSystemRequestName:
         result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
         break;
     }
 
-    return of(result) as Observable<SystemOptionsReturnCodes>;
+    return of(result);
   }
 
   public requestCategoryOptions(
@@ -59,7 +63,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
       : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
   }
 
-  public closeWindow(): void{
+  public closeWindow(): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 

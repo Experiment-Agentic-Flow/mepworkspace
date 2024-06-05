@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild} from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
+
 
 @Component({
   selector: 'mep-select-model-properties',
@@ -14,9 +15,9 @@ export class SelectModelPropertiesComponent {
   @Output() continue = new EventEmitter<string[]>();
   description: string;
 
-  properties: any[] = [];
+  properties: { id: string; name: string; setName: string }[];
   private unsubscribe$ = new Subject<void>();
-  selectedProperties: any[] = [];
+  selectedProperties: string[] = [];
 
   constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.description`);
@@ -29,8 +30,9 @@ export class SelectModelPropertiesComponent {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
-        let propertyUnsortedList = [...properties];
-        this.properties = propertyUnsortedList.sort();
+        this.properties = [...properties].sort().map((property) => {
+          return { id: property, name: property.split(',')[0], setName: property.split(',')[1] };
+        });
       });
   }
 

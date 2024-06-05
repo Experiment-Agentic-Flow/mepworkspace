@@ -44,6 +44,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CalibrateScale
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
@@ -56,7 +57,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CalibrateScale
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
+        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -65,6 +67,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CalibrateScale
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
     }
 
     #endregion Constructor
@@ -164,7 +167,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CalibrateScale
       };
       int[] xyCoords2 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateCalibratedWorkspaceWithParameters(xyCoords2, "50");

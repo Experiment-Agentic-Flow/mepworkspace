@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab.component';
 import { SysqueTabModule } from '../../../../../../../../shared/ui/src/lib/components/sysque-tab';
@@ -13,5 +13,6 @@ import { CableTrayModule } from './cable-tray';
   declarations: [AnnotationSettingsTabComponent],
   imports: [CommonModule, SysqueTabModule, ConduitSettingsModule, CableTrayModule],
   exports: [AnnotationSettingsTabComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class AnnotationSettingsTabModule {}

@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
-import { MockModule } from 'ng-mocks';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { de } from 'date-fns/locale';
 
 describe('DrawingGridColumnDefinition', () => {
   beforeEach(() => {
@@ -21,13 +20,14 @@ describe('DrawingGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [
+        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -70,12 +70,16 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '10%',
+          width: '8%',
         },
       },
       {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '5%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
+      },
+      {
+        propertyName: 'hasAIDetections',
+        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
       },
       {
         propertyName: 'status',
@@ -117,7 +121,7 @@ describe('DrawingGridColumnDefinition', () => {
       },
       {
         propertyName: 'blank1',
-        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '1%'},
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
       },
     ];
     cases.forEach((testData) => {
@@ -138,7 +142,7 @@ describe('DrawingGridColumnDefinition', () => {
   it(`should set drawings to allActiveDrawings`, () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);
-   
+
     const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
     drawingsFacade.allActiveDrawings$.subscribe((drawings) => {
@@ -171,13 +175,17 @@ describe('DrawingGridColumnDefinition', () => {
   describe('versionText calculateCellValue', () => {
     it(`should show V1 if no version properties `, () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
-      expect(definitions.versionText.calculateCellValue({ })).toEqual('V1');
+      definitions.formatVersionText = (versionNumber: number) => {
+        return 'V' + versionNumber;
+      };
+      expect(definitions.versionText.calculateCellValue({})).toEqual('V1');
     });
 
     it(`should use versionNumber if no versionText`, () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.formatVersionText = (versionNumber: number) => { return 'V' + versionNumber };
+      definitions.formatVersionText = (versionNumber: number) => {
+        return 'V' + versionNumber;
+      };
 
       expect(definitions.versionText.calculateCellValue({ versionNumber: 3 })).toEqual('V3');
     });
@@ -185,7 +193,9 @@ describe('DrawingGridColumnDefinition', () => {
     it(`should use versionText if present`, () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
-      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual('Version 3');
+      expect(definitions.versionText.calculateCellValue({ versionText: 'Version 3', versionNumber: 3 })).toEqual(
+        'Version 3'
+      );
     });
   });
 

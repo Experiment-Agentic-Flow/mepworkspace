@@ -22,7 +22,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
-    private By _byClickCloseAutoCountSidePanelButton = By.CssSelector("#autoCountSlider #closePanel");
+    private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.Id("createSearchConfidence");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
@@ -64,7 +64,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
-    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton);
+    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, 1);
 
     public void ClickCreateSearchButtonModalAutoCount() => ActionsHelper.Click(_byCreateSearchButtonModalAutoCount);
 
@@ -102,7 +102,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       if (index == 0)
       {
-        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount);
+        ActionsHelper.SafeClick(_byAutoCountSidePanelPrimarySearchCount);
       }
       else
       {
