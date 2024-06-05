@@ -4,7 +4,7 @@
   #selectItemTypesTitle {
     padding-left: 20px;
     width: auto;
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: $font-size-14;
     font-weight: 600;
     line-height: 21px;
@@ -21,6 +21,7 @@
     border-radius: 24px 24px 25px 24px;
     background: #217cbb;
     color: #ffffff;
+    padding-top: 1px;
   }
   .stepper-layout {
     display: flex;

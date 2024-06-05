@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableTraySizeTagComponent } from './cable-tray-size-tag.component';
 import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
@@ -12,9 +12,7 @@ import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../.
 import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 @NgModule({
-  declarations: [
-    CableTraySizeTagComponent
-  ],
+  declarations: [CableTraySizeTagComponent],
   imports: [
     CommonModule,
     SysqueDropdownOptionsLineModule,
@@ -23,8 +21,7 @@ import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../.
     SysqueCheckBoxOptionsLineModule,
     SysqueLocationOptionsLineModule
   ],
-  exports: [
-    CableTraySizeTagComponent
-  ]
+  exports: [CableTraySizeTagComponent],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class CableTraySizeTagModule { }
+export class CableTraySizeTagModule {}

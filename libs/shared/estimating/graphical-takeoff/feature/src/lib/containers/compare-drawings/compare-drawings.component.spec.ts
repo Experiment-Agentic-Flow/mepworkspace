@@ -21,7 +21,7 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
@@ -69,9 +69,12 @@ describe('CompareDrawingsComponent', () => {
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
       featureDrawingVersioningEnabled$: of(false),
+      featureDrawingVersioningSagaEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
+      orchestrateCopyAnnotations() {},
     };
+
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
@@ -865,7 +868,7 @@ describe('CompareDrawingsComponent', () => {
 
         const expectedOverlay = {
           id: null,
-          name: 'Original_Drawing vs. Revised_drawing',
+          name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
           estimateId: 'Est_56789',
           initialDrawingId: 'orig_1234',
           initialDrawingPath: 'http://test_original_imagePath',
@@ -906,6 +909,7 @@ describe('CompareDrawingsComponent', () => {
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
             component.estimateId = 'Est_56789';
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.versus = `sharedAnnotation.drawingCompare.vs`;
             component.drawingCompareConfig = <any>{
               originalDrawing: {
                 id: 'orig_1234',
@@ -926,7 +930,7 @@ describe('CompareDrawingsComponent', () => {
 
             const expectedOverlay = {
               id: null,
-              name: 'Original_Drawing vs. Revised_drawing',
+              name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
               estimateId: 'Est_56789',
               initialDrawingId: 'orig_1234',
               initialDrawingPath: 'http://test_original_imagePath',
@@ -1042,7 +1046,7 @@ describe('CompareDrawingsComponent', () => {
 
           const expectedOverlay = {
             id: null,
-            name: 'Original_Drawing vs. Revised_drawing',
+            name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
             initialDrawingPath: 'http://test_original_pngPath',
@@ -1198,6 +1202,37 @@ describe('CompareDrawingsComponent', () => {
       expect(deactivateSpy).toHaveBeenCalledWith(true);
       expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
+
+    it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id 
+    and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
+    const stateService = TestBed.inject(StateService);    
+    stateService.featureDrawingVersioningSagaEnabled$ = of(true);
+    const fixture = TestBed.createComponent(CompareDrawingsComponent);
+    const component = fixture.componentInstance;
+    component.estimateId = 'Est_56789';
+    component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+    component.drawingCompareConfig = <any>{
+        originalDrawing: {
+          id: 'orig_1234',
+          name: 'Original_Drawing',
+          imagePath: null,
+          pngPath: 'http://test_original_pngPath',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        },
+        revisedDrawing: {
+          id: 'rev_5678',
+          name: 'Revised_drawing',
+          imagePath: null,
+          pngPath: 'http://test_revised_pngPath',
+        },
+    };
+    spyOn(stateService, 'orchestrateCopyAnnotations');
+    fixture.detectChanges();
+
+    component.onCopyAllAnnotations();
+
+    expect(stateService.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234','rev_5678',{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 });
+  });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);

@@ -37,9 +37,6 @@ describe('Estimates Wbs Guard', () => {
     };
 
     const wbsStateServiceStub: WbsStateService = <any>{
-      get featureProFixedWBS$() {
-        return of([false]);
-      },
       get companySettings$() {
         return of(companySettings);
       },
@@ -49,7 +46,7 @@ describe('Estimates Wbs Guard', () => {
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
-      getCompanyCategories() {
+      getCompanyCategoriesWithoutTier() {
         return of(companyCategories);
       },
     };
@@ -107,7 +104,7 @@ describe('Estimates Wbs Guard', () => {
     expect(emits).toEqual([true]);
   });
 
-  [{proWbs: true, hvac: true},{proWbs: true, hvac: false},{proWbs: false, hvac: true},{proWbs: false, hvac: false}].forEach((featureEnabled) =>
+  [{ hvac: true},{ hvac: false}].forEach((featureEnabled) =>
     it('should activate, when estimate not contain company wbs', () => {
       const region = 'UK';
       const companyCategories = [
@@ -144,11 +141,10 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(featureEnabled.proWbs));
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(featureEnabled.hvac));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -216,11 +212,10 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
       spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategories').and.returnValue(of(companyCategories));
+      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{

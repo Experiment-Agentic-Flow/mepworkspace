@@ -9,10 +9,9 @@ import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/too
 import { MenuItemProperties } from '../../models/menu-item-properties';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-information-model';
+import { AddFamilyInformationTypeDialog } from '../../models/family-information-model';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
@@ -49,7 +48,13 @@ describe('CategoryScopeFacade', () => {
     storeMock = {
       dispatch: jest.fn(),
     };
-    facade = new CategoryScopeFacade(receiveMessageHandlerMock, localStorageServiceMock, backendServiceMock, storeMock, electricalServiceState);
+    facade = new CategoryScopeFacade(
+      receiveMessageHandlerMock,
+      localStorageServiceMock,
+      backendServiceMock,
+      storeMock,
+      electricalServiceState
+    );
   });
 
   it('should return the localStorageUpdate$ BehaviorSubject', () => {
@@ -57,125 +62,20 @@ describe('CategoryScopeFacade', () => {
     expect(result).toBe(localStorageServiceMock.localStorageUpdate$);
   });
 
-  it('should return an array of copied items from local storage', () => {
-    // Arrange
-    const item1: Item = {
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    };
-    const item2: Item = {
-      descriptionInstance: '',
-      descriptionType: '',
-      id: '',
-      isDefault: false,
-      defaultFor: '',
-      displayPosition: '',
-      position: '',
-      image: '',
-      isDisabled: false,
-      tooltipItems: [],
-      specId: '',
-      name: '',
-      fittingType: '',
-      connectors: '',
-      shape: '',
-      lengthTooltip: '',
-      manufacturer: '',
-      sizeRange: '',
-      serviceType: '',
-      serviceColor: '',
-      bendRadius: '',
-      leadLength: '',
-      angle: '',
-      category: '',
-      unit: '',
-      spacing: '',
-      distFromFittings: '',
-      distFromCouplings: '',
-      distFromBeam: '',
-      diameter: '',
-      depth: '',
-      width: '',
-      errorRodLength: '',
-      errorHangerColor: '',
-      rodDiameter: '',
-      noOverride: false,
-      itemType: '',
-      isEditViewSettings: false,
-      isHanger: '',
-      isSysQueConnectOn: false,
-      offSetType: '',
-      bendType: '',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: '',
-      centerRadius: '',
-      height: ''
-    };
-    const copiedItems = [{item1}, {item2}];
-    jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue(copiedItems);
- 
-    // Act
-    const result = facade.getLocalStorageUpdateForCopiedItems();
- 
-    // Assert
-    expect(result).toEqual(copiedItems);
-    expect(localStorageServiceMock.getStorage).toHaveBeenCalledWith(GlobalConstants.CopiedItems);
-  });
-
   it('should register AddFittingsReceiveController when windowKey is adf or src', () => {
     facade.windowKey.next('adf');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(
+      new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState)
+    );
 
     receiveMessageHandlerMock.registerController.mockClear();
 
     facade.windowKey.next('src');
     facade.registerControllers();
-    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState));
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledWith(
+      new AddFittingsReceiveController(localStorageServiceMock, electricalServiceState)
+    );
   });
 
   it('should update the menu items', () => {
@@ -226,7 +126,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -289,7 +189,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -351,7 +251,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -413,7 +313,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -475,7 +375,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -536,7 +436,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -616,7 +516,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -791,9 +691,9 @@ describe('CategoryScopeFacade', () => {
       totalBendRun: '',
       addedWireLength: '',
       isEquipment: false,
-      jBoxType: ''
+      jBoxType: '',
     };
- 
+
     jest.spyOn(storeMock, 'dispatch');
     jest.spyOn(localStorageServiceMock, 'getStorage').mockReturnValue('selectedSystem');
 

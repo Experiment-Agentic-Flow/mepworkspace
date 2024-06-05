@@ -9,13 +9,16 @@
   }
 
   .properties-label {
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-weight: 400;
     line-height: 16px;
     letter-spacing: 0.0015em;
     text-align: left;
     color: #464b52;
+    display: block;
+    padding-left: 15px;
+    text-indent: -15px;
   }
 
   .buttons-section {
@@ -59,7 +62,7 @@
 
   #selectPropertiesDescription {
     padding-left: 20px;
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: $font-size-14;
     font-weight: 400;
     line-height: 21px;
@@ -70,5 +73,38 @@
   #properties-container {
     height: calc(100vh - 400px);
     padding-left: 20px;
+
+    label{
+      margin-bottom: 0px;
+    }
   }
+
+  ::ng-deep .dx-list-item {
+    border: none;
+  }
+
+  ::ng-deep .dx-list-search {
+    width: 38%;
+  }
+
+  .properties-checkbox {
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    margin: 0;
+    vertical-align: bottom;
+    position: relative;
+    top: -2px;
+    *overflow: hidden;
+    margin-right: 4px;
+  }
+
+  ::ng-deep .dx-item.dx-list-item.dx-state-focused {
+    background-color: transparent;
+  }
+
+  ::ng-deep .dx-list-item-content{
+    padding: 7px 0px;
+  }
+
 }
