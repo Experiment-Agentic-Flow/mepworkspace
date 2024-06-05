@@ -449,25 +449,15 @@ describe('AddFittingPanelFrameComponent', () => {
     }, 0);
   });
 
-  it('should update addFittingState if event key matches', () => {
-    const state = new SysqueElectricalState();
-    const testEvent = new StorageEvent('storage', {
-      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      newValue: JSON.stringify(state),
-    });
-    component.storageEventListener(testEvent);
-    expect(component.addFittingState).toEqual(state);
-  });
-
   it('should update addFittingState when storage event key is ADD_FITTING_SYSTEM_STATE', () => {
     const mockEvent = new StorageEvent('storage', {
       key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      newValue: JSON.stringify({ test: 'test' }),
+      newValue: JSON.stringify(new SysqueElectricalState()),
     });
 
     component.storageEventListener(mockEvent);
 
-    expect(component.addFittingState).toEqual({ test: 'test' });
+    expect(component.addFittingState).toEqual(new SysqueElectricalState());
   });
 
   it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
