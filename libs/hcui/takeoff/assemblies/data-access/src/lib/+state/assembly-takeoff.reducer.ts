@@ -292,7 +292,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
     };
   }),
-  on(AssemblyItemsAction.assemblyCalculationBaseChanged, (state, action) => {
+  on(AssemblyItemsAction.assemblyItemCalculationBaseChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
@@ -448,16 +448,18 @@ const alignCalculationMeasurement = (item: AssemblyItem, assemblyType: AssemblyT
     //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
     if (assemblyType === AssemblyType.Count) {
       // All items must be count based
-      item.measureType = ItemMeasureType.Count;
       if(isCTAssemblyItemsEnhancementsEnabled) {
         item.calculationBase = CalculationBaseType.Count;
+      } else {
+        item.measureType = ItemMeasureType.Count;
       }
     }
     if (assemblyType === AssemblyType.Length) {
       // All items must be length based
-      item.calculationBase = CalculationBaseType.Length;
       if(isCTAssemblyItemsEnhancementsEnabled) {
         item.calculationBase = CalculationBaseType.Length;
+      } else {
+        item.measureType = ItemMeasureType.Length;
       }
     }
   }

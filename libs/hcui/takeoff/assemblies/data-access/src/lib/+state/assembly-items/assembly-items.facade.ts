@@ -42,7 +42,7 @@ export class AssemblyItemsFacade {
 
   itemCalculationBaseChanged(assemblyItemId: string, calculationBase: CalculationBaseType) {
     this.store.dispatch(
-      AssemblyItemsAction.assemblyCalculationBaseChanged({ assemblyItemId: assemblyItemId, calculationBase: calculationBase })
+      AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: assemblyItemId, calculationBase: calculationBase })
     );
   }
 
