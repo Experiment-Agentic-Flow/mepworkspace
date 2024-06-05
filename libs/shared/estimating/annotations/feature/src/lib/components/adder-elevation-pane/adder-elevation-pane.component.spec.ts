@@ -78,7 +78,7 @@ describe('AdderElevationPaneComponent', () => {
             paneOpen: new SimpleChange(false, openPane, true),
           };
 
-          spyOn(component.adderElevationNumberInput.instance, 'focus');
+          jest.spyOn(component.adderElevationNumberInput.instance, 'focus');
 
           component.ngOnChanges(changes);
           fixture.detectChanges();
@@ -224,7 +224,7 @@ describe('AdderElevationPaneComponent', () => {
 
   describe('onSubmit()', () => {
     it('should emit value of the input control and disable the commit button', () => {
-      spyOn(component.valueSubmitted, 'emit');
+      jest.spyOn(component.valueSubmitted, 'emit');
       component.commitButtonDisabled = false;
       component.adderElevationControl.setValue(25.06);
 
@@ -237,7 +237,7 @@ describe('AdderElevationPaneComponent', () => {
 
   describe('Commit Button', () => {
     it('should call onSubmit() when clicked', async () => {
-      spyOn(component, 'onSubmit');
+      jest.spyOn(component, 'onSubmit');
       const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
 
       buttonElement.triggerEventHandler('click', null);
@@ -260,7 +260,7 @@ describe('AdderElevationPaneComponent', () => {
   
   describe('onValueChanged', () => {
     it('should set the adder-elevation form value and enable the commit button.', async () => {
-      const valueSpy = spyOn(component.adderElevationControl, 'setValue');
+      const valueSpy = jest.spyOn(component.adderElevationControl, 'setValue');
 
       component.commitButtonDisabled = true;
       component.onValueChanged({ value: -42 });

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output } from '@angular/core';
 import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
   IImportSystemsFacade,
@@ -17,11 +17,11 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
   styleUrls: ['./import-systems.component.scss'],
 })
 export class ImportSystemsComponent implements OnInit {
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
 
   //#region Public members
-
+  
+  public componentTitle = GlobalConstants.ImportSystemTitle;
   public alertMessage = GlobalConstants.CheckSystemName;
   public alertType = AlertType.WarningError;
   public alertName = GlobalConstants.ErrorSystems;

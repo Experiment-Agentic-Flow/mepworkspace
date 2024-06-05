@@ -63,6 +63,7 @@ describe('SummaryGridNaElectricalConfig', () => {
       'drawingId',
       'itemDescription',
       'sizeString',
+      'componentProperties.installationType',
       'manufacturer',
       'componentProperties.material',
       'componentProperties.color',

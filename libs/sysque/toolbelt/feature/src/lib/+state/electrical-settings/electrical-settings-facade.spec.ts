@@ -35,7 +35,6 @@ describe('ElectricalSettingsFacade', () => {
 
   beforeEach(() => {
     backendService.onCloseWindow = jest.fn(() => of(true));
-    backendService.onShowWindow = jest.fn(() => of(true));
     backendService.onApplyPreferencesClick = jest.fn();
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
@@ -77,12 +76,6 @@ describe('ElectricalSettingsFacade', () => {
   it('should close window', () => {
     const spy = jest.spyOn(backendService, "onCloseWindow");
     facade.closeWindow();
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should show window', () => {
-    const spy = jest.spyOn(backendService, "onShowWindow");
-    facade.showWindow();
     expect(spy).toHaveBeenCalled();
   });
 
@@ -187,23 +180,8 @@ describe('ElectricalSettingsFacade', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: undefined,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

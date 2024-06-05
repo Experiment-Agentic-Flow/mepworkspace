@@ -1,0 +1,66 @@
+<div class="compare-drawings-toolbar" *transloco="let t; read: 'sharedDrawingCompareFeature.compareDrawingsToolbar'">
+  <div id="leftDiv" class="left-division">
+    <div id="saveOverlayDrawingNamesText" *ngIf="originalDrawingName && revisedDrawingName && !isInManualAlignMode" class="drawing-name-row">
+      <div class ="drawing-name-label">{{ originalDrawingName }}</div>
+      <div class ="versus-name-label">{{ t('versusAbbreviation') }}</div>
+      <div class ="drawing-name-label">{{ revisedDrawingName }}</div>
+    </div>
+
+    <div id="drawing1Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step1'">
+      <div class="drawing-name">{{ originalDrawingName }}</div>
+    </div>
+    <div id="drawing2Div" class="drawing-name-row" *ngIf="isInManualAlignMode && manualAlignStep === 'step2'">
+      <div class="drawing-name">{{ revisedDrawingName }}</div>
+    </div>
+
+    <div>
+      <button
+        id="manualAlignButton"
+        *ngIf="!isInManualAlignMode"
+        class="theme-button-secondary manual-align-button"
+        (click)="beginManualAlignment()"
+        [disabled]="!isAutoAlignComplete$ | async"
+      >
+        {{ t('manualAlignButton') }}
+      </button>
+    </div>
+  </div>
+
+  <div class="right-division">
+    <button id="cancelButton" *ngIf="isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onCancel()">
+      {{ t('cancelButton') }}
+    </button>
+
+    <button id="exitButton" *ngIf="!isInManualAlignMode" class="theme-button-tertiary cancel-button" (click)="onExit()">
+      {{ t('exitButton') }}
+    </button>
+
+    <button
+      id="nextButton"
+      *ngIf="isInManualAlignMode"
+      [disabled]="isNextBtnDisabled"
+      class="theme-button-primary"
+      (click)="onManualAlignNext()"
+    >
+      {{ isInManualAlignMode && manualAlignStep === 'step2' ? t('finishButton') : t('nextButton') }}
+    </button>
+
+    <button
+      *ngIf="showSaveOverlayButton"
+      id="saveOverlayButton"
+      [ngClass]="saveOverlayButtonIsPrimary ? 'theme-button-primary' : 'theme-button-secondary save-overlay-button'"
+      (click)="onSaveOverlay()"
+    >
+      {{ t('saveOverlayButton') }}
+    </button>
+
+    <button
+      *ngIf="showCopyAllAnnotationsButton"
+      id="copyAllAnnotationsButton"
+      class="theme-button-primary"
+      (click)="onCopyAllAnnotations()"
+    >
+      {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
+    </button>
+  </div>
+</div>

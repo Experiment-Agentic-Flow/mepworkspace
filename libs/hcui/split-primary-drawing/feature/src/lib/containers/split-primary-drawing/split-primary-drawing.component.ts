@@ -112,14 +112,12 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit {
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$
-      .pipe(takeUntilDestroyed())
-      .subscribe((action) => {
-        this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
-      });
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$.pipe(takeUntilDestroyed()).subscribe((action) => {
+      this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
+    });
   }
 
-  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data: any }) {
+  onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
     switch (e.name) {
       case CANVAS_CALLBACK_NAME.endRunCallBack: {
         this.primaryDrawingFacade.commitTakeoff();
@@ -182,7 +180,6 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit {
       idsToDelete: [],
     });
   }
-
 
   onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isSpinnerVisible = true;

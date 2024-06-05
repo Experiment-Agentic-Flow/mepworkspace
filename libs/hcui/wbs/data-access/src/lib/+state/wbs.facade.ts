@@ -1,4 +1,3 @@
-import { WbsIndustry } from './../models/wbsIndustry';
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
@@ -75,6 +74,10 @@ export class WbsFacade {
     });
   }
 
+  getRegionalWbsReferenceData(region: Region): Observable<WbsReferenceData[]> {
+    return this.store.select(wbsQuery.getWbsByRegion,{ region: region });
+  }
+
   getRegionalWbsReferenceDataByTierAndIndustry(wbsTreeFilter: WbsTreeFilter): Observable<WbsReferenceData[]> {
     return this.store.select(wbsQuery.getWbsByIndustryRegionTier, wbsTreeFilter);
   }
@@ -105,6 +108,7 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.categorySelected({ category: selectedCategory }));
   }
 
+  //this should be removed as part of HON-25945 ticket
   getCompanyCategories(region: WbsRegion, tier: Tier, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
     return combineLatest([
       this.store.select(wbsQuery.getAllWbsReferenceData),
@@ -121,6 +125,31 @@ export class WbsFacade {
           companyCategoryToDisplay.region = refCategory.region as Region;
 
           companyCategories.push(companyCategoryToDisplay);
+        });
+        return companyCategories;
+      })
+    );
+  }
+
+  //the customer trees are searched in the wbsReferenceData list and the region and industry are mapped to be displayed in the company-wbs grid
+  getCompanyCategoriesWithoutTier(region: WbsRegion, companyIndustries: DiscriminatorIndustry[] = []): Observable<WbsTreeResponse[]> {
+    return combineLatest([
+      this.store.select(wbsQuery.getAllWbsReferenceData),
+      this.store.select(wbsQuery.getCustomerTrees),
+    ]).pipe(
+      map(([wbsReferenceData, customerTrees]) => {
+        const referenceCategories = wbsReferenceData.filter(item => item.region === region && companyIndustries.some((industry) => industry === item.industry));
+        let companyCategories: WbsTreeResponse[] = [];
+
+        customerTrees.forEach((customerTree) => {
+          const refCategory: WbsReferenceData = referenceCategories.find((item) => item.treeId === customerTree.id);
+          if (refCategory) {
+            const companyCategoryToDisplay: WbsTreeResponse = cloneDeep(customerTree);
+            companyCategoryToDisplay.industry = refCategory.industry as DiscriminatorIndustry;
+            companyCategoryToDisplay.region = refCategory.region as Region;
+
+            companyCategories.push(companyCategoryToDisplay);
+          }
         });
         return companyCategories;
       })

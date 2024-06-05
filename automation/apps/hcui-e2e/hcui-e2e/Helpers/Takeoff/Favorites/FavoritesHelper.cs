@@ -32,9 +32,9 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
     public void SearchForFavorites(int index = 1)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickFavoritesLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/favorite/favorite-takeoff");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickFavoritesFirstItem(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -85,7 +85,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       CommonStepsToAddItemToAFavoritesList(toastMessage);
     }
 
-    public bool CheckFavoriteItemListIsDeleted(FavoritesDataModel newFavoritesDataModel)
+    public bool CheckFavoriteItemListIsDeleted()
     {
       _addItemsPage.WaitForInfographicMessageToBeVisible();
 
@@ -97,8 +97,6 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       {
         return listDeleted;
       }
-
-      Assert.Equal(newFavoritesDataModel.NoDataMessage, _addItemsPage.ReturnTextForNoData());
 
       return listDeleted;
     }

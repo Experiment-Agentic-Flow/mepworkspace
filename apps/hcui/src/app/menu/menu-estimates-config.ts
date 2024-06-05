@@ -7,26 +7,30 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
-import { MyDistributorsMenuService } from '../services/my-distributors-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuEstimatesConfig {
   menuOptions$: Observable<MenuOptions>;
+  companyWbsList: { id: string, name: string }[];
 
   constructor(
     private menuDefinition: MenuDefinition,
     private estimateFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private projectsFacade: ProjectsFacade,
-    private myDistributorsMenuService: MyDistributorsMenuService,
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
-    private license: LicenseFacade
+    private license: LicenseFacade,
+    private wbsStateService: WbsStateService,
+    private wbsFacade: WbsFacade
   ) {
     this.getMenuItems();
   }
@@ -62,19 +66,21 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const menuTypes$ = (menuType: 'attachments' | 'estimates') => this.projectsFacade.selectedProjectId$.pipe(
-      map((selectedProjectId) => {
-        switch (menuType) {
-          case 'attachments':
-            return [this.menuDefinition.attachments()];
+    const menuTypes$ = (menuType: 'attachments' | 'estimates') =>
+      this.projectsFacade.selectedProjectId$.pipe(
+        map((selectedProjectId) => {
+          switch (menuType) {
+            case 'attachments':
+              return [this.menuDefinition.attachments()];
 
-          case 'estimates':
-            const estimatesMenu = this.menuDefinition.estimates();
-            estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
+            case 'estimates':
+              const estimatesMenu = this.menuDefinition.estimates();
+              estimatesMenu.link = `/${selectedProjectId}${estimatesMenu.link}`;
 
-            return (selectedProjectId === NO_PROJECT) ? [] : [estimatesMenu];
-        }
-      }));
+              return selectedProjectId === NO_PROJECT ? [] : [estimatesMenu];
+          }
+        })
+      );
 
     const attachmentsLink$ = menuTypes$('attachments');
 
@@ -82,14 +88,41 @@ export class MenuEstimatesConfig {
 
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
-    const estimateWbsLink$ = this.license.featureEstimateLevelWBS$.pipe(
-      map((featureEstimateLevelWBS) => {
-        const entry = [];
-        if (featureEstimateLevelWBS) {
-          entry.push(this.menuDefinition.estimateWBS());
+    const estimateWbsLink$ = combineLatest([
+      this.license.featureEstimateLevelWBS$,
+      this.estimateFacade.selectedEstimate$,
+      this.wbsStateService.companySettings$,
+      this.wbsStateService.featureHvacIndustry$,
+    ]).pipe(
+      map(
+        ([
+          featureEstimateLevelWBS,
+          estimate,
+          companySettings, hvacIndustryEnabled
+        ]) => {
+          const entry = [];
+
+          const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
+            companySettings.region,
+            this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries)
+          );
+          companyCategories.subscribe((res) =>
+            this.companyWbsList = res.map((category) => ({
+              id: category.id,
+              name: category.name
+          })));
+
+          const hcuiEstimate = estimate as HcuiEstimate;
+          const isEstimateWithCompanyWbs =
+            estimate &&
+            hcuiEstimate.workBreakdownTreeList &&
+            hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
+          if (!isEstimateWithCompanyWbs && featureEstimateLevelWBS) {
+            entry.push(this.menuDefinition.estimateWBS());
+          }
+          return entry;
         }
-        return entry;
-      })
+      )
     );
 
     this.menuOptions$ = combineLatest([
@@ -100,7 +133,6 @@ export class MenuEstimatesConfig {
       attachmentsLink$,
       estimateWbsLink$,
       this.allEstimatesService.allEstimatesManagement$,
-      this.myDistributorsMenuService.distributorManagement$,
       this.myContentMenuService.myContentManagement$,
     ]).pipe(
       map(
@@ -112,7 +144,6 @@ export class MenuEstimatesConfig {
           attachments,
           estimateWBS,
           allEstimates,
-          distributorManagement,
           myContentManagement
         ]) => {
           const menuTopItems: Menu[] = [].concat(
@@ -130,7 +161,7 @@ export class MenuEstimatesConfig {
 
           const menuBottomItems: Menu[] = [].concat(
             myContentManagement,
-            distributorManagement,
+            this.menuDefinition.myDistributors(),
             this.menuDefinition.contacts()
           );
 
@@ -143,5 +174,15 @@ export class MenuEstimatesConfig {
         }
       )
     );
+  }
+
+  private setAvailableIndustry(
+    hvacEnabled: boolean,
+    companyIndustries: DiscriminatorIndustry[] = []
+  ): DiscriminatorIndustry[] {
+    if (!hvacEnabled) {
+      return companyIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
+    }
+    return companyIndustries;
   }
 }

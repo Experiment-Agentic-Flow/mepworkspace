@@ -245,7 +245,7 @@ describe('AppComponent', () => {
         TranslocoLocaleModule,
         StoreModule.forRoot(reducers, { metaReducers }),
         StoreRouterConnectingModule.forRoot(),
-        StoreDevtoolsModule.instrument(),
+        StoreDevtoolsModule.instrument({connectInZone: true}),
       ],
       declarations: [
         AppComponent,

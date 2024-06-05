@@ -5,29 +5,38 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectorRef, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
 import { ShiftSegmentComponent } from '../shift-segment/shift-segment.component';
-import { RotateSegmentComponent } from '../rotate-segment/rotate-segment.component';
+import { RotateElementComponent } from '../rotate-element/rotate-element.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
 import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { APP_SHELL_FACADE_TOKEN } from '../../../../../toolbelt/data-access/src/lib/domain/facades-models/app-shell-facade-interface';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { GlobalConstants } from '../constants/global-constants';
 import { DownloadFamiliesReturnCodes } from '../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../models/electrical-settings-return-codes';
+import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { ImageDescriptionType } from '../../../../../shared/ui/src/lib/enums/image-description-type';
+import { Item } from '../../../../data-access/src/lib/domain/item';
+import { PastedItemsInfo } from '../models/pasted-items-info';
+import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
+  let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendRequest = jest.fn();
@@ -36,7 +45,7 @@ describe('AppShellComponent', () => {
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
   facade.updateLocalStorage = jest.fn();
   facade.updateOnlyFitting = jest.fn();
-  facade.selectOnlyUpdatedFitting = jest.fn().mockReturnValue(of({ value: true }));
+  copyPasteService.setDuplicateItemsList = jest.fn();
   const appShellFacade = {
     updateStorage: jest.fn(),
     initializeData: jest.fn(),
@@ -51,8 +60,74 @@ describe('AppShellComponent', () => {
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
-    sendPopupRoutingAction: jest.fn()
+    sendPopupRoutingAction: jest.fn(),
+    updateLocalStorage: jest.fn(),
   };
+
+  const item1: Item = {
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description Type',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: '',
+    height: '',
+  };
+
+  let mockWorksharingService = <WorksharingService>(<unknown>{
+    get worksharingInProgress$() {
+      return EMPTY;
+    },
+    setWorksharingInProgress: jest.fn(),
+    setWorksharingSyncNecessary: jest.fn(),
+    setDefaultTypeNotFoundForDuplicate: jest.fn(),
+    get worksharingSyncNecessary$() {
+      return EMPTY;
+    },
+    get defaultTypeNotFoundForDuplicate$() {
+      return EMPTY;
+    },
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -61,18 +136,20 @@ describe('AppShellComponent', () => {
         ElectricalToolbeltComponent,
         SwitchWithLabelVComponent,
         ShiftSegmentComponent,
-        RotateSegmentComponent,
+        RotateElementComponent,
         DxAccordionComponent,
         DxTemplateDirective,
         SysquePopupAdDirective,
-        SysqueAlertComponent
+        SysqueAlertComponent,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({}),
         { provide: TOOLBELT_FACADE_TOKEN, useValue: facade },
-        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade }
-      ]
+        { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
+        { provide: WorksharingService, useValue: mockWorksharingService },
+      ],
     }).compileComponents();
   });
 
@@ -129,6 +206,149 @@ describe('AppShellComponent', () => {
     expect(component.config).toBeTruthy();
   });
 
+  it('should update isWorksharingSyncInProgress to true when worksharingInProgress$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingInProgress$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isWorksharingSyncInProgress).toBe(true);
+  });
+
+  it('should not update isWorksharingSyncInProgress when worksharingInProgress$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingInProgress$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isWorksharingSyncInProgress).toBe(false);
+  });
+
+  it('should update isWorksharingSyncNecessary to true when worksharingSyncNecessary$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isWorksharingSyncNecessary).toBe(true);
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
+  });
+
+  it('should not update isWorksharingSyncNecessary when worksharingSyncNecessary$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isWorksharingSyncNecessary).toBe(false);
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
+    //expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
+  });
+
+  it('should update isDuplicateTypeNotFound to true when defaultTypeNotFoundForDuplicate$ emits true', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isDuplicateTypeNotFound).toBe(true);
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
+  });
+
+  it('should not update isDuplicateTypeNotFound when defaultTypeNotFoundForDuplicate$ emits false', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isDuplicateTypeNotFound).toBe(false);
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
+  });
+
+  it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
+    component.emitProcessEnable(true);
+    expect(component.processEnabled).toBe(true);
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.alertName).toBe(GlobalConstants.ProcessEnabledTitle);
+    expect(component.alertMessage).toBe(GlobalConstants.ProcessEnabledStop);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with AssemblySelected', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with IncorrectStructure', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.IncorrectStructure);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementIncorrectStructure);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitRotateElementReturnCode is called with InvalidSelection', () => {
+    component.emitRotateElementReturnCode(RotateElementReturnCodes.InvalidSelection);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.RotateElementInvalidSelection);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with AssemblySelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.AssemblySelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.AssemblySelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
+  it('should set elementMovementDialog and showElementMovement when emitShiftElementReturnCode is called with FieldFabSelected', () => {
+    component.emitShiftElementReturnCode(ShiftSegmentReturnCodes.FieldFabSelected);
+    expect(component.elementMovementDialog).toBe(GlobalConstants.ShiftElementFieldFabSelected);
+    expect(component.showElementMovement).toBe(true);
+  });
+
   it('should call onDoneAction on onDoneClick call', () => {
     const onDoneActionSpy = jest.spyOn(appShellFacade, 'onDoneAction');
 
@@ -161,17 +381,17 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Unable to download missing families... Please contact administrator');
-    expect(component.dialogTitle).toBe('Unable to download missing families');
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForUnableToDownloadMissingFamilies);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForUnableToDownloadMissingFamilies);
   });
 
-  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onYesClick', fakeAsync(() => {
+  it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
       .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
-    component.onYesClick();
+    component.onConfirmationClick();
 
     tick(1501);
     discardPeriodicTasks();
@@ -183,11 +403,19 @@ describe('AppShellComponent', () => {
     expect(component.alertMessage).toBe('<strong>Downloading</strong>  missing families');
   }));
 
-  it('should set isLoading to false on onNoClick', () => {
+  it('should set alertMessage to "" when onCloseButtonAlertClicked called', () => {
+    component.alertMessage = 'Some warning message';
+
+    component.onCloseButtonAlertClicked();
+
+    expect(component.alertMessage).toBe('');
+  });
+
+  it('should set isLoading to false on onDisapprovalClick', () => {
     const spy = jest
       .spyOn(appShellFacade, 'checkInvalidShortcuts')
       .mockReturnValue(of(ElectricalSettingsReturnCodes.Success));
-    component.onNoClick();
+    component.onDisapprovalClick();
 
     fixture.detectChanges();
 
@@ -234,5 +462,439 @@ describe('AppShellComponent', () => {
     expect(component.facade.updateStorage).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
     expect(component.dialogTitle).toBe('');
     expect(component.dialogBody).toBe('');
+  });
+
+  it('should set alertMessage, showAlert, and showDialog properties on onPasteError call', (done) => {
+    jest.useFakeTimers();
+    const event = 'Error message';
+
+    component.onPasteError(event);
+    jest.advanceTimersByTime(3000);
+
+    expect(component.alertMessage).toBe('');
+    expect(component.showDialog).toBe(false);
+
+    jest.useRealTimers();
+    done();
+  });
+
+  it('should execute paste logic when duplicateListIndex is greater than duplicateItemList length', () => {
+    // Arrange
+    component.duplicateItemList = [];
+    component.duplicateListIndex = 1;
+    const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+
+    // Act
+    component.onShowDuplicateError([]);
+
+    // Assert
+    expect(executePasteLogicSpy).toHaveBeenCalled();
+  });
+
+  it('should update local storage, set duplicateItemList, pasteItems, and replaceAll when duplicateItemList is null', () => {
+    // Arrange
+    const event: PastedItemsInfo[] = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    jest.spyOn(component, 'getAlertInfo');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+
+    // Act
+    component.onShowDuplicateError(event);
+
+    // Assert
+    expect(component.itemName).toBe(item1.name);
+    expect(component.currentItem).toBe(item1);
+    expect(component.destSelectedSystem).toBe('destSelectedSystem');
+    expect(component.dialogTitle).toBe(GlobalConstants.ReplaceItemTitle);
+    expect(component.dialogBody).toBe(GlobalConstants.ReplaceItemContent + item1.name + ' in destSelectedSystem?');
+    expect(component.showDialog).toBeTruthy();
+    expect(component.duplicateListIndex).toBe(1);
+  });
+
+  it('should set showAlert to false and call getAlertInfo when replaceAll is false', () => {
+    // Arrange
+    const event: PastedItemsInfo[] = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    jest.spyOn(component, 'getAlertInfo');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+    component.replaceAll = false;
+
+    // Act
+    component.onShowDuplicateError(event);
+
+    // Assert
+    expect(component.getAlertInfo).toHaveBeenCalled();
+  });
+
+  it('should set alert info and increment duplicateListIndex on getAlertInfo call', () => {
+    // Arrange
+    component.duplicateItemList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    component.duplicateListIndex = 0;
+
+    // Act
+    component.getAlertInfo();
+
+    // Assert
+    expect(component.itemName).toBe('Test Name');
+    expect(component.currentItem).toBe(item1);
+    expect(component.destSelectedSystem).toBe('destSelectedSystem');
+    expect(component.showDialog).toBe(true);
+    expect(component.duplicateListIndex).toBe(1);
+  });
+
+  it('should execute paste logic', () => {
+    // Arrange
+    const mockItem1 = {
+      isCancel: false,
+      isReplace: false,
+      isReplaceAll: false,
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System2',
+      category: 'Ladder Cable Tray',
+      isDuplicate: false,
+      destCategory: 'destCategory',
+      isDestCustomContent: 'false',
+    };
+    const mockItem2 = {
+      isCancel: true,
+      isReplace: false,
+      isReplaceAll: false,
+      copiedItem: item1,
+      srcSystemName: 'System1',
+      destSystemName: 'System2',
+      category: 'Ladder Cable Tray',
+      isDuplicate: false,
+      destCategory: 'destCategory',
+      isDestCustomContent: 'false',
+    };
+    component.duplicateItemList = [mockItem1, mockItem2];
+    const spy = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+
+    // Act
+    component.executePasteLogic();
+
+    // Assert
+    expect(component.duplicateItemList).toBeNull();
+    expect(component.duplicateListIndex).toBe(0);
+    expect(component.replaceAll).toBe(false);
+    expect(spy).toHaveBeenCalledWith([mockItem1]);
+  });
+
+  it('should set showDialog to false, update isCancel property, and call remove item method on onCancelClick call', () => {
+    // Arrange
+    component.replaceAll = true;
+    const removeItemSpy = jest.spyOn(component, 'onCancelClick');
+    component.showDialog = true;
+    const viewChild = { removeItem: jest.fn() } as any;
+    component.systemPanelFrameComponent = viewChild;
+    component.itemName = 'Test Name';
+    component.duplicateItemList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const indexToUpdate = 0;
+
+    // Act
+    component.onCancelClick();
+
+    // Assert
+    expect(component.showDialog).toBe(false);
+    expect(component.duplicateItemList[indexToUpdate].isCancel).toBe(true);
+    expect(removeItemSpy).toHaveBeenCalled();
+    expect(component.replaceAll).toBeFalsy();
+  });
+
+  it('should set replaceAll to true on onReplaceAll call', () => {
+    // Arrange
+    const event = { detail: true };
+    component.replaceAll = false;
+
+    // Act
+    component.onReplaceAll(event);
+
+    // Assert
+    expect(component.replaceAll).toBe(true);
+  });
+
+  it('should call updateItemsOnReplaceAllCheck method when replaceAll is true', () => {
+    // Arrange
+    component.replaceAll = true;
+    component.duplicateItemList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const updateItemsOnReplaceAllCheckSpy = jest.spyOn(component, 'updateItemsOnReplaceAllCheck');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+
+    // Act
+    component.onReplaceClick();
+
+    // Assert
+    expect(updateItemsOnReplaceAllCheckSpy).toHaveBeenCalled();
+  });
+
+  it('should call updateItemsOnReplaceClick method when replaceAll is false', () => {
+    // Arrange
+    component.replaceAll = false;
+    component.itemName = 'Test Name';
+    component.duplicateItemList = [
+      {
+        isReplace: true,
+        isReplaceAll: true,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'category',
+        copiedItem: item1,
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const updateItemsOnReplaceClickSpy = jest.spyOn(component, 'updateItemsOnReplaceClick');
+    jest.spyOn(component, 'onShowDuplicateError');
+    component.duplicateItemList = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+
+    jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(component.duplicateItemList, 'filter');
+    jest.spyOn(component, 'getAlertInfo');
+
+    // Act
+    component.onReplaceClick();
+
+    // Assert
+    expect(updateItemsOnReplaceClickSpy).toHaveBeenCalled();
+  });
+
+  it('should update items on replace click', () => {
+    // Arrange
+    component.showDialog = true;
+    component.itemName = 'Test Name';
+    component.duplicateItemList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    component.duplicateItemList = [
+      {
+        copiedItem: item1,
+        isReplace: true,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: 'srcSelectedSystem',
+        destSystemName: 'destSelectedSystem',
+        category: 'someCategory',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const indexToUpdate = 0;
+    jest.spyOn(component.duplicateItemList, 'filter');
+    const onShowDuplicateErrorSpy = jest.spyOn(component, 'onShowDuplicateError');
+
+    // Act
+    component.updateItemsOnReplaceClick();
+
+    // Assert
+    expect(component.showDialog).toBe(true);
+    expect(component.duplicateItemList[indexToUpdate].isReplace).toBe(true);
+    expect(onShowDuplicateErrorSpy).toHaveBeenCalledWith(component.duplicateItemList);
+  });
+
+  it('should update items on replaceAll check', () => {
+    // Arrange
+    component.showDialog = true;
+    component.duplicateItemList = [
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: true,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+      {
+        isReplace: false,
+        copiedItem: item1,
+        isReplaceAll: false,
+        isCancel: false,
+        srcSystemName: '',
+        destSystemName: '',
+        category: '',
+        isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const executePasteLogicSpy = jest.spyOn(component, 'executePasteLogic');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+
+    // Act
+    component.updateItemsOnReplaceAllCheck();
+
+    // Assert
+    expect(component.showDialog).toBe(false);
+    expect(component.duplicateItemList).toBe(null);
+    expect(executePasteLogicSpy).toHaveBeenCalled();
+  });
+
+  it('should handle storage event for MSG_TITLE', () => {
+    const alertMessage = 'Test warning message';
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.MSG_TITLE,
+      newValue: JSON.stringify(alertMessage),
+    });
+    jest.spyOn(appShellFacade, 'getStorage').mockReturnValue(alertMessage);
+
+    component.handleStorageEvent(event);
+
+    expect(component.msgPopupVisible).toBeTruthy();
+  });
+
+  it('should handle storage event for execute paste logic', () => {
+    component.duplicateItemList = [];
+    component.duplicateListIndex = 0;
+    const alertMessage = 'Test warning message';
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.DuplicateItemsUpdate,
+      newValue: JSON.stringify(alertMessage),
+    });
+    jest.spyOn(component, 'onShowDuplicateError');
+    jest.spyOn(component, 'executePasteLogic');
+
+    component.handleStorageEvent(event);
+
+    expect(component.duplicateItemList).toBeNull();
+    expect(component.duplicateListIndex).toBe(0);
+    expect(component.replaceAll).toBeFalsy();
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickDuplicate', () => {
+    // Act
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
+      get: jest.fn(() => of(false)),
+    });
+    component.isDuplicateTypeNotFound = true;
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.okClickDuplicate();
+
+    // Assert
+    expect(component.isDuplicateTypeNotFound).toBe(false);
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickWorksharingSync', () => {
+    // Arrange
+    const mockWorksharingService = TestBed.inject(WorksharingService);
+    Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
+      get: jest.fn(() => of(false)),
+    });
+    component.isWorksharingSyncNecessary = true;
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.okClickWorksharingSync();
+
+    // Assert
+    expect(component.isWorksharingSyncNecessary).toBe(false);
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 });

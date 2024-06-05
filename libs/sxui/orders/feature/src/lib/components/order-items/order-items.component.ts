@@ -53,6 +53,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   @Output() synOrderButtonClicked = new EventEmitter<boolean>();
   @Output() editingChanged = new EventEmitter<boolean>();
+  @Output() orderLineSavedInGrid = new EventEmitter<boolean>();
   @Output() orderLineChanged = new EventEmitter<string>();
   @Output() clearOrderChanges = new EventEmitter();
 
@@ -151,7 +152,13 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onEditCanceled = (e) => this.onEditCanceled(e);
     this.gridOptions.onEditingStart = () => this.editingChanged.emit(true);
-    this.gridOptions.onRowUpdated = () => this.editingChanged.emit(false);
+    this.gridOptions.onRowUpdated = () => {
+      this.orderLineSavedInGrid.emit(true)
+      this.editingChanged.emit(false)
+    };
+    this.gridOptions.onSaved = () => {
+      this.orderLineSavedInGrid.emit(true)
+    };
     this.gridOptions.onRowPrepared = this.onRowPrepared.bind(this);
     this.gridOptions.onCellClick = this.onCellClick.bind(this);
   }
@@ -309,6 +316,7 @@ export class OrderItemsComponent implements OnInit, OnChanges, OnDestroy {
 
   private onEditCanceled = (event) => {
     this.editingChanged.emit(false);
+    this.orderLineSavedInGrid.emit(false)
   };
 
   private setupToolbar() {

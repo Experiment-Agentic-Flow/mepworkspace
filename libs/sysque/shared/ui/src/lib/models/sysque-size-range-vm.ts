@@ -43,7 +43,6 @@ export function convertSysqueSizeRangeVMToColumns(sizeRangeItems: SysqueSizeRang
     const columns: ColumnsData[] = [];
         // Iterate over the keys of each data object
         Object.keys(sizeRangeItems[0]).forEach(key => {
-            // Check if the key starts with 'Width' or 'Height'
             if (!key.toLowerCase().startsWith('id') && !key.toLowerCase().startsWith('ischecked')) {
                 columns.push({ dataField: key, caption: `${key.charAt(0).toUpperCase()}${key.slice(1)}` });
             }

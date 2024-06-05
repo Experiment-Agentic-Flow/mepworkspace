@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { AboutInfo } from '../../../models/about-info';
 import { ABOUT_DIALOG_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 
@@ -14,7 +13,6 @@ describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
   let fixture: ComponentFixture<AboutDialogComponent>;
   const mockAboutDialogFacade = {
-    showWindow: jest.fn(),
     closeWindow: jest.fn(),
     getUserData: jest.fn()
   };
@@ -22,7 +20,7 @@ describe('AboutDialogComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AboutDialogComponent, DxPopupComponent],
-      imports: [DxButtonModule, SysQueSharedUiModule],
+      imports: [DxButtonModule],
       providers: [
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade }
       ],

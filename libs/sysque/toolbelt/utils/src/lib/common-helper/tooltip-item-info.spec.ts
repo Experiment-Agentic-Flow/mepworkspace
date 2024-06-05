@@ -71,23 +71,8 @@ describe('TooltipItemInfo', () => {
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: "",
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -150,23 +135,8 @@ describe('TooltipItemInfo', () => {
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: "",
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -229,23 +199,8 @@ describe('TooltipItemInfo', () => {
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: "",
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -308,23 +263,8 @@ describe('TooltipItemInfo', () => {
       bendType: "BendType",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: "",
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -384,23 +324,8 @@ describe('TooltipItemInfo', () => {
       bendType: "BendType",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: "",
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: "",
-      isClearence: false,
-      partType: "",
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: "",
-      lineWeight: "",
-      linePattern: "",
-      length: "",
-      serviceTypes: [],
-      supportDiscipline: "",
-      parameters: [] as any,
-      oldMaterial: "",
-      csvName: ""
+      centerRadius: "",
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');

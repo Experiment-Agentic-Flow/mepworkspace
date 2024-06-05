@@ -16,7 +16,7 @@ export class ProjectsService {
   }
 
   getCurrentUserRoleForAllProjects() {
-    return this.httpClient.get<any[]>(`${this.projectConfig.connectURI}/projects/me`);
+    return this.httpClient.get<{ id: string; role: string }[]>(`${this.projectConfig.connectURI}/projects/me`);
   }
 
   createProject(project) {

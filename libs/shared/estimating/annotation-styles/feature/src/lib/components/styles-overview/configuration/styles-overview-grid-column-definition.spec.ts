@@ -108,11 +108,11 @@ describe('StylesOverviewGridColumnDefinition', () => {
     it(`should set translated and joined with commas industries`, () => {
       const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
       const transloco = TestBed.inject(TranslocoService);
-      spyOn(transloco, 'translate')
-        .withArgs('stylesFeature.style.electrical')
-        .and.returnValue('Electrical')
-        .withArgs('stylesFeature.style.mechanical')
-        .and.returnValue('Mechanical');
+
+      transloco.translate = jest.fn()
+        .mockReturnValue('translate')
+        .mockReturnValueOnce('Electrical')
+        .mockReturnValueOnce('Mechanical');
 
       const translatedJoinedIndustries = definitions['industries'].calculateCellValue({
         industries: [IndustryType.Electrical, IndustryType.Mechanical],

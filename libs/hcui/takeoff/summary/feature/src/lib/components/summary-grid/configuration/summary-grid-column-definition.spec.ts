@@ -335,6 +335,17 @@ describe('SummaryGridColumnDefinition', () => {
           allowSorting: true,
           allowFiltering: true,
         },
+      },
+      {
+        propertyName: 'installationType',
+        expected: {
+          dataField: 'componentProperties.installationType',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: true,
+          allowFiltering: true,
+        },
       }
     ];
     cases.forEach((testData) => {

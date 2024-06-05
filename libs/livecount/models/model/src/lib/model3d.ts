@@ -27,6 +27,6 @@ export interface add3DModelTakeoffItemsInput {
   fileName: string;
   //After actual implementation of functionalities these fields should not be null
   groupProperties?:string[];
-  itemTypes?:string[];
+  itemTypes :string[];
   modelProperties?:string[];
 }

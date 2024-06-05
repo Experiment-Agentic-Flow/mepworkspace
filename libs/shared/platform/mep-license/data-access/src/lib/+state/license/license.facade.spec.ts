@@ -40,7 +40,7 @@ describe('LicenseFacade', () => {
   });
 
   it('loaded$ should return true if licenses are loaded', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === licenseQuery.getLicenseLoaded) {
         return of(true);
       }
@@ -61,7 +61,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('isUkLicenseFlag$ should return TruEst_UKLicense FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_UKLicense: value });
         }
@@ -77,7 +77,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureHvacDynamicForms$ should return TruEst_Hvac_Dynamic_Forms FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_Hvac_Dynamic_Forms: value });
         }
@@ -94,7 +94,7 @@ describe('LicenseFacade', () => {
   it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
     const customer: Customer = <any>{
       accountId: '123',
       accountName: 'foo',
@@ -109,7 +109,7 @@ describe('LicenseFacade', () => {
   it('sameCustomerSelection() should dispatch a sameCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
-    spyOn(store, 'dispatch');
+    jest.spyOn(store, 'dispatch');
 
     facade.sameCustomerSelection();
     expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.sameCustomerSelection());
@@ -117,7 +117,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('isEmsV4$ should return flagEMS4 FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getEmsV4Flag) {
           return of(value);
         }
@@ -134,8 +134,8 @@ describe('LicenseFacade', () => {
 
   it('featureMCAALabor$ should return whether the current user has the TruEst_MCAA_Labor feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>(<unknown>{ TruEst_MCAA_Labor: true }));
       }
     });
@@ -147,40 +147,10 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureDistributorManagement$ should return whether the current user has the CX_Distributor_Management feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ CX_Distributor_Management: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDistributorManagement$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureDistributorManagementUK$ should return whether the current user has the CX_Distributor_Management_UK feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ CX_Distributor_Management_UK: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureDistributorManagementUK$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_LMP: true });
       }
     });
@@ -194,8 +164,8 @@ describe('LicenseFacade', () => {
 
   it('featureDuplicateRowAuditTrail$ should return whether the current user has the TruEst_DuplicateRowAuditTrail feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_DuplicateRowAuditTrail: true });
       }
     });
@@ -209,8 +179,8 @@ describe('LicenseFacade', () => {
 
   it('featureProFixedWBS$ should return whether the current user has the TruEst_ProFixedWBS feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_ProFixedWBS: true });
       }
     });
@@ -222,55 +192,10 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
-  it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureTruEstCXSupplierPricingUK$ should return whether the current user has the TruEst_CX_Supplier_Pricing_UK feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing_UK: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricingUK$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureTruEstCXSupplierPricingNAMech$ should return whether the current user has the TruEst_CX_Supplier_Pricing_NAMech feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
-        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing_NAMech: true });
-      }
-    });
-    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureTruEstCXSupplierPricingNAMech$.subscribe((data) => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
   it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_AutomaticFittings: true });
       }
     });
@@ -284,8 +209,8 @@ describe('LicenseFacade', () => {
 
   it('featureProcurement$ should return whether the current user has the TruEst_CX_Procurement feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_CX_Procurement: true });
       }
     });
@@ -299,8 +224,8 @@ describe('LicenseFacade', () => {
 
   it('featureLineItemAttachments$ should return whether the current user has the TruEst_LineItemAttachments feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_LineItemAttachments: true });
       }
     });
@@ -314,8 +239,8 @@ describe('LicenseFacade', () => {
 
   it('featureImproveFavorites$ should return whether the current user has the TruEst_ImproveFavorites feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_ImproveFavorites: true });
       }
     });
@@ -329,8 +254,8 @@ describe('LicenseFacade', () => {
 
   it('featureHvacIndustry$ should return whether the current user has the TruEst_HVAC feature flag', () => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
-      if (selector === licenseQuery.getFlagsData) {
+    jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+      if (selector === (licenseQuery.getFlagsData as any)) {
         return of(<FeatureToggleData>{ TruEst_HVAC: true });
       }
     });
@@ -345,8 +270,8 @@ describe('LicenseFacade', () => {
   describe('isEUContent$', () => {
     it('should return isEUContent$ as true whether the current user has the UK License', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (licenseQuery.getFlagsData as any)) {
           return of(<FeatureToggleData>{ TruEst_UKLicense: true });
         }
       });
@@ -360,8 +285,8 @@ describe('LicenseFacade', () => {
 
     it('should return isEUContent$ as false whether the current user has other than UK', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (licenseQuery.getFlagsData as any)) {
           return of(<FeatureToggleData>{ TruEst_UKLicense: false });
         }
       });
@@ -377,8 +302,8 @@ describe('LicenseFacade', () => {
   describe('isNALicenseFlag$ ', () => {
     it('should return true if not a uk license', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (licenseQuery.getFlagsData as any)) {
           return of(<FeatureToggleData>{ TruEst_UKLicense: false });
         }
       });
@@ -392,8 +317,8 @@ describe('LicenseFacade', () => {
 
     it('should return false if a uk license', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (licenseQuery.getFlagsData as any)) {
           return of(<FeatureToggleData>{ TruEst_UKLicense: true });
         }
       });
@@ -404,12 +329,11 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([false]);
     });
-
   });
 
   [true, false].forEach((value) => {
     it('featureDevTopazDiscoveryNAMech$ should return TruEst_DEV_TopazDiscoveryNAMech FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_TopazDiscoveryNAMech: value });
         }
@@ -425,7 +349,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureSplitPrimaryDrawing$ should return TruEst_DEV_2DTakeoffCanvasSeparateWindow FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_2DTakeoffCanvasSeparateWindow: value });
         }
@@ -441,7 +365,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureDevFavouritesNewUX$ should return TruEst_DEV_FavouritesNewUX FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_FavouritesNewUX: value });
         }
@@ -457,7 +381,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureItemLibraryNew$ should return TruEst_ItemLibraryNew FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_ItemLibraryNew: value });
         }
@@ -473,7 +397,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureTruEstDevTopazPriceUpdateMock$ should return TruEst_DEV_TopazPriceUpdate_Mock FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_TopazPriceUpdate_Mock: value });
         }
@@ -488,24 +412,8 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDistributorManagementNAMech$ should return CX_Distributor_Management_NAMech FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ CX_Distributor_Management_NAMech: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureDistributorManagementNAMech$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureNewCompanyWBSPage$ should return TruEst_DEV_NewCompanyWBSPage FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_NewCompanyWBSPage: value });
         }
@@ -520,7 +428,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureDevRecommendedTakeoff$ should return TruEst_DEV_RecommendedProducts FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_RecommendedProducts: value });
         }
@@ -535,14 +443,14 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureDevTrimbleCreatorReplacement$ should return CT_TrimbleCreatorReplacement FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ CT_TrimbleCreatorReplacement: value });
+          return of(<FeatureToggleData>{ CT_AssemblyItemsEnhancements: value });
         }
       });
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
       const emits = [];
-      facade.featureDevTrimbleCreatorReplacement$.subscribe((data) => emits.push(data));
+      facade.featureDevAssemblyItemsEnhancements$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });
@@ -550,7 +458,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureEstimateLevelWBS$ should return TruEst_DEV_EstimateLevelWBS FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_EstimateLevelWBS: value });
         }
@@ -565,7 +473,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureMigrateLegacyItems$ should return TruEst_DEV_MigrateLegacyItems FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_DEV_MigrateLegacyItems: value });
         }
@@ -580,7 +488,7 @@ describe('LicenseFacade', () => {
 
   [true, false].forEach((value) => {
     it('featureCalculationsStateMachine$ should return TruEst_Calculations_State_Machine FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
           return of(<FeatureToggleData>{ TruEst_Calculations_State_Machine: value });
         }
@@ -588,6 +496,36 @@ describe('LicenseFacade', () => {
       const facade: LicenseFacade = TestBed.inject(LicenseFacade);
       const emits = [];
       facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureBatchDrawingVersioning$ should return TruEst_LC_BatchDrawingVersioning FF value', () => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_LC_BatchDrawingVersioning: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureBatchDrawingVersioning$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([value]);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('featureDevTypicals$ should return TruEst_DEV_Typicals FF value', () => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
+        if (selector === licenseQuery.getFlagsData) {
+          return of(<FeatureToggleData>{ TruEst_DEV_Typicals: value });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+      const emits = [];
+      facade.featureDevTypicals$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([value]);
     });

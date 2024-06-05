@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { Observable, Subscription } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
@@ -23,9 +23,14 @@ import { GlobalConstants } from '../../../constants/global-constants';
   styleUrls: ['./electrical-settings.component.scss'],
 })
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
-  @Input() data: ElectricalSettingsInfo;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: ElectricalSettingsInfo = {
+    firstSlideName : '',
+    secondSlideName : '',
+    applyName : '',
+    restoreName : ''
+  }
+  public componentTitle = '';
   isEnableTooltips: boolean;
   isNominalSize: boolean = false;
   isWorksharingAlerts: boolean;
@@ -81,7 +86,11 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.electricalSettingsFacade.showWindow();
+    this.data.firstSlideName = "Keyboard Shortcuts";
+    this.data.secondSlideName = "Preferences";
+    this.data.applyName = "Apply";
+    this.data.restoreName = "Restore defaults";
+    this.componentTitle = "SysQue Settings";
     this.electricalSettingInformation$ = this.electricalSettingsFacade.getElectricalSystemsInformation();
     this.electricalSettingInformationSub = this.electricalSettingInformation$.subscribe((response) => {
       let result = response;
@@ -272,12 +281,12 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   updateDockState() {
     this.dockedState =
-      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE) ?? new SysqueElectricalState();
+      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) ?? new SysqueElectricalState();
     this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(
       this.dockedState.selectedSystem,
       this.dockedState.selectedCategory
     );
-    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   verifySelectedValues(electricalSettingsChanges: ElectricalSettingsInformation) {

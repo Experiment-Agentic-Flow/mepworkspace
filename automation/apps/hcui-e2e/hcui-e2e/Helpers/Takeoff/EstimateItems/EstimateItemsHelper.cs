@@ -5,6 +5,7 @@ using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Xunit;
@@ -65,11 +66,15 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       Assert.Equal(estimateItemData.LaborUnit, _customItemPage.ReturnTextForLaborUnit(lineItemRowindex));
     }
 
-    public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData)
+    public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData, bool companyWBS = false, string wbsTag = "WBS")
     {
       _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
+      if (!string.IsNullOrEmpty(estimateItemData.WorkBreakdown))
+      {
+        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
+      }
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
       _createAndTakeoffItemSliderPage.EnterQuantity(estimateItemData.Quantity);
@@ -82,15 +87,26 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 
       _createAndTakeoffItemSliderPage.EnterManufacturer(estimateItemData.Manufacturer);
 
-      if (!string.IsNullOrEmpty(estimateItemData.WorkBreakdown))
+      if (companyWBS)
       {
-        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
+        _wbsHelper.SetWBSTag(wbsTag);
       }
-
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
-      _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
 
+      _createAndTakeoffItemSliderPage.WaitForCommitButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.WaitForCancelButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.IsCommitButtonEnabled();
+
+      _createAndTakeoffItemSliderPage.IsCancelButtonEnabled();
+
+      _spinners.WaitForTinyBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
+
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+
+      _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.WaitForItemDescriptionToBeVisible(estimateItemData.ItemDescription);

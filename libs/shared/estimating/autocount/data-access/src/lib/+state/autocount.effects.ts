@@ -189,8 +189,7 @@ export class AutocountEffects {
               return AutocountActions.updateCountsSuccess({
                 searchResults: result.data,
               });
-            }
-            else{
+            } else {
               return AutocountActions.updateCountsFailure({ error: result.message });
             }
           }),
@@ -296,6 +295,85 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.updateSubSearchFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  runAIForSelectedDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.runAIForSelectedDrawings),
+      withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
+      concatMap(([action, pendingAIDetection, doneAIDetections]) => {
+        const filteredDrawings: { drawingUrl: string; categories: string[] }[] = [];
+
+        action.drawingsUrl.forEach((drawingUrl) => {
+          const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl);
+          const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl);
+
+          if (!existPendingAIDetection && !existDoneAIDetection) {
+            filteredDrawings.push({ drawingUrl, categories: action.categories });
+          } else {
+            let added = false;
+
+            if (existPendingAIDetection) {
+              const differentCategories = action.categories.filter(
+                (category) => !existPendingAIDetection.categories.includes(category)
+              );
+
+              if (differentCategories.length > 0) {
+                filteredDrawings.push({ drawingUrl, categories: differentCategories });
+                added = true;
+              }
+            }
+
+            if (!added && existDoneAIDetection) {
+              const differentCategories = action.categories.filter(
+                (category) => !existDoneAIDetection.categories.includes(category)
+              );
+
+              if (differentCategories.length > 0) {
+                filteredDrawings.push({ drawingUrl, categories: differentCategories });
+              }
+            }
+          }
+        });
+
+        if (filteredDrawings.length === 0) {
+          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
+        }
+
+        return this.autocountService.runAIForSelectedDrawings(action.estimateId, filteredDrawings).pipe(
+          map((result) => {
+            if (result.data) {
+              return AutocountActions.runAIForSelectedDrawingsSuccess({
+                drawings: filteredDrawings,
+              });
+            } else {
+              return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });
+            }
+          }),
+          catchError((error) => {
+            return of(AutocountActions.runAIForSelectedDrawingsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadDoneAIDetectionsForEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadDoneAIDetectionsForEstimate),
+      concatMap((action) => {
+        return this.autocountService.loadDoneAIDetectionsForEstimate(action.estimateId).pipe(
+          map((result) => {
+            return AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
+              drawings: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
           })
         );
       })

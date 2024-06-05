@@ -267,6 +267,17 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
+  describe('featureDrawingVersioningSagaEnabled$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingVersioningSaga: value } });
+        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+        expect(subject.featureDrawingVersioningSagaEnabled$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
   describe('enableAddImageTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -661,6 +672,17 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     subject.checkDrawingNameExistance('drawingId', 'drawing1');
 
     expect(drawingNameExists).toHaveBeenCalledTimes(1);
+  });
+
+  describe('restoreDrawing', () => {
+    it('Should call the orchestrateCopyAnnotations method on the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+      
+      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+  
+      expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('should set userName$ and userId$ from MepAuthenticateFacade', () => {

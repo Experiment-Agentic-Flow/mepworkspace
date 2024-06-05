@@ -9,6 +9,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 
 export class SysqueElectricalState {
+  [key: string]: any;
   systemList: SystemInfo[] = [];
   categoryList: TabDescription[] = [];
   fittingList: Item[] = [];
@@ -19,7 +20,6 @@ export class SysqueElectricalState {
   isCableTrayClearanceNeeded = false;
   showCategoryList = false;
   showAddFittingBtn = false;
-  isCableTrayClearance = false;
   onlyFittingProcess = false;
   processingEnabled: any;
   showNonStandard: any;

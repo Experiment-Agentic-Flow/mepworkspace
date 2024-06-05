@@ -57,6 +57,24 @@
       "feet": "Pieds"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawings": "Pour versionner des dessins",
+    "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
+    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
+    "drawingName": "Nom de dessin",
+    "versionText": "Version",
+    "uploaded": "Téléchargé",
+    "drawingsSelected": "dessins sélectionnés",
+    "drawingsOfSelected": "<strong>{{ count }} des {{ of }}</strong> drawings selected",
+    "searchPlaceholder": "Rechercher",
+    "currentVersionsColumnLabel": "Versions actuelles",
+    "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "selectNewVersions": "Sélectionnez de nouvelles versions",
+    "linkedDrawingsHeader": "Dessins liés",
+    "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici."
+  },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
     "messageAddDrawings": "Cliquez sur «Ajouter des dessins» pour ajouter votre premier dessin à cette liste.",
@@ -70,9 +88,10 @@
     "status": "Statut",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
-    "showPreviousVersions": "Afficher les versions précédentes",    
-    "hidePreviousVersions": "Masquer les versions précédentes",     
+    "showPreviousVersions": "Afficher les versions précédentes",
+    "hidePreviousVersions": "Masquer les versions précédentes",
     "uploadDrawing": "Télécharger un dessin",
+    "hideAddedDrawings": "Masquer les dessins ajoutés",
     "addDrawings": "Ajouter des dessins",
     "addDrawingsModalTitle": "Ajouter des dessins",
     "addFromFile": "Gestionnaire de documents",
@@ -123,6 +142,7 @@
       "cannotDeleteDrawing": "Vous ne pouvez pas supprimer le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez supprimer toutes les annotations du dessin afin de pouvoir supprimer le dessin"
     },
     "setScale": "Définir l'échelle",
+    "versionDrawings": "Pour versionner des dessins",
     "cannotSetScaleMultipleDrawings": {
       "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
       "OkButtonText": "Ok"
@@ -160,5 +180,14 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Exécuter l'IA",
+    "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
+    "runAIProcesses": "Exécuter des processus d'IA",
+    "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
+    "receptacleRecognition": "Reconnaissance des prises",
+    "automateTakeoffInProgress": "Décollage automatisé en cours",
+    "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé"
   }
 }

@@ -23,7 +23,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: false,
     settings: true,
-    symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,
@@ -72,10 +71,7 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
-  summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
   toolsURI: '',
-  topazAssembliesURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
-  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',

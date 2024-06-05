@@ -57,6 +57,24 @@
       "feet": "Voet"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawings": "Versie tekeningen",
+    "selectInstructions": "Selecteer de <strong>huidige tekeningversies</strong> die zullen worden vervangen.",
+    "linkInstructions": "Link de huidige versies aan de nieuwe versies. Van alle tekeningen die niet zijn gelinkt, wordt geen nieuwe versie aangemaakt.",
+    "drawingName": "Tekeningnaam",
+    "versionText": "Versie",
+    "uploaded": "Geüpload",
+    "drawingsSelected": "geselecteerde tekeningen",
+    "drawingsOfSelected": "<strong>{{ count }} van {{ of }}</strong> geselecteerde tekeningen",
+    "currentVersionsColumnLabel": "Huidige versies",
+    "searchPlaceholder": "Zoeken",
+    "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
+    "cancel": "Annuleren",
+    "continue": "Doorgaan",
+    "selectNewVersions": "Selecteer nieuwe versies",
+    "linkedDrawingsHeader": "Gelinkte tekeningen",
+    "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven."
+  },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
     "messageAddDrawings": "Klik op Tekeningen toevoegen om uw eerste tekening aan deze lijst toe te voegen.",
@@ -70,9 +88,10 @@
     "status": "Status",
     "scale": "Schaal",
     "uploaded": "Geüpload",
-    "showPreviousVersions": "Vorige versies tonen",    
-    "hidePreviousVersions": "Vorige versies verbergen",      
+    "showPreviousVersions": "Vorige versies tonen",
+    "hidePreviousVersions": "Vorige versies verbergen",
     "uploadDrawing": "Tekening uploaden",
+    "hideAddedDrawings": "Toegevoegde tekeningen verbergen",
     "addDrawings": "Tekeningen toevoegen",
     "addDrawingsModalTitle": "Tekeningen toevoegen",
     "addFromFile": "Documentmanager",
@@ -123,6 +142,7 @@
       "cannotDeleteDrawing": "U kunt de geselecteerde tekening(en) niet verwijderen omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Verwijder alle annotaties van de tekening om de tekening te kunnen verwijderen"
     },
     "setScale": "Schaal instellen",
+    "versionDrawings": "Versie tekeningen",
     "cannotSetScaleMultipleDrawings": {
       "message": "U kunt de schaal niet instellen voor de geselecteerde tekening(en) omdat er al hoeveelheden bepaald zijn of annotaties zijn die zijn geassocieerd met een of meer van de geselecteerde tekeningen. Deselecteer de tekeningen die annotaties bevatten om de schaal in te stellen voor meerdere tekeningen",
       "OkButtonText": "OK"
@@ -160,5 +180,14 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "AI uitvoeren",
+    "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
+    "runAIProcesses": "AI-processen uitvoeren",
+    "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
+    "receptacleRecognition": "Wandcontactdozen herkenning",
+    "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
   }
 }

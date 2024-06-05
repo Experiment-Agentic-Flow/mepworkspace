@@ -29,6 +29,9 @@
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "editAssemblyButtonTooltip": "Modifier le assemblage",
   "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez d'abord une ligne",
+  "typicalsButtonTooltip": "Ajouter de(s) article(s) à un type",
+  "disabledTypicalsButtonTooltip": "Pour ajouter des articles à un nouveau type ou à un type existant, sélectionnez une ou plusieurs lignes",
+  "createNewTypicals": "Créer un nouveau type",
   "takeoff": "Saisie",
   "grid": {
     "source": "Source",
@@ -101,7 +104,7 @@
   "updateEditedAssembly": {
     "successUpdate": "Vos modifications ont été enregistrées avec succès",
     "failedUpdate": "Vos modifications n'ont pas été enregistrées avec succès"
-  },    
+  },
   "replaceItem": {
     "title": "Remplacer l'article",
     "searchForReplacementTitle": "Rechercher un remplacement",
@@ -136,5 +139,6 @@
     "title": "Modifier le métré d'un assemblage",
     "message": "Il s'agit d'un assemblage plus ancien et il ne peut pas être modifié après le décollage initial.\n\nEssayez de recréer cet assemblage via le panneau de relevé des assemblages et mettez-le à jour comme vous le souhaitez.",
     "okButton": "OK, je comprends"
-  }
+  },
+  "nextSummary": "Suivant : Aperçu"
 }
