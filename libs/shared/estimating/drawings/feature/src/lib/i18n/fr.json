@@ -71,7 +71,9 @@
     "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
     "cancel": "Annuler",
     "continue": "Continuer",
-    "selectNewVersions": "Sélectionnez de nouvelles versions"
+    "selectNewVersions": "Sélectionnez de nouvelles versions",
+    "linkedDrawingsHeader": "Dessins liés",
+    "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici."
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
