@@ -55,7 +55,9 @@ describe('Utilities', () => {
 
   beforeEach(() => {
     autocountApi = MockService(AutocountApi, {
-      activeContext: signal({ type: AutocountContextType.None } as AutocountContext),
+      get activeContext() {
+        return signal({ type: AutocountContextType.None } as AutocountContext);
+      },
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -1492,6 +1494,38 @@ describe('Utilities', () => {
 
         expect(object.selectable).toBe(testCase.isSelectable);
       });
+    });
+
+    it('objects should not be selectable if autocount context is reviewing on drawing', () => {
+      const object = {
+        groupType: AnnotationGroupType.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
+        signal({ type: AutocountContextType.ReviewingOnDrawing })
+      );
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(false);
+    });
+
+    it('objects could be selectable if autocount context is listing results', () => {
+      const object = {
+        groupType: AnnotationGroupType.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
+        signal({ type: AutocountContextType.ListingResults })
+      );
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
     });
 
     [{ isLinkToEstimatingStep: true }, { isLinkToEstimatingStep: false }].forEach((testCase) => {
