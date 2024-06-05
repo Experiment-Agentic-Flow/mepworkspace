@@ -7,5 +7,6 @@ import {
 // Lookup the 'Protectivedevice' feature state managed by NgRx
 export const selectProtectivedeviceState = createFeatureSelector<ProtectivedeviceState>(PROTECTIVEDEVICE_FEATURE_KEY);
 
-export const loaded = createSelector(selectProtectivedeviceState,(state: ProtectivedeviceState) => state.loaded);
+export const loaded = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.loaded);
 export const getFilteredResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.getFilteredResponse);
+export const getCombinationResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.getCombinationResponse);
