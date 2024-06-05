@@ -258,4 +258,15 @@ describe('AddressDetailsComponent', () => {
       expect(result[1].email).toEqual('email-2');
     });
   }));
+
+  it('should emit order details changed event when the form is changed and is not pristine', () => {
+    const detailsChangedSpy = spyOn(component.detailsChanged, 'emit');
+    component.order = mockOrder;
+
+    component['setupAddressForm']();
+    component.addressForm.markAsDirty();
+    component.deliveryMethodControl.patchValue(component.deliveryMethods[1]);
+
+    expect(detailsChangedSpy).toHaveBeenCalledWith(component.order);
+  });
 });
