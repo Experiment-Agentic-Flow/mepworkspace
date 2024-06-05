@@ -1,11 +1,11 @@
 {
     "device": {
-        "currentDevice": "<DUTCH> Current Device",
-        "on": "<DUTCH> On",
-        "changeDevice": "<DUTCH> Change Device",
-        "autoRating": "<DUTCH> Auto Rating"
+        "currentDevice": "Huidige toestel",
+        "on": "Aan",
+        "changeDevice": "Toestel wijzigen",
+        "auto": "Automatisch"
     },
     "protection": {
-        "overcurrentProtectiveDevice": "<DUTCH> Overcurrent Protective Device"
+        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
     }
 }

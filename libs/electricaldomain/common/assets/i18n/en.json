@@ -3,7 +3,7 @@
         "currentDevice": "Current Device",
         "on": "On",
         "changeDevice": "Change Device",
-        "autoRating": "Auto Rating"
+        "auto": "Auto"
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overcurrent Protective Device"
