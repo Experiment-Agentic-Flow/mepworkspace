@@ -64,7 +64,10 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
+    "drawingsSelected": "geselecteerde tekeningen",
+    "drawingsOfSelected": "<strong>{{ count }} van {{ of }}</strong> geselecteerde tekeningen",
+    "currentVersionsColumnLabel": "Huidige versies",
+    "searchPlaceholder": "Zoeken",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
     "cancel": "Annuleren",
     "continue": "Doorgaan",
@@ -181,6 +184,8 @@
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
-    "receptacleRecognition": "Wandcontactdozen herkenning"
+    "receptacleRecognition": "Wandcontactdozen herkenning",
+    "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
   }
 }
