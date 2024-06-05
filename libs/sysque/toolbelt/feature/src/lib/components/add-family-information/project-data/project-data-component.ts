@@ -12,8 +12,6 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { el } from 'date-fns/locale';
-
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
