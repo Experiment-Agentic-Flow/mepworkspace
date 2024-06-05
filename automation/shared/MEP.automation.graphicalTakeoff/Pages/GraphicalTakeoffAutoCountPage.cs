@@ -100,7 +100,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       if (index == 0)
       {
-        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount);
+        ActionsHelper.SafeClick(_byAutoCountSidePanelPrimarySearchCount);
       }
       else
       {
