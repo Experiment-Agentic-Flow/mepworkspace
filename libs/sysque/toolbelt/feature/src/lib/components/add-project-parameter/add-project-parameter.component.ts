@@ -15,6 +15,7 @@ import { ParamCategory } from '../../models/add-project-parameter-category';
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { GlobalConstants } from '../../constants/global-constants';
+import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -30,7 +31,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectAllModeValue: DxListTypes.SelectAllMode = 'allPages';
   public selectionModeValue: SingleMultipleAllOrNone = 'all';
   public selectByClick = false;
-  public alertType = AlertType.Warning;sng
+  public alertType = AlertType.Warning;
   public warningMessage = '';
   public paramCategories$: Observable<ParamCategory[]>;
   public paramCategoriesSubscription: Subscription;
@@ -46,6 +47,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterGrouping: string = '';
   public selectedCategory: string = '';
   public isProjectParameter: boolean = true;
+  public addProjectParameterInfo: AddProjectParameterInfo;
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -60,7 +62,9 @@ export class AddProjectParameterComponent implements OnInit {
     this.getDiscipline();
     this.getParameterGroups();
     this.getGroupings();
+    this.addProjectParameterInfo = new AddProjectParameterInfo();
     this.parameterCategories = this.getParameterCategories(GlobalConstants.Common);
+    this.setDefaultProjectParameterValues();
   }
 
   /**
@@ -112,7 +116,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param name - The new value of the parameter name.
    */
   public onParameterNameValueChange(name: string): void {
-    console.log(name);
+    this.addProjectParameterInfo.name = name;
   }
   /**
    * Handles the change event when the discipline value is changed.
@@ -129,7 +133,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterCategoryValueChanged(e: any): void {
-    console.log(e.value);
+    this.addProjectParameterInfo.parameterCategory = e.value;
   }
 
   /**
@@ -137,7 +141,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onParameterGroupValueChanged(e: any): void {
-    console.log(e.value);
+    this.addProjectParameterInfo.parameterGroup = e.value;
   }
 
   /**
@@ -145,7 +149,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the new value.
    */
   public onGroupingValueChanged(e: any): void {
-    console.log(e.value);
+    this.addProjectParameterInfo.grouping = e.value;
   }
 
   /**
@@ -153,10 +157,7 @@ export class AddProjectParameterComponent implements OnInit {
    * @param e - The event object containing the added and removed items.
    */
   public onCategoriesListSelectionChanged(e: any): void {
-    if (e.addedItems.length === 0 && e.removedItems.length === 0) {
-      console.log(e.value);
-      return;
-    }
+    e.addedItems.length > 0 ? this.updateAddedItems(e.addedItems) : this.updateRemovedItems(e.removedItems);
   }
 
   /**
@@ -165,14 +166,26 @@ export class AddProjectParameterComponent implements OnInit {
    */
   public onParameterTypeValueChanged(e: any): void {
     this.isProjectParameter = e.value === GlobalConstants.Shared;
+    this.onDismissClick();
   }
 
   /**
    * Handles the click event when the dismiss button is clicked.
    */
   public onDismissClick(): void {
-    this.facade.changeDialogDimensions(615);
+    this.isProjectParameter ? this.facade.changeDialogDimensions(645) : this.facade.changeDialogDimensions(620);
     this.warningMessage = '';
+  }
+
+  /**
+   * Saves the data by adding the project parameter using the facade.
+   * If the data is not valid, the method returns early without saving.
+   */
+  public saveData(): void {
+    if (!this.validateData()) {
+      return;
+    }
+    this.facade.addProjectParameter(this.addProjectParameterInfo);
   }
 
   /// end of Public methods
@@ -180,9 +193,64 @@ export class AddProjectParameterComponent implements OnInit {
   /// Private Methods
 
   /**
+   * Sets the default values for the new project parameter.
+   */
+  private setDefaultProjectParameterValues() {
+    this.addProjectParameterInfo.isShared = true;
+    this.addProjectParameterInfo.grouping = GlobalConstants.IdentityData;
+    this.addProjectParameterInfo.parameterGroup = GlobalConstants.IdentityData;
+    this.addProjectParameterInfo.parameterCategory = this.parameterCategories[0];
+    this.addProjectParameterInfo.categorySet = this.selectedCategory;
+  }
+  /**
+   * Updates the added items in the new project parameter information.
+   * @param addedItems - An array of items to be added.
+   */
+  private updateAddedItems(addedItems: any[]): void {
+    this.addProjectParameterInfo.categorySet = this.addProjectParameterInfo.categorySet + ',' + addedItems;
+  }
+
+  /**
+   * Updates the removed items in the new project parameter information.
+   * @param removedItems - An array of items to be removed.
+   */
+  private updateRemovedItems(removedItems: any[]): void {
+    this.addProjectParameterInfo.categorySet.replace(removedItems + ',', '');
+  }
+
+  /**
+   * Validates the data for adding a project parameter.
+   * @returns {boolean} - Returns true if the data is valid, otherwise false.
+   */
+  private validateData(): boolean {
+    if (this.addProjectParameterInfo.name === undefined || this.addProjectParameterInfo.name === '') {
+      this.warningMessage = GlobalConstants.ADD_PARAMETER_NAME_ERROR;
+      return this.getWarningInfo();
+    }
+    if (
+      this.addProjectParameterInfo.categorySet === undefined ||
+      this.addProjectParameterInfo.categorySet.length === 0
+    ) {
+      this.warningMessage = GlobalConstants.ADD_PARAMETER_CATEGORIES_ERROR;
+      return this.getWarningInfo();
+    }
+    return true;
+  }
+
+  /**
+   * Gets the warning information.
+   * Sets the alert type to Warning and changes the dialog dimensions.
+   */
+  private getWarningInfo(): boolean {
+    this.alertType = AlertType.Warning;
+    this.isProjectParameter ? this.facade.changeDialogDimensions(740) : this.facade.changeDialogDimensions(715);
+    return false;
+  }
+
+  /**
    * Retrieves the built-in group parameters and sets the groupings array.
    */
-  private getGroupings() {
+  private getGroupings(): void {
     this.builtInGroupParameters$ = this.facade.getBuiltInGroupParameters();
     this.builtInGroupParametersSubscription = this.builtInGroupParameters$.subscribe((data) => {
       this.groupings = data.map((item) => item.paramValue).sort();
@@ -194,7 +262,7 @@ export class AddProjectParameterComponent implements OnInit {
   /**
    * Retrieves the parameter groups from the facade and assigns them to the component's properties.
    */
-  private getParameterGroups() {
+  private getParameterGroups(): void {
     this.definitionGroupParameters$ = this.facade.getDefinitionGroupParameters();
     this.definitionGroupParametersSubscription = this.definitionGroupParameters$.subscribe((data) => {
       this.parameterGroups = data.map((item) => item.paramValue).sort();
@@ -208,7 +276,7 @@ export class AddProjectParameterComponent implements OnInit {
   /**
    * Retrieves the discipline data from the facade and assigns it to the component's `disciplines` property.
    */
-  private getDiscipline() {
+  private getDiscipline(): void {
     this.addProjectParametersFromJson$ = this.facade.initializeAddProjectParametersFromJson();
     this.projectParametersFromJsonSubscription = this.addProjectParametersFromJson$.subscribe((data) => {
       this.parameterData = data;
@@ -222,7 +290,7 @@ export class AddProjectParameterComponent implements OnInit {
    * Retrieves the parameter categories based on the selected category.
    * Sets the selected category and subscribes to the paramCategories$ observable to update the categories.
    */
-  private getParamCategories() {
+  private getParamCategories(): void {
     this.selectedCategory = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
     this.paramCategories$ = this.facade.getParamCategories(this.selectedCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {

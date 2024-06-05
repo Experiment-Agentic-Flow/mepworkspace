@@ -1,0 +1,11 @@
+{
+    "device": {
+        "currentDevice": "Huidige toestel",
+        "on": "Aan",
+        "changeDevice": "Toestel wijzigen",
+        "auto": "Automatisch"
+    },
+    "protection": {
+        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
+    }
+}

@@ -1,4 +1,4 @@
-import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -144,5 +144,25 @@ export enum PdSelectorAction {
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
-  ModifyCategoryFilter
+}
+
+// Request body that contains the information used for getting the device combination data.
+export interface GetCombinationRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // The id of the project where the device is present.
+  projectId: string;
+
+  // The id of the owner of the device.
+  ownerId: string;
+
+  // The id of the location where the device is used.
+  locationId: string;
+}
+
+// Response body from the service call used for getting the device combination data.
+export interface GetCombinationResponse {
+  // The OCPD data.
+  ocpd: Ocpd | null;
 }
