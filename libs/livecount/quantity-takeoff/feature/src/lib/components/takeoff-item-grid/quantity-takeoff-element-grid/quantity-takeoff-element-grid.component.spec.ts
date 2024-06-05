@@ -157,7 +157,6 @@ describe('TakeoffElementGridComponent', () => {
       searchText: '',
     } as any;
 
-    component.quantityElementsList = [];
   }
 
   it('should create', () => {
