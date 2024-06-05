@@ -301,6 +301,29 @@ export class SystemManagerComponent implements OnInit {
     );
   }
 
+  /**
+   * Opens the dialog for setting the component priority
+   * @param system - The system for which the component priority will be set
+   */
+  public setComponentPriority(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.CHANGE_PRIORITY_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.CHANGE_PRIORITY_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
   //#endregion
 
   /**

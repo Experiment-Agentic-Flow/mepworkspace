@@ -639,6 +639,33 @@ describe('SystemManagerComponent', () => {
     );
   });
 
+  it('should call updateLocalStorage and onSystemManagerItemClick when setComponentPriority is called', () => {
+    const item = 'testItem';
+    const state = { selectedSystem: '' };
+    const dialogRoute = 'dialog/fitting-prioritization-dialog';
+    const sysquePopupConfig = { width: 505, height: 277 };
+
+    jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
+    jest.spyOn(systemManagerFacade, 'updateLocalStorage');
+    jest.spyOn(systemManagerFacade, 'onSystemManagerItemClick');
+
+    component.setComponentPriority(item);
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SCOPE,
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
+      dialogRoute,
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  });
+
   it('should update specificMenuSystems when storageEventListener is called with SYSTEM_DUPLICATED_SUCCESS', () => {
     const event = { key: GlobalConstants.SYSTEM_DUPLICATED_SUCCESS } as StorageEvent;
     const systems: SystemInfo[] = [
