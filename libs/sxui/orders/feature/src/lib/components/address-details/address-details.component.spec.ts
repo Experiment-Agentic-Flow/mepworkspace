@@ -1,13 +1,25 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AddressDetailsComponent } from "./address-details.component";
-import { MockService } from "ng-mocks";
+import { MockModule, MockService } from "ng-mocks";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { EMPTY } from "rxjs";
+import { EMPTY, of, Subject } from "rxjs";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
-import { ErpSync, OrderResponse, OrderStatusEnum, ProgressStatusEnum } from "@hcworkspace/sxui/orders/model";
+import {
+  DeliveryMethodEnum,
+  ErpSync,
+  OrderResponse,
+  OrderStatusEnum,
+  ProgressStatusEnum
+} from "@hcworkspace/sxui/orders/model";
 import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
 import { ProcurementProjectResponse } from "@hcworkspace/sxui/procurement-projects/model";
+import { ContactResponse, Paginated } from "@hcworkspace/shared/content/distributor/management/model";
+import { FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
+import { forwardRef } from "@angular/core";
+import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
+import { DxCheckBoxModule, DxDateBoxModule, DxRadioGroupModule } from "devextreme-angular";
+import { SharedContactsUiModule } from "@hcworkspace/shared-platform-mep-contacts-ui";
 
 describe('AddressDetailsComponent', () => {
   let component: AddressDetailsComponent;
@@ -16,6 +28,11 @@ describe('AddressDetailsComponent', () => {
   let mockAddress: CivicAddress;
   let mockErp: ErpSync;
   let mockSelectedProject: ProcurementProjectResponse;
+  let orderBehaviorSubject$: Subject<OrderResponse>;
+  const currentDate = new Date();
+  const futureDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() + 1);
+  let selectedProjectBehaviorSubject$: Subject<ProcurementProjectResponse>;
+  let mockContacts: Paginated<ContactResponse>;
 
   beforeEach(async () => {
 
@@ -49,7 +66,7 @@ describe('AddressDetailsComponent', () => {
       projectName: 'project-name-1',
       projectId: 'project-id-1',
       number: 'purchase-order-no-1',
-      requiredByDate: new Date(),
+      requiredByDate: futureDate,
       delivery: mockAddress,
       status: {value: OrderStatusEnum.Submitted},
       supplierId: 'supplier-id',
@@ -57,6 +74,7 @@ describe('AddressDetailsComponent', () => {
       totalCost: 1000,
       totalQuantity: 10,
       lastModified: new Date(),
+      deliveryMethod: DeliveryMethodEnum.Delivery
     } as OrderResponse;
 
     mockSelectedProject = {
@@ -73,8 +91,31 @@ describe('AddressDetailsComponent', () => {
       }
     } as ProcurementProjectResponse;
 
+    mockContacts = {
+      itemCount: 1,
+      items: [
+        {
+          id: 'contact-1',
+          relationshipId: 'relationshipId-1',
+          email: 'email-1',
+        },
+        {
+          id: 'contact-2',
+          relationshipId: 'relationshipId-2',
+          email: 'email-2',
+        },
+      ] as ContactResponse[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1,
+    } as Paginated<ContactResponse>;
+
     const ordersFacadeStub = MockService(OrdersFacade, {
       order$: EMPTY,
+      isLoadOrderSuccess$: EMPTY,
+      isSaveOrderSuccess$: EMPTY,
+      isSendOrderSuccess$: EMPTY,
     });
 
     const stateServiceStub = MockService(StateService, {
@@ -90,6 +131,15 @@ describe('AddressDetailsComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        MatMenu,
+        MatMenuItem,
+        MatMenuModule,
+        DxRadioGroupModule,
+        MockModule(DxDateBoxModule),
+        MockModule(DxCheckBoxModule),
+        MockModule(SharedContactsUiModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -102,6 +152,11 @@ describe('AddressDetailsComponent', () => {
       providers: [
         {provide: OrdersFacade, useFactory: () => ordersFacadeStub},
         {provide: StateService, useFactory: () => stateServiceStub},
+        {
+          provide: NG_VALUE_ACCESSOR,
+          useExisting: forwardRef(() => component),
+          multi: true,
+        },
       ],
     }).compileComponents();
   });
@@ -109,12 +164,98 @@ describe('AddressDetailsComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AddressDetailsComponent);
     component = fixture.componentInstance;
-
     component.order = mockOrder;
+    orderBehaviorSubject$ = new Subject<OrderResponse>();
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    ordersFacade.order$ = orderBehaviorSubject$.asObservable();
+    orderBehaviorSubject$.next(mockOrder);
+    selectedProjectBehaviorSubject$ = new Subject<ProcurementProjectResponse>();
+    selectedProjectBehaviorSubject$.next(mockSelectedProject);
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should update form after order details have been received', () => {
+    component.addressForm.patchValue = jasmine.createSpy('patchValue');
+    component.erpJobCode = 'erpJobCode';
+
+    orderBehaviorSubject$.next({
+      accountNumber: 'account-no-1',
+      billing: {
+        address1: 'address-1'
+      } as CivicAddress,
+      bomId: 'bom-id-1',
+      bomName: 'bom-name-1',
+      contactEmails: ['contact-email-1'],
+      id: 'id-1',
+      internalNotes: 'internal-notes-1',
+      isDigital: false,
+      isEmailToSupplier: false,
+      projectName: 'project-name-1',
+      projectId: 'project-id-1',
+      number: 'purchase-order-no-1',
+      requiredByDate: futureDate,
+      erpSync: mockErp,
+      status: { value: OrderStatusEnum.Draft },
+      supplierId: 'supplierId',
+      supplierName: 'supplier-name-1',
+      totalCost: 1000,
+      totalQuantity: 10,
+      delivery: {
+        address1: 'address-1'
+      } as CivicAddress,
+      lastModified: new Date(),
+      modifiedBy: 'modifiedBy',
+      phaseType: "Order",
+      deliveryMethod: DeliveryMethodEnum.Delivery
+    });
+
+    selectedProjectBehaviorSubject$.next({
+      id: "id",
+      name: "name",
+      rootId: "rootId",
+      procurement: {
+        erpJobCode: "erpJobCode",
+        estimator: "estimator",
+        projectManager: "projectManager",
+        accountProjectId: "accountProjectId",
+        internalProjectId: "internalProjectId",
+        suppliers: []
+      }
+    })
+
+    expect(component.addressForm.patchValue).toHaveBeenCalledWith(
+      {
+        contactEmails: ['contact-email-1'],
+        requiredByDate: futureDate,
+        internalNotes: 'internal-notes-1',
+        glCode: 'glCode',
+        deliveryMethod: DeliveryMethodEnum.Delivery
+      },
+      { emitEvent: false }
+    );
+  });
+
+  it('should load contacts from state', fakeAsync(() => {
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    const stateService = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(AddressDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+    ordersFacade.order$ = of(mockOrder);
+    stateService.contacts$ = of(mockContacts);
+
+    fixture.detectChanges();
+    tick(100);
+
+    expect(component.allContacts$).not.toBeNull();
+    component.allContacts$.subscribe((result) => {
+      expect(result.length).toEqual(2);
+      expect(result[0].email).toEqual('email-1');
+      expect(result[1].email).toEqual('email-2');
+    });
+  }));
 });
