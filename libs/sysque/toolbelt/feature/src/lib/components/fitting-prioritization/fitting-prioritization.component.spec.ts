@@ -18,6 +18,7 @@ describe('FittingPrioritizationComponent', () => {
   facade = {} as IFittingPrioritizationFacade;
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.windowResize = jest.fn();
+  facade.getState = jest.fn().mockReturnValue(of({}));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
