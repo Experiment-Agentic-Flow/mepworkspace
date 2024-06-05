@@ -143,6 +143,21 @@ describe('AddModelsComponent', () => {
     expect(component.isSelectPropertiesModalVisible).toBeTrue();
     component.selectedItemTypes = ['other','beam','column'];
   })
+  
+  it('should exit on clickng cancel button on TOI builder properties modal', () => {
+    createComponent();
+    component.selectToiBuilderPropertiesModalVisible = true;
+    component.toggleSelectToiBuilderPropertiesModal();
+    expect(component.selectToiBuilderPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  })
 
+  it('should continue to TOI builder properties modal on click of continue button in Add Properites modal', () => {
+    createComponent();
+    component.selectToiBuilderPropertiesModalVisible = false;
+    component.continueToAddToiBuilderProperties(['Class,Tekla Common', 'Weight,Tekla Quantity']);
+    expect(component.selectToiBuilderPropertiesModalVisible).toBeTrue();
+    expect(component.close.emit).toHaveBeenCalled();
+  })
   
 });

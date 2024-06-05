@@ -266,6 +266,8 @@ export class GlobalConstants {
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
   public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
   public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
+  public static ADD_PARAMETER_NAME_ERROR =  'Parameter Name is required';
+  public static ADD_PARAMETER_CATEGORIES_ERROR =  'Please select categories';
 
   //#endregion
 
@@ -423,6 +425,7 @@ export class GlobalConstants {
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
+  public static AddNewProjectParameter = 'AddNewProjectParameter';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

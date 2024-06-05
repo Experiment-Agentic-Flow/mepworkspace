@@ -36,6 +36,8 @@ import {
 } from './project-data-selector';
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
+
 
 @Injectable({
   providedIn: 'root',
@@ -48,6 +50,10 @@ export class ProjectDataFacade implements IProjectDataFacade {
     private store: Store<ProjectDataState>
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
+  }
+
+  public addProjectParameter(addProjectParameterInfo: AddProjectParameterInfo): void {
+    this.projectDataService.addProjectParameter(addProjectParameterInfo);
   }
 
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {

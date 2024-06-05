@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { AutocountContext } from '@hcworkspace/shared/estimating/autocount/model';
+import { AIDetectionStatus, AutocountContext } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -21,6 +21,10 @@ export abstract class AutocountApi {
    * transitions between them.
    */
   readonly activeContext: Signal<AutocountContext>;
+
+  readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
+
+  readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
 
   /**
    * Toggles between the AddingMissedSymbols and the ReviewOnDrawing context.
