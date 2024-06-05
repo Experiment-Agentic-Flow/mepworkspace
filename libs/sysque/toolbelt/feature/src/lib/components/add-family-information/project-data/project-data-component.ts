@@ -12,6 +12,7 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { el } from 'date-fns/locale';
 
 @Component({
   selector: 'sysque-project-data',
@@ -64,6 +65,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
+    this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -1,
+      paramList: undefined,
+    });
   }
 
   /**
@@ -98,7 +103,7 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameters.forEach((element: Param) => {
       this.projectParameterList.push(element);
     });
-    this.onParameterDropDownOpened();
+    this.fetchRevitParameters();
   }
 
   /**
@@ -116,6 +121,31 @@ export class ProjectDataComponent implements OnInit {
    * Retrieves the category based on the item type and fetches the parameters from the document.
    */
   public onParameterDropDownOpened(): void {
+    const result = this.facade.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE) as Param[];
+
+    if (result != undefined && result['paramList'] != undefined && result['response'] != -1) {
+      this.revitDocParameterList = [];
+      result['paramList'].forEach((element) => {
+        const newProjectParam = {
+          name: element.Name,
+          value: element.Value,
+          type: element.Type,
+          category: element.Category,
+          group: element.Group,
+          groupParameterUnder: element.GroupParameterUnder,
+          isInstance: element.IsInstance,
+          isShared: element.IsShared,
+          lstSizes: [],
+          isPushOption: element.IsPushOption,
+        } as Param;
+        this.revitDocParameterList.push(newProjectParam);
+      });
+    }
+
+    this.isParameterDropDownOpen = false;
+  }
+
+  public fetchRevitParameters(): void {
     if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
       this.getCategoryForElectricalTypeItems();
     } else {
@@ -126,7 +156,10 @@ export class ProjectDataComponent implements OnInit {
 
     this.params$.subscribe((data) => {
       this.revitDocParameterList = data;
-      this.isParameterDropDownOpen = false;
+      this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+        response: -1,
+        paramList: this.revitDocParameterList,
+      });
     });
   }
 
@@ -230,9 +263,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public onPushValueChanged(event: any, projectParameter: Param): void {
     const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
-    if (event.detail) {
-      this.projectParameterList[itemIndex].value = '';
+    if (event.detail && this.projectParameterList[itemIndex].value === '') {      
+        this.projectParameterList[itemIndex].value = '-';      
     }
+    this.projectParameterList[itemIndex].value = '';
   }
 
   /**
@@ -311,17 +345,17 @@ export class ProjectDataComponent implements OnInit {
   public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.getDuplicatesProjectParameterName(this.projectParameterList).length > 0) {
       this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
     return true;
   }
@@ -476,8 +510,8 @@ export class ProjectDataComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(): boolean {
-    this.alertType = AlertType.Warning;
+  private getWarningInfo(alertType: AlertType): boolean {
+    this.alertType = alertType;
     this.facade.changeDialogDimensions(650);
     return false;
   }

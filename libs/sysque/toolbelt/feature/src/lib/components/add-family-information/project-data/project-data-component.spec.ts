@@ -109,6 +109,7 @@ describe('ProjectDataComponent', () => {
     updateLocalStorage: jest.fn(),
     changeDialogDimensions: jest.fn(),
     closeWindow: jest.fn(),
+    getStorage: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -417,6 +418,33 @@ describe('ProjectDataComponent', () => {
     expect(component.isParameterDropDownOpen).toBe(false);
   });
 
+  it('should fetch parameters from storage and update revitDocParameterList', () => {
+    // Arrange
+    const mockResponse = {
+      paramList: [
+        { Name: 'Param1', Value: 'Value1', Type: 'Type1', Category: 'Category1' },
+        { Name: 'Param2', Value: 'Value2', Type: 'Type2', Category: 'Category2' }
+      ],
+      response: 1
+    };
+    const facadeMock = jest.spyOn(mockFacade, 'getStorage').mockReturnValue(mockResponse);
+
+    // Act
+    component.onParameterDropDownOpened();
+
+    // Assert
+    expect(facadeMock).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE);
+    expect(component.revitDocParameterList.length).toBe(2);
+    expect(component.revitDocParameterList[0].name).toBe('Param1');
+    expect(component.revitDocParameterList[0].value).toBe('Value1');
+    expect(component.revitDocParameterList[0].type).toBe('Type1');
+    expect(component.revitDocParameterList[0].category).toBe('Category1');
+    expect(component.revitDocParameterList[1].name).toBe('Param2');
+    expect(component.revitDocParameterList[1].value).toBe('Value2');
+    expect(component.revitDocParameterList[1].type).toBe('Type2');
+    expect(component.revitDocParameterList[1].category).toBe('Category2');
+  });
+
   it('should call facade.readParametersFromDocument and update params$ and revitDocParameterList for AddDefaultItem and shape is Ladder Cable Tray', () => {
     // Arrange
     const paramList: Parameters = {
@@ -442,6 +470,7 @@ describe('ProjectDataComponent', () => {
     component.editFamilyItem.itemType = 'AddDefaultItem';
     component.editFamilyItem.shape = 'Ladder Cable Tray';
     component.editFamilyItem.parameters = paramList;
+    jest.spyOn(mockFacade, 'getStorage').mockReturnValue(revitParamList);
     // Act
     component.onParameterDropDownOpened();
 
@@ -485,10 +514,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
-    expect(component.params$).toBeDefined();
-    component.params$.subscribe((data) => {
-      expect(data).toEqual(revitParamList);
-    });
+    
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
@@ -523,10 +549,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
-    expect(component.params$).toBeDefined();
-    component.params$.subscribe((data) => {
-      expect(data).toEqual(revitParamList);
-    });
+   
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
@@ -1297,13 +1320,11 @@ describe('ProjectDataComponent', () => {
       },
     ];
     const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
-    jest.spyOn(component, 'onParameterDropDownOpened');
-
+   
     // Act
     component.fillParams();
 
     // Assert
-    expect(component.onParameterDropDownOpened).toHaveBeenCalled();
     expect(getStorageSpy).toHaveBeenCalled();
   });
 
@@ -1523,7 +1544,92 @@ describe('ProjectDataComponent', () => {
     const result = component.setClassForMultipleValueText(event);
     expect(result).toBe(false);
   });
-});
+
+  it('should call sendPopupRoutingAction method with the correct parameter', () => {
+    const sendPopupRoutingActionSpy = jest.spyOn(mockFacade, 'sendPopupRoutingAction');
+    component.addNewProjectParameter();
+    expect(sendPopupRoutingActionSpy).toHaveBeenCalledWith('Add New Project Parameter');
+  });
+
+  it('should call the facade methods and update the revitDocParameterList', () => {
+    // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
+    component.editFamilyItem.itemType = 'ElectricalTypeItems';
+    component.editFamilyItem.shape = 'Conduits';
+    component.editFamilyItem.parameters = paramList;
+    // Act
+    component.fetchRevitParameters();
+    
+    // Assert
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(component.params$).toBeDefined();
+    component.params$.subscribe((data) => {
+      expect(data).toEqual(revitParamList);
+    });
+    expect(component.revitDocParameterList).toEqual(revitParamList);
+    expect(component.isParameterDropDownOpen).toBe(false);
+  });
+
+  it('should call the facade methods and update the revitDocParameterList', () => {
+    // Arrange
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
+    };
+    
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+    jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
+    component.editFamilyItem.itemType = 'ElectricalTypeItems';
+    component.editFamilyItem.shape = GlobalConstants.LadderCableTray;
+    component.editFamilyItem.parameters = paramList;
+    // Act
+    component.fetchRevitParameters();
+    
+    // Assert
+    expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
+    expect(component.params$).toBeDefined();
+    component.params$.subscribe((data) => {
+      expect(data).toEqual(revitParamList);
+    });
+    expect(component.revitDocParameterList).toEqual(revitParamList);
+    expect(component.isParameterDropDownOpen).toBe(false);
+  });
+
+  
+  });
+
 
 
 

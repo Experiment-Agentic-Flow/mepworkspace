@@ -10,7 +10,7 @@ export class AssignProjectDialog implements PopupDialog {
   create(sysquePopupConfig: SysquePopupConfig): any {
     sysquePopupConfig.component = AssignProjectParameterValuesComponent;
     sysquePopupConfig.data = null;
-    sysquePopupConfig.height = 580;
+    sysquePopupConfig.height = 585;
     sysquePopupConfig.width = 520;
     sysquePopupConfig.componentTitle = 'Assign Project Parameter Values';
   }
