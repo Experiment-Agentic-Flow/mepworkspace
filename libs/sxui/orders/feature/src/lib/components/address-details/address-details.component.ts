@@ -89,12 +89,6 @@ export class AddressDetailsComponent implements OnInit {
       })) : [])
     );
 
-    this.sameAddressEvent.subscribe((event: boolean) => {
-      event
-        ? this.shippingAddressControl?.patchValue(this.billingAddressControl?.value)
-        : this.shippingAddressControl?.patchValue(null);
-    });
-
     this.ordersFacade.order$
       .pipe(
         filter(order => !!order),
@@ -104,15 +98,6 @@ export class AddressDetailsComponent implements OnInit {
         this.checkOrderRequiredByDate(this.order);
 
         this.addressesAreEqual();
-
-        this.isOrderReadonly =
-          this.order.isDigital &&
-          (this.order.status.value === OrderStatusEnum.Submitted ||
-            this.order.status.value === OrderStatusEnum.Resubmitted ||
-            this.order.status.value === OrderStatusEnum.ChangesPending
-          );
-
-        this.disableOrderFields();
 
         this.isQuote = this.order.phaseType === PhaseTypeEnum.Quote;
         this.addressForm.patchValue(
@@ -135,15 +120,6 @@ export class AddressDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  private disableOrderFields() {
-    if (this.isOrderReadonly) {
-      this.requiredByDateControl.disable();
-      this.glCodeControl.disable();
-      this.internalNotesControl.disable();
-      this.deliveryMethodControl.disable();
-    }
   }
 
   // the requiredByDate comes with a min value from the server
