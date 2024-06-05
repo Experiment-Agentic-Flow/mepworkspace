@@ -40,7 +40,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byReplaceIcon = By.Id("replace");
-    private By _byScrollBar = By.CssSelector(".dx-scrollable-scroll-content");
+    private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
     private By _bySize = By.CssSelector("[data-test-field='sizeString']");
     private By _bySource = By.CssSelector("[data-test-field='catalog']");
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
