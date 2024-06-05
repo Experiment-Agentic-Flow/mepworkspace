@@ -23,10 +23,14 @@ import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-
   styleUrls: ['./configuration-location.component.scss'],
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
-  @Input() data: ConfigurationLocationInfo;
   @Input() fittingsList$: Observable<Item[]>;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public data: ConfigurationLocationInfo = {
+    pathLabel : '',
+    applyName : '',
+    revertName : ''
+  }
+  public componentTitle = '';
   revertButtonClicked: boolean = false;
   systemInfo$: Observable<SystemInfo[]>;
   stateSystemInfo$: Observable<SystemInfo[]>;
@@ -56,7 +60,10 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.configurationLocationFacade.showWindow();
+    this.data.pathLabel = GlobalConstants.PathLabel;
+    this.data.applyName = GlobalConstants.ApplyButton;
+    this.data.revertName = GlobalConstants.RevertButton;
+    this.componentTitle = GlobalConstants.ConfigurationLocationDialogName;
     this.folderChange = this.configurationLocationFacade.getFolderPath();
     this.folderName = this.folderChange && this.folderChange.trim() !== '' ? this.folderChange : this.defaultLocation;
   }
@@ -135,7 +142,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.configurationLocationFacade.updateSystemInfo();
     const newSystems = this.configurationLocationFacade.getLocalStorage(GlobalConstants.SYSTEM_INFO);
     this.dockedState.systemList = newSystems;
-    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.DOCKED_SYSTEM_STATE, this.dockedState);
+    this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   showAlert(messageAlert: string, alertType: string) {

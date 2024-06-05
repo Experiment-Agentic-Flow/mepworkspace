@@ -1,4 +1,18 @@
 {
+  "importItems": {
+    "title": "Import Items",
+    "description": "Import external items to the item library. Only one file is allowed.",
+    "uploadAreaDragFileHereMessage": "Drag a file here or ",
+    "uploadAreaBrowseMessage": "browse",
+    "uploadAreaUploadMessage": " to upload",
+    "uploadAreaErrorMessage": "Only .json files are supported",
+    "cancel": "Cancel",
+    "import": "Import",
+    "uploadingFile": {
+      "message": "Step 1 of 2, Uploading the file",
+      "delete": "Delete"
+    }
+  },
   "columns": {
     "description": {
       "caption": "Item Description",
@@ -21,5 +35,9 @@
     "catalogNumber": "Catalog Number",
     "priceQuantity": "Price Unit",
     "laborQuantity": "Labor Unit"
+  },
+  "itemLibraryToolbar": {
+    "trimbleLibrary": "Trimble Library",
+    "customLibrary": "Custom Library"
   }
 }

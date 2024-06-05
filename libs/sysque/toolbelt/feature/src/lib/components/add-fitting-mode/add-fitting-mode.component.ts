@@ -11,7 +11,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -22,11 +22,13 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { Subscription } from 'rxjs';
 import {
   ADD_FITTING_MODE_FACADE_TOKEN,
-  IAddFittingModeFacade
+  IAddFittingModeFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-mode-facade-interface';
 import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { AddFittingPanelFrameComponent } from '../add-fitting-panel-frame/add-fitting-panel-frame.component';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 @Component({
   selector: 'sysque-add-fitting-mode',
@@ -38,6 +40,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   public alertType = AlertType.Warning;
   public fittingTreeView: FittingTreeViewComponent;
   public subscription: Subscription;
+  public componentTitle = '';
 
   @Input() isManageMode: boolean = false;
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
@@ -47,7 +50,6 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   public dialogContent = '';
   public replaceAll = false;
   public showDialog = false;
-  public pasteItemInfoList: PastedItemsInfo[] = [];
   public duplicateItemList: PastedItemsInfo[];
   public duplicateListIndex = 0;
   public itemName: string = '';
@@ -57,8 +59,10 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   @ViewChild(AddFittingPanelFrameComponent) child: AddFittingPanelFrameComponent;
 
   constructor(
+    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade,
     private cdr: ChangeDetectorRef,
-    @Inject(ADD_FITTING_MODE_FACADE_TOKEN) public facade: IAddFittingModeFacade
+    private service: SysQueStateService,
+    public copyPasteService: SysQueCopyPasteService
   ) {}
 
   public ngOnInit(): void {
@@ -76,6 +80,23 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     if (event.newValue === '') {
       return;
     }
+    // Commented for now, Will be fided in different ticket.
+    // if(event.key === GlobalConstants.SYSTEM_CREATION_SUCCESS || GlobalConstants.SYSTEM_RENAMED_SUCCESS || GlobalConstants.SYSTEM_DELETED_SUCCESS){
+    //   const result = this.facade.updateSystemList();
+    //   result.subscribe((response)=>{
+    //     this.service.updateProperty('systemList', response);
+    //   });
+    // }
+
+    // if(event.key === GlobalConstants.CATEGORY_CREATION_SUCCESS || GlobalConstants.CATEGORY_RENAMED_SUCCESS){
+    //   let state = this.service.getElectricalState();
+    //   this.facade.getCategories(state.selectedSystem).subscribe((response)=>{
+    //     state.categoryList = response;
+    //     state.fittingList = [];
+    //     state.selectedCategory = response[response.length - 1].tabName;
+    //   })
+    //   this.service.setElectricalState(state);
+    // }
 
     if (event.key === GlobalConstants.ADD_TO_SYSTEM_ALERT) {
       this.warningMessage = JSON.parse(event.newValue);
@@ -91,7 +112,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  public onDismissClick(): void{
+  public onDismissClick(): void {
     this.warningMessage = '';
   }
 
@@ -108,7 +129,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.warningMessage = '';
-    }, 5000);
+    }, 3000);
   }
 
   public onShowDuplicateError(event: PastedItemsInfo[]): void {
@@ -117,10 +138,9 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
       return;
     }
     if (!this.duplicateItemList) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, []);
+      this.copyPasteService.setDuplicateItemsList([]);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, false);
-      this.duplicateItemList = event.filter((x) => x.isDuplicate);
-      this.pasteItemInfoList = event;
+      this.duplicateItemList = event;
       this.replaceAll = false;
     }
 
@@ -130,9 +150,9 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
   }
 
   public executePasteLogic(): void {
-    this.pasteItemInfoList = this.pasteItemInfoList.filter((item) => !item.isCancel);
-    if (this.pasteItemInfoList.length > 0) {
-      this.facade.updateLocalStorage(GlobalConstants.ReplaceItemsUpdate, this.pasteItemInfoList);
+    this.duplicateItemList = this.duplicateItemList.filter((item) => !item.isCancel);
+    if (this.duplicateItemList.length > 0) {
+      this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
       this.facade.updateLocalStorage(GlobalConstants.CanExecutePasteLogic, true);
     }
     this.duplicateItemList = null;
@@ -161,15 +181,16 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isReplace = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isReplace = true;
+    this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);
     this.onShowDuplicateError(this.duplicateItemList);
   }
 
   public onCancelClick(): void {
     this.showDialog = false;
-    let indexToUpdate = this.pasteItemInfoList.findIndex((item) => item.copiedItem.name === this.itemName);
-    this.pasteItemInfoList[indexToUpdate].isCancel = true;
+    let indexToUpdate = this.duplicateItemList.findIndex((item) => item.copiedItem.name === this.itemName);
+    this.duplicateItemList[indexToUpdate].isCancel = true;
     if (this.replaceAll) {
       this.replaceAll = false;
     }
@@ -182,7 +203,7 @@ export class AddFittingModeComponent implements OnInit, OnDestroy {
 
   public updateItemsOnReplaceAllCheck(): void {
     this.showDialog = false;
-    this.pasteItemInfoList = this.pasteItemInfoList.map((item) => {
+    this.duplicateItemList = this.duplicateItemList.map((item) => {
       if (item.isDuplicate) {
         return { ...item, isReplaceAll: true };
       } else {

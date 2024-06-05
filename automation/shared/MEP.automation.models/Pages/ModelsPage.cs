@@ -1,8 +1,9 @@
-
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using MEP.automation.quantityTakeoff.Configs;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Pages.Models
 {
@@ -14,30 +15,83 @@ namespace liveCount_e2e.Pages.Models
 
     #region // By Locators
 
-    private By _byAddModelsButton = By.Id("add-models-button");
-    private By _byAddModelsConfirmButton = By.Id("add-models-confirm");
-    private By _byModelFilesAddModelsDialog = By.CssSelector("label[class=\"file-item-label\"]");
+    private By _byAddModelButton = By.Id("add-models-button");
+    private By _byAddModelConfirmButton = By.Id("add-models-confirm");
+    private By _byAddModelContinueButton = By.Id("continue-confirm");
+    private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
-    private By _byRootFolderAddModelsDialog = By.ClassName("root-folder");
+    private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
+    private By _byItemTypeCheckboxes = By.ClassName("item-types-label");
+    private By _byPropertyCheckboxes = By.ClassName("properties-label");
+    private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
 
     #endregion // By Locators
 
     #region // Methods
 
-    public void ClickAddModelsButton() => ActionsHelper.Click(_byAddModelsButton);
+    public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
 
-    public void ClickAddModelsConfirmButton() => ActionsHelper.Click(_byAddModelsConfirmButton);
+    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
+
+    public void ClickAddModelContinueButton() => ActionsHelper.Click(_byAddModelContinueButton);
 
     public string ReturnModelName(int index) => ActionsHelper.ReturnText(_byModelNameCell, index);
 
-    public void SelectAModelFileFromAddModelsDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelsDialog, index);
+    public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
 
-    public void SelectRootFolderAddModelsDialog() => ActionsHelper.Click(_byRootFolderAddModelsDialog);
+    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
 
     public void WaitForModelNameToBeVisible(string modelName)
     {
       By modelNameCell = By.CssSelector($"td div[data-test-field=\"name\"][title*=\"{modelName}\"]");
       WaitHelper.WaitUntilElementIsVisible(modelNameCell, Times.MINUTE);
+    }
+
+    public int GetCountOfItemTypeCheckboxes()
+    {
+      return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
+    }
+
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
+
+    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
+
+    public void SelectOrDeselectAllItemTypeCheckBoxes()
+    {
+      int count = GetCountOfItemTypeCheckboxes();
+      for (int i = 0; i <= count - 1; i++)
+      {
+        SelectOrDeselectItemTypeCheckboxByIndex(i);
+      }
+    }
+
+    public void SelectOrDeselectItemTypesByTheirValues(ItemType[] itemTypes)
+    {
+      for (int i = 0; i < itemTypes.Length; i++)
+      {
+        SelectOrDeselectAItemTypeCheckboxByValue(itemTypes[i]);
+      }
+    }
+
+    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
+    {
+      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+    }
+
+    public void SearchPropertiesByName(string propertyName)
+    {
+      ActionsHelper.Click(_byPropertiesSearchTextInput);
+      ActionsHelper.Clear(_byPropertiesSearchTextInput);
+      ActionsHelper.SendKeys(_byPropertiesSearchTextInput, propertyName);
+    }
+
+    public void SelectOrDeselectPropertiesByTheirValues(string[] properties)
+    {
+      for (int i = 0; i < properties.Length; i++)
+      {
+        SearchPropertiesByName(properties[i]);
+        SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
+      }
     }
 
     #endregion // Methods

@@ -19,14 +19,16 @@ import {
   AddFittingsDialogCreator,
   ElectricalSettingsDialogCreator,
   AnnotationSettingsDialogCreator,
-  SpecificationSettingsDialogCreator,
   CableTrayFamilyInformationDialogCreator,
   FieldFabFamilyInformationDialogCreator,
   SystemManagerDialogCreator,
-  AddNewProjectDialogCreator,
   ProjectDataDialogCreator,
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
+  ConduitFamilyInformationDialogCreator,
+  AssignProjectDialogCreator,
+  JunctionBoxFamilyInformationDialogCreator,
+  AddNewProjectParameterDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -69,20 +71,25 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new ElectricalSettingsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.ANNOTATION_SETTINGS_DIALOG:
       return create(new AnnotationSettingsDialogCreator(), sysquePopupConfig);
-    case GlobalConstants.SPECIFICATION_SETTINGS_DIALOG:
-      return create(new SpecificationSettingsDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG:
       return create(new CableTrayFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG:
+      return create(new ConduitFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG:
+      return create(new JunctionBoxFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG:
       return create(new FieldFabFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
-    case GlobalConstants.ADD_NEW_PROJECT_DIALOG:
-      return create(new AddNewProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.PROJECT_DATA_DIALOG:
       return create(new ProjectDataDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.ASSIGN_PROJECT_DIALOG:
+      return create(new AssignProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.IMPORT_SYSTEMS_DIALOG:
       return create(new ImportSystemsDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG:
+      return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
+
     default:
       return null;
   }

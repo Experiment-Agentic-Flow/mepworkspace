@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@angular/core';
 import {
   IPanelDataFacade,
   PANEL_DATA_FACADE_TOKEN
@@ -21,9 +21,8 @@ import { DxSelectBoxComponent } from 'devextreme-angular';
   styleUrls: ['./apply-panel-data.component.scss'],
 })
 export class ApplyPanelDataComponent implements OnInit {
-  @Input() data: any;
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public componentTitle = '';
   projectList: string[];
   panelList: string[];
   circuitList: CircuitList[];
@@ -54,6 +53,7 @@ export class ApplyPanelDataComponent implements OnInit {
   constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
 
   ngOnInit(): void {
+    this.componentTitle = "Apply Panel / Circuit ID";
     this.panelDataFacade.localStorageUpdate(GlobalConstants.PANEL_DATA_RESPONSE, '');
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_TITLE, '');
     this.panelDataFacade.localStorageUpdate(GlobalConstants.MSG_CONTENT, '');
@@ -62,7 +62,6 @@ export class ApplyPanelDataComponent implements OnInit {
     if (this.isValid) {
       this.initializeProjectData();
       this.handleProjectList();
-      this.panelDataFacade.showWindow();
     }
   }
 

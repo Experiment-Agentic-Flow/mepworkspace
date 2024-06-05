@@ -12,6 +12,7 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
+  featureBatchDrawingVersioning$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -21,7 +22,6 @@ export class SharedDrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -53,6 +53,7 @@ export class SharedDrawingsStateService extends StateService {
 
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.isMetric$ = of(false);
+    this.featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -81,7 +82,7 @@ export class SharedDrawingsStateService extends StateService {
     // this.estimatesFacade.updateEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
+  selectEstimate(id: string) {
     //this.estimatesFacade.loadEstimate(id);
   }
 

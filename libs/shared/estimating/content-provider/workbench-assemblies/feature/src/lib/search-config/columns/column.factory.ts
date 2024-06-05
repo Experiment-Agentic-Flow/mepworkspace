@@ -4,7 +4,6 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -13,22 +12,13 @@ export class ColumnFactory {
     createColumnOptions({
       dataField: 'name',
     }),
-    createColumnOptions({
-      dataField: 'path'
-    }),
   ];
 
-  featureFlag_CT_TrimbleCreatorReplacement = false;
-
   constructor(
-    private licenseFacade: LicenseFacade, 
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(data => {
-      this.featureFlag_CT_TrimbleCreatorReplacement = data.CT_TrimbleCreatorReplacement;
-    });
   }
 
   getColumns(): Observable<MEPColumnOptions[]> {
@@ -43,10 +33,6 @@ export class ColumnFactory {
   }
 
   get providerColumns(): MEPColumnOptions[] {
-    // for the moment, the folder path is not returned by the new search feature, so we will only show the name column in this case
-    if (this.featureFlag_CT_TrimbleCreatorReplacement)
-      return [ColumnFactory.columns[0]];
-
     return [...ColumnFactory.columns];
   }
 }

@@ -25,8 +25,9 @@ import { AddFamilyInformationTypeDialog, InputData } from '../../models/family-i
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -37,81 +38,81 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
     private backendService: BackendService,
-    private store: Store
-  ) { }
+    private store: Store,
+    private sysqueStateService: SysQueStateService
+  ) {}
 
-  registerControllers(): void {
+  public registerControllers(): void {
     if (this.windowKey.value === 'adf' || this.windowKey.value === 'src') {
-      this.receiveMessageHandler.registerController(new AddFittingsReceiveController(this.localStorageService));
-    } else if (this.windowKey.value === 'sp') {
-      this.receiveMessageHandler.registerController(new DockableReceiveController(this.localStorageService));
+      this.receiveMessageHandler.registerController(
+        new AddFittingsReceiveController(this.localStorageService, this.sysqueStateService)
+      );
     }
   }
 
-  sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
+  public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
     this.backendService.messageHandler.sendRequest(drawingAction, [drawingObjectProperties]);
   }
 
-  getLocalStorageUpdate(): BehaviorSubject<string> {
+  public getLocalStorageUpdate(): BehaviorSubject<string> {
     return this.localStorageService.localStorageUpdate$;
   }
 
-  getLocalStorage(key: string): SysqueElectricalState | any {
+  public getLocalStorage(key: string): SysqueElectricalState | any {
     return this.localStorageService.getStorage(key);
   }
 
-  updateLocalStorage(key: string, value: any): void {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any {
+  public menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any {
     return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
   }
 
-  downloadFitting(itemId: string): boolean {
+  public downloadFitting(itemId: string): boolean {
     return this.backendService.downloadFitting(itemId);
   }
 
-  getFittings(systemName: string, categoryName: string): Item[] {
+  public getFittings(systemName: string, categoryName: string): Item[] {
     return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
-      categoryName
+      categoryName,
     ]);
   }
 
-  getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
+  public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
+  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
   }
 
-  getLocalStorageUpdateForManageDest(): void {
+  public getLocalStorageUpdateForManageDest(): void {
     this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
   }
 
-  enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
+  public enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
     return this.backendService.enableDisableFitting(menuItemFitting);
   }
 
-  getLocalStorageUpdateForCopiedItems(): string[] {
-    return this.localStorageService.getStorage(GlobalConstants.CopiedItems);
-  }
-
-  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
+  public deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
     return this.backendService.deleteItem(menuItemProperties);
   }
 
-  getSystemState(): any {
-    return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+  public getSystemState(): any {
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   }
 
-  public getAddFamilyInformationDialogType(item: Item): void {
+  public getAddFamilyInformationDialogType(item: IFamilyInformationItem): void {
     //set selected system
     const selectedSystem =
-      this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE).selectedSystem ?? '';
+      this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).selectedSystem ?? '';
     item.systemName = selectedSystem;
+    const selectedCategory =
+      this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).selectedCategory ?? '';
+    item.category = selectedCategory;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
     //dispatch action to get dialog type
     let inputData = new InputData(item);
@@ -127,13 +128,29 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           sendPopupRoutingAction({
             route: GlobalConstants.CABLE_TRAY_FAMILY_INFORMATION_DIALOG,
             width: sysquePopupConfig.width,
-            height: sysquePopupConfig.height
+            height: sysquePopupConfig.height,
           })
         );
         break;
       case AddFamilyInformationTypeDialog.ConduitDialog:
-        // createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
-        // this.store.dispatch(sendPopupRoutingAction({ route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG, width: sysquePopupConfig.width, height: sysquePopupConfig.height }));
+        createDialog(sysquePopupConfig, GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.JunctionBoxFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
         break;
       default:
         break;

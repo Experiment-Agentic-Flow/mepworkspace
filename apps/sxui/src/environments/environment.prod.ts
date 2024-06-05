@@ -16,8 +16,8 @@ export const environment: IEnvironment = {
   consumerKey: 'f6995a2e-1804-4498-a435-67e368fd132b',
   extendedProjectsURI: 'https://cloud.api.trimble.com/estimation-mep/extendedprojects/v1',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  jobContentUrl: 'https://cloud.api.trimblecloud.com/estimation-mep/fileuploads/v1',
-  modelItemUrl: 'https://cloud.api.trimblecloud.com/supplychain/modellineitem/v1',
+  jobContentUrl: 'https://cloud.api.trimble.com/estimation-mep/fileuploads/v1',
+  modelItemUrl: 'https://cloud.api.trimble.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
@@ -47,5 +47,4 @@ export const environment: IEnvironment = {
     showCurrencySymbol: true,
     showRelationsAdditionalColumns: true,
   },
-  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz',
 };

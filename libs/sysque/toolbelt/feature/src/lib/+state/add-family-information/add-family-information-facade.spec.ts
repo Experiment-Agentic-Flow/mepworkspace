@@ -5,43 +5,36 @@
 import { AddFamilyInformationFacade } from './add-family-information-facade';
 import { TestBed } from '@angular/core/testing';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
+import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
+import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { GlobalConstants } from '../../constants/global-constants';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('AddFamilyInformationFacade', () => {
-  let familyInformationService = <FamilyInformationService><unknown>{
-    messageHandler: {
-      sendRequest: jest.fn(),
-    },
-    onShowWindow: jest.fn()
-  };
+  let messageService: ReceiveMessageHandler;
   let localStorageService: LocalStorageService;
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
+  let familyInformationService: FamilyInformationService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        AddFamilyInformationFacade,
-        provideMockStore(),
-        {
-          provide: FamilyInformationService,
-          useValue: familyInformationService,
-        },
-      ],
+      providers: [AddFamilyInformationFacade, provideMockStore()],
     });
-    familyInformationService = TestBed.inject(FamilyInformationService);
+    messageService = TestBed.inject(ReceiveMessageHandler);
     localStorageService = TestBed.inject(LocalStorageService);
+    familyInformationService = TestBed.inject(FamilyInformationService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(localStorageService, familyInformationService, store);
+    facade = new AddFamilyInformationFacade(messageService, localStorageService, store, familyInformationService);
   });
 
-  it('should call onShowWindow of BackendService when showWindow is called', () => {
-    const spy = jest.spyOn(familyInformationService, 'onShowWindow');
-
-    facade.showWindow();
-
+  it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
+    const spy = jest.spyOn(messageService, 'registerController');
+    facade.registerControllers();
     expect(spy).toHaveBeenCalled();
   });
 
@@ -57,6 +50,22 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(facade, 'convertCableTraySysqueSizeRangeVMToString');
 
     facade.convertCableTraySysqueSizeRangeVMToString([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertConduitStringToSysqueSizeRangeVM of utils when convertConduitStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertConduitStringToSysqueSizeRangeVM');
+
+    facade.convertConduitStringToSysqueSizeRangeVM('test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertConduitSysqueSizeRangeVMToString of utils when convertConduitSysqueSizeRangeVMToString is called', () => {
+    const spy = jest.spyOn(facade, 'convertConduitSysqueSizeRangeVMToString');
+
+    facade.convertConduitSysqueSizeRangeVMToString([]);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -77,6 +86,14 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
+    familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
+    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe(response => {
+      expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
+      done();
+    });
+  });
+
   it('should call getCableTrayConnectors of utils when getCableTrayConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getCableTrayConnectors');
 
@@ -85,10 +102,51 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call getConduitConnectors of utils when getConduitConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getConduitConnectors');
+
+    facade.getConduitConnectors();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should dispatch SaveFamilyInformationInXml action when saveFamilyInformationInXml is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
     facade.saveFamilyInformationInXml({} as any);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
+    const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
+  
+    facade.getJunctionBoxConnectors();
+  
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should update item correctly', () => {
+    const item: IFamilyInformationItem = { id: '1' } as IFamilyInformationItem;
+    const state = new SysqueElectricalState();
+    state.fittingList = [item];
+    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
+    facade.updateItem(item);
+    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+  });
+
+  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.saveJunctionBoxFamilyInformationInXml({} as any);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.saveJunctionBoxFamilyInformationInXml({} as any);
 
     expect(spy).toHaveBeenCalled();
   });
@@ -109,4 +167,21 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should dispatch ClickedToOpenProjectData action when onClickedToOpenProjectData is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.onClickedToOpenProjectData();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch updateDispatchLocalStorage action when updateLocalStorage is called', () => {
+    const key = 'test-key';
+    const value = 'test-value';
+    const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    facade.updateLocalStorage(key, value);
+
+    expect(spy).toHaveBeenCalledWith(key, value);
+  });
 });

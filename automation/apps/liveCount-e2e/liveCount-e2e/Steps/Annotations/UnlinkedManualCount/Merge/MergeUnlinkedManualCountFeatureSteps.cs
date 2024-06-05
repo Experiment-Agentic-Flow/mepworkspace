@@ -104,6 +104,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
 
       MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator validates the merged unlinked manual count point group via the Annotation Properties Side Panel")]
@@ -131,6 +132,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator merges the two separate unlinked manual count annotation groups")]

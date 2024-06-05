@@ -7,10 +7,15 @@
     },
     "selector":{
         "title": "Protective Devices Selector",
+        "category": "Category",
         "manufacturer": "Manufacturer",
         "family": "Family",
         "type": "Type",
         "protection": "Protection",
-        "rating" : "Rating"
+        "rating" : "Rating (A)",
+        "filters" : "Filters"
+    },
+    "combination":{
+        "title": "Protective Device Combination"
     }
 }

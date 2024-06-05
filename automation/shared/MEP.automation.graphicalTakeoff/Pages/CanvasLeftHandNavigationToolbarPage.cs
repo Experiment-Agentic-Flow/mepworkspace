@@ -32,7 +32,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNamedViewsSaveButton = By.Id("btnSaveView");
     private By _byNamedViewsTextField = By.Id("view-name");
     private By _bySavedNamedViewText = By.CssSelector("[class=\"name\"]");
-    private By _bySecondaryDrawingWindowButton = By.Id("detachedWindow");
     private By _byFilterAnnotationsPanelButton = By.Id("filterAnnotations");
 
 
@@ -49,7 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickNamedViewsTextField() => ActionsHelper.Click(_byNamedViewsTextField);
     public void ClickLeftDrawingRotationButton() => ActionsHelper.Click(_byLeftDrawingRotationButton);
     public void ClickSavedNamedViewText(int index) => ActionsHelper.Click(_bySavedNamedViewText, index: index);
-    public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(_bySecondaryDrawingWindowButton, index: index);
+    public void ClickSecondaryDrawingWindowButton(int index) => ActionsHelper.Click(By.Id("detachedWindow" + index));
     public bool IsVisibleDrawingHasAnnotationsIcon() => ActionsHelper.IsElementVisible(_byDrawingHasAnnotationsIcon);
     public string ReturnTextCanvasDrawingListDrawingName(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingName, index: index);
     public string ReturnTextCanvasDrawingListDrawingScale(int index) => ActionsHelper.ReturnText(_byCanvasDrawingListDrawingScale, index: index);

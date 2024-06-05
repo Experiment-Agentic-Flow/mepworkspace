@@ -6,7 +6,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com catalinmihai_ezaru@trimble.com
 @@@PinkPanther            alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com victor_vladu@trimble.com viorel_samoila@trimble.com
-@@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com
+@@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com karen_hughes@trimble.com
 @@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com satbir_bains@trimble.com vijayabaskar_e@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com nicoleta_hermeneanu@trimble.com nicolae_tipeiu@trimble.com
 @@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
@@ -109,7 +109,7 @@ libs/shared/estimating/annotation-layers/	        @@PinkPanther
 libs/shared/estimating/autocount/	                @@PinkPanther
 libs/shared/estimating/autorename/	                @@Willow
 libs/shared/estimating/custom-assemblies/	        @@Atom
-libs/shared/estimating/custom-assemblies-new/	    @@Atom
+libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix

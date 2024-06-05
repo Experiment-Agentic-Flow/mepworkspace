@@ -1,28 +1,29 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import {
-  DrawingsFacade,
-  DrawingsLoaded,
-  DrawingsLoadError,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { fakeAsync, TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
-import { delay, take } from 'rxjs/operators';
+import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { DrawingsResolver } from './drawings.resolver';
-import { Drawing } from "@hcworkspace/shared/estimating/drawings/model";
 
 describe('DrawingsResolverService', () => {
   let subject: DrawingsResolver;
   let actions$: Observable<any> = <any>{};
   let stateService: StateService;
   let router: Router;
+  let autocountApi: AutocountApi;
 
   beforeEach(() => {
+    autocountApi = MockService(AutocountApi, {
+      loadDoneAIDetectionsForEstimate: jasmine.createSpy('loadDoneAIDetectionsForEstimate'),
+      activeContext$: EMPTY,
+      runAIForSelectedDrawings: jasmine.createSpy('runAIForSelectedDrawings'),
+    });
+
     const drawingsFacade: DrawingsFacade = <any>{
       loadAll() {},
       getDrawingsWithAnnotations() {},
@@ -50,6 +51,7 @@ describe('DrawingsResolverService', () => {
     TestBed.configureTestingModule({
       providers: [
         DrawingsResolver,
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useValue: router },
         { provide: StateService, useValue: stateService },
@@ -66,14 +68,12 @@ describe('DrawingsResolverService', () => {
 
   it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-    const drawing1 = { name: "drawing1", isDigitalDrawing: true} as Drawing;
+    const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     const drawingsLoaded = new DrawingsLoaded([drawing1]);
     actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
-    const route: ActivatedRouteSnapshot = <any>{};
 
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
@@ -83,7 +83,7 @@ describe('DrawingsResolverService', () => {
 
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
-    const drawing1 = { name: "drawing1", isDigitalDrawing: false} as Drawing;
+    const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
     const drawingsLoaded = new DrawingsLoaded([drawing1]);
     actions$ = hot('a', { a: drawingsLoaded });
 
@@ -98,7 +98,7 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should NOT perform any redirects when the router state is blank', () => {
-    const drawing1 = { name: "drawing1", isDigitalDrawing: true} as Drawing;
+    const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
     const drawingsLoaded = new DrawingsLoaded([drawing1]);
     actions$ = hot('a', { a: drawingsLoaded });
 
@@ -142,5 +142,17 @@ describe('DrawingsResolverService', () => {
     const expected$ = hot('#', null, drawingsError);
     expect(subject.resolve()).toBeObservable(expected$);
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('should load done AI detections for the selected estimate', (done) => {
+    const estimateId = '123';
+
+    const selectedEstimateId$ = new BehaviorSubject(estimateId);
+    stateService.selectedEstimateId$ = selectedEstimateId$;
+
+    subject.resolve().subscribe((result) => {
+      expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);
+      done();
+    });
   });
 });

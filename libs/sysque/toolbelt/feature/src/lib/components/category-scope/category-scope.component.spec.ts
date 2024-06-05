@@ -19,6 +19,8 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { IImageLabel } from '../../models/image-label-interface';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
+import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -43,8 +45,13 @@ describe('CategoryScopeComponent', () => {
     createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
     getLocalStorage: jest.fn(),
     windowKey: {
-      next: jest.fn()
-    }
+      next: jest.fn(),
+    },
+  };
+
+  const copyPasteService = {
+    setCopiedItemsName: jest.fn(),
+    copiedItemsName$: of(['item1', 'item2', 'item3']),
   };
 
   const fittingItem1: Item = {
@@ -52,7 +59,7 @@ describe('CategoryScopeComponent', () => {
     descriptionType: 'Test Description',
     angle: '45',
     connectors: '2',
-    displayPosition: 'Test Position',
+    displayPosition: '4',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
     serviceColor: 'Test Service Color',
@@ -93,24 +100,11 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    oldMaterial: '',
-    csvName: ''
+    centerRadius: '',
+    height: '',
   };
+
+  const famInfoItem = fittingItem1 as IFamilyInformationItem;
 
   const fittingItem2: Item = {
     descriptionInstance: 'Test Description',
@@ -158,23 +152,8 @@ describe('CategoryScopeComponent', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    oldMaterial: '',
-    csvName: ''
+    centerRadius: '',
+    height: '',
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -221,23 +200,8 @@ describe('CategoryScopeComponent', () => {
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    oldMaterial: '',
-    csvName: ''
+    centerRadius: '',
+    height: '',
   };
 
   beforeEach(() => {
@@ -254,7 +218,10 @@ describe('CategoryScopeComponent', () => {
       declarations: [CategoryScopeComponent],
       imports: [DxSelectBoxModule, DevExtremeModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade }],
+      providers: [
+        { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CategoryScopeComponent);
@@ -292,7 +259,8 @@ describe('CategoryScopeComponent', () => {
   it('should not send drawing options if key is not "sp"', () => {
     component.key = 'adf';
     const item: Item = {
-      name: 'test', itemType: 'type',
+      name: 'test',
+      itemType: 'type',
       descriptionInstance: '',
       descriptionType: '',
       id: '',
@@ -335,24 +303,9 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
-    }; 
+      centerRadius: '',
+      height: '',
+    };
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
     component.onItemClick(item);
@@ -363,7 +316,8 @@ describe('CategoryScopeComponent', () => {
   it('should send drawing options if key is "sp"', () => {
     component.key = 'sp';
     const item: Item = {
-      name: 'test', itemType: 'type',
+      name: 'test',
+      itemType: 'type',
       descriptionInstance: '',
       descriptionType: '',
       id: '',
@@ -406,25 +360,15 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
-    }; 
-    const dockedState = { selectedSystem: 'system', selectedCategory: 'category', onlyFittingProcess: false, isHangerNeeded: false }; // Update with your actual DockedState structure
+      centerRadius: '',
+      height: '',
+    };
+    const dockedState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+    }; // Update with your actual DockedState structure
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -488,23 +432,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -559,23 +488,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -630,23 +544,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -701,23 +600,8 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -806,30 +690,15 @@ describe('CategoryScopeComponent', () => {
       offSetType: '',
       bendType: '',
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
 
-    component.onContextMenuShowing({ component: contextMenu1 },item);
+    component.onContextMenuShowing({ component: contextMenu1 }, item);
 
     expect(contextMenu1.visible).toBe(true);
     expect(contextMenu2.visible).toBe(false);
@@ -945,23 +814,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -1021,23 +875,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -1092,23 +931,8 @@ describe('CategoryScopeComponent', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     component.updateMenuItems(item);
 
@@ -1254,7 +1078,7 @@ describe('CategoryScopeComponent', () => {
     expect(component.isError).toBeTruthy();
     expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
     expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
-    expect(component.buttonOkOrYes).toBe('YES');
+    expect(component.buttonName).toBe(GlobalConstants.Yes);
     expect(component.isButtonNoDisabled).toBeFalsy();
     expect(component.rightClickOption).toBe(GlobalConstants.Delete);
     expect(component.itemName).toBe(itemName);
@@ -1287,7 +1111,7 @@ describe('CategoryScopeComponent', () => {
 
   it('should handle DeleteItemReturnCodes.Success', () => {
     component.isError = true;
-    component.buttonOkOrYes = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.selectedCategory = 'Test Category';
@@ -1300,7 +1124,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle DeleteItemReturnCodes.NotAvailable', () => {
-    component.buttonOkOrYes = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.selectedCategory = 'Test Category';
@@ -1312,7 +1136,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle DeleteItemReturnCodes.Error', () => {
-    component.buttonOkOrYes = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     component.itemName = 'Test Name';
     component.selectedCategory = 'Test Category';
@@ -1331,8 +1155,8 @@ describe('CategoryScopeComponent', () => {
     expect(component.isMenuUpdated).toBeFalsy();
   });
 
-  it('should set isError to false when button is OK', () => {
-    component.buttonOkOrYes = 'OK';
+  it('should set isError to false when button is Dismiss', () => {
+    component.buttonName = GlobalConstants.Dismiss;
     component.onOkClick();
 
     expect(component.isError).toBeFalsy();
@@ -1348,7 +1172,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should call deleteFittingYes when button is YES and option Delete', () => {
-    component.buttonOkOrYes = 'YES';
+    component.buttonName = GlobalConstants.Yes;
     component.rightClickOption = GlobalConstants.Delete;
     const spy = jest.spyOn(component, 'deleteItemYes');
 
@@ -1476,51 +1300,51 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle Edit', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingsList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Edit } };
     const index = 0;
 
-    component.onContextMenuItemClick(event, fittingItem1, index);
+    component.onContextMenuItemClick(event, famInfoItem, index);
 
-    expect(fittingItem1.isFromEdit).toEqual(true);
+    expect(famInfoItem.isFromEdit).toEqual(true);
   });
 
   it('should handle Duplicate', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingsList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Duplicate } };
     const index = 0;
 
-    component.onContextMenuItemClick(event, fittingItem1, index);
+    component.onContextMenuItemClick(event, famInfoItem, index);
 
-    expect(fittingItem1.isFromDuplicate).toEqual(true);
+    expect(famInfoItem.isFromDuplicate).toEqual(true);
   });
 
   it('should handle Edit', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingsList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Edit } };
     const index = 0;
 
-    component.onContextMenuItemClick(event, fittingItem1, index);
+    component.onContextMenuItemClick(event, famInfoItem, index);
 
-    expect(fittingItem1.isFromEdit).toEqual(true);
+    expect(famInfoItem.isFromEdit).toEqual(true);
   });
 
   it('should handle Duplicate', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingsList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Duplicate } };
     const index = 0;
 
-    component.onContextMenuItemClick(event, fittingItem1, index);
+    component.onContextMenuItemClick(event, famInfoItem, index);
 
-    expect(fittingItem1.isFromDuplicate).toEqual(true);
+    expect(famInfoItem.isFromDuplicate).toEqual(true);
   });
 
   //#region manage mode styling tests
@@ -1607,28 +1431,26 @@ describe('CategoryScopeComponent', () => {
     expect(minHeight).toEqual('');
   });
 
-  it('should update the localStorage with the updated copiedFitting array', () => {
+  it('should update the copyPasteService.setCopiedItemsName with the updated copiedFitting array', () => {
     // Arrange
     component.key = 'src';
-    const value = 'copy';
     const imgElement = document.createElement('img');
     imgElement.id = 's_testPosition-src';
     const divElement = document.createElement('div');
     divElement.id = 's_testPosition-src-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
-    const localStorageUpdateSpy = jest.spyOn(component.categoryFacade, 'updateLocalStorage');
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
 
     // Act
-    component.setStyle(value, item);
+    component.setStyle(item);
 
     // Assert
-    expect(localStorageUpdateSpy).toHaveBeenCalledWith(GlobalConstants.CopiedItems, component.copiedItemNameList);
+    expect(spy).toHaveBeenCalledWith(component.copiedItemNameList);
   });
 
   it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
     // Arrange
-    const value = 'copy';
     component.copiedItemNameList = [];
     component.key = 'adf';
     const imgElement = document.createElement('img');
@@ -1637,21 +1459,24 @@ describe('CategoryScopeComponent', () => {
     divElement.id = 's_testPosition-adf-d';
     document.body.appendChild(imgElement);
     document.body.appendChild(divElement);
-    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
+    component.copyPasteService.copiedItemsName$ = of([]);
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+
     // Act
-    component.setStyle(value, item);
+    component.setStyle(item);
 
     // Assert
     expect(spy).toHaveBeenCalled();
   });
 
   it('should reset style and call ifReplace if cancel is false', () => {
-    const fitting = mockCategoryScopeFacade.getLocalStorageUpdateForCopiedItems();
+    component.fittingsList = [fittingItem1];
+    component.copyPasteService.copiedItemsName$ = of(['s_4']);
     const replaceItemSpy = jest.spyOn(component, 'replaceItems');
 
     component.resetStyle(fittingItem1, false);
 
-    expect(replaceItemSpy).toHaveBeenCalledWith(fitting);
+    expect(replaceItemSpy).toHaveBeenCalled();
   });
 
   it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
@@ -1667,7 +1492,7 @@ describe('CategoryScopeComponent', () => {
       ...fittingItem1,
       name: 'Test Name',
       displayPosition: 'Test Position',
-      tooltipVisible: true
+      tooltipVisible: true,
     };
     const key = 'key1';
 
@@ -1680,7 +1505,7 @@ describe('CategoryScopeComponent', () => {
       tooltipItems: expectedTooltipItems,
       fittingName: 'Test Name',
       target: '#s_Test Position-key1',
-      isHidden: true
+      isHidden: true,
     });
 
     expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
@@ -1691,7 +1516,7 @@ describe('CategoryScopeComponent', () => {
       ...fittingItem1,
       name: 'Test Name',
       displayPosition: 'Test Position',
-      tooltipVisible: false
+      tooltipVisible: false,
     };
     const key = 'key1';
 
@@ -1704,7 +1529,7 @@ describe('CategoryScopeComponent', () => {
       tooltipItems: expectedTooltipItems,
       fittingName: 'Test Name',
       target: '#s_Test Position-key1',
-      isHidden: false
+      isHidden: false,
     });
 
     expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
@@ -1725,10 +1550,10 @@ describe('CategoryScopeComponent', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 0,
-      DialogType: 0
+      DialogType: 0,
     };
     const event = new StorageEvent('storage', {
       key: 'familyInformationResponse',

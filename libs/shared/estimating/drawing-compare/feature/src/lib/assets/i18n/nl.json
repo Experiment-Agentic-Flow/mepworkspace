@@ -1,0 +1,56 @@
+{
+  "saveOverlayModal": {
+    "title": "Overlay bewaren",    
+    "name": "Naam",
+    "cancelButton": "Annuleren",
+    "saveButton": "Opslaan",    
+    "saveOverlayUniqueName": "Voer een unieke naam in"
+  },
+  "savedOverlays": {
+    "title": "Opgeslagen overlays",
+    "view": "Weergave",
+    "name": "Naam"
+  },
+  "overlaySettings": {
+    "title": "Overlay instellingen",
+    "color": "Kleur",
+    "hide": "Verbergen",
+    "transparency": "Transparantie"
+    },
+  "exportOverlayPopup": {
+    "title": "Overlay exporteren",
+    "description": "Hieronder vindt u een lijst met alle overlays in deze job, selecteer één of meerdere overlays om te exporteren.",
+    "exportErrorMessage": "Een of meer overlays konden niet worden gedownload. Probeer het opnieuw.]",
+    "exportButton": "Exporteren",
+    "cancelButton": "Annuleren"
+  },
+  "compareDrawingsSidePanel": {
+    "title": "Tekening vergelijken",
+    "compareDrawingsButton": "Tekeningen vergelijken",
+    "noSavedOverlays": "Geen opgeslagen overlays",
+    "noSavedOverlaysPrompt": "Vergelijk tekeningen om een ​​nieuwe overlay op te slaan",
+    "exportOverlayButton": "Overlay exporteren",
+    "selectOverlayToDelete": "Overlay selecteren om te verwijderen"
+  },
+  "compareDrawingsList": {
+    "drawingCompareSelectionHint": "Selecteer de tekening om te vergelijken met de actieve tekening.",
+    "allDrawings": "Alle tekeningen",
+    "unmanagedDrawings": "Onbeheerde tekeningen",
+    "searchPlaceholder": "Zoeken"
+  },
+  "compareDrawingsToolbar": {
+    "searchPlaceholder": "Zoeken",
+    "saveOverlayButton": "Overlay bewaren",
+    "copyAllAnnotationsButton": "Kopieer alle annotaties",
+    "copyAnnotationsToNewVersionButton": "Kopieer annotaties naar nieuwe versie",
+    "cancelButton": "Annuleren",
+    "exitButton": "Verlaten",
+    "saveButton": "Opslaan",
+    "manualAlignButton": "Handmatig uitlijnen",
+    "manualAlignAgainButton": "Opnieuw handmatig uitlijnen",
+    "nextButton": "Volgende",
+    "finishButton": "Voltooien",
+    "versusAbbreviation": "vs."  
+  }
+}
+

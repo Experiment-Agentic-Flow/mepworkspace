@@ -22,6 +22,7 @@ export class WbsStateApiService extends WbsStateService {
   featureHvacIndustry$: Observable<boolean>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   featureNewCompanyWBSPage$: Observable<boolean>;
+  featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -38,5 +39,6 @@ export class WbsStateApiService extends WbsStateService {
     this.featureHvacIndustry$ = this.licenseFacade.featureHvacIndustry$;
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
     this.featureNewCompanyWBSPage$ = this.licenseFacade.featureNewCompanyWBSPage$;
+    this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
   }
 }

@@ -2,7 +2,7 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, ManageEstimatePageFrom, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import {
@@ -74,6 +74,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
+  customerForest?: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -167,6 +168,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
+
+    this.estimateStateService.customerForest$.pipe(take(1)).subscribe((customerForest) => this.customerForest = customerForest);
   }
 
   private storeSelectedIndustry() {
@@ -334,8 +337,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-    //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+
+    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
+      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
+    }
   }
 
   mapViewModelToFormFields() {
@@ -414,8 +420,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
         this.estimateFacade.manageEstimateWithNewProject(
           this.estimateViewModel,
-          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit,
-          this.isEstimateFromAllEstimatesPage ? ManageEstimatePageFrom.AllEstimates : null,
+          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
         );
         return;
       }
@@ -424,12 +429,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.storeSelectedIndustry();
         this.estimateStateService.setProjectId(this.selectedProjectId);
         this.estimateFacade.createEstimate(this.estimateViewModel);
-      } else if (this.isEstimateFromAllEstimatesPage) {
-        this.estimateFacade.editEstimateFromAllEstimatesPage(this.estimateViewModel);
       } else {
-        let removeFromActiveEstimates =
-          this.projectId != this.estimateViewModel.projectId && this.projectId != NO_PROJECT;
-        this.estimateFacade.editEstimate(this.estimateViewModel, removeFromActiveEstimates);
+        this.estimateFacade.editEstimate(this.estimateViewModel);
       }
     }
   }
@@ -554,12 +555,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
+    let customerForestId: string = undefined;
+    if(this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      customerForestId = this.customerForest;
+    }
+
     this.estimateFacade.createEstimateJob(
-      this.selectedTemplateEstimateInfo?.id,
       this.estimateViewModel,
       generateNewProject,
       this.userId,
-      projectInfo
+      projectInfo,
+      this.selectedTemplateEstimateInfo?.id,
+      customerForestId
     );
 
     this.storeSelectedIndustry();

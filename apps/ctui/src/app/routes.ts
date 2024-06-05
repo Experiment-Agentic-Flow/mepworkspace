@@ -6,23 +6,15 @@ import {
 import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import {
-  AssembliesComponent as AssembliesComponentOld,
-  AssembliesGuard as AssembliesGuardOld,
-  AssembliesResolver as AssembliesResolverOld,
-  AssemblyBuilderComponent as AssemblyBuilderComponentOld,
-  AssemblyBuilderGuard as AssemblyBuilderGuardOld,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
-import {
   AssembliesComponent,
   AssemblyBuilderComponent,
   AssemblyBuilderGuard,
-} from '@hcworkspace/shared/estimating/custom-assemblies-new/feature';
+} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AccessDeniedComponent } from '@hcworkspace/shared/application/error/feature';
-import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 
 export const routes: Routes = [
   { path: '', redirectTo: ROUTE_PATHS.ASSEMBLIES, pathMatch: 'full' },
@@ -44,24 +36,7 @@ export const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.ASSEMBLIES,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AntiFeatureFlagGuard],
-    component: AssembliesComponentOld,
-    resolve: { AssembliesResolverOld },
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: false,
-        isGainsightHidden: false,
-        isUserSettingsHidden: false,
-      } as TopBarElements,
-      isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
-      antiFeatureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW, useDefaultRedirect: false },
-    },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLIES_NEW,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     component: AssembliesComponent,
     data: {
       topBarElements: {
@@ -71,29 +46,11 @@ export const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },      
-      featureFlagGuard: { name: 'CT_TrimbleCreatorReplacement', redirectTo: ROUTE_PATHS.ASSEMBLIES, useDefaultRedirect: false },
+      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
     },
   },
   {
     path: ROUTE_PATHS.ASSEMBLY_BUILDER,
-    canActivate: [MepAuthenticateGuard, AccessGuard, AssembliesGuardOld, AssemblyBuilderGuardOld],
-    canDeactivate: [CanDeactivateGuard],
-    component: AssemblyBuilderComponentOld,
-    data: {
-      topBarElements: {
-        isToggleAndTitleHidden: true,
-        isGainsightHidden: false,
-        isUserSettingsHidden: false,
-        isApplicationIconInteractive: true,
-      } as TopBarElements,
-      isSidebarShown: false,
-      assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
-    },
-  },
-  {
-    path: ROUTE_PATHS.ASSEMBLY_BUILDER_NEW,
     canActivate: [MepAuthenticateGuard, AccessGuard, AssemblyBuilderGuard],
     canDeactivate: [CanDeactivateGuard],
     component: AssemblyBuilderComponent,
@@ -106,7 +63,7 @@ export const routes: Routes = [
       } as TopBarElements,
       isSidebarShown: false,
       assembliesGuard: { redirectTo: 'accessDenied/unableAccess' },
-      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES_NEW },
+      assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
     },
   },
   {

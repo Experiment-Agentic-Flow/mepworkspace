@@ -52,11 +52,8 @@ export interface IEnvironment {
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
   readonly scalesURI: string;
-  readonly summaryV2_URI: string;
   readonly termsCommonTag: string;
   readonly toolsURI: string;
-  readonly topazAssembliesURI: string;
-  readonly topazDiscoveryURI: string;
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
@@ -71,7 +68,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  symbolPoints: boolean;
   layerTemplates: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;
@@ -134,11 +130,8 @@ export class IEnvironmentTest implements IEnvironment {
   myTrimbleURI = null;
   organizerURI = null;
   scalesURI = null;
-  summaryV2_URI = null;
   termsCommonTag = null;
   toolsURI = null;
-  topazAssembliesURI = null;
-  topazDiscoveryURI = null;
   topazURI = null;
   trimbleEcom = null;
   viewsURI = null;

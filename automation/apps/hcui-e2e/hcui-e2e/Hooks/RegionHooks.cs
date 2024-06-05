@@ -6,6 +6,7 @@ using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
@@ -105,6 +106,20 @@ namespace hcui_e2e.Hooks
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
       }
+    }
+
+    [AfterScenario]
+    public void CloseExtraBrowserWindowsOnError()
+    {
+      IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
+      if (windowsCount.Count > 1)
+      {
+        for (int i = windowsCount.Count - 1; i >= 1; i--)
+        {
+          _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
+        }
+        _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
+      }       
     }
 
     //[AfterTestRun]

@@ -12,8 +12,8 @@
     margin-bottom: 4px;
   }
   .card {
-    max-width: 300px !important;
-    min-width: 300px;
+    max-width: 500px !important;
+    min-width: 500px;
     box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
   }
 }
@@ -50,7 +50,6 @@
       background-color: $col_gray_light;
     }
   }
-
   & .ng-select-container {
     border: 1px solid $col_gray_1;
     border-radius: 0;
@@ -60,6 +59,13 @@
       font-style: italic;
       color: $col_gray_4;
       line-height: 220%;
+    }
+
+    & .ng-value-container .ng-value {
+      max-width: 500px;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
   }
 }
@@ -90,4 +96,8 @@
 .button-container {
   display: flex;
   justify-content: flex-end;
+}
+
+.license-container {
+  text-align: left !important;
 }

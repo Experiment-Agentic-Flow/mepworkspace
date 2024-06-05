@@ -14,6 +14,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
     private AssemblyBuilderPage _assemblybuilderpage;
 
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
+    private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
 
     public AssemblyBuilderHelper(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinner, AssemblyBuilderPage assemblybuilderpage) : base(webDriverManager)
     {
@@ -41,6 +42,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
 
     public void CancelCreateAssembly()
     {
+      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
       _assemblybuilderpage.ClickCloseAssembly();
       _assemblybuilderpage.ClickLeaveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -64,6 +66,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
 
     public void CloseAssemblyDialog()
     {
+      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
       _assemblybuilderpage.ClickCloseAssembly();
       _assemblybuilderpage.ClickCloseDialogAssemblyButton();
     }
@@ -92,6 +95,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
 
     public void StayOnAssembly()
     {
+      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
       _assemblybuilderpage.ClickCloseAssembly();
       _assemblybuilderpage.ClickStayButton();
     }

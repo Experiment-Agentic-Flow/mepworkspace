@@ -57,16 +57,33 @@
       "feet": "Füße"
     }
   },
+  "batchDrawingVersioning": {
+    "versionDrawings": "Version der Zeichnungen",
+    "selectInstructions": "Wählen Sie die <strong>aktuellen Zeichnungsversionen</strong>, die ersetzt werden sollen.",
+    "linkInstructions": "Verknüpfen Sie die aktuellen Versionen mit den neuen Versionen. Alle Zeichnungen, die nicht verknüpft sind, werden nicht versioniert.",
+    "drawingName": "Zeichnungsname",
+    "versionText": "Version",
+    "uploaded": "Hochgeladen",
+    "drawingsSelected": "ausgewählte Zeichnungen",
+    "drawingsOfSelected": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
+    "currentVersionsColumnLabel": "Aktuelle Versionen",
+    "searchPlaceholder": "Suchen",
+    "cancel": "Abbrechen",
+    "continue": "Fortsetzen",
+    "selectNewVersions": "[Select new versions]",
+    "linkedDrawingsHeader": "Linked Drawings",
+    "linkedDrawingsEmptyText": "Linked drawings will show here."
+  },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
     "messageAddDrawings": "Tippen Sie auf „Zeichnungen hinzufügen“, um Ihre erste Zeichnung in diese Liste einzutragen.",
     "messageUploadDrawings": "Tippen Sie auf Zeichnungen hochladen, um Ihre erste Zeichnung in diese Liste einzutragen."
   },
   "newDrawingList": {
-    "versionTextFormat": "[V{{versionNumber}}]",
+    "versionTextFormat": "V{{versionNumber}}",
     "download": "Herunterladen",
     "name": "Name",
-    "versionText": "[Version]",
+    "versionText": "Version",
     "status": "Status",
     "scale": "Massstab",
     "uploaded": "Hochgeladen",
@@ -158,5 +175,14 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Run AI",
+    "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
+    "runAIProcesses": "Run AI Processes",
+    "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
+    "receptacleRecognition": "Receptacle recognition",
+    "automateTakeoffInProgress": "Automate Takeoff in progress",
+    "automateTakeoffProcessCompleted": "Automate Takeoff process completed"
   }
 }

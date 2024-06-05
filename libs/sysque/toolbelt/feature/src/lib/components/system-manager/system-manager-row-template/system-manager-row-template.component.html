@@ -1,8 +1,13 @@
-<div class="row-scope">
-  <div class="selected-item-border"></div>
+<div class="row-scope" [ngClass]= "{'drag-handle': rowVm.selected && allSystemsSelected}">
+  <div *ngIf="rowVm.selected" class="selected-item-border"></div>
   <div class="column-1">
     <span class="column-1-t">{{ rowVm.order }}</span>
-    <img *ngIf="!exportClicked" src="assets/img/move_icon.png" class="drag-icon drag-handle" alt="logo" />
+    <img
+      *ngIf="!exportClicked && allSystemsSelected && rowVm.selected"
+      src="assets/img/move_icon.png"
+      class="drag-icon"
+      alt="logo"
+    />
     <modus-checkbox
       *ngIf="exportClicked"
       [checked]="isChecked"
@@ -11,7 +16,13 @@
       checked
     ></modus-checkbox>
   </div>
-  <modus-switch checked="{{ rowVm.switchValue }}" label="" size="small" class="switch-sc"></modus-switch>
+  <modus-switch
+    (click)="onSwitchChange()"
+    checked="{{ rowVm.switchValue }}"
+    label=""
+    size="small"
+    class="switch-sc"
+  ></modus-switch>
   <div class="desc-sc">
     <span class="desc-t">{{ rowVm.label }}</span>
   </div>
@@ -24,6 +35,7 @@
     <sysque-context-menu
       #contextMenu
       target="#modus-button"
+      [ngClass]="{ 'upward-menu': needUpwardMenu }"
       (contextMenuOpened)="handleContextMenuVisibility()"
       (contextMenuItemSelected)="handleContextMenuItem($event, rowVm.label)"
       [menuItems]="menuItems"

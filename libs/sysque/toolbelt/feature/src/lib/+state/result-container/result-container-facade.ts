@@ -6,7 +6,10 @@ import { Store } from '@ngrx/store';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
-import { ADD_FITTING_TAB_FACADE_TOKEN, IAddFittingTabFacade } from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
+import {
+  ADD_FITTING_TAB_FACADE_TOKEN,
+  IAddFittingTabFacade,
+} from '../../../../../data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { IResultContainerFacade } from '../../../../../data-access/src/lib/domain/facades-models/result-container-facade-interface';
 import { selectCurateSearchResult, selectLastCurateSearchQuery } from '../curate-search/curate-search-selector';
 import { CurateSearchVm } from '../../models/curate-search-vm';
@@ -16,17 +19,28 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AddToSystemReceiveController } from '../../receive-controllers/add-to-system-receive-controller';
 import { ResultItemInformation } from '../../models/result-item-information';
 import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { AddFittingsReceiveController } from '../../receive-controllers/add-fittings-receive-controller';
 
 @Injectable({ providedIn: 'root' })
 export class ResultContainerFacade implements IResultContainerFacade {
   result$: Observable<ResultInformation[]>;
   notifySelectorChange$: BehaviorSubject<string> = new BehaviorSubject<string>('curateSearch');
 
-  constructor(private store: Store, @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade, private localStorageService: LocalStorageService, 
-  private stateManager: SystemStateManager, private messageHandler: DotNetRequestMessageService, private readonly receiveMessageHandler: ReceiveMessageHandler) {
+  constructor(
+    private store: Store,
+    @Inject(ADD_FITTING_TAB_FACADE_TOKEN) private addFittingTabFacade: IAddFittingTabFacade,
+    private localStorageService: LocalStorageService,
+    private stateManager: SystemStateManager,
+    private messageHandler: DotNetRequestMessageService,
+    private sysqueStateService: SysQueStateService,
+    private readonly receiveMessageHandler: ReceiveMessageHandler
+  ) {
+    this.receiveMessageHandler.registerController(
+      new AddFittingsReceiveController(this.localStorageService, sysqueStateService)
+    );
     this.addFittingTabFacade.notifySelectorChange.subscribe((data) => {
       if (data.toLowerCase() === 'treeview') {
         this.result$ = this.selectTreeVewResult();
@@ -36,7 +50,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
       }
       this.notifySelectorChange$.next(data);
     });
-    this.receiveMessageHandler.registerController(new AddToSystemReceiveController(this.localStorageService));
+   
   }
 
   selectTreeVewResult(): Observable<ResultInformation[]> {
@@ -72,7 +86,17 @@ export class ResultContainerFacade implements IResultContainerFacade {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  addToSystem(itemInfo: ResultItemInformation, selectedSystem: string, selectedCategory: string, isCustomContent: string): void{
-    this.messageHandler.sendRequest('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent]) as AddToSystemReturnCodes;
+  addToSystem(
+    itemInfo: ResultItemInformation,
+    selectedSystem: string,
+    selectedCategory: string,
+    isCustomContent: string
+  ): void {
+    this.messageHandler.sendRequest('AddToSystem', [
+      itemInfo,
+      selectedSystem,
+      selectedCategory,
+      isCustomContent,
+    ]) as AddToSystemReturnCodes;
   }
 }

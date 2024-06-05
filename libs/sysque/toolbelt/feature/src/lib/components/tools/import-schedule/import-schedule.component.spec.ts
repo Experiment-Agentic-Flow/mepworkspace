@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportScheduleComponent } from './import-schedule.component';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { DxFileUploaderModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -20,13 +19,12 @@ describe('ImportScheduleComponent', () => {
     importSchedule: jest.fn(),
     windowResize: jest.fn(),
     browseImportSchedule: jest.fn(),
-    showWindow: jest.fn(),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
-      imports: [SysQueSharedUiModule, DxFileUploaderModule, FormsModule, DxButtonModule],
+      imports: [DxFileUploaderModule, FormsModule, DxButtonModule],
       providers: [{ provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }],
     }).compileComponents();
   });
@@ -40,12 +38,6 @@ describe('ImportScheduleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockImportScheduleFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should add an event listener for storage events on initialization', () => {
