@@ -62,6 +62,7 @@ import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
+import { VersionDrawingsLinkedDrawingsComponent } from './components/version-drawings-linked-drawings/version-drawings-linked-drawings.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -110,6 +111,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
+    VersionDrawingsLinkedDrawingsComponent,
   ],
   declarations: [
     DrawingRotationComponent,
