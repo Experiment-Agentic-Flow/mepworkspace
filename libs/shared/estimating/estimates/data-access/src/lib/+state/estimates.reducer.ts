@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
-
+import cloneDeep from 'lodash/cloneDeep';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface EstimatesState {
@@ -108,8 +108,20 @@ const estimatesReducer = createReducer(
     if (!state.nextEstimate) {
       return state;
     }
+
+    const estimate = applyPendingUpdate(state.nextEstimate, state.pendingUpdate);
+
+    const loadedEstimates = [...state.allEstimatesInfo];
+    const indexOfNext = loadedEstimates.findIndex((x) => x.id === estimate.id);
+    if (indexOfNext < 0) {
+      loadedEstimates.push(estimate);
+    } else {
+      loadedEstimates[indexOfNext] = estimate;
+    }
+
     return {
       ...state,
+      allEstimatesInfo: loadedEstimates,
       loaded: true,
       selectedEstimateLoaded: true,
       nextEstimate: null,
@@ -218,4 +230,30 @@ const estimatesReducer = createReducer(
 
 export function reducer(state: EstimatesState | undefined, action: Action) {
   return estimatesReducer(state, action);
+}
+
+function applyPendingUpdate(nextEstimate: Estimate, pendingUpdate: EstimatesState['pendingUpdate']): Estimate {
+  if (nextEstimate.id !== pendingUpdate?.estimateId) {
+    return nextEstimate;
+  }
+
+  const estimate = cloneDeep(nextEstimate);
+  if (pendingUpdate.subJobs) {
+    estimate.subJobs ||= [];
+    pendingUpdate.subJobs.forEach((subJob) => {
+      const existingIndex = estimate.subJobs.findIndex((s) => s.id === subJob.id);
+      if (existingIndex < 0) {
+        estimate.subJobs.push(subJob);
+      } else {
+        estimate.subJobs[existingIndex].name = subJob.name;
+      }
+    });
+  }
+
+  if (pendingUpdate.industry || pendingUpdate.systemOfMeasurement) {
+    estimate.measurementSystem = pendingUpdate.systemOfMeasurement;
+    estimate.industry = pendingUpdate.industry;
+  }
+
+  return estimate;
 }
