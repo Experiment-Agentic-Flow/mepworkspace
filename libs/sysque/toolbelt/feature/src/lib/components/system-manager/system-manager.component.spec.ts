@@ -643,7 +643,7 @@ describe('SystemManagerComponent', () => {
     const item = 'testItem';
     const state = { selectedSystem: '' };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
-    const sysquePopupConfig = { width: 505, height: 277 };
+    const sysquePopupConfig = { width: 450, height: 762 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');
