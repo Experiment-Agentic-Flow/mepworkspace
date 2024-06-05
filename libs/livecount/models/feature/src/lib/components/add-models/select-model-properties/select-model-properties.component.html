@@ -8,7 +8,8 @@
         <div *dxTemplate="let property of 'item'">
           <label class="properties-label">
             <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property.id)"
-              (change)="propertyChanged(property.id,$event)" />
+              (change)="propertyChanged(property.id,$event)"
+              [disabled]="selectedProperties.length >= 40 && !selectedProperties.includes(property.id)"/>
             <span class="propertyName">{{ property.name }}</span>
           </label>
         </div>
