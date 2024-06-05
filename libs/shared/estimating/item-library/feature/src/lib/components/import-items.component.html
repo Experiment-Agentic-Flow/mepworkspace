@@ -3,18 +3,29 @@
     {{ t('description') }}
   </div>
   <div class="upload-area" *ngIf="!selectedFile">
-    <div id="dropZone" #dropZone class="dropZone-upload-area">
-      <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
-      <div id="dropZoneMessageArea">
-        <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
-        <span class="upload-area-browse-message">{{ t('uploadAreaBrowseMessage') }}</span>
-        <span>{{ t('uploadAreaUploadMessage') }}</span>
+    <div id="dropZoneContainer" #dropZoneContainer>
+      <div class="dropZone-upload-area" *ngIf="!invalidFileFormat">
+        <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
+        <div id="dropZoneMessageArea">
+          <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
+          <span class="upload-area-browse-message">{{ t('uploadAreaBrowseMessage') }}</span>
+          <span>{{ t('uploadAreaUploadMessage') }}</span>
+        </div>
+      </div>
+      <div class="dropZone-upload-area-error"  *ngIf="invalidFileFormat">
+        <img class="uploadIcon" src="/assets/estimation/images/cloud-upload-error.svg" />
+        <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage') }}</span>
+        <div id="dropZoneErrorMessageArea">
+          <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
+          <span class="upload-area-browse-message-error">{{ t('uploadAreaBrowseMessage') }}</span>
+          <span>{{ t('uploadAreaUploadMessage') }}</span>
+        </div>
       </div>
     </div>
     <dx-file-uploader
       #fileUploader
-      [dialogTrigger]="dropZone"
-      [dropZone]="dropZone"
+      [dialogTrigger]="dropZoneContainer"
+      [dropZone]="dropZoneContainer"
       [multiple]="false"
       accept=".json"
       [visible]="false"
