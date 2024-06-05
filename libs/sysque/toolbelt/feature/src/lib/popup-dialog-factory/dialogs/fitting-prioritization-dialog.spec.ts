@@ -25,6 +25,6 @@ describe('FittingPrioritizationDialog', () => {
     importScheduleDialog.create(sysquePopupConfig);
     expect(sysquePopupConfig.width).toEqual(450);
     expect(sysquePopupConfig.height).toEqual(762);
-    expect(sysquePopupConfig.componentTitle).toEqual(GlobalConstants.CHANGE_PRIORITY_DIALOG);
+    expect(sysquePopupConfig.componentTitle).toEqual(GlobalConstants.FittingPrioritizationTitle);
   });
 });
