@@ -2,7 +2,9 @@ using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
+using System;
 using System.Collections.Generic;
 using Xunit;
 
@@ -33,8 +35,13 @@ namespace hcui_e2e.Helpers.Summary
     {
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.WaitForCatalogNumberToBeVisible();
+      _summaryPage.IsColumnGroupingVisible();
+      _summaryPage.IsColumnPickerContainerVisible();
+      _summaryPage.IsNotificationIconEnabled();
+      _summaryPage.IsNotificationIconVisible();
       _summaryPage.ClickNotificationIcon();
-      _summaryPage.WaitForMissingLaborButtonToBeVisible();
+      _summaryPage.WaitForMissingLaborViewButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
       _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
@@ -46,8 +53,14 @@ namespace hcui_e2e.Helpers.Summary
     {
       _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _summaryPage.IsColumnGroupingVisible();
+      _summaryPage.IsColumnPickerContainerVisible();
+      _summaryPage.IsNotificationIconEnabled();
+      _summaryPage.IsNotificationIconVisible();
       _summaryPage.ClickNotificationIcon();
+      _summaryPage.IsMissingPriceViewButtonEnabled();
       _summaryPage.ClickMissingPriceButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -55,7 +68,11 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyPriceByClickingShowAllRows()
     {
+      _summaryPage.IsMissingLaborViewButtonEnabled();
+      _summaryPage.IsMissingPriceViewButtonEnabled();
+      _summaryPage.WaitForMissingPriceViewButtonToBeVisible();
       _summaryPage.ClickMissingPriceButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -63,7 +80,11 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyLaborByClickingShowAllRows()
     {
+      _summaryPage.IsMissingPriceViewButtonEnabled();
+      _summaryPage.IsMissingLaborViewButtonEnabled();
+      _summaryPage.WaitForMissingLaborViewButtonToBeVisible();
       _summaryPage.ClickMissingLaborButton();
+      _summaryPage.WaitForShowOnlyRowsWithNotificationToBeVisible();
       _summaryPage.ClickShowOnlyRowsWithNotification();
       _waitHelper.PowerNap("large");
       _summaryPage.IsShowOnlyRowsWithNotificationEnabled();
@@ -71,7 +92,9 @@ namespace hcui_e2e.Helpers.Summary
 
     public void ClearEmptyPriceOrLaborNotificationByClickingClear()
     {
+      _summaryPage.IsClearEmptyItemLinkVisible();
       _summaryPage.ClickClearEmptyItemLink();
+      _summaryPage.IsClearEmptyItemEnabled();
       _waitHelper.PowerNap("large");
     }
 
@@ -129,45 +152,36 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
-    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    public void UpdateField(string value, int index, bool scroll, Action<string, int> enterDataAction)
     {
       if (scroll)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-      _summaryPage.ClickDiscountMultiplierTextbox(0);
-      _summaryPage.EnterDataInDiscountMultiplierTextbox(discountMultiplier, index);
+      enterDataAction(value, index);
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
+    }
+
+    public void UpdateDiscountMultiplier(string discountMultiplier, int index, bool scroll)
+    {
+      UpdateField(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextbox);
     }
 
     public void UpdateLabor(string labor, int index, bool scroll)
     {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickLaborTextbox(0);
-      _summaryPage.EnterDataInLaborTextbox(labor, index);
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+      UpdateField(labor, index, scroll, _summaryPage.EnterDataInLaborTextbox);
     }
 
     public void UpdateNetPrice(string netPrice, int index, bool scroll)
     {
-      if (scroll)
-      {
-        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
-      }
-      _summaryPage.ClickNetPriceTextbox(0);
-      _summaryPage.EnterDataInNetPriceTextbox(netPrice, index);
-      _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
+      UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
     }
 
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
@@ -252,7 +266,7 @@ namespace hcui_e2e.Helpers.Summary
         _waitHelper.PowerNap("large");
         _summaryPage.ClickSupplierTextBox(index);
         _waitHelper.PowerNap("large");
-        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 19);
+        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
         _waitHelper.PowerNap("large");
         _waitHelper.PowerNap("large");
       }

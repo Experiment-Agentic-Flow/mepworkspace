@@ -170,7 +170,7 @@ namespace hcui_e2e.Pages.ItemLibrary
 
     public void IsDeleteButtonEnabled() => ActionsHelper.IsElementDisplayed(_byDeleteButton, Times.FIVE_SECONDS);    // set the time to 5 seconds because the button is not always enabled
 
-    public string NoItemsMessageValue() => ActionsHelper.ReturnText(_byNoItemsMessage);
+    public bool IsNoItemsMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byNoItemsMessage);
 
     public string ReturnTextForCatalogNumber(int index)
     {

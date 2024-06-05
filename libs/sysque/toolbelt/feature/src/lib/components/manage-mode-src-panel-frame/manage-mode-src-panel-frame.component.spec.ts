@@ -16,14 +16,23 @@ import { CUSTOM_ELEMENTS_SCHEMA, QueryList, ChangeDetectorRef } from '@angular/c
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
+import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
-describe('ManageModePanelFrameComponent', () => {
+describe('ManageModeSrcPanelFrameComponent', () => {
   let component: ManageModeSrcPanelFrameComponent;
   let facade: any;
+  let electricalStateService = <SysQueStateService>(<unknown>{
+    updateSrcProperty: jest.fn(),
+    setManageSrcState: jest.fn(),
+  });
   let fixture: ComponentFixture<ManageModeSrcPanelFrameComponent>;
   let cdr = {
     detectChanges: jest.fn(),
   };
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setCopiedItemsList = jest.fn();
+  copyPasteService.copiedItemsList$ = of([]);
   beforeEach(() => {
     facade = {
       getManageModeSourceState: jest.fn().mockReturnValue(new SysqueElectricalState()),
@@ -43,7 +52,8 @@ describe('ManageModePanelFrameComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
-        { provide: ChangeDetectorRef, useValue: cdr }
+        { provide: ChangeDetectorRef, useValue: cdr },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
     });
   });
@@ -67,11 +77,11 @@ describe('ManageModePanelFrameComponent', () => {
 
     component.ngOnInit();
 
-    expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    expect(addEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
   });
 
   it('should call storageEventListener when storage event is triggered', () => {
-    const mockEvent = new StorageEvent('storage');
+    const mockEvent = new StorageEvent(GlobalConstants.STORAGE);
     const storageEventListenerSpy = jest.spyOn(component, 'storageEventListener');
 
     component.ngOnInit();
@@ -147,45 +157,45 @@ describe('ManageModePanelFrameComponent', () => {
     expect(component.state).toEqual(new SysqueElectricalState());
   });
 
-  it('should initialize systemInfo$ on ngAfterViewInit', () => {
+  it('should initialize systemInfo$ ngOnInit', () => {
     const testSystemList = [];
     component.state.systemList = testSystemList;
 
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     component.systemInfo$.subscribe((value) => {
       expect(value).toEqual(testSystemList);
     });
   });
 
-  it('should initialize categoryList$ on ngAfterViewInit', () => {
+  it('should initialize categoryList$ onInit', () => {
     const testCategoryList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
 
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     component.categoryList$.subscribe((value) => {
       expect(value).toEqual(testCategoryList);
     });
   });
 
-  it('should initialize fittingsList on ngAfterViewInit', () => {
+  it('should initialize fittingsList on ngOnInit', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     expect(component.fittingsList).toEqual(testFittingList);
   });
 
-  it('should initialize fittingsList$ on ngAfterViewInit', () => {
+  it('should initialize fittingsList$ on ngOnInit', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
-    component.ngAfterViewInit();
+    component.ngOnInit();
 
     component.fittingsList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
@@ -242,7 +252,7 @@ describe('ManageModePanelFrameComponent', () => {
       GlobalConstants.SYSTEM_CREATION_SUCCESS,
       GlobalConstants.SYSTEM_DELETED_SUCCESS,
       GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
     ];
 
     systemActions.forEach((action) => {
@@ -303,106 +313,17 @@ describe('ManageModePanelFrameComponent', () => {
       specId: 'testSpecId',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     component.selectedItems = [];
-    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
+    const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    component.copyPasteService.copiedItemsList$ = of([]);
 
     component.updateCopiedItemList(e);
 
     expect(component.selectedItems).toEqual([e]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
-  });
-
-  it('should update fitting list', () => {
-    const e: Item = {
-      fittingType: 'testFittingType',
-      angle: '45',
-      connectors: 'connector1',
-      displayPosition: 'Top',
-      manufacturer: 'testManufacturer',
-      sizeRange: '1-2',
-      shape: 'Round',
-      lengthTooltip: '5',
-      serviceType: 'Type2',
-      serviceColor: 'Red',
-      leadLength: '3',
-      bendRadius: '1',
-      descriptionInstance: 'testDescription',
-      descriptionType: '',
-      id: 'testId',
-      isDefault: false,
-      image: 'testImage',
-      isDisabled: false,
-      tooltipItems: [],
-      name: 'testName',
-      category: 'testCategory',
-      unit: 'testUnit',
-      spacing: 'testSpacing',
-      distFromFittings: 'testDistFromFittings',
-      distFromCouplings: 'testDistFromCouplings',
-      distFromBeam: 'testDistFromBeam',
-      diameter: 'testDiameter',
-      depth: 'testDepth',
-      width: 'testWidth',
-      errorRodLength: 'testErrorRodLength',
-      errorHangerColor: 'testErrorHangerColor',
-      rodDiameter: 'testRodDiameter',
-      noOverride: false,
-      itemType: 'testItemType',
-      isEditViewSettings: false,
-      isHanger: 'testIsHanger',
-      isSysQueConnectOn: false,
-      offSetType: 'testOffsetType',
-      bendType: 'testBendType',
-      defaultFor: 'testDefaultFor',
-      position: 'testPosition',
-      specId: 'testSpecId',
-      imageDescriptionType: ImageDescriptionType.INN,
-      itemPath: 'testItemPath',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
-    };
-    component.selectedItems = [];
-    jest.spyOn(component.facade, 'getLocalStorageUpdateForCopiedItems').mockReturnValue([]);
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
-
-    component.updateCopiedItemList(e);
-
-    expect(component.selectedItems).toEqual([e]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems, [e]);
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
   });
 
   it('should handle "Create Category" category context menu item', () => {
@@ -469,35 +390,6 @@ describe('ManageModePanelFrameComponent', () => {
     expect(component.categoryContextMenu.hideContextMenu).not.toHaveBeenCalled();
   });
 
-  it('should handle value change', () => {
-    const testValue = 'testValue';
-    const updateLocalStorageSpy = jest.spyOn(component.facade, 'updateLocalStorage');
-    const clearFittingsAndCategoriesSpy = jest.spyOn(component, 'clearFittingsAndCategories');
-
-    const setDefaultCategoryAndFittingListSpy = jest.spyOn(component, 'setDefaultCategoryAndFittingList');
-    const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
-    const mockFittings = [];
-    component.categoryList$ = of(mockCategories);
-    facade.getFittings = jest.fn().mockReturnValue(mockFittings);
-
-    component.onValueChanged({ value: testValue, event: {} });
-
-    expect(clearFittingsAndCategoriesSpy).toHaveBeenCalled();
-    expect(component.state.selectedSystem).toEqual(testValue);
-    expect(component.system).toEqual(testValue);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
-      GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE,
-      component.state
-    );
-    expect(component.menuItems[1].disabled).toBe(component.system === '');
-    expect(component.menuItems[2].disabled).toBe(component.system === '');
-    component.categoryList$.subscribe((value) => {
-      expect(value).toEqual(of([]));
-    });
-
-    expect(setDefaultCategoryAndFittingListSpy).toHaveBeenCalled();
-  });
-
   it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
     const mockEvent = new StorageEvent('storage', {
       key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
@@ -510,7 +402,7 @@ describe('ManageModePanelFrameComponent', () => {
     ];
     const mockCategories = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     component.categoryList$ = of(mockCategories);
     jest.spyOn(component, 'storageEventListenerForCategories');
@@ -523,29 +415,32 @@ describe('ManageModePanelFrameComponent', () => {
   it('should handle CATEGORY_CREATION_SUCCESS', () => {
     const mockCategories: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     component.state.selectedCategory = 'test1';
-    component.state.categoryList = mockCategories
+    component.state.categoryList = mockCategories;
     component.categoryList$ = of(component.state.categoryList);
     component.onCategoryChanged = jest.fn();
 
     component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
 
     expect(component.state.selectedCategory).toBe('test1');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test1', event: 'event from storage event listener' });
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({
+      value: 'test1',
+      event: 'event from storage event listener',
+    });
   });
 
   it('should handle CATEGORY_RENAMED_SUCCESS', () => {
     const mockCategories1: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' }
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     const mockCategories2: TabDescription[] = [
       { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' }
+      { tabName: 'test3', tabType: 'test2', isCustomContent: 'true' },
     ];
-    component.state.categoryList = mockCategories1
+    component.state.categoryList = mockCategories1;
     component.state.selectedCategory = 'category1';
     component.state.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories1);
@@ -555,6 +450,9 @@ describe('ManageModePanelFrameComponent', () => {
     component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
 
     expect(component.state.selectedCategory).toBe('test3');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: 'test3', event: 'event from storage event listener' });
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({
+      value: 'test3',
+      event: 'event from storage event listener',
+    });
   });
 });

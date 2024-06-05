@@ -1,3 +1,8 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({

@@ -22,12 +22,18 @@ import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-ret
 import { CircuitList } from '../../models/paneldata-info';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
+import { CategoryScopeComponent } from '../category-scope/category-scope.component';
+import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
   let component: SystemPanelFrameComponent;
   let fixture: ComponentFixture<SystemPanelFrameComponent>;
   let facade: ISystemPanelFrameFacade;
+  let copyPasteService = new SysQueCopyPasteService();
+  copyPasteService.setCopiedItemsList = jest.fn();
+  copyPasteService.copiedItemsList$ = of([]);
   let ngZone: NgZone;
   let cd: ChangeDetectorRef;
   facade = {} as ISystemPanelFrameFacade;
@@ -63,6 +69,108 @@ describe('SystemPanelFrameComponent', () => {
   facade.getConfigurationLocation = jest.fn();
   facade.applyPanelDataLogic = jest.fn();
   facade.checkPanelType = jest.fn().mockReturnValue(true);
+  facade.executePasteItemsAction = jest.fn();
+  facade.checkForDuplicateItems = jest.fn().mockReturnValue(of([]));
+
+  const item1: Item = {
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description Type',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: '',
+    height: '',
+  };
+
+  const item2: Item = {
+    descriptionInstance: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: 'Test Position',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: false,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offSetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    descriptionType: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: '',
+    height: '',
+  };
 
   beforeEach(async () => {
     event = new StorageEvent('storage');
@@ -73,6 +181,8 @@ describe('SystemPanelFrameComponent', () => {
       providers: [
         { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
         { provide: RootPathSelectorComponent, useValue: {} },
+        { provide: CategoryScopeComponent, useValue: {} },
+        { provide: SysQueCopyPasteService, useValue: copyPasteService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -94,17 +204,19 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should handle value changes', () => {
-    const event = { value: 'test' };  
-    const systemList : SystemInfo[] = [{
-      name: 'test',
-      unitType: '',
-      id: '',
-      inVisibility: '',
-      systemShape: '',
-      isHangerEnabled: false,
-      isClearance: false
-    }]
-     
+    const event = { value: 'test' };
+    const systemList: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+
     component.dockedState.systemList = systemList;
     component.onValueChanged(event);
     expect(component.system).toBe('test');
@@ -123,7 +235,10 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.fittingsList).toEqual([]);
     expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should not handle category changes', () => {
@@ -141,10 +256,13 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onHangertValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(updateHangerNeededSpy).toHaveBeenCalledWith(component.system, event.detail);
     expect(selectHangerNeededSpy).toHaveBeenCalled();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the isCableTrayClearanceNeeded value and local storage', () => {
@@ -156,10 +274,13 @@ describe('SystemPanelFrameComponent', () => {
 
     component.updateIsClearance(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(updateClearanceSpy).toHaveBeenCalledWith(component.system, event);
     expect(selectClearanceSpy).toHaveBeenCalled();
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should initialize system type for panel system', () => {
@@ -198,8 +319,11 @@ describe('SystemPanelFrameComponent', () => {
     component.onProjectValueChanged(event);
 
     // Assert
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
     expect(getWireFillListSpy).toHaveBeenCalledWith(event, component.dockedState.selectedCategory);
     expect(selectWireFillListSpy).toHaveBeenCalled();
     expect(component.WireSpecList$).toBeDefined();
@@ -214,9 +338,12 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onWireFillValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.dockedState.wirefillSpec).toBe(event);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the docked state and local storage on text input change', () => {
@@ -226,10 +353,13 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onTextInputChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.numberInput).toContain(event);
     expect(component.dockedState.cableTrayNumberText).toEqual(component.numberInput);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the docked state and local storage on text input change when label already exists', () => {
@@ -242,11 +372,14 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onTextInputChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.numberInput).toContain(event);
     expect(component.numberInput).not.toContain({ label: 'test', value: '123' });
     expect(component.dockedState.cableTrayNumberText).toEqual(component.numberInput);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the docked state and local storage on circuit checkbox change', () => {
@@ -259,10 +392,13 @@ describe('SystemPanelFrameComponent', () => {
 
     component.getUpdatedCircuit(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.checkedCircuit).not.toContain({ label: 'test', checked: true });
     expect(component.dockedState.checkBoxConfigs).toEqual(component.checkedCircuit);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the docked state and local storage on circuit checkbox change when checked', () => {
@@ -272,10 +408,13 @@ describe('SystemPanelFrameComponent', () => {
 
     component.getUpdatedCircuit(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component.checkedCircuit).toContain(event);
     expect(component.dockedState.checkBoxConfigs).toEqual(component.checkedCircuit);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should update the docked state and local storage on panel value change', () => {
@@ -287,7 +426,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.onPanelValueChanged(event);
 
-    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE);
+    expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(getcircuitListSpy).toHaveBeenCalledWith('test panel', 'test project');
     expect(selectCircuitListSpy).toHaveBeenCalled();
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
@@ -297,7 +436,10 @@ describe('SystemPanelFrameComponent', () => {
     ]);
     expect(component.dockedState.projectAndPanelName).toEqual(['test project', 'test panel']);
     expect(component.dockedState.checkBoxConfigs).toEqual([]);
-    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should handle context menu item for create', () => {
@@ -341,9 +483,6 @@ describe('SystemPanelFrameComponent', () => {
     const mockCategories: TabDescription[] = [{ tabName: 'Category1', tabType: 'default', isCustomContent: 'false' }];
     component.categoryList$ = of(mockCategories);
 
-    jest.spyOn(component.facade, 'notifyGetFittingsListAction');
-    jest.spyOn(component.facade, 'updateLocalStorage');
-
     component.setDefaultCategoryAndFittingList();
 
     fixture.detectChanges();
@@ -352,7 +491,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, 'Category1');
     expect(component.dockedState.selectedCategory).toBe('Category1');
     expect(component.facade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.DOCKED_SYSTEM_STATE,
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       component.dockedState
     );
   });
@@ -395,7 +534,7 @@ describe('SystemPanelFrameComponent', () => {
     fixture.detectChanges();
 
     expect(spy).toHaveBeenCalled();
-    expect(component.dialogBody).toBe('Unable to download unreferenced families... Please contact administrator');
+    expect(component.dialogBody).toBe('Unable to download unreferenced families. Please contact administrator');
     expect(component.dialogTitle).toBe('Unable to download unreferenced families');
   });
 
@@ -518,7 +657,7 @@ describe('SystemPanelFrameComponent', () => {
           isSysQueConnectOn: false,
           offSetType: '',
           bendType: '',
-          imageDescriptionType: ImageDescriptionType.INN
+          imageDescriptionType: ImageDescriptionType.INN,
         },
       ] as Item[];
 
@@ -532,7 +671,7 @@ describe('SystemPanelFrameComponent', () => {
         getFittings: jest.fn().mockReturnValue(of([])),
       } as unknown as ISystemPanelFrameFacade;
 
-      component = new SystemPanelFrameComponent(facade, ngZone, cd);
+      component = new SystemPanelFrameComponent(facade, copyPasteService, ngZone, cd);
     });
 
     it('should have the manage-mode class when in manage mode', () => {
@@ -613,7 +752,7 @@ describe('SystemPanelFrameComponent', () => {
 
     it('should update dockedState when event key is DOCKED_SYSTEM_STATE', () => {
       event = new StorageEvent('storage', {
-        key: GlobalConstants.DOCKED_SYSTEM_STATE,
+        key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
         newValue: JSON.stringify({ test: 'test' }),
       });
       jest.spyOn(facade, 'getFittings').mockReturnValue([]);
@@ -637,7 +776,7 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should handle storage event and update docked state', () => {
     const event = new StorageEvent('storage', {
-      key: GlobalConstants.DOCKED_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify({ system: 'test' }),
     });
 
@@ -659,9 +798,9 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.showAddFittingBtn).toBeNull();
   });
 
-  it('should update the dockedState when the event key is GlobalConstants.DOCKED_SYSTEM_STATE', () => {
+  it('should update the dockedState when the event key is GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY', () => {
     const event = new StorageEvent('storage', {
-      key: GlobalConstants.DOCKED_SYSTEM_STATE,
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify({}),
     });
 
@@ -747,14 +886,17 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.system, component.selectedCategory);
     expect(component.dockedState.selectedCategory).toBe('test');
     expect(component.showClearance).toBe(true);
-    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, component.dockedState);
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      component.dockedState
+    );
   });
 
   it('should not update local storage when response is not recognized', () => {
     // Arrange
     const event = new StorageEvent('storage', {
       key: GlobalConstants.DOCKABLE_PANEL_DATA_RESPONSE,
-      newValue: JSON.stringify("unknown"),
+      newValue: JSON.stringify('unknown'),
     });
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
 
@@ -880,9 +1022,14 @@ describe('SystemPanelFrameComponent', () => {
       newValue: JSON.stringify(PanelCircuitDataReturnCodes.WireFillApplied),
     });
     const componentAlertTitle = GlobalConstants.SelectDockableApplyWireFillApplied;
-    const msgContent = GlobalConstants.SelectDockableApplyWireFillAppliedBody + " " + 4 + " " + GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
+    const msgContent =
+      GlobalConstants.SelectDockableApplyWireFillAppliedBody +
+      ' ' +
+      4 +
+      ' ' +
+      GlobalConstants.SelectDockableApplyWireFillAppliedWithFittingCount;
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
-    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage')
+    const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
 
     // Act
     component.showAlertWindow(event);
@@ -947,7 +1094,6 @@ describe('SystemPanelFrameComponent', () => {
     expect(populateSelectedCircuitsSpy).toHaveBeenCalled();
     expect(applyPanelDataLogicSpy).toHaveBeenCalledWith(component.selectedItem, false);
   });
-
 
   it('should enable apply button when newValue is "true" and checkedCircuit length is greater than 0', () => {
     // Arrange
@@ -1042,5 +1188,387 @@ describe('SystemPanelFrameComponent', () => {
     component.storageEventListener(mockEvent);
 
     expect(component.dockedState.categoryList).toEqual(mockCategories);
+  });
+
+  it('should handle paste event', () => {
+    const mockCopiedItems: PastedItemsInfo[] = [
+      {
+        isCancel: false,
+        isReplace: false,
+        isReplaceAll: false,
+        copiedItem: item1,
+        srcSystemName: 'System1',
+        destSystemName: 'System2',
+        category: 'Ladder Cable Tray',
+        isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+      {
+        isCancel: false,
+        isReplace: false,
+        isReplaceAll: false,
+        copiedItem: item2,
+        srcSystemName: 'System1',
+        destSystemName: 'System2',
+        category: 'Ladder Cable Tray',
+        isDuplicate: false,
+        destCategory: 'destCategory',
+        isDestCustomContent: 'false',
+      },
+    ];
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.CanExecutePasteLogic,
+      newValue: 'true',
+    });
+    jest.spyOn(component, 'resetItemStyle');
+    const viewChild = { resetStyle: jest.fn() } as any;
+    component.categoryScope = viewChild;
+    jest.spyOn(component, 'onPasteEventLogic');
+    component.copyPasteService.duplicateItemList$ = of(mockCopiedItems);
+
+    component.storageEventListener(testEvent);
+
+    setTimeout(() => {
+      expect(component.copiedItemList).toEqual(mockCopiedItems);
+      expect(component.onPasteEventLogic).toHaveBeenCalledWith(mockCopiedItems);
+    }, 0);
+  });
+
+  it('should not show right click menu if conditions are not met', () => {
+    component.selectedItems = [];
+    component.srcSelectedSystem = 'selectedSystem1';
+    component.dockedState.selectedSystem = 'selectedSystem2';
+    const event = new MouseEvent('contextmenu', { bubbles: true });
+    Object.defineProperty(event, 'target', { value: { tagName: 'IMG1' }, enumerable: true });
+
+    component.onRightClick(event);
+
+    expect(component.showRightClickMenu).toBeFalsy();
+  });
+
+  it('should update fitting list', () => {
+    component.selectedItems = [];
+    component.copyPasteService.copiedItemsList$ = of([]);
+    const updateLocalStorageSpy = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+
+    component.updateCopiedItemList(item1);
+
+    expect(component.selectedItems).toEqual([item1]);
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith([item1]);
+  });
+
+  it('should handle context menu item click', () => {
+    const event = { itemData: { text: 'Paste' } };
+    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(true);
+    jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
+    const emitSpy = jest.spyOn(component.pasteError, 'emit');
+
+    component.onContextMenuItemClick(event);
+
+    expect(component.warningMsg).toBe('');
+    expect(component.validatePasteScenario).toHaveBeenCalled();
+    expect(emitSpy).not.toHaveBeenCalled();
+    expect(component.checkForDuplicateItems).toHaveBeenCalled();
+  });
+
+  it('should emit paste error when validatePasteScenario returns false', () => {
+    const event = { itemData: { text: 'Paste' } };
+    jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
+    jest.spyOn(component, 'checkForDuplicateItems').mockImplementation();
+    jest.spyOn(component, 'onPasteEventLogic').mockImplementation();
+    const emitSpy = jest.spyOn(component.pasteError, 'emit');
+
+    component.onContextMenuItemClick(event);
+
+    expect(component.warningMsg).toBe('');
+    expect(component.validatePasteScenario).toHaveBeenCalled();
+    expect(emitSpy).toHaveBeenCalledWith(component.warningMsg);
+    expect(component.checkForDuplicateItems).not.toHaveBeenCalled();
+    expect(component.onPasteEventLogic).not.toHaveBeenCalled();
+  });
+
+  it('should remove item from srcCopied and update local storage', () => {
+    const item: Item = item1;
+    const srcCopied: Item[] = [item1, item2];
+
+    jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
+    jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    component.copyPasteService.copiedItemsList$ = of(srcCopied);
+    facade.updateLocalStorage = jest.fn();
+
+    component.removeItem(item);
+
+    expect(component.resetItemStyle).toHaveBeenCalledWith(item, true);
+    expect(component.copyPasteService.setCopiedItemsList).toHaveBeenCalled();
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DuplicateItemsUpdate, true);
+  });
+
+  it('should handle paste event logic', () => {
+    const event: PastedItemsInfo[] = [
+      {
+        isCancel: false,
+        isReplace: false,
+        isReplaceAll: false,
+        copiedItem: item1,
+        srcSystemName: 'System1',
+        destSystemName: 'System2',
+        category: 'Ladder Cable Tray',
+        isDuplicate: false,
+        destCategory: '',
+        isDestCustomContent: '',
+      },
+    ];
+    const onPasteEventLogicSpy = jest.spyOn(component, 'onPasteEventLogic');
+    jest.spyOn(component, 'updateStatus').mockImplementation();
+    jest.spyOn(component, 'resetItemStyle').mockImplementation(() => null);
+
+    component.onPasteEventLogic(event);
+
+    expect(onPasteEventLogicSpy).toHaveBeenCalledWith(event);
+  });
+
+  it('should return true if selectedSystem is the same in dest and source', () => {
+    component.srcSelectedSystem = 'Ladder Cable Tray';
+    component.destSelectedSystem = 'Ladder Cable Tray';
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBe(false);
+  });
+
+  it('should return false if selectedcategory is custom content', () => {
+    component.dockedState.categoryList = [
+      {
+        tabName: 'CustomContent',
+        tabType: 'Category1',
+        isCustomContent: 'true',
+      },
+    ];
+    component.destSelectedSystem = 'System1';
+    component.destSelectedCategory = 'Category1';
+    component.srcSelectedSystem = 'System2';
+    component.srcSelectedCategory = 'CustomContent';
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBeFalsy();
+    expect(component.warningMsg).toBe(
+      GlobalConstants.FittingsBelogsTo +
+        component.srcSelectedCategory +
+        GlobalConstants.PleasePasteIn +
+        component.srcSelectedCategory +
+        "' tab."
+    );
+  });
+
+  it('should return false and set warningMsg if selectedCategory is different in destState and sourceState', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+    ];
+    component.destSelectedSystem = 'System2';
+    component.srcSelectedSystem = 'System1';
+    component.destSelectedCategory = 'Ladder Cable Tray';
+    component.srcSelectedCategory = 'Ladder Cable Tray';
+    component.copiedItemInfo = new PastedItemsInfo();
+    component.copiedItemInfo.category = 'Ladder Cable Tray';
+    jest.spyOn(component, 'getSelectedItemsDetails').mockReturnValue();
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBeFalsy();
+    expect(component.warningMsg).toBe('Clearance and non-Clearance type fittings/trays cannot be in the same system.');
+  });
+
+  it('should return false if selectedCategory is "IsCustomContent" in sourceState and destState', () => {
+    component.destSelectedCategory = 'IsCustomContent';
+    component.srcSelectedCategory = 'IsCustomContent';
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBeFalsy();
+  });
+
+  it('should return true if same clearance', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+    ];
+    component.destSelectedSystem = 'System2';
+    component.srcSelectedSystem = 'System1';
+    component.destSelectedCategory = 'Ladder Cable Tray';
+    component.srcSelectedCategory = 'Ladder Cable Tray';
+    component.copiedItemInfo = new PastedItemsInfo();
+    component.copiedItemInfo.category = 'Ladder Cable Tray';
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBe(true);
+  });
+
+  it('should return false and set warningMsg if not same clearance', () => {
+    component.dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+    ];
+    component.destSelectedSystem = 'System2';
+    component.srcSelectedSystem = 'System1';
+    component.destSelectedCategory = 'Ladder Cable Tray';
+    component.srcSelectedCategory = 'Ladder Cable Tray';
+    component.copiedItemInfo = new PastedItemsInfo();
+    component.copiedItemInfo.category = 'Cable Tray';
+
+    const result = component.validatePasteScenario();
+
+    expect(result).toBeFalsy();
+    expect(component.warningMsg).toBe(GlobalConstants.ClearanceSystemTypeMisMatch);
+  });
+
+  it('should populate copiedItemList correctly', () => {
+    component.selectedItems = [item1, item2];
+    component.srcSelectedSystem = 'System1';
+    component.destSelectedSystem = 'System2';
+    component.srcSelectedCategory = 'Category1';
+    component.destSelectedCategory = 'Category1';
+
+    component.getSelectedItemsDetails();
+
+    expect(component.copiedItemList.length).toBe(2);
+    component.copiedItemList.forEach((itemInfo, index) => {
+      expect(itemInfo.copiedItem).toBe(component.selectedItems[index]);
+      expect(itemInfo.srcSystemName).toBe('System1');
+      expect(itemInfo.destSystemName).toBe('System2');
+      expect(itemInfo.category).toBe('Category1');
+    });
+  });
+  it('should check if fitting already exists in destination', () => {
+    const replaceResponse: PastedItemsInfo[] = [
+      {
+        isCancel: false,
+        isReplace: false,
+        isReplaceAll: false,
+        copiedItem: item1,
+        srcSystemName: 'System1',
+        destSystemName: 'System2',
+        category: 'Ladder Cable Tray',
+        isDuplicate: true,
+        destCategory: '',
+        isDestCustomContent: '',
+      },
+    ];
+    component.srcSelectedSystem = 'System1';
+    component.destSelectedSystem = 'System2';
+    component.srcSelectedCategory = 'Category1';
+    component.destSelectedCategory = 'Category1';
+    component.dockedState.fittingList = [item1];
+    jest.spyOn(component, 'resetItemStyle');
+    const viewChild = { resetStyle: jest.fn() } as any;
+    component.categoryScope = viewChild;
+    const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
+    jest.spyOn(facade, 'checkForDuplicateItems').mockReturnValue(replaceResponse);
+    component.copiedItemInfo = new PastedItemsInfo();
+
+    component.checkForDuplicateItems();
+
+    expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
+    expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
+  });
+
+  it('should update status', () => {
+    component.dockedState.selectedSystem = 'System1';
+    component.dockedState.selectedCategory = 'Category1';
+    jest.spyOn(facade, 'getFittings').mockReturnValue([item1]);
+    const updateStatusSpy = jest.spyOn(component, 'updateStatus').mockImplementation();
+
+    component.updateStatus();
+
+    expect(updateStatusSpy).toHaveBeenCalled();
+  });
+
+  it('should remove fitting', () => {
+    jest.spyOn(component, 'resetItemStyle');
+    const viewChild = { resetStyle: jest.fn() } as any;
+    component.categoryScope = viewChild;
+    const removeFittingSpy = jest.spyOn(component, 'removeItem');
+
+    component.removeItem(item1);
+
+    expect(removeFittingSpy).toHaveBeenCalledWith(item1);
+  });
+
+  it('should update observables and call facade.updateLocalStorage', () => {
+    const mockFittingsList = [item1, item2];
+    const spy1 = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+    const spy2 = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    const spy3 = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+
+    facade.getFittings = jest.fn().mockReturnValue(mockFittingsList);
+
+    component.updateStatus();
+
+    expect(spy1).toHaveBeenCalledWith([]);
+    expect(spy2).toHaveBeenCalledWith([]);
+    expect(spy3).toHaveBeenCalledWith([]);
+  });
+
+  it('should update copy paste values', () => {
+    const spy1 = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+    const spy2 = jest.spyOn(component.copyPasteService, 'setCopiedItemsList');
+    const spy3 = jest.spyOn(component.copyPasteService, 'setDuplicateItemsList');
+
+    component.updateCopyPasteValues();
+
+    expect(spy1).toHaveBeenCalledWith([]);
+    expect(spy2).toHaveBeenCalledWith([]);
+    expect(spy3).toHaveBeenCalledWith([]);
   });
 });

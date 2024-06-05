@@ -3,9 +3,7 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import {
-  AnnotationGroup
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -56,6 +54,12 @@ export abstract class StateService {
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
+  abstract isPrimaryDrawingDetached$: Observable<boolean>;
+  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
+  abstract featureAutomaticFittings$: Observable<boolean>;
+  abstract isAnnotationGroupUpdated$: Observable<boolean>;
+  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
+  abstract featureRecommendedTakeoff$: Observable<boolean>;
 
   abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
@@ -74,10 +78,6 @@ export abstract class StateService {
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract isPrimaryDrawingDetached$: Observable<boolean>;
-  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
-  abstract featureAutomaticFittings$: Observable<boolean>;
-  abstract isAnnotationGroupUpdated$: Observable<boolean>;
-  abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract combinePrimaryDrawing();
+  abstract isTypicalsEnabled$: Observable<boolean>;
 }

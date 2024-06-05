@@ -25,12 +25,12 @@ import { ToolsProvider } from '../../services/tools.provider';
 })
 export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
-
+  
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
-
+  
   @Input() drawingCompareConfig: DrawingCompareConfig;
-
+  
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -39,7 +39,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
-
+  
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
@@ -47,7 +47,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   modalParameters: any;
   undoToolAsArray = [];
   featureDrawingVersioningEnabled = false;
-
+  featureDrawingVersioningSagaEnabled = false;
+  versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -69,6 +71,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.stateService.featureDrawingVersioningEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
       this.featureDrawingVersioningEnabled = value
+    );
+
+    this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
+      this.featureDrawingVersioningSagaEnabled = value
     );
   }
 
@@ -170,10 +176,19 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
-      const overlay = this.getOverlay(
-        this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
-      );
-      this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      if (this.featureDrawingVersioningSagaEnabled) {
+        this.stateService.orchestrateCopyAnnotations(
+          originalDrawing.id,
+          revisedDrawing.id,
+          this.currentMatrix
+        );
+      }
+      else{
+        const overlay = this.getOverlay(
+          this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
+        );
+        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+      }
     } else {
       this.deactivateDrawingCompareMode(false);
     }
@@ -284,14 +299,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
-      label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
-      cancel: this.translocoService.translate(`sharedAnnotations.drawingCompare.cancelButton`),
-      submit: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveButton`),
+      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      input: this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
       existingOverlays$: this.stateService.drawingOverlays$,
     };
   }

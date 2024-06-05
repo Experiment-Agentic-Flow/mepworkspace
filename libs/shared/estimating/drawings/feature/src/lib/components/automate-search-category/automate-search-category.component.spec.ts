@@ -1,0 +1,168 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { CommonModule } from '@angular/common';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { AutomateSearchCategoryComponent } from './automate-search-category.component';
+
+describe('AutomateSearchCategoryComponent', () => {
+  let component: AutomateSearchCategoryComponent;
+  let fixture: ComponentFixture<AutomateSearchCategoryComponent>;
+
+  let drawingsFacade: DrawingsFacade;
+  let autocountApi: AutocountApi;
+
+  beforeEach(() => {
+    autocountApi = MockService(AutocountApi, { runAIForSelectedDrawings: () => {} });
+    spyOnAllFunctions(autocountApi);
+
+    drawingsFacade = MockService(DrawingsFacade, { allActiveDrawings$: EMPTY });
+    spyOnAllFunctions(drawingsFacade);
+
+    TestBed.configureTestingModule({
+      declarations: [AutomateSearchCategoryComponent],
+      imports: [
+        MockModule(CommonModule),
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      providers: [
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+      ],
+    }).compileComponents();
+
+    component = null;
+    fixture = null;
+  });
+
+  function createComponent() {
+    fixture = TestBed.createComponent(AutomateSearchCategoryComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
+  }
+
+  it('should create', () => {
+    expect(createComponent()).toBeTruthy();
+  });
+
+  describe('initialize', () => {
+    it('should initialize AICategories', () => {
+      createComponent();
+
+      expect(component.AICategories).toEqual([
+        {
+          id: AutocountAICategory.ReceptacleRecognition,
+          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          checked: true,
+        },
+      ]);
+    });
+
+    it('should set areCheckedCategories to true', () => {
+      createComponent();
+
+      expect(component.areCheckedCategories).toBeTrue();
+    });
+  });
+
+  describe('categorySelectionChanged', () => {
+    it('should set areCheckedCategories to true if at least one category is checked', () => {
+      createComponent();
+
+      component.AICategories = [
+        { id: '1', name: 'name', checked: false },
+        { id: '2', name: 'name', checked: true },
+      ];
+
+      component.categorySelectionChanged();
+
+      expect(component.areCheckedCategories).toBeTrue();
+    });
+
+    it('should set areCheckedCategories to false if no category is checked', () => {
+      createComponent();
+
+      component.AICategories = [
+        { id: '1', name: 'name', checked: false },
+        { id: '2', name: 'name', checked: false },
+      ];
+
+      component.categorySelectionChanged();
+
+      expect(component.areCheckedCategories).toBeFalse();
+    });
+  });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should emit onClose if no selected drawings or categories', () => {
+      createComponent();
+
+      spyOn(component.onClose, 'emit');
+
+      component.runAIForSelectedDrawings();
+
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should call runAIForSelectedDrawings if selected drawings and categories', () => {
+      createComponent();
+
+      spyOn(component.onClose, 'emit');
+
+      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories[0].checked = true;
+
+      component.runAIForSelectedDrawings();
+
+      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledOnceWith(
+        '1',
+        ['path'],
+        [AutocountAICategory.ReceptacleRecognition]
+      );
+    });
+
+    it('should emit onClose after calling runAIForSelectedDrawings', () => {
+      createComponent();
+
+      spyOn(component.onClose, 'emit');
+
+      drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
+      component.selectedDrawingIds = ['1'];
+      component.AICategories[0].checked = true;
+
+      component.runAIForSelectedDrawings();
+
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledBefore(component.onClose.emit);
+    });
+  });
+
+  describe('onCancel', () => {
+    it('should emit onClose', () => {
+      createComponent();
+
+      spyOn(component.onClose, 'emit');
+
+      component.onCancel();
+
+      expect(component.onClose.emit).toHaveBeenCalledTimes(1);
+    });
+  });
+});

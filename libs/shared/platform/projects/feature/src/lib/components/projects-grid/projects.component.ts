@@ -119,6 +119,7 @@ export class ProjectsComponent implements OnInit {
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.width = '100%';
+    this.gridOptions.sorting.mode = 'single';
     this.gridOptions.columnResizingMode = 'nextColumn';
     this.gridOptions.onRowDblClick = this.onRowDblClick;
     this.gridOptions.onContentReady = this.setLoadingDone;
@@ -225,7 +226,7 @@ export class ProjectsComponent implements OnInit {
         this.addressUuid = project?.address?.text;
       });
 
-      if (this.isProjectAddressVisible) {
+      if (this.isProjectAddressVisible && this.addressUuid) {
         this.projectsFacade.loadAddress(this.addressUuid);
       }
 

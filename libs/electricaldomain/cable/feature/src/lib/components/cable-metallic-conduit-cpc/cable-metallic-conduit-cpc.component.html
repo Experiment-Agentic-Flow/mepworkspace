@@ -1,0 +1,11 @@
+<ng-container *ngIf="{val: metallicConduitCpc$ | async, opts: metallicConduitCpcOpts$ | async } as mtcCpc">
+    <ng-container *ngIf="mtcCpc.val !== undefined && mtcCpc.opts !== undefined && mtcCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox id="metallicConduitCpcId" #metallicConduitCpcVar
+                [label]="t('cable.cpc.metallicConduitConductor')"
+                [checked]="mtcCpc.val.isUsed"
+                (checkboxClick)="updateMetallicConduitCpc(mtcCpc.val, metallicConduitCpcVar.checked)">
+            </modus-checkbox>
+        </div>
+    </ng-container>
+</ng-container>

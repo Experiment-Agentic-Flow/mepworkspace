@@ -11,6 +11,14 @@ export const initializeProjectCalculation = createAction('[Initialize Project Ca
 export const initializeProjectCalculationSuccess = createAction('[Project Calculation] Init Success', props<{projectId: string, projectCalculation: ProjectCalculation}>());
 export const initializeProjectCalculationFailure = createAction('[Project Calculation] Init Failure', props<{error: any}>());
 
+export const initializeMyProjects = createAction('[Initialize My Projects] Initialize');
+export const initializeMyProjectsSuccess = createAction('[My Projects] Init Success', props<{projectIds: string[]}>());
+export const initializeMyProjectsFailure = createAction('[My Projects] Init Failure', props<{error: any}>());
+
+export const deleteProject = createAction('[Delete Project] Trigger', props<{projectId: string}>());
+export const deleteProjectSuccess = createAction('[Delete Project] Success', props<{projectId: string}>());
+export const deleteProjectFailure = createAction('[Delete Project] Failure', props<{error: any}>());
+
 export const deleteComponent = createAction('[Delete Component] Trigger', props<{projectId: string, componentId: string}>());
 export const deleteComponentSuccess = createAction('[Delete Component] Success', props<{projectId: string, componentId: string}>());
 export const deleteComponentFailure = createAction('[Delete Component] Failure', props<{error: any}>());

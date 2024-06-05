@@ -1,0 +1,110 @@
+@import 'trimbleThemes/theme.scss';
+
+#selectPropertiesContainer {
+  height: calc(100vh - 265px);
+
+  #selectPropertiesDescription {
+    font-size: $font-size-14;
+    margin: 18px 0px;
+  }
+
+  .properties-label {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+    color: #464b52;
+    display: block;
+    padding-left: 15px;
+    text-indent: -15px;
+  }
+
+  .buttons-section {
+    display: flex;
+    justify-content: flex-end;
+    gap: $spacing-02;
+    margin-top: $spacing-03;
+    padding: 15px 20px 0px 0px;
+    border-top: 1px solid #e0e1e9;
+  }
+
+  #models-file-view-container {
+    height: 360px;
+    display: flex;
+
+    dx-scroll-view {
+      flex: 1;
+      max-width: 356px;
+    }
+
+    mep-infographic-compact {
+      margin: auto;
+    }
+  }
+
+  .file-item-checkbox {
+    accent-color: #217cbb;
+    width: 16px;
+    height: 16px;
+  }
+
+  .file-item-label {
+    font-size: $font-size-14;
+    display: flex;
+    align-items: center;
+    gap: $spacing-04;
+    border-bottom: 1px solid $col_neutral_gray_2;
+    padding: 14px;
+    margin: 0;
+  }
+
+  #selectPropertiesDescription {
+    padding-left: 20px;
+    font-family: 'Open Sans', sans-serif;
+    font-size: $font-size-14;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+  }
+
+  #properties-container {
+    height: calc(100vh - 400px);
+    padding-left: 20px;
+
+    label{
+      margin-bottom: 0px;
+    }
+  }
+
+  ::ng-deep .dx-list-item {
+    border: none;
+  }
+
+  ::ng-deep .dx-list-search {
+    width: 38%;
+  }
+
+  .properties-checkbox {
+    width: 13px;
+    height: 13px;
+    padding: 0;
+    margin: 0;
+    vertical-align: bottom;
+    position: relative;
+    top: -2px;
+    *overflow: hidden;
+    margin-right: 4px;
+  }
+
+  ::ng-deep .dx-item.dx-list-item.dx-state-focused {
+    background-color: transparent;
+  }
+
+  ::ng-deep .dx-list-item-content{
+    padding: 7px 0px;
+  }
+
+}

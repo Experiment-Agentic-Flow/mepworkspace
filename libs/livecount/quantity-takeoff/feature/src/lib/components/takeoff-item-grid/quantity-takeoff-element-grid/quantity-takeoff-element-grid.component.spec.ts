@@ -1,0 +1,289 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import {
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { TakeoffItemGridColumnDefinition } from './../configuration/takeoff-item-grid-column-definition';
+import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.component';
+import { StateService } from '../../../application-services/state.service';
+
+describe('TakeoffElementGridComponent', () => {
+  let component: TakeoffElementGridComponent;
+  let fixture: ComponentFixture<TakeoffElementGridComponent>;
+  let actions$: Observable<any>;
+  let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
+  let stateService: StateService;
+
+  const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
+    rowSelected: () => {
+      return of(undefined);
+    },
+  });
+
+  const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
+    itemDescription: {},
+    itemType: {},
+    origin: {},
+    documentName: {},
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    getAllDocumentNames: () => [],
+    userId$: EMPTY,
+    columnOptions$: EMPTY,
+  });
+
+  const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
+    getItemTypes: () => <any>{},
+  });
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        NgSelectModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        TranslocoLocaleModule,
+        RouterTestingModule,
+      ],
+      declarations: [TakeoffElementGridComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: TakeoffItemGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
+        provideMockStore(),
+        provideMockActions(() => actions$),
+      ],
+    }).compileComponents();
+  });
+
+  // the "component" variable should be initialized on each test
+  // it should not have the "component" variable from previous unit test
+  beforeEach(() => {
+    component = undefined;
+    fixture = undefined;
+  });
+
+  function createComponent() {
+    quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    stateService = TestBed.inject(StateService);
+    const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
+      dataField: 'itemDescription',
+      name: 'itemDescription',
+      caption: 'Item Description',
+      allowEditing: true,
+      allowSorting: true,
+      cssClass: 'item-description-class',
+      width: '30%',
+    });
+
+    takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+      dataField: 'itemType',
+      name: 'itemType',
+      caption: 'Item Type',
+      allowSorting: true,
+      cssClass: 'item-type-class',
+      width: '30%',
+    });
+
+    takeoffItemGridColumnDefinition['origin'] = createColumnOptions({
+      dataField: 'origin',
+      name: 'origin',
+      caption: 'Origin',
+      allowSorting: true,
+      width: '30%',
+    });
+
+    takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
+      dataField: 'instanceId',
+      name: 'documentName',
+      dataType: 'string',
+      filterOperations: ['contains'],
+      allowFiltering: true,
+    });
+
+    fixture = TestBed.createComponent(TakeoffElementGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.elementGrid.dxGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption'),
+        refresh: jasmine.createSpy('refresh'),
+        state: jasmine.createSpy('state'),
+      },
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [],
+        }),
+      }),
+    };
+
+    component.gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+          visibleWidth: undefined,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+
+  }
+
+  it('should create', () => {
+    createComponent();
+
+    fixture.detectChanges();
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set the column definition data', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          hoverStateEnabled: true,
+          disabled: false,
+          trimValues: true,
+          columnResizingMode: 'widget',
+          columnAutoWidth: true,
+          wordWrapEnabled: true,
+          allowColumnResizing: true,
+          columnMinWidth: 16,
+          editing: jasmine.objectContaining({
+            mode: 'cell',
+          }),
+          stateStoring: jasmine.objectContaining({
+            type: 'custom',
+            enabled: true,
+          }),
+        })
+      );
+
+      expect(component.gridOptions.columns[0]).toEqual(
+        jasmine.objectContaining({
+          allowEditing: true,
+          allowSorting: true,
+          cssClass: 'item-description-class',
+          width: '30%',
+          caption: 'Item Description',
+        })
+      );
+      expect(component.gridOptions.columns[1]).toEqual(
+        jasmine.objectContaining({
+          allowSorting: true,
+          cssClass: 'item-type-class',
+          width: '30%',
+          caption: 'Item Type',
+        })
+      );
+      expect(component.gridOptions.columns[2]).toEqual(
+        jasmine.objectContaining({
+          allowSorting: true,
+          width: '30%',
+          caption: 'Origin',
+        })
+      );
+      expect(component.gridOptions.columns[3]).toEqual(
+        jasmine.objectContaining({
+          dataField: 'instanceId',
+          name: 'documentName',
+          dataType: 'string',
+          filterOperations: ['contains'],
+          allowFiltering: true,
+        })
+      );
+    });
+  });
+
+  describe('onGridRowSelectionChange', () => {
+    it('should update the selected row data on change', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let spy = spyOn(facade, 'rowSelected');
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+      };
+      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+
+      expect(spy).toHaveBeenCalledWith(row);
+    });
+
+    it('should update undefined, if the selected row is undefined data on change', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      let facade = TestBed.inject(QuantityTakeoffManagerFacade);
+      let spy = spyOn(facade, 'rowSelected');
+      
+      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+
+      expect(spy).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('onCellClick', () => {
+    it('should emit the selected takeoff id when the cell is clicked', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+      component.onCellClick({
+        column: { name: 'count' },
+        data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
+      } as any);
+      expect(emitterSpy).toHaveBeenCalledWith('1');
+    });
+
+    it('should emit empty string when the selected takeoff id is undefined on cell click', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+      component.onCellClick({
+        column: { name: 'count' },
+        data: { count: { annotationId: '1234'} },
+      } as any);
+      expect(emitterSpy).toHaveBeenCalledWith('');
+    });
+  });
+});

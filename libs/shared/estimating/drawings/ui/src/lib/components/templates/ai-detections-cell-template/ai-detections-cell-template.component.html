@@ -1,0 +1,37 @@
+<ng-container *transloco="let t; read: 'drawingsFeature.runAIOnDrawings'">
+  <div
+    *dxTemplate="let cell of 'hasAIDetectionsCelltemplate'"
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    class="ai-detection-cell-container"
+  >
+    <div
+      *ngIf="cell.data.hasPendingAIDetection"
+      class="ai-detection-cell-spinner"
+      [mepSpinner]="cell.data.hasPendingAIDetection"
+      [mepSpinnerSize]="small"
+    ></div>
+
+    <div class="svg-icon-container">
+      <svg-icon
+        id="ai-detection-icon-{{ cell.rowIndex }}"
+        [ngClass]="{ 'ai-detection-cell-done-icon': cell.data.hasDoneAIDetection }"
+        *ngIf="cell.data.hasPendingAIDetection || cell.data.hasDoneAIDetection"
+        src="\assets\shared\images\stars.svg"
+      ></svg-icon>
+
+      <dx-tooltip
+        target="#ai-detection-icon-{{ cell.rowIndex }}"
+        *ngIf="cell.data.hasPendingAIDetection || cell.data.hasDoneAIDetection"
+        position="top"
+        showEvent="dxhoverstart"
+        hideEvent="dxhoverend"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          {{ cell.data.hasPendingAIDetection ? t('automateTakeoffInProgress') : t('automateTakeoffProcessCompleted') }}
+        </div>
+      </dx-tooltip>
+    </div>
+  </div>
+</ng-container>

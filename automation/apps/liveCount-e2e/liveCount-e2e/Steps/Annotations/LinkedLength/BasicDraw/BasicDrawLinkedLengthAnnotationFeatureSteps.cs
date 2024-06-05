@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Header;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -63,11 +62,10 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private HeaderPage _headerPage;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private ScenarioContext _scenarioContext;
     private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
@@ -84,7 +82,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       HeaderPage headerpage,
       LC_AssertHelper assertHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -101,12 +99,11 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _headerPage = headerpage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
-      _scenarioContext = scenarioContext;
       _isMetric = scenarioContext.IsMetric();
       _defaultStyleData = common[15];
       _customStyleData = common[16];
@@ -120,27 +117,14 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
     #endregion Constructor
 
-    [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel for (.*)")]
-    [Then(@"the estimator validates the linked one segment on compare to drawing for '([^']*)'")]
-    public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanel()
     {
       LinkedLength1SegmentPropertiesValidation();
     }
 
-    [Then(@"the estimator validates the linked one segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      LinkedLength1SegmentPropertiesValidation();
-    }
-
-    [Then(@"the estimator validates the linked three segment length Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
-    {
-      LinkedLength3SegmentPropertiesValidation();
-    }
-
-    [Then(@"the estimator validates the linked three segment length drawn on custom layer and style on the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthDrawnOnCustomLayerAndStyleOnTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the linked three segment length Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheLinkedThreeSegmentLengthAnnotationPropertiesSidePanel()
     {
       LinkedLength3SegmentPropertiesValidation();
     }
@@ -148,10 +132,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator activates polar mode then draws a one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorActivatesPolarModeThenDrawsAOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
-      };
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
       _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
@@ -161,8 +141,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyCoords);
+      Draw1SegmentLinkedLengthDefaultStylelayer();
     }
 
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]
@@ -206,7 +185,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     public void WhenTheEstimatorSelectsTheAnnotationDrawnWithPolarMode()
     {
       int[] xyCoords = { 245, 85 };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
     }
 
     private void Draw1SegmentLinkedLengthCustomStylelayer()
@@ -242,7 +221,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expected1SegmentLengthData = _oneSegmentMetric;
         _expectedStyleData = _defaultStyleData;
       }
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
@@ -266,7 +245,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyCoords); ;
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
     private void Draw3SegmentLinkedLengthDefaultStylelayer()
@@ -287,7 +266,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expectedStyleData = _defaultStyleData;
       }
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
@@ -299,9 +278,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
     private void LinkedLength1SegmentPropertiesValidation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);

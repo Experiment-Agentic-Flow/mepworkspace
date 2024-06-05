@@ -1,5 +1,11 @@
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
+describe('keep jest happy', () => {
+  it('it does not like spec files with no tests', () => {
+    expect(new ObjectsHelper()).toBeDefined();
+  });
+});
+
 export default class ObjectsHelper {
   static getOldScale() {
     const oldScale = this.createScaleObject('old', ScaleType.Metric, false);

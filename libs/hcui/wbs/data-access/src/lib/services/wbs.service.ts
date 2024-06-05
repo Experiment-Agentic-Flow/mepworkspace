@@ -68,6 +68,10 @@ export class WbsService {
     return this.httpClient.get<WbsTreeResponse[]>(`${this.wbsReferenceDataURI}/wbs/categories/${forestId}`);
   }
 
+  getCategory(treeId: string, forestId: string): Observable<WbsTreeResponse> {
+    return this.httpClient.get<WbsTreeResponse>(`${this.wbsReferenceDataURI}/wbs/category/${treeId}/${forestId}`);
+  }
+
   updateWbsTags(tagsToUpdate: WbsNode[], forestId: string, categoryId: string): Observable<WbsNode[]> {
     const bodyRequest = {
       tagsToUpdate: tagsToUpdate,

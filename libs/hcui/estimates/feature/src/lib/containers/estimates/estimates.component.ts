@@ -1,17 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 
 @Component({
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
 })
-export class EstimatesComponent implements OnInit, OnDestroy {
+export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   readonly createEstimateUrlFragmentPath = 'create-estimate';
   alive = true;
 
@@ -21,6 +22,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
   userId: string;
+  isOnManageEstimate = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -71,7 +73,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.alive),
         filter((loaded) => loaded),
-        withLatestFrom(this.estimatesFacade.allEstimates$)
+        withLatestFrom(this.estimatesFacade.allEstimatesInfo$)
       )
       .subscribe(([, allEstimates]) => {
         const autoCreateEstimateId = this.autoCreateEstimateMode ? this.queryParamsEstimateId : undefined;
@@ -79,21 +81,22 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
         if (openExistingEstimate) {
           this.estimatesFacade.selectEstimate(autoCreateEstimateId);
-        } else {
-          const estimateIdList = allEstimates.map((a) => a.id);
-          this.estimatesFacade.loadThumbNails(estimateIdList);
         }
       });
 
-    combineLatest([this.estimateStateService.userId$, this.estimateStateService.featureFlagData$])
-      .pipe(
-        takeWhile(() => this.alive),
-      )
-      .subscribe(([userId, ffData]) => {
-        this.userId = userId;
+    this.estimateStateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => {
+      this.userId = userId;
 
-        this.estimatesFacade.createEstimateHubConnection(userId);
-      });
+      this.estimatesFacade.createEstimateHubConnection(userId);
+    });
+
+    this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
+      this.isOnManageEstimate = isOnManageEstimate;
+    });
+  }
+
+  canDeactivate(): boolean {
+    return !this.isOnManageEstimate;
   }
 
   ngOnDestroy() {

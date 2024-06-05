@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest } from './cable.models';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest, Cpc } from './cable.models';
 import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
 
@@ -78,7 +78,8 @@ callCableActionsUpdateCableOptions$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.setCableType, CableActions.setCableTypeId, CableActions.setInstallationMethod, CableActions.setConfiguration, CableActions.setSizeIsAuto, 
     CableActions.setReducedNeutral, CableActions.setNoInParallel, CableActions.setIsSpacedMoreThanTwo, CableActions.setNoGroupedCircuits, CableActions.setNoOfSupports,
-    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement, CableActions.setSpacing),
+    CableActions.setLiableToSimOverload, CableActions.setGroupingArrangement, CableActions.setSpacing, CableActions.updateConduitTrunkingMaterial
+  ),
   withLatestFrom(this.cableFacade$.fetchedProjectId$),
   withLatestFrom(this.cableFacade$.fetchedCableId$),
   withLatestFrom(this.cableFacade$.fetchedCable$),
@@ -223,6 +224,22 @@ this.actions$.pipe(
     (action) => [CableActions.getCalculatedCi()]
   )
 )
+);
+
+
+setIndividualCpc$ = createEffect(() => 
+  this.actions$.pipe(
+    ofType( CableActions.setIntegralCpc, CableActions.setSeparateCpc,
+            CableActions.setArmouredCpc, CableActions.setEarthCpc, CableActions.setSheathedCpc,
+            CableActions.setMetallicConduitCpc, CableActions.setMetallicTrunkingCpc),
+    withLatestFrom(this.cableFacade$.cpc$),
+    withLatestFrom(this.cableFacade$.cpcOpts$),
+    switchMap(
+      
+      ([[action, cpc], cpcOpts]) => [CableActions.setApplyEnabled({isApplyEnabled: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
+                                                                                   !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
+    )        
+  )
 );
 
 getCalculatedCi$ = createEffect(() =>

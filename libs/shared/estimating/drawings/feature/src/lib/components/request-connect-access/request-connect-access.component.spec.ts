@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { MockModule } from 'ng-mocks';
 import { RequestConnectAccessComponent } from './request-connect-access.component';
 
 describe('RequestConnectAccessComponent', () => {
@@ -8,6 +11,16 @@ describe('RequestConnectAccessComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [RequestConnectAccessComponent],
+      imports: [
+        MockModule(AngularSvgIconModule),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
     }).compileComponents();
   });
 

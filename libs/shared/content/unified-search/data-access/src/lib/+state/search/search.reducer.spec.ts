@@ -159,7 +159,7 @@ describe('Content Search Reducer', () => {
       SearchActions.searchCancelled(),
       SearchProviderActions.searchProviderSelected({ providerId: 'provider-id' }),
       SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] }),
-      SearchFilterActions.loadFilterCategoriesSuccess({filters:[]}),
+      SearchFilterActions.loadFilterCategoriesSuccess({ filters: [] }),
     ].forEach((action) => {
       it('should reset the entire search state to default', () => {
         const initialState: SearchState = <any>{
@@ -224,6 +224,20 @@ describe('Content Search Reducer', () => {
     it('should reset page number to 1 when clear selected result filter', () => {
       const initialState: SearchState = <any>{ pageNumber: 7 };
       const action = ResultFilterActions.clearSelectedFilter({ selectedFilter: 'filter1' });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.pageNumber).toEqual(1);
+    });
+  });
+
+  describe('resultFiltersApplied', () => {
+    it('should reset page number to 1 when result filters are applied', () => {
+      const initialState: SearchState = <any>{ pageNumber: 7 };
+      const action = ResultFilterActions.resultFiltersApplied({
+        filterCategories: [
+          { filterItems: ['filter-item-1'], filterKey: 'filter-key-1', filterTitle: 'filter-title-1' },
+        ],
+      });
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.pageNumber).toEqual(1);

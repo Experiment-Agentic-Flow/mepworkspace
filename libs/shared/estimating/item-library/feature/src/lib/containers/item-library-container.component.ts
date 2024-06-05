@@ -4,7 +4,8 @@ import { take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { of } from 'rxjs';
+import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -14,25 +15,52 @@ import { of } from 'rxjs';
 })
 export class ItemLibraryContainerComponent {
   contentListOptions: ContentListOptions;
+  isImportItemsPopupVisible = false;
+  activeToolbarItem: ItemLibraryToolbarOptions;
 
   constructor(
     private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
+    private importItemsFacade: ImportItemsFacade
   ) {
-    this.stateService.region$.pipe(take(1)).subscribe((region) => {
+    this.stateService.featureMigrateLegacyItems$.pipe(take(1)).subscribe((featureMigrateLegacyItems) => {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
+          isImportItemsEnabled: signal(featureMigrateLegacyItems),
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
         },
       });
+    });
+
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
     });
   }
 
   canDeactivate() {
     return this.contentListOptions.listItemOptions.canComponentDeactivate?.() ?? true;
+  }
+
+  openPopup() {
+    this.isImportItemsPopupVisible = true;
+  }
+
+  closePopup() {
+    this.isImportItemsPopupVisible = false;
+    this.importItemsFacade.fileImportCancelled();
+  }
+
+  onActiveToolbarItemChange(toolbarItem: ItemLibraryToolbarOptions) {
+    this.activeToolbarItem = toolbarItem;
+  }
+
+  get toolbarOptions() {
+    return ItemLibraryToolbarOptions;
   }
 }

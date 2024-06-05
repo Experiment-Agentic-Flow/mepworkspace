@@ -14,19 +14,28 @@ import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-c
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { ConvertOptionState } from '../../../models/convert-option-state';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let convertSystemInfo: ConvertSystemInfo;
   let localStorageService: LocalStorageService;
+  let mockActivatedRoute;
 
   beforeEach(async () => {
+    mockActivatedRoute = {
+      data: of({})
+    };
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [LocalStorageService],
+      providers: [
+        LocalStorageService,
+        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConvertOptionsComponent);
@@ -36,12 +45,18 @@ describe('ConvertOptionsComponent', () => {
     component.dockedState == new SysqueElectricalState();
     component.convertOptionState = new ConvertOptionState();
     data.systemName = 'My System';
-    component.data = data;
     fixture.detectChanges();
   });
 
+  it('should set componentTitle from route data', () => {
+    const testTitle = 'Test Title';
+    mockActivatedRoute.data = of({ componentTitle: testTitle });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(testTitle);
+  });
+
   it('should create the component', () => {
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.DOCKED_SYSTEM_STATE);
+    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(component).toBeTruthy();
   });
 
@@ -191,10 +206,8 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = {};
-    jest.spyOn(component.service, 'onShowWindow');
     jest.spyOn(component, 'initializeData');
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 
@@ -226,16 +239,14 @@ describe('ConvertOptionsComponent', () => {
 
   it('should update response for other cases', () => {
     const response = 'other response';
-    component.service.onShowWindow = jest.fn();
     component.initializeData = jest.fn();
     component.updateResponse(response);
-    expect(component.service.onShowWindow).toHaveBeenCalled();
     expect(component.initializeData).toHaveBeenCalled();
   });
 
   it('should get dockable variables', () => {
     const state = new SysqueElectricalState();
-    component.localStorageService.updateStorage(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    component.localStorageService.updateStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     component.localStorageService.getStorage = jest.fn().mockReturnValue(state);
     component.dockedState = state;
     (component.dockedState.selectedSystem = 'Test System'),
@@ -247,7 +258,6 @@ describe('ConvertOptionsComponent', () => {
         { label: 'C1', checked: true },
         { label: 'C2', checked: false },
       ]),
-      (component.dockedState.isCableTrayClearance = true),
       (component.dockedState.isCableTrayClearanceNeeded = false),
       (component.dockedState.isHangerNeeded = true),
       (component.dockedState.onlyFittingProcess = false),
@@ -267,7 +277,6 @@ describe('ConvertOptionsComponent', () => {
       { label: 'C1', checked: true },
       { label: 'C2', checked: false },
     ]);
-    expect(component.convertOptionState.isCableTrayClearance).toBe(true);
     expect(component.convertOptionState.isCableTrayClearanceNeeded).toBe(false);
     expect(component.convertOptionState.isHangerNeeded).toBe(true);
     expect(component.convertOptionState.onlyFittingProcess).toBe(false);

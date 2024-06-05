@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
@@ -11,6 +11,7 @@ import {
   IImportScheduleFacade,
   IMPORT_SCHEDULE_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -18,8 +19,11 @@ import {
   styleUrls: ['./import-schedule.component.scss'],
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
-  @Input() data: ImportScheduleInfo;
-  @Input() componentTitle: string;
+  public data: ImportScheduleInfo = {
+    scheduleName: '',
+    buttonName: ''
+  }
+  public componentTitle = '';
   @Output() close = new EventEmitter();
   validFileName: string;
   scheduleName: string = '';
@@ -37,7 +41,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {}
 
   ngOnInit(): void {
-    this.importScheduleFacade.showWindow();
+    this.data.buttonName = GlobalConstants.ImportButton;
+    this.data.scheduleName = GlobalConstants.ScheduleButton;
+    this.componentTitle = GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG;
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 

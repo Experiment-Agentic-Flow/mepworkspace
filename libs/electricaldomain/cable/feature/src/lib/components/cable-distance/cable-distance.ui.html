@@ -34,7 +34,7 @@
                         <div class="input-container medium correction-factor-input-text"
                             [ngClass]="{'error' : checkIfCiValid(ci.value, cableThermalIns.opts.overrideCi) === false }">
                             <input inputmode="numeric" maxlength="10" type="number" name="ci" id="ci" #ci
-                                [(ngModel)]="cableThermalIns.settings.shouldOverrideCi === true ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue"
+                                [ngModel]="cableThermalIns.settings.shouldOverrideCi === true ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue" (ngModelChange)="cableThermalIns.settings.shouldOverrideCi === true ? cableThermalIns.settings.overrideCi : cableThermalIns.calcValue = $event"
                                 (change)="onUpdateOverrideCi(ci.value)" (keyup)="checkApplyBtnStatus()" />
                         </div>
                         <label *ngIf="!checkIfCiValid(ci.value, cableThermalIns.opts.overrideCi)"

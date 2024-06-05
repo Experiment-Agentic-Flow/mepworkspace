@@ -14,13 +14,13 @@
       </button>
     </div>
 
-    <div class="footer-generate-quotation" *ngIf="hasQuotationbyAreaReportEnabled">
-      <button class="t-button" type="button" id="generateQuotationButton">
+    <div class="footer-generate-quotation" *ngIf="hasQuotationbyAreaReportEnabled && isOnFinalPricing">
+      <button class="t-button" type="button" id="generateQuotationButton" (click)="generateQuotation()">
         {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
       </button>
     </div>
 
-    <div class="footer-markups" *ngIf="isOnFinalPricing">
+    <div class="footer-markups" *ngIf="isOnFinalPricing && finalPricingPayloadModel">
       <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
       <div class="total-holder">
         <div class="total-title">

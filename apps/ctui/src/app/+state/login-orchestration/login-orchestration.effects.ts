@@ -1,15 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, mergeMap, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
-
+import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as OrchestrationActions from '../orchestration.actions';
 import { GetSession, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
-import { AssembliesActions as AssembliesActionsOld } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssembliesActions } from '@hcworkspace/shared/estimating/custom-assemblies-new/data-access';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { CustomerActions, CustomerFacade, LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
+import { CustomerActions, CustomerFacade, LicenseActions } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { APPLICATION_SPECIFIC_FEATURE_FLAGS } from '../../util/constants';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -17,15 +18,14 @@ export class LoginOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
-  ) {}
+    private customerFacade: CustomerFacade
+  ) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate(['assemblies']))
+        tap(() => this.router.navigate([ROUTE_PATHS.ASSEMBLIES]))
       ),
     { dispatch: false }
   );
@@ -47,13 +47,13 @@ export class LoginOrchestrationEffects {
   loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActions.loadInitialFeatureFlags())
+      map(() => FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }))
     )
   );
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
+      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
       map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
@@ -74,29 +74,22 @@ export class LoginOrchestrationEffects {
         ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
       ),
       mergeMap((action) => [
-        LicenseActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
-        AssembliesActionsOld.createFolderStructure(),
+        FeatureFlagsActions.loadFeatureFlagsByGroup({ region: action.applicationSettings.region, applicationSpecificFeatureFlags: APPLICATION_SPECIFIC_FEATURE_FLAGS }),
+        OrchestrationActions.navigateToHome(),
       ])
     )
   );
 
-  // TODO - to be removed when isTrimbleCreatorReplacementActive is deleted
-  navigateToHome$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AssembliesActionsOld.createFolderStructureSuccess),
-        tap(() => { 
-          this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe((data) => {
-            if (!data.CT_TrimbleCreatorReplacement) {
-              this.router.navigate(['assemblies']) 
-            } else {
-              this.router.navigate(['assemblies-new'])
-            }
-          });          
-        })
-      ),
-    { dispatch: false }
-  );
+    navigateToHome$ = createEffect(
+      () =>
+        this.actions$.pipe(
+          ofType(OrchestrationActions.navigateToHome),
+          tap(() => {
+            this.router.navigate([ROUTE_PATHS.ASSEMBLIES])
+          })
+        ),
+      { dispatch: false }
+    );
 
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(

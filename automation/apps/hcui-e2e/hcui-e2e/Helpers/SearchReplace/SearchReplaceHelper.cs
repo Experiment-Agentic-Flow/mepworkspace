@@ -21,6 +21,8 @@ namespace hcui_e2e.Helpers.SearchReplace
     private Spinners _spinner;
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
+    private int Index = 0;
+    private int[] xyCoords = { 500, 0, 0, 0 };
 
     public SearchReplaceHelper(SearchAndReplacePage searchAndReplacePage, Spinners spinners, WaitHelper waitHelper, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage, Spinners spinner, AssertHelper.AssertHelper assertHelper, ProjectHelper projectHelper)
     {
@@ -37,10 +39,10 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void FirstCommonStepsBeforeReplace(string contentSource)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickLibraryLink();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff/audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickContentSourcesDropdownArrow();
       _searchAndReplacePage.SelectContentSource(contentSource);
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
@@ -128,7 +130,7 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void SearchAndSelectFavoriteItem(int index)
     {
-      _waitHelper.WaitUntilUrlContains("audit-trail");
+      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickFavoritesLink();
       _searchAndReplacePage.ClickItemListName(index);
       _searchAndReplacePage.ClickFirstDataRow();
@@ -159,6 +161,8 @@ namespace hcui_e2e.Helpers.SearchReplace
       for (int index = 0; index < estimateLineItemDataList.Count; index++)
       {
         _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemDataList[index], index);
+        _auditTrailPage.ClickScrollBar(Index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
       _projectHelper.DeleteAllProjects();
     }

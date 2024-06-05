@@ -6,15 +6,33 @@ import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/doma
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import {
-  selectCategories, selectFittings, selectSystemInfo, selectDockableCircuitList, selectDockablePanelList, selectDockableProjectList,
-  selectHangerNeeded, selectIsClearance, selectSystemType, selectDockableWireSpecList
+  selectCategories,
+  selectFittings,
+  selectSystemInfo,
+  selectDockableCircuitList,
+  selectDockablePanelList,
+  selectDockableProjectList,
+  selectHangerNeeded,
+  selectIsClearance,
+  selectSystemType,
+  selectDockableWireSpecList,
 } from '../tool-belt.selector';
 import { Observable } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
-  InitializePanelList, getCategoryListAction, getDockableCircuitList, getFittingsListAction, checkPanelSystem, initializeProjectList, initializeWireFillList,
-  sendPopupRoutingAction, updateIsClearance, updateIsHangerNeeded, InitializeSystemInfo, GetConfigurationLocation
+  InitializePanelList,
+  getCategoryListAction,
+  getDockableCircuitList,
+  getFittingsListAction,
+  checkPanelSystem,
+  initializeProjectList,
+  initializeWireFillList,
+  sendPopupRoutingAction,
+  updateIsClearance,
+  updateIsHangerNeeded,
+  InitializeSystemInfo,
+  GetConfigurationLocation,
 } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -28,6 +46,7 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';
+import { PastedItemsInfo } from '../../models/pasted-items-info';
 
 @Injectable({ providedIn: 'root' })
 export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
@@ -54,11 +73,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.store.select(selectDockableProjectList);
   }
 
-  public getLocalStorage(key: string) {
+  public getLocalStorage(key: string): any {
     return this.localStorageService.getStorage(key);
   }
 
-  public getProjectList() {
+  public getProjectList(): void {
     this.store.dispatch(initializeProjectList());
   }
 
@@ -110,11 +129,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, value: any) {
+  public notifyGetFittingsListAction(system: string, value: any): void {
     this.store.dispatch(getFittingsListAction({ systemName: system, category: value }));
   }
 
-  public notifyGetCategoryListAction(systemName: string) {
+  public notifyGetCategoryListAction(systemName: string): void {
     this.store.dispatch(getCategoryListAction({ systemName: systemName }));
   }
 
@@ -122,11 +141,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.store.select(selectCategories);
   }
 
-  public updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 
-  public sendPopupRoutingAction(route: string, width: number, height: number) {
+  public sendPopupRoutingAction(route: string, width: number, height: number): void {
     this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
   }
 
@@ -139,7 +158,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     systemList$.subscribe((data) => {
       const state = this.stateManager.getDockedModeState();
       state.systemList = data;
-      this.stateManager.setDockedState(state);
     });
     return systemList$;
   }
@@ -163,7 +181,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
-  public updateSystemList() {
+  public updateSystemList(): void {
     this.store.dispatch(InitializeSystemInfo());
   }
 
@@ -172,5 +190,13 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
       panelData,
       isWireFillSpec,
     ]);
+  }
+
+  public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+  }
+
+  public checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[] {
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
   }
 }

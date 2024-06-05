@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
+import { IFamilyInformationItem } from "../components/add-family-information/add-family-information-types";
 
 export class InputData {
     itemType: string;
@@ -11,16 +11,20 @@ export class InputData {
     systemName: string;
     itemPath: string;
     length: string;
+    fittingType: string;
+    offSetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
-    constructor(item: Item) {
+    constructor(item: IFamilyInformationItem) {
         this.itemType = item.itemType;
         this.shape = item.shape;
         this.isHanger = item.isHanger;
         this.systemName = item.systemName;
         this.itemPath = item.itemPath;
         this.length = item.length;
+        this.fittingType = item.fittingType;
+        this.offSetType = item.offSetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -32,12 +36,11 @@ export enum AddFamilyInformationTypeDialog {
     CableTrayDialog = 1,
     FieldFabDialog = 2,
     UserCustomContentDialog = 3,
-    AddHandAndMachineBendFamilyInformationDialog = 4,
-    KickAddHandAndMachineBendFamilyInformationDialog = 5,
-    AddJunctionBoxFamilyInformationDialog = 6,
-    AddDeviceEquipmentFamilyInformationDialog = 7,
-    CableTrayHangerSpecificationDialog = 8,
-    ConduitHangerSpecificationDialog = 9
+    HandAndMachineBendFamilyInformationDialog = 4,
+    KickHandAndMachineBendFamilyInformationDialog = 5,
+    JunctionBoxFamilyInformationDialog = 6,
+    DeviceEquipmentFamilyInformationDialog = 7,
+    HangerSpecificationDialog = 8
 
 }
 
@@ -61,6 +64,16 @@ export interface AddFamilyInformationData
     LineWeight: string;
     LinePattern: string;
     Length: string;
+    CsvName: string;
+    CenterRadius: string;
+    Diameter: string;
+    Height: string;
+    Width: string;
+    Material: string;
+    PanelCircuitChecked: boolean;
+    IsEquipment: boolean;
+    JBoxType: string;
+    Manufacturer: string;
 }
 
 export interface ServiceType {
@@ -75,12 +88,13 @@ export enum AddFamilyInformationReturnCodes {
     IdError = 3,
     NameAlreadyExistsInSystem = 4,
     NameAlreadyExistsInRevit = 5,
-    FamilyAlreadyAddedInSystem = 6
+    FamilyAlreadyAddedInSystem = 6,
+    UpdateFamilies = 7
 
 }
 
 //Conectors data structure
-export class connectorDescription{
+export interface connectorDescription{
     connector: string;
     connectsTo: string;
     notation: number;

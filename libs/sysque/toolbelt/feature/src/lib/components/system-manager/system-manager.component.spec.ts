@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SystemManagerComponent } from './system-manager.component';
 import { SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { of } from 'rxjs';
@@ -17,6 +17,10 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { ReorderEvent } from 'devextreme/ui/sortable';
+import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -33,9 +37,11 @@ describe('SystemManagerComponent', () => {
       updateLocalStorage: jest.fn(),
       onSystemManagerItemClick: jest.fn(),
       getState: jest.fn(),
+      saveReorderedSystems: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
     };
 
     TestBed.configureTestingModule({
+      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
       declarations: [SystemManagerComponent],
       providers: [{ provide: SYSTEM_MANAGER_FACADE_TOKEN, useValue: systemManagerFacade }],
     }).compileComponents();
@@ -76,38 +82,56 @@ describe('SystemManagerComponent', () => {
       new SystemManagerRowVm('System2', 'Shape2'),
       new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
     ];
-    component.handleItemClick({ itemData: { name: 'All Systems' } });
+    component.handleItemClick({ itemData: { name: GlobalConstants.AllSystemKey } });
 
-    expect(component.title).toBe('All Systems');
+    expect(component.title).toBe(GlobalConstants.AllSystemKey);
     expect(component.specificItems).toBe(false);
+    expect(component.selectedItem).toBe(GlobalConstants.AllSystemKey);
   });
 
   it('should set title to item name and specificItems to true when item name is not "All Systems"', () => {
+    const system: SystemManagerRowVm = {
+      label: 'System1',
+      order: 'System1',
+      switchValue: true,
+      index: '1',
+      shape: 'Shape1',
+      selected: false,
+    };
     component.visibleInvisibleSystems = [
-      new SystemManagerRowVm('System1', 'Shape1'),
+      new SystemManagerRowVm('System1', 'Shape1', false, 'System1', '1'),
       new SystemManagerRowVm('System2', 'Shape2'),
       new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
     ];
+    component.visibleInvisibleSystems[0].switchValue = false;
+    component.systemsSwitched = ['System1'];
     component.handleItemClick({ itemData: { name: 'Shape1' } });
 
     expect(component.title).toBe('Shape1');
     expect(component.specificItems).toBe(true);
-    expect(component.specificMenuSystems).toEqual([new SystemManagerRowVm('System1', 'Shape1')]);
+    expect(component.specificMenuSystems).toEqual([system]);
+    expect(component.selectedItem).toBe('Shape1');
   });
 
   it('should include systems with shape in ContainmentTypes when item name is "Containment"', () => {
+    const system: SystemManagerRowVm = {
+      label: 'System3',
+      order: 'System3',
+      switchValue: false,
+      index: '1',
+      shape: ContainmentTypes.LadderCableTray,
+      selected: false,
+    };
     component.visibleInvisibleSystems = [
       new SystemManagerRowVm('System1', 'Shape1'),
       new SystemManagerRowVm('System2', 'Shape2'),
-      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
+      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray, false, 'System3', '1'),
     ];
     component.handleItemClick({ itemData: { name: 'Containment' } });
 
     expect(component.title).toBe('Containment');
     expect(component.specificItems).toBe(true);
-    expect(component.specificMenuSystems).toEqual([
-      new SystemManagerRowVm('System3', ContainmentTypes.LadderCableTray),
-    ]);
+    expect(component.specificMenuSystems).toEqual([system]);
   });
 
   it('should set specificMenuSystems to empty array when no systems have matching shape', () => {
@@ -120,6 +144,7 @@ describe('SystemManagerComponent', () => {
 
     expect(component.specificItems).toBe(true);
     expect(component.specificMenuSystems).toEqual([]);
+    expect(component.selectedItem).toBe('test');
   });
 
   it('should add "All Systems" to menuItems', () => {
@@ -166,33 +191,93 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should add systemChecked to systemsChecked array when onRowCheckedChange is called', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'Test System',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: false,
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
     const label = 'Test System';
+
     component.onRowCheckedChange({ label, detail: true });
+
     expect(component.systemsChecked).toContain(label);
+    expect(component.specificMenuSystems[0].selected).toBeTruthy();
   });
 
   it('should remove label from systemsChecked array when onRowCheckedChange is called with detail as false', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'Test Label',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: true,
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
     const label = 'Test Label';
     component.systemsChecked = [label];
+
     component.onRowCheckedChange({ label, detail: false });
+
     expect(component.systemsChecked).not.toContain(label);
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
   it('should set exportButtonClicked to true and return when it is initially false', () => {
     const spy = jest.spyOn(systemManagerFacade, 'onExportClick');
     component.exportButtonClicked = false;
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: true,
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
     component.onExportClick();
+
     expect(component.exportButtonClicked).toBe(true);
     expect(spy).not.toHaveBeenCalled();
+    expect(component.specificMenuSystems[0].selected).toBeFalsy();
   });
 
   it('should call onExportClick on the facade when exportButtonClicked is true', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: true,
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
     const spy = jest
       .spyOn(systemManagerFacade, 'onExportClick')
       .mockReturnValue(of(SystemManagerExportReturnCodes.Success));
     component.exportButtonClicked = true;
+
     component.onExportClick();
+
     expect(spy).toHaveBeenCalled();
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
   it('should call showAlert with success message when export is successful', () => {
@@ -214,8 +299,23 @@ describe('SystemManagerComponent', () => {
   });
 
   it('should set exportButtonClicked to false when onCancelRequestClick is called', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: true,
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
     component.onCancelRequestClick();
+
     expect(component.exportButtonClicked).toBe(false);
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
   it('should set isChecked to true when onCheckboxChange is called with event.target.checked as true', () => {
@@ -238,16 +338,22 @@ describe('SystemManagerComponent', () => {
     expect(component.warningMessage).toBe('');
   });
 
-  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', () => {
+  it('should call onWindowResize on the facade with alertHeight and set height, warningMessage, and alertType when showAlert is called', fakeAsync(() => {
     const spy = jest.spyOn(systemManagerFacade, 'onWindowResize');
     const message = 'Test Message';
     const alertType = 'Test Alert Type';
     component.alertHeight = 200;
+
     component.showAlert(message, alertType);
-    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+
     expect(component.warningMessage).toBe(message);
+
+    tick(5000);
+
+    expect(spy).toHaveBeenCalledWith(component.alertHeight);
+    expect(component.warningMessage).toBe('');
     expect(component.alertType).toBe(alertType);
-  });
+  }));
 
   it('should return add button object with the correct properties', () => {
     component.data = new SystemManagerInfo();
@@ -289,7 +395,7 @@ describe('SystemManagerComponent', () => {
     const button = component.importSystemsButtonValues;
 
     expect(button.name).toBe(component.data.importButton);
-    expect(button.width).toBe('100%');
+    expect(button.width).toBe('25%');
     expect(button.imageSrc).toBe('assets/img/import_system_icon.png');
     expect(typeof button.click).toBe('function');
   });
@@ -412,11 +518,15 @@ describe('SystemManagerComponent', () => {
     };
     rowTemplates.reset([rowTemplate1, rowTemplate2]);
     component.rowTemplates = rowTemplates;
+    component.visibleInvisibleSystems = [
+      { label: 'label1', order: '1', switchValue: false, index: '1', shape: 'Shape1', selected: false },
+    ];
 
     component.handleContextMenuVisibility('label1');
 
     expect(rowTemplate1.contextMenu.hideContextMenu).not.toHaveBeenCalled();
     expect(rowTemplate2.contextMenu.hideContextMenu).toHaveBeenCalled();
+    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
   });
 
   it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
@@ -431,10 +541,13 @@ describe('SystemManagerComponent', () => {
 
     component.deleteSystemLogic(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
@@ -455,10 +568,13 @@ describe('SystemManagerComponent', () => {
 
     component.renameSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
@@ -508,10 +624,13 @@ describe('SystemManagerComponent', () => {
 
     component.duplicateSystem(item);
 
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.DOCKED_SYSTEM_STATE, state);
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      state
+    );
     expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
       GlobalConstants.SCOPE,
-      GlobalConstants.DOCKED_SYSTEM_STATE
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
     );
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
@@ -568,5 +687,513 @@ describe('SystemManagerComponent', () => {
     expect(component.specificMenuSystems.length).toEqual(2);
     expect(component.specificMenuSystems[0].label).toEqual(systems[0].name);
     expect(component.specificMenuSystems[1].label).toEqual(systems[1].name);
+  });
+
+  it('should discard changes for systems list', () => {
+    const systems: SystemInfo[] = [
+      {
+        name: 'system 1',
+        unitType: '',
+        id: '10',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'system 2',
+        unitType: '',
+        id: '20',
+        inVisibility: 'true',
+        systemShape: 'Conduit',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+        selected: true,
+      },
+      {
+        label: 'system 2',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+        selected: false,
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(systems));
+
+    component.onDiscardChangesClick();
+
+    expect(component.visibleInvisibleSystems[0].order).toEqual('10');
+    expect(component.visibleInvisibleSystems[1].order).toEqual('20');
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+  });
+
+  it('should return saveReorderedSystems Success ', () => {
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+        selected: true,
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Success);
+    jest.spyOn(component, 'showAlert');
+
+    component.onSaveChangesClick();
+
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+  });
+
+  it('should return saveReorderedSystems Failed ', () => {
+    component.visibleInvisibleSystems = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '',
+        shape: 'Conduit',
+      },
+    ];
+    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Failed);
+    jest.spyOn(component, 'showAlert');
+
+    component.onSaveChangesClick();
+
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingFailed, AlertType.Warning);
+  });
+
+  it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.visibleInvisibleSystems = systems;
+    const eventMock: ReorderEvent = {
+      fromIndex: 0,
+      toIndex: 2,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false,
+    };
+
+    component.reorderLogic(eventMock);
+
+    expect(component.visibleInvisibleSystems[0].label).toEqual('system 2');
+    expect(component.visibleInvisibleSystems[1].label).toEqual('system 3');
+    expect(component.visibleInvisibleSystems[2].label).toEqual('system 1');
+  });
+
+  it('should call dragAndDropFromBottomToTop when startIndex is greater than endIndex', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.visibleInvisibleSystems = systems;
+    const eventMock: ReorderEvent = {
+      fromIndex: 2,
+      toIndex: 0,
+      component: undefined,
+      element: undefined,
+      itemElement: undefined,
+      fromComponent: undefined,
+      toComponent: undefined,
+      dropInsideItem: false,
+    };
+
+    component.reorderLogic(eventMock);
+
+    expect(component.visibleInvisibleSystems[0].label).toEqual('system 3');
+    expect(component.visibleInvisibleSystems[1].label).toEqual('system 1');
+    expect(component.visibleInvisibleSystems[2].label).toEqual('system 2');
+  });
+
+  it('should return true if the order is in the last 3 elements in visibleInvisibleSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    expect(component.isInLastThreeElements('3')).toBeTruthy();
+  });
+
+  it('should return false if the order is not the last element in visibleInvisibleSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 4',
+        order: '4',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    expect(component.isInLastThreeElements('1')).toBeFalsy();
+  });
+
+  it('should return true if the order is the last element in specificMenuSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    expect(component.isInLastThreeElements('3')).toBeTruthy();
+  });
+
+  it('should return false if the order is not the last element in specificMenuSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 3',
+        order: '3',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+      {
+        label: 'system 4',
+        order: '4',
+        switchValue: false,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    expect(component.isInLastThreeElements('1')).toBeFalsy();
+  });
+
+  it('should toggle selected system in visibleInvisibleSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: false,
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+        selected: false,
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    component.toggleSelected('1');
+
+    expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
+    expect(component.visibleInvisibleSystems[1].selected).toBeTruthy();
+  });
+
+  it('should toggle selected system in specificMenuSystems', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'system 1',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+        selected: false,
+      },
+      {
+        label: 'system 2',
+        order: '2',
+        switchValue: false,
+        index: '1',
+        shape: 'Conduit',
+        selected: false,
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    component.toggleSelected('1');
+
+    expect(component.specificMenuSystems[0].selected).toBeFalsy();
+    expect(component.specificMenuSystems[1].selected).toBeTruthy();
+  });
+
+  it('should set selected and switchValue properties of system in visibleInvisibleSystems to true', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: false,
+        index: '0',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    component.onSwitchChange('test');
+
+    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].switchValue).toBeTruthy();
+    expect(component.systemsSwitched).toContain('test');
+  });
+
+  it('should remove system from systemsSwitched list', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '0',
+        shape: 'Conduit',
+      },
+    ];
+    component.systemsSwitched = ['test'];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    component.onSwitchChange('test');
+
+    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+    expect(component.visibleInvisibleSystems[0].switchValue).toBeFalsy();
+    expect(component.systemsSwitched).not.toContain('test');
+  });
+
+  it('should set selected and switchValue properties of system in specificMenuSystems to false', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '0',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    component.onSwitchChange('test');
+
+    expect(component.specificMenuSystems[0].selected).toBeTruthy();
+    expect(component.specificMenuSystems[0].switchValue).toBeFalsy();
+  });
+
+  it('should return "banded-background-selected" when position is odd and row is selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    const result = component.getRowClass({ index: '1', selected: true });
+
+    expect(result).toBe('banded-background-selected');
+  });
+
+  it('should return "banded-background-unselected" when position is odd and row is not selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = true;
+    component.visibleInvisibleSystems = systems;
+
+    const result = component.getRowClass({ index: '1', selected: false });
+
+    expect(result).toBe('banded-background-unselected');
+  });
+
+  it('should return "unbanded-background-selected" when position is even and row is selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    const result = component.getRowClass({ index: '2', selected: true });
+
+    expect(result).toBe('unbanded-background-selected');
+  });
+
+  it('should return "unbanded-background-unselected" when position is even and row is not selected', () => {
+    const systems: SystemManagerRowVm[] = [
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '1',
+        shape: 'Conduit',
+      },
+      {
+        label: 'test',
+        order: '1',
+        switchValue: true,
+        index: '2',
+        shape: 'Conduit',
+      },
+    ];
+    component.allSystemsSelected = false;
+    component.specificMenuSystems = systems;
+
+    const result = component.getRowClass({ index: '2', selected: false });
+
+    expect(result).toBe('unbanded-background-unselected');
   });
 });

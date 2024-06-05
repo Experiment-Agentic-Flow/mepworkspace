@@ -1,4 +1,5 @@
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
@@ -9,10 +10,10 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract accessToken$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
-  abstract featureFlags$: Observable<any>;
+  abstract featureFlags$: Observable<FeatureToggleData>;
   abstract selectedEstimateLoaded$: Observable<boolean>;
+  abstract featureBatchDrawingVersioning$: Observable<boolean>;
   abstract selectedEstimate$: Observable<Estimate>;
-  abstract isSelectedEstimateImperial$: Observable<boolean>;
   abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   abstract selectedPhysicalDrawingId$: Observable<string>;
@@ -29,7 +30,7 @@ export abstract class StateService {
   abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
   abstract saveEstimate(estimate);
-  abstract loadEstimate(id: string);
+  abstract selectEstimate(id: string);
   abstract selectPhysicalDrawing(drawingId: string);
   abstract getProject(projectId: string);
   abstract getFilesAndFolders();
