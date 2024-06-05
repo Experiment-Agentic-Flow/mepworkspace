@@ -426,7 +426,6 @@ export class ConduitFamilyInformation implements OnInit {
   }
   // #region Line Graphics
   public openLineGraphicsDialog(): void {
-    console.log('Opening line graphics dialog');
     const patterns = ['Solid', 'Dashed', 'Dotted'];
     this.lineGraphicsDialogConfig = {
       color: '#ff6600',
@@ -441,7 +440,6 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public applyChanges(): void {
-    console.log('Applied changes:', this.lineGraphicsDialogConfig);
     this.closeLineGraphicsDialog();
   }
 
