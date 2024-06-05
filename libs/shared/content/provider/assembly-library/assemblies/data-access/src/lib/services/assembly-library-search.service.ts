@@ -199,7 +199,9 @@ export class AssemblyLibrarySearchService {
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
-      lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
+      if (this.featureAssemblyItemsEnhancements) {
+        lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
+      }
       return lengthCountAssemblyComponent;
     });
   }
@@ -220,11 +222,11 @@ export class AssemblyLibrarySearchService {
 
   convertContentListItemToAssemblyComponent(contentListItem: ContentListItem, item: LengthCountAssemblyComponent): LengthCountAssemblyComponent {
     return {
-      ...item, 
+      ...item,
       sourceId: item.sourceId,
       componentId: item.sourceId,
-      calculationType: item.calculationType, 
-      frequency:item.frequency, 
+      calculationType: item.calculationType,
+      frequency: item.frequency,
       quantity: item.quantity,
       //TODO: this will be used for get correct calculation type after the support for length/count will be enable 
       //contentListItem.itemProps.measureType.toLowerCase() === ItemMeasureType.Count.toLowerCase() ? ItemMeasureType.Count : ItemMeasureType.Length,
@@ -235,16 +237,16 @@ export class AssemblyLibrarySearchService {
       manufacturerName: contentListItem.itemProps.manufacturer,
       material: contentListItem.itemProps.material,
       pricing:
-      <any>{
-        list: Number(contentListItem.itemProps.unitPrice),
-        uomQuantity: contentListItem.itemProps.priceQuantity,
-      },
+        <any>{
+          list: Number(contentListItem.itemProps.unitPrice),
+          uomQuantity: contentListItem.itemProps.priceQuantity,
+        },
       labor:
-      <any>{
-        value: contentListItem.itemProps.laborHours,
-        uomQuantity: contentListItem.itemProps.laborQuantity,
-        laborValues: contentListItem.itemProps.laborValues,
-      },
+        <any>{
+          value: contentListItem.itemProps.laborHours,
+          uomQuantity: contentListItem.itemProps.laborQuantity,
+          laborValues: contentListItem.itemProps.laborValues,
+        },
       catalog: this.ITEM_LIBRARY_PROVIDER_KEY,
     }
   }

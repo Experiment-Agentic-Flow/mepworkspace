@@ -19,6 +19,7 @@ import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-conte
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
+  let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -39,8 +40,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
+
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      featureAssemblyItemsEnhancements$: featureAssemblyItemsEnhancemfent$.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -268,7 +272,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: "ItemLibrary",
+            catalog: "AssemblyLibrary",
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -286,7 +290,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
     ["ItemLibrary", "TopazComponent", "DummyCatalog"].forEach(catalog => it('should map the details of the selected length and count assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-
+      featureAssemblyItemsEnhancemfent$.next(true);
       const assemblyDetails: any = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',

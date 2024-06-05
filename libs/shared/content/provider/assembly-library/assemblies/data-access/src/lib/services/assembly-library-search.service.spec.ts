@@ -514,7 +514,6 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 1,
             frequency: 1,
-            catalog: 'TopazComponent',
             catalogNumber: 'SCH16B',
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
@@ -544,7 +543,6 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 2,
             frequency: 1,
-            catalog: 'TopazComponent',
             catalogNumber: 'B24-120-GLV',
             productName: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
             componentGroup: 'Hardware',
@@ -574,7 +572,6 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 3,
             frequency: 1,
-            catalog: 'TopazComponent',
             catalogNumber: '7410SD1',
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
@@ -604,7 +601,6 @@ describe('AssemblyLibrarySearchService', () => {
             calculationType: 'Count',
             quantity: 4,
             frequency: 1,
-            catalog: 'TopazComponent',
             catalogNumber: '7410SD1',
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
@@ -836,7 +832,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
-            catalog: "TopazComponent",
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -866,7 +861,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 2,
             frequency: 1,
             catalogNumber: 'B24-120-GLV',
-            catalog: "TopazComponent",
             productName: '1-5/8" W Channel Solid - Steel Pre-Galvanized 14 Gauge 10\' Lengths',
             componentGroup: 'Hardware',
             productLine: 'Pre-Galvanized Steel Strut & Fittings',
@@ -896,7 +890,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 3,
             frequency: 1,
             catalogNumber: '7410SD1',
-            catalog: "TopazComponent",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
             productLine: 'Plated Steel Anchors',
@@ -926,7 +919,6 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             catalogNumber: '7410SD1',
-            catalog: "TopazComponent",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             componentGroup: 'Hardware',
             productLine: 'Plated Steel Anchors',
@@ -1023,14 +1015,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
-            calculationType:"Count"
+            calculationType: "Count"
           },
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
-            calculationType:"Count"
+            calculationType: "Count"
           },
         ],
       } as LengthCountAssemblyDetail;
@@ -1078,13 +1070,13 @@ describe('AssemblyLibrarySearchService', () => {
             catalogNumber: undefined,
             manufacturerName: undefined,
             material: undefined,
-            productClass:undefined,
+            productClass: undefined,
             catalog: "ItemLibrary",
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             sourceId: '1',
             source: "contentlistmanager",
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues:undefined }
+            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
           },
         ],
       });
@@ -1228,14 +1220,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
-            calculationType:"Count"
+            calculationType: "Count"
           },
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
-            calculationType:"Count"
+            calculationType: "Count"
           },
         ],
       } as LengthCountAssemblyDetail;
