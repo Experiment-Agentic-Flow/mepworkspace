@@ -304,4 +304,42 @@ describe('AddressDetailsComponent', () => {
 
     expect(component.sameAddressIsCheck).toEqual(true);
   });
+
+  describe('Order RequiredByDate', () => {
+
+    beforeEach(async () => {
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(AddressDetailsComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      ordersFacade.order$ = of(mockOrder);
+
+      fixture.detectChanges();
+    });
+
+    [
+      {requiredDate: new Date('0001-01-01T00:00:00Z'), result: null},
+      {requiredDate: new Date(), result: new Date()}
+    ].forEach((data) => {
+      it(`should display ${data.result} for order requiredByDate field if it has the value ${data.requiredDate}`, () => {
+        mockOrder.requiredByDate = data.requiredDate;
+        orderBehaviorSubject$.next(mockOrder);
+
+        expect(component.order.requiredByDate).toEqual(data.result);
+      })
+    });
+
+    it('should validate required by date', () => {
+      component.isDraft = true;
+      const error = component.requiredDateValidator(component.requiredByDateControl);
+      expect(error).toEqual({required: true});
+    });
+
+    it('should validate minDateValidator', () => {
+      component.isDraft = true;
+      component.requiredByDateControl.patchValue(new Date('2000-01-01'));
+      const error = component.minDateValidator(component.requiredByDateControl);
+      expect(error).toEqual({futureDate: true});
+    });
+  });
 });
