@@ -401,6 +401,7 @@ describe('Estimates Reducer', () => {
         const result = reducer(state, EstimateActions.selectNextEstimate());
   
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
+        expect(result.selectedEstimate).toEqual(expectedNextEstimate);
       });
 
       it('should apply pending update to next estimate and insert subJob', () => {

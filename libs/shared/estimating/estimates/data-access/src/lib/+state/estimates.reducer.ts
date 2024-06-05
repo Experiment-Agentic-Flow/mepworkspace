@@ -125,7 +125,7 @@ const estimatesReducer = createReducer(
       loaded: true,
       selectedEstimateLoaded: true,
       nextEstimate: null,
-      selectedEstimate: state.nextEstimate,
+      selectedEstimate: estimate,
       selectedPhysicalDrawingId: null,
     };
   }),
