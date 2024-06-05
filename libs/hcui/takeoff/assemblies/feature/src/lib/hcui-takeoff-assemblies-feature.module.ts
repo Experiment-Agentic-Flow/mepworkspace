@@ -21,16 +21,6 @@ import { AssemblyItemSearchComponent } from './components/assembly-item-search/a
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
 
-export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
-  {
-    path: 'assemblytakeoff',
-    component: AssemblyTakeoffSearchComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-];
-
 @NgModule({
   imports: [
     CommonModule,
@@ -41,7 +31,6 @@ export const takeoffAssemblyTakeoffFeatureRoutes: Route[] = [
     HcuiTakeoffCoreFeatureModule,
     HcuiTakeoffAssembliesDataAccessModule,
     SharedEstimatingUserInterfaceContentModule,
-    RouterModule.forChild(takeoffAssemblyTakeoffFeatureRoutes),
     HcuiSharedLegacyUiModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSliderPanelModule,

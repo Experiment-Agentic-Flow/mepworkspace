@@ -8,7 +8,6 @@ import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/c
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { SysQueSharedUiModule } from '../../../../../../../shared/ui/src/lib/sysque-shared-ui.module';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
@@ -19,7 +18,6 @@ describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
   const mockConfigurationLocationFacade = {
-    showWindow: jest.fn(),
     folderSelection: jest.fn(),
     setFolderPath: jest.fn(),
     getFolderPath: jest.fn(),
@@ -33,7 +31,7 @@ describe('ConfigurationLocationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
-      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule, SysQueSharedUiModule],
+      imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
       ]
@@ -56,12 +54,6 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should call showWindow method of toolbeltFacade on initialization', () => {
-    const spy = jest.spyOn(mockConfigurationLocationFacade, 'showWindow');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should get folder path from configurationLocationFacade on initialization', () => {

@@ -8,7 +8,7 @@ import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, of } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 
@@ -23,7 +23,6 @@ export class SharedDrawingsStateService extends StateService {
   featureFlags$: Observable<any>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   isMetric$: Observable<boolean>;
@@ -31,6 +30,7 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
+  featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -50,7 +50,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
@@ -81,8 +80,8 @@ export class SharedDrawingsStateService extends StateService {
     this.estimatesFacade.editEstimate(estimate);
   }
 
-  loadEstimate(id: string) {
-    this.estimatesFacade.loadEstimate(id);
+  selectEstimate(id: string) {
+    this.estimatesFacade.selectEstimate(id);
   }
 
   selectPhysicalDrawing(drawingId: string) {

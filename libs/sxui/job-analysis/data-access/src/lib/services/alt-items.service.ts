@@ -48,9 +48,16 @@ export class AltItemsService {
   };
 
   getRandomInt = (min: number, max: number) => {
-    min = Math.ceil(min);
-    max = Math.floor(max);
-    return Math.floor(Math.random() * (max - min) + min); // The maximum is exclusive and the minimum is inclusive
+    const minCeil = Math.ceil(min);
+    const maxFloor = Math.floor(max);
+    const range = maxFloor - minCeil;
+
+    const randomBuffer = new Uint32Array(1);
+    crypto.getRandomValues(randomBuffer);
+
+    const randomFraction = randomBuffer[0] / (Math.pow(2, 32) - 1); // Converts the value to a number between 1 and 0
+
+    return Math.floor(randomFraction * range + minCeil); // The maximum is exclusive and the minimum is inclusive
   };
 
   getDrillDownFilterData() {

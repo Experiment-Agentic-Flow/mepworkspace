@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -15,13 +15,14 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
+  columnOptions$ = this.store.select(ModelsQuery.getColumnOptions);
   constructor(private store: Store<any>) {}
 
   loadModels(psetParams: PsetParams) {
     this.store.dispatch(ModelsActions.loadModels({ psetParams }));
   }
 
-  addModel(model: Model3D) {
+  addModel(model: AddModelDetails) {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
@@ -39,5 +40,9 @@ export class ModelsFacade {
 
   deleteModel(model: Model3D) {
     this.store.dispatch(ModelsActions.deleteModel({ model }));
+  }
+
+  loadModelProperties(modelId: string) {
+    this.store.dispatch(ModelsActions.loadModelProperties({ modelId }));
   }
 }

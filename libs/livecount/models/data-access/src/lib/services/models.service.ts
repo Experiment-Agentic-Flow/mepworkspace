@@ -1,6 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  ColumnOptions,
+  Model3D,
+  add3DModelTakeoffItemsInput,
+} from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
@@ -14,15 +19,19 @@ import {
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
 import { switchMap } from 'rxjs/operators';
-import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens'
-import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens'
+import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
+import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ModelsService {
-  constructor(@Inject(Models3DConfig) private models3DConfig: Models3DConfig, private httpClient: HttpClient,@Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,
-  @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string) {}
+  constructor(
+    @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
+    private httpClient: HttpClient,
+    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
+    @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string
+  ) {}
 
   loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
     return this.httpClient.get<ListPSetsResponse>(
@@ -44,7 +53,7 @@ export class ModelsService {
     );
   }
 
-  addOrUpdateModel(model3D: Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
+  addOrUpdateModel(model3D: AddModelDetails | Model3D): Observable<TC.ServiceResponse<PSetResponse>> {
     return this.httpClient.patch<TC.ServiceResponse<PSetResponse>>(
       `${this.models3DConfig.psetsURI}psets/${model3D.id}/${model3D.projectId}/${model3D.estimateId}`,
       this.psetToCreate(model3D)
@@ -57,17 +66,19 @@ export class ModelsService {
     );
   }
 
-  add3DModelTakeoffItems(model3D: Model3D): Observable<boolean> {
+  add3DModelTakeoffItems(model3D: AddModelDetails): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.model3DquantityTakeoffBaseURI}/Connect3DModel`,
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
   }
 
-  loadModelsProperties(connectFileId: string): Observable<any> {
-    return this.httpClient.get<any>(
-      `${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`
-    );
+  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
+    return this.httpClient.get<ColumnOptions>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
+  }
+
+  loadModelProperties(connectFileId: string): Observable<any> {
+    return this.httpClient.get<any>(`${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`);
   }
 
   private psetLibrary(id: string, accountId: string): CreateLibraryRequest {
@@ -136,7 +147,7 @@ export class ModelsService {
     return payload;
   }
 
-  private psetToCreate(model3D: Model3D): PSetRequest {
+  private psetToCreate(model3D: AddModelDetails | Model3D): PSetRequest {
     let modelToAdd: PSetRequest = {};
     modelToAdd.props = {
       id: model3D.id,
@@ -165,13 +176,15 @@ export class ModelsService {
       .toPromise();
   }
 
-  private add3DModelTakeoffItemsInput(model3D: Model3D): add3DModelTakeoffItemsInput {
+  private add3DModelTakeoffItemsInput(model3D: AddModelDetails): add3DModelTakeoffItemsInput {
     let model3DInput: add3DModelTakeoffItemsInput = {
       instanceId: model3D.id,
       referenceId: model3D.connectFileId,
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
       fileName: model3D.name,
+      itemTypes: model3D.itemTypes,
+      modelProperties: model3D.modelProperties,
     };
     return model3DInput;
   }

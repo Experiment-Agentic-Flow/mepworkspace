@@ -2,15 +2,15 @@ using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.core.Values;
-using liveCount_e2e.TestData.DrawingData;
-using liveCount_e2e.TestData.DefaultDrawingScales;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 using liveCount_e2e.Helper;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
+using MEP.automation.graphicalTakeoff.Pages;
 
 namespace liveCount_e2e.Steps.DrawingsPageSteps
 {

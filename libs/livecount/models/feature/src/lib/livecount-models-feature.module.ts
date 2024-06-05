@@ -9,8 +9,10 @@ import { featureScopeFactory } from './transloco.scope';
 import { ThumbnailCellTemplateComponent } from './components/model-grid/template/thumbnail-cell-template/thumbnail-cell-template.component';
 import {
   DxFileUploaderModule,
+  DxListModule,
   DxPopupModule,
   DxScrollViewModule,
+  DxSelectBoxModule,
   DxTemplateModule,
   DxTreeViewModule,
 } from 'devextreme-angular';
@@ -19,6 +21,11 @@ import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/use
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/data-access';
+import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
+import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
+import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
+import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
+
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -36,9 +43,11 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     RouterModule.forChild(modelRoutes),
     DxTemplateModule,
     SharedUserInterfaceMepSpinnerModule,
-    LivecountModelsDataAccessModule
+    LivecountModelsDataAccessModule,
+    DxSelectBoxModule,
+    DxListModule,
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {

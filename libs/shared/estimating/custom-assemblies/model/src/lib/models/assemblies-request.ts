@@ -1,4 +1,4 @@
 export interface AssembliesRequest {
-  folderId: string;
+  listId: string;
   authorizationToken: string;
 }

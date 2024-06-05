@@ -5,38 +5,68 @@
         <table class="table table-striped fixed_header">
           <thead>
             <tr>
-              <th style="width: 90px">Push</th>
+              <th class="hover-text" style="width: 90px" *ngIf="isPushCheckBoxVisible">
+                <span> Push <span class="tooltip-text top">Parameter will push through run</span></span>
+              </th>
               <th style="width: 230px">Parameter</th>
               <th>Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item  of projectDataList">
-              <td class="icon-only">
+            <tr *ngFor="let projectParameter  of projectParameterList  let i = index">
+              <td class="icon-only" *ngIf="isPushCheckBoxVisible">
                 <modus-checkbox
                   class="modus-checkbox-r"
                   style="padding-top: 3px"
-                  (checkboxClick)="onValueChanged($event, item)"
-                  [checked]="item.isPushed"
+                  (checkboxClick)="onPushValueChanged($event, projectParameter)"
+                  [checked]="isPushValueChecked(projectParameter)"
+                  [disabled]="!isPushValueEnabled(projectParameter)"
                 ></modus-checkbox>
               </td>
               <td>
                 <dx-select-box
+                  id="target-param-{{ i }}"
                   class="chevrondownmed1"
-                  [dataSource]="item.params"
-                  [value]="item.value"
-                  (onValueChanged)="onProjectValueChanged($event)"
+                  [items]="revitDocParameterList"
+                  [value]="revitDocParameterList[getSelectedParameter(projectParameter)]"
+                  (onValueChanged)="onProjectParameterValueChanged($event, projectParameter, i)"
                   placeholder="Default"
+                  displayExpr="name"
+                  (onOpened)="onParameterDropDownOpened()"
                 >
                   <div *dxTemplate="let data of 'dropDownButton'">
                     <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
                   </div>
                 </dx-select-box>
-              </td>
 
+                <dx-tooltip
+                  *ngIf="projectParameter.name"
+                  target="#target-param-{{ i }}"
+                  position="top"
+                  showEvent="mouseenter"
+                  position="top"
+                  hideEvent="mouseleave"
+                  [hideOnOutsideClick]="false"
+                >
+                  <div>
+                    <span>{{projectParameter.isShared ==="True" ? "Shared Parameter" : "Project Parameter"}}</span
+                    ><br />
+                    <span>For Categories : <span>{{projectParameter.category}}</span> </span><br />
+                    <span>Group : <span>{{projectParameter.group}}</span> </span><br />
+                    <span>Type : <span>{{projectParameter.type}}</span> </span><br />
+                  </div>
+                </dx-tooltip>
+              </td>
               <td>
                 <div class="form-group">
-                  <input class="form-control" value="{{item.value}}" />
+                  <input
+                    class="form-control"
+                    [ngClass]="{
+                    'clickable': setClassForMultipleValueText(projectParameter)}"
+                    type="text"
+                    value="{{getParameterTextValue(projectParameter)}}"
+                    (keyup)="onParameterValueChange($event,i)"
+                  />
                 </div>
               </td>
 
@@ -52,10 +82,18 @@
                     <img alt="Delete" src="assets/img/Circle.png" />
                   </button>
                   <div style="width: 100px" class="dropdown-menu dropdown-menu-right">
-                    <button class="dropdown-item context-menu" href="#">
+                    <button
+                      class="dropdown-item context-menu"
+                      href="#"
+                      (click)="modifyProjectParameterSizesData(projectParameter)"
+                    >
                       <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="modify" /> Modify
                     </button>
-                    <button class="dropdown-item context-menu" href="#" (click)="deleteProjectData(item)">
+                    <button
+                      class="dropdown-item context-menu"
+                      href="#"
+                      (click)="deleteProjectParameter(projectParameter)"
+                    >
                       <img class="menu-radio-btn" src="assets/img/list-bulleted.png" alt="delete" /> Delete
                     </button>
                   </div>
@@ -68,7 +106,7 @@
       <div class="add-button-container">
         <sysque-text-button [button]="addRowButtonValues"></sysque-text-button>
         <div class="add-project-button-container">
-          <dx-button>
+          <dx-button (onClick)="addNewProjectParameter()">
             <img style="margin-right: 10px" src="assets/img/addCircle.png" alt="logo" />
             Add project Parameter
           </dx-button>
@@ -77,19 +115,18 @@
     </div>
   </div>
 
-  <div class="window-alert">
+  <div class="window-alert" *ngIf="warningMessage">
     <sysque-alert
       [alertType]="alertType"
       [message]="warningMessage"
       [isDissmisible]="true"
-      [alertName]="'Caution1'"
       [showAlertName]="true"
-      *ngIf="shouldShowAlert"
+      (closeButtonClicked)="onDismissClick()"
     ></sysque-alert>
   </div>
 
   <div class="bottom-container">
     <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
-    <dx-button id="apply-button" class="apply-button" text="Apply"></dx-button>
+    <dx-button id="apply-button" class="apply-button" text="Apply" (onClick)="saveData()"></dx-button>
   </div>
 </sysque-frame>

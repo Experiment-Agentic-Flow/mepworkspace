@@ -49,6 +49,13 @@ export enum Phase {
     Three = 4,
 }
 
+export enum CorePhase{
+    L1 = 0,
+    L2 = 1,
+    L3 = 2,
+    L123 = 3,
+}
+
 export const availableLanguages = ['en','nl'];
 
 export interface SelectionOptions<T>{
@@ -338,4 +345,86 @@ export interface EarthFaultDisconnectionTimeOptions {
     earthFaultDisconnectionLimitInfo: string | null;
 }
 
+export interface FilterOption<T> {
+    isSelected: boolean,
+    value: T,
+    displayValue: string
+}
+
+export interface FilterOptions<T> {
+    options: Array<FilterOption<T>>;
+}
+
 export const accessTokenConstant = 'accessToken';
+
+// The OCPD data.
+export interface Ocpd {
+    // The details of the protective device.
+    protectiveDevice: ProtectiveDevice | null;
+
+    // Specifies whether or not the OCPD is mandatory.
+    isOcpdMandatory: boolean;
+}
+
+// Data about a device.
+export interface ProtectiveDevice {
+    // Primary key for storing the model information, this key is used to distinguish the protective device in the project.
+    id: string;
+
+    // The type of the protective device.
+    protectiveDeviceType: ProtectiveDeviceType | null;
+
+    // Specifies if the protective device has auto rating or not.
+    isAutoRating: boolean;
+
+    // The rating of the protective device.
+    rating: number;
+
+    // Manufacturer.
+    manufacturer: string | null;
+
+    // Family.
+    family: string | null;
+
+    // Type.
+    type: string | null;
+
+    // Protection.
+    protection: string | null;
+}
+
+// The type of protective device.
+export interface ProtectiveDeviceType {
+    // The protective device key.
+    pdKey: PDKey | null;
+
+    // The circuit protection device type.
+    CircuitProtectionDeviceType: CircuitProtectionDeviceType | null;
+}
+
+// The protective device key.
+export interface PDKey {
+    // The manufacturer of the protective device.
+    manufacturer: string;
+
+    // The family of the protective device.
+    family: string;
+
+    // The type of the protective device.
+    type: string;
+
+    // The protection of the protective device.
+    protection: string;
+}
+
+// The circuit protection device type.
+export enum CircuitProtectionDeviceType {
+    // The overcurrent circuit protection device.
+    Ocpd,
+
+    // The add-on RCD protective device.
+    AddOnRcd,
+
+    // The add-on AFDD protective device.
+    AddOnAfdd,
+}

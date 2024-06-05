@@ -1,6 +1,12 @@
 import { AnnotationsConstants } from '../../../src/lib/config/annotation-constants';
 import FabricCanvasMock from './../mocks/fabric-canvas-mock.spec';
 
+describe('keep jest happy', () => {
+  it('it does not like spec files with no tests', () => {
+    expect(new AnnotationsHelper()).toBeDefined();
+  });
+});
+
 export default class AnnotationsHelper {
   static generateAnnotationObjects = {
     connectedLine: AnnotationsHelper.generateAnnotationObjects_connectedLine,

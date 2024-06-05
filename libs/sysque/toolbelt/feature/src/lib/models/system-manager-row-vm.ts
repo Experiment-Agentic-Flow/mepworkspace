@@ -8,6 +8,7 @@ export class SystemManagerRowVm {
   public label: string;
   public index: string;
   public shape: string;
+  public selected?: boolean;
 
   constructor(order: string, shape: string, switchValue: boolean = false, label: string = '', index: string = '') {
     this.order = order;

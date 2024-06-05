@@ -548,4 +548,145 @@ describe('WbsFacade', () => {
       })
     );
   });
+
+  describe('getCompanyCategoriesWithoutTier', () => {
+    it('should return the categories for a company with the industry and region info based on the companyIndustries', () => {
+      const wbs1Id = '1';
+      const wbs2Id = '2';
+      const wbs1Name = 'wbs1';
+      const wbs2Name = 'wbs2';
+      const expectedRegion = 'UK';
+      const expectedWbsReferenceTrees: WbsReferenceData[] = [
+        <any>{
+          treeId: wbs1Id,
+          treeName: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: Tier.Pro,
+        },
+        <any>{
+          treeId: wbs2Id,
+          treeName: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+          tier: Tier.Base,
+        },
+        <any>{
+          treeId: '3',
+          treeName: 'wbs1',
+          region: 'US',
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: Tier.Pro,
+        },
+        <any>{
+          treeId: '4',
+          treeName: 'wbs1',
+          region: 'CA',
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: Tier.Base,
+        },
+      ];
+
+      const expectedCustomerTrees: WbsTreeResponse[] = [
+        <any>{ id: wbs1Id, name: wbs1Name },
+        <any>{ id: wbs2Id, name: wbs2Name },
+        <any>{ id: '112', name: 'n12' },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === wbsQuery.getAllWbsReferenceData) {
+          return of(expectedWbsReferenceTrees);
+        }
+        if (selector === wbsQuery.getCustomerTrees) {
+          return of(expectedCustomerTrees);
+        }
+        return EMPTY;
+      });
+
+      const expectedCompanyCategories: WbsTreeResponse[] = [
+        <any>{
+          id: wbs1Id,
+          name: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+        },
+        <any>{
+          id: wbs2Id,
+          name: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+        },
+      ];
+      const subject = TestBed.inject(WbsFacade);
+      const emits = [];
+
+      subject.getCompanyCategoriesWithoutTier(expectedRegion, [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]).subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual(expectedCompanyCategories);
+    });
+
+    it('should return empty categories for a company with empty companyIndustries', () => {
+      const wbs1Id = '1';
+      const wbs2Id = '2';
+      const wbs1Name = 'wbs1';
+      const wbs2Name = 'wbs2';
+      const expectedRegion = 'UK';
+      const expectedWbsReferenceTrees: WbsReferenceData[] = [
+        <any>{
+          treeId: wbs1Id,
+          treeName: wbs1Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Mechanical,
+          tier: Tier.Base,
+        },
+        <any>{
+          treeId: wbs2Id,
+          treeName: wbs2Name,
+          region: expectedRegion,
+          industry: DiscriminatorIndustry.Electrical,
+          tier: Tier.Pro,
+        },
+      ];
+
+      const expectedCustomerTrees: WbsTreeResponse[] = [
+        <any>{ id: wbs1Id, name: wbs1Name },
+        <any>{ id: wbs2Id, name: wbs2Name },
+        <any>{ id: '112', name: 'n12' },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === wbsQuery.getAllWbsReferenceData) {
+          return of(expectedWbsReferenceTrees);
+        }
+        if (selector === wbsQuery.getCustomerTrees) {
+          return of(expectedCustomerTrees);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(WbsFacade);
+      const emits = [];
+
+      subject.getCompanyCategoriesWithoutTier(expectedRegion).subscribe((data) => emits.push(data));
+
+      expect(emits[0]).toEqual([]);
+    });
+  });
+
+  it('getRegionalWbsReferenceData should return WbsReferenceData list by region', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const treeName = 'Wbs test tree';
+    const region = 'UK';
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsByRegion) {
+        return of([<any>{ treeName: treeName, region: region }]);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getRegionalWbsReferenceData(region).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
+  });
 });

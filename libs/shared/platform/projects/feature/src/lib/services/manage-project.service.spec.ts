@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 
 import { ManageProjectService } from './manage-project.service';
 
@@ -60,7 +60,7 @@ describe('ManageProjectService', () => {
     const service = TestBed.inject(ManageProjectService);
 
     const project = service.getProjectFromForm('licenseId', <any>{
-      reset() {},
+      reset() { },
       value: {
         id: '123456',
         projectName: 'Test Project',
@@ -137,4 +137,55 @@ describe('ManageProjectService', () => {
       });
     });
   });
+  describe('projectNameValidator()', () => {
+    it('should return null when the control value does not contain invalid characters', () => {
+
+      const service = TestBed.inject(ManageProjectService);
+      service.createProjectForm();
+      service.projectForm.get('projectName').setValue('valid value');
+
+      const control = service.projectForm.get('projectName');
+      const errors = control.errors;
+
+      expect(errors).toBe(null);
+    });
+
+    [
+      { controlValue: "/" },
+      { controlValue: ":" },
+      { controlValue: "*" },
+      { controlValue: "?" },
+      { controlValue: "<" },
+      { controlValue: ">" },
+      { controlValue: "|" },
+      { controlValue: '"' },
+
+    ].forEach(({ controlValue }) => {
+      it(`should return an error object when the control value contains invalid characters like this ${controlValue}`, () => {
+        const service = TestBed.inject(ManageProjectService);
+        service.createProjectForm();
+        service.projectForm.get('projectName').setValue(controlValue);
+
+        const control = service.projectForm.get('projectName');
+
+        const errors = control.errors;
+
+        expect(errors).not.toBe(null);
+
+        expect(errors.invalidProjectName).toBeTruthy();
+
+      });
+    });
+  });
+  it('should have a projectNameValidator assigned to projectName', () => {
+    const service = TestBed.inject(ManageProjectService);
+    service.createProjectForm();
+    const control = service.projectForm.get('projectName');
+    control.setValue('Invalid/Project:Name*');
+
+    const errors = control.errors;
+
+    expect(errors.invalidProjectName).toBeTruthy();
+  });
+
 });

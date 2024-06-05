@@ -1,5 +1,5 @@
 import { Observable, throwError } from "rxjs";
-import { NumberOptions, Phase, SelectionOption, SystemEarthing } from './common.models';
+import { NumberOptions, Phase, SelectionOption, SystemEarthing, CorePhase } from './common.models';
 
 /**
  * Determines if the phase is of type three phase.
@@ -47,13 +47,13 @@ export const isNumberValid = (value: number, numberOptions: NumberOptions, ignor
     return false;
   }
 
-  if (ignoreDecimalPlaces) {
-    return true
-  }
-
   // Checks if the number must be an integer
   if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
     return false;
+  }
+
+  if (ignoreDecimalPlaces) {
+    return true
   }
 
   if (numberOptions.decimalPlaces !== undefined && countDecimals(value) > numberOptions.decimalPlaces) {
@@ -228,3 +228,24 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
 }
+
+/**
+ * Converts a CorePhase enum value to its corresponding string representation.
+ * @param phase The CorePhase enum value.
+ * @returns The string representation of the CorePhase.
+ */
+export const phaseToString = (phase: CorePhase): string => {
+  switch (phase) {
+    case CorePhase.L1:
+        return "L1";
+    case CorePhase.L2:
+        return "L2";
+    case CorePhase.L3:
+        return "L3";
+    case CorePhase.L123:
+        return "L123";
+    default:
+        return "L123";
+  }
+}
+

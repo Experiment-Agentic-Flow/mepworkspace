@@ -20,6 +20,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 
 @Injectable({ providedIn: 'root' })
 export class SystemManagerFacade implements ISystemManagerFacade {
@@ -59,6 +60,10 @@ export class SystemManagerFacade implements ISystemManagerFacade {
   }
 
   public getState(): SysqueElectricalState {
-    return this.localStorageService.getStorage(GlobalConstants.DOCKED_SYSTEM_STATE);
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+  }
+
+  public saveReorderedSystems(systems: SystemInfo[]): SystemOptionsReturnCodes{
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.SaveReorderedSystems, [systems]);
   }
 }

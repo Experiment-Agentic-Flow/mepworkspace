@@ -79,23 +79,8 @@ describe('ManageModePanelFrameFacade', () => {
     position: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    systemName: '',
-    isFromEdit: false,
-    isFromDuplicate: false,
-    electricalType: '',
-    isClearence: false,
-    partType: '',
-    isWall: false,
-    connectorCount: 0,
-    serviceTypeColor: '',
-    lineWeight: '',
-    linePattern: '',
-    length: '',
-    serviceTypes: [],
-    supportDiscipline: '',
-    parameters: undefined,
-    oldMaterial: '',
-    csvName: ''
+    centerRadius: '',
+    height: '',
   };
 
   beforeEach(() => {
@@ -130,7 +115,6 @@ describe('ManageModePanelFrameFacade', () => {
             resetFittingMode: jest.fn(),
             resetManageMode: jest.fn(),
             executePasteItemsAction: jest.fn(),
-            checkIfClearanceTypeMatchForBothSystems: jest.fn(),
             checkIfAlreadyExistsInDestination: jest.fn(),
             getReplaceItemsUpdate: jest.fn(),
             getLocalStorageUpdateForCopiedItems: jest.fn(),
@@ -407,23 +391,8 @@ describe('ManageModePanelFrameFacade', () => {
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -458,17 +427,6 @@ describe('ManageModePanelFrameFacade', () => {
     );
   });
 
-  it('should check clearance type', () => {
-    const srcSystem = 'sourceSystem';
-    const destSystem = 'destinationSystem';
-    const result = facade.checkIfClearanceTypeMatchForBothSystems(srcSystem, destSystem);
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
-      GlobalConstants.CheckIfClearanceTypeMatchForBothSystems,
-      [srcSystem, destSystem]
-    );
-    expect(result).toBeFalsy();
-  });
-
   it('should check if fitting already exists in destination', () => {
     const pastedItemInfo: PastedItemsInfo[] = [
       {
@@ -481,7 +439,7 @@ describe('ManageModePanelFrameFacade', () => {
         isReplaceAll: false,
         isCancel: false,
         destCategory: 'DestCategory',
-        isDestCustomContent: 'false'
+        isDestCustomContent: 'false',
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
@@ -490,30 +448,9 @@ describe('ManageModePanelFrameFacade', () => {
     const result = facade.checkForDuplicateItemsInDestination(pastedItemInfo);
 
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-      pastedItemInfo
+      pastedItemInfo,
     ]);
     expect(result).toEqual(fittingStatus);
-  });
-
-  it('should return the replaceFittingUpdate from localStorage', () => {
-    const replaceFittingUpdate: PastedItemsInfo[] = [];
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(replaceFittingUpdate);
-
-    const result = facade.getReplaceItemsUpdate();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.ReplaceItemsUpdate);
-    expect(result).toEqual(replaceFittingUpdate);
-  });
-
-  it('should get the local storage update for copied fitting', () => {
-    const expectedFittings: Item[] = [];
-
-    jest.spyOn(localStorageService, 'getStorage').mockReturnValue(expectedFittings);
-
-    const result = facade.getLocalStorageUpdateForCopiedItems();
-
-    expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SrcCopiedItems);
-    expect(result).toEqual(expectedFittings);
   });
 
   it('should get tooltip item info', () => {
@@ -562,23 +499,8 @@ describe('ManageModePanelFrameFacade', () => {
       position: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
-      systemName: '',
-      isFromEdit: false,
-      isFromDuplicate: false,
-      electricalType: '',
-      isClearence: false,
-      partType: '',
-      isWall: false,
-      connectorCount: 0,
-      serviceTypeColor: '',
-      lineWeight: '',
-      linePattern: '',
-      length: '',
-      serviceTypes: [],
-      supportDiscipline: '',
-      parameters: undefined,
-      oldMaterial: '',
-      csvName: ''
+      centerRadius: '',
+      height: '',
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -599,19 +521,22 @@ describe('ManageModePanelFrameFacade', () => {
   it('should execute logic for copying category', () => {
     const isReplace = true;
     jest.spyOn(backendService.messageHandler, 'sendRequest');
-    
+
     facade.logicToExecuteForCopyCategory(isReplace);
-    
-    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
+      GlobalConstants.LogicToExecuteForCopyCategory,
+      [isReplace]
+    );
   });
 
   it('should check for duplicate items in destination for copy category', () => {
     const items: PastedItemsInfo[] = [];
     const expectedResult = true;
     backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(expectedResult);
-  
+
     const result = facade.checkForDuplicateItemsInDestForCopyCategory(items);
-  
+
     expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory,
       [items]

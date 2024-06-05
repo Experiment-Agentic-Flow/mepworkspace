@@ -9,7 +9,7 @@ import * as ModelsActions from './models.actions';
 import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
 import * as TC from 'trimble-connect-sdk';
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from './models.facade';
 
 describe(ModelsEffects.name, () => {
@@ -28,6 +28,18 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
+  };
+  let addmodel: AddModelDetails = {
+    id: 'id1',
+    name: '3DModel1',
+    thumbnailPath: 'mode1.png',
+    status: '1',
+    createdDate: '21/06/23',
+    estimateId: 'estimateId',
+    projectId: 'projectId',
+    customerId: 'customerId',
+    connectFileId: 'connectFileId',
+    itemTypes: [],
   };
   beforeEach(() => {
     service = MockService(ModelsService);
@@ -238,16 +250,16 @@ describe(ModelsEffects.name, () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const serviceSpy = spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(of(serviceResponse));
-      actions = hot('-a-|', { a: ModelsActions.addModel({ model }) });
+      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addmodel }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.addModelSuccess({ model }),
+        a: ModelsActions.addModelSuccess({ model: addmodel }),
       });
       expect(effects.addModel$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error adding model', () => {
-      actions = hot('a', { a: ModelsActions.addModel({ model }) });
+      actions = hot('a', { a: ModelsActions.addModel({ model: addmodel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
       spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(throwError('test-error'));
@@ -260,7 +272,7 @@ describe(ModelsEffects.name, () => {
       const serviceStub = TestBed.inject(ModelsService);
       const serviceSpy = spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(throwError({ status: 404 }));
 
-      actions = hot('-a-|', { a: ModelsActions.addModel({ model }) });
+      actions = hot('-a-|', { a: ModelsActions.addModel({ model: addmodel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.createLibrary({ psetParams }),
       });
@@ -333,7 +345,7 @@ describe(ModelsEffects.name, () => {
     it('should dispatch add3DModelTakeoffItemsSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);
       const serviceSpy = spyOn(serviceStub, 'add3DModelTakeoffItems').and.returnValue(of(true));
-      actions = hot('-a-|', { a: ModelsActions.addModelSuccess({ model }) });
+      actions = hot('-a-|', { a: ModelsActions.addModelSuccess({ model: addmodel }) });
       const expected = hot('-a-|', {
         a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }),
       });
@@ -341,7 +353,7 @@ describe(ModelsEffects.name, () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
     it('should emit an error action when there has been error adding 3DModelTakeoffItems', () => {
-      actions = hot('a', { a: ModelsActions.addModelSuccess({ model }) });
+      actions = hot('a', { a: ModelsActions.addModelSuccess({ model: addmodel }) });
 
       const serviceStub = TestBed.inject(ModelsService);
       spyOn(serviceStub, 'add3DModelTakeoffItems').and.returnValue(throwError('test-error'));
@@ -353,25 +365,38 @@ describe(ModelsEffects.name, () => {
       );
     });
   });
-  describe('modelsLoaded$', () => {
-    it('should dispatch loadModelsProperties on modelsLoaded', () => {
-      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models: [model] }) });
+  describe('modelsListUpdated$', () => {
+    it('should dispatch loadColumnOptions on modelsLoaded', () => {
+      const models: Model3D[] = [
+        {
+          id: 'id1',
+          name: '3DModel1',
+          thumbnailPath: 'model.png',
+          status: '2',
+          createdDate: '29/05/24',
+          estimateId: 'estimateId',
+          projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
+        },
+      ];
+      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
-    it('should dispatch loadModelsProperties on add3DModelTakeoffItemsSuccess', () => {
+    it('should dispatch loadColumnOptions on add3DModelTakeoffItemsSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
-    it('should dispatch loadModelsProperties on deleteModelSuccess', () => {
+    it('should dispatch loadColumnOptions on deleteModelSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.deleteModelSuccess({ modelId: 'modelId' }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: ['connectFileId'] }),
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
@@ -400,14 +425,33 @@ describe(ModelsEffects.name, () => {
         total: 0,
         count: 0,
       };
-      const serviceSpy = spyOn(serviceStub, 'loadModelsProperties').and.returnValue(of(response));
+      const serviceSpy = spyOn(serviceStub, 'loadModelProperties').and.returnValue(of(response));
       actions = hot('-a-|', {
-        a: ModelsActions.loadModelsProperties({ modelIds: [model.connectFileId] }),
+        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
       const expected = hot('-a-|', {
-        a: ModelsActions.modelsPropertiesLoaded({ properties: ['prop1,pset'] }),
+        a: ModelsActions.modelPropertiesLoaded({ properties: ['prop1,pset'] }),
       });
       expect(effects.loadModelProperties$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadColumnOptions$', () => {
+    it('should dispatch columnOptionsLoaded', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const columnOptions = {
+        jobModelProperties: ['prop1,pset'],
+        defaultVisibleColumns: ['prop1,pset'],
+      };
+      const serviceSpy = spyOn(serviceStub, 'loadColumnOptions').and.returnValue(of(columnOptions));
+      actions = hot('-a-|', {
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.columnOptionsLoaded({ columnOptions }),
+      });
+      expect(effects.loadColumnOptions$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

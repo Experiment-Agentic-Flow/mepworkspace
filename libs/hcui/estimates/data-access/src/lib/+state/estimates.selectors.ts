@@ -22,9 +22,7 @@ const getPendingEstimateMode = createSelector(getEstimatesState, (state) => stat
 
 const getCreateEstimateInformation = createSelector(getEstimatesState, (state) => state?.createEstimateInformation);
 
-const getManagedEstimate = createSelector(getEstimatesState, (state) => state.managedEstimate);
-
-const getManagedEstimatePageFrom = createSelector(getEstimatesState, (state) => state.managedEstimatePageFrom);
+const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state.isOnManageEstimate);
 
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
@@ -32,6 +30,5 @@ export const hcuiEstimatesQuery = {
   getPendingEstimate,
   getPendingEstimateMode,
   getCreateEstimateInformation,
-  getManagedEstimate,
-  getManagedEstimatePageFrom
+  getIsOnManageEstimate,
 };

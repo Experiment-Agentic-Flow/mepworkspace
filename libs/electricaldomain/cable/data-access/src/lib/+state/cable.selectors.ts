@@ -61,3 +61,23 @@ export const overrideCg = createSelector(getCableState, (state: CableState) => s
 export const overrideCgOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.overrideCg);
 export const spacing = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.groupedCablesSettings?.spacing);
 export const spacingOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.groupedCablesSettings?.spacing);
+
+export const conduitTrunkingMaterial = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.conduitTrunkingMaterial);
+export const conduitTrunkingMaterialOpts = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.conduitTrunkingMaterial);
+
+export const cpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc);
+export const cpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc);
+export const separateCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.separateConductor);
+export const separateCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.separateConductor);
+export const integralCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.integralConductor);
+export const integralCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.integralConductor);
+export const armouredCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.armouredConductor);
+export const armouredCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.armouredConductor);
+export const sheathedCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.sheathedConductor);
+export const sheathedCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.sheathedConductor);
+export const earthCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.earthConductor);
+export const earthCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.earthConductor);
+export const metallicTrunkingCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.metallicTrunking);
+export const metallicTrunkingCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.metallicTrunking);
+export const metallicConduitCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.metallicConduit);
+export const metallicConduitCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.metallicConduit);
