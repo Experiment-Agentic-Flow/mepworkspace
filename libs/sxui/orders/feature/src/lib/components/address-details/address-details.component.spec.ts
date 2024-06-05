@@ -269,4 +269,39 @@ describe('AddressDetailsComponent', () => {
 
     expect(detailsChangedSpy).toHaveBeenCalledWith(component.order);
   });
+
+  it('onSelectedContactsChange() should update order form with extracted emails', () => {
+    const contacts = <any>[{ email: 'abc@yahoo.com' }, { email: 'def@yahoo.com' }];
+
+    component.onSelectedContactsChange(contacts);
+
+    expect(component.addressForm.get('contactEmails').value).toEqual(contacts.map((c) => c.email));
+  });
+
+  it('should mark as dirty when contacts selection changed', () => {
+    spyOn(component.addressForm.get('contactEmails'), 'markAsDirty');
+    const contacts = <any>[{ email: 'abc@yahoo.com' }, { email: 'def@yahoo.com' }];
+
+    component.onSelectedContactsChange(contacts);
+
+    expect(component.addressForm.get('contactEmails').markAsDirty).toHaveBeenCalled();
+  });
+
+  it('should changeInternalNotesVisibility', () => {
+    component.changeInternalNotesVisibility();
+    expect(component.internalNotesVisible).toBeTrue();
+  });
+
+  it('should set the sameAddressIsCheck to true when the checkbox is check', () => {
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    const fixture = TestBed.createComponent(AddressDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+    ordersFacade.order$ = of(mockOrder);
+
+    fixture.detectChanges();
+    component.onSameAddressCheckChange({ value: true });
+
+    expect(component.sameAddressIsCheck).toEqual(true);
+  });
 });
