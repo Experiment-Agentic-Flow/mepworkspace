@@ -28,6 +28,18 @@
     margin-top: $spacing-03;
     padding: 15px 20px 0px 0px;
     border-top: 1px solid #e0e1e9;
+
+    span {
+      align-content: center;
+      font-family: 'Open Sans';
+      font-size: 14px;
+      font-weight: 400;
+      padding: 0px 8px;
+      letter-spacing: 0.0015em;
+      color: #464b52;
+      line-height: 21px;
+      gap: 8px;
+    }
   }
 
   #models-file-view-container {

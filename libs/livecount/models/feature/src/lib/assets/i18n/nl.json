@@ -28,7 +28,8 @@
     "selectProperties":{
       "title": "Selecteer eigenschappen",
       "description": "Selecteer de eigenschappen uit de eerder geselecteerde itemtypen om te gebruiken tijdens het kwantificeren. Deze eigenschappen worden ook gebruikt om uw items met hoeveelheden te definiëren. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd.",
-      "search": "Zoeken"
+      "search": "Zoeken",
+      "numberOfPropertiesSelected": "eigenschappen geselecteerd"
     },    
     "selectContextMenu": {
       "all": "Alle"
