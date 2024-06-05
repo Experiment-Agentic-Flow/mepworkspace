@@ -94,7 +94,7 @@ export class DeviceComponent {
     }
 
     pdName += this.device.isAutoRating
-      ? this.translocoService.translate("common.device.autoRating")
+      ? this.translocoService.translate("common.device.auto")
       : (this.device.rating + " A");
 
     return pdName;

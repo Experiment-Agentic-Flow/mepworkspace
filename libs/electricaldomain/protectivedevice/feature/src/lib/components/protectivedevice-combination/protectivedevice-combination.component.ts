@@ -36,19 +36,18 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   ownerId: string;
   locationId: string;
 
-  language: string;
-  getCombinationResponse: Observable<GetCombinationResponse | undefined>;
+  getCombinationResponse$: Observable<GetCombinationResponse | undefined>;
   isOcpdAdded: boolean;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, public translocoService: TranslocoService) {
-    this.language = route.snapshot.queryParamMap.get('lang') ?? 'en';
-    setupTransloco(translocoService, this.language);
+  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
+    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    setupTransloco(translocoService, lang);
 
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
 
-    this.getCombinationResponse = protectivedeviceFacade.getCombinationResponse$;
+    this.getCombinationResponse$ = protectivedeviceFacade.getCombinationResponse$;
     this.isOcpdAdded = false;
   }
 
