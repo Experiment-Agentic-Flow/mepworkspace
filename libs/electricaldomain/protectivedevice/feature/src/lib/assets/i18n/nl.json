@@ -13,5 +13,8 @@
         "protection": "Beveiliging",
         "rating" : "Nominale stroom (A)",
         "filters" : "Filters"
+    },
+    "combination":{
+        "title": "Beveiliging toestellen"
     }
 }
