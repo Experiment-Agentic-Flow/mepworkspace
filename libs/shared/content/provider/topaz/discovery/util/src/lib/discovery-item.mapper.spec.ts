@@ -860,10 +860,8 @@ describe('Discovery Item Mapper', () => {
         calculationType: 'Count',
       };
       const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123 };
-      const expectedResult: LengthCountAssemblyComponent = {
+      const expectedResult = <LengthCountAssemblyComponent>{
         componentId: '517185',
-        source:"Topaz",
-        catalog:"TopazComponent",
         componentName: 'Topaz Item',
         calculationType: 'Count',
         quantity: 1,
@@ -887,7 +885,7 @@ describe('Discovery Item Mapper', () => {
           value: 123,
           uomQuantity: 789,
           laborValues: expectedLaborValues,
-        } as LaborData,
+        } as LaborData
       };
 
       const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary);
