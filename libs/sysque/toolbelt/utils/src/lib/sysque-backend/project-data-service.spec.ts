@@ -12,6 +12,7 @@ import {
 import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
 import { ProjectParameterDataItems } from '../../../../feature/src/lib/models/add-project-parameter-items';
 import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
+import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 const paramList: Parameters = {
   parameters: [
@@ -190,7 +191,7 @@ describe('ProjectDataService', () => {
       expect(data).toEqual(mockProjectParametersData);
     });
   });
-  
+
   it('should get parameter categories', () => {
     const currentCategory = 'category';
     const expectedResult: ParamCategory[] = [
@@ -211,5 +212,24 @@ describe('ProjectDataService', () => {
         currentCategory,
       ]);
     });
+  });
+
+  it('should add a new project parameter', () => {
+    const addProjectParameterInfo: AddProjectParameterInfo = {
+      name: '',
+      categorySet: '',
+      parameterCategory: '',
+      parameterGroup: '',
+      grouping: '',
+      isShared: false,
+    };
+
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
+
+    projectServiceMock.addProjectParameter(addProjectParameterInfo);
+
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.AddNewProjectParameter, [
+      addProjectParameterInfo,
+    ]);
   });
 });

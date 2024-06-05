@@ -13,5 +13,8 @@
         "protection": "Protection",
         "rating" : "Rating (A)",
         "filters" : "Filters"
+    },
+    "combination":{
+        "title": "Protective Device Combination"
     }
 }
