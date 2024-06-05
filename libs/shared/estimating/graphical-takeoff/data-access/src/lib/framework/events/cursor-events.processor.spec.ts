@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -12,8 +14,6 @@ import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { EMPTY, of } from 'rxjs';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
@@ -178,6 +178,7 @@ describe('CursorEventsProcessor', () => {
 
         const target: any = {
           selected: selected,
+          groupType: MiscFabricGroupType.reviewCircle,
           set() {},
         };
         autocountFacade.inReviewOnDrawing$ = of(true);
@@ -200,6 +201,7 @@ describe('CursorEventsProcessor', () => {
 
       const target: any = {
         selected: selected,
+        groupType: MiscFabricGroupType.reviewCircle,
         set: jasmine.createSpy('set'),
       };
       autocountFacade.inReviewOnDrawing$ = of(true);

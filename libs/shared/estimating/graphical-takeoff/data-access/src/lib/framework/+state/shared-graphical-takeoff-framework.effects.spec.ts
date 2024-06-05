@@ -153,6 +153,28 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('activateAutoCountMissedSymbolsTool$', () => {
+    it('should activate auto count missed symbol tool', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.activateAutoCountMissedSymbolsTool$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.changeTool).toHaveBeenCalledWith({
+        type: 'annotation',
+        command: 'drawAnnotation',
+        category: 'annotations',
+        tool: {
+          name: 'missingSymbol',
+        },
+      } as CanvasCommand);
+    });
+  });
+
   describe('getExistingCounts$', () => {
     it('should get existing counts', () => {
       const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
