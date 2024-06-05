@@ -144,6 +144,7 @@ export enum PdSelectorAction {
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
+  ModifyCategoryFilter
 }
 
 // Request body that contains the information used for getting the device combination data.
