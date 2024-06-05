@@ -52,24 +52,24 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.closeoutFacade.finalPricing$.pipe(
       filter((data) => !!data),
-      takeWhile(() => this.alive)).subscribe((x) => {
+      takeWhile(() => this.alive)).subscribe((finalPricing) => {
       //making copy so component values are immutable and redux takes care of state change
       //without the if, page gets f12 errors
-      if (x) {
-        this.materialPricingModel = { ...x.materialPricing };
-        this.laborPricingModel = { ...x.laborPricing };
-        this.rentalEquipmentPricingModel = { ...x.rentalEquipmentPricing };
-        this.generalExpensePricingModel = { ...x.generalExpensePricing };
-        this.subContractorsPricingModel = { ...x.subContractorsPricing };
+        this.materialPricingModel = { ...finalPricing.materialPricing };
+        this.laborPricingModel = { ...finalPricing.laborPricing };
+        this.rentalEquipmentPricingModel = { ...finalPricing.rentalEquipmentPricing };
+        this.generalExpensePricingModel = { ...finalPricing.generalExpensePricing };
+        this.subContractorsPricingModel = { ...finalPricing.subContractorsPricing };
 
-        this.geModelState = { ...x.generalExpensePricing };
-        this.reModelState = { ...x.rentalEquipmentPricing };
-        this.subModelState = { ...x.subContractorsPricing };
-        this.laborPricingState = { ...x.laborPricing };
-        this.materialPricingState = { ...x.materialPricing };
+        this.geModelState = { ...finalPricing.generalExpensePricing };
+        this.reModelState = { ...finalPricing.rentalEquipmentPricing };
+        this.subModelState = { ...finalPricing.subContractorsPricing };
+        this.laborPricingState = { ...finalPricing.laborPricing };
+        this.materialPricingState = { ...finalPricing.materialPricing };
         this.isInitFinalPricing = true;
-      }
+
     });
+
     this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;
