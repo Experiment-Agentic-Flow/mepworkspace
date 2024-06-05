@@ -70,7 +70,9 @@
     "searchPlaceholder": "Suchen",
     "cancel": "Abbrechen",
     "continue": "Fortsetzen",
-    "selectNewVersions": "[Select new versions]"
+    "selectNewVersions": "[Select new versions]",
+    "linkedDrawingsHeader": "Linked Drawings",
+    "linkedDrawingsEmptyText": "Linked drawings will show here."
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
