@@ -9,6 +9,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -53,6 +54,7 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
   ],
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
+  TYPICALS_OUTLET_NAME = 'typicals';
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -93,7 +95,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
-    private assemblyTakeoffService: AssemblyTakeoffService
+    private assemblyTakeoffService: AssemblyTakeoffService,
+    private router: Router
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -595,7 +598,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
+    this.router.navigate([{ outlets: { typicals: ['itemid', selectedRowsData[0].id] } }]);
+
     this.showTypicals.emit(selectedRowsData);
+  }
+
+  onCloseManageProjectPopup() {
+    //remove outlet route
+    const outlets = {};
+    outlets[this.TYPICALS_OUTLET_NAME] = null;
+
+    this.router.navigate([{ outlets: outlets }]);
   }
 
   onEditorPreparing(e) {
@@ -623,7 +636,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       (col) => col.name === cell.column.name
     );
 
-    if (cell.column.name === wbsColumn?.name ) {
+    if (cell.column.name === wbsColumn?.name) {
       return {
         wbsNodes: activeCategoryNodes,
         color: categoryColor,

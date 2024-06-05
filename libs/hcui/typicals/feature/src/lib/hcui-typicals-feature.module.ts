@@ -5,7 +5,7 @@ import { ManageTypicalsComponent } from './containers/manage-typicals/manage-typ
 import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 
 
 export const TypicalsTypeRoutes: Route[] = [
@@ -22,18 +22,20 @@ export const TypicalsTypeRoutes: Route[] = [
       },
     },
   },
+  {
+    path: '',
+    component: ManageTypicalsComponent,
+    outlet: 'mep-typicals-content',
+  },
 ];
-
 
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule.forRoot(TypicalsTypeRoutes, { scrollPositionRestoration: 'enabled' }),
     ManageTypicalsComponent,
   ],
-  declarations: [
-  ],
-  exports: [
-    ManageTypicalsComponent,
-  ],
+  declarations: [],
+  exports: [ManageTypicalsComponent],
 })
 export class HcuiTypicalsFeatureModule {}
