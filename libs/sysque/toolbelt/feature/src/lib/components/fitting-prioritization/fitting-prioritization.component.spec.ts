@@ -9,6 +9,8 @@ import {
   IFittingPrioritizationFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { of } from 'rxjs';
+import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -22,6 +24,7 @@ describe('FittingPrioritizationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [DxoItemDraggingModule, DxButtonModule, DxListModule, DxMenuModule],
       declarations: [FittingPrioritizationComponent],
       providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
