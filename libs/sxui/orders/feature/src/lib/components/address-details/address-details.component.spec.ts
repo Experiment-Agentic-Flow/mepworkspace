@@ -341,5 +341,59 @@ describe('AddressDetailsComponent', () => {
       const error = component.minDateValidator(component.requiredByDateControl);
       expect(error).toEqual({futureDate: true});
     });
+
+
+    [
+      { control: { value: 'abc' }, result: null },
+      { control: { value: ' ' }, result: { required: true } },
+      { control: { value: '' }, result: { required: true } },
+      { control: null, result: { required: true } },
+    ].forEach((data) => {
+      it('requiredValidator should validate null, empty or whitespace control values', () => {
+        component.order = { status: OrderStatusEnum.Submitted } as any;
+        expect(component.requiredValidator(<any>data.control)).toEqual(data.result);
+      });
+
+      it('requiredDateValidator should validate null, empty or whitespace control values', () => {
+        component.isDraft = true;
+        component.order = { status: OrderStatusEnum.Draft } as any;
+        expect(component.requiredDateValidator(<any>data.control)).toEqual(data.result);
+      });
+    });
+
+    it('should check if RequiredByDate missing', () => {
+      component.isDraft = true;
+      component.order = { status: OrderStatusEnum.Draft } as any;
+      component.requiredByDateControl.patchValue(null);
+      expect(component.isRequiredByDateMissing()).toBeTrue();
+    });
+
+    ['isSendSubmitted', 'isSyncSubmitted'].forEach(val => {
+      it('should check if requiredByDateIsNotInFuture', () => {
+        component.isDraft = true;
+        component[val] = true;
+        component.requiredByDateControl.patchValue(new Date('2000-01-01'));
+        expect(component.requiredByDateIsNotInFuture()).toBeTrue();
+      });
+    });
+  });
+
+  [
+    {
+      fullAddress: 'address-1 address-2 city state postalCode country',
+      result: 'address-1 address-2 city state postalCode country',
+    },
+    {
+      fullAddress: null,
+      result: '--',
+    }
+  ].forEach(data => {
+    it('should return fullAddress or dashes', () => {
+
+      spyOn(component, 'getFullAddress').and.returnValue(data.fullAddress)
+
+      const result = component.getAddress('delivery');
+      expect(result).toBe(data.result);
+    });
   });
 });
