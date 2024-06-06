@@ -48,6 +48,7 @@ import { OrderItemsCardComponent } from "../../components/order-items-card/order
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 describe('OrdersComponent', () => {
   let component: OrdersComponent;
@@ -3200,6 +3201,20 @@ describe('OrdersComponent', () => {
 
       expect(orderDetailsChangedSpy).toHaveBeenCalled();
       expect(component.saveDisabled).toBeFalse();
+    });
+  });
+
+  describe('enableNewQuoteOrderUI', () => {
+    it('should enable save button from orderItemsCardComponent', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ SX_NewQuoteOrderUI: true } as FeatureToggleData);
+      fixture = TestBed.createComponent(OrdersComponent);
+      component = fixture.componentInstance;
+
+      component['enableNewQuoteOrderUI']();
+      fixture.detectChanges();
+
+      expect(component.newQuoteOrderUI).toBeTrue();
     });
   });
 
