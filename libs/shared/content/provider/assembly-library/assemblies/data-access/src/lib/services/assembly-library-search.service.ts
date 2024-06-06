@@ -199,17 +199,12 @@ export class AssemblyLibrarySearchService {
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
-
+      
       //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
       //Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived from assembly base
-      if(this.featureDevAssemblyItemsEnhancements){
-      }
-
-      return assemblyItem;
       if (this.featureAssemblyItemsEnhancements) {
-        assemblyItem.calculationType = (component as any).calculationBase;
-
+        lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
         lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
       }
       return lengthCountAssemblyComponent;
