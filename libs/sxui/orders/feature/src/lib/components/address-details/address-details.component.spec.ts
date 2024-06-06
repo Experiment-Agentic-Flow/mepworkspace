@@ -239,6 +239,51 @@ describe('AddressDetailsComponent', () => {
     );
   });
 
+  it('should populate the order contacts', () => {
+    const expected = {
+      id: 'order-2',
+      status: { value: OrderStatusEnum.Draft },
+      contactEmails: ['contact-1@email.com', 'contact-2@email.com'],
+      delivery: {
+        address1: 'delivery-address-1'
+      },
+      billing: {
+        address1: 'billing-address-1'
+      },
+      erpSync: {
+        vendorCode: 'vendorCode',
+        erpJobCode: 'erpJobCode'
+      }
+    } as OrderResponse;
+
+    let actualContacts;
+    component.orderContacts$.subscribe((contacts) => (actualContacts = contacts));
+
+    // Act
+    orderBehaviorSubject$.next(expected);
+
+    // Assert
+    expect(actualContacts).toEqual([
+      { id: 'contact-1@email.com', email: 'contact-1@email.com' },
+      { id: 'contact-2@email.com', email: 'contact-2@email.com' },
+    ]);
+  });
+
+  it('should set orderContacts$ to empty list when no contact was found', fakeAsync(() => {
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    const fixture = TestBed.createComponent(AddressDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+    ordersFacade.order$ = of({contactEmails: null} as OrderResponse);
+
+    fixture.detectChanges();
+    tick(100);
+
+    component.orderContacts$.subscribe((result) => {
+      expect(result).toEqual([]);
+    });
+  }));
+
   it('should load contacts from state', fakeAsync(() => {
     const ordersFacade = TestBed.inject(OrdersFacade);
     const stateService = TestBed.inject(StateService);
@@ -256,6 +301,44 @@ describe('AddressDetailsComponent', () => {
       expect(result.length).toEqual(2);
       expect(result[0].email).toEqual('email-1');
       expect(result[1].email).toEqual('email-2');
+    });
+  }));
+
+  it('should load contacts from state and to exclude contacts which are on form', fakeAsync(() => {
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    const stateService = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(AddressDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+    ordersFacade.order$ = of(mockOrder);
+    stateService.contacts$ = of(mockContacts);
+
+    fixture.detectChanges();
+    tick(100);
+
+    component.contactEmailsControl.setValue(['email-1']);
+
+    expect(component.allContacts$).not.toBeNull();
+    component.allContacts$.subscribe((result) => {
+      expect(result.length).toEqual(1);
+      expect(result[0].email).toEqual('email-2');
+    });
+  }));
+
+  it('should set allContacts to empty list when no contact was found', fakeAsync(() => {
+    const ordersFacade = TestBed.inject(OrdersFacade);
+    const stateService = TestBed.inject(StateService);
+    const fixture = TestBed.createComponent(AddressDetailsComponent);
+    const component = fixture.componentInstance;
+    component.order = mockOrder;
+    ordersFacade.order$ = of(mockOrder);
+    stateService.contacts$ = of(null);
+
+    fixture.detectChanges();
+    tick(100);
+
+    component.allContacts$.subscribe((result) => {
+      expect(result).toEqual([]);
     });
   }));
 
