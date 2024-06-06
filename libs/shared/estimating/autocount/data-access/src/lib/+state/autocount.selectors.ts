@@ -93,10 +93,14 @@ export const isAnyUncountedMatchSelected = createSelector(
   }
 );
 
-export const getInReviewOnDrawing = createSelector(
-  getActiveContext,
-  (activeContext) => activeContext.type === AutocountContextType.ReviewingOnDrawing
-);
+export const getActiveContextRequiresCanvas = createSelector(getActiveContext, (activeContext) => {
+  return (
+    activeContext.type === AutocountContextType.DrawingPrimarySearch ||
+    activeContext.type === AutocountContextType.DrawingSecondarySearch ||
+    activeContext.type === AutocountContextType.ReviewingOnDrawing ||
+    activeContext.type === AutocountContextType.AddingMissedSymbols
+  );
+});
 
 export const getResultsToReviewOnDrawing = createSelector(
   getActiveContext,

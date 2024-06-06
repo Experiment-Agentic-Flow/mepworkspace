@@ -21,6 +21,8 @@ export class AutocountApiService implements AutocountApi {
 
   readonly pendingAIDetections$ = this.autocountFacade.pendingAIDetections$;
 
+  readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
+
   constructor(private autocountFacade: AutocountFacade) {}
 
   toggleAddingMissedSymbols() {

@@ -1,5 +1,6 @@
 import {
   AIDetectionStatus,
+  AutocountContext,
   AutocountContextType,
   MatchExtended,
   MatchSelection,
@@ -15,7 +16,7 @@ import {
   getActiveDrawingUrl,
   getDoneAIDetections,
   getExtendedMatches,
-  getInReviewOnDrawing,
+  getActiveContextRequiresCanvas,
   getMatchSelections,
   getPendingAIDetections,
   getPendingMissedSymbolsData,
@@ -629,20 +630,33 @@ describe('Autocount Selectors', () => {
   });
 
   describe('getInReviewOnDrawing', () => {
-    it('should return true if context is reviewing on drawing', () => {
-      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingOnDrawing };
+    [
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.DrawingSecondarySearch,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.AddingMissedSymbols,
+    ].forEach((contextType) => {
+      it(`should return true if context is ${contextType}`, () => {
+        state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: contextType } as AutocountContext;
 
-      const result = getInReviewOnDrawing(state);
+        const result = getActiveContextRequiresCanvas(state);
 
-      expect(result).toEqual(true);
+        expect(result).toEqual(true);
+      });
     });
 
-    it('should return false if context is reviewing in grid', () => {
-      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingInGrid };
+    [
+      AutocountContextType.None,
+      AutocountContextType.ListingResults,
+      AutocountContextType.NotifyingAutomatedFound,
+    ].forEach((contextType) => {
+      it(`should return false if context is ${contextType}`, () => {
+        state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: contextType } as AutocountContext;
 
-      const result = getInReviewOnDrawing(state);
+        const result = getActiveContextRequiresCanvas(state);
 
-      expect(result).toEqual(false);
+        expect(result).toEqual(false);
+      });
     });
   });
 

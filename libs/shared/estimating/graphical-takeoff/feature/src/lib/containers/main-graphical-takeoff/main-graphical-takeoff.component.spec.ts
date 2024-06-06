@@ -151,7 +151,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     autocountFacade = MockService(AutocountFacade, {
       activeContext$: of({ type: AutocountContextType.None } as AutocountContext),
       drawResults$: EMPTY,
-      inReviewOnDrawing$: EMPTY,
+      activeContextRequiresCanvas$: of(false),
       reviewOnDrawing$: EMPTY,
       reviewSymbolsInGrid$: EMPTY,
       selectedSearchId$: EMPTY,
@@ -697,7 +697,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should emit true if there is no selected drawing', (done) => {
       (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -711,7 +710,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDigitalDrawing: false,
       } as Drawing);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -727,7 +725,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         pngPath: 'test-png-path',
       } as Drawing);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('not-test-drawing-id');
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
         expect(disabled).toBe(true);
@@ -2965,8 +2962,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         ],
       } as AnnotationFilterState);
       annotationFiltersService.baseFilters$ = baseFilters$;
-      const autocountContext$ = new BehaviorSubject({ type: AutocountContextType.None } as AutocountContext);
-      autocountFacade.activeContext$ = autocountContext$;
+      const activeContextRequiresCanvas$ = new BehaviorSubject(false);
+      autocountFacade.activeContextRequiresCanvas$ = activeContextRequiresCanvas$;
       const activeDrawing$ = new BehaviorSubject({ id: 'test-drawingId' } as Drawing);
       drawingsFacade.selectedDrawing$ = activeDrawing$;
 
@@ -3030,7 +3027,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // should only keep workspaces when reviewing autocount on drawing
       {
-        autocountContext$.next({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+        activeContextRequiresCanvas$.next(true);
 
         expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
           { id: 'aid2-1', groupType: AnnotationGroupType.rectangularWorkspace },

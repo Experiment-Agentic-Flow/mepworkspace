@@ -34,7 +34,6 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
-  AutocountContext,
   AutocountContextType,
   MatchSelection,
   PatternSearchArea,
@@ -177,19 +176,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly filteredAnnotationGroups$ = combineLatest([
     this.annotationGroups$,
     this.annotationFiltersService.baseFilters$, // baseFilters included in combine so that we call `filterAnnotationGroups` when it changes; TODO: filtering logic feels like it should be somewhere in the annotations data-access lib
-    this.autocountFacade.activeContext$,
     this.activeDrawing$,
+    this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    map(([annotationGroups, _baseFilters, autocountContext, activeDrawing]) => {
+    map(([annotationGroups, _baseFilters, activeDrawing, autocountContextRequiresCanvas]) => {
       let filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
         annotationGroups,
         this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id)
       );
 
-      filteredAnnotationGroups = this.filterAnnotationGroupsByAutocountContext(
-        filteredAnnotationGroups,
-        autocountContext
-      );
+      if (autocountContextRequiresCanvas) {
+        filteredAnnotationGroups = annotationGroups.filter((group) => {
+          const groupType = group.annotations[0].groupType;
+          return (
+            groupType === AnnotationGroupType.rectangularWorkspace || groupType === AnnotationGroupType.polygonWorkspace
+          );
+        });
+      }
 
       return filteredAnnotationGroups;
     })
@@ -360,27 +363,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.updateAnnotationFilterCategories();
-  }
-
-  private filterAnnotationGroupsByAutocountContext(
-    annotationGroups: AnnotationGroup[],
-    autocountContext: AutocountContext
-  ) {
-    if (
-      autocountContext.type === AutocountContextType.DrawingPrimarySearch ||
-      autocountContext.type === AutocountContextType.DrawingSecondarySearch ||
-      autocountContext.type === AutocountContextType.ReviewingOnDrawing ||
-      autocountContext.type === AutocountContextType.AddingMissedSymbols
-    ) {
-      // show only workspaces during autocount
-      return annotationGroups.filter((group) => {
-        const groupType = group.annotations[0].groupType;
-        return (
-          groupType === AnnotationGroupType.rectangularWorkspace || groupType === AnnotationGroupType.polygonWorkspace
-        );
-      });
-    }
-    return annotationGroups;
   }
 
   private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
