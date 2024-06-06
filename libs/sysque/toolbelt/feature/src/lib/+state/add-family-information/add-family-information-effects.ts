@@ -2,19 +2,10 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import {
-  ChangeFamilyInformationDialogDimensions,
-  ChangeFamilyInformationDialogDimensionsSuccess,
-  GetAddFamilyInformationDialogType,
-  GetAddFamilyInformationDialogTypeSuccess,
-  SaveFamilyInformationInXml,
-  SaveFamilyInformationInXmlSuccess,
-  SendClosePopupAction,
-  SendClosePopupActionSuccess,
-} from './add-family-information-actions';
-import { concatMap, map } from 'rxjs';
+import { Injectable } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { concatMap, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
@@ -32,15 +23,26 @@ export class FamilyInformationEffects {
     );
   });
 
-  saveFamilyInformationInXml$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SaveFamilyInformationInXml),
+     saveFamilyInformationInXml$ = createEffect(() => {
+        return this.actions$.pipe(
+        ofType(SaveFamilyInformationInXml),
+        concatMap((action) =>
+            this.familyInformationService
+            .saveFamilyInformationInXml(action.item)
+            .pipe(map((data) => SaveFamilyInformationInXmlSuccess({ response: data })))
+        )
+        );
+    });
+
+    saveJunctionBoxFamilyInformationInXml$ = createEffect(() => {
+      return this.actions$.pipe(
+      ofType(SaveJunctionBoxFamilyInformationInXml),
       concatMap((action) =>
-        this.familyInformationService
-          .saveFamilyInformationInXml(action.item)
-          .pipe(map((data) => SaveFamilyInformationInXmlSuccess({ response: data })))
+          this.familyInformationService
+          .saveJunctionBoxFamilyInformationInXml(action.item)
+          .pipe(map((data) => SaveJunctionBoxFamilyInformationInXmlSuccess({ response: data })))
       )
-    );
+      );
   });
 
   changeDialogDimensions$ = createEffect(() => {

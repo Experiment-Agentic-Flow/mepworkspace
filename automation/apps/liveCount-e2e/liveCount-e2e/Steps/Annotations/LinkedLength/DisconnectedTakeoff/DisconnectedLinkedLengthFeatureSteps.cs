@@ -18,7 +18,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
   {
     #region Private Variables
 
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -39,13 +39,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
 
     public DisconnectedLinkedLengthFeatureSteps
     (
-      CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
     )
     {
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
@@ -105,7 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.DisconnectedTakeoff
         xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicDisconnectedLinkedAnnotation("Length", xyCoords1, xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }

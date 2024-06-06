@@ -9,7 +9,7 @@
   }
 
   .properties-label {
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: 12px;
     font-weight: 400;
     line-height: 16px;
@@ -28,6 +28,15 @@
     margin-top: $spacing-03;
     padding: 15px 20px 0px 0px;
     border-top: 1px solid #e0e1e9;
+
+    span {
+      align-content: center;
+      font-family: $primary-font;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+      padding: 0px 8px;
+      color: #464b52;
+    }
   }
 
   #models-file-view-container {
@@ -62,7 +71,7 @@
 
   #selectPropertiesDescription {
     padding-left: 20px;
-    font-family: Open Sans;
+    font-family: 'Open Sans', sans-serif;
     font-size: $font-size-14;
     font-weight: 400;
     line-height: 21px;
@@ -73,6 +82,10 @@
   #properties-container {
     height: calc(100vh - 400px);
     padding-left: 20px;
+
+    label{
+      margin-bottom: 0px;
+    }
   }
 
   ::ng-deep .dx-list-item {
@@ -97,6 +110,10 @@
 
   ::ng-deep .dx-item.dx-list-item.dx-state-focused {
     background-color: transparent;
+  }
+
+  ::ng-deep .dx-list-item-content{
+    padding: 7px 0px;
   }
 
 }

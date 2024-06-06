@@ -1,0 +1,36 @@
+<ng-container *ngIf="{ val: separateCpc$ | async, opts: separateCpcOpts$ | async} as sepCpc">
+    <ng-container
+        *ngIf="sepCpc.val !== undefined && sepCpc.opts !== undefined && sepCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
+                [checked]="sepCpc.val.isUsed"
+                (checkboxClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
+            </modus-checkbox>
+            <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 16px; padding-right: 8px;">
+                <div class="cable-dropdown-label-icon-container">
+                    <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
+                    <div class="common-override-button-container">
+                        <mep-electricaldomain-override-button [shouldOverride]="!sepCpc.val.isAuto"
+                            [unlockBtnToolTip]="t('cable.general.manual')" [lockBtnToolTip]="t('cable.general.auto')"
+                            (updateOverride)="onUpdateIsAuto(sepCpc.val, $event)"> <!---->
+                        </mep-electricaldomain-override-button>
+                    </div>
+                </div>
+                <div class="dropdown-container" style="width: 224px;">
+                    <div class="dropdown-input-container" [ngClass]="{'disabled' : sepCpc.val.isAuto}"
+                        style="width: 224px;">
+                        <mat-select id="cpcsize" class="dropdown-input-text dropdown-icon-16"
+                            [(ngModel)]="sepCpc.val.sizeId" (selectionChange)="onUpdateSizeId(sepCpc.val, $event)"
+                            [ngClass]="{'disabled' : sepCpc.val.isAuto}" [disabled]="sepCpc.val.isAuto">
+                            <mat-option class="dropdown-input-text dropdown-option-notick"
+                                *ngFor="let item of sepCpc.opts.sizeId.availableOptions" [value]="item.value">
+                                {{item.displayValue}}
+                            </mat-option>
+                        </mat-select>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </ng-container>
+</ng-container>

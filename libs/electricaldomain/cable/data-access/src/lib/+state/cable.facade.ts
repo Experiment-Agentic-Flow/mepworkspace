@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
-import { CableConfig, CableEuroClassification, CableLength, GroupingArrangement, InstallationMethod, ReducedNeutral } from './cable.models';
+import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
 import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -43,7 +43,7 @@ export class CableFacade {
   groupedCablesSettingsOptions$ = this.store.pipe(select(CableSelectors.groupedCablesSettingsOptions));
 
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
-  applying$= this.store.pipe(select(CableSelectors.isApplying));
+  applying$ = this.store.pipe(select(CableSelectors.isApplying));
 
   cableEuroClass$ = this.store.pipe(select(CableSelectors.cableEuroClass));
   neutralSizeSetting$ = this.store.pipe(select(CableSelectors.neutralSizeSetting));
@@ -83,9 +83,28 @@ export class CableFacade {
   overrideCgOpts$ = this.store.pipe(select(CableSelectors.overrideCgOpts));
   spacing$ = this.store.pipe(select(CableSelectors.spacing));
   spacingOpts$ = this.store.pipe(select(CableSelectors.spacingOpts));
+  conduitTrunkingMaterial$ = this.store.pipe(select(CableSelectors.conduitTrunkingMaterial));
+  conduitTrunkingMaterialOpts$ = this.store.pipe(select(CableSelectors.conduitTrunkingMaterialOpts));
+  cpc$ = this.store.pipe(select(CableSelectors.cpc));
+  cpcOpts$ = this.store.pipe(select(CableSelectors.cpcOptions));
+  separateCpc$ = this.store.pipe(select(CableSelectors.separateCpc));
+  separateCpcOpts$ = this.store.pipe(select(CableSelectors.separateCpcOptions));
+  integralCpc$ = this.store.pipe(select(CableSelectors.integralCpc));
+  integralCpcOpts$ = this.store.pipe(select(CableSelectors.integralCpcOptions));
+  sheathedCpc$ = this.store.pipe(select(CableSelectors.sheathedCpc));
+  sheathedCpcOpts$ = this.store.pipe(select(CableSelectors.sheathedCpcOptions));
+  armouredCpc$ = this.store.pipe(select(CableSelectors.armouredCpc));
+  armouredCpcOpts$ = this.store.pipe(select(CableSelectors.armouredCpcOptions));
+  earthCpc$ = this.store.pipe(select(CableSelectors.earthCpc));
+  earthCpcOpts$ = this.store.pipe(select(CableSelectors.earthCpcOptions));
+  metallicConduitCpc$ = this.store.pipe(select(CableSelectors.metallicConduitCpc));
+  metallicConduitCpcOpts$ = this.store.pipe(select(CableSelectors.metallicConduitCpcOptions));
+  metallicTrunkingCpc$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpc));
+  metallicTrunkingCpcOpts$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpcOptions));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
+    this.store.dispatch(CableActions.initCpc());
     console.log("Facade dispatching setCableTypeId with value:", typeId);
     this.store.dispatch(CableActions.setCableTypeId({ cableTypeId: typeId }))
   }
@@ -93,32 +112,33 @@ export class CableFacade {
   euroClassChanged(euroclass: CableEuroClassification, getCblEuroClassOptsReqd: boolean): void {
     console.log("Called the \"setCableEuroClassification\" action");
     this.store.dispatch(CableActions.setCableEuroClassification({ cableEuroClassification: euroclass }))
-    
+
     //Only get the Cable Euro class options when required i.e. when the actual Euro Class is changed.
-    if(getCblEuroClassOptsReqd) {
+    if (getCblEuroClassOptsReqd) {
       console.log("Called the \"getCableEuroClassificationOptions\" action");
-      this.store.dispatch(CableActions.getCableEuroClassificationOptions({euroClass: euroclass.euroClass}));
+      this.store.dispatch(CableActions.getCableEuroClassificationOptions({ euroClass: euroclass.euroClass }));
     }
 
   }
 
-  reducedNeutralMethodUpdated(reducedNeutral:ReducedNeutral) : void {
-    this.store.dispatch(CableActions.setReducedNeutral({reducedNeutral}));
+  reducedNeutralMethodUpdated(reducedNeutral: ReducedNeutral): void {
+    this.store.dispatch(CableActions.setReducedNeutral({ reducedNeutral }));
   }
 
-  reducedNeutralSizeUpdated(reducedNeutralSizeId:number) : void {
-    this.store.dispatch(CableActions.setReducedNeutralSizeId({reducedNeutralSizeId}));
+  reducedNeutralSizeUpdated(reducedNeutralSizeId: number): void {
+    this.store.dispatch(CableActions.setReducedNeutralSizeId({ reducedNeutralSizeId }));
   }
 
-  instMethodUpdated(installationMethod: InstallationMethod) : void {
-    this.store.dispatch(CableActions.setInstallationMethod({installationMethod}));
+  instMethodUpdated(installationMethod: InstallationMethod): void {
+    this.store.dispatch(CableActions.initCpc());
+    this.store.dispatch(CableActions.setInstallationMethod({ installationMethod }));
   }
- 
+
   configUpdated(config: CableConfig): void {
-    this.store.dispatch(CableActions.setConfiguration({configuration: config}));
+    this.store.dispatch(CableActions.setConfiguration({ configuration: config }));
   }
 
-  tempUpdated(temperature: number) : void {
+  tempUpdated(temperature: number): void {
     console.log("Setting temperature to:", temperature);
     this.store.dispatch(CableActions.setTemperature({ temperature }));
   }
@@ -129,76 +149,115 @@ export class CableFacade {
   }
 
   updateApplyEnable(isApplyEnabled: boolean): void {
-    this.store.dispatch(CableActions.setApplyEnabled({isApplyEnabled}))
+    this.store.dispatch(CableActions.setApplyEnabled({ isApplyEnabled }))
   }
 
   updateShouldOverrideCa(shouldOverrideCa: boolean): void {
     this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
   }
 
-  updatePhase(phase: Phase) : void {
-    this.store.dispatch(CableActions.setPhase({phase}));
+  updatePhase(phase: Phase): void {
+    this.store.dispatch(CableActions.setPhase({ phase }));
   }
 
   updateCableLength(cableLength: CableLength): void {
-    this.store.dispatch(CableActions.setCableLength({cableLength}));
+    this.store.dispatch(CableActions.setCableLength({ cableLength }));
   }
 
-  updateSizeIsAuto(isSizeAuto: boolean) : void {
-    this.store.dispatch(CableActions.setSizeIsAuto({ sizeIsAuto: isSizeAuto}));
+  updateSizeIsAuto(isSizeAuto: boolean): void {
+    this.store.dispatch(CableActions.setSizeIsAuto({ sizeIsAuto: isSizeAuto }));
   }
 
-  updateSizeId(sizeId : number): void {
+  updateSizeId(sizeId: number): void {
     this.store.dispatch(CableActions.setSizeId({ sizeId }));
   }
 
-  updateComplies201204(doesComply: boolean) : void {
-    this.store.dispatch(CableActions.setCompliesTo5226201Or5226204({ compliesTo5226201Or5226204: doesComply}));
+  updateComplies201204(doesComply: boolean): void {
+    this.store.dispatch(CableActions.setCompliesTo5226201Or5226204({ compliesTo5226201Or5226204: doesComply }));
   }
 
-  updateComplies202203(doesComply: boolean) : void {
-    this.store.dispatch(CableActions.setCompliesTo5226202Or5226203({ compliesTo5226202Or5226203: doesComply}));
+  updateComplies202203(doesComply: boolean): void {
+    this.store.dispatch(CableActions.setCompliesTo5226202Or5226203({ compliesTo5226202Or5226203: doesComply }));
   }
 
-  updateComplies204(doesComply: boolean) : void {
-    this.store.dispatch(CableActions.setCompliesTo5226204({ compliesTo5226204: doesComply}));
+  updateComplies204(doesComply: boolean): void {
+    this.store.dispatch(CableActions.setCompliesTo5226204({ compliesTo5226204: doesComply }));
   }
 
-  depthOfLayUpdated(dol: number) : void { this.store.dispatch(CableActions.setDepthOfLay({ depthOfLay: dol })); }
+  depthOfLayUpdated(dol: number): void { this.store.dispatch(CableActions.setDepthOfLay({ depthOfLay: dol })); }
 
   overrideCdUpdated(overrideCd: number): void { this.store.dispatch(CableActions.setOverrideCd({ overrideCd })); }
 
   updateShouldOverrideCd(shouldOverrideCd: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCd({ shouldOverrideCd })); }
-  
-  soilThermalResUpdated(str: number) : void { this.store.dispatch(CableActions.setSoilThermalResistivity({ soilThermalResistivity: str })); }
+
+  soilThermalResUpdated(str: number): void { this.store.dispatch(CableActions.setSoilThermalResistivity({ soilThermalResistivity: str })); }
 
   overrideCsUpdated(overrideCs: number): void { this.store.dispatch(CableActions.setOverrideCs({ overrideCs })); }
 
   updateShouldOverrideCs(shouldOverrideCs: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCs({ shouldOverrideCs })); }
 
-  distanceUpdated(distance: number) : void { this.store.dispatch(CableActions.setDistance({ distance })); }
+  distanceUpdated(distance: number): void { this.store.dispatch(CableActions.setDistance({ distance })); }
 
   overrideCiUpdated(overrideCi: number): void { this.store.dispatch(CableActions.setOverrideCi({ overrideCi })); }
 
-  updateShouldOverrideCi(shouldOverrideCi: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCi({ shouldOverrideCi }));
+  updateShouldOverrideCi(shouldOverrideCi: boolean): void {
+    this.store.dispatch(CableActions.setShouldOverrideCi({ shouldOverrideCi }));
   }
 
-  updateParallelCable(noInParallel: number ){ this.store.dispatch(CableActions.setNoInParallel({noInParallel})) }
+  updateParallelCable(noInParallel: number) { this.store.dispatch(CableActions.setNoInParallel({ noInParallel })) }
 
   updateSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.store.dispatch(CableActions.setIsSpacedMoreThanTwo({ isSpacedMoreThanTwo })) }
 
-  updateNoInGroup(noInGroup: number) : void { this.store.dispatch(CableActions.setNoGroupedCircuits({noGroupedCircuits: noInGroup}))};
+  updateNoInGroup(noInGroup: number): void { this.store.dispatch(CableActions.setNoGroupedCircuits({ noGroupedCircuits: noInGroup })) };
 
-  updateIsSimLoad(isSimLoad: boolean) : void { this.store.dispatch(CableActions.setLiableToSimOverload({isLiableToSimOverload: isSimLoad}))};
+  updateIsSimLoad(isSimLoad: boolean): void { this.store.dispatch(CableActions.setLiableToSimOverload({ isLiableToSimOverload: isSimLoad })) };
 
-  updateGrpArrangement(grpArrangement: GroupingArrangement) : void { this.store.dispatch(CableActions.setGroupingArrangement({groupingArrangement: grpArrangement}))};
+  updateGrpArrangement(grpArrangement: GroupingArrangement): void { this.store.dispatch(CableActions.setGroupingArrangement({ groupingArrangement: grpArrangement })) };
 
-  updateNoOfSupports(noOfSupports: number) : void { this.store.dispatch(CableActions.setNoOfSupports({noOfSupports}))};
+  updateNoOfSupports(noOfSupports: number): void { this.store.dispatch(CableActions.setNoOfSupports({ noOfSupports })) };
 
-  updateShouldOverrideCg(shouldOverrideCg: boolean) : void { this.store.dispatch(CableActions.setShouldOverrideCg({shouldOverrideCg}))};
+  updateShouldOverrideCg(shouldOverrideCg: boolean): void { this.store.dispatch(CableActions.setShouldOverrideCg({ shouldOverrideCg })) };
 
-  updateOverrideCg(overrideCg: number) : void { this.store.dispatch(CableActions.setOverrideCg({overrideCg}))};
+  updateOverrideCg(overrideCg: number): void { this.store.dispatch(CableActions.setOverrideCg({ overrideCg })) };
 
-  updateSpacing(spacing: number) : void { this.store.dispatch(CableActions.setSpacing({spacing})) };
+  updateSpacing(spacing: number): void { this.store.dispatch(CableActions.setSpacing({ spacing })) };
+
+  updateSeparateCpc(cpc: SeparateCpcConductor): void { 
+    this.store.dispatch(CableActions.setSeparateCpc({ separateCpc: cpc })); 
+  }
+
+  updateIntegralCpc(cpc: GenericCpcConductor): void { 
+    this.store.dispatch(CableActions.setIntegralCpc({ integralCpc: cpc })); 
+  }
+
+  updateArmouredCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setArmouredCpc({ armouredCpc: cpc })); }
+
+  updateSheathedCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setSheathedCpc({ sheathedCpc: cpc })); }
+
+  updateEarthCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setEarthCpc({ earthCpc: cpc })); }
+
+  updateMetallicTrunkingCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicTrunkingCpc({ metallicTrunkingCpc: cpc })); }
+
+  updateMetallicConduitCpc(cpc: GenericCpcConductor): void { this.store.dispatch(CableActions.setMetallicConduitCpc({ metallicConduitCpc: cpc })); }
+
+  updateCndTrnkMat(cndTrnkMat: ConduitTrunkingMaterial): void { 
+    this.store.dispatch(CableActions.initCpc());
+    this.store.dispatch(CableActions.updateConduitTrunkingMaterial({ctMat: cndTrnkMat})); 
+  }
+
+  isSepAndIntChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+    return (cpcOpts.separateConductor?.isUsed.available ? cpc.separateConductor?.isUsed! : false) &&
+          (cpcOpts.integralConductor?.isUsed.available ? cpc.integralConductor?.isUsed! : false) ;
+  }
+
+  areNoneChecked(cpc: Cpc, cpcOpts: CpcOptions) : boolean {
+    return (cpcOpts.armouredConductor?.isUsed.available! ? !cpc.armouredConductor?.isUsed! : true) &&
+       (cpcOpts.earthConductor?.isUsed.available! ? !cpc.earthConductor?.isUsed! : true) &&
+       (cpcOpts.integralConductor?.isUsed.available! ? !cpc.integralConductor?.isUsed! : true) &&
+       (cpcOpts.metallicConduit?.isUsed.available! ? !cpc.metallicConduit?.isUsed! : true) &&
+       (cpcOpts.metallicTrunking?.isUsed.available! ? !cpc.metallicTrunking?.isUsed! : true) &&
+       (cpcOpts.separateConductor?.isUsed.available! ? !cpc.separateConductor?.isUsed! : true) &&
+       (cpcOpts.sheathedConductor?.isUsed.available! ? !cpc.sheathedConductor?.isUsed! : true);
+  }
 
 }

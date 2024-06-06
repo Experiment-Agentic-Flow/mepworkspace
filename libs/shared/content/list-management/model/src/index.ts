@@ -6,6 +6,7 @@ export * from './lib/options/list-item-options';
 export * from './lib/resolved-list-item.model';
 export * from './lib/content-list-item-resolver';
 export * from './lib/content-list-items-response.model';
+export * from './lib/content-list-items-by-ids-response.model';
 export * from './lib/content-list-tree-state.model';
 export * from './lib/list-added-event.model';
 export * from './lib/list-edited-event.model';

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
@@ -17,7 +17,7 @@ import { IFamilyInformationItem, Param, ParamSize } from '../add-family-informat
   styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
-  @Input() componentTitle: string;
+  public componentTitle = '';
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public projectParameters: ParamSize[];
@@ -34,6 +34,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * and initializes the component's properties.
    */
   public ngOnInit(): void {
+    this.componentTitle = 'Assign Project Parameter Values';
     window.addEventListener('storage', this.storageEventListener.bind(this));
     const projectParam = this.facade.getEditFamilyItem();
     this.paramName = projectParam[0].name;
