@@ -266,14 +266,14 @@ export const assemblyTakeoffReducer = createReducer(
 
     if (!!item) {
       let totalQuantity = 0;
-     
-      if (item.measureType === ItemMeasureType.Count) {
+
+      if (action.measureType === ItemMeasureType.Count) {
         totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
           item.frequency
         );
-      } else if (item.measureType === ItemMeasureType.Length) {
+      } else if (action.measureType === ItemMeasureType.Length) {
         totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
           item.quantity,
           state.assemblyLength,
@@ -300,7 +300,7 @@ export const assemblyTakeoffReducer = createReducer(
     if (!!item) {
       let totalQuantity = 0;
 
-      if (action.calculationBase === CalculationBaseType.Count ) {
+      if (action.calculationBase === CalculationBaseType.Count) {
         totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
           item.quantity,
           state.assemblyCount,
@@ -330,7 +330,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly, state.isCTAssemblyItemsEnhancementsEnabled);
+    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
 
     const assemblyItem: AssemblyItem = {
       ...action.item,
@@ -358,8 +358,8 @@ export const assemblyTakeoffReducer = createReducer(
     }
 
     //Set the calculation base if CT_AssemblyItemsEnhancements is enabled
-    if(state.isCTAssemblyItemsEnhancementsEnabled) {
-        assemblyItem.calculationBase = assemblyItem.measureType === ItemMeasureType.Count 
+    if (state.isCTAssemblyItemsEnhancementsEnabled) {
+      assemblyItem.calculationBase = assemblyItem.measureType === ItemMeasureType.Count
         ? CalculationBaseType.Count : CalculationBaseType.Length;
     }
 
@@ -376,7 +376,7 @@ export const assemblyTakeoffReducer = createReducer(
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly, state.isCTAssemblyItemsEnhancementsEnabled);
+    alignCalculationMeasurement(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
 
     const assemblyItem: AssemblyItem = cloneDeep(action.item);
     assemblyItem.frequency = 1;
@@ -399,9 +399,9 @@ export const assemblyTakeoffReducer = createReducer(
     }
 
     //Set the calculation base if CT_AssemblyItemsEnhancements is enabled
-    if(state.isCTAssemblyItemsEnhancementsEnabled) {
-      assemblyItem.calculationBase = assemblyItem.measureType === ItemMeasureType.Count 
-      ? CalculationBaseType.Count : CalculationBaseType.Length;
+    if (state.isCTAssemblyItemsEnhancementsEnabled) {
+      assemblyItem.calculationBase = assemblyItem.measureType === ItemMeasureType.Count
+        ? CalculationBaseType.Count : CalculationBaseType.Length;
     }
 
     assemblyItem.totalQuantity = totalQuantity;
@@ -443,24 +443,15 @@ export const assemblyTakeoffReducer = createReducer(
  * as we cannot change the assembly type once it is linked.
  */
 const alignCalculationMeasurement = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string,
-   isExistingAssembly: boolean, isRecommendedAssembly: boolean, isCTAssemblyItemsEnhancementsEnabled: boolean) => {
+  isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
   if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
-    //CalculationBase is used only when CT_AssemblyItemsEnhancements is enabled
     if (assemblyType === AssemblyType.Count) {
       // All items must be count based
-      if(isCTAssemblyItemsEnhancementsEnabled) {
-        item.calculationBase = CalculationBaseType.Count;
-      } else {
-        item.measureType = ItemMeasureType.Count;
-      }
+      item.measureType = ItemMeasureType.Count;
     }
     if (assemblyType === AssemblyType.Length) {
       // All items must be length based
-      if(isCTAssemblyItemsEnhancementsEnabled) {
-        item.calculationBase = CalculationBaseType.Length;
-      } else {
-        item.measureType = ItemMeasureType.Length;
-      }
+      item.measureType = ItemMeasureType.Length;
     }
   }
 };

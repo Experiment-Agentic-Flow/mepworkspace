@@ -149,6 +149,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
   private setMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
-    return measureType ? measureType.toLowerCase() : 'count';
+    return measureType.toLowerCase() === ItemMeasureType.Count ? ItemMeasureType.Count : ItemMeasureType.Length;
   }
 }
