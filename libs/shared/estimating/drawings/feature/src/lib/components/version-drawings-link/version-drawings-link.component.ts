@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { add } from 'date-fns';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -11,8 +12,10 @@ export class VersionDrawingsLinkComponent {
   @Input() selectedDrawings: Drawing[]; 
   
   selectedDrawing: Drawing;
+  newDrawingSelected: Drawing;
   drawingsSelectedQuantity: string;
   drawingsSelectedOfQuantity: string;
+  selectedLinkedDrawings: LinkedDrawingItem[] = [];
 
   constructor() {
     //NOTE: TODO Placeholder for the selected number of drawings
@@ -24,7 +27,24 @@ export class VersionDrawingsLinkComponent {
     this.close.emit();
   }
 
-  onDrawingSelected(drawingId: string) {
-    this.selectedDrawing = this.selectedDrawings.find(d => d.id === drawingId)
+  onDrawingSelected(e: Drawing) {
+    this.selectedDrawing = e;
+    this.addLinkedDrawingItem();
+  }
+
+  onNewDrawingSelected(e: Drawing) {
+    this.newDrawingSelected = e;
+    this.addLinkedDrawingItem();
+  }
+
+  addLinkedDrawingItem(){
+    if (this.selectedDrawing && this.newDrawingSelected) {
+      this.selectedLinkedDrawings.push({
+        currentDrawing: this.selectedDrawing,
+        newDrawing: this.newDrawingSelected,
+      });
+      this.selectedDrawing = null;
+      this.newDrawingSelected = null;
+    }
   }
 }

@@ -1,11 +1,12 @@
-import { Component, Input, ViewChild } from '@angular/core';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Subject, takeUntil } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
+import { NewVersionDrawingsGridExtensionMethods } from './configuration/new-version-drawings-grid-extension-methods';
 
 @Component({
   selector: 'mep-new-version-drawings-grid',
@@ -15,6 +16,7 @@ import { featureScopeName } from '../../transloco.scope';
 export class NewVersionDrawingsGridComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() selectedDrawings: Drawing[];
+  @Output() drawingSelected = new EventEmitter<Drawing>();
 
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
@@ -56,12 +58,27 @@ export class NewVersionDrawingsGridComponent {
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
+    this.gridOptions.onCellHoverChanged = (e) => this.onCellHoverChanged(e);
     this.gridOptions.searchPanel = {
       visible: true,      
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
+    this.gridOptions.extensionMethods = createExtensionMethods(<NewVersionDrawingsGridExtensionMethods>{
+      linkDrawingsClicked: (event) => this.onLinkDrawingsClicked(event),
+    });
   }
 
+  onCellHoverChanged(e) {
+    if (e.rowType === 'data') {
+      console.log('onCellHoverChanged', e);
+    }
+  }
+
+  onLinkDrawingsClicked(e){
+    this.drawingSelected.emit(e.data);
+  }
+
+ 
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
