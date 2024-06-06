@@ -112,7 +112,7 @@ describe('AssemblyFacade', () => {
   });
 
   describe('itemCalculationBaseChanged', () => {
-    it('should dispatch the assemblyCalculationBaseChanged action', () => {
+    it('should dispatch the assemblyItemCalculationBaseChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
@@ -120,7 +120,7 @@ describe('AssemblyFacade', () => {
       subject.itemCalculationBaseChanged('111', CalculationBaseType.Count);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyCalculationBaseChanged({ assemblyItemId: '111', calculationBase: CalculationBaseType.Count })
+        AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: '111', calculationBase: CalculationBaseType.Count })
       );
     });
   });

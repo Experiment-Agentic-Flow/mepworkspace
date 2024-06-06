@@ -874,7 +874,7 @@ describe('AssemblyTakeoffEffects', () => {
         }),
       },
       {
-        action: AssemblyItemsAction.assemblyCalculationBaseChanged({
+        action: AssemblyItemsAction.assemblyItemCalculationBaseChanged({
           assemblyItemId: 'id1',
           calculationBase: CalculationBaseType.Count,
         }),
