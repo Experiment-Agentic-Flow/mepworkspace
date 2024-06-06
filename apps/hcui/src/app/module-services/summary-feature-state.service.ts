@@ -92,11 +92,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
     this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
   }
-
-  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
-    return this.wbsFacade.getTreeIdColors(treeIds);
-  }
-
+    
   openContactsPanel() {
     this.contactsFacade.openPanel();
   }

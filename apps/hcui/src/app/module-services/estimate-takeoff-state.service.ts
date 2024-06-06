@@ -271,10 +271,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }
 
-  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
-    return this.wbsFacade.getTreeIdColors(treeIds);
-  }
-
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
   }
