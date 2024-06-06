@@ -14,11 +14,14 @@
       <div id="newVersionsContainer">
         <mep-new-version-drawings-grid
           [selectedDrawings]="selectedDrawings"
+          (drawingSelected)="onNewDrawingSelected($event)"
         ></mep-new-version-drawings-grid>
       </div>
       
       <div id="linkedDrawingsContainer">
-        <mep-version-drawings-linked-drawings></mep-version-drawings-linked-drawings>
+        <mep-version-drawings-linked-drawings
+          [selectedLinkedDrawings]="selectedLinkedDrawings"
+        ></mep-version-drawings-linked-drawings>
       </div>
       
 

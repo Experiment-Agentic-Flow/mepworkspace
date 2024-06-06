@@ -3,6 +3,21 @@
         {{ t('batchDrawingVersioning.linkedDrawingsHeader') }}
     </div>
     <div id="linkedDrawingsContent">
-        {{ t('batchDrawingVersioning.linkedDrawingsEmptyText') }}
+        <dx-list
+            #linkedDrawingsList
+            [dataSource]="selectedLinkedDrawings"
+            (onSelectionChanged)="onSelectionChanged($event)"
+            [selectionMode]="single"
+            [activeStateEnabled]="true"
+            itemTemplate="item"
+            [(selectedItemKeys)]="selectedKeys"
+            >
+            <div *dxTemplate="let item of 'item'">
+                <div class="saved-overlay">
+                <div>{{ item.currentDrawing.name }}</div>
+                <div>{{ item.newDrawing.name }}</div>
+                </div>
+            </div>
+        </dx-list>
     </div>
 </div>
