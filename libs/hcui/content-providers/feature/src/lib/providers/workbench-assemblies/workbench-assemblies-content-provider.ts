@@ -20,6 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
+  featureAssemblyItemsEnhancements: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
@@ -29,6 +30,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
+    });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
   }
 
@@ -66,7 +71,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           itemMeasureTypes.includes(ItemMeasureType.Count) ?
             (itemMeasureTypes.includes(ItemMeasureType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
             : AssemblyType.Length;
-        
+
         switch (item.assemblyType) {
           case AssemblyType.Count: {
             item.measureType = ItemMeasureType.Count;
@@ -110,10 +115,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
         }
-    );
+    )
     return mappedItems;
   }
 
