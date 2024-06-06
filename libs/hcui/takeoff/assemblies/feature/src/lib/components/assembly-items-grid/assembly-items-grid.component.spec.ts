@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -64,7 +64,7 @@ describe('AssemblyItemsGridComponent', () => {
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'size' },
     base: { dataField: 'measureType' },
-    baseNew: { dataField: 'measureType' },
+    baseNew: { dataField: 'calculationBase' },
     howMany: { dataField: 'quantity' },
     howOften: { dataField: 'frequency' },
     totalQuantity: { dataField: 'totalQuantity' },
@@ -367,7 +367,7 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.columns.length).toBe(6);
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('size');
-    expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
+    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
     expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
     expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
     expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
@@ -375,7 +375,8 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should set grid columns - enhancements ff enabled', () => {
     TestBed.inject(AssemblyItemsFacade);
-
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: false } as any);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -686,6 +687,27 @@ describe('AssemblyItemsGridComponent', () => {
       component.onSaving(event);
 
       expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
+    });
+
+    it('should call itemCalculationBaseChanged if an items calculationBase is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
+      TestBed.inject(AssemblyItemsFacade);
+
+      let licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ CT_AssemblyItemsEnhancements: true } as any);
+      
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        cancel: false,
+        changes: [{ data: { calculationBase: CalculationBaseType.Count }, key: { assemblyItemId: 'id1' } }],
+      };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCalculationBaseChanged).toHaveBeenCalledWith('id1', CalculationBaseType.Count);
     });
   });
 

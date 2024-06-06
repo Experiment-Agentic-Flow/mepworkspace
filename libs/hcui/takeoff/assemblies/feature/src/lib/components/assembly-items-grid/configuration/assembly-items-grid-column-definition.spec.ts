@@ -2,7 +2,7 @@ import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-defini
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
@@ -175,12 +175,16 @@ describe('AssemblyItemsGridDefinition', () => {
 
     [
       {
-        measureType: ItemMeasureType.Count,
+        calculationBase: CalculationBaseType.Count,
         text: 'Count',
       },
       {
-        measureType: ItemMeasureType.Length,
+        calculationBase: CalculationBaseType.Length,
         text: 'Length',
+      },
+      {
+        calculationBase: CalculationBaseType.Absolute,
+        text: 'Absolute',
       },
     ].forEach((testCase) => {
       it('baseCalculateDisplayValue should return the translated value for base column', () => {
@@ -188,7 +192,7 @@ describe('AssemblyItemsGridDefinition', () => {
         spyOn(translocoService, 'translate').and.returnValue(testCase.text);
 
         const lineItem = {
-          measureType: testCase.measureType,
+          calculationBase: testCase.calculationBase,
         };
 
         const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
@@ -221,40 +225,6 @@ describe('AssemblyItemsGridDefinition', () => {
       });
     });
 
-    it('should show the values for base column', () => {
-      const expectedResult = <any>[
-        {
-          baseKey: 'count',
-          baseTranslation: 'Count',
-        },
-        {
-          baseKey: 'length',
-          baseTranslation: 'Length',
-        },
-        {
-          baseKey: 'absolute',
-          baseTranslation: 'Absolute',
-        },
-      ];
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (text) => {
-        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
-          return <any>'Count';
-        }
-        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
-          return <any>'Length';
-        }
-        if (text === 'assembliesTakeoffFeature.assemblyItems.absolute') {
-          return <any>'Absolute';
-        }
-      };
-
-      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = gridConfigFactory.getBaseNewValues();
-
-      expect(result).toEqual(expectedResult);
-    });
-
     it('should lookup the values for base column', () => {
       const expectedResult = <any>[
         {
@@ -285,15 +255,15 @@ describe('AssemblyItemsGridDefinition', () => {
     it('should lookup the values for baseNew column', () => {
       const expectedResult = <any>[
         {
-          baseKey: 'count',
+          baseKey: 'Count',
           baseTranslation: 'Count',
         },
         {
-          baseKey: 'length',
+          baseKey: 'Length',
           baseTranslation: 'Length',
         },
         {
-          baseKey: 'absolute',
+          baseKey: 'Absolute',
           baseTranslation: 'Absolute',
         },
       ];
