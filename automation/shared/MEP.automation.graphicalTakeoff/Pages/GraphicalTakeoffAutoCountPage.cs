@@ -39,10 +39,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
+    private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"uncounted-results-title\"]");
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
+    private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
@@ -100,7 +102,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       if (index == 0)
       {
-        ActionsHelper.Click(_byAutoCountSidePanelPrimarySearchCount);
+        ActionsHelper.SafeClick(_byAutoCountSidePanelPrimarySearchCount);
       }
       else
       {
@@ -146,6 +148,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
       ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
       _actions.MoveByOffset(25, 0).Click().Build().Perform();
     }
+
+    public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
@@ -199,6 +203,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
         return ActionsHelper.ReturnText(_byAutoCountSidePanelPrimarySearchName, index: index);
       }
     }
+
+    public string ReturnTextResultsModalUncountedSearchResults() => ActionsHelper.ReturnText(_byResultsModalUncountedSearchResults);
 
     public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
