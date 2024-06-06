@@ -15,16 +15,15 @@
       <dx-tooltip [target]="saveAssemblyButton" *ngIf="!isAssemblyValid" position="bottom" showEvent="dxhoverstart"
         hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
-          
           @if(allAssemblyItemsAbsolute){
-            <p>{{ t('disabledSaveButtonAbsoluteTooltip') }}</p>
+              <p>{{ t('disabledSaveButtonAbsoluteTooltip') }}</p>
           }
-          
-          @if(assemblyItems.length <= itemsLimit){
-            <p>{{ t('disabledSaveButtonTooltip') }}</p>
-          }@else{
+          @if(assemblyItems.length === 0 || !assemblyName?.trim()){
+              <p>{{ t('disabledSaveButtonTooltip') }}</p>
+          }
+          @if(assemblyItems.length > itemsLimit ){
               <p>{{ t('disabledSaveButtonLimitTooltip', {limit: itemsLimit}) }}</p>
-            }
+          }
         </div>
       </dx-tooltip>
     </div>
