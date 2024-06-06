@@ -26,6 +26,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickLayerDropdown();
       _canvasLayerPage.ClickManageLayers();
       _canvasLayerPage.ClickAddNewLayerButton();
+      _waitHelper.PowerNap("large");
       _canvasLayerPage.SendKeysNewLayerNameField("LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
@@ -33,6 +34,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _canvasLayerPage.WaitUntilCloseLayerSliderButtonIsClickable();
       _canvasLayerPage.ClickCloseLayerSliderButton();
+      _waitHelper.PowerNap("large");
     }
 
     public void ImportLayerTemplate(string layerTemplateName)

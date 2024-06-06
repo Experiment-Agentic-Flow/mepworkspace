@@ -5,5 +5,5 @@ import { Observable } from 'rxjs';
  */
 export abstract class AssembliesApi 
 {
-    abstract featureDevAssemblyItemsEnhancements$: Observable<any | undefined>;
+    abstract featureAssemblyItemsEnhancements$: Observable<any | undefined>;
 }

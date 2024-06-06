@@ -1,6 +1,5 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
-using liveCount_e2e.TestData.DrawingData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingCompare.Helper;
@@ -8,6 +7,7 @@ using MEP.automation.drawingCompare.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;

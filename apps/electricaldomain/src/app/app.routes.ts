@@ -8,6 +8,7 @@ import {
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
+import { ProtectivedeviceCombinationComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
@@ -125,5 +126,10 @@ export const appRoutes: Route[] = [
     path: 'pd/selector',
     component: ProtectivedeviceSelectorComponent,
     canActivate : [DesktopAccessTokenGuard]
+  },
+  {
+    path: 'pd/combination/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceCombinationComponent,
+    canActivate: [DesktopAccessTokenGuard]
   },
 ];

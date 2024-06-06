@@ -21,6 +21,7 @@ import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { jest } from '@jest/globals';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 
 describe('AppShellFacade', () => {
   let store: MockStore;
@@ -34,14 +35,15 @@ describe('AppShellFacade', () => {
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
   });
-
   let appShellFacade = {
     notifySelectorChange: {
       next: jest.fn().mockReturnValue('treeView'),
-
       subscribe: jest.fn().mockReturnValue('treeView'),
     },
   };
+  let receiveMessageHandlerMock = <ReceiveMessageHandler>(<unknown>{
+    registerController: jest.fn(),
+  });
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -50,10 +52,15 @@ describe('AppShellFacade', () => {
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: BackendService, useValue: backendServiceMock },
+        { provide: ReceiveMessageHandler, useValue: receiveMessageHandlerMock },
       ],
     });
     store = TestBed.inject(MockStore);
     facade = TestBed.inject(AppShellFacade);
+  });
+
+  it('should call registerController once in the constructor', () => {
+    expect(receiveMessageHandlerMock.registerController).toHaveBeenCalledTimes(1);
   });
 
   it('should get storage value on getStorage call', () => {

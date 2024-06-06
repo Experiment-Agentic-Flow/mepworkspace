@@ -1,24 +1,68 @@
-<div class="content-wrapper" *transloco="let t; read: 'itemLibrary.importItems'">
-  <div class="description-area">
+<div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
+  <div class="description-area" *ngIf="!selectedFile">
     {{ t('description') }}
   </div>
-  <div class="upload-area">
-    <div id="dropZone" class="dropZone-upload-area">
-      <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
-      <div id="dropZoneMessageArea">
-        <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
-        <span class="upload-area-browse-message">{{ t('uploadAreaBrowseMessage') }}</span>
-        <span>{{ t('uploadAreaUploadMessage') }}</span>
+  <div class="upload-area" *ngIf="!selectedFile">
+    <div id="dropZoneContainer" #dropZoneContainer>
+      <div class="dropZone-upload-area" *ngIf="!invalidFileFormat">
+        <img class="uploadIcon" src="/assets/estimation/images/cloud-upload.svg" />
+        <div id="dropZoneMessageArea">
+          <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
+          <span class="upload-area-browse-message">{{ t('uploadAreaBrowseMessage') }}</span>
+          <span>{{ t('uploadAreaUploadMessage') }}</span>
+        </div>
+      </div>
+      <div class="dropZone-upload-area-error"  *ngIf="invalidFileFormat">
+        <img class="uploadIcon" src="/assets/estimation/images/cloud-upload-error.svg" />
+        <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage') }}</span>
+        <div id="dropZoneErrorMessageArea">
+          <span>{{ t('uploadAreaDragFileHereMessage') }}</span>
+          <span class="upload-area-browse-message-error">{{ t('uploadAreaBrowseMessage') }}</span>
+          <span>{{ t('uploadAreaUploadMessage') }}</span>
+        </div>
       </div>
     </div>
     <dx-file-uploader
       #fileUploader
-      dialogTrigger="#dropZone"
-      dropZone="#dropZone"
+      [dialogTrigger]="dropZoneContainer"
+      [dropZone]="dropZoneContainer"
       [multiple]="false"
       accept=".json"
       [visible]="false"
+      (onValueChanged)="uploadFile($event)"
     ></dx-file-uploader>
+  </div>
+  <div class="uploading-file-area" *ngIf="!!selectedFile">
+    <div class="message">
+      {{ t('uploadingFile.message') }}
+    </div>
+    <div class="progress-bar-area">
+      <div class="selected-file-area">
+        <div class="name" title="{{ selectedFile.file.name }}">{{ selectedFile.file.name }}</div>
+        <button #cancelFileUploadButton class="theme-input-icon cancel-upload-file" (click)="cancelFileUpload()">
+          <i class="modus-icons">delete</i>
+        </button>
+        <dx-tooltip
+          [target]="cancelFileUploadButton"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          [hideOnOutsideClick]="false"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('uploadingFile.delete') }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
+      <dx-progress-bar
+        id="progressBar"
+        [min]="0"
+        [max]="100"
+        [value]="selectedFile.progressValue"
+        width="100%"
+        [showStatus]="false"
+      ></dx-progress-bar>
+    </div>
   </div>
   <div class="buttons-area">
     <button id="cancel" class="theme-button-outline" (click)="cancelImport()">

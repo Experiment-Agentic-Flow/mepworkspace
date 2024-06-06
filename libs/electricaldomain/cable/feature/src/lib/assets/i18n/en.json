@@ -46,12 +46,14 @@
         "compliant": "Compliant",
         "nonCompliant": "Non-Compliant",
         "distance": "Distance",
+        "conduit": "Conduit",
+        "trunking": "Trunking",
         "errors" : {
             "cableLength" : "Cable length should be between {{min}} m and {{max}} m",
             "overriddenDesignAllowance": "Overridden design allowance should be between {{min}} m and {{max}} m.",
             "soilThermalRes": "Soil thermal resistivity should be between {{min}} K.m/W and {{max}} K.m/W.",
             "overriddenDeratingFactor": "Overridden {{deratingFactor}} should be between {{min}} and {{max}}.",
-            "temperature": "Temperature should be between {{min}} °C and {{max}} °C.",
+            "temperature": "Temperature should be an integer between {{min}} °C and {{max}} °C.",
             "depthOfLay": "Depth of lay should be between {{min}} m and {{max}} m.",
             "distance": "Distance should be between {{min}} m and {{max}} m."
         }
@@ -78,6 +80,22 @@
          "spacing": "Spacing should be a number between {{min}} and {{max}}." ,
          "noInGroup": "No. in group should be an integar between {{min}} and {{max}}.",
          "parallelCables": "No. of parallel cables should be an integer between {{min}} and {{max}}."
+        }
+    },
+
+    "cpc" : {
+        "headerLabel": "CPC",
+        "separateConductor": "Separate Conductor",
+        "sheathedConductor": "Sheath",
+        "armouredConductor": "Armour",
+        "integralConductor": "Integral Conductor",
+        "earthConductor": "Earth Conductor",
+        "metallicConduitConductor": "Metallic Conduit",
+        "metallicTrunkingConductor": "Metallic Trunking",
+        "size": "Size",
+        "errors":{
+            "intSepBothChecked": "Separate and Integral Cpc conductor cannot be selected together.",
+            "atleastOneCpc": "At least one Cpc should be selected."
         }
     }
 }

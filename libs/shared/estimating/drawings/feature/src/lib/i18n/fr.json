@@ -58,16 +58,22 @@
     }
   },
   "batchDrawingVersioning": {
-    "versionDrawing": "Pour versionner des dessins",
-    "selectThe": "Sélectionnez les ",
-    "currentDrawingVersions": "versions de dessin actuelles",
-    "beReplaced": " qui seront remplacées.",
+    "versionDrawings": "Pour versionner des dessins",
+    "selectInstructions": "Sélectionnez les <strong>versions de dessin actuelles</strong> qui seront remplacées.",
+    "linkInstructions": "Liez les versions actuelles avec les nouvelles versions. Tous les dessins non liés ne seront pas versionnés.",
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
     "drawingsSelected": "dessins sélectionnés",
+    "drawingsOfSelected": "<strong>{{ count }} des {{ of }}</strong> drawings selected",
+    "searchPlaceholder": "Rechercher",
+    "currentVersionsColumnLabel": "Versions actuelles",
+    "copyAnnotationsButton": "Copier les annotations vers les nouvelles versions",
     "cancel": "Annuler",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "selectNewVersions": "Sélectionnez de nouvelles versions",
+    "linkedDrawingsHeader": "Dessins liés",
+    "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici."
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -174,5 +180,14 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "Exécuter l'IA",
+    "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
+    "runAIProcesses": "Exécuter des processus d'IA",
+    "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
+    "receptacleRecognition": "Reconnaissance des prises",
+    "automateTakeoffInProgress": "Décollage automatisé en cours",
+    "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé"
   }
 }
