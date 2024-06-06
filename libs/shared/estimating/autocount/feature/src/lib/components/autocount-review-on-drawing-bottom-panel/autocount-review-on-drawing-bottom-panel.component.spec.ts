@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
@@ -18,9 +19,12 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade, {
+      activeContext$: EMPTY,
+      get activeContext() {
+        return signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+      },
       selectedSearch$: EMPTY,
       remainingSelectionCount$: EMPTY,
-      activeContext$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -127,12 +131,50 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
   });
 
   describe('onToggleAddingMissedSymbols', () => {
-    it('should call toggleAddingMissedSymbols from autocountFacade', () => {
-      createComponent();
+    [
+      {
+        eventValue: false,
+        contextType: AutocountContextType.AddingMissedSymbols,
+      },
+      {
+        eventValue: true,
+        contextType: AutocountContextType.ReviewingOnDrawing,
+      },
+    ].forEach(({ eventValue, contextType }) => {
+      it(`should toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
+        spyOnProperty(autocountFacade, 'activeContext').and.returnValue(
+          signal({ type: contextType } as AutocountContext)
+        );
 
-      component.onToggleAddingMissedSymbols();
+        createComponent();
 
-      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+        component.onToggleAddingMissedSymbols({ value: eventValue });
+
+        expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+      });
+    });
+
+    [
+      {
+        eventValue: true,
+        contextType: AutocountContextType.AddingMissedSymbols,
+      },
+      {
+        eventValue: false,
+        contextType: AutocountContextType.ReviewingOnDrawing,
+      },
+    ].forEach(({ eventValue, contextType }) => {
+      it(`should NOT toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
+        spyOnProperty(autocountFacade, 'activeContext').and.returnValue(
+          signal({ type: contextType } as AutocountContext)
+        );
+
+        createComponent();
+
+        component.onToggleAddingMissedSymbols({ value: eventValue });
+
+        expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
+      });
     });
   });
 

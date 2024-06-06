@@ -45,8 +45,11 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
     this.autocountFacade.closeContext();
   }
 
-  onToggleAddingMissedSymbols() {
-    this.autocountFacade.toggleAddingMissedSymbols();
+  onToggleAddingMissedSymbols(e: { value?: boolean }) {
+    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
+    if (Boolean(e.value) !== wasAdding) {
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
   }
 
   onReviewSymbolsInGrid() {
