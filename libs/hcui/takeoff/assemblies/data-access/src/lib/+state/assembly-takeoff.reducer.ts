@@ -289,7 +289,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      assemblyType: AssemblyCalc.recalculateAssemblyType(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemCalculationBaseChanged, (state, action) => {
@@ -325,7 +325,7 @@ export const assemblyTakeoffReducer = createReducer(
       ...state,
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
-      assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {

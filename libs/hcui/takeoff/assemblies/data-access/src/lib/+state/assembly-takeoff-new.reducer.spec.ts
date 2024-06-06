@@ -1768,4 +1768,84 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
       expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
     });
   });
+
+  describe('assemblyItemDeleted', () => {
+    it('should set remove the deleted item from the assemblyItems list', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyItems: [
+          <any>{ assemblyItemId: 'id1234', calculationBase: CalculationBaseType.Count, quantity: 1, itemId: '1234' },
+          <any>{ assemblyItemId: 'id5678', calculationBase: CalculationBaseType.Count, quantity: 2, itemId: '5678' },
+          <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+          <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+        ],
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1234' }));
+      expect(result.assemblyItems).toEqual([
+        <any>{ assemblyItemId: 'id5678', calculationBase: CalculationBaseType.Count, quantity: 2, itemId: '5678' },
+        <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+        <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+      ]);
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+    });
+
+    it('should update the assemblyType if deleted item changes the assembly list type', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyItems: [
+          <any>{ assemblyItemId: 'id1234', calculationBase: CalculationBaseType.Count, quantity: 1, itemId: '1234' },
+          <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+          <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+        ],
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1234' }));
+      expect(result.assemblyItems).toEqual([
+        <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+        <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+      ]);
+      expect(result.assemblyType).toEqual(AssemblyType.Length);
+    });
+
+    it('should change catalog from Assemblies to EstimateAssembly when item is deleted from the assemblyItems list', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        contentCatalog: Catalog.Assemblies,
+        assemblyItems: [
+          <any>{ assemblyItemId: 'id1234', calculationBase: CalculationBaseType.Count, quantity: 1, itemId: '1234' },
+          <any>{ assemblyItemId: 'id5678', calculationBase: CalculationBaseType.Count, quantity: 2, itemId: '5678' },
+          <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+          <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+        ],
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+
+      const result = assemblyTakeoffReducer(testState, AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1234' }));
+      expect(result.assemblyItems).toEqual([
+        <any>{ assemblyItemId: 'id5678', calculationBase: CalculationBaseType.Count, quantity: 2, itemId: '5678' },
+        <any>{ assemblyItemId: 'id9101112', calculationBase: CalculationBaseType.Length, quantity: 3, frequency: 1, itemId: '9101112' },
+        <any>{ assemblyItemId: 'id131415', calculationBase: CalculationBaseType.Length, quantity: 4, frequency: 2, itemId: '131415' },
+      ]);
+      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+      expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+    });
+  });
+
+  describe('assemblyItemsEnhancementsLoaded', () => {
+    it('should change isCTAssemblyItemsEnhancementsEnabled to true', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemsEnhancementsLoaded({ assemblyItemsEnhancementsEnabled: true })
+      );
+
+      expect(result.isCTAssemblyItemsEnhancementsEnabled).toBeTrue();
+    });
+  });
 });
