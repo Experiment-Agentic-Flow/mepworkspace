@@ -34,7 +34,7 @@ export class NewVersionDrawingsGridColumnDefinition {
 
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'createdDate',
+      dataField: 'drawing.createdDate',
       dataType: 'date',
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
