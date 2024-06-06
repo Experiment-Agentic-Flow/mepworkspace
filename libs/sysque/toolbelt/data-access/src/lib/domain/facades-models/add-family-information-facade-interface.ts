@@ -28,6 +28,7 @@ export interface IAddFamilyInformationFacade {
   getUpdatedProjectParameters(): Parameters;
   onClickedToOpenProjectData(): void;
   updateLocalStorage(key: string, value: any): void;
+  getEditFamilyInformationItem(): IFamilyInformationItem;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(
