@@ -170,7 +170,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private isValidAssembly(): boolean {
 
     // Prevent saving and display proper tooltip when all items have absolute calculation base
-    this.allAssemblyItemsAbsolute = this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+    this.allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
 
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
       && !this.allAssemblyItemsAbsolute;
