@@ -49,6 +49,7 @@ import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/projects/feature';
+import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import {
   BreadcrumbsStateService as BreadcrumbsStateServiceInterface,
   HcuiSharedUtilBreadcrumbsModule,
@@ -133,11 +134,11 @@ import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcwork
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -170,10 +171,6 @@ import {
   StateService as ItemLibraryFeatureStateServiceInterface,
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
-import {
-  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-  SharedSymbolPointsDataAccessModule,
-} from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
@@ -312,7 +309,6 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
 import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -337,7 +333,6 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -503,10 +498,6 @@ import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
     },
     AssemblyBuilderGuard,
     {
-      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
-    },
-    {
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
@@ -592,7 +583,6 @@ import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
-    SharedSymbolPointsDataAccessModule,
     SharedEstimatingAttachmentsFeatureModule.forRoot(attachmentsConfig),
     SharedContentDistributorManagementFeatureModule,
     SharedLegacyUiModule,

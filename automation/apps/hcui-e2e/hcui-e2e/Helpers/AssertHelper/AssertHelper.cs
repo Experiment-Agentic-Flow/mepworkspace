@@ -19,11 +19,13 @@ namespace hcui_e2e.Helpers.AssertHelper
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private EstimatesPage _estimatesPage;
+    private int index = 0;
+    private int[] xyCoords = { 0, 0, 500, 0 };
+    private ItemsPage _itemsPage;
+    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private ItemsPage _itemsPage;
-    private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
 
     public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
@@ -53,7 +55,12 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowindex));
+
       Assert.Equal(estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
+
+      _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+
       if (estimateLineItemData.MeasureType == "Count Based")
       {
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));

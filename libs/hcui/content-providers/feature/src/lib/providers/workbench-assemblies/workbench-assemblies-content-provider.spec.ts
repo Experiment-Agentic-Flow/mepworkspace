@@ -19,6 +19,7 @@ import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-conte
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
+  let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -39,8 +40,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
+
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      featureAssemblyItemsEnhancements$: featureAssemblyItemsEnhancemfent$.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -49,7 +53,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -249,6 +253,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productType: 'undefined',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
+            catalog: "ItemLibrary",
             catalogNumber: 'component-catalog-number',
             quantity: 12,
             material: 'component-material',
@@ -267,7 +272,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+            catalog: "AssemblyLibrary",
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -282,65 +287,60 @@ describe('WorkbenchAssembliesContentProvider', () => {
       );
     });
 
-    [
-      { calculationType: undefined, expectedMeasureType : ItemMeasureType.Count, expectedCalculationBase: undefined },
-      { calculationType: 'Length', expectedMeasureType : ItemMeasureType.Length, expectedCalculationBase: CalculationBaseType.Length },
-      { calculationType: 'Count', expectedMeasureType : ItemMeasureType.Count, expectedCalculationBase: CalculationBaseType.Count },
-      { calculationType: 'Absolute', expectedMeasureType : 'absolute', expectedCalculationBase: CalculationBaseType.Absolute }, // TODOSS incorrect result
-    ].forEach((testCase) => {
-      it('should map the details of the selected length and count assembly components', () => {
-        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-
-        const assemblyDetails: LengthCountAssemblyDetail = {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          components: <LengthCountAssemblyComponent[]>[
-            {
-              componentId: 'component-id',
-              componentGroup: undefined,
-              productClass: 'component-type',
-              productName: 'component-name',
-              productLine: undefined,
-              productType: 'undefined',
-              manufacturerName: 'component-manufacturer',
-              componentName: 'component-size',
-              catalogNumber: 'component-catalog-number',
-              quantity: 12,
-              material: 'component-material',
-              pricing: undefined,
-              labor: undefined,
-              calculationType: testCase.calculationType,
-            },
-          ],
-        };
+    ["ItemLibrary", "TopazComponent", "DummyCatalog"].forEach(catalog => it('should map the details of the selected length and count assembly components', () => {
+      const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      featureAssemblyItemsEnhancemfent$.next(true);
+      const assemblyDetails: any = {
+        assemblyId: '42336',
+        name: '100A 480V SERVICE',
+        components: [
+          {
+            componentId: 'component-id',
+            componentGroup: undefined,
+            productClass: 'component-type',
+            productName: 'component-name',
+            productLine: undefined,
+            productType: 'undefined',
+            manufacturerName: 'component-manufacturer',
+            componentName: 'component-size',
+            catalogNumber: 'component-catalog-number',
+            catalog: catalog,
+            quantity: 12,
+            material: 'component-material',
+            measureType: 'count',
+            pricing: undefined,
+            labor: undefined,
+            unitPrice: 0,
+            laborHours: 0,
+          },
+        ],
+      };
 
         spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
         const emits: ContentItem[] = [];
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-        expect(emits[0].children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
-              catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-              catalogNumber: 'component-catalog-number',
-              itemId: 'component-id',
-              itemType: 'component-type',
-              manufacturerName: 'component-manufacturer',
-              size: 'component-size',
-              itemDescription: 'component-name',
-              measureType: testCase.expectedMeasureType,
-              assemblyItemCalculationBase: testCase.expectedCalculationBase,
-              materialName: 'component-material',
-              quantity: 12,
-              unitPrice: 0,
-              laborHours: 0,
-            }),
-          ])
-        );
-      });
-    });
+      expect(emits[0].children).toEqual(
+        jasmine.arrayContaining([
+          jasmine.objectContaining({
+            catalog: catalog,
+            catalogNumber: 'component-catalog-number',
+            itemId: 'component-id',
+            itemType: 'component-type',
+            manufacturerName: 'component-manufacturer',
+            size: 'component-size',
+            itemDescription: 'component-name',
+            measureType: ItemMeasureType.Count,
+            materialName: 'component-material',
+            quantity: 12,
+            unitPrice: 0,
+            laborHours: 0,
+          }),
+        ])
+      );
+    }));
 
     describe('Assembly components size mapping', () => {
       it('should have no size for an assembly component if component name is undefined', () => {

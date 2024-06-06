@@ -8,7 +8,6 @@ using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.TestData;
-using liveCount_e2e.Helper;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -29,11 +28,11 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private AssembliesHelper _assembliesHelper;
     private AuditTrailPage _auditTrailPage;
     private CommonHelper _commonHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private EstimateItemsHelper _estimateItemsHelper;
     private FavoritesHelper _favoritesHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
@@ -65,7 +64,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _lengthItemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[15];
 
     public TakeoffAndCommitItemInPrimaryDrawingWindow(AssertHelper assertHelper, AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage,
-      CommonHelper commonHelper, CanvasSetupHelper canvasSetupHelper, EstimateItemsHelper estimateItemsHelper, FavoritesHelper favoritesHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
+      CommonHelper commonHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, EstimateItemsHelper estimateItemsHelper, FavoritesHelper favoritesHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
       GraphicalTakeOffPage graphicalTakeOffPage, CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, ItemLibraryHelper itemLibraryHelper, ScenarioContext scenarioContext, Spinners spinner)
     {
@@ -73,7 +72,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _assembliesHelper = assembliesHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _estimateItemsHelper = estimateItemsHelper;
@@ -90,7 +89,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff and commit a count based Trade Service from context menu in Primary Drawing Window")]
     public void WhenTheEstimatorTakeoffAndCommitACountBasedTradeServiceFromContextMenuInPrimaryDrawingWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.SearchForLibraryInGraphicalTakeOff(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
@@ -101,7 +100,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff and commit a length based Trade Service from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffAndCommitALengthBasedTradeServiceFromTakeoffPanelInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToCommitLengthTradeServiceItemFromTakeoffPanelInCanvas(_lengthBasedTradeServiceContent.Source, _lengthBasedTradeServiceContent.CatalogNumber, true, false);
@@ -110,7 +109,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff a Count only Assembly item from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffACountOnlyAssemblyItemFromTakeoffPanelInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToCommitCountOnlyAssemblyItemFromTakeoffPanelInCanvas(_countBasedAssemblyContent.Source, _countBasedAssemblyContent.SearchString, true, false);
@@ -119,7 +118,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff a Length only Assembly item from context menu in Primary Application Window")]
     public void WhenTheEstimatorTakeoffALengthOnlyAssemblyItemFromContextMenuInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssemblyContent.Source, _lengthBasedAssemblyContent.SearchString);
@@ -130,7 +129,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff a Length and Count Assembly item from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffALengthAndCountAssemblyItemFromTakeoffPanelInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToCommitLengthAndCountAssemblyItemFromTakeoffPanelInCanvas(_lengthAndCountBasedAssemblyContent.Source, _lengthAndCountBasedAssemblyContent.SearchString, true, false);
@@ -140,7 +139,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     public void WhenTheEstimatorTakeoffAndCommitACountBasedTradeServiceItemFromFavoritesContextMenuInPrimaryDrawingWindow()
     {
       _commonHelper.CommonStepsToOnlyCreateAFavoriteItemAndAddDrawingInAnEstimate(_countBasedTradeServiceFavoriteItem);
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _favoritesHelper.SearchForFavoritesInGraphical();
@@ -152,7 +151,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     public void WhenTheEstimatorTakeoffAndCommitALengthBasedTradeServiceItemFromFavoritesTakeoffPanelInPrimaryApplicationWindow()
     {
       _commonHelper.CommonStepsToOnlyCreateAFavoriteItemAndAddDrawingInAnEstimate(_lengthBasedTradeServiceFavoriteItem);
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _commonHelper.CommonStepsToCommitLengthBasedTradeServiceItemFromFavoritesTakeoffPanelInCanvas(_lengthBasedTradeServiceFavoriteItem.Source, _lengthBasedTradeServiceFavoriteItem.SearchString, true, false);
@@ -161,7 +160,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff a count based estimate item from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffACountBasedEstimateItemFromTakeoffPanelInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _auditTrailPage.ClickCustomItemsLink();
@@ -185,7 +184,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff and commit a Count based item library from context menu in Primary Drawing Window")]
     public void WhenTheEstimatorTakeoffAndCommitACountBasedItemLibraryFromContextMenuInPrimaryDrawingWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _itemLibraryHelper.SearchForItemLibraryInGraphical(_countItemlibraryData.Source);
@@ -196,7 +195,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     [When(@"the estimator takeoff and commit a Length based item library from takeoff panel in Primary Application Window")]
     public void WhenTheEstimatorTakeoffAndCommitALengthBasedItemLibraryFromTakeoffPanelInPrimaryApplicationWindow()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _itemLibraryHelper.SearchForItemLibraryInGraphical(_countItemlibraryData.Source);

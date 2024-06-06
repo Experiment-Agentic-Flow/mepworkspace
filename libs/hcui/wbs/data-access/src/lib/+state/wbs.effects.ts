@@ -21,6 +21,7 @@ import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 @Injectable()
 export class WbsEffects {
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
+  WORK_BREAKDOWN = 'Work Breakdown';
 
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
@@ -94,17 +95,23 @@ export class WbsEffects {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
           action.referenceTreeIdNameList.forEach((treeInformation) => {
-            if(featureEstimateLevelWBS && treeInformation.treeName == 'Work Breakdown') {
-              return;
-            }
-
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               customerForestId);
 
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
+              categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            }
+
             loadCategoriesRequests.push(getCategoryRequest);
-          });
+          }
+          );
 
           return zip(...loadCategoriesRequests).pipe(
             map((result) => {
@@ -112,6 +119,7 @@ export class WbsEffects {
 
               if (existingCategories != null && existingCategories.length > 0) {
                 categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
                   existingCategories.find((category) => category.id === referenceTree.treeId) == null);
               }
 
@@ -155,7 +163,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
       switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {    
         //exclude the "Work Breakdown" tree from the list of trees to be created if the featureEstimateLevelWBS is enabled
-        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== 'Work Breakdown'): action.referenceTreeIdNameList ;
+        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== this.WORK_BREAKDOWN): action.referenceTreeIdNameList ;
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
@@ -501,15 +509,21 @@ export class WbsEffects {
           );
         } else {
           const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
-          const referenceTreeWithoutBase = action.referenceTreeIdNameList.filter(tree => tree.treeName != "Work Breakdown")
-          var referenceTreeIdNameList = featureEstimateLevelWBS ? referenceTreeWithoutBase : action.referenceTreeIdNameList;
 
-          referenceTreeIdNameList.forEach((treeInformation) => {
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
             let getCategoryRequest = this.wbsService.getCategory(
               treeInformation.treeId,
               action.forestId);
 
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
+              categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+            }
             loadCategoriesRequests.push(getCategoryRequest);
           });
 
@@ -518,8 +532,9 @@ export class WbsEffects {
               let existingCategories = result.filter((category) => category != null);
 
               if (existingCategories != null && existingCategories.length > 0) {
-                categoriesToCreate = referenceTreeIdNameList.filter(referenceTree =>
-                    existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+                categoriesToCreate =  action.referenceTreeIdNameList.filter(referenceTree =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null );
               }
 
               if (categoriesToCreate.length > 0) {
@@ -532,7 +547,7 @@ export class WbsEffects {
               }
 
               return WbsActions.setCustomerTrees({
-                customerTrees: result,
+                customerTrees: existingCategories,
               });
             }),
             catchError((error) =>
@@ -861,25 +876,6 @@ export class WbsEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  saveWbsForEstimate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.saveWbsForEstimate),
-      switchMap((action) => {
-        return this.wbsService
-          .createEstimateWbs(action.wbsFilter)
-          .pipe(
-            map((result) => {
-              return WbsActions.saveWbsForEstimateSuccess({ wbsEstimateTrees: result, estimate: action.estimate });
-            }),
-            catchError((error) => {
-              this.logsFacade.saveLog(`${error.message}`, 'error');
-              return of(WbsActions.saveWbsForEstimateError());
-            })
-          );
-      })
-    )
   );
 
   private showToasterMessage(actionNodes) {

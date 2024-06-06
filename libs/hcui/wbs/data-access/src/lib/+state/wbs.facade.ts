@@ -141,13 +141,15 @@ export class WbsFacade {
         const referenceCategories = wbsReferenceData.filter(item => item.region === region && companyIndustries.some((industry) => industry === item.industry));
         let companyCategories: WbsTreeResponse[] = [];
 
-        referenceCategories.forEach((refCategory) => {
-          const customerTree = customerTrees.find((item) => item.id === refCategory.treeId);
-          const companyCategoryToDisplay: WbsTreeResponse = cloneDeep(customerTree);
-          companyCategoryToDisplay.industry = refCategory.industry as DiscriminatorIndustry;
-          companyCategoryToDisplay.region = refCategory.region as Region;
+        customerTrees.forEach((customerTree) => {
+          const refCategory: WbsReferenceData = referenceCategories.find((item) => item.treeId === customerTree.id);
+          if (refCategory) {
+            const companyCategoryToDisplay: WbsTreeResponse = cloneDeep(customerTree);
+            companyCategoryToDisplay.industry = refCategory.industry as DiscriminatorIndustry;
+            companyCategoryToDisplay.region = refCategory.region as Region;
 
-          companyCategories.push(companyCategoryToDisplay);
+            companyCategories.push(companyCategoryToDisplay);
+          }
         });
         return companyCategories;
       })

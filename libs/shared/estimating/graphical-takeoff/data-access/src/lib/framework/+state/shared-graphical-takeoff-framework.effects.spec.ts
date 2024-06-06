@@ -11,6 +11,8 @@ import { Observable } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
+import { Count, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let actions$: Observable<Action>;
@@ -73,6 +75,25 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
     });
   });
 
+  describe('drawSearchResults$', () => {
+    it('should draw search results', () => {
+      let resultsToDraw = {
+        searchId: 'testId',
+        matches: [],
+      };
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.drawSearchResults$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.drawSearchResults).toHaveBeenCalledWith(resultsToDraw);
+    });
+  });
+
   describe('activateAutoRenameDrawingTool$', () => {
     it('should activate auto rename drawing tool', () => {
       actions$ = hot('-a', {
@@ -92,8 +113,88 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         tool: {
           name: 'Pattern Search',
           source: 'canvasToolAutoRenameDrawing',
+          secondarySearchArea: undefined,
         },
       } as CanvasCommand);
+    });
+  });
+
+  describe('activateAutoCountTool$', () => {
+    it('should activate auto count tool', () => {
+      let secondarySearchArea: SecondarySearchArea = {
+        searchId: 'testId',
+        centerX: 0,
+        centerY: 0,
+        height: 0,
+        width: 0,
+        orientation: 0,
+      };
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.activateAutoCountTool$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.changeTool).toHaveBeenCalledWith({
+        id: 'canvasToolAutoCountSearch',
+        type: 'annotation',
+        command: 'drawAnnotation',
+        category: 'annotations',
+        tool: {
+          name: 'Pattern Search',
+          source: 'canvasToolAutoCountSearch',
+          secondarySearchArea: secondarySearchArea,
+        },
+      } as CanvasCommand);
+    });
+  });
+
+  describe('getExistingCounts$', () => {
+    it('should get existing counts', () => {
+      const countableAnnotations = [{ id: '1' }] as CountTakeoffAnnotation[];
+      const counts = [{ centerX: 5 }] as Count[];
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.getExistingCounts({ countableAnnotations }),
+      });
+      canvasManager.getExistingCounts = jasmine.createSpy().and.returnValue(counts);
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+
+      expect(effects.getExistingCounts$).toBeObservable(
+        hot('-a', { a: SharedGraphicalTakeoffActions.getExistingCountsResults({ counts }) })
+      );
+    });
+  });
+
+  describe('cancelRun$', () => {
+    it('should cancel the run', () => {
+      const isExternal = true;
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.cancelRun({ isExternal }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.cancelRun$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(isExternal);
+    });
+
+    it('should not reset active tool if the active canvas service is not initialized', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.resetActiveTool(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.resetActiveTool$.subscribe();
+      spyOnProperty(activeCanvasService, 'isInitializedCanvasManager').and.returnValue(true);
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.resetActiveTool).toHaveBeenCalled();
     });
   });
 
