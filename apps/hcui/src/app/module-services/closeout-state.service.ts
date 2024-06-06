@@ -43,8 +43,4 @@ export class CloseoutStateApiService extends CloseoutStateService {
   exportEstimate(selectedEstimate: Estimate) {
     this.estimateExportFacade.exportEstimate(selectedEstimate);
   }
-
-  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
-    return this.wbsFacade.getTreeIdColors(treeIds);
-  }
 }
