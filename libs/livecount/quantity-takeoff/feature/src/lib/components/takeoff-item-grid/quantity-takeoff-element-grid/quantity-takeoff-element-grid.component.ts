@@ -10,9 +10,7 @@ import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/mod
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
-import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -24,22 +22,16 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   rowSelector: string = 'rowSelector';
-  private _quantityElementsData: any[];
   private _gridState: any;
 
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
+  @Input() selectedEstimateId: string;
   @Input() set gridState(state: any) {
     this._gridState = state;
     this.setGridState();
-  }
-  @Input() set quantityElementsList(value: any[]) {
-    this._quantityElementsData = value;
-    if (this.elementGrid.dxGrid && this.elementGrid.dxGrid.dataSource instanceof DataSource) {
-      this.elementGrid.dxGrid.dataSource = this.buildStore();
-    }
   }
 
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -84,11 +76,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.masterDetail = {
       enabled: false,
     };
-    this.gridOptions.paging.pageSize = 50;
+    this.gridOptions.paging = {
+      pageSize: 50,
+      enabled: true,
+    }
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = false;
+    this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
@@ -101,12 +96,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private buildStore() {
-    return new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this._quantityElementsData,
-      }),
-    });
+    let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
+    return dataSource;
   }
 
   private onSelectionChanged(e) {

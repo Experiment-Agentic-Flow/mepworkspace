@@ -42,7 +42,7 @@ describe('TakeoffElementGridComponent', () => {
   const stateServiceStub = MockService(StateService, {
     getAllDocumentNames: () => [],
     userId$: EMPTY,
-    model3DProperties$: EMPTY,
+    columnOptions$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -157,7 +157,6 @@ describe('TakeoffElementGridComponent', () => {
       searchText: '',
     } as any;
 
-    component.quantityElementsList = [];
   }
 
   it('should create', () => {

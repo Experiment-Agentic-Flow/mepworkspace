@@ -1,12 +1,16 @@
-import { InjectionToken } from "@angular/core";
-import { Observable } from "rxjs";
-import { SystemInfo } from "../system-info";
-import { SysquePopupConfig, ToolGroup } from "@hcworkspace/sysque/toolbelt/feature";
-import { DownloadFamiliesReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes";
-import { ElectricalSettingsReturnCodes } from "libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
-export interface IAppShellFacade{
-  dispatchShowSysquePopupAction(action: { sysquePopupConfig: SysquePopupConfig; }) : void;
+import { InjectionToken } from '@angular/core';
+import { Observable } from 'rxjs';
+import { SystemInfo } from '../system-info';
+import { SysquePopupConfig, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
+import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
+
+export interface IAppShellFacade {
+  dispatchShowSysquePopupAction(action: { sysquePopupConfig: SysquePopupConfig }): void;
   selectSysquePopup(): void;
   selectShowAddFittingResultPanel(): Observable<boolean>;
   selectAddFittingMode(): Observable<boolean>;
@@ -19,7 +23,8 @@ export interface IAppShellFacade{
   downloadMissingFamilies(): boolean;
   checkIfMissingFamilies(): DownloadFamiliesReturnCodes;
   checkInvalidShortcuts(): Observable<ElectricalSettingsReturnCodes>;
-  sendPopupRoutingAction(itemName: any, width: number, height: number): void; 
+  sendPopupRoutingAction(itemName: any, width: number, height: number): void;
+  updateLocalStorage(key: string, value: any): void;
 }
 
 export const APP_SHELL_FACADE_TOKEN = new InjectionToken<IAppShellFacade>('APP_SHELL_FACADE_TOKEN');

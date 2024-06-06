@@ -3,13 +3,11 @@ import { accessTokenConstant } from "libs/electricaldomain/common/data-access/sr
 
 
 @Injectable(
-    {providedIn: 'root'}
+    { providedIn: 'root' }
 )
 
-export class ElectricalDomainAuthService{
-
-getAccessToken() : string|null {
-    return localStorage.getItem(accessTokenConstant);
-}
-
+export class ElectricalDomainAuthService {
+    getAccessToken(): string | null {
+        return localStorage.getItem(accessTokenConstant);
+    }
 }

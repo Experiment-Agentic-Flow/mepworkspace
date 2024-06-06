@@ -103,6 +103,7 @@ describe('ConduitFamilyInformationComponent', () => {
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getConduitConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
+      updateItem: jest.fn(),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn()
     };
