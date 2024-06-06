@@ -34,7 +34,7 @@ export class AutocountFacade {
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
-  inReviewOnDrawing$ = this.store.select(AutocountSelectors.getInReviewOnDrawing);
+  activeContextRequiresCanvas$ = this.store.select(AutocountSelectors.getActiveContextRequiresCanvas);
   isAnyUncountedMatchSelected$ = this.store.select(AutocountSelectors.isAnyUncountedMatchSelected);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);

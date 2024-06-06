@@ -22,6 +22,14 @@ export abstract class AutocountApi {
    */
   readonly activeContext: Signal<AutocountContext>;
 
+  /**
+   * Emits true if the active AutoCount context requires canvas (draw/review on drawing, add symbols, etc.)
+   *
+   * See https://miro.com/app/board/uXjVN55XH98=/ for documentation on the different AutoCount contexts and which ones
+   * require canvas.
+   */
+  readonly activeContextRequiresCanvas$: Observable<boolean>;
+
   readonly doneAIDetections$: Observable<AIDetectionStatus[]>;
 
   readonly pendingAIDetections$: Observable<AIDetectionStatus[]>;
