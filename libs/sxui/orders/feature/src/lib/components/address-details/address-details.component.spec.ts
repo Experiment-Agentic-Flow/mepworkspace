@@ -599,4 +599,24 @@ describe('AddressDetailsComponent', () => {
     });
   });
 
+  [
+    { control: { value: ['trimblecorp@net.com'] }, result: null },
+    { control: { value: [] }, result: { required: true } },
+    { control: null, result: { required: true } },
+  ].forEach((data) => {
+    it('contactEmailsValidator should validate required control values', () => {
+      component.isSendSubmitted = true;
+
+      expect(component.contactEmailsValidator(<any>data.control)).toEqual(data.result);
+    });
+  });
+
+  it('should not show contact emails validator error message when contact emails are valid', () => {
+    component.isSendSubmitted = true;
+    component.contactSelectComponent.showRequiredValidatorError = true;
+
+    component.contactEmailsValidator({ value: ['trimblecorp@net.com'] } as any)
+
+    expect(component.contactSelectComponent.showRequiredValidatorError).toBeFalsy();
+  });
 });
