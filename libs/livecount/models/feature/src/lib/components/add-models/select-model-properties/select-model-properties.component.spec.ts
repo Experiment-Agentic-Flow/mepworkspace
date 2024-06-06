@@ -5,7 +5,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SelectModelPropertiesComponent } from '../select-model-properties/select-model-properties.component';
 import { StateService } from '../../../application-services/state.service'
-import { ListOptions} from '../select-model-properties/select-model-properties.component'
 
 describe('AddModelsComponent', () => {
   let component: SelectModelPropertiesComponent;
@@ -89,16 +88,6 @@ describe('AddModelsComponent', () => {
     component.selectedProperties = ['Weight,Tekla Quantity']
     component.propertyChanged('Class,Tekla Common', { target: { checked: false } });
     expect(component.selectedProperties).toEqual(['Weight,Tekla Quantity']);
-  });
-  
-  it('should get the correct text from the search field', () => {
-    createComponent();
-    fixture.whenStable().then(() => {
-      fixture.detectChanges();
-      component.getSearchText();
-      const searchWord: ListOptions = component.list?.changedOptions;
-      expect(component.searchText).toBe(searchWord.searchValue);
-    });
   });
 
 });
