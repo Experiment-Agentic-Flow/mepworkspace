@@ -12,9 +12,11 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
-import { AssembliesApi } from '../../../../api/src';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesApi } from '../../../../api/src';
+import {AssemblyItemSourceType} from '../models/assembly-item-source-type'
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -1000,7 +1002,7 @@ describe('AssemblyLibrarySearchService', () => {
             laborHours: 1
           },
           listId: '1',
-          source: "contentlistmanager",
+          source: AssemblyItemSourceType.ContentListManager,
           sourceIdentifier: "1"
         }]
       } as ContentListItemsByIdsResponse;
@@ -1012,14 +1014,14 @@ describe('AssemblyLibrarySearchService', () => {
         items: [
           {
             sourceId: 'comp1',
-            source: "topaz",
+            source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
             calculationType: "Count"
           },
           {
             sourceId: '1',
-            source: "contentlistmanager",
+            source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
             calculationType: "Count"
@@ -1038,7 +1040,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
-            catalog: 'TopazComponent',
+            catalog: Catalog.TopazComponent,
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -1071,10 +1073,10 @@ describe('AssemblyLibrarySearchService', () => {
             manufacturerName: undefined,
             material: undefined,
             productClass: undefined,
-            catalog: "ItemLibrary",
+            catalog: Catalog.ItemLibrary,
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             sourceId: '1',
-            source: "contentlistmanager",
+            source: AssemblyItemSourceType.ContentListManager,
             pricing: { list: 1, uomQuantity: 0 },
             labor: { value: 1, uomQuantity: 0, laborValues: undefined }
           },
@@ -1132,7 +1134,7 @@ describe('AssemblyLibrarySearchService', () => {
         items: [
           {
             sourceId: 'comp1',
-            source: "topaz",
+            source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
           }
@@ -1150,7 +1152,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
-            catalog: 'TopazComponent',
+            catalog: Catalog.TopazComponent, 
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -1205,7 +1207,7 @@ describe('AssemblyLibrarySearchService', () => {
             manufacturer: "testM"
           },
           listId: '1',
-          source: "contentlistmanager",
+          source: AssemblyItemSourceType.ContentListManager,
           sourceIdentifier: "1"
         }]
       } as ContentListItemsByIdsResponse;
@@ -1217,14 +1219,14 @@ describe('AssemblyLibrarySearchService', () => {
         items: [
           {
             sourceId: 'comp1',
-            source: "topaz",
+            source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
             calculationType: "Count"
           },
           {
             sourceId: '1',
-            source: "contentlistmanager",
+            source:AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
             calculationType: "Count"
@@ -1246,8 +1248,8 @@ describe('AssemblyLibrarySearchService', () => {
             productName: 'Stud (Wedge) Anchor - Plated Steel',
             productClass: "Pipe",
             sourceId: '1',
-            source: "contentlistmanager",
-            catalog: "ItemLibrary",
+            source: AssemblyItemSourceType.ContentListManager,
+            catalog: Catalog.ItemLibrary,
             manufacturerName: "testM",
             material: undefined,
             pricing: { list: 1, uomQuantity: 0 },
@@ -1314,13 +1316,13 @@ describe('AssemblyLibrarySearchService', () => {
         items: [
           {
             sourceId: 'comp1',
-            source: "topaz",
+            source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
           },
           {
             sourceId: '1',
-            source: "contentlistmanager",
+            source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
           },
@@ -1338,7 +1340,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
-            catalog: 'TopazComponent',
+            catalog: Catalog.TopazComponent,
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
