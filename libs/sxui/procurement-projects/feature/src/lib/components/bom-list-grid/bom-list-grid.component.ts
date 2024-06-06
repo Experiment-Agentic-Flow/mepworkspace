@@ -101,11 +101,13 @@ export class BomListGridComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.isDeleteBomSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       if(!this.displayCombineBomsDialog) {
+        let selectedRow = this.mepGrid.dxGrid.instance.getSelectedRowKeys()[0];
+        this.mepGrid.dxGrid.instance.deleteRow(this.mepGrid.dxGrid.instance.getRowIndexByKey(selectedRow));
+        this.mepGrid.dxGrid.instance.clearSelection();
+        this.isLoading = false;
         this.toastService.success(
           this.translocoService.translate(`${this.bomListGridTranslationKey}.deleteBOMSuccessMessage`)
         );
-
-        this.isLoading = false;
       }
     });
 
@@ -174,7 +176,7 @@ export class BomListGridComponent implements OnInit, OnDestroy {
         this.gridOptions.dataSource = [];
         this.isLoading = false;
       } else {
-        this.gridOptions.dataSource = response?.items || [];
+        this.gridOptions.dataSource = [...(this.gridOptions.dataSource as []), ...response?.items];
         this.totalBoms = response?.totalItems;
 
         if(response.pageNumber === response.totalPages) {
