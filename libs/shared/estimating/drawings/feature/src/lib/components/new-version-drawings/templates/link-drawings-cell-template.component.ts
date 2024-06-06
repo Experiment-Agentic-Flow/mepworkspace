@@ -10,7 +10,7 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
       [attr.data-test-field]="cell.column.dataField"      
     >
     
-      <button id="linkDrawingButton" class="btn btn-link" type="button" (click)="addLink(cell.data)">Link</button>
+      <button *ngIf="cell.data.showLinkButton" id="linkDrawingButton" class="btn btn-link" type="button" (click)="linkDrawingsClicked(cell.data)">Link</button>
     </div>
   `,
 })
@@ -18,7 +18,7 @@ export class LinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent
   isGroupingApplied = false;
   extensionMethods: NewVersionDrawingsGridExtensionMethods;
 
-  addLink(e) {
+  linkDrawingsClicked(e) {
     console.log('Link clicked', e);
     this.extensionMethods.linkDrawingsClicked({ data: e });
   }

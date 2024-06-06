@@ -34,7 +34,7 @@ export class NewVersionDrawingsGridColumnDefinition {
 
   get uploaded(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'drawing.createdDate',
+      dataField: 'createdDate',
       dataType: 'date',
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
@@ -45,7 +45,7 @@ export class NewVersionDrawingsGridColumnDefinition {
 
   get link(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'id',
+      dataField: 'showLinkButton',
       cssClass: 'read-only-cell',
       width: '10%',
       allowEditing: false,
