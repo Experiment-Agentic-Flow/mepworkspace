@@ -16,7 +16,7 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesApi } from '../../../../api/src';
-import {AssemblyItemSourceType} from '../models/assembly-item-source-type'
+import { AssemblyItemSourceType } from '../models/assembly-item-source-type'
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -1152,7 +1152,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             catalogNumber: 'SCH16B',
-            catalog: Catalog.TopazComponent, 
+            catalog: Catalog.TopazComponent,
             productName: '1-Piece Strut Clamp - Zinc Plated',
             componentGroup: 'Hangers',
             productClass: 'Clamps',
@@ -1226,7 +1226,7 @@ describe('AssemblyLibrarySearchService', () => {
           },
           {
             sourceId: '1',
-            source:AssemblyItemSourceType.ContentListManager,
+            source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
             calculationType: "Count"
