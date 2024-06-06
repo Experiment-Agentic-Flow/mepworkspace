@@ -276,7 +276,7 @@ export class AddProjectParameterComponent implements OnInit {
       }
       this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
         response: -2,
-        paramList: data.paramList
+        paramList: data.paramList,
       });
     }
   }
@@ -288,9 +288,12 @@ export class AddProjectParameterComponent implements OnInit {
   private getWarningInfo(alertType: AlertType): boolean {
     this.alertType = alertType;
     this.isProjectParameter ? this.facade.changeDialogDimensions(740) : this.facade.changeDialogDimensions(715);
-    const element = document.getElementById('parameterNameText') as HTMLInputElement;
-    element.value = '';
-    this.setDefaultProjectParameterValues();
+
+    if (alertType === AlertType.Success) {
+      const element = document.getElementById('parameterNameText') as HTMLInputElement;
+      element.value = '';
+      this.setDefaultProjectParameterValues();
+    }
 
     return false;
   }

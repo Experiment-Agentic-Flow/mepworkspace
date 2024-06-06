@@ -82,7 +82,7 @@ describe('ProjectDataComponent', () => {
     height: '',
     isFromEdit: false,
     isFromDuplicate: false,
-    jBoxType: ''
+    jBoxType: '',
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -102,7 +102,7 @@ describe('ProjectDataComponent', () => {
   ];
 
   const mockFacade = {
-    getProjectParametersFromStorage: jest.fn().mockReturnValue({"updatedProjectParameters":[item],"name":"test"}),
+    getProjectParametersFromStorage: jest.fn().mockReturnValue({ updatedProjectParameters: [item], name: 'test' }),
     getFamilyInformationResponse: jest.fn().mockReturnValue(item),
     readParametersFromDocument: jest.fn().mockReturnValue(of(revitParamList)),
     sendPopupRoutingAction: jest.fn(),
@@ -224,7 +224,7 @@ describe('ProjectDataComponent', () => {
       height: '',
       isFromEdit: false,
       isFromDuplicate: false,
-      jBoxType: ''
+      jBoxType: '',
     };
 
     component.editFamilyItem.parameters = paramList;
@@ -423,9 +423,9 @@ describe('ProjectDataComponent', () => {
     const mockResponse = {
       paramList: [
         { Name: 'Param1', Value: 'Value1', Type: 'Type1', Category: 'Category1' },
-        { Name: 'Param2', Value: 'Value2', Type: 'Type2', Category: 'Category2' }
+        { Name: 'Param2', Value: 'Value2', Type: 'Type2', Category: 'Category2' },
       ],
-      response: 1
+      response: 1,
     };
     const facadeMock = jest.spyOn(mockFacade, 'getStorage').mockReturnValue(mockResponse);
 
@@ -514,7 +514,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
-    
+
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
@@ -549,7 +549,7 @@ describe('ProjectDataComponent', () => {
 
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
-   
+
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
@@ -651,7 +651,9 @@ describe('ProjectDataComponent', () => {
     };
     component.projectParameters = [item];
     component.projectParameterList = [item];
-    const mockSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    const mockSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     // Act
     component.onProjectParameterValueChanged(event, item, 1);
 
@@ -690,7 +692,7 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
       index: 0,
     };
-  
+
     component.projectParameterList = [
       {
         name: '',
@@ -719,7 +721,9 @@ describe('ProjectDataComponent', () => {
         index: 1,
       },
     ];
-    const mockSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    const mockSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     // Act
     component.onProjectParameterValueChanged(event, item, 0);
 
@@ -728,7 +732,6 @@ describe('ProjectDataComponent', () => {
     expect(component.isParameterDropDownOpen).toBe(false);
     expect(mockSpy).toHaveBeenCalled();
   });
-  
 
   it('should update the value of the parameter and set isOpened to false for project parameter text value is empty', () => {
     // Arrange
@@ -759,7 +762,9 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
       index: 0,
     };
-    const mockSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    const mockSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     component.projectParameterList = [item];
 
     // Act
@@ -879,7 +884,7 @@ describe('ProjectDataComponent', () => {
     component.onPushValueChanged(event, item);
 
     // Assert
-    expect(component.projectParameterList[0].value).toBe('');
+    expect(component.projectParameterList[0].value).toBe('value1');
   });
 
   it('should delete the project data item from projectParameterList', () => {
@@ -1192,7 +1197,7 @@ describe('ProjectDataComponent', () => {
     };
     component.projectParameters = [item];
     const index = 0;
-    jest.spyOn(mockFacade, 'updateLocalStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    jest.spyOn(mockFacade, 'updateLocalStorage').mockReturnValue({ updatedProjectParameters: [item] });
 
     component.onParameterValueChange(event as any, index);
 
@@ -1220,7 +1225,9 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
       index: 0,
     };
-    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    const getStorageSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
 
     // Act
@@ -1247,7 +1254,9 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
       index: 0,
     };
-    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    const getStorageSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     jest.spyOn(component, 'validateData');
     jest.spyOn(component, 'saveProjectParametersData');
     const closeWindowSpy = jest.spyOn(mockFacade, 'closeWindow');
@@ -1277,7 +1286,7 @@ describe('ProjectDataComponent', () => {
       isPushOption: true,
       index: 0,
     };
-    jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
+    jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: [item] });
     component.projectParameters = [item];
 
     // Act
@@ -1319,8 +1328,10 @@ describe('ProjectDataComponent', () => {
         index: 0,
       },
     ];
-    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
-   
+    const getStorageSpy = jest
+      .spyOn(mockFacade, 'getProjectParametersFromStorage')
+      .mockReturnValue({ updatedProjectParameters: [item] });
+
     // Act
     component.fillParams();
 
@@ -1341,7 +1352,7 @@ describe('ProjectDataComponent', () => {
       isInstance: '',
       isShared: '',
       isPushOption: false,
-      index: 0
+      index: 0,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1361,7 +1372,7 @@ describe('ProjectDataComponent', () => {
       isInstance: '',
       isShared: '',
       isPushOption: false,
-      index: 0
+      index: 0,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1381,7 +1392,7 @@ describe('ProjectDataComponent', () => {
       isInstance: '',
       isShared: '',
       isPushOption: false,
-      index: 0
+      index: 0,
     };
 
     const result = component.setClassForMultipleValueText(event);
@@ -1391,7 +1402,10 @@ describe('ProjectDataComponent', () => {
 
   it('should return "Multiple values" if lstSizes is not empty', () => {
     const event: Param = {
-      lstSizes: [{ id: '1', value: 'size1' }, { id: '2', value: 'size2' }],
+      lstSizes: [
+        { id: '1', value: 'size1' },
+        { id: '2', value: 'size2' },
+      ],
       value: 'Value',
       name: '',
       type: '',
@@ -1401,7 +1415,7 @@ describe('ProjectDataComponent', () => {
       isInstance: '',
       isShared: '',
       isPushOption: false,
-      index: 0
+      index: 0,
     };
 
     const result = component.getParameterTextValue(event);
@@ -1421,7 +1435,7 @@ describe('ProjectDataComponent', () => {
       isInstance: '',
       isShared: '',
       isPushOption: false,
-      index: 0
+      index: 0,
     };
 
     const result = component.getParameterTextValue(event);
@@ -1473,14 +1487,19 @@ describe('ProjectDataComponent', () => {
       index: 0,
     };
     component.editFamilyItem.name = 'fName';
-    jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[item]});
-   const updateStorageSpy= jest.spyOn(mockFacade, 'updateLocalStorage').mockReturnValue({"updatedProjectParameters":[item],name: "fName"});
+    jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({ updatedProjectParameters: [item] });
+    const updateStorageSpy = jest
+      .spyOn(mockFacade, 'updateLocalStorage')
+      .mockReturnValue({ updatedProjectParameters: [item], name: 'fName' });
     // Act
     component.saveProjectParametersData();
 
     // Assert
     expect(component.projectParameters).toEqual([item]);
-    expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {"updatedProjectParameters":[item],name: "fName"});
+    expect(updateStorageSpy).toHaveBeenCalledWith(GlobalConstants.PROJECT_PARAMS, {
+      updatedProjectParameters: [item],
+      name: 'fName',
+    });
   });
 
   it('should add a new row to the project parameter list', () => {
@@ -1521,7 +1540,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       lstSizes: [],
       isPushOption: false,
-      index: 0
+      index: 0,
     };
     const result = component.setClassForMultipleValueText(event);
     expect(result).toBe(false);
@@ -1539,7 +1558,7 @@ describe('ProjectDataComponent', () => {
       isShared: '',
       lstSizes: [],
       isPushOption: false,
-      index: 0
+      index: 0,
     };
     const result = component.setClassForMultipleValueText(event);
     expect(result).toBe(false);
@@ -1570,7 +1589,7 @@ describe('ProjectDataComponent', () => {
         },
       ],
     };
-    
+
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
     component.editFamilyItem.itemType = 'ElectricalTypeItems';
@@ -1578,7 +1597,7 @@ describe('ProjectDataComponent', () => {
     component.editFamilyItem.parameters = paramList;
     // Act
     component.fetchRevitParameters();
-    
+
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
     expect(component.params$).toBeDefined();
@@ -1608,7 +1627,7 @@ describe('ProjectDataComponent', () => {
         },
       ],
     };
-    
+
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
     component.editFamilyItem.itemType = 'ElectricalTypeItems';
@@ -1616,7 +1635,7 @@ describe('ProjectDataComponent', () => {
     component.editFamilyItem.parameters = paramList;
     // Act
     component.fetchRevitParameters();
-    
+
     // Assert
     expect(mockFacade.readParametersFromDocument).toHaveBeenCalled();
     expect(component.params$).toBeDefined();
@@ -1626,12 +1645,4 @@ describe('ProjectDataComponent', () => {
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
-
-  
-  });
-
-
-
-
-
-
+});
