@@ -247,7 +247,7 @@ export class ProjectDataComponent implements OnInit {
    */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result.length > 0) {
+    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0]!="" && result.length > 0) {
       return true;
     } else {
       return false;
@@ -260,11 +260,12 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter object.
    */
   public onPushValueChanged(event: any, projectParameter: Param): void {
-    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
-    if (event.detail && this.projectParameterList[itemIndex].value === '') {      
-        this.projectParameterList[itemIndex].value = '-';      
+    const itemIndex = this.projectParameterList.findIndex((x) => x.index === projectParameter.index);
+    if (event.detail) {
+      this.updatePushParametersIfPushIsTrue(itemIndex, projectParameter);
+    } else {
+      this.updatePushParametersIfPushIsFalse(projectParameter, itemIndex);
     }
-    this.projectParameterList[itemIndex].value = '';
   }
 
   /**
@@ -408,6 +409,7 @@ export class ProjectDataComponent implements OnInit {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
+    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   /**
@@ -555,6 +557,36 @@ export class ProjectDataComponent implements OnInit {
     this.revitDocParameterList = [];
     this.projectParameterList = [];
     this.projectParameters = [];
+  }
+
+  /**
+   * Updates the push parameters if the push is false.
+   * @param projectParameter - The project parameter.
+   * @param itemIndex - The index of the item.
+   */
+  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number) {
+    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
+      .split(',')
+      .filter((x) => x !== projectParameter.name)
+      .join(',');
+    if (this.projectParameterList[itemIndex].value === '-') {
+      this.projectParameterList[itemIndex].value = '';
+    }
+    this.projectParameterList[itemIndex].isPushOption = false;
+  }
+
+  /**
+   * Updates the push parameters if push is true.
+   *
+   * @param itemIndex - The index of the item.
+   * @param projectParameter - The project parameter.
+   */
+  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param) {
+    if (this.projectParameterList[itemIndex].name === '') {
+      this.projectParameterList[itemIndex].value = '-';
+    }
+    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters + ',' + projectParameter.name;
+    this.projectParameterList[itemIndex].isPushOption = true;
   }
 
   //#end region
