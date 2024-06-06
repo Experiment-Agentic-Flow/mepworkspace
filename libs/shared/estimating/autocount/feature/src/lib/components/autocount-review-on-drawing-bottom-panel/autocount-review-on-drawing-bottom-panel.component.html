@@ -18,7 +18,7 @@
         id="addMissedSymbolsToggle"
         [labelValue]="t('addMissedSymbols')"
         [value]="addingMissedSymbols$ | async"
-        (toggleClick)="onToggleAddingMissedSymbols()"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
       ></mep-toggle-button>
       }
 
