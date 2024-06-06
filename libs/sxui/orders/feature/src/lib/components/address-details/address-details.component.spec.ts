@@ -3,7 +3,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AddressDetailsComponent } from "./address-details.component";
 import { MockModule, MockService } from "ng-mocks";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
-import { EMPTY, of, Subject } from "rxjs";
+import { BehaviorSubject, EMPTY, of, Subject } from "rxjs";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
 import {
   DeliveryMethodEnum,
@@ -499,6 +499,103 @@ describe('AddressDetailsComponent', () => {
 
       const result = component.getFullAddress('delivery');
       expect(result).toBe(null);
+    });
+  });
+
+  describe('Addresses Are Equal', () => {
+
+    let mockSameAddress: CivicAddress;
+    let mockBillingAddress: CivicAddress;
+    let mockDeliveryAddress: CivicAddress;
+
+    mockSameAddress = {
+      address1: "address-1",
+      address2: "address-2",
+      stateProvince: "state",
+      city: "city",
+      postalCode: "postalCode",
+      country: "country"
+    } as CivicAddress;
+
+    mockBillingAddress = {
+      address1: "billing-address-1",
+      address2: "billing-address-2",
+      stateProvince: "billing-state",
+      city: "billing-city",
+      postalCode: "billing-postalCode",
+      country: "billing-country"
+    } as CivicAddress;
+
+    mockDeliveryAddress = {
+      address1: "delivery-address-1",
+      address2: "delivery-address-2",
+      stateProvince: "delivery-state",
+      city: "delivery-city",
+      postalCode: "delivery-postalCode",
+      country: "delivery-country"
+    } as CivicAddress;
+
+    it('should set isCheck to ture when addresses are equal', () => {
+      mockOrder.billing = mockOrder.delivery = mockSameAddress;
+
+      let order: OrderResponse = mockOrder;
+      let orderSubject$ = new BehaviorSubject(order);
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(AddressDetailsComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+      ordersFacade.order$ = orderSubject$.asObservable();
+
+      fixture.detectChanges();
+      component.addressesAreEqual();
+
+      expect(component.isChecked).toEqual(true);
+    });
+
+    it('should set isCheck to false when addresses are not equal', () => {
+      mockOrder.billing = mockBillingAddress;
+      mockOrder.delivery = mockDeliveryAddress;
+
+      let order: OrderResponse = mockOrder;
+      let orderSubject$ = new BehaviorSubject(order);
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(AddressDetailsComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+
+      ordersFacade.order$ = orderSubject$.asObservable();
+
+      fixture.detectChanges();
+      component.addressesAreEqual();
+
+      expect(component.isChecked).toEqual(false);
+    });
+
+    it('should set isCheck to false when addresses are null', () => {
+      let order: OrderResponse = mockOrder;
+      let orderSubject$ = new BehaviorSubject(order);
+
+      const ordersFacade = TestBed.inject(OrdersFacade);
+      const fixture = TestBed.createComponent(AddressDetailsComponent);
+      const component = fixture.componentInstance;
+      component.order = mockOrder;
+
+      ordersFacade.order$ = orderSubject$.asObservable();
+
+      Object.keys(mockOrder.billing).forEach(key => {
+        mockOrder.billing[key as keyof CivicAddress] = null;
+      });
+
+      Object.keys(mockOrder.delivery).forEach(key => {
+        mockOrder.delivery[key as keyof CivicAddress] = null;
+      });
+
+      fixture.detectChanges();
+      component.addressesAreEqual();
+
+      expect(component.isChecked).toEqual(false);
     });
   });
 
