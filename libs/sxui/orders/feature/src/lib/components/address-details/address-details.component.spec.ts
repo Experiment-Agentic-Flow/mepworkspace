@@ -396,4 +396,27 @@ describe('AddressDetailsComponent', () => {
       expect(result).toBe(data.result);
     });
   });
+
+  describe('getFullAddress', () => {
+    it('should return fullAddress', () => {
+      component.order = {delivery: mockAddress} as any;
+      const result = component.getFullAddress('delivery');
+      expect(result).toBe('address-1 address-2 city state postalCode country');
+    });
+
+    it('should return null when fullAddress is empty', () => {
+      component.order = {delivery: {
+          address1: null,
+          address2: null,
+          stateProvince: null,
+          city: null,
+          postalCode: null,
+          country: null,
+        }} as any;
+
+      const result = component.getFullAddress('delivery');
+      expect(result).toBe(null);
+    });
+  });
+
 });
