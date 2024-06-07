@@ -12,7 +12,6 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
@@ -64,6 +63,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
+    this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -1,
+      paramList: undefined,
+    });
   }
 
   /**
@@ -98,7 +101,7 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameters.forEach((element: Param) => {
       this.projectParameterList.push(element);
     });
-    this.onParameterDropDownOpened();
+    this.fetchRevitParameters();
   }
 
   /**
@@ -116,6 +119,31 @@ export class ProjectDataComponent implements OnInit {
    * Retrieves the category based on the item type and fetches the parameters from the document.
    */
   public onParameterDropDownOpened(): void {
+    const result = this.facade.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE) as Param[];
+
+    if (result != undefined && result['paramList'] != undefined && result['response'] != -1) {
+      this.revitDocParameterList = [];
+      result['paramList'].forEach((element) => {
+        const newProjectParam = {
+          name: element.Name,
+          value: element.Value,
+          type: element.Type,
+          category: element.Category,
+          group: element.Group,
+          groupParameterUnder: element.GroupParameterUnder,
+          isInstance: element.IsInstance,
+          isShared: element.IsShared,
+          lstSizes: [],
+          isPushOption: element.IsPushOption,
+        } as Param;
+        this.revitDocParameterList.push(newProjectParam);
+      });
+    }
+
+    this.isParameterDropDownOpen = false;
+  }
+
+  public fetchRevitParameters(): void {
     if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
       this.getCategoryForElectricalTypeItems();
     } else {
@@ -126,7 +154,10 @@ export class ProjectDataComponent implements OnInit {
 
     this.params$.subscribe((data) => {
       this.revitDocParameterList = data;
-      this.isParameterDropDownOpen = false;
+      this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+        response: -1,
+        paramList: this.revitDocParameterList,
+      });
     });
   }
 
@@ -216,7 +247,7 @@ export class ProjectDataComponent implements OnInit {
    */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result.length > 0) {
+    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0]!="" && result.length > 0) {
       return true;
     } else {
       return false;
@@ -229,9 +260,11 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter object.
    */
   public onPushValueChanged(event: any, projectParameter: Param): void {
-    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
+    const itemIndex = this.projectParameterList.findIndex((x) => x.index === projectParameter.index);
     if (event.detail) {
-      this.projectParameterList[itemIndex].value = '';
+      this.updatePushParametersIfPushIsTrue(itemIndex, projectParameter);
+    } else {
+      this.updatePushParametersIfPushIsFalse(projectParameter, itemIndex);
     }
   }
 
@@ -311,17 +344,17 @@ export class ProjectDataComponent implements OnInit {
   public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.getDuplicatesProjectParameterName(this.projectParameterList).length > 0) {
       this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
     return true;
   }
@@ -376,6 +409,7 @@ export class ProjectDataComponent implements OnInit {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
+    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   /**
@@ -399,7 +433,7 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForElectricalTypeItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
+      case GlobalConstants.LadderCableTray:
       case GlobalConstants.WireMeshCableTray:
       case GlobalConstants.ChannelCableTray:
       case GlobalConstants.BusWay:
@@ -418,15 +452,15 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForAddDefaultItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
-        case GlobalConstants.WireMeshCableTray:
-        case GlobalConstants.ChannelCableTray:
-        case GlobalConstants.BusWay:
-        case GlobalConstants.WireWay:
-        this.currentCategory =GlobalConstants.CableTrayFittings;
+      case GlobalConstants.LadderCableTray:
+      case GlobalConstants.WireMeshCableTray:
+      case GlobalConstants.ChannelCableTray:
+      case GlobalConstants.BusWay:
+      case GlobalConstants.WireWay:
+        this.currentCategory = GlobalConstants.CableTrayFittings;
         break;
-        case GlobalConstants.Conduits:
-          case GlobalConstants.FieldFabConduit:
+      case GlobalConstants.Conduits:
+      case GlobalConstants.FieldFabConduit:
         this.currentCategory = GlobalConstants.ConduitFittings;
         break;
     }
@@ -476,8 +510,8 @@ export class ProjectDataComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(): boolean {
-    this.alertType = AlertType.Warning;
+  private getWarningInfo(alertType: AlertType): boolean {
+    this.alertType = alertType;
     this.facade.changeDialogDimensions(650);
     return false;
   }
@@ -523,6 +557,36 @@ export class ProjectDataComponent implements OnInit {
     this.revitDocParameterList = [];
     this.projectParameterList = [];
     this.projectParameters = [];
+  }
+
+  /**
+   * Updates the push parameters if the push is false.
+   * @param projectParameter - The project parameter.
+   * @param itemIndex - The index of the item.
+   */
+  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number) {
+    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
+      .split(',')
+      .filter((x) => x !== projectParameter.name)
+      .join(',');
+    if (this.projectParameterList[itemIndex].value === '-') {
+      this.projectParameterList[itemIndex].value = '';
+    }
+    this.projectParameterList[itemIndex].isPushOption = false;
+  }
+
+  /**
+   * Updates the push parameters if push is true.
+   *
+   * @param itemIndex - The index of the item.
+   * @param projectParameter - The project parameter.
+   */
+  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param) {
+    if (this.projectParameterList[itemIndex].name === '') {
+      this.projectParameterList[itemIndex].value = '-';
+    }
+    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters + ',' + projectParameter.name;
+    this.projectParameterList[itemIndex].isPushOption = true;
   }
 
   //#end region

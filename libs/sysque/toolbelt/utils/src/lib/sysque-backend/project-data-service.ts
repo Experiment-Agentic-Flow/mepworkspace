@@ -15,6 +15,7 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
 import { addProjectParameterData } from '../../../../data-access/src/lib/domain/data/add-project-parameter-data';
+import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 @Injectable({
   providedIn: 'root',
@@ -25,6 +26,15 @@ import { addProjectParameterData } from '../../../../data-access/src/lib/domain/
  */
 export class ProjectDataService {
   constructor(public messageHandler: DotNetRequestMessageService) {}
+
+  /**
+   * Adds a new project parameter.
+   *
+   * @param projectParameterInfo - The information of the project parameter to be added.
+   */
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
+    this.messageHandler.sendRequest(GlobalConstants.AddProjectParameter, [projectParameterInfo]);
+  }
 
   /**
    * Retrieves the definition group parameters.

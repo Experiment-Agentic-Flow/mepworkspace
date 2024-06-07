@@ -23,7 +23,7 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
+import { IFamilyInformationItem } from '../add-family-information-types';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -178,7 +178,7 @@ export class CableTrayFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
@@ -451,5 +451,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
-  }  
+    const result1 = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = result1.pushParameters;
+  }
 }

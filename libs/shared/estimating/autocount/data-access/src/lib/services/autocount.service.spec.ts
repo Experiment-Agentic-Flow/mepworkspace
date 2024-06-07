@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   AIDetectionStatus,
   Count,
+  Match,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -13,7 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { cold } from 'jasmine-marbles';
-import { AutocountService } from './autocount.service';
+import { AddMatchesRequest, AutocountService } from './autocount.service';
 
 describe('AutocountService', () => {
   let autocountService: AutocountService;
@@ -344,6 +345,31 @@ describe('AutocountService', () => {
       expect(req.request.method).toBe('GET');
       expect(req.request.url).toEqual(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
       req.flush({ data: doneAIDetections });
+    });
+  });
+
+  describe('addMatchesToSearch', () => {
+    it('should add matches to search', (done) => {
+      const searchId = 'searchId';
+      const addMatchesRequest = {
+        matchesToAdd: [
+          { confidence: 0.99, counted: true },
+          { confidence: 0.98, counted: true },
+        ] as Match[],
+      } as AddMatchesRequest;
+
+      autocountService.addMatchesToSearch(searchId, addMatchesRequest).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/matches`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/matches`);
+      expect(req.request.body).toEqual(addMatchesRequest);
+      req.flush({ data: true });
     });
   });
 });

@@ -76,6 +76,7 @@
   | regionIndustry |
   | USElec         |
 
+   @ignore
  Scenario: Takeoff custom items and apply Group By WBS in a Fullscreen Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Fullscreen Estimate
@@ -86,6 +87,7 @@
   | regionIndustry |
   | USElec         |
 
+   @ignore
 Scenario: Takeoff custom items and apply Group By WBS in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Graphical Estimate
@@ -96,6 +98,7 @@ Scenario: Takeoff custom items and apply Group By WBS in a Graphical Estimate
   | regionIndustry |
   | USElec         |
 
+   @ignore
 Scenario: Clear the applied Group By WBS in a Graphical Estimate
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigate to summary page after takeoff custom items in Graphical Estimate

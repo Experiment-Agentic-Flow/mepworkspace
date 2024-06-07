@@ -13,7 +13,6 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',

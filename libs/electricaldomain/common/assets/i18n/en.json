@@ -1,0 +1,11 @@
+{
+    "device": {
+        "currentDevice": "Current Device",
+        "on": "On",
+        "changeDevice": "Change Device",
+        "auto": "Auto"
+    },
+    "protection": {
+        "overcurrentProtectiveDevice": "Overcurrent Protective Device"
+    }
+}
