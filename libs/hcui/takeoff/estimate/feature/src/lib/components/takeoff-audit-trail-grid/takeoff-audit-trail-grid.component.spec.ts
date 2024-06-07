@@ -1788,32 +1788,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set estimateWbsTrees when ngOnInit is called', () => {
-    const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
-      {
-        id: 'testTreeId',
-        name: 'Work Breakdown',
-      },
-      {
-        id: 'testTreeId2',
-        name: 'Work Breakdown2',
-      },
-    ];
-
     const expectedWbsTrees: WorkBreakdownTree[] = [
       {
-        id: 'testTreeId',
-        name: 'Work Breakdown',
+        id: 'testTreeId2',
+        name: 'WorkBreakdown2',
         color: 'blue',
       },
       {
-        id: 'testTreeId2',
-        name: 'Work Breakdown2',
+        id: 'testTreeId3',
+        name: 'WorkBreakdown3',
         color: 'red',
+      },
+      {
+        id: 'testTreeId4',
+        name: 'WorkBreakdown4',
+        color: 'green',
       },
     ];
 
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(expectedWbsTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
