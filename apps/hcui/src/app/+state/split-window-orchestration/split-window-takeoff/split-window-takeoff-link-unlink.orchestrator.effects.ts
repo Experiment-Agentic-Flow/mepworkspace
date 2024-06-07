@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
@@ -14,7 +14,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
-  ) { }
+  ) {}
 
   //the link annotation action from main application will be intercepted here and broadcasted to the split primary drawing if we are in split mode
   //this is because the split primary drawing is detached from the main application
@@ -123,7 +123,10 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
 
   enableTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.linkLineItemAnnotationSuccess, SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation),
+      ofType(
+        TakeoffOrchestratorActions.linkLineItemAnnotationSuccess,
+        SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation
+      ),
       withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
       filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
       map(() => {

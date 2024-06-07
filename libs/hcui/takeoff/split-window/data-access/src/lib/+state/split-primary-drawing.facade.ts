@@ -1,5 +1,9 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationGroupType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';

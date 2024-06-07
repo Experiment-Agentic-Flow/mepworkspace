@@ -24,7 +24,7 @@ import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
 })
-export class HcuiSplitPrimaryDrawingDataAccessModule {}
+export class HcuiTakeoffSplitWindowDataAccessModule {}

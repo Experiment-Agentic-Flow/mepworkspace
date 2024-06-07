@@ -1,6 +1,10 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationGroupType,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombinePrimaryDrawing = createAction('[Split Primary Drawing Broadcast] Combine Primary Drawing');
@@ -136,9 +140,11 @@ export const broadcastSaveAnnotationGroups = createAction(
 );
 
 export const broadcastSetIsPrimaryDrawingDisabled = createAction(
-  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
+  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled',
+  (payload: { isPrimaryDrawingDisabled: boolean }) => ({ payload })
 );
 
-export const broadcastSetIsPrimaryDrawingLoaded = createAction('[Split Primary Drawing Broadcast] Set Is Primary Drawing Loaded',
+export const broadcastSetIsPrimaryDrawingLoaded = createAction(
+  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Loaded',
   props<{ isPrimaryDrawingLoaded: boolean }>()
 );

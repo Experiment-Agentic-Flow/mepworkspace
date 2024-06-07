@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -32,16 +32,16 @@ describe('GraphicalTakeoffStateService', () => {
     };
 
     const estimateTakeoffFacadeStub = {
-      createLineItem(item) { },
-      deleteLineItem(itemId: string) { },
+      createLineItem(item) {},
+      deleteLineItem(itemId: string) {},
       selectedLineItem$: of(),
       isLineItemCreated$: of(),
       isLineItemError$: of(),
-      updateLineItemQuantity(itemId: string, quantity: number) { },
+      updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
-      clearSelectedLineItem() { },
-      buildLineItem() { },
-      updateSelectedAssemblyQuantities() { },
+      clearSelectedLineItem() {},
+      buildLineItem() {},
+      updateSelectedAssemblyQuantities() {},
       selectedEstimateIndustry$: EMPTY,
       isLineItemReplaced$: of(),
       get linkAnnotation$() {
@@ -56,15 +56,15 @@ describe('GraphicalTakeoffStateService', () => {
       },
       isAnnotationGroupUpdated$: of(false),
       isAnnotationGroupError$: of(false),
-      updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) { },
+      updateDescriptionsByTakeoffIds(descriptionByTakeoffIds: DescriptionByTakeoffIds[]) {},
     });
 
     const estimateLineItemService = {
-      createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) { },
-      deleteEstimateLineItems(lineItemIds, estimateLineItemId) { },
-      reloadItems() { },
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) { },
-      updateEstimateLineItemQuantity(itemId: string, quantity: number) { },
+      createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {},
+      deleteEstimateLineItems(lineItemIds, estimateLineItemId) {},
+      reloadItems() {},
+      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
+      updateEstimateLineItemQuantity(itemId: string, quantity: number) {},
     };
 
     const licenseFacadeStub = <any>{
@@ -87,10 +87,10 @@ describe('GraphicalTakeoffStateService', () => {
 
     const takeoffOrchestratorFacadeStub = <any>{
       linkSuccessResult$: of(),
-      linkLineItemAnnotation() { },
-      startDeleteTakeoff() { },
-      createTakeoffHubConnection() { },
-      disconnectTakeoffHub() { },
+      linkLineItemAnnotation() {},
+      startDeleteTakeoff() {},
+      createTakeoffHubConnection() {},
+      disconnectTakeoffHub() {},
       get linkErrorInformation$() {
         return EMPTY;
       },
@@ -100,11 +100,11 @@ describe('GraphicalTakeoffStateService', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      updateScale() { },
+      updateScale() {},
     };
 
     const notifyDetachedWindowService = <any>{
-      notifyActiveAnnotationsUpdated() { },
+      notifyActiveAnnotationsUpdated() {},
     };
 
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);

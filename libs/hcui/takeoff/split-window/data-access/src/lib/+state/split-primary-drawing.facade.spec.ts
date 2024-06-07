@@ -1,6 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup, AnnotationGroupSaveObject, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationGroupType,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -356,7 +361,6 @@ describe('PrimaryDrawingFacade', () => {
       expect(spy).toHaveBeenCalledWith(SplitPrimaryDrawingActions.commitTakeoff());
     });
   });
-
 
   it('should dispatch saveAnnotationGroups action', () => {
     facade = TestBed.inject(SplitPrimaryDrawingFacade);

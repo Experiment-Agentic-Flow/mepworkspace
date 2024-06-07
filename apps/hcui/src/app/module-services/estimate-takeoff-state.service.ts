@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -129,7 +129,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
               providers
                 .filter(
                   (provider) =>
-                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
+                    provider.providerKey !== Catalog.ItemLibrary &&
+                    provider.providerKey !== Catalog.Assemblies &&
+                    provider.providerKey !== Catalog.AssemblyLibrary
                 )
                 .map((provider) => provider.contentSearchConfig)
             )
@@ -145,7 +147,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
           return this.contentProviderFactory.contentProviders$.pipe(
             map((providers) =>
               providers
-                .filter((provider) => provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary)
+                .filter(
+                  (provider) =>
+                    provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
+                )
                 .map((provider) => provider.contentSearchConfig)
             )
           );

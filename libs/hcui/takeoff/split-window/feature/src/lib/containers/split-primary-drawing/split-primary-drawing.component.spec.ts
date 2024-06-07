@@ -1,10 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  PRIMARY_APPLICATION_WINDOW_NAME,
-  SplitPrimaryDrawingFacade,
-} from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { PRIMARY_APPLICATION_WINDOW_NAME, SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
   AnnotationGroup,

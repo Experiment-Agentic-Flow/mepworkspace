@@ -1,8 +1,8 @@
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -14,7 +14,7 @@ export class SplitWindowUpdateOrchestratorEffects {
     private actions$: Actions,
     private broadcastService: BroadcastService,
     private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
-  ) { }
+  ) {}
 
   updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
@@ -69,7 +69,9 @@ export class SplitWindowUpdateOrchestratorEffects {
         filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: action.isPrimaryDrawingDisabled })
+            SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({
+              isPrimaryDrawingDisabled: action.isPrimaryDrawingDisabled,
+            })
           );
         })
       ),

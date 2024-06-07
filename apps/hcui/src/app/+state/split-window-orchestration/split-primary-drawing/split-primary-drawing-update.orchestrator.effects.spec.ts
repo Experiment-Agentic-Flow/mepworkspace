@@ -1,14 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './split-primary-drawing-update.orchestrator.effects';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroupSaveObject,
-  AnnotationGroup
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObject, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitPrimaryDrawingUpdateOrchestratorEffects', () => {
@@ -46,7 +43,6 @@ describe('SplitPrimaryDrawingUpdateOrchestratorEffects', () => {
       expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(expected);
     });
   });
-
 
   describe('broadcastSaveAnnotationGroups$', () => {
     it('should call AnnotationActions.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {

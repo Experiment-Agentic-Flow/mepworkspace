@@ -2,7 +2,7 @@ import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { CommonModule } from '@angular/common';
 import { DxTooltipModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
-import { HcuiSplitPrimaryDrawingDataAccessModule } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { HcuiTakeoffSplitWindowDataAccessModule } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
@@ -34,7 +34,7 @@ export const splitRoutes: Route[] = [
   imports: [
     CommonModule,
     DxTooltipModule,
-    HcuiSplitPrimaryDrawingDataAccessModule,
+    HcuiTakeoffSplitWindowDataAccessModule,
     SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedEstimatingDrawingCompareFeatureModule,
     SharedUserInterfaceMepSnackbarModule,

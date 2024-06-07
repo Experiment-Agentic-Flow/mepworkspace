@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,
