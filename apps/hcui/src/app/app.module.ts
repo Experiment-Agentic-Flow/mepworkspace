@@ -333,6 +333,8 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { StateService as TrimbleItemLibraryServiceInterface } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
+import { TrimbleItemLibraryStateService } from './module-services/trimble-item-library-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -502,6 +504,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    { provide: TrimbleItemLibraryServiceInterface, useExisting: TrimbleItemLibraryStateService },
   ],
   imports: [
     AppEndpointModule,

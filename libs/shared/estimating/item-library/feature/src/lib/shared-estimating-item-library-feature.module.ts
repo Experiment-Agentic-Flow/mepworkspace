@@ -13,6 +13,7 @@ import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModu
 import { ImportItemsComponent } from './components/import-items.component';
 import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';
 import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleItemLibraryContainerComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -35,6 +36,7 @@ export const itemLibraryRoutes: Route[] = [
     DxTooltipModule,
     ItemLibraryToolbarComponent,
     SharedEstimatingItemLibraryDataAccessModule,
+    TrimbleItemLibraryContainerComponent
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],

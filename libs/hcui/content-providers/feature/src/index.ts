@@ -17,3 +17,5 @@ export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/application-services/state.service';
 export * from './lib/providers/my-content/recommended-items-content-provider';
 export * from './lib/providers/workbench-assemblies/workbench-assemblies-content-provider';
+export * from './lib/providers/topaz/discovery-na-content-provider';
+export * from './lib/providers/topaz/discovery-uk-content-provider';
