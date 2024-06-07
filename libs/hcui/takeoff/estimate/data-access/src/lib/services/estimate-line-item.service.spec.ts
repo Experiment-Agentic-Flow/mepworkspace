@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import $ from 'jquery';
@@ -649,6 +649,9 @@ describe('EstimateLineItemService', () => {
             quantity: 2,
             unitPrice: 3,
             laborTotal: 5,
+            assemblyProperties: {
+              calculationBase: CalculationBaseType.Count,
+            },
             measureType: ItemMeasureType.Count,
             priceQuantity: 100,
             laborQuantity: 10,
@@ -658,6 +661,9 @@ describe('EstimateLineItemService', () => {
             quantity: 7,
             unitPrice: 8,
             laborTotal: 10,
+            assemblyProperties: {
+              calculationBase: CalculationBaseType.Count,
+            },
             measureType: ItemMeasureType.Length,
             priceQuantity: 10,
             laborQuantity: 100,
