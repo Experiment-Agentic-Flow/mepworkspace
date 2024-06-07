@@ -25,6 +25,7 @@ import { SelectModelComponent } from './components/add-models/select-model/selec
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
 import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
 import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
+import { MapQuantitiesComponent } from './components/add-models/map-quantities/map-quantities.component';
 
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
@@ -47,7 +48,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent,MapQuantitiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {
