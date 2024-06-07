@@ -1,7 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { add } from 'date-fns';
 import { Subject, takeUntil } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 
@@ -10,7 +9,7 @@ import { ExtendedDrawing } from '../../models/extended-drawing';
   templateUrl: './version-drawings-link.component.html',
   styleUrls: ['./version-drawings-link.component.scss'],
 })
-export class VersionDrawingsLinkComponent implements OnInit{
+export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @Input() selectedDrawings: Drawing[]; 
   private unsubscribe$ = new Subject<void>();
@@ -24,12 +23,12 @@ export class VersionDrawingsLinkComponent implements OnInit{
   currentRowHovered: ExtendedDrawing;
 
   constructor( private drawingsFacade: DrawingsFacade,) {
-    //NOTE: TODO Placeholder for the selected number of drawings
-    this.drawingsSelectedQuantity = "1";
-    this.drawingsSelectedOfQuantity = "10";
   }
 
   ngOnInit(): void {
+    this.drawingsSelectedQuantity = "0";
+    this.drawingsSelectedOfQuantity = this.selectedDrawings.length.toString();
+
     this.drawingsFacade.currentActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentActiveDrawings) => {
       const updatedDrawingsList: ExtendedDrawing[] = currentActiveDrawings.filter((activeDrawing) => {
         return activeDrawing.isDigitalDrawing 
@@ -78,6 +77,7 @@ export class VersionDrawingsLinkComponent implements OnInit{
       this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === this.newDrawingSelected.id), 1);
       this.selectedCurrentDrawing = null;
       this.newDrawingSelected = null;
+      this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
     }    
   }
 

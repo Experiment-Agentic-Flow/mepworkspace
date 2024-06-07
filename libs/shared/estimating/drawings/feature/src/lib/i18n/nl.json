@@ -65,7 +65,7 @@
     "versionText": "Versie",
     "uploaded": "Geüpload",
     "drawingsSelected": "geselecteerde tekeningen",
-    "drawingsOfSelected": "<strong>{{ count }} van {{ of }}</strong> geselecteerde tekeningen",
+    "drawingsOfLinked": "<strong>{{ count }} van {{ of }}</strong> tekeningen gelinkt",
     "currentVersionsColumnLabel": "Huidige versies",
     "searchPlaceholder": "Zoeken",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",

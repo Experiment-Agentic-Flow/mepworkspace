@@ -27,7 +27,7 @@ export class NewVersionDrawingsGridColumnDefinition {
       allowSorting: true,
       allowEditing: false,
       allowSearch: true,
-      width: '69%',
+      width: '70%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
@@ -39,7 +39,7 @@ export class NewVersionDrawingsGridColumnDefinition {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '20%',
+      width: '19%',
     });
   }
 
