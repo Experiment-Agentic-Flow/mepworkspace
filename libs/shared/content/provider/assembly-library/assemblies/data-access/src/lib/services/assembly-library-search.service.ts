@@ -164,7 +164,7 @@ export class AssemblyLibrarySearchService {
             if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
               return [];
             }
-            return this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
+            return this.mapContentItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
           }));
       }
       return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
