@@ -9,6 +9,7 @@ import { Step } from "./step.model";
 export class StepperComponent {
 
   @Input() steps: Step[];
+  @Input() titleId: string;
   @Output() selectedStep = new EventEmitter<number>();
 
   changeActive(num: number) {
