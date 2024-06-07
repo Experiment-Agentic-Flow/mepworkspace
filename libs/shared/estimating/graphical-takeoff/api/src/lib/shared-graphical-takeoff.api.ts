@@ -81,6 +81,11 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void;
 
   /**
+   * Activates the tool for AutoCount that allows the user to add missed symbols to an existing search.
+   */
+  abstract activateAutoCountMissedSymbolsTool(): void;
+
+  /**
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.
    */
   abstract cancelRun(isExternal: boolean): void;

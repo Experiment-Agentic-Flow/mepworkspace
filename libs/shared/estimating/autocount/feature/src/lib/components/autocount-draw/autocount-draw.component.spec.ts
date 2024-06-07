@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
@@ -6,7 +7,14 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Match, MatchExtended, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  AutocountContext,
+  AutocountContextType,
+  Match,
+  MatchExtended,
+  MatchSelection,
+  SearchResult,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
@@ -31,6 +39,7 @@ describe('AutocountDrawComponent', () => {
       uncountedMatches$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
+    autocountFacade.activeContext = signal({ type: AutocountContextType.None } as AutocountContext);
 
     stylesFacade = MockService(StylesFacade, {
       activeStyleId$: of('active-style-id'),
@@ -54,8 +63,8 @@ describe('AutocountDrawComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       declarations: [
         AutocountDrawComponent,
@@ -65,18 +74,9 @@ describe('AutocountDrawComponent', () => {
         DxoTooltipTestDoubleComponent,
       ],
       providers: [
-        {
-          provide: AutocountFacade,
-          useValue: autocountFacade,
-        },
-        {
-          provide: LayersFacade,
-          useValue: layersFacade,
-        },
-        {
-          provide: SearchResultService,
-          useValue: searchResultService,
-        },
+        { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: LayersFacade, useValue: layersFacade },
+        { provide: SearchResultService, useValue: searchResultService },
         { provide: StylesFacade, useValue: stylesFacade },
       ],
     }).compileComponents();
@@ -364,7 +364,7 @@ describe('AutocountDrawComponent', () => {
   describe('onDrawAndContinue', () => {
     it('should draw selected matches from primary search', () => {
       autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: "Recepticle" } as SearchResult,
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
       ] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -385,6 +385,7 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
+        addingMissedSymbols: false,
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
@@ -411,7 +412,8 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
-        sourceName: undefined
+        sourceName: undefined,
+        addingMissedSymbols: false,
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },
@@ -447,7 +449,8 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
-        sourceName: undefined
+        sourceName: undefined,
+        addingMissedSymbols: false,
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -486,6 +489,7 @@ describe('AutocountDrawComponent', () => {
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
         sourceName: undefined,
+        addingMissedSymbols: false,
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -502,7 +506,7 @@ describe('AutocountDrawComponent', () => {
         {
           searchId: 'search-id',
           subSearches: [
-            { searchId: 'subSearch-id', styleId: 'style-id', layerId: 'layer-id', name: "recepticle" } as SearchResult,
+            { searchId: 'subSearch-id', styleId: 'style-id', layerId: 'layer-id', name: 'recepticle' } as SearchResult,
           ] as SearchResult[],
         } as SearchResult,
       ] as SearchResult[]);
@@ -524,7 +528,8 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
+        addingMissedSymbols: false,
       });
       expect(autocountFacade.updateSubSearch).not.toHaveBeenCalled();
       expect(component.selectAll).toHaveBeenCalledWith(false);
@@ -549,13 +554,73 @@ describe('AutocountDrawComponent', () => {
       expect(autocountFacade.patchSearch).not.toHaveBeenCalled();
       expect(component.selectAll).not.toHaveBeenCalledWith(false);
     });
+
+    it('should commit pending symbols before drawing selected matches', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      autocountFacade.activeContext = signal({ type: AutocountContextType.AddingMissedSymbols } as AutocountContext);
+      spyOn(createComponent(), 'selectAll');
+
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalledBefore(autocountFacade.drawResults);
+      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+        searchId: 'search-id',
+        sourceName: 'Recepticle',
+        matches: [
+          { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+          { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+        ] as MatchExtended[],
+        style: { id: 'style-id' } as Style,
+        layerId: 'layer-id',
+        addingMissedSymbols: false,
+      });
+      expect(component.selectAll).toHaveBeenCalledWith(false);
+    });
+
+    it('should not toggle adding missed symbols context if it was not active', () => {
+      autocountFacade.activeDrawingSearches$ = of([
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'Recepticle' } as SearchResult,
+      ] as SearchResult[]);
+      autocountFacade.uncountedMatches$ = of([
+        { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+        { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+      ] as MatchExtended[]);
+      stylesFacade.jobStyles$ = of([{ id: 'style-id' } as Style] as Style[]);
+      autocountFacade.activeContext = signal({ type: AutocountContextType.ReviewingOnDrawing } as AutocountContext);
+      spyOn(createComponent(), 'selectAll');
+
+      component.init('search-id', undefined, 0);
+      component.onDrawAndContinue();
+
+      expect(autocountFacade.toggleAddingMissedSymbols).not.toHaveBeenCalled();
+      expect(autocountFacade.drawResults).toHaveBeenCalledWith({
+        searchId: 'search-id',
+        sourceName: 'Recepticle',
+        matches: [
+          { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
+          { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
+        ] as MatchExtended[],
+        style: { id: 'style-id' } as Style,
+        layerId: 'layer-id',
+        addingMissedSymbols: false,
+      });
+      expect(component.selectAll).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('onDrawAndClose', () => {
     it('should draw selected matches and emit close', () => {
       createComponent();
       autocountFacade.activeDrawingSearches$ = of([
-        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: "recepticle" } as SearchResult,
+        { searchId: 'search-id', styleId: 'style-id', layerId: 'layer-id', name: 'recepticle' } as SearchResult,
       ] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
@@ -576,7 +641,8 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
-        sourceName: "recepticle"
+        sourceName: 'recepticle',
+        addingMissedSymbols: false,
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
       expect(component.close.emit).toHaveBeenCalled();
@@ -584,7 +650,7 @@ describe('AutocountDrawComponent', () => {
 
     it('should draw selected matches and update style and layer if style and layer are different on primary search', () => {
       createComponent();
-      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id'} as SearchResult] as SearchResult[]);
+      autocountFacade.activeDrawingSearches$ = of([{ searchId: 'search-id' } as SearchResult] as SearchResult[]);
       autocountFacade.uncountedMatches$ = of([
         { className: 'match1', confidence: 0.8, selected: true } as MatchExtended,
         { className: 'match2', confidence: 0.9, selected: true } as MatchExtended,
@@ -606,7 +672,8 @@ describe('AutocountDrawComponent', () => {
         ] as MatchExtended[],
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
-        sourceName: undefined
+        sourceName: undefined,
+        addingMissedSymbols: false,
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },

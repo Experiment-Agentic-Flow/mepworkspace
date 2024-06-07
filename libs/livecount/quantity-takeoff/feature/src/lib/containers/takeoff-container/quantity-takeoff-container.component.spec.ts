@@ -9,8 +9,8 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   MainGraphicalTakeoffComponent,
@@ -21,14 +21,13 @@ import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-t
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { Guid } from 'guid-typescript';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
-import { Guid } from 'guid-typescript';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -50,7 +49,7 @@ describe('TakeoffContainerComponent', () => {
     };
 
     autocountFacade = MockService(AutocountFacade, {
-      inReviewOnDrawing$: EMPTY,
+      activeContextRequiresCanvas$: of(false),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -69,7 +68,7 @@ describe('TakeoffContainerComponent', () => {
     quantityTakeoffItemQuantitiesFacade = MockService(QuantityTakeoffItemQuantitiesFacade, {
       activeQuantityChanged$: EMPTY,
       takeoffItemQuantitiesDetails$: EMPTY,
-      quantityValueCleared$: EMPTY
+      quantityValueCleared$: EMPTY,
     });
     spyOnAllFunctions(quantityTakeoffItemQuantitiesFacade);
 
@@ -91,8 +90,8 @@ describe('TakeoffContainerComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -179,27 +178,21 @@ describe('TakeoffContainerComponent', () => {
     expect(component.splitComponent.unit).toEqual('percent');
   });
 
-  describe('closeAndOpenBottomPanelDuringReviewOnDrawing()', () => {
-    it('should collapse bottom panel when review is in progress', () => {
-      const inReviewOnDrawing$ = new BehaviorSubject(false);
-      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+  describe('showBottomPanel$', () => {
+    it('should emit false if autocount context requires canvas', async () => {
+      autocountFacade.activeContextRequiresCanvas$ = of(true);
 
       createComponent();
-      fixture.detectChanges();
-      inReviewOnDrawing$.next(true);
 
-      component.isBottomPanelOpen = false;
+      expect(await firstValueFrom(component.showBottomPanel$)).toBe(false);
     });
 
-    it('should expand bottom panel when review is no longer progress', () => {
-      const inReviewOnDrawing$ = new BehaviorSubject(true);
-      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+    it('can emit true if autocount context does not require canvas', async () => {
+      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
-      fixture.detectChanges();
-      inReviewOnDrawing$.next(false);
 
-      component.isBottomPanelOpen = true;
+      expect(await firstValueFrom(component.showBottomPanel$)).toBe(true);
     });
   });
 
@@ -225,9 +218,9 @@ describe('TakeoffContainerComponent', () => {
         createComponent();
         fixture.detectChanges();
         component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
-         
+
         component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: annotationGroup });
-        expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name,{
+        expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
           quantityTakeoffId: 'new-guid-1',
           value: 1,
           annotationId: 'id1',
@@ -349,7 +342,7 @@ describe('TakeoffContainerComponent', () => {
   });
 
   it('should reset current takeoff when quantity value is cleared', () => {
-    quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ = of({quantityName: "count"  });
+    quantityTakeoffItemQuantitiesFacade.quantityValueCleared$ = of({ quantityName: 'count' });
     quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
       name: 'count',
       annotationType: QuantityAnnotationType.count,
@@ -405,7 +398,7 @@ describe('TakeoffContainerComponent', () => {
     createComponent();
     fixture.detectChanges();
 
-    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith("width", {
+    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith('width', {
       quantityTakeoffId: 'new-guid-1',
       value: 1,
     });
