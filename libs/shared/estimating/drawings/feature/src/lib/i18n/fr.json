@@ -73,7 +73,8 @@
     "continue": "Continuer",
     "selectNewVersions": "Sélectionnez de nouvelles versions",
     "linkedDrawingsHeader": "Dessins liés",
-    "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici."
+    "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici.",
+    "link": "Lier"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

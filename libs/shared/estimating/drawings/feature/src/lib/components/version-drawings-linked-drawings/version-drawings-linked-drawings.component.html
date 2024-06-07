@@ -4,6 +4,7 @@
     </div>
     <div id="linkedDrawingsContent">
         <dx-list
+            id="linkedDrawingsList"
             #linkedDrawingsList
             [dataSource]="selectedLinkedDrawings"
             (onSelectionChanged)="onSelectionChanged($event)"
@@ -13,10 +14,10 @@
             [(selectedItemKeys)]="selectedKeys"
             >
             <div *dxTemplate="let item of 'item'">
-                <div class="saved-overlay">
-                <div>{{ item.currentDrawing.name }}</div>
-                <div>{{ item.newDrawing.name }}</div>
-                </div>
+                <mep-linked-drawings-item-template 
+                    [currentDrawingName]="item.currentDrawing.name"
+                    [newDrawingName]="item.newDrawing.name"
+                ></mep-linked-drawings-item-template>
             </div>
         </dx-list>
     </div>
