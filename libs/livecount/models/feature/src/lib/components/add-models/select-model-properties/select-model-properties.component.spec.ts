@@ -69,14 +69,14 @@ describe('AddModelsComponent', () => {
     expect(component.continue.emit).toHaveBeenCalled();
   })
 
-  it('should add property to selected properties', () => {
+  it('should add property to selected properties when checkbox is checked', () => {
     createComponent();
     component.selectedProperties = [];
     component.propertyChanged('Class,Tekla Common', { target: { checked: true } });
     expect(component.selectedProperties).toEqual(['Class,Tekla Common']);
   });
 
-  it('should remove property from selected properties', () => {
+  it('should remove property from selected properties when checkbox is unchecked', () => {
     createComponent();
     component.selectedProperties = ['Class,Tekla Common'];
     component.propertyChanged('Class,Tekla Common', { target: { checked: false } });
@@ -88,6 +88,20 @@ describe('AddModelsComponent', () => {
     component.selectedProperties = ['Weight,Tekla Quantity']
     component.propertyChanged('Class,Tekla Common', { target: { checked: false } });
     expect(component.selectedProperties).toEqual(['Weight,Tekla Quantity']);
+  });
+
+  it('should disable the property checkboxes when selected properties length is equal to max properties allowed', () => {
+    createComponent();
+    component.selectedProperties = [...Array(component.maxProperties - 1)].map((_, i) => `Class,Tekla Common ${i}`);
+    component.propertyChanged('Weight,Tekla Quantity', { target: { checked: true } });
+    expect(component.disableProperty).toBeTrue();
+  });
+
+  it('should not disable the property checkboxes when selected properties length is less than max properties allowed', () => {
+    const propertyId = 'test';
+    component.selectedProperties = [...Array(component.maxProperties - 2)].map((_, i) => `Class,Tekla Common ${i}`);
+    component.propertyChanged('Weight,Tekla Quantity', { target: { checked: true } });
+    expect(component.disableProperty).toBeFalse();
   });
 
 });

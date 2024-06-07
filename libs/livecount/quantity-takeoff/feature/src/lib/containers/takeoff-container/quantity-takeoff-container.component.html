@@ -20,6 +20,7 @@
       </div>
     </as-split-area>
     <as-split-area
+      *ngIf="showBottomPanel$ | async"
       id="takeoffBottomPanelSplit"
       [size]="bottomPanelSplitSize"
       [minSize]="defaultBottomPanelSplit"
