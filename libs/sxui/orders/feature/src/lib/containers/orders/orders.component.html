@@ -1,11 +1,13 @@
 <div class="orders-container" [mepSpinner]="isBusy" mepSpinnerSize="large" mepSpinnerPosition="centre">
-  <div class="orders-navigation-breadcrumbs" [ngClass]="{'submitted-orders-navigation-breadcrumbs': isSubmitted || changedSubmittedToOrdered}">
+  <div class="orders-navigation-breadcrumbs" [ngClass]="{'submitted-orders-navigation-breadcrumbs': !isQuote && (isSubmitted || isOrdered || newQuoteOrderUI)}">
     <mep-breadcrumb (itemSelected)="onItemSelected($event)" [breadcrumbList]="breadCrumbs" maxItemsShown="5"></mep-breadcrumb>
   </div>
 
   <ng-container *ngIf="order">
-    <ng-container *ngIf="!isQuote && (isSubmitted || changedSubmittedToOrdered); else orderDetails">
+    <ng-container *ngIf="!isQuote && (isSubmitted || isOrdered || newQuoteOrderUI); else orderDetails">
       <mep-sxui-order-details-card [order]="order"
+                                   [isSubmitted]="isSubmitted"
+                                   [isOrdered]="isOrdered"
                                    [orderLines]="orderLines"
                                    [relationships]="relationships"
                                    [vendorCode]="vendorCode"
@@ -13,9 +15,13 @@
                                    (syncOrderValidationChanged)="onSyncOrderValidationChanged($event)"
                                    (detailsChanged)="onOrderDetailsChanged($event)"
                                    (validationChanged)="onOrderDetailsValidationChanged($event)"
-                                   (changedSubmittedToOrdered)="handleChangedSubmittedToOrdered($event)"
       ></mep-sxui-order-details-card>
       <mep-sxui-order-items-card [order]="order"
+                                 [isSubmitted]="isSubmitted"
+                                 [isOrdered]="isOrdered"
+                                 [isDraft]="isDraft"
+                                 [erpJobCode]="erpJobCode"
+                                 [vendorCode]="vendorCode"
                                  [orderLines]="orderLines"
                                  [isSendToERPEnabled]="isSendToERPEnabled"
                                  [syncToERPButtonEnabled]="isOrdered"
@@ -24,6 +30,8 @@
                                  (synOrderButtonClicked)="onSynOrderButtonClicked()"
                                  (validationChanged)="onOrderDetailsValidationChanged($event)"
                                  (saveOrderBtnClick)="onSaveOrderBtnClick()"
+                                 (clearOrderChanges)="onClearOrderChanges()"
+                                 (detailsChanged)="onOrderDetailsChanged($event)"
                                  [saveDisabled]="saveDisabled"
       ></mep-sxui-order-items-card>
     </ng-container>

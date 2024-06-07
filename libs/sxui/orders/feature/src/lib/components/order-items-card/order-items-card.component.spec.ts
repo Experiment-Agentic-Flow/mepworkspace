@@ -1,15 +1,16 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { MockComponent, MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import {
-    ErpSync,
-    OrderLineResponse,
-    OrderResponse,
-    OrderStatusEnum,
-    Paginated,
-    ProgressStatusEnum
+  ErpSync,
+  OrderLineResponse,
+  OrderResponse,
+  OrderStatusEnum,
+  Paginated,
+  PhaseTypeEnum,
+  ProgressStatusEnum
 } from "@hcworkspace/sxui/orders/model";
 import { CivicAddress } from "@hcworkspace/shared/user-interface/mep-civic-address";
 import { OrdersTranslocoLoadService } from "../../orders-transloco-load.service";
@@ -19,12 +20,19 @@ import { OrderService, OrdersFacade } from "@hcworkspace/sxui/orders/data-access
 import { By } from "@angular/platform-browser";
 import { StateService } from "@hcworkspace/sxui/orders/feature";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { MepDialogService } from "@hcworkspace/shared/user-interface/mep-dialog";
+import {
+  defaultDialogOptions,
+  MEPDialogOptions,
+  MepDialogService
+} from "@hcworkspace/shared/user-interface/mep-dialog";
 import { MepAuthenticateFacade, SessionToken } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { MEPGridComponent } from "@hcworkspace/shared/user-interface/mep-grid";
 import { ChipComponent } from "@hcworkspace/shared/user-interface/mep-chips";
-import { DxDataGridModule, DxTooltipComponent } from "devextreme-angular";
+import { DxDataGridModule, DxRadioGroupModule, DxTooltipComponent } from "devextreme-angular";
 import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items-card-grid-column-definition";
+import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
+import { StepperComponent } from "../stepper/stepper.component";
+import { AddressDetailsComponent } from "../address-details/address-details.component";
 
 describe('OrderItemsCardComponent', () => {
     let component: OrderItemsCardComponent;
@@ -238,6 +246,8 @@ describe('OrderItemsCardComponent', () => {
                 MockComponent(MEPGridComponent),
                 MockComponent(ChipComponent),
                 MockComponent(DxTooltipComponent),
+                MockComponent(StepperComponent),
+                MockComponent(AddressDetailsComponent),
             ],
             imports: [
                 TranslocoTestingModule.forRoot({
@@ -248,7 +258,11 @@ describe('OrderItemsCardComponent', () => {
                     }
                 }),
                 TranslocoLocaleModule,
-                DxDataGridModule
+                DxDataGridModule,
+                MatMenu,
+                MatMenuItem,
+                MatMenuModule,
+                DxRadioGroupModule
             ],
             providers: [
                 {provide: OrdersTranslocoLoadService, useFactory: () => ordersTranslocoLoadServiceStub},
@@ -273,6 +287,31 @@ describe('OrderItemsCardComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('should setup steps', () => {
+        component.ngOnChanges();
+        component.orderLines = mockOrderLines.items;
+        const steps = [
+          {
+            active: true,
+            num: 1,
+            text: 'orders.orderItems.orderTitle (1)',
+            splitter: true
+          },
+          {
+            active: false,
+            num: 2,
+            text: 'orders.orderItems.addressDetails',
+          }
+        ];
+      expect(component.steps).toEqual(steps);
+    });
+
+    it('should handle step change', () => {
+        component.orderLines = mockOrderLines.items;
+        component.onStepChange(2);
+        expect(component.orderItemsActive).toBeFalse();
     });
 
     it('should call setupGridOptions and setupDatasource', () => {
@@ -906,4 +945,204 @@ describe('OrderItemsCardComponent', () => {
 
         expect(mockColumnPickerContainer.style.maxHeight).toBe('250px');
     });
+
+  [PhaseTypeEnum.Order, PhaseTypeEnum.Quote].forEach((phaseType) => {
+    describe('delete line item', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: MepToastService;
+      let dialogConfirmation: Subject<boolean>;
+      let dialogService: MepDialogService;
+      let translocoService: TranslocoService;
+      let isDeleteOrderSuccess: Subject<any>;
+      let isDeleteOrderFailure: Subject<any>;
+      let isDeleteOrderLineSuccess: Subject<any>;
+      let isDeleteOrderLineFailure: Subject<any>;
+
+      beforeEach(() => {
+        translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translateObject')
+          .withArgs(`orders.orderItems.delete${phaseType}Success` as any)
+          .and.returnValue(<any>`Successfully removed the item from the ${phaseType.toLowerCase}`);
+
+        isDeleteOrderSuccess = new Subject();
+        isDeleteOrderFailure = new Subject();
+        isDeleteOrderLineSuccess = new Subject();
+        isDeleteOrderLineFailure = new Subject();
+
+        toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'success');
+        spyOn(toastService, 'error');
+
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrderLine');
+        spyOn(ordersFacade, 'deleteOrder');
+
+        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+        ordersFacade.isDeleteOrderLineSuccess$ = isDeleteOrderLineSuccess.asObservable();
+        ordersFacade.isDeleteOrderLineFailure$ = isDeleteOrderLineFailure.asObservable();
+
+        dialogConfirmation = new Subject<boolean>();
+        dialogService = TestBed.inject(MepDialogService);
+        spyOn(dialogService, 'customDialog').and.returnValue({
+          afterClosed$: dialogConfirmation.asObservable(),
+        });
+
+        component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+        component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+        component.orderLines = mockOrderLines.items;
+
+        component.selectedRows$.next([<OrderLineResponse>{ id: '1' }]);
+        component.deleteOrderLine();
+      });
+
+      it('should display a delete confirmation dialog', () => {
+        const translationKey = `${component.translationBaseSelector}.delete${phaseType}Confirmation.`;
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: translationKey + 'title',
+          message: translationKey + 'message',
+          primaryButtonText: translationKey + 'continue',
+          secondaryButtonText: translationKey + 'cancel',
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
+      });
+
+      it('should display a delete confirmation dialog which contains a custom warning message', () => {
+        component.orderLines = mockOrderLine.items;
+        component.deleteOrderLine();
+        expect(dialogService.customDialog).toHaveBeenCalledWith({
+          title: `${component.translationBaseSelector}.delete${phaseType}Confirmation.title`,
+          message: `${component.translationBaseSelector}.delete${phaseType}Confirmation.lastItemWarning`,
+          primaryButtonText: `${component.translationBaseSelector}.delete${phaseType}Confirmation.continue`,
+          secondaryButtonText: `${component.translationBaseSelector}.delete${phaseType}Confirmation.cancel`,
+          isCloseDisabled: defaultDialogOptions.isCloseDisabled,
+          dialogHeight: defaultDialogOptions.dialogHeight,
+          dialogMinHeight: defaultDialogOptions.dialogMinHeight,
+          dialogWidth: defaultDialogOptions.dialogWidth,
+        } as MEPDialogOptions);
+      });
+
+      describe(`Delete confirmation when ${phaseType} has multiple line items`, () => {
+        beforeEach(() => {
+          dialogConfirmation.next(true);
+        });
+
+        it('should delete line item', () => {
+          expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+        });
+
+        it('should display a success toast message when line item was successfully deleted', () => {
+          isDeleteOrderLineSuccess.next(true);
+          expect(toastService.success).toHaveBeenCalledWith(`Successfully removed the item from the ${phaseType.toLowerCase}`, null, 750);
+        });
+
+        it('should display an error toast message when line item wasn\'t successfully deleted', () => {
+          translocoService.translateObject = jasmine
+            .createSpy('translateObject')
+            .and.returnValue(<any>`The item could not be removed from the ${phaseType.toLowerCase}`);
+
+          isDeleteOrderLineFailure.next(true);
+
+          expect(toastService.error).toHaveBeenCalledWith(`The item could not be removed from the ${phaseType.toLowerCase}`);
+        });
+      });
+
+      it(`should delete the last item of ${phaseType.toLowerCase} and ${phaseType.toLowerCase}`, () => {
+        component.orderLines = mockOrderLine.items;
+        component.deleteOrderLine();
+        dialogConfirmation.next(true);
+
+        isDeleteOrderLineSuccess.next(true);
+
+        expect(ordersFacade.deleteOrderLine).toHaveBeenCalledWith('1');
+      });
+
+      describe('delete cancelled', () => {
+        beforeEach(() => {
+          dialogConfirmation.next(false);
+        });
+
+        it('should not delete the line', () => {
+          expect(ordersFacade.deleteOrderLine).not.toHaveBeenCalled();
+        });
+
+        it('should not display toast message', () => {
+          expect(toastService.success).not.toHaveBeenCalled();
+        });
+      });
+    });
+
+    describe('delete order', () => {
+      let ordersFacade: OrdersFacade;
+      let toastService: MepToastService;
+      let translocoService: TranslocoService;
+      let isDeleteOrderSuccess: Subject<any>;
+      let isDeleteOrderFailure: Subject<any>;
+
+      beforeEach(() => {
+        translocoService = TestBed.inject(TranslocoService);
+
+        isDeleteOrderSuccess = new Subject();
+        isDeleteOrderFailure = new Subject();
+
+        toastService = TestBed.inject(MepToastService);
+        spyOn(toastService, 'success');
+        spyOn(toastService, 'error');
+
+        ordersFacade = TestBed.inject(OrdersFacade);
+        spyOn(ordersFacade, 'deleteOrder');
+
+        ordersFacade.isDeleteOrderSuccess$ = isDeleteOrderSuccess.asObservable();
+        ordersFacade.isDeleteOrderFailure$ = isDeleteOrderFailure.asObservable();
+
+        component.order = {...mockOrder, phaseType: phaseType } as OrderResponse;
+        component.isQuote = phaseType === PhaseTypeEnum.Quote ? true : false;
+        component.orderLines = mockOrderLine.items;
+
+        component['deleteOrder']('1');
+      });
+
+      it(`should display a success toast message when ${phaseType.toLowerCase} was successfully deleted`, () => {
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
+          .and.returnValue(<any>`The ${phaseType.toLowerCase} was successfully deleted`);
+
+        isDeleteOrderSuccess.next(true);
+
+        expect(toastService.success).toHaveBeenCalledWith(`The ${phaseType.toLowerCase} was successfully deleted`, null, 800);
+      });
+
+      it(`should display an error toast message when ${phaseType.toLowerCase} was not successfully deleted`, () => {
+        translocoService.translateObject = jasmine
+          .createSpy('translateObject')
+          .and.returnValue(`Failed to delete the ${phaseType.toLowerCase}`);
+
+        isDeleteOrderFailure.next(true);
+
+        expect(toastService.error).toHaveBeenCalledWith(`Failed to delete the ${phaseType.toLowerCase}`, null, 800);
+      });
+    });
+  });
+
+  [
+    {
+      value: ['test'],
+      expected: ['test']
+    },
+    {
+      value: null,
+      expected: []
+    }
+  ].forEach(data => {
+    it('should assign selected order item to selectedRow$ subject when a grid row is selected', waitForAsync(() => {
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: data.value } as any);
+
+      component.selectedRows$.subscribe((value) => expect(value).toEqual(data.expected));
+    }));
+  })
 });
