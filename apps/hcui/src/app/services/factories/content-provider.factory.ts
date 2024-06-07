@@ -57,7 +57,6 @@ export class ContentProviderFactory {
     private discoveryNAMechanicalProvider: DiscoveryNAMechanicalContentProvider,
     private dicoveryUKElectricalProvider: DiscoveryUKElectricalContentProvider,
     private discoveryUKMechanicalProvider: DiscoveryUKMechanicalContentProvider,
-    private itemLibraryProviderOld: ItemLibraryContentProviderOld,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
@@ -85,12 +84,11 @@ export class ContentProviderFactory {
     this.libraryTakeoffProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry, false);
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate.industry, false);
       })
     );
 
@@ -141,7 +139,6 @@ export class ContentProviderFactory {
           return this.getContentProviders(
             isUKLicense,
             isTopazDiscoveryNAMechEnabled,
-            false,
             selectedFavorite.industry,
             !isImproveFavoritesEnabled
           );
@@ -152,24 +149,22 @@ export class ContentProviderFactory {
     this.libraryContentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry, false);
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate.industry, false);
       })
     );
 
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate]: [boolean, boolean, boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, isItemLibraryNew, selectedEstimate.industry);
+      map(([isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        return this.getContentProviders(isUKLicense, isTopazDiscoveryNAMechEnabled, selectedEstimate.industry);
       })
     );
   }
@@ -177,7 +172,6 @@ export class ContentProviderFactory {
   private getContentProviders(
     isUKLicense: boolean,
     isTopazDiscoveryNAMechEnabled: boolean,
-    isItemLibraryNew: boolean,
     industry: DiscriminatorIndustry,
     includeAssemblies = true
   ) {
@@ -214,7 +208,7 @@ export class ContentProviderFactory {
       }
     }
 
-    contentProviders.push(isItemLibraryNew ? this.itemLibraryProvider : this.itemLibraryProviderOld);
+    contentProviders.push(this.itemLibraryProvider);
     return contentProviders;
   }
 
