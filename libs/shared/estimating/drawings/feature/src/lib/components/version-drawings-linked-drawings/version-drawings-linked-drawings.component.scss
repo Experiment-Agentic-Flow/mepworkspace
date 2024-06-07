@@ -12,10 +12,21 @@
 
 #linkedDrawingsContent {
   font-size: $font-size-14;
+  line-height: 21px;
   height: calc(100% - 32px);
 }
 
 #linkedDrawingsContainer {
   border: 1px solid $col_neutral_gray_2;
   height: 100%;
+}
+
+#linkedDrawingsList {
+  & ::ng-deep .dx-item-content {
+    padding: 0;
+  }
+  & ::ng-deep .dx-list-item {
+    border-top: none;
+    border-bottom: 1px solid $col_neutral_gray_2;
+  }
 }
