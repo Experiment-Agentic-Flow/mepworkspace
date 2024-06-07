@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts", "src/lib/components/new-version-drawings/templates/link-drawings-cell-template.component.ts.1"]
+  "include": ["**/*.ts"]
 }
