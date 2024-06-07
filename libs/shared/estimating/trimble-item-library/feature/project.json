@@ -1,0 +1,33 @@
+{
+  "name": "shared-estimating-trimble-item-library-feature",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/estimating/trimble-item-library/shared-estimating-trimble-item-library-feature/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/trimble-item-library/feature/**/*.ts",
+          "libs/shared/estimating/trimble-item-library/feature/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "libs/shared/estimating/trimble-item-library/feature/src/test.ts",
+        "tsConfig": "libs/shared/estimating/trimble-item-library/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/shared/estimating/trimble-item-library/feature/karma.conf.js"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-trimble-item-library-feature"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:feature"]
+}
