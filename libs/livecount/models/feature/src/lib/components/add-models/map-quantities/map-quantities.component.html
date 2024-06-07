@@ -1,0 +1,99 @@
+<div id="mapQuantitiesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+    <div>
+      <div id="mapQuantitiesDescription">
+        <label [innerHtml]="description"></label>
+      </div>
+      <div id="map-quantities-header-container">
+        <!-- Container for the header and the dropdown button -->
+        <div class="header-container">
+          <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
+          <modus-button
+            class="dropdown-button"
+            color="primary"
+            size="small"
+            (buttonClick)="toggleDropdown()"
+            button-style="outline"
+            show-caret="true"
+            >{{ t('newModelList.mapQuantities.addTakeoffQuantity') }}</modus-button
+          >
+        </div>
+        <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
+          <h3>LiveCount Takeoff Quantities</h3>
+          <label *ngFor="let quantity of quantities">
+            <input type="checkbox" [value]="quantity" (change)="onQuantityChange($event)" />{{ quantity }}
+          </label>
+          <div class="buttons">
+            <button (click)="applyFields()">Apply Fields</button>
+          </div>
+        </div>
+        <div class="message">
+          <p>{{ t('newModelList.mapQuantities.message') }}</p>
+        </div>
+      </div>
+      <div class="buttons-section">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button
+          id="continue-confirm"
+          class="theme-button-primary btn-primary"
+          (click)="continueToAddToiBuilderProperties()"
+        >
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<!-- <ul *ngIf="showDropdown" class="dropdown-menu">
+    <li *ngFor="let item of dropdownItems">{{ item }}</li>
+  </ul> -->
+<!-- <h2>Takeoff Quantities</h2>
+  <button class="dropdown-button" (click)="toggleDropdown()">Add Takeoff Quantity</button> -->
+<!-- <div id="map-quantities-header-container">
+        <div class="dropdown">
+          <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
+          <modus-button
+            color="primary"
+            size="small"
+            (buttonClick)="toggleDropdown()"
+            button-style="outline"
+            show-caret="true"
+            >{{ t('newModelList.mapQuantities.addTakeoffQuantity') }}</modus-button
+          >
+       
+          <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
+            <h3>LiveCount Takeoff Quantities</h3>
+            <label *ngFor="let quantity of quantities">
+              <input type="checkbox" [value]="quantity" (change)="onQuantityChange($event)" />{{ quantity }}
+            </label>
+            <div class="buttons">
+              <button (click)="applyFields()">Apply Fields</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="message">
+          <p>{{ t('newModelList.mapQuantities.message') }}</p>
+        </div>
+      </div> -->
+<!-- <div class="dropdown-layout">
+            <h3>LiveCount Takeoff Quantities</h3>
+            <form>
+              <div *ngFor="let property of properties">
+                <input type="checkbox" id="{{ property.name }}" [(ngModel)]="property.checked" />
+                <label for="{{ property.name }}">{{ property.label }}</label>
+              </div>
+              <div class="buttons">
+                <button (click)="fill()">Fill</button>
+                <button (click)="applyFields()">Apply Fields</button>
+              </div>
+            </form>
+          </div> -->
+
+<!-- <div class="selected-quantities">
+            <p *ngFor="let quantity of selectedQuantities">{{ quantity }}</p>
+          </div> -->
