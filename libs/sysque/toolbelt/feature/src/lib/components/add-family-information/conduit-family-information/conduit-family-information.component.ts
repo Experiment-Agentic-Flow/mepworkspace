@@ -13,6 +13,7 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 import { IFamilyInformationItem } from "../add-family-information-types";
+import { LineGraphicsDialogConfig } from "../line-graphics";
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -53,6 +54,10 @@ export class ConduitFamilyInformation implements OnInit {
   public dataGrid: SysqueSizeRangeVM;
 
   public item: IFamilyInformationItem;
+  public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
+  public isLineGraphicsDialogOpen = false;
+  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
+  public isLineGraphicsButtonVisible = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
@@ -418,5 +423,31 @@ export class ConduitFamilyInformation implements OnInit {
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
     }
+  }
+  // #region Line Graphics
+  public openLineGraphicsDialog(): void {
+    const patterns = ['Solid', 'Dashed', 'Dotted'];
+    this.lineGraphicsDialogConfig = {
+      color: '#ff6600',
+      patterns,
+      currentPattern: patterns[0],
+      lineWeight: 10,
+      apply: () => this.applyChanges(),
+      discard: () => this.discardChanges(),
+      close: () => this.closeLineGraphicsDialog()
+    };
+    this.isLineGraphicsDialogOpen = true;
+  }
+
+  public applyChanges(): void {
+    this.closeLineGraphicsDialog();
+  }
+
+  public discardChanges(): void {
+    console.log('Discarded changes');
+  }
+
+  public closeLineGraphicsDialog(): void {
+    this.isLineGraphicsDialogOpen = false;
   }
 }
