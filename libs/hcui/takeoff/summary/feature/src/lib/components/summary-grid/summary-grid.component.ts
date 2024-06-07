@@ -227,6 +227,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       this.estimatePhysicalDrawings = physicalDrawings;
     });
 
+    this.stateService.estimateWbsTrees$
+      .pipe(       
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((wbsTreeList) => {
+        this.workBreakdownTrees = wbsTreeList;
+      });
 
     this.manufacturerPriceUpdateFacade.pricingUpdateStatus$
       .pipe(
