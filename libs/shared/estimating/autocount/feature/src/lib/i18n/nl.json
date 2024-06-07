@@ -3,7 +3,9 @@
     "createSearchSuccess": "Auto Count geïnitieerd. Resultaten zijn te vinden in het zijpaneel wanneer de zoekopdracht is voltooid",
     "deleteSearchSuccess": "Auto Count succesvol verwijderd",
     "deleteSearchFailed": "Kon niet worden verwijderd",
-    "oneOrMoreResultsDeleted": "Resultaten verwijderd"
+    "oneOrMoreResultsDeleted": "Resultaten verwijderd",
+    "commitPendingMissedSymbolsSuccess": "{{symbolCount}} symbolen zijn met succes toegevoegd aan {{searchName}}",
+    "commitPendingMissedSymbolsFailed": "Symbolen konden niet worden toegevoegd"
   },
   "toast": {
     "toastContent": "Teken een rechthoek rond het gebied dat u wilt gebruiken voor de Auto Count",
@@ -53,6 +55,7 @@
     "drawAndContinue": "Tekenen en doorgaan",
     "drawAndCloseResults": "Tekenen en sluiten",
     "uncountedResults": "Ongetelde zoekresultaten",
+    "addMissedSymbols": "Gemiste symbolen toevoegen",
     "reviewInGrid": "In raster controleren",
     "reviewOnDrawingButton": "Op tekening reviewen",
     "selectAllResults": "Alle resultaten selecteren",

@@ -1,30 +1,24 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { DxSwitchComponent } from 'devextreme-angular';
+import { ValueChangedEvent } from 'devextreme/ui/switch';
 import { MockComponent } from 'ng-mocks';
-
 import { ToggleButtonComponent } from './toggle-button.component';
 
 describe('ToggleButtonComponent', () => {
   let component: ToggleButtonComponent;
   let fixture: ComponentFixture<ToggleButtonComponent>;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        declarations: [ToggleButtonComponent, MockComponent(DxSwitchComponent)],
-      }).compileComponents();
-    })
-  );
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [ToggleButtonComponent, MockComponent(DxSwitchComponent)],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ToggleButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
   });
 
   it('should call switchValueChanged when toggle value is changed', () => {
@@ -34,10 +28,11 @@ describe('ToggleButtonComponent', () => {
     spyOn(component.valueChanged, 'emit');
 
     const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
-    toggle.onValueChanged.emit({ value: false, 'component': null, 'element': null });
+    const e = { value: false, component: null, element: null } as ValueChangedEvent;
+    toggle.onValueChanged.emit(e);
     fixture.detectChanges();
 
-    expect(component.valueChanged.emit).toHaveBeenCalledWith({ value: false, 'component': null, 'element': null });
+    expect(component.valueChanged.emit).toHaveBeenCalledWith(e);
   });
 
   it('should emit toggleClick when the toggle is clicked', () => {
@@ -45,40 +40,40 @@ describe('ToggleButtonComponent', () => {
     const component = fixture.componentInstance;
     spyOn(component.toggleClick, 'emit');
 
-    component.onClick({id:"123"})
+    component.onClick({ id: '123' });
 
-    expect(component.toggleClick.emit).toHaveBeenCalledWith({id:"123"});
+    expect(component.toggleClick.emit).toHaveBeenCalledWith({ id: '123' });
   });
 
   [
     { isDisabled: true, text: 'disabled' },
     { isDisabled: false, text: 'enabled' },
-  ].forEach((testcase) => {
-    it(`dx-switch should be ${testcase.text} if isDisabled is ${testcase.isDisabled}`, () => {
+  ].forEach((testCase) => {
+    it(`dx-switch should be ${testCase.text} if isDisabled is ${testCase.isDisabled}`, () => {
       const fixture = TestBed.createComponent(ToggleButtonComponent);
       const component = fixture.componentInstance;
-      component.isDisabled = testcase.isDisabled;
+      component.isDisabled = testCase.isDisabled;
       fixture.detectChanges();
 
       const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
 
-      expect(toggle.disabled).toEqual(testcase.isDisabled);
+      expect(toggle.disabled).toEqual(testCase.isDisabled);
     });
   });
 
   [
     { value: true, text: 'ON' },
     { value: false, text: 'OFF' },
-  ].forEach((testcase) => {
-    it(`dx-switch should be ${testcase.text} if value is ${testcase.value}`, () => {
+  ].forEach((testCase) => {
+    it(`dx-switch should be ${testCase.text} if value is ${testCase.value}`, () => {
       const fixture = TestBed.createComponent(ToggleButtonComponent);
       const component = fixture.componentInstance;
-      component.value = testcase.value;
+      component.value = testCase.value;
       fixture.detectChanges();
 
       const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
 
-      expect(toggle.value).toEqual(testcase.value);
+      expect(toggle.value).toEqual(testCase.value);
     });
   });
 });

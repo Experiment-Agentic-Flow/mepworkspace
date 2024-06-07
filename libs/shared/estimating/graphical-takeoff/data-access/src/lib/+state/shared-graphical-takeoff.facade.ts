@@ -57,8 +57,12 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }));
   }
 
+  activateAutoCountMissedSymbolsTool() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool());
+  }
+
   cancelRun(isExternal: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({isExternal}));
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
   }
 
   resetActiveTool() {
