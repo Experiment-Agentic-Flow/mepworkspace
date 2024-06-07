@@ -203,7 +203,7 @@ export class AssemblyLibrarySearchService {
     });
   }
 
-  mapContenItemDetailsToAssemblyComponents(
+  mapContentItemDetailsToAssemblyComponents(
     contentListItems: ContentListItem[],
     components: LengthCountAssemblyComponent[]
   ) {
