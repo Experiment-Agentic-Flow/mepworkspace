@@ -187,6 +187,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           <any>{
             itemDescription: 'Test1',
             itemId: '99',
+            calculationType: CalculationBaseType.Count,
           },
         ],
       };
@@ -247,6 +248,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           {
             componentId: 'component-id',
             componentGroup: undefined,
+            calculationBase: 'Count',
             productClass: 'component-type',
             productName: 'component-name',
             productLine: undefined,
@@ -302,6 +304,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productName: 'component-name',
             productLine: undefined,
             productType: 'undefined',
+            calculationType: 'Count',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
             catalogNumber: 'component-catalog-number',

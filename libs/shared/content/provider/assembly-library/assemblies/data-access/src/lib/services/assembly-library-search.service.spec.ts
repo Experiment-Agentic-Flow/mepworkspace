@@ -15,6 +15,7 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { AssembliesApi } from '../../../../api/src';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
@@ -1015,15 +1016,15 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1135,7 +1136,8 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
-          }
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1216,19 +1218,12 @@ describe('AssemblyLibrarySearchService', () => {
       const assembly = {
         items: [
           {
-            sourceId: 'comp1',
-            source: "topaz",
-            quantity: 1,
-            frequency: 1,
-            calculationType: "Count"
-          },
-          {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1317,13 +1312,15 @@ describe('AssemblyLibrarySearchService', () => {
             source: "topaz",
             quantity: 1,
             frequency: 1,
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
           {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
             frequency: 1,
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 

@@ -95,6 +95,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     );
   }
 
+  //TODO - GFO - Check if AssemblyComponent is the ever used and if the pricing is necessary
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
@@ -153,7 +154,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private setMeasureType(component): string {
-    const measureType = component.measureType ?? component.calculationType;
-    return measureType.toLowerCase() === ItemMeasureType.Count ? ItemMeasureType.Count : ItemMeasureType.Length;
+    return component.calculationType && component.calculationType.toLowerCase() === ItemMeasureType.Length 
+    ? ItemMeasureType.Length : ItemMeasureType.Count;
   }
 }
