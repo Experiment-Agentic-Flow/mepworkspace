@@ -14,6 +14,7 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 })
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
-
+  readonly annotationGroups$ =  this.annotationsFacade.annotationGroups$;
+  
   constructor(private annotationsFacade: AnnotationsFacade) {}
 }
