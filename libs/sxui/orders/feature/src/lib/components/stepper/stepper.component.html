@@ -1,10 +1,10 @@
 <div class="stepper-wrapper">
-  <ng-container *ngFor="let step of steps">
+  <ng-container *ngFor="let step of steps; let i = index">
 
     <div class="tab-wrapper" [ngClass]="{'tab-wrapper-active': step.active}" (click)="changeActive(step.num)">
 
       <div class="tab-circle">{{ step.num }}</div>
-      <div id="orderItemsTitle" class="text">{{ step.text }}</div>
+      <div [id]="titleId + '-' + i" class="text">{{ step.text }}</div>
 
     </div>
 

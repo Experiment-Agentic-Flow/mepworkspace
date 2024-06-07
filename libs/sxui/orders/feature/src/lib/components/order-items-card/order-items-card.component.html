@@ -13,7 +13,7 @@
           </div>
         </ng-container>
         <ng-template #showSteps>
-          <mep-stepper [steps]="steps" (selectedStep)="onStepChange($event)"></mep-stepper>
+          <mep-stepper titleId="orderItemsTitle" [steps]="steps" (selectedStep)="onStepChange($event)"></mep-stepper>
         </ng-template>
       </div>
       <div class="vertical-divider" *ngIf="isSubmitted || isOrdered || orderItemsActive"></div>

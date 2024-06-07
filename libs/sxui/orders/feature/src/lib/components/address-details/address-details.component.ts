@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from "@angular/core";
 import { AbstractControl, FormBuilder, FormGroup, Validators } from "@angular/forms";
-import { OrderResponse, OrderStatusEnum, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
+import { OrderResponse, PhaseTypeEnum } from "@hcworkspace/sxui/orders/model";
 import { Observable, of, Subject } from "rxjs";
 import { Contact } from "@hcworkspace/shared/platform/mep-contacts/model";
 import { filter, map, takeUntil } from "rxjs/operators";
