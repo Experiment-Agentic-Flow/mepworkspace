@@ -20,6 +20,9 @@
     <None Update="DrawingFiles\AutoCountDrawing2.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <None Update="DrawingFiles\AutoCountDrawing3.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
     <None Update="DrawingFiles\AutoCountDrawingPage1.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
