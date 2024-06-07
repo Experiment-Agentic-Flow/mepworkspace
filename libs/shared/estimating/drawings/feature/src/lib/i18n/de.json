@@ -65,7 +65,7 @@
     "versionText": "Version",
     "uploaded": "Hochgeladen",
     "drawingsSelected": "ausgewählte Zeichnungen",
-    "drawingsOfSelected": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
+    "drawingsOfLinked": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
     "currentVersionsColumnLabel": "Aktuelle Versionen",
     "searchPlaceholder": "Suchen",
     "cancel": "Abbrechen",
