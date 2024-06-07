@@ -128,7 +128,6 @@ describe('EstimateTakeoffStateService', () => {
       },
       getWbsReferenceData() { },
       loadNodes() { },
-      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{

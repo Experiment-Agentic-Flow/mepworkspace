@@ -83,10 +83,7 @@ describe('SummaryGridComponent', () => {
       isProcurementEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
-      getWorkBreakdownTreeIdColors() {
-        return of([]);
-      },
-      publishItemsForDistributorPricing() {},
+      publishItemsForDistributorPricing: () => {},
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
