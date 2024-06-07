@@ -5,12 +5,12 @@
 import { Injectable } from '@angular/core';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { Observable, filter, from } from 'rxjs';
 import { IElectricalSettingsFacade } from '../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
-import { ElectricalSettingsInformation } from '../../models/electrical-settings-information';
+import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../models/electrical-settings-information';
 import { ElectricalSettingsStatusChanges } from '../../models/electrical-settings-return';
-import { ElectricalSettingsShortcuts } from '../../models/electrical-settings-shortcuts';
+import { ElectricalSettingsObject, ElectricalSettingsShortcuts } from '../../models/electrical-settings-shortcuts';
 import {
   GetElectricalShortcutsModifiersInformation,
   GetElectricalSystemsInformation,
@@ -35,12 +35,12 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     private localStorage: LocalStorageService
   ) {}
 
-  getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
+  getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
     this.store.dispatch(GetElectricalSystemsInformation());
     return this.store.select(selectElectricalInformation);
   }
 
-  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsShortcuts> {
+  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject> {
     this.store.dispatch(GetElectricalShortcutsModifiersInformation());
     return this.store.select(selectElectricalShortcuts);
   }
@@ -60,11 +60,13 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     this.backendService.onCloseWindow();
   }
 
-  getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-    ]);
+  getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+      ])
+    );
   }
 
   updateLocalStorage(key: string, value: any): void {

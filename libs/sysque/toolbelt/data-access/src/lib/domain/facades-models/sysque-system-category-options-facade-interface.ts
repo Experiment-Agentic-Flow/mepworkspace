@@ -10,7 +10,7 @@ import { SystemOptionsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/s
 
 export interface ISystemCategoryOptionsFacade {
     requestSystemOptions(nameOfRequest: string, systemName: string, selectedSystemOrCategory: string, oldSystemName?: string): Observable<SystemOptionsReturnCodes>;
-    requestCategoryOptions(requestName: string, newCategoryName: string, systemName: string, oldCategoryName?: string): CategoryOptionsReturnCodes;
+    requestCategoryOptions(requestName: string, newCategoryName: string, systemName: string, oldCategoryName?: string): Observable<CategoryOptionsReturnCodes>;
     closeWindow(): void;
     windowResize(height: number): void;    
     updateSystemInfo(systemName: string): void;

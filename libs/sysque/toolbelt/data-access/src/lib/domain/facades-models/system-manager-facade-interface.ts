@@ -17,7 +17,7 @@ export interface ISystemManagerFacade {
   browseFile(): Observable<string>;
   updateLocalStorage(key: string, value: any): void;
   getState(): SysqueElectricalState;
-  saveReorderedSystems(systems: SystemInfo[]): SystemOptionsReturnCodes;
+  saveReorderedSystems(systems: SystemInfo[]): Observable<SystemOptionsReturnCodes>;
 }
 
 export const SYSTEM_MANAGER_FACADE_TOKEN = new InjectionToken<ISystemManagerFacade>('SYSTEM_MANAGER_FACADE_TOKEN');

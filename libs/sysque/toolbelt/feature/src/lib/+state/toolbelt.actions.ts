@@ -188,16 +188,6 @@ export const updateIsClearanceSuccess = createAction(
   props<{ isClearanceUpdated: BooleanObject }>()
 );
 
-export const updateOnlyFitting = createAction(
-  ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ categoryName: string; isChecked: boolean }>()
-);
-
-export const updateOnlyFittingSuccess = createAction(
-  ToolbeltActionsNames.updateOnlyFittingSuccess(),
-  props<{ isOnlyFittingUpdated: string }>()
-);
-
 export const CheckInvalidShortcuts = createAction(
   ToolbeltActionsNames.checkInvalidShortcuts()
 );

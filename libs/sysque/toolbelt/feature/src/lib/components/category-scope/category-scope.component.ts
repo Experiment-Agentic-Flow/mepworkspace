@@ -98,6 +98,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     public cdr: ChangeDetectorRef
   ) {}
 
+  public ngOnDestroy(): void {
+    this.dialogTypeSubscription?.unsubscribe();
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
   public ngOnInit(): void {
     if (this.categoryList$) {
       this.categoryList$.subscribe((categories) => {
@@ -357,7 +363,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateTootltip(itemName: string, i: number): void {
-    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
+    this.categoryFacade
+      .getFittings(this.selectedSystem, this.selectedCategory)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.fittings = response;
+      });
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
         this.fittingsList[i] = this.fittings[index];
@@ -391,10 +402,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
-      menuItemProperties,
-      isDefault
-    );
+    let result: FittingDefaultReturnCodes;
+    this.categoryFacade
+      .setRemoveDefaultFitting(menuItemProperties, isDefault)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        result = response;
+      });
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -422,7 +436,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateItemsList(): void {
-    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
+    this.categoryFacade
+      .getFittings(this.selectedSystem, this.selectedCategory)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.fittingsList = response;
+      });
     for (let index = 0; index < this.fittingsList.length; index++) {
       this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
         this.fittingsList[index],
@@ -469,7 +488,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       systemName: this.selectedSystem,
       itemName: item.name,
     };
-    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemProperties);
+    let result: FittingEnableDisableReturnCodes;
+    this.categoryFacade
+      .enableDisableFitting(menuItemProperties)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        result = response;
+      });
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {
@@ -609,7 +634,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       systemName: this.selectedSystem,
       itemName: this.itemName,
     };
-    this.responsesOfDelete(this.categoryFacade.deleteItem(menuItemProperties));
+    this.categoryFacade
+      .deleteItem(menuItemProperties)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.responsesOfDelete(response);
+      });
     this.updateManageDest();
     this.rightClickOption = '';
   }
@@ -698,13 +728,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
     }
-    if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
+    if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
       this.fittingsList = fittings;
     }
-  }
-
-  public ngOnDestroy(): void {
-    this.dialogTypeSubscription?.unsubscribe();
   }
 }

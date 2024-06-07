@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
   IImportSystemsFacade,
@@ -10,13 +10,14 @@ import {
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'import-systems',
   templateUrl: './import-systems.component.html',
   styleUrls: ['./import-systems.component.scss'],
 })
-export class ImportSystemsComponent implements OnInit {
+export class ImportSystemsComponent implements OnInit, OnDestroy {
   @Input() componentTitle: string;
   @Output() close = new EventEmitter();
 
@@ -46,6 +47,7 @@ export class ImportSystemsComponent implements OnInit {
   private duplicateDialogWidth = 780;
   private nonDuplicateDialogHeight = 560;
   private nonDuplicateDialogWidth = 350;
+  private readonly closed$ = new Subject<void>();
 
   //#endregion
 
@@ -57,14 +59,31 @@ export class ImportSystemsComponent implements OnInit {
 
   //#region Public methods
 
+  public ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
   /**
    * Angular lifecycle method that is called after the component is initialized.
    * This method is used for initialization logic.
    */
   public ngOnInit(): void {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
-    this.systemsList = this.facade.getAllImportSystems(this.filePath);
-    this.configurationSystems = this.facade.getSystemsFromConfiguration();
+
+    this.facade
+      .getAllImportSystems(this.filePath)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.systemsList = response;
+      });
+
+    this.facade
+      .getSystemsFromConfiguration()
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.configurationSystems = response;
+      });
 
     //Initialize the systems dictionaries and errors
     this.systemsList.forEach((system) => {
@@ -239,7 +258,13 @@ export class ImportSystemsComponent implements OnInit {
    */
   private importSystemsLogic(): void {
     //Import the systems to the configuration
-    const result = this.facade.importSystemsLogic(this.systemsDictionary, this.filePath);
+    let result;
+    this.facade
+      .importSystemsLogic(this.systemsDictionary, this.filePath)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        result = response;
+      });
 
     if (result === SystemManagerExportReturnCodes.ImportSuccess) {
       //If the import is successful, close the window

@@ -44,7 +44,7 @@ export class AppShellFacade implements IAppShellFacade {
     public localStorageService: LocalStorageService,
     public readonly receiveMessageHandler: ReceiveMessageHandler,
     public backendService: BackendService,
-    private worksharingService: WorksharingService,
+    private worksharingService: WorksharingService
   ) {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService)
@@ -118,11 +118,11 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  public downloadMissingFamilies(): boolean {
+  public downloadMissingFamilies(): Observable<boolean> {
     return this.backendService.downloadMissingFamilies();
   }
 
-  public checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfMissingFamilies();
   }
 

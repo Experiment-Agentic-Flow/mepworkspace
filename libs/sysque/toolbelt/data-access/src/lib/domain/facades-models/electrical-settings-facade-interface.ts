@@ -3,21 +3,21 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
+import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
 import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
-import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
+import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { Observable } from 'rxjs';
 import { Item } from '../item';
 
 export interface IElectricalSettingsFacade {
   closeWindow(): void;
-  getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation>;
-  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsShortcuts>;
+  getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation>;
+  getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject>;
   getInvalidShortcuts(
     electricalSettingsChanges: ElectricalSettingsInformation
   ): Observable<ElectricalSettingsStatusChanges[]>;
-  applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;  
-  getFittings(systemName: string, categoryName: string): Item[];
+  applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
+  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   updateLocalStorage(key: string, value: any): void;
   getLocalStorage(key: string): any;
 }

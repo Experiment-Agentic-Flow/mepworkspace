@@ -12,7 +12,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { selectFileName } from './import-schedule-selector';
 import { ChangeDialogHeight, ImportScheduleClick } from './import-schedule-actions';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ImportScheduleReceiveController } from '../../receive-controllers/import-schedule-receive-controller';
 
@@ -22,7 +21,6 @@ describe('ImportScheduleFacade', () => {
   let store: MockStore<ImportScheduleState>;
   let state: ImportScheduleState;
   let messageService: ReceiveMessageHandler;
-  let backendService: BackendService;
   const initialState = {
     folderPath: 'test',
     statusCode: ImportScheduleReturnCodes.Success,
@@ -51,11 +49,7 @@ describe('ImportScheduleFacade', () => {
 
     messageService = TestBed.inject(ReceiveMessageHandler);
 
-    backendService = {
-      messageHandler: { sendRequest: jest.fn() },
-    } as unknown as BackendService;
-
-    facade = new ImportScheduleFacade(store, backendService, messageService, localStorageService);
+    facade = new ImportScheduleFacade(store, messageService, localStorageService);
 
     state = {
       fileName: 'initial file name',

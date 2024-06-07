@@ -6,7 +6,7 @@ import { IAddFittingPanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-a
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
@@ -37,20 +37,18 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     return this.stateManager.getAddFittingModeState();
   }
 
-  public notifyGetFittingsListAction(systemName: string, categoryName: string): Item[] {
-    const result = this.backendService.messageHandler.sendRequest('GetFittingsBySystemNameAndCategory', [
+  public notifyGetFittingsListAction(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync('GetFittingsBySystemNameAndCategory', [
       systemName,
       categoryName,
-    ]);
-    return result as Item[];
+    ]));
   }
 
   public notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]> {
     if (!systemName) {
       return;
     }
-    const result = this.backendService.messageHandler.sendRequest('GetCategories', [systemName]);
-    return of(result as TabDescription[]);
+    return from<Promise<TabDescription[]>>(this.backendService.messageHandler.sendRequestAsync('GetCategories', [systemName]));
   }
 
   public selectCategories(): Observable<TabDescription[]> {
@@ -95,11 +93,11 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
     this.stateManager.setAddFittingState(addFittingState);
   }
 
-  public getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       categoryName,
-    ]);
+    ]));
   }
 
   public selectSystems(): Observable<SystemInfo[]> {
@@ -112,10 +110,10 @@ export class AddFittingPanelFrameFacade implements IAddFittingPanelFrameFacade {
   }
 
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
+  public checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
+    return from<Promise<PastedItemsInfo[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items]));
   }
 }

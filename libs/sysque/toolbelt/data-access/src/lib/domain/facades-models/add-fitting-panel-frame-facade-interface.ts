@@ -13,40 +13,23 @@ import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-it
 
 export interface IAddFittingPanelFrameFacade {
   getDockedState(): SysqueElectricalState;
-
   getAddFittingState(): SysqueElectricalState;
-
-  notifyGetFittingsListAction(system: string, value: string): Item[];
-
+  notifyGetFittingsListAction(system: string, value: string): Observable<Item[]>;
   notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
-
   selectCategories(): Observable<TabDescription[]>;
-
   updateLocalStorage(key: string, value: any): any;
-
   sendPopupRoutingAction(route: string, width: number, height: number): any;
-
   selectFitting(): Observable<Item[]>;
-
   saveChanges(Fitting2Manage: string): void;
-
   resetFittingModeState(): void;
-
   resetManageState(): void;
-
   resetDockedState(): void;
-
   updateSystemList(): void;
-
   selectSystems(): Observable<SystemInfo[]>;
-
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-
-  getFittings(systemName: string, categoryName: string): Item[];
-
+  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-
-  checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
+  checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
 }
 
 export const ADD_FITTING_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<IAddFittingPanelFrameFacade>(

@@ -8,6 +8,7 @@ import {
   EventEmitter,
   Inject,
   Input,
+  OnDestroy,
   OnInit,
   Output,
   QueryList,
@@ -15,7 +16,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
+import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -39,7 +40,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
 })
-export class ManageModeSrcPanelFrameComponent implements OnInit {
+export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
@@ -72,6 +73,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
+  public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.sysqueStateService.manageSrc$.pipe(takeUntil(this.closed$)).subscribe((state) => {
@@ -90,7 +97,12 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
-    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.facade
+      .getFittings(this.system, this.defaultCategory)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.fittingsList = response;
+      });
     this.fittingsList$ = of(this.fittingsList);
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
@@ -201,7 +213,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
         this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
       }
     });
-    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
+    this.fittingsList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     const fittingList = [];
     this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
@@ -220,10 +232,11 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
 
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.sysqueStateService.updateSrcProperty('fittingList', { ...result });
-    this.fittingsList = result;
-    this.fittingsList$ = of(result);
+    this.fittingsList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
+    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.sysqueStateService.updateSrcProperty('fittingList', { ...response });
+      this.fittingsList = response;
+    });
     this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
     this.defaultCategory = e.value;
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(

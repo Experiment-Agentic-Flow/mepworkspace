@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
@@ -25,15 +25,17 @@ export class RemoveSystemCategoryFacade implements IRemoveSystemCategoryFacade {
   ) {}
 
   removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
-    return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
+    return from<Promise<SystemOptionsReturnCodes>>(
+      this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName])
+    );
   }
 
-  closeWindow() {
-    this.backendService.messageHandler.sendRequest('OnCloseWindow');
+  closeWindow(): void {
+    this.backendService.messageHandler.sendRequestAsync('OnCloseWindow');
   }
 
-  windowResize(height: number) {
-    this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+  windowResize(height: number): void {
+    this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]);
   }
 
   updateSystemInfo(sytemName: string) {

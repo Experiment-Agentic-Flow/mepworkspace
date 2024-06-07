@@ -116,7 +116,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Update local variables based on current state
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
-    this.fittingsList = this.facade.getFittings(this.system, this.selectedCategory);
+    this.facade.getFittings(this.system, this.selectedCategory).pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.fittingsList = response;
+    });
 
     // Update menu items
     this.menuItems = [
@@ -202,9 +204,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
         this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
       }
     });
-    this.fittingsList$ = of(
-      this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory)
-    );
+   
+    this.fittingsList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
+    
     this.sysqueStateService.updateProperty('fittingList', []);
     this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       const fittingList = [];
@@ -226,10 +228,11 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     if (e.value === undefined || e.event === undefined) return;
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    const result = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value);
-    this.sysqueStateService.updateProperty('fittingList', result);
-    this.fittingsList = result;
-    this.fittingsList$ = of(result);
+    this.fittingsList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value);
+    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.sysqueStateService.updateProperty('fittingList', response);
+      this.fittingsList = response;
+    })
     this.sysqueStateService.updateProperty('selectedCategory', e.value);
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
@@ -344,7 +347,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItems(this.copiedItemList);
+    let duplicateItemLists: PastedItemsInfo[];
+    this.facade.checkForDuplicateItems(this.copiedItemList).pipe(takeUntil(this.closed$)).subscribe((response) => {
+      duplicateItemLists = response;
+    });
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
