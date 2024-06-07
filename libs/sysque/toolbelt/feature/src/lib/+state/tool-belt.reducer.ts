@@ -1,9 +1,27 @@
 import { createReducer, on } from '@ngrx/store';
-import {  InitializeHangerSpecificationsSuccess,  InitializeRootPathSuccess,  InitializeSystemInfoSuccess,  InitializeToolbeltAccordionGroupsSuccess,
-  ShowSysquePopupAction,  UpdateSystemInfoSuccess,  UpdateRootPathSuccess,  getCategoryListActionSuccess,  getFittingsListActionSuccess,
-  setAddFittingModeAction,  setManageModeAction,  initializeProjectListSuccess,  initializeWireFillListSuccess,  getProcessFittingStatusSuccess,
-  checkPanelSystemSuccess,  InitializePanelListSuccess,  getDockableCircuitListSuccess,  updateIsClearanceSuccess,
-  updateOnlyFittingSuccess,  updateIsHangerNeededSuccess, CheckInvalidShortcutsSuccess, GetConfigurationLocationSuccess, GetProjectsListSuccess,
+import {
+  InitializeHangerSpecificationsSuccess,
+  InitializeRootPathSuccess,
+  InitializeSystemInfoSuccess,
+  InitializeToolbeltAccordionGroupsSuccess,
+  ShowSysquePopupAction,
+  UpdateSystemInfoSuccess,
+  UpdateRootPathSuccess,
+  getCategoryListActionSuccess,
+  getFittingsListActionSuccess,
+  setAddFittingModeAction,
+  setManageModeAction,
+  initializeProjectListSuccess,
+  initializeWireFillListSuccess,
+  getProcessFittingStatusSuccess,
+  checkPanelSystemSuccess,
+  InitializePanelListSuccess,
+  getDockableCircuitListSuccess,
+  updateIsClearanceSuccess,
+  updateIsHangerNeededSuccess,
+  CheckInvalidShortcutsSuccess,
+  GetConfigurationLocationSuccess,
+  GetProjectsListSuccess,
 } from './toolbelt.actions';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -175,7 +193,7 @@ export const toolbeltReducer = createReducer(
   on(getDockableCircuitListSuccess, (state, action) => ({
     ...state,
     circuitList: action.circuitList,
-  })),  
+  })),
 
   on(updateIsHangerNeededSuccess, (state, action) => ({
     ...state,
@@ -187,14 +205,9 @@ export const toolbeltReducer = createReducer(
     isClearanceUpdated: action.isClearanceUpdated,
   })),
 
-  on(updateOnlyFittingSuccess, (state, action) => ({
-    ...state,
-    isProcessFittingsOnly: action.isOnlyFittingUpdated,
-  })),
-
   on(CheckInvalidShortcutsSuccess, (state, action) => ({
     ...state,
-    invalidShortcut: action.invalidShortcut
+    invalidShortcut: action.invalidShortcut,
   })),
 
   on(GetConfigurationLocationSuccess, (state, action) => {
@@ -207,6 +220,6 @@ export const toolbeltReducer = createReducer(
 
   on(GetProjectsListSuccess, (state, action) => ({
     ...state,
-    projects: action.projectList
+    projects: action.projectList,
   }))
 );

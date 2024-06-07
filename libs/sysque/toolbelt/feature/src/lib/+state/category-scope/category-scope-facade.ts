@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { ICategoryScopeFacade } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable, from } from 'rxjs';
 import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater';
 import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper//tooltip-item-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -51,7 +51,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
   }
 
   public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
-    this.backendService.messageHandler.sendRequest(drawingAction, [drawingObjectProperties]);
+    this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]);
   }
 
   public getLocalStorageUpdate(): BehaviorSubject<string> {
@@ -70,22 +70,27 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return new RightClickMenuUpdater().menuItemsUpdate(item, defaultCategory, windowName, selectedCategory);
   }
 
-  public downloadFitting(itemId: string): boolean {
+  public downloadFitting(itemId: string): Observable<boolean> {
     return this.backendService.downloadFitting(itemId);
   }
 
-  public getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-    ]);
+  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+      ])
+    );
   }
 
   public getTooltipItemInfo(item: Item, category: string): TooltipItem[] {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
+  public setRemoveDefaultFitting(
+    menuItemFitting: MenuItemProperties,
+    isDefault: boolean
+  ): Observable<FittingDefaultReturnCodes> {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
   }
 
@@ -93,11 +98,11 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
   }
 
-  public enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
+  public enableDisableFitting(menuItemFitting: MenuItemProperties): Observable<FittingEnableDisableReturnCodes> {
     return this.backendService.enableDisableFitting(menuItemFitting);
   }
 
-  public deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
+  public deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes> {
     return this.backendService.deleteItem(menuItemProperties);
   }
 

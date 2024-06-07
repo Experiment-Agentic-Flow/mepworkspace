@@ -203,7 +203,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public checkIfMissingFamilies(): void {
-    const result: DownloadFamiliesReturnCodes = this.facade.checkIfMissingFamilies();
+    let result: DownloadFamiliesReturnCodes;
+    this.facade.checkIfMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((response) => {
+      result = response;
+    })
     switch (result) {
       case DownloadFamiliesReturnCodes.Download:
         this.areMissing = true;
@@ -244,7 +247,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.downloadProgress = (this.downloadProgress || 0) + 20;
           if (this.downloadProgress >= 100) {
             clearInterval(intervalId);
-            this.isError = this.facade.downloadMissingFamilies();
+            this.facade.downloadMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((response) => {
+              this.isError = response;
+            })
             if (!this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;

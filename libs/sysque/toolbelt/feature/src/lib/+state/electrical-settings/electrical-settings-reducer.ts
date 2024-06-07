@@ -3,23 +3,23 @@
  */
 
 import { createReducer, on } from "@ngrx/store";
-import { ElectricalSettingsInformation } from "../../models/electrical-settings-information";
+import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from "../../models/electrical-settings-information";
 import { ElectricalSettingsStatusChanges } from "../../models/electrical-settings-return";
-import { ElectricalSettingsShortcuts } from "../../models/electrical-settings-shortcuts";
+import { ElectricalSettingsObject } from "../../models/electrical-settings-shortcuts";
 import { ApplyPreferencesSuccess, GetElectricalShortcutsModifiersInformationSuccess, GetElectricalSystemsInformationSuccess, GetInvalidShortcutsSuccess } from "./electrical-settings-actions";
 
 export const ElectricalSettingsKey = 'ElectricalSettings';
 
 export interface ElectricalSettingsState {
-    electricalInformation?: ElectricalSettingsInformation;
-    shortcuts?: ElectricalSettingsShortcuts;
+    electricalInformation?: ElectricalSettingsObjectInformation;
+    shortcuts?: ElectricalSettingsObject;
     invalidShortcuts?: ElectricalSettingsStatusChanges[];
     applyPreferences?: boolean;
 }
 
 export const initialElectricalSettingsState: ElectricalSettingsState = {
-    electricalInformation: new ElectricalSettingsInformation,
-    shortcuts: new ElectricalSettingsShortcuts,
+    electricalInformation: new ElectricalSettingsObjectInformation,
+    shortcuts: new ElectricalSettingsObject,
     invalidShortcuts: [],
     applyPreferences: false
 };

@@ -43,8 +43,6 @@ import {
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   updateIsClearance,
-  updateOnlyFittingSuccess,
-  updateOnlyFitting,
   CheckInvalidShortcuts,
   CheckInvalidShortcutsSuccess,
   checkPanelSystem,
@@ -478,15 +476,6 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'updateClearance');
     effects.UpdateClearanceAction$.subscribe((res) => {
       expect(res).toEqual(updateIsClearanceSuccess({ isClearanceUpdated: res.isClearanceUpdated }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should get only fitting update status', () => {
-    actions$ = of(updateOnlyFitting);
-    const spy = jest.spyOn(dataInitializerService, 'onProcessFittingsOnly');
-    effects.UpdateOnlyFittingAction$.subscribe((res) => {
-      expect(res).toEqual(updateOnlyFittingSuccess({ isOnlyFittingUpdated: res.isOnlyFittingUpdated }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

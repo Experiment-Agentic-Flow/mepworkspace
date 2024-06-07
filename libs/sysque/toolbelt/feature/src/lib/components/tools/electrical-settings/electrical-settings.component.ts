@@ -4,14 +4,14 @@
 
 import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription, filter, takeUntil } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { ElectricalSettingsInformation } from '../../../models/electrical-settings-information';
 import { ElectricalSettingsStatusChanges } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings-shortcuts';
 import {
   ELECTRICAL_SETTINGS_FACADE_TOKEN,
-  IElectricalSettingsFacade
+  IElectricalSettingsFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
@@ -25,12 +25,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   public data: ElectricalSettingsInfo = {
-    firstSlideName : '',
-    secondSlideName : '',
-    applyName : '',
-    restoreName : ''
-  }
+    firstSlideName: '',
+    secondSlideName: '',
+    applyName: '',
+    restoreName: '',
+  };
   public componentTitle = '';
+  private readonly closed$ = new Subject<void>();
   isEnableTooltips: boolean;
   isNominalSize: boolean = false;
   isWorksharingAlerts: boolean;
@@ -86,14 +87,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.data.firstSlideName = "Keyboard Shortcuts";
-    this.data.secondSlideName = "Preferences";
-    this.data.applyName = "Apply";
-    this.data.restoreName = "Restore defaults";
-    this.componentTitle = "SysQue Settings";
-    this.electricalSettingInformation$ = this.electricalSettingsFacade.getElectricalSystemsInformation();
-    this.electricalSettingInformationSub = this.electricalSettingInformation$.subscribe((response) => {
-      let result = response;
+    this.data.firstSlideName = 'Keyboard Shortcuts';
+    this.data.secondSlideName = 'Preferences';
+    this.data.applyName = 'Apply';
+    this.data.restoreName = 'Restore defaults';
+    this.componentTitle = 'SysQue Settings';
+    this.electricalSettingsFacade.getElectricalSystemsInformation().pipe(takeUntil(this.closed$)).subscribe((response) => {
+      let result = response.result;
       this.items = result.menuInfo;
       this.isEnableTooltips = result.tooltips;
       this.isWorksharingAlerts = result.worksharingNotification;
@@ -104,15 +104,17 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       this.alternateDescriptionChanged = result.alternateDescription;
       this.isNominalSize = result.nominalSize;
     });
-    this.electricalShortcutsOptions$ = this.electricalSettingsFacade.getElectricalShortcutsModifiersInformation();
-    this.electricalShortcutsOptions$.subscribe((response) => {
-      this.optionsKeyOne = response.shortcutsKeyOne;
-      this.optionsKeyTwo = response.shortcutsKeyTwo;
-      this.optionsKeyThree = response.shortcutsKeyThree;
+    this.electricalSettingsFacade.getElectricalShortcutsModifiersInformation().pipe(takeUntil(this.closed$)).subscribe((response) => {
+      const result = response.result;
+      this.optionsKeyOne = result.shortcutsKeyOne;
+      this.optionsKeyTwo = result.shortcutsKeyTwo;
+      this.optionsKeyThree = result.shortcutsKeyThree;
     });
   }
 
   ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
     if (this.electricalSettingInformationSub) {
       this.electricalSettingInformationSub.unsubscribe();
     }
@@ -281,11 +283,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   updateDockState() {
     this.dockedState =
-      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) ?? new SysqueElectricalState();
-    this.dockedState.fittingList = this.electricalSettingsFacade.getFittings(
-      this.dockedState.selectedSystem,
-      this.dockedState.selectedCategory
-    );
+      this.electricalSettingsFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) ??
+      new SysqueElectricalState();
+
+    this.electricalSettingsFacade
+      .getFittings(this.dockedState.selectedSystem, this.dockedState.selectedCategory)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.dockedState.fittingList = response;
+      });
     this.electricalSettingsFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 

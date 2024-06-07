@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable, inject } from '@angular/core';
 import { BuildingDataServiceEndpoints } from './building-data-service-end-points';
 import { BaseApiService } from './base-api.service';
@@ -6,7 +10,7 @@ import { Environments } from '../../../../../../../apps/sysque-electrical/src/ap
 import { DocumentResult } from '@hcworkspace/sysque/toolbelt/data-access';
 import { CurateSearchVm, QueryParams } from 'libs/sysque/toolbelt/feature/src/lib/models/curate-search-vm';
 import { Store } from '@ngrx/store';
-import { selectLastCurateSearchQuery } from '../../../../../toolbelt/feature/src/lib/+state/curate-search/curate-search-selector'//libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-selector';
+import { selectLastCurateSearchQuery } from '../../../../../toolbelt/feature/src/lib/+state/curate-search/curate-search-selector'; //libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-selector';
 
 @Injectable({
   providedIn: 'root',
@@ -36,7 +40,11 @@ export class BuildingDataApiService extends BaseApiService {
     this.apiDomain = Configuration.getBuildingDataServiceUrl(Environments.prod);
   }
 
-  public async GetFittingDataByQuery(fittingDataQuery: QueryParams, queryIndex: number, isFirstIteration: boolean): Promise<DocumentResult[]> {
+  public async GetFittingDataByQuery(
+    fittingDataQuery: QueryParams,
+    queryIndex: number,
+    isFirstIteration: boolean
+  ): Promise<DocumentResult[]> {
     const key = queryIndex;
     if (isFirstIteration) {
       this.curateSearchLastIndexMap.set(key, 0);

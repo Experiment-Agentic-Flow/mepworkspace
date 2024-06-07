@@ -1,21 +1,28 @@
-import { Injectable } from "@angular/core";
-import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ApplyIdClick, ApplyIdClickSuccess, ChangeDialogDimensions, ChangeDialogDimensionsSuccess, ValidateSelection, ValidateSelectionSuccess } from "./apply-id-actions";
-import { concatMap, map } from "rxjs/operators";
+import { Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  ApplyIdClick,
+  ApplyIdClickSuccess,
+  ChangeDialogDimensions,
+  ChangeDialogDimensionsSuccess,
+  ValidateSelection,
+  ValidateSelectionSuccess,
+} from './apply-id-actions';
+import { concatMap, map } from 'rxjs/operators';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ApplyIdEffects {
-  constructor(private readonly actions$: Actions, private backendService: BackendService) { }
+  constructor(private readonly actions$: Actions, private backendService: BackendService) {}
 
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeDialogDimensions),
-      concatMap((action) =>
-        this.backendService
-          .changeDialogDimensions(action.width, action.height)
-          .pipe(map((data) => data && ChangeDialogDimensionsSuccess({ response: data })))
-      )
+      concatMap((action) => {
+        this.backendService.changeDialogDimensions(action.width, action.height);
+        return of(ChangeDialogDimensionsSuccess({ response: 'OK' }));
+      })
     );
   });
 
@@ -33,11 +40,10 @@ export class ApplyIdEffects {
   applyButtonClick$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ApplyIdClick),
-      concatMap((action) =>
-        this.backendService
-          .applyButtonClick(action.id)
-          .pipe(map((data) => data && ApplyIdClickSuccess({ response: data })))
-      )
+      concatMap((action) => {
+        this.backendService.applyButtonClick(action.id);
+        return of(ApplyIdClickSuccess({ response: 'OK' }));
+      })
     );
   });
 }

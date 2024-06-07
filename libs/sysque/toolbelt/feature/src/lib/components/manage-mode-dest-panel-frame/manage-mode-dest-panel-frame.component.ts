@@ -14,6 +14,7 @@ import {
   ViewChild,
   ViewChildren,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
 import { Observable, Subject, of, takeUntil } from 'rxjs';
@@ -40,7 +41,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
+export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
@@ -92,7 +93,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.fittingsList$ = of(this.state.fittingList);
     this.defaultCategory = this.state.selectedCategory;
     this.state.selectedSystem = this.system;
-    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.facade
+      .getFittings(this.system, this.defaultCategory)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        this.fittingsList = response;
+      });
     this.fittingsList$ = of(this.fittingsList);
     this.cd.detectChanges();
   }
@@ -119,10 +125,21 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     this.IsCopyCategory = false;
     this.facade.getLocalStorageUpdate().subscribe((data) => {
       if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
-        this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+        this.facade
+          .getFittings(this.system, this.defaultCategory)
+          .pipe(takeUntil(this.closed$))
+          .subscribe((response) => {
+            this.fittingsList = response;
+          });
         this.fittingsList$ = of(this.fittingsList);
       }
     });
+  }
+
+  public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -177,8 +194,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   public updateStatus(): void {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
-    this.fittingsList$ = of(this.fittingsList);
+    this.fittingsList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.fittingsList = response;
+    });
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
@@ -266,7 +285,13 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public checkForDuplicateItems(): void {
-    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    let duplicateItemLists: PastedItemsInfo[];
+    this.facade
+      .checkForDuplicateItemsInDestination(this.copiedItemList)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        duplicateItemLists = response;
+      });
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
@@ -334,9 +359,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         this.state.selectedCategory = this.defaultCategory;
       }
     });
-    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
+    this.fittingsList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     this.state.fittingList = [];
-    this.fittingsList$.subscribe((data) => {
+    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         this.state.fittingList.push(item);
@@ -352,10 +377,11 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
 
     this.fittingsList$ = of([]);
     this.fittingsList = [];
-    const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.state.fittingList = { ...result };
-    this.fittingsList = result;
-    this.fittingsList$ = of(result);
+    this.fittingsList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
+    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.state.fittingList = { ...response };
+      this.fittingsList = response;
+    });
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
     this.updateState();
@@ -513,14 +539,18 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public checkForDuplicateItemsForCopyCategory(): void {
-    const result = this.facade.checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList);
-    if (result) {
-      this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
-        status: 'true',
-        destSystem: this.state.selectedSystem,
+    this.facade
+      .checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((result) => {
+        if (result) {
+          this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
+            status: 'true',
+            destSystem: this.state.selectedSystem,
+          });
+        } else {
+          this.executeCopyCategoryLogic(result);
+        }
       });
-    } else {
-      this.executeCopyCategoryLogic(result);
-    }
   }
 }

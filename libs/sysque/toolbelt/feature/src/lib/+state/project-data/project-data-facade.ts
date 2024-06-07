@@ -28,7 +28,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
   constructor(
     public projectDataService: ProjectDataService,
     private localStorageService: LocalStorageService,
-    private readonly receiveMessageHandler: ReceiveMessageHandler, 
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
     private store: Store
   ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
@@ -50,8 +50,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.projectDataService.importExcelClick(parameterSizes);
   }
 
-  public changeDialogDimensions(height: number): Observable<string> {
-    return this.projectDataService.changeDialogDimensions(height);
+  public changeDialogDimensions(height: number): void {
+    this.projectDataService.changeDialogDimensions(height);
   }
 
   public updateLocalStorage(key: string, value: any): void {
@@ -79,7 +79,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
         width: sysquePopupConfig.width,
         height: sysquePopupConfig.height,
       })
-    );  
+    );
   }
 
   public closeWindow(): void {

@@ -2,10 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { RemoveSystem } from '../models/remove-system';
-import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
-import { Observable } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 import {
   IRemoveSystemCategoryFacade,
   REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN,
@@ -19,13 +18,13 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './remove-system-category.component.html',
   styleUrls: ['./remove-system-category.component.scss'],
 })
-export class RemoveSystemCategoryComponent {
+export class RemoveSystemCategoryComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   public data: RemoveSystem = {
-    msgSystemName: ''
+    msgSystemName: '',
   };
   public componentTitle = '';
-  result: Observable<SystemOptionsReturnCodes>;
+  private readonly closed$ = new Subject<void>();
   systemState: SysqueElectricalState;
   windowType = '';
 
@@ -34,12 +33,11 @@ export class RemoveSystemCategoryComponent {
     private route: ActivatedRoute
   ) {}
 
-  ngOnInit(): void {
-    this.route.data.subscribe((data)=>{
-      if(data.isSystemOperation){
+  public ngOnInit(): void {
+    this.route.data.subscribe((data) => {
+      if (data.isSystemOperation) {
         this.componentTitle = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
-      }
-      else if(!data.isSystemOperation){
+      } else if (!data.isSystemOperation) {
         this.componentTitle = GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG;
       }
     });
@@ -53,18 +51,27 @@ export class RemoveSystemCategoryComponent {
         : this.systemState?.selectedCategory;
   }
 
+  public ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
   closeWindow(): void {
     this.removeSystemFacade.closeWindow();
     this.close.emit();
   }
 
   removeSystem(): void {
-    this.result = this.removeSystemFacade.removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName);
-    if (this.result != null) {
-      this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);
-      localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
-      localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
-      this.closeWindow();
-    }
+    this.removeSystemFacade
+      .removeSystem('OnRemoveSystemDialogClick', this.data.msgSystemName)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        if (response != null) {
+          this.removeSystemFacade.updateSystemInfo(this.data.msgSystemName);
+          localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
+          localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
+          this.closeWindow();
+        }
+      });
   }
 }
