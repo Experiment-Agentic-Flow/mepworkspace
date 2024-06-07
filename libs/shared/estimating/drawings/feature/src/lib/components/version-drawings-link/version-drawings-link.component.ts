@@ -15,12 +15,13 @@ export class VersionDrawingsLinkComponent implements OnInit{
   @Input() selectedDrawings: Drawing[]; 
   private unsubscribe$ = new Subject<void>();
   
-  selectedDrawing: Drawing;
+  selectedCurrentDrawing: Drawing;
   newDrawingSelected: Drawing;
   drawingsSelectedQuantity: string;
   drawingsSelectedOfQuantity: string;
   selectedLinkedDrawings: LinkedDrawingItem[] = [];
   availableNewDrawings: ExtendedDrawing[]
+  currentRowHovered: ExtendedDrawing;
 
   constructor( private drawingsFacade: DrawingsFacade,) {
     //NOTE: TODO Placeholder for the selected number of drawings
@@ -46,28 +47,36 @@ export class VersionDrawingsLinkComponent implements OnInit{
     this.close.emit();
   }
 
-  onDrawingSelected(e: Drawing) {
-    this.selectedDrawing = e;
+  onCurrentDrawingSelected(e: Drawing) {
+    this.selectedCurrentDrawing = e;
     this.addLinkedDrawingItem();
   }
 
   onNewDrawingSelected(e: Drawing) {
-    if (this.selectedDrawing) {   
+    if (this.selectedCurrentDrawing) {   
       this.newDrawingSelected = e;
       this.addLinkedDrawingItem();
     }
   }
 
+  onNewVersionRowHover(newDrawingRowData: ExtendedDrawing) {
+    if (newDrawingRowData && this.selectedCurrentDrawing){
+      !!this.currentRowHovered ? this.currentRowHovered.showLinkButton = false : null;
+      newDrawingRowData.showLinkButton = true;
+      this.currentRowHovered = newDrawingRowData;
+    }
+  }
+
   addLinkedDrawingItem(){
-    if (this.selectedDrawing && this.newDrawingSelected) {
+    if (this.selectedCurrentDrawing && this.newDrawingSelected) {
       this.selectedLinkedDrawings.push({
-        currentDrawing: this.selectedDrawing,
+        currentDrawing: this.selectedCurrentDrawing,
         newDrawing: this.newDrawingSelected,
       });
 
-      this.selectedDrawings.splice(this.selectedDrawings.indexOf(this.selectedDrawing), 1);
+      this.selectedDrawings.splice(this.selectedDrawings.indexOf(this.selectedCurrentDrawing), 1);
       this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === this.newDrawingSelected.id), 1);
-      this.selectedDrawing = null;
+      this.selectedCurrentDrawing = null;
       this.newDrawingSelected = null;
     }    
   }

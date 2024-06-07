@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template.component';
+import { LinkDrawingsCellTemplateComponent } from '../templates/count-length-cell-template/link-drawings-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +27,7 @@ export class NewVersionDrawingsGridColumnDefinition {
       allowSorting: true,
       allowEditing: false,
       allowSearch: true,
-      width: '70%',
+      width: '69%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
@@ -39,7 +39,7 @@ export class NewVersionDrawingsGridColumnDefinition {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '15%',
+      width: '20%',
     });
   }
 
@@ -47,7 +47,7 @@ export class NewVersionDrawingsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'showLinkButton',
       cssClass: 'read-only-cell',
-      width: '10%',
+      width: '11%',
       allowEditing: false,
       customCellTemplate: {
         templateName: 'linkDrawingsCellTemplate',

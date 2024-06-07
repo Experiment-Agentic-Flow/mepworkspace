@@ -58,7 +58,7 @@ describe('VersionDrawingsLinkComponent', () => {
       component.selectedDrawings = [ { name: 'hello', id: '1234'}, { name: 'goodbye', id: '5678'}] as Drawing[];
       component.onDrawingSelected('5678');
 
-      expect(component.selectedDrawing.name).toBe('goodbye');
+      expect(component.selectedCurrentDrawing.name).toBe('goodbye');
     });
   });
 });
