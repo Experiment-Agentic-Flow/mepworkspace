@@ -1,5 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { TrimbleItemLibraryGridComponent } from './trimble-item-library-grid.component';
+import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { MockComponent } from 'ng-mocks';
+import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import DataSource from 'devextreme/data/data_source';
 
 describe('TrimbleItemLibraryGridComponent', () => {
   let component: TrimbleItemLibraryGridComponent;
@@ -7,15 +14,480 @@ describe('TrimbleItemLibraryGridComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TrimbleItemLibraryGridComponent],
+      declarations: [TrimbleItemLibraryGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        FormsModule
+      ],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
     component = fixture.componentInstance;
+    component.config = { gridOptions: createGridOptions({ columns: [{}] }) };
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('After initialisation', () => {
+    it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
+      const beginYourSearchComponent = fixture.debugElement
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
+
+      expect(beginYourSearchComponent).not.toBeNull();
+    });
+
+    it('should set the Begin Your Search title txt to the title in the config if set', () => {
+      component.config = component.config = <any>{
+        beginYourSearchTextTitle: 'test title',
+        beginYourSearchTextMessage: 'test message',
+      };
+      fixture.detectChanges();
+
+      const beginSearchComponent = fixture.debugElement
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
+
+      expect(beginSearchComponent.title).toBe('test title');
+      expect(beginSearchComponent.message).toBe('test message');
+    });
+
+    it('should set the Begin Your Search title txt to the default if not set in the config', () => {
+      const beginSearchComponent = fixture.debugElement
+        .query(By.directive(SearchInfographicComponent))
+        .injector.get(SearchInfographicComponent);
+
+      expect(beginSearchComponent.title).toContain('beginYourSearch.title');
+      expect(beginSearchComponent.message).toContain('beginYourSearch.message');
+    });
+  });
+
+  describe('Grid Display Configuration', () => {
+    let grid: MEPGridComponent;
+    beforeEach(() => {
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    });
+
+    it("should configure the grid's height to expand to the size of its parent", () => {
+      expect(grid.gridOptions.height).toEqual('100%');
+    });
+
+    it('should display a message when there are no results to be displayed', () => {
+      expect(grid.gridOptions.noDataText).toBeDefined();
+    });
+
+    it('should display row highlighting when hovered over', () => {
+      expect(grid.gridOptions.hoverStateEnabled).toBeTruthy();
+    });
+
+    it('should not show column lines', () => {
+      expect(grid.gridOptions.showColumnLines).toBeFalsy();
+    });
+
+    it('should not wrap word of grid results', () => {
+      expect(grid.gridOptions.wordWrapEnabled).toBeFalsy();
+    });
+
+    it('should not allow grid to edit the results', () => {
+      expect(grid.gridOptions.editing.allowUpdating).toBeFalsy();
+    });
+
+    it('should not show grid load panel', () => {
+      expect(grid.gridOptions.loadPanel.enabled).toBeFalsy();
+    });
+
+    it('should set the mode to multiple select if multi select is enabled', () => {
+      const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+        }),
+      };
+      component.enableMultiSelect = true;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(grid.gridOptions.selection.mode).toEqual('multiple');
+      expect(grid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
+      expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
+    });
+
+    describe('Header Filter', () => {
+      it('should show header filter if enableColumnFilter is true', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.enableColumnFilter = true;
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.headerFilter.visible).toBeTruthy();
+      });
+
+      it('should not show header filter if enableColumnFilter is false', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.enableColumnFilter = false;
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.headerFilter.visible).toBeFalsy();
+      });
+
+      it('should show search box within header filter', () => {
+        expect(grid.gridOptions.headerFilter.allowSearch).toBeTruthy();
+      });
+    });
+
+    describe('Pager/Paging', () => {
+      it('should enable the grid paging', () => {
+        expect(grid.gridOptions.paging.enabled).toBeTruthy();
+      });
+
+      it('should config the grid pager visible', () => {
+        expect(grid.gridOptions.pager.visible).toEqual('auto');
+      });
+
+      it('should configure the grid paging size', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        component = fixture.componentInstance;
+        component.showBeginYourSearchImage = false;
+        component.pageSize = 7;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+        expect(grid.gridOptions.paging.pageSize).toEqual(7);
+      });
+    });
+
+    describe('Remote Operation', () => {
+      it('should enable remote operation for paging if pagination mode is server', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'server';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.remoteOperations).toEqual({ paging: true });
+      });
+
+      it('should not enable remote operation if pagination mode is client', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'client';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.remoteOperations).toBeFalsy();
+      });
+    });
+
+    describe('Sorting', () => {
+      it('should not enable sorting if pagination mode is server', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'server';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.sorting.mode).toEqual('none');
+      });
+
+      it('should enable sorting if pagination mode is client', () => {
+        const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{}],
+          }),
+        };
+        component.showBeginYourSearchImage = false;
+        component.paginationMode = 'client';
+        fixture.detectChanges();
+
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(grid.gridOptions.sorting.mode).toEqual('single');
+      });
+    });
+  });
+
+  describe('Grid Column Configuration', () => {
+    it('should allow columns to be resized', () => {
+      const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(grid.gridOptions.allowColumnResizing).toBeTruthy();
+    });
+
+    it('should allow columns to be re-ordered', () => {
+      const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(grid.gridOptions.allowColumnReordering).toBeTruthy();
+    });
+  });
+
+  describe('onRowDblClicked', () => {
+    it('should emit on double click', () => {
+      const spy = spyOn(component.rowDblClicked, 'emit');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onRowDblClick({} as any);
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should emit selected items changed event', () => {
+      const spy = spyOn(component.selectedItemsChanged, 'emit');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
+
+      expect(spy).toHaveBeenCalledWith([{ id: '1' }]);
+    });
+  });
+
+  describe('onContentReady', () => {
+    it('should emit component busy false when grid content is ready', () => {
+      component.showBeginYourSearchImage = false;
+      const spy = spyOn(component.componentBusy, 'emit');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onContentReady({} as any);
+
+      expect(spy).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('onOptionChanged', () => {
+    it('should clear the current selected item if multi select is disabled and the current page was changed', () => {
+      component.enableMultiSelect = false;
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            clearSelection: () => {},
+          },
+        },
+      } as any;
+      const spy = spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+
+      grid.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Select Rows', () => {
+    it('should select grid row when items are selected and multi select is disabled', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: (keys, preserve) => {},
+          },
+        },
+      } as any;
+      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+
+      component.enableMultiSelect = false;
+      component.selectedItems = [{ id: '1' }];
+
+      expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
+    });
+
+    it('should NOT select grid row when items are selected and multi select is enabled', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            selectRows: (keys, preserve) => {},
+          },
+        },
+      } as any;
+      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+
+      component.enableMultiSelect = true;
+      component.selectedItems = [{ id: '1' }];
+
+      expect(component.resultsGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
+    });
+
+    it('should clear row selection when no items are selected', () => {
+      component.resultsGrid = {
+        dxGrid: {
+          instance: {
+            clearSelection: () => {},
+          },
+        },
+      } as any;
+      spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+
+      component.selectedItems = null;
+
+      expect(component.resultsGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
+    });
+  });
+
+  describe('Set Search Results', () => {
+    it('should emit component is busy when search results are available', () => {
+      component.showBeginYourSearchImage = false;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      spyOn(gridDataSource, 'reload');
+      spyOn(component.componentBusy, 'emit');
+
+      component.setSearchResults(['1', '2']);
+
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit component is busy when totalCount greater than zero', () => {
+      component.showBeginYourSearchImage = false;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      spyOn(gridDataSource, 'reload');
+      spyOn(component.componentBusy, 'emit');
+
+      component.setSearchResults(['1', '2']);
+
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should reset page index to zero when page number is 1 and grid page index is greater than one', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      spyOn(gridDataSource, 'reload');
+      spyOn(gridDataSource, 'pageIndex').and.returnValue(2 as any);
+
+      component.setSearchResults(['1', '2']);
+
+      expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
+    });
+
+    it('should not reload grid if results empty and total count is greater than zero', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      spyOn(gridDataSource, 'reload');
+
+      component.setPagedSearchResults([], 1, 20);
+
+      expect(gridDataSource.reload).not.toHaveBeenCalled();
+    });
+
+    it('should not reload grid if results not empty and total count is zero', () => {
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      spyOn(gridDataSource, 'reload');
+
+      component.setPagedSearchResults(['1'], 1, 0);
+
+      expect(gridDataSource.reload).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Grid Datasource', () => {
+    it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
+      const fixture = TestBed.createComponent(TrimbleItemLibraryGridComponent);
+      const component = fixture.componentInstance;
+      component.showBeginYourSearchImage = false;
+      component.pageSize = 1;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource.pageSize(1);
+      spyOn(gridDataSource, 'isLoaded').and.returnValue(true);
+      component.setSearchResults([
+        { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
+        { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
+        { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
+      ]);
+      spyOn(component.pageChanged, 'emit');
+
+      gridDataSource.pageIndex(1);
+      gridDataSource.load();
+      tick(100);
+
+      expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
+    }));
   });
 });

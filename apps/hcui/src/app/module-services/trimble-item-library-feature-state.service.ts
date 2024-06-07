@@ -1,0 +1,17 @@
+import { Injectable } from "@angular/core";
+import { Observable } from "rxjs";
+import { StateService } from "@hcworkspace/shared/estimating/trimble-item-library/feature";
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { TrimbleLibraryContentProviderFactory } from '../services/factories/trimble-item-library-content-provider.factory';
+
+@Injectable({ providedIn: 'root' })
+export class TrimbleItemLibraryStateService extends StateService {
+  contentProviders$: Observable<ContentProvider[]>;
+
+  constructor(
+    private contentProviderFactory: TrimbleLibraryContentProviderFactory,
+  ) {
+    super();
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+  }
+}
