@@ -16,6 +16,7 @@ export class NewVersionDrawingsGridComponent implements OnInit{
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() drawings: ExtendedDrawing[];
   @Output() drawingSelected = new EventEmitter<Drawing>();
+  @Output() onRowHover = new EventEmitter<Drawing>();
 
   gridOptions: MEPGridOptions;
   selectAll = false;
@@ -56,15 +57,7 @@ export class NewVersionDrawingsGridComponent implements OnInit{
   }
 
   onCellHoverChanged(e) {
-    if (e.data){
-      this.drawings.forEach((drawing) => {    
-        if (drawing.id === e.data.id){
-          drawing.showLinkButton = true;
-        } else {
-          drawing.showLinkButton = false;
-        }
-      });
-    }
+    this.onRowHover.emit(e.data);
   }
 
   onLinkDrawingsClicked(e){

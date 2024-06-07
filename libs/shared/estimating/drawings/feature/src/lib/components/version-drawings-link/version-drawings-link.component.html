@@ -7,7 +7,7 @@
       <div id="currentVersionsContainer">
         <mep-version-drawings-selection-grid
           [drawings]="selectedDrawings"
-          (drawingSelected)="onDrawingSelected($event)"
+          (drawingSelected)="onCurrentDrawingSelected($event)"
         ></mep-version-drawings-selection-grid>
       </div>
 
@@ -15,6 +15,7 @@
         <mep-new-version-drawings-grid
           [drawings]="availableNewDrawings"
           (drawingSelected)="onNewDrawingSelected($event)"
+          (onRowHover)="onNewVersionRowHover($event)"
         ></mep-new-version-drawings-grid>
       </div>
       
