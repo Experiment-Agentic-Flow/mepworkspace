@@ -1,4 +1,3 @@
-
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -418,8 +417,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'primary-drawing',
-    loadChildren: () =>
-      import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
+    loadChildren: () => import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -566,16 +564,16 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.companyWbsRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.companyWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
@@ -589,7 +587,7 @@ const appRoutes: Routes = [
         useDefaultRedirect: false,
       },
       menuType: 'Estimates',
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
 ];
@@ -600,4 +598,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

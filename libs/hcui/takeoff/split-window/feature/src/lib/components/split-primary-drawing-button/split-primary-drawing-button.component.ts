@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  SplitPrimaryDrawingFacade,
-} from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -16,7 +14,7 @@ export class SplitPrimaryDrawingButtonComponent {
 
   constructor(
     public stateService: PrimaryDrawingStateService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,    
+    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
   ) {
     this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
       this.isPrimaryDrawingDetached = isDetached;

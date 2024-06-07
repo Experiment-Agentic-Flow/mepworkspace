@@ -60,4 +60,4 @@ export const splitRoutes: Route[] = [
     },
   ],
 })
-export class HcuiSplitPrimaryDrawingFeatureModule {}
+export class HcuiTakeoffSplitWindowFeatureModule {}
