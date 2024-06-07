@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { LinkDrawingsCellTemplateComponent } from '../templates/count-length-cell-template/link-drawings-cell-template.component';
+import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
 
 @Injectable({
   providedIn: 'root',

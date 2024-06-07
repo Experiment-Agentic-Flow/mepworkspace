@@ -4,6 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/tran
 import { featureScopeFactory } from '../../transloco.scope';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxListModule } from 'devextreme-angular';
+import { LinkedDrawingsItemTemplateComponent } from './templates/linked-drawings-item-template/linked-drawings-item-template.component';
 
 @Component({
   selector: 'mep-version-drawings-linked-drawings',
@@ -11,7 +12,8 @@ import { DxListModule } from 'devextreme-angular';
   imports: [
     CommonModule,
     TranslocoModule,
-    DxListModule
+    DxListModule,
+    LinkedDrawingsItemTemplateComponent
   ],
   providers: [
     {
