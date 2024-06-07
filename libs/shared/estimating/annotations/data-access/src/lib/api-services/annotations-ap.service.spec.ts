@@ -19,9 +19,16 @@ describe('AnnotationsApiService', () => {
   });
 
   describe('annotationQtyOrLinkChanged$', () => {
-    it('should be annotationQtyOrLinkChanged$ from AutocountFacade', () => {
+    it('should return the annotations groups that are saved and quantities or linked/unlinked changed status', () => {
       const api = TestBed.inject(AnnotationsApiService);
       expect(api.annotationQtyOrLinkChanged$).toBe(annotationsFacade.annotationQtyOrLinkChanged$);
+    });
+  });
+
+  describe('annotationGroups$', () => {
+    it('should return the annotations groups for the current drawing', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      expect(api.annotationGroups$).toBe(annotationsFacade.annotationGroups$);
     });
   });
 });
