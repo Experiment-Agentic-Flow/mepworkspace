@@ -128,6 +128,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalledWith(secondarySearchArea);
   });
 
+  it('activateAutoCountMissedSymbolsTool should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.activateAutoCountMissedSymbolsTool();
+
+    expect(sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool).toHaveBeenCalled();
+  });
+
   it('cancel should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     const isExternal = true;
