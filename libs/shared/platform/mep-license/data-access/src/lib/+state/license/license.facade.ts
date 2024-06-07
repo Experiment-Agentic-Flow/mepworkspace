@@ -53,7 +53,8 @@ export class LicenseFacade {
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
   featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));
   featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing));
-  
+  featureRealignDrawings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_RealignDrawings));
+
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}

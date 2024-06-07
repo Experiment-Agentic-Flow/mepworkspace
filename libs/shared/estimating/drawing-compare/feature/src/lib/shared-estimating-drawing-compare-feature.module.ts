@@ -27,6 +27,8 @@ import { DrawingCompareSidePanelComponent } from './components/compare-drawing-s
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingCompareApiService } from '../../../data-access/src/lib/api-services/drawing-compare-api.service';
 
 @NgModule({
   imports: [
@@ -68,7 +70,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
   ],
-  exports: [ 
+  exports: [
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     SavedOverlaysComponent,
@@ -83,6 +85,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
       useFactory: featureScopeFactory,
       multi: true,
     },
+    {provide: DrawingCompareApi , useExisting: DrawingCompareApiService}
   ],
 })
 
