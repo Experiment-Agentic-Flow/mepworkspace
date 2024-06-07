@@ -629,7 +629,7 @@ describe('Autocount Selectors', () => {
     });
   });
 
-  describe('getInReviewOnDrawing', () => {
+  describe('getActiveContextRequiresCanvas', () => {
     [
       AutocountContextType.DrawingPrimarySearch,
       AutocountContextType.DrawingSecondarySearch,
