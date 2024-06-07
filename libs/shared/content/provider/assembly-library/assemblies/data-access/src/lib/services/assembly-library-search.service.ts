@@ -4,27 +4,24 @@ import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcwork
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { EMPTY, Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
-import { AssembliesApi } from '../../../../api/src';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
-
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesApi } from '../../../../api/src';
+import { AssemblyItemSourceType } from '../models/assembly-item-source-type';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
   private featureAssemblyItemsEnhancements: boolean = false;
-  private readonly ITEM_LIBRARY_PROVIDER_KEY = "ItemLibrary";
-  private readonly TOPAZ_COMPONENT_PROVIDER_KEY = "TopazComponent";
-  private readonly TOPAZ_SOURCE_KEY = "topaz";
-  private readonly ITEM_SOURCE_KEY = "contentlistmanager";
 
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
@@ -141,11 +138,11 @@ export class AssemblyLibrarySearchService {
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
     if (this.featureAssemblyItemsEnhancements) {
       // topaz items list
-      const topazItems = assembly.items.filter(item => item.source === this.TOPAZ_SOURCE_KEY);
+      const topazItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
       const topazItemIds = topazItems.map((item) => item.sourceId);
 
       // items from content list manager 
-      const contentListItems = assembly.items.filter(item => item.source === this.ITEM_SOURCE_KEY);
+      const contentListItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager);
       const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
 
       let topazObs = of([]);
@@ -167,7 +164,7 @@ export class AssemblyLibrarySearchService {
             if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
               return [];
             }
-            return this.mapContenItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
+            return this.mapContentItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
           }));
       }
       return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
@@ -200,13 +197,13 @@ export class AssemblyLibrarySearchService {
         component
       );
       if (this.featureAssemblyItemsEnhancements) {
-        lengthCountAssemblyComponent.catalog = this.TOPAZ_COMPONENT_PROVIDER_KEY;
+        lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
       }
       return lengthCountAssemblyComponent;
     });
   }
 
-  mapContenItemDetailsToAssemblyComponents(
+  mapContentItemDetailsToAssemblyComponents(
     contentListItems: ContentListItem[],
     components: LengthCountAssemblyComponent[]
   ) {
@@ -247,7 +244,7 @@ export class AssemblyLibrarySearchService {
           uomQuantity: contentListItem.itemProps.laborQuantity,
           laborValues: contentListItem.itemProps.laborValues,
         },
-      catalog: this.ITEM_LIBRARY_PROVIDER_KEY,
+      catalog: Catalog.ItemLibrary,
     }
   }
 
