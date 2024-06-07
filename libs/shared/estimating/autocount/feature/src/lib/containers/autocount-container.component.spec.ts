@@ -608,7 +608,6 @@ describe('AutoCountContainerComponent', () => {
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       component.onShowAutoCountSearchResult(searchResult);
 
@@ -1074,7 +1073,7 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('onAutoTakeoffReviewOpened()', () => {
-    it('should set inReviewOnDrawing to true', () => {
+    it('should toggle listing results', () => {
       createComponent();
       autocountFacade.toggleListingResults = jasmine.createSpy('toggleListingResults');
 
