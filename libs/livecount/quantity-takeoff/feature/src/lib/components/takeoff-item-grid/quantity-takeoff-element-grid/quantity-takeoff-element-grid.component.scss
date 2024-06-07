@@ -1,11 +1,9 @@
 @import 'trimbleThemes/core/colors-legacy.scss';
 @import 'trimbleThemes/theme.scss';
 
-.takeoff-item-element-container {
-  height: 100%;
-}
-
 :host #takeoff-item-element-container {
+  height: 100%;
+
   ::ng-deep .dx-datagrid-headers {
     display: none;
   }
@@ -18,5 +16,10 @@
     border-left: 3.5px solid #217cbb;
     border-top: none;
     border-bottom: none;
+  }
+
+  ::ng-deep dx-data-grid#mepGrid.dx-widget.dx-visibility-change-handler {
+    height: auto;
+    max-height: 450px;
   }
 }

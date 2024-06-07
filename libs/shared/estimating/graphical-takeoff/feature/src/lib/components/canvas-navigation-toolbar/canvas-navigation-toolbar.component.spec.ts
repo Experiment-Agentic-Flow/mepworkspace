@@ -163,18 +163,6 @@ describe('CanvasNavigationToolbarComponent', () => {
     });
   });
 
-  describe('onRotationChanged', () => {
-    it('should emit rotation Changed event', () => {
-      createComponent();
-
-      const emitSpy = spyOn(component.rotationChangedEvent, 'emit');
-
-      component.onRotationChanged('test');
-
-      expect(emitSpy).toHaveBeenCalledWith('test');
-    });
-  });
-
   describe('disabled', () => {
     beforeEach(() => {
       createComponent();

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import {
   ActionType,
   AnnotationGroup,
@@ -23,7 +23,12 @@ import {
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import {
+  Count,
+  MatchExtended,
+  ResultsToDraw,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -35,9 +40,11 @@ import {
   FabricAnnotation,
   FabricLinkedViewAnnotation,
   FabricObjectWith,
+  FabricReviewCircle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   ManualAlignStep,
+  MiscFabricGroupType,
   ObjectConnection,
   ToolStyle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -89,6 +96,7 @@ import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
+import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
 import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
@@ -158,6 +166,7 @@ export class CanvasManager {
     private decoration: Decoration,
     private dialogService: MepDialogService,
     private drawingCompareProcessor: DrawingCompareProcessor,
+    private injector: Injector,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private localizationUtilities: LocalizationUtilities,
     private objectEventsHandler: ObjectEventsHandler,
@@ -438,6 +447,45 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
     this.panZoomEventsHandler.bindPanZoomEvents();
 
+    this.bindTools();
+
+    Utilities.resetCursorForActiveMode();
+    this.endRun(false);
+
+    // reset texture size to default value in case was modified during drawing compare, etc
+    this.setTextureSize(2048);
+
+    this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
+      ActiveCanvas.zoom$,
+      this.activeOverlayColorSubject$,
+    ]).pipe(
+      map(([zoom, overlay]) => {
+        // for now, we don't use PDF rendering when showing drawing overlays
+        return zoom > 1 && !overlay ? 'pdf' : 'default';
+      }),
+      distinctUntilChanged<'pdf' | 'default'>()
+    );
+
+    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$.pipe(
+      map((position) => ({
+        scale: position.scale,
+        left: position.x + Config.DEFAULT_CENTER_LEFT * position.scale,
+        top: position.y + Config.DEFAULT_CENTER_TOP * position.scale,
+        width: position.width,
+        height: position.height,
+        origin: 'center',
+        xOrientation: 'right-to-left',
+        yOrientation: 'bottom-to-top',
+      }))
+    );
+    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
+
+    this.activeCanvasService.setInitializedCanvasManager();
+
+    return true;
+  }
+
+  private bindTools() {
     this.annotationToolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
       // workspace annotations
       new RectangularWorkspaceAnnotationTool(this.annotationObjectStyler, this.utilities),
@@ -489,47 +537,13 @@ export class CanvasManager {
 
       // not (strictly) annotations
       new PatternSearchTool(this.patternUtils, this.workspaceUtil, this.utilities),
+      new AutocountMissedSymbolsTool(this.injector),
       new ManualDrawingAlignTool(this.utilities),
     ]);
 
     this.annotationToolsHandler.bindTools(ActiveCanvas.canvas, [
       new ScaleCalibrationTool(this.connection, this.objectFactory, this.utilities),
     ]);
-
-    Utilities.resetCursorForActiveMode();
-    this.endRun(false);
-
-    // reset texture size to default value in case was modified during drawing compare, etc
-    this.setTextureSize(2048);
-
-    this.canvasBackgroundManager.preferredRenderingMode$ = combineLatest([
-      ActiveCanvas.zoom$,
-      this.activeOverlayColorSubject$,
-    ]).pipe(
-      map(([zoom, overlay]) => {
-        // for now, we don't use PDF rendering when showing drawing overlays
-        return zoom > 1 && !overlay ? 'pdf' : 'default';
-      }),
-      distinctUntilChanged<'pdf' | 'default'>()
-    );
-
-    this.canvasBackgroundManager.viewport$ = ActiveCanvas.position$.pipe(
-      map((position) => ({
-        scale: position.scale,
-        left: position.x + Config.DEFAULT_CENTER_LEFT * position.scale,
-        top: position.y + Config.DEFAULT_CENTER_TOP * position.scale,
-        width: position.width,
-        height: position.height,
-        origin: 'center',
-        xOrientation: 'right-to-left',
-        yOrientation: 'bottom-to-top',
-      }))
-    );
-    this.canvasBackgroundManager.afterDefaultImageLoadedCallback$ = this.backgroundFilterFunc$;
-
-    this.activeCanvasService.setInitializedCanvasManager();
-
-    return true;
   }
 
   setShowSegmentLength(segmentLength: boolean) {
@@ -817,7 +831,7 @@ export class CanvasManager {
     }
   }
 
-  async loadAnnotations(annotations: { objects: UngroupedAnnotation[] }) {
+  async loadAnnotations(annotations: UngroupedAnnotation[]) {
     if (!annotations) {
       return;
     }
@@ -827,21 +841,33 @@ export class CanvasManager {
     const defaultSelectedIds = this.getActiveObjectIds();
 
     ActiveCanvas.processEvent.select = false;
-    const oldObjects = ActiveCanvas.canvas.getObjects();
-    const editingStickyId = (oldObjects as any[]).find(
+
+    const objectsToRemove = ActiveCanvas.canvas.getObjects().filter((obj) => {
+      if (
+        'groupType' in obj &&
+        (obj.groupType === MiscFabricGroupType.reviewCircle ||
+          obj.groupType === MiscFabricGroupType.autocountMissedSymbol)
+      ) {
+        // keep autocount review objects, they are added and removed with separate methods
+        return false;
+      }
+
+      return true;
+    });
+    const editingStickyId = (objectsToRemove as any[]).find(
       (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
     )?.id;
-    ActiveCanvas.canvas.remove(...oldObjects);
+    ActiveCanvas.canvas.remove(...objectsToRemove);
 
     ActiveCanvas.requestRenderAll();
 
     // waiting for drawing to be loaded to ensure that the scale is set correctly
-    const drawingLoaded = await this.activeCanvasService.waitDrawingLoadedForAnnotations(annotations.objects);
+    const drawingLoaded = await this.activeCanvasService.waitDrawingLoadedForAnnotations(annotations);
     if (!drawingLoaded) {
       return;
     }
 
-    const enlivenedObjects = this.enlivenObjects(annotations.objects);
+    const enlivenedObjects = this.enlivenObjects(annotations);
     ActiveCanvas.canvas.add(...enlivenedObjects);
 
     this.updateAnnotationVersion();
@@ -1034,13 +1060,6 @@ export class CanvasManager {
     }
 
     if (ActiveTool.tool.name !== '') {
-      if (ActiveTool.tool.name === TOOLS.patternSearch) {
-        this.utilities.hideAnnotations([
-          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-          AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-        ]);
-      }
       ActiveCanvas.canvas.isDrawingMode = false;
       ActiveRun.inProgress = true;
       Utilities.disableAll();
@@ -1092,7 +1111,7 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveTool.tool?.name !== TOOLS.patternSearch && !this.activeCanvasService.hideAnnotations) {
+    if (!this.activeCanvasService.hideAnnotations) {
       Utilities.showAnnotations();
     }
 
@@ -1243,7 +1262,12 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  private canUpdateProperty(objToUpdate: FabricAnnotation, propKey: string, properties: AnnotationPropertiesToUpdate, initialObj) {
+  private canUpdateProperty(
+    objToUpdate: FabricAnnotation,
+    propKey: string,
+    properties: AnnotationPropertiesToUpdate,
+    initialObj
+  ) {
     if (objToUpdate.groupType === AnnotationGroupType.note) {
       return !['baseStroke', 'strokeWidth'].includes(propKey);
     }
@@ -1252,7 +1276,7 @@ export class CanvasManager {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
     }
 
-    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter && objToUpdate.type === AnnotationType.circle) { 
+    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter && objToUpdate.type === AnnotationType.circle) {
       return false;
     }
 
@@ -1652,11 +1676,7 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
-      if (!inReviewOnDrawing) {
-        Utilities.showAnnotations();
-      }
-    });
+    Utilities.showAnnotations();
   }
 
   disableSelectionByGroupType(groupType: string) {
@@ -1847,13 +1867,10 @@ export class CanvasManager {
   removeReviewAnnotations() {
     const allCanvasObjects = ActiveCanvas.canvas.getObjects();
     allCanvasObjects.forEach((obj) => {
-      if ('groupType' in obj && obj.groupType === AnnotationsConstants.GROUP_TYPE.drawReviewResult) {
+      if ('groupType' in obj && obj.groupType === MiscFabricGroupType.reviewCircle) {
         ObjectUtils.destroy(obj);
       }
     });
-
-    Utilities.showAnnotations();
-    this.utilities.enableAll();
   }
 
   nextOnDrawingCompare() {
@@ -1957,23 +1974,10 @@ export class CanvasManager {
 
     for (const obj in matches) {
       if (matches.hasOwnProperty(obj)) {
-        // compute x and y from results x and y offset
-        let x, y;
-
-        //if this is a secondary change x and y to parent
-        if (matches[obj].parentCenterX !== 0.0 && matches[obj].parentCenterY !== 0.0) {
-          x = matches[obj].parentCenterX;
-          y = matches[obj].parentCenterY;
-        } else {
-          x = matches[obj].centerX;
-          y = matches[obj].centerY;
-        }
-
-        // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-        const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
-
+        const coords = this.matchToCanvasCoords(matches[obj]);
         options.left = coords.x;
         options.top = coords.y;
+
         options.ordinal += 1;
         options.sourceName = results.sourceName;
         // build a new shape and add to canvas for each object in results
@@ -1982,8 +1986,6 @@ export class CanvasManager {
 
         ActiveCanvas.canvas.add(newShape);
         resultsToSave.push(newShape);
-
-        //add them to an array and save it up, clear the array after save
       }
     }
 
@@ -1997,74 +1999,77 @@ export class CanvasManager {
   drawReviewResults(results: ResultsToDraw) {
     const matches = results.matches;
     const searchId = results.searchId;
-    const options: any = {};
+    const options: Partial<FabricReviewCircle> = {};
 
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
-    options.groupType = AnnotationsConstants.GROUP_TYPE.drawReviewResult;
+    options.groupType = MiscFabricGroupType.reviewCircle;
     options.baseStroke = null;
     options.baseVertexStroke = null;
-    options.stroke = 'rgba(0,0,0,0.4)';
-    options.vertexStroke = 'rgba(0,0,0,0.4)';
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
 
     const reviewAnnotations = [];
     matches.forEach((match) => {
       if (match.counted) {
-        options.baseFill = REVIEW_COLOR.yellow;
         options.selected = false;
+
+        options.stroke = REVIEW_COLOR.borderYellow;
+        options.vertexStroke = REVIEW_COLOR.borderYellow;
+        options.baseFill = results.addingMissedSymbols ? REVIEW_COLOR.fillGray : REVIEW_COLOR.fillYellow;
       } else if (match.selected === true) {
-        options.baseFill = REVIEW_COLOR.green;
         options.selected = true;
+
+        options.stroke = REVIEW_COLOR.borderGreen;
+        options.vertexStroke = REVIEW_COLOR.borderGreen;
+        options.baseFill = results.addingMissedSymbols ? REVIEW_COLOR.fillGray : REVIEW_COLOR.fillGreen;
       } else {
-        // color red
-        options.baseFill = REVIEW_COLOR.red;
         options.selected = false;
-      }
-      let x, y;
 
-      //if this is a secondary change x and y to parent
-      if (match.parentCenterX !== 0.0 && match.parentCenterY !== 0.0) {
-        x = match.parentCenterX;
-        y = match.parentCenterY;
-      } else {
-        x = match.centerX;
-        y = match.centerY;
+        options.stroke = REVIEW_COLOR.borderRed;
+        options.vertexStroke = REVIEW_COLOR.borderRed;
+        options.baseFill = results.addingMissedSymbols ? REVIEW_COLOR.fillGray : REVIEW_COLOR.fillRed;
       }
 
-      const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
+      const coords = this.matchToCanvasCoords(match);
       options.left = coords.x;
       options.top = coords.y;
+
       options.width = match.width;
       options.height = match.height;
       options.radius = options.height > options.width ? options.height : options.width;
       options.ordinal += 1;
       options.counted = match.counted;
       // build a new shape and add to canvas for each object in results
-      const newShape = this.objectFactory.buildCircleForReview(
-        options,
-        options.left,
-        options.top,
-        options.radius
-      ) as any;
-      newShape.reviewCircle = true;
+      const newShape = this.objectFactory.buildCircleForReview(options, options.left, options.top, options.radius);
       this.utilities.setObjectSpecialStyle(newShape);
       ActiveCanvas.canvas.add(newShape);
       newShape.className = match.className;
       reviewAnnotations.push(newShape);
     });
 
-    this.disableAllObjectsSelection();
-
-    this.utilities.hideAnnotations([
-      AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
-      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-      AnnotationsConstants.GROUP_TYPE.drawReviewResult,
-    ]);
-
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  private matchToCanvasCoords(match: MatchExtended) {
+    // compute x and y from results x and y offset
+    let x: number;
+    let y: number;
+
+    //if this is a secondary change x and y to parent
+    if (match.parentCenterX !== 0.0 && match.parentCenterY !== 0.0) {
+      x = match.parentCenterX;
+      y = match.parentCenterY;
+    } else {
+      x = match.centerX;
+      y = match.centerY;
+    }
+
+    // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+    const coords = Calculate.getCanvasCoordsFromPatternCoords(x, y);
+
+    return coords;
   }
 
   getExistingCounts(countableAnnotations: CountTakeoffAnnotation[]): Count[] {

@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -27,6 +29,8 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+
+export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -100,8 +104,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   enableAutomateTakeoff = false;
   isRunAIForSelectedDrawingsShowPopup = false;
+  private reloadAIDetectionsTimeoutId = -1;
 
   constructor(
+    private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
@@ -185,9 +191,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       ])
     );
 
-    combineLatest([this.drawings$, this.scalesService.scales$])
+    combineLatest([
+      this.drawings$,
+      this.scalesService.scales$,
+      this.autocountApi.doneAIDetections$,
+      this.autocountApi.pendingAIDetections$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, allScales]) => {
+      .subscribe(([allDrawings, allScales, doneAIDetections, pendingAIDetections]) => {
         const drawings = allDrawings.map((drawing) => {
           drawing = { ...drawing };
 
@@ -202,7 +213,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           return drawing;
         });
 
-        this.drawings = this.createGridRowDrawings(drawings);
+        this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -224,18 +235,37 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map(drawing => {
+  createGridRowDrawings(
+    drawings: Drawing[],
+    doneAIDetections: AIDetectionStatus[],
+    pendingAIDetections: AIDetectionStatus[]
+  ): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map((drawing) => {
       const gridRowDrawing = { ...drawing } as GridRowDrawing;
-      gridRowDrawing.previousVersions  = {
+      gridRowDrawing.previousVersions = {
         expanded: this.expandedRows.includes(gridRowDrawing.id),
-        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id)
+        hasPreviousDrawings: drawings.some((d) => d.activeVersionId === gridRowDrawing.id),
       };
+      gridRowDrawing.hasPendingAIDetection = pendingAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
+      gridRowDrawing.hasDoneAIDetection =
+        !gridRowDrawing.hasPendingAIDetection && doneAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
 
       return gridRowDrawing;
     });
 
+    if (pendingAIDetections.length > 0 && gridRowDrawings.length > 0) {
+      this.reloadAIDetectionsStatus(gridRowDrawings[0].estimateId);
+    }
+
     return gridRowDrawings.filter((d) => !d.activeVersionId);
+  }
+
+  private reloadAIDetectionsStatus(estimateId: string) {
+    window.clearTimeout(this.reloadAIDetectionsTimeoutId);
+
+    this.reloadAIDetectionsTimeoutId = window.setTimeout(() => {
+      this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
+    }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
   }
 
   private configureGridOptions() {
@@ -746,7 +776,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedDrawingsForLinking = e;
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
-  }  
+  }
 }
 
 export enum AddDrawingsMode {
@@ -761,4 +791,6 @@ export interface GridRowDrawing extends Drawing {
     hasPreviousDrawings: boolean;
     expanded: boolean;
   };
+  hasPendingAIDetection: boolean;
+  hasDoneAIDetection: boolean;
 }

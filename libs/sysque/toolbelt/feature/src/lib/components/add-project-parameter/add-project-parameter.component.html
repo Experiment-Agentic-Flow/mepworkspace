@@ -21,7 +21,7 @@
         <div class="item-container">
           <div class="t-label">Name</div>
           <modus-text-input style="width: 203px;"
-            #parameterName
+            #parameterName id="parameterNameText"
             (valueChange)="onParameterNameValueChange(parameterName.value)"
           ></modus-text-input>
         </div>
@@ -104,7 +104,7 @@
   <div class="b-line"></div>
   <div class="b-inner-container">
     <div class="action-container">
-      <dx-button id="apply-button" class="apply" text="Apply"> </dx-button>
+      <dx-button id="apply-button" class="apply" text="Apply" (onClick)="saveData()"> </dx-button>
     </div>
   </div>
 </div>

@@ -510,5 +510,15 @@ namespace MEP.automation.core.Helpers
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
     }
+
+    public void SafeClick(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var el = ExpectedConditions.ElementToBeClickable(locator)(driver);
+        el.Click();
+        return el;
+      }, maxWaitMs);
+    }
   }
 }

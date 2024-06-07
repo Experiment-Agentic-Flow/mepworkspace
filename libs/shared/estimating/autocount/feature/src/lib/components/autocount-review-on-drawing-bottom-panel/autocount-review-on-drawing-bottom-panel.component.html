@@ -1,24 +1,37 @@
-<div id="reviewOnDrawingBottomPanel" *transloco="let t; read: 'autoCount.searchResult'">
-  <div id="reviewOnDrawingBottomPanelUpperSide">
-    <div id="reviewOnDrawingSearchResultAndSelectionCount">
+<ng-container *transloco="let t; read: 'autoCount.searchResult'">
+  <header>
+    <section class="title">
       <div id="autoCountSearchResultName">
-        <span class="automated-search-icon" *ngIf="selectedSearch?.isAutomated">
+        @if(selectedSearch?.isAutomated) {
+        <span class="automated-search-icon">
           <i class="modus-icons" aria-hidden="true">stars</i>
         </span>
+        }
         {{ getSearchTitle(selectedSearch) }}
       </div>
       <div id="remainingSelectionCount">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</div>
-    </div>
+    </section>
 
-    <button
-      id="autoCountReviewSymbolsInGridButton"
-      class="theme-button-outline-compact"
-      (click)="onReviewSymbolsInGrid()"
-    >
-      <i class="modus-icons" aria-hidden="true">view_grid</i>
-      <div>{{ t('reviewInGrid') }}</div>
-    </button>
-  </div>
+    <section class="inputs">
+      @if(!isSubSearch) {
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
+      ></mep-toggle-button>
+      }
+
+      <button
+        id="autoCountReviewSymbolsInGridButton"
+        class="theme-button-outline-compact"
+        (click)="onReviewSymbolsInGrid()"
+      >
+        <i class="modus-icons" aria-hidden="true">view_grid</i>
+        <div>{{ t('reviewInGrid') }}</div>
+      </button>
+    </section>
+  </header>
 
   <mep-autocount-draw (close)="onClose()"></mep-autocount-draw>
-</div>
+</ng-container>
