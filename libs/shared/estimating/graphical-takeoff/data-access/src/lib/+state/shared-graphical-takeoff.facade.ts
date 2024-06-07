@@ -10,6 +10,13 @@ import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actio
 import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 @Injectable()
 export class SharedGraphicalTakeoffFacade {
+  constructor(
+    private readonly store: Store,
+    private readonly actions$: Actions,
+    private readonly activeCanvasService: ActiveCanvasService,
+    private readonly annotationsApi: AnnotationsApi
+  ) {}
+
   nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
   get nextTakeoff() {
     return this.activeCanvasService.nextTakeoff;
@@ -34,13 +41,6 @@ export class SharedGraphicalTakeoffFacade {
       return { takeoffIds };
     })
   );
-
-  constructor(
-    private readonly store: Store,
-    private readonly actions$: Actions,
-    private activeCanvasService: ActiveCanvasService,
-    private annotationsApi: AnnotationsApi
-  ) {}
 
   isMigratingCompanyStylesInProgress$ = this.store.pipe(
     select(SharedGraphicalTakeoffSelectors.getMigratingCompanyStylesProgress)

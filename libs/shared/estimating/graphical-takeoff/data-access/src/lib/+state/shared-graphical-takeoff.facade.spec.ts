@@ -126,6 +126,25 @@ describe('SharedGraphicalTakeoffFacade', () => {
       });
     });
 
+    it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and currentMultiPageRunInfo is null', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id', multiPageId: 'multi-page-id' },
+      ] as AnnotationGroup[]);
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(null);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: ['estimate-line-item-id'] });
+        done();
+      });
+    });
+
     it('should not return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed and the annotation groups do contain the current multiPageId', (done) => {
       const annotationQtyOrLinkChanged$ = of({
         changedAnnotationGroupIds: ['group-id-changed'],
