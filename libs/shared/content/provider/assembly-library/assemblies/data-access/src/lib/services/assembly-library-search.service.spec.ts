@@ -1218,6 +1218,13 @@ describe('AssemblyLibrarySearchService', () => {
       const assembly = {
         items: [
           {
+            sourceId: 'comp1',
+            source: "topaz",
+            quantity: 1,
+            frequency: 1,
+            calculationBase: CalculationBaseType.Count
+          } as any,
+          {
             sourceId: '1',
             source: "contentlistmanager",
             quantity: 4,
@@ -1254,11 +1261,8 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and and requestedcount is equal with missing count `, () => {
-
-
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
-
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
