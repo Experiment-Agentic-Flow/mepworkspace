@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
 import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './split-primary-drawing-link-unlink.orchestrator.effects';
@@ -12,10 +12,7 @@ describe('SplitPrimaryDrawingLinkUnlinkOrchestratorEffects', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [
-        SplitPrimaryDrawingLinkUnlinkOrchestratorEffects,
-        provideMockActions(() => actions$),
-      ],
+      providers: [SplitPrimaryDrawingLinkUnlinkOrchestratorEffects, provideMockActions(() => actions$)],
     });
 
     effects = TestBed.inject(SplitPrimaryDrawingLinkUnlinkOrchestratorEffects);
@@ -48,5 +45,4 @@ describe('SplitPrimaryDrawingLinkUnlinkOrchestratorEffects', () => {
       expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
     });
   });
-
 });

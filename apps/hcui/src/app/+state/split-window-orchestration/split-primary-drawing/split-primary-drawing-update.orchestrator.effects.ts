@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/d
  */
 @Injectable()
 export class SplitPrimaryDrawingUpdateOrchestratorEffects {
-  constructor(private actions$: Actions) { }
+  constructor(private actions$: Actions) {}
 
   /* This effect is used to dispatch updateLineItemByChangingAnnotationGroup action from graphical takeoff module when broadcastUpdateLineItemByChangingAnnotationGroup action is dispatched
    * broadcastUpdateLineItemByChangingAnnotationGroup action is dispatched from split primary drawing module only in separate window scenario

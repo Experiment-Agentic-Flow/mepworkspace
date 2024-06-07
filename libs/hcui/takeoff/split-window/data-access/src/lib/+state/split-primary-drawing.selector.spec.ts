@@ -30,7 +30,7 @@ describe('PrimaryDrawing Selectors', () => {
       measureType: ItemMeasureType.Count,
       itemDescription: 'description',
       isAssembly: false,
-      mode: TakeoffMode.Add
+      mode: TakeoffMode.Add,
     });
   });
 });

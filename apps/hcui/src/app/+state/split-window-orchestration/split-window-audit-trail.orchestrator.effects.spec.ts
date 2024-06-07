@@ -6,7 +6,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
@@ -18,10 +18,10 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
-    
+
     splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
     splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
-    
+
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },

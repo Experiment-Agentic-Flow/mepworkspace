@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as AnnotationsBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';

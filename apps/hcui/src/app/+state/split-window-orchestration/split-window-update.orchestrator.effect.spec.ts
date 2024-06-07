@@ -3,10 +3,10 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -147,8 +147,12 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         effects.isPrimaryDrawingDisabled$.subscribe();
         getTestScheduler().flush();
 
-        expect(broadcastService.publish).toHaveBeenCalledOnceWith(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }));
-      })
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({
+            isPrimaryDrawingDisabled: testCase,
+          })
+        );
+      });
     });
 
     [true, false].forEach((testCase) => {
@@ -163,7 +167,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         getTestScheduler().flush();
 
         expect(broadcastService.publish).not.toHaveBeenCalled();
-      })
+      });
     });
   });
 });

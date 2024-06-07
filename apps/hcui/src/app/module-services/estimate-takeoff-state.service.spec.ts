@@ -7,7 +7,7 @@ import {
   Region,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -58,7 +58,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       get featureDevTopazDiscoveryNAMech$() {
         return EMPTY;
-      }
+      },
     };
     const drawingFacadeStub = <any>{
       get selectedDrawing$() {
@@ -96,7 +96,7 @@ describe('EstimateTakeoffStateService', () => {
       get selectedEstimate$() {
         return EMPTY;
       },
-      toggleAttachmentsSlider() { },
+      toggleAttachmentsSlider() {},
     };
     const mepAuthenticateFacadeStub = <any>{
       get userId$() {
@@ -126,37 +126,37 @@ describe('EstimateTakeoffStateService', () => {
       get allWbsReferenceData$() {
         return EMPTY;
       },
-      getWbsReferenceData() { },
-      loadNodes() { },
-      getTreeIdColors() { },
+      getWbsReferenceData() {},
+      loadNodes() {},
+      getTreeIdColors() {},
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
       get isUnlinkedSuccessfully$() {
         return EMPTY;
       },
-      createLineItemsAnnotations() { },
-      unlinkLineItemAnnotation() { },
+      createLineItemsAnnotations() {},
+      unlinkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
       },
-      startDeleteTakeoff() { },
+      startDeleteTakeoff() {},
       get linkSuccessResult$() {
         return EMPTY;
       },
-      createTakeoffHubConnection() { },
-      disconnectTakeoffHub() { },
+      createTakeoffHubConnection() {},
+      disconnectTakeoffHub() {},
       get unlinkErrorInformation$() {
         return EMPTY;
       },
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      showLinkLineItemSnackbar() { },
+      showLinkLineItemSnackbar() {},
       get updateScaleInformation$() {
         return EMPTY;
       },
-      deleteLineItem() { },
+      deleteLineItem() {},
     };
 
     const projectsFacadeStub = <any>{
@@ -280,9 +280,7 @@ describe('EstimateTakeoffStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureItemLibraryNew$ = of(false);
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-        of(<any>{ region: 'NA' as Region })
-      );
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ region: 'NA' as Region }));
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
@@ -304,9 +302,7 @@ describe('EstimateTakeoffStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureItemLibraryNew$ = of(true);
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-        of(<any>{ region: 'NA' as Region })
-      );
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ region: 'NA' as Region }));
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
@@ -318,12 +314,11 @@ describe('EstimateTakeoffStateService', () => {
       );
 
       const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
-      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig')
-        .and.returnValue(
-          of({
-            providerName: 'ItemLibrary',
-          } as ContentSearchProviderConfig)
-        );
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(
+        of({
+          providerName: 'ItemLibrary',
+        } as ContentSearchProviderConfig)
+      );
 
       const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
       const result = [];
@@ -336,9 +331,7 @@ describe('EstimateTakeoffStateService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureItemLibraryNew$ = of(true);
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-        of(<Estimate>{ region: 'NA' as Region })
-      );
+      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<Estimate>{ region: 'NA' as Region }));
 
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
@@ -818,7 +811,7 @@ describe('EstimateTakeoffStateService', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-        
+
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));

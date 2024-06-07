@@ -1,11 +1,11 @@
 {
-  "extends": "../../../../.eslintrc.json",
+  "extends": "../../../../../.eslintrc.json",
   "ignorePatterns": ["!**/*"],
   "overrides": [
     {
       "files": ["*.ts"],
       "parserOptions": {
-        "project": ["libs/hcui/split-primary-drawing/data-access/tsconfig.*?.json"]
+        "project": ["libs/hcui/takeoff/split-window/data-access/tsconfig.*?.json"]
       },
       "extends": ["plugin:@nx/angular", "plugin:@angular-eslint/template/process-inline-templates"],
       "rules": {

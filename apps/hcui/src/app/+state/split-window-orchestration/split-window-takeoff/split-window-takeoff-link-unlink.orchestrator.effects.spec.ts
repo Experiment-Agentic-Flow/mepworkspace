@@ -3,9 +3,9 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BehaviorSubject } from 'rxjs';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/split-primary-drawing/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -64,7 +64,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(effects.broadcastLinkLineItemAnnotation$).toBeObservable(expected);
     });
   });
-
 
   describe('linkAnnotation$', () => {
     it('should publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
@@ -279,7 +278,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(effects.enableTakeoff$).toBeObservable(expected);
     });
 
-
     it('should not emit EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is false', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
@@ -311,7 +309,6 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
 
       expect(effects.enableTakeoff$).toBeObservable(expected);
     });
-
 
     it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is false', () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);

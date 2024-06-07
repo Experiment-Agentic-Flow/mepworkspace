@@ -1,7 +1,6 @@
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
-
 export const splitPrimaryDrawing = createAction('[Split Primary Drawing] Split Primary Drawing');
 
 export const combinePrimaryDrawing = createAction('[Split Primary Drawing] Combine Primary Drawing');
@@ -56,13 +55,11 @@ export const updateLineItemByChangingAnnotationGroup = createAction(
   }) => ({ payload })
 );
 
-export const cancelLinkAnnotation = createAction(
-  '[Split Primary Drawing] Cancel Link Annotation'
-);
+export const cancelLinkAnnotation = createAction('[Split Primary Drawing] Cancel Link Annotation');
 
 export const toggleTakeoffOnDrawingCompare = createAction(
   '[Split Primary Drawing] Toggle Takeoff on Drawing Compare',
-  ((payload: { toggleTakeoff: boolean }) => ({ payload }))
+  (payload: { toggleTakeoff: boolean }) => ({ payload })
 );
 
 export const saveAnnotationGroups = createAction(
@@ -70,6 +67,7 @@ export const saveAnnotationGroups = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const setIsPrimaryDrawingLoaded = createAction('[Split Primary Drawing] Set Is Primary Drawing Loaded',
+export const setIsPrimaryDrawingLoaded = createAction(
+  '[Split Primary Drawing] Set Is Primary Drawing Loaded',
   props<{ isPrimaryDrawingLoaded: boolean }>()
 );
