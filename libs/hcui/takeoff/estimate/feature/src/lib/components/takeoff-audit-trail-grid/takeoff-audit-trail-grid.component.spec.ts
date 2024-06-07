@@ -5,7 +5,7 @@ import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -91,9 +91,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get selectedEstimate$() {
         return of();
-      },
-      getWorkBreakdownTreeIdColors() {
-        return of([]);
       },
       get featureDevEditAssemblyAfterTO$() {
         return of(false);
@@ -293,12 +290,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
           color: testCase.color,
         },
       ];
-      const treeIdColors = [
-        {
-          treeId: testCase.treeId,
-          color: testCase.color,
-        },
-      ];
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
@@ -307,8 +298,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-      spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
-
+      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
@@ -331,12 +321,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         color: color,
       },
     ];
-    const treeIdColors = [
-      {
-        treeId: treeId,
-        color: color,
-      },
-    ];
 
     const dataField = 'workBreakdown1';
 
@@ -347,7 +331,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -1816,17 +1799,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
     ];
 
-    const treeIdColors = [
-      {
-        treeId: 'testTreeId',
-        color: 'blue',
-      },
-      {
-        treeId: 'testTreeId2',
-        color: 'red',
-      },
-    ];
-
     const expectedWbsTrees: WorkBreakdownTree[] = [
       {
         id: 'testTreeId',
@@ -1841,7 +1813,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ];
 
     const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
