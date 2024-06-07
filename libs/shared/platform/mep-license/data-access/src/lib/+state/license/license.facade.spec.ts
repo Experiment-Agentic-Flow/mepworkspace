@@ -530,6 +530,7 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
+
   [true, false].forEach((value) => {
     it('featureRealignDrawings$ should return TruEst_LC_RealignDrawings FF value', () => {
       jest.spyOn(store, 'select').mockImplementation((selector) => {
