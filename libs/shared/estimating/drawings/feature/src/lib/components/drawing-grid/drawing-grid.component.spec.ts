@@ -1713,6 +1713,15 @@ describe('DrawingGridComponent', () => {
       it('should trigger the Version Drawings modal when clicked', () => {
         stateService.featureBatchDrawingVersioning$ = of(true);
         createComponent();
+        
+        component.drawings = [{id: '1'} as GridRowDrawing, {id: '2'} as GridRowDrawing];
+        component.mepGrid = <any>{
+          dxGrid: <any>{
+            instance: <any>{
+              getSelectedRowKeys: () => ['2'],
+            },
+          },
+        };
 
         const versionDrawingsButton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'versionDrawingsMenuButton'
@@ -1721,6 +1730,8 @@ describe('DrawingGridComponent', () => {
         versionDrawingsButton.itemClicked(undefined);
 
         expect(component.isVersionDrawingsModalVisible).toEqual(true);
+        expect(component.selectedDrawings.length).toEqual(1);
+        expect(component.selectedDrawings[0]).toEqual(component.drawings[1]);
       });
     });
 

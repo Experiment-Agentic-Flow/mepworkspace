@@ -13,6 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class VersionDrawingsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() drawings: Drawing[];
+  @Input() initiallySelectedDrawings: Drawing[] = [];
   @Output() close = new EventEmitter();
   @Output() continueToLink = new EventEmitter<Drawing[]>();
 
@@ -47,6 +48,8 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.selection.selectAllMode = 'allPages';
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
+    this.gridOptions.selectedRowKeys = this.initiallySelectedDrawings.map(d => d.id);
+
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
