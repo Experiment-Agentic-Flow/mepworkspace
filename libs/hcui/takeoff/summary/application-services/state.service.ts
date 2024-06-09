@@ -33,7 +33,6 @@ export abstract class StateService {
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   abstract closeContactsPanel();
-  abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract openContactsPanel();
   abstract saveContact(contact);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);

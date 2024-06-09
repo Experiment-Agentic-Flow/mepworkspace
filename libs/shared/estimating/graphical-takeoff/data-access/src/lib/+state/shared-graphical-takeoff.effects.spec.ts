@@ -233,6 +233,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         autoCountFacade.resultsToReviewOnDrawing$ = of({
           searchId: 'search-id',
           matches: [],
+          addingMissedSymbols: false,
         });
         spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(false);
 
@@ -247,6 +248,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         autoCountFacade.resultsToReviewOnDrawing$ = of({
           searchId: 'search-id',
           matches: [],
+          addingMissedSymbols: false,
         });
         spyOnProperty(activeCanvasService, 'isInitializedCanvasManager', 'get').and.returnValue(true);
 
@@ -257,6 +259,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(canvasManager.drawReviewResults).toHaveBeenCalledWith({
           searchId: 'search-id',
           matches: [],
+          addingMissedSymbols: false,
         });
       });
 

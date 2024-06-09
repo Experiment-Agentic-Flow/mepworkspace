@@ -7,5 +7,10 @@
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
+    },
+    "pageNotFound": {
+        "title": "Pagina niet gevonden",
+        "message": "Helaas, de pagina die u wilt bezoeken kan niet gevonden worden.",
+        "messageContact": "Wilt u aub contact opnemen met Trimble beheerder."
     }
 }
