@@ -37,9 +37,6 @@ describe('ManageExtendedWbsComponent', () => {
     },
     bulkUpdateNodes() {},
     createNode() {},
-    getTreeIdColors() {
-      return of([]);
-    },
   };
 
   const wbsStateService = <any>{
@@ -202,21 +199,10 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsTree2: WorkBreakdownTree = { id: 'treeId2', name: 'Tree2', color: 'red' };
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree1, wbsTree2];
-      const treeIdColors = [
-        {
-          treeId: wbsTree1.id,
-          color: wbsTree1.color,
-        },
-        {
-          treeId: wbsTree2.id,
-          color: wbsTree2.color,
-        },
-      ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const forestId = 'customerForestId';
       const wbsNode1: WbsNode = {
@@ -271,16 +257,6 @@ describe('ManageExtendedWbsComponent', () => {
       const forestId = 'customerForestId';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(forestId));
-      const treeIdColors = [
-        {
-          treeId: wbsTree1.id,
-          color: wbsTree1.color,
-        },
-        {
-          treeId: wbsTree2.id,
-          color: wbsTree2.color,
-        },
-      ];
       const wbsNodeForTree1: WbsNode = {
         id: 'idNode1',
         nodeName: 'nodeName1',
@@ -289,7 +265,6 @@ describe('ManageExtendedWbsComponent', () => {
         deleted: false,
       };
       spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([wbsNodeForTree1]));
-      spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
 
       const placeholderIdForTree2 = '4321';
       Guid.create = jasmine.createSpy('create').and.returnValue(placeholderIdForTree2);

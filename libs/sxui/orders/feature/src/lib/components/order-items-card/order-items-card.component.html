@@ -1,12 +1,39 @@
-<div class="order-items-card" id="orderItemsCard" *transloco="let t; read: translationBaseSelector">
+<div class="order-items-card"
+     id="orderItemsCard"
+     [ngClass]="{'order-items-card-submitted': isSubmitted, 'order-items-card-ordered': isOrdered}"
+     *transloco="let t; read: translationBaseSelector">
   <div class="order-items" id="orderItems">
 
     <div class="order-items-heading fx-layout-align-space-between-center" id="orderItemsHeading">
-      <div class="order-items-title" id="orderItemsTitle">
-        {{ t('orderTitle') }} ({{ orderLines?.length }})
+      <div class="order-items-title">
+        <ng-container *ngIf="isSubmitted || isOrdered; else showSteps">
+          <div id="orderItemsTitle"
+               class="order-items-title-text">
+            {{ t('orderTitle') }} ({{ orderLines?.length }})
+          </div>
+        </ng-container>
+        <ng-template #showSteps>
+          <mep-stepper titleId="orderItemsTitle" [steps]="steps" (selectedStep)="onStepChange($event)"></mep-stepper>
+        </ng-template>
       </div>
-      <div class="vertical-divider"></div>
-      <div class="order-items-erp-sync" id="orderItemsErpSync">
+      <div class="vertical-divider" *ngIf="isSubmitted || isOrdered || orderItemsActive"></div>
+      <div class="order-items-more-btn-wrapper margin-left-auto" *ngIf="!isSubmitted && !isOrdered">
+        <button
+          id="orderItemsMoreBtn"
+          type="menu"
+          [matMenuTriggerFor]="actionsMenu"
+          class="theme-input-icon ticons ticons-more_vert action-icon">
+        </button>
+        <mat-menu #actionsMenu>
+          <button id="moveItemsBtn" mat-menu-item>
+            <span id="moveItemsText" class="menu-item-text">{{ t('moveItems')}}</span>
+          </button>
+          <button id="deleteItemsBtn" mat-menu-item (click)="deleteOrderLine()">
+            <span id="deleteItemsText" class="menu-item-text">{{ t('deleteItems')}}</span>
+          </button>
+        </mat-menu>
+      </div>
+      <div class="order-items-erp-sync" id="orderItemsErpSync" [ngClass]="{'margin-left-auto': isSubmitted || isOrdered}">
         <div class="action-item" #sendToERPButton>
           <button
             *ngIf="isSendToERPEnabled"
@@ -57,13 +84,22 @@
       </div>
     </div>
 
-    <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
-      <mep-grid
-        id="orderItemsGrid"
-        [gridOptions]="gridOptions"
-        [isLoadPanelDisabled]="true">
-      </mep-grid>
-    </div>
-
+    <ng-container *ngIf="isSubmitted || isOrdered || orderItemsActive; else addressDetails">
+      <div class="mep-grid mep-grid-compact" id="orderItemsGridContainer">
+        <mep-grid
+          id="orderItemsGrid"
+          [gridOptions]="gridOptions"
+          [isLoadPanelDisabled]="true">
+        </mep-grid>
+      </div>
+    </ng-container>
+    <ng-template #addressDetails>
+      <mep-address-details [order]="order"
+                           [erpJobCode]="erpJobCode"
+                           [vendorCode]="vendorCode"
+                           [isDraft]="isDraft"
+                           (detailsChanged)="detailsChanged.emit($event)"
+      ></mep-address-details>
+    </ng-template>
   </div>
 </div>
