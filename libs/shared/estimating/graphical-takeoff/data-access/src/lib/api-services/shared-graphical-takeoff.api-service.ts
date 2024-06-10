@@ -62,6 +62,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.activateAutoCountTool(secondarySearchArea);
   }
 
+  activateAutoCountMissedSymbolsTool(): void {
+    this.sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool();
+  }
+
   cancelRun(isExternal: boolean): void {
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
