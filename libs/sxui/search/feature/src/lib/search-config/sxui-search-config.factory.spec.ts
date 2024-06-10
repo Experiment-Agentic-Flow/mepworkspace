@@ -14,8 +14,7 @@ describe('SxuiSearchConfigFactory ', () => {
   beforeEach(() => {
     const componentSearchConfigFactory = MockService(SxSearchConfigFactoryAdapter);
     const licenseFacade = MockService(LicenseFacade, {
-      isUkLicenseFlag$: new BehaviorSubject(false),
-      featureDevTopazDiscoveryNAMech$: new BehaviorSubject(false),
+      isUkLicenseFlag$: new BehaviorSubject(false)
     });
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
       applicationSettings$: of(<CompanySettings>{
@@ -95,9 +94,6 @@ describe('SxuiSearchConfigFactory ', () => {
   it('should provide Topaz NA Mechanical configuration when the license is NA and the estimate industry is Mechanical', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig];
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevTopazDiscoveryNAMech$ = new BehaviorSubject(true);
 
     const applicationFacade = TestBed.inject(ApplicationSettingsFacade);
     applicationFacade.applicationSettings$ = of(<ApplicationSettings>{
