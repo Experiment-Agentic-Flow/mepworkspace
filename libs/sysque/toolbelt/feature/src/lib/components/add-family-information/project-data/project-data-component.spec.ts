@@ -82,7 +82,11 @@ describe('ProjectDataComponent', () => {
     height: '',
     isFromEdit: false,
     isFromDuplicate: false,
-    jBoxType: ''
+    jBoxType: '',
+    pdfLocation: '',
+    isUpgradeFieldFabBend: '',
+    takeUp: '',
+    extraField: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -223,7 +227,11 @@ describe('ProjectDataComponent', () => {
       height: '',
       isFromEdit: false,
       isFromDuplicate: false,
-      jBoxType: ''
+      jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: '',
+      takeUp: '',
+      extraField: ''
     };
 
     component.editFamilyItem.parameters = paramList;

@@ -136,7 +136,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: Number(this.item.length),
+        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
         isMetric: this.isMetric(),
         height: '30',
         width: '124',
@@ -281,7 +281,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = $event.value;
+    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -429,7 +429,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = data.Length;
+    item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;

@@ -4,16 +4,16 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
-import { selectSaveResponse } from "./add-family-information-selector";
+import { selectOpenPdfFile, selectPdfLocationPath, selectSaveResponse } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -55,6 +55,22 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string {
     return convertConduitSysqueSizeRangeVMToString(data);
+  }
+
+  public convertFieldFabStringToSysqueSizeRangeVM(data: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[] {
+    return convertFieldFabStringToSysqueSizeRangeVM(data);
+  }
+
+  public convertSysqueSizeRangeItemsVMToFieldFab(data: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM {
+    return convertSysqueSizeRangeItemsVMToFieldFab(data);
+  }
+
+  public convertFeetToMm(feet: number): number {    
+    return convertFeetToMm(feet);
+  }
+
+  public convertMmToFeet(mm: number): number {
+    return mm / 304.8;
   }
 
   public getFamilyInformationItem(): IFamilyInformationItem {
@@ -140,5 +156,15 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
+  }
+
+  public getPdfLocationPath(): Observable<string> {
+    this.store.dispatch(GetPdfLocationPath());
+    return this.store.select(selectPdfLocationPath);
+  }
+
+  public openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes> {
+    this.store.dispatch(OpenPdfFile({ filePath: path }));
+    return this.store.select(selectOpenPdfFile);
   }
 }
