@@ -74,7 +74,7 @@
                   [isChecked]="isChecked"
                   [exportClicked]="exportButtonClicked"
                   [allSystemsSelected]="allSystemsSelected"
-                  [needUpwardMenu]="isInLastThreeElements(rowVm.order)"
+                  [needUpwardMenu]="needContextMenuUpward(rowVm.order)"
                   (checkedChange)="onRowCheckedChange($event)"
                   (switchChange)="onSwitchChange($event)"
                   (contextMenuVisibility)="handleContextMenuVisibility($event)"
