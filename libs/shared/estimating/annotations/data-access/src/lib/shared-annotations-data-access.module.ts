@@ -1,12 +1,14 @@
-import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AnnotationsConfig } from './config/annotations.config';
-import * as fromAnnotations from './+state/annotations.reducer';
-import { StoreModule } from '@ngrx/store';
+import { ModuleWithProviders, NgModule } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EffectsModule } from '@ngrx/effects';
-import { AnnotationsEffects } from './+state/annotations.effects';
+import { StoreModule } from '@ngrx/store';
 import { AnnotationsBroadcastEffects } from './+state/annotations-broadcast.effects';
+import { AnnotationsEffects } from './+state/annotations.effects';
 import { AnnotationsFacade } from './+state/annotations.facade';
+import * as fromAnnotations from './+state/annotations.reducer';
+import { AnnotationsApiService } from './api-services/annotations-api.service';
+import { AnnotationsConfig } from './config/annotations.config';
 import { AnnotationsService } from './services/annotations.service';
 import { DrawingCompareService } from './services/drawing-compare.service';
 import { MeasurementReportService } from './services/measurement-report.service';
@@ -17,7 +19,7 @@ import { MeasurementReportService } from './services/measurement-report.service'
     StoreModule.forFeature(fromAnnotations.ANNOTATIONS_FEATURE_KEY, fromAnnotations.annotationsReducer),
     EffectsModule.forFeature([AnnotationsEffects, AnnotationsBroadcastEffects]),
   ],
-  providers: [AnnotationsFacade, AnnotationsService, DrawingCompareService, MeasurementReportService],
+  providers: [AnnotationsFacade, AnnotationsService, DrawingCompareService, MeasurementReportService, { provide: AnnotationsApi, useExisting: AnnotationsApiService }],
 })
 export class SharedAnnotationsDataAccessModule {
   static forRoot(config: AnnotationsConfig): ModuleWithProviders<SharedAnnotationsDataAccessModule> {
