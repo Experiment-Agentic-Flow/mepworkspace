@@ -27,13 +27,20 @@ export class ItemLibraryToolbarComponent {
 
   activeToolbarItem: ItemLibraryToolbarOptions;
   showTrimbleLibrary = false;
+  isUkLicense = false;
 
   constructor(private stateService: StateService) {
+
     this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
       this.showTrimbleLibrary = featureTopazUserPricing;
       this.activeToolbarItem = featureTopazUserPricing
         ? ItemLibraryToolbarOptions.TrimbleLibrary
         : ItemLibraryToolbarOptions.CustomLibrary;
+    });
+
+    this.stateService.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
+      this.isUkLicense = isUkLicense;
+
     });
   }
 
