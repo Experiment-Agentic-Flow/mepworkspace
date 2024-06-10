@@ -12,7 +12,7 @@ import {
 import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
 import { ProjectParameterDataItems } from '../../../../feature/src/lib/models/add-project-parameter-items';
 import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
-import { AddProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
+import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 const paramList: Parameters = {
   parameters: [
@@ -215,8 +215,8 @@ describe('ProjectDataService', () => {
   });
 
   it('should add a new project parameter', () => {
-    const addProjectParameterInfo: AddProjectParameterInfo = {
-      name: '',
+    const projectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: '',
       categorySet: '',
       parameterCategory: '',
       parameterGroup: '',
@@ -226,10 +226,10 @@ describe('ProjectDataService', () => {
 
     jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
-    projectServiceMock.addProjectParameter(addProjectParameterInfo);
+    projectServiceMock.addProjectParameter(projectParameterInfo);
 
-    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.AddNewProjectParameter, [
-      addProjectParameterInfo,
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.AddProjectParameter, [
+      projectParameterInfo,
     ]);
   });
 });

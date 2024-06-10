@@ -40,7 +40,8 @@
       "warningMessage": "Please be aware that separate takeoff items will be created in cases where the underlying takeoff elements have different item types.",
       "header": "Takeoff Item Builder",
       "propertyStructure": "Property Structure",
-      "infoText": "You can drag the properties to reorder them."
+      "infoText": "You can drag the properties to reorder them.",
+      "selectProperty": "Select property..."
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"

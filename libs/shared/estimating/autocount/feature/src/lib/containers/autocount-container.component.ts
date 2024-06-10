@@ -14,6 +14,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject, combineLatest } from 'rxjs';
@@ -169,6 +170,7 @@ export class AutoCountContainerComponent implements OnDestroy {
 
     this.handleAutoCountContextChange();
     this.handleAutoCountToolCancelled();
+    this.handleMissedSymbolsToolCancelled();
   }
 
   ngOnDestroy(): void {
@@ -271,9 +273,7 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.autoCountReviewInGridComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
     this.autoCountReviewOnDrawingPanelComponent.init(searchId, subSearchId, this.activeDrawing.rotation);
 
-    this.autocountFacade.selectedSearch$.pipe(take(1)).subscribe((selectedSearch) => {
-      this.autocountFacade.reviewSymbolsInGrid();
-    });
+    this.autocountFacade.reviewSymbolsInGrid();
   }
 
   private getAutoCountSnackbarConfig(snackId: string, snackContent: string): SnackbarConfig {
@@ -288,7 +288,10 @@ export class AutoCountContainerComponent implements OnDestroy {
   private handleAutoCountContextChange() {
     this.autocountFacade.activeContext$.pipe(takeUntil(this.unsubscribe)).subscribe((context) => {
       this.autoCountSnackbarConfig = null;
-      if (this.activeCanvasToolName === TOOLS.patternSearch) {
+      if (
+        this.activeCanvasToolName === TOOLS.patternSearch ||
+        this.activeCanvasToolName === MiscFabricGroupType.autocountMissedSymbol
+      ) {
         this.sharedGraphicalTakeoffApi.cancelRun(false);
       }
 
@@ -311,6 +314,10 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.initEditAutoCountSearchPopup();
           break;
         }
+        case AutocountContextType.AddingMissedSymbols: {
+          this.sharedGraphicalTakeoffApi.activateAutoCountMissedSymbolsTool();
+          break;
+        }
       }
     });
   }
@@ -319,11 +326,11 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.sharedGraphicalTakeoffApi.activeTool$
       .pipe(
         pairwise(),
-        filter(
-          ([previousCanvasTool, activeCanvasTool]) =>
-            previousCanvasTool?.source === 'canvasToolAutoCountSearch' &&
-            activeCanvasTool?.source !== 'canvasToolAutoCountSearch'
-        ),
+        filter(([previousTool, activeTool]) => {
+          const autoCountToolSearchCancelled =
+            previousTool?.source === 'canvasToolAutoCountSearch' && activeTool?.source !== 'canvasToolAutoCountSearch';
+          return autoCountToolSearchCancelled;
+        }),
         takeUntil(this.unsubscribe)
       )
       .subscribe(() => {
@@ -333,6 +340,27 @@ export class AutoCountContainerComponent implements OnDestroy {
             context.type === AutocountContextType.DrawingSecondarySearch
           ) {
             this.autocountFacade.closeContext();
+          }
+        });
+      });
+  }
+
+  private handleMissedSymbolsToolCancelled() {
+    this.sharedGraphicalTakeoffApi.activeTool$
+      .pipe(
+        pairwise(),
+        filter(([previousTool, activeTool]) => {
+          const missedSymbolsToolCancelled =
+            previousTool?.name === MiscFabricGroupType.autocountMissedSymbol &&
+            activeTool?.name !== MiscFabricGroupType.autocountMissedSymbol;
+          return missedSymbolsToolCancelled;
+        }),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.autocountFacade.activeContext$.pipe(take(1)).subscribe((context) => {
+          if (context.type === AutocountContextType.AddingMissedSymbols) {
+            this.autocountFacade.toggleAddingMissedSymbols();
           }
         });
       });

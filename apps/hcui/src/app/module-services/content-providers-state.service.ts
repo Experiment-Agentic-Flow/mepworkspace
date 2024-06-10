@@ -15,8 +15,8 @@ export class ContentProvidersStateService extends StateService {
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
-  laborUnits$: Observable<LaborUnits>; 
-  featureAssemblyItemsEnhancements$:Observable<any | undefined>;
+  laborUnits$: Observable<LaborUnits>;
+  featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
