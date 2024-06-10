@@ -12,7 +12,7 @@
 
           <dx-radio-group
             [items]="['Shared', 'Project']"
-            [value]=""
+            [value]="'Shared'"
             layout="horizontal"
             (onValueChanged)="onParameterTypeValueChanged($event)"
           >
@@ -20,15 +20,19 @@
         </div>
         <div class="item-container">
           <div class="t-label">Name</div>
-          <modus-text-input
-            #parameterName
+          <modus-text-input style="width: 203px;"
+            #parameterName id="parameterNameText"
             (valueChange)="onParameterNameValueChange(parameterName.value)"
           ></modus-text-input>
         </div>
         <div class="item-container">
           <div class="t-label">Discipline</div>
 
-          <dx-select-box [items]="disciplines" (onValueChanged)="onDisciplineValueChanged($event)">
+          <dx-select-box
+            [items]="disciplines"
+            (onValueChanged)="onDisciplineValueChanged($event)"
+            [value]="disciplines[0] ?? ''"
+          >
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" />
             </div>
@@ -36,21 +40,33 @@
         </div>
         <div class="item-container">
           <div class="t-label">Parameter Category</div>
-          <dx-select-box [items]="parameterCategories" (onValueChanged)="onParameterCategoryValueChanged($event)">
+          <dx-select-box
+            [items]="parameterCategories"
+            (onValueChanged)="onParameterCategoryValueChanged($event)"
+            [value]="parameterCategories[0] ?? ''"
+          >
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
         </div>
         <div class="item-container">
           <div class="t-label">Parameter Group</div>
-          <dx-select-box [items]="parameterGroups" (onValueChanged)="onParameterGroupValueChanged($event)">
+          <dx-select-box
+            [items]="parameterGroups"
+            (onValueChanged)="onParameterGroupValueChanged($event)"
+            [value]="selectedParameterGroup ?? ''"
+          >
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
         </div>
-        <div class="item-container">
+        <div class="item-container" *ngIf="isProjectParameter">
           <div class="t-label">Grouping</div>
-          <dx-select-box [items]="groupings" (onValueChanged)="onGroupingValueChanged($event)">
+          <dx-select-box
+            [items]="groupings"
+            (onValueChanged)="onGroupingValueChanged($event)"
+            [value]="selectedParameterGrouping ?? ''"
+          >
             <div *dxTemplate="let data of 'dropDownButton'">
               <img alt="Custom icon" src="assets/img/chevron-down-med.svg" class="custom-select-system-icon" /></div
           ></dx-select-box>
@@ -64,7 +80,7 @@
           [selectionMode]="selectionModeValue"
           [selectAllMode]="selectAllModeValue"
           [showSelectionControls]="true"
-          [selectedItemKeys]="[]"
+          [selectedItemKeys]="[selectedCategory]"
           [selectByClick]="selectByClick"
           (onInitialized)="onInitialized($event)"
           (onSelectionChanged)="onCategoriesListSelectionChanged($event)"
@@ -72,7 +88,7 @@
       </div>
     </div>
   </div>
-  <div class="alert-c">
+  <div class="alert-c" *ngIf="warningMessage">
     <div class="alert-inner-c">
       <div class="sysque-alert">
         <sysque-alert
@@ -80,7 +96,7 @@
           [alertType]="alertType"
           [message]="warningMessage"
           [isDissmisible]="true"
-          *ngIf="warningMessage"
+          (closeButtonClicked)="onDismissClick()"
         ></sysque-alert>
       </div>
     </div>
@@ -88,7 +104,7 @@
   <div class="b-line"></div>
   <div class="b-inner-container">
     <div class="action-container">
-      <dx-button id="apply-button" class="apply" text="Apply"> </dx-button>
+      <dx-button id="apply-button" class="apply" text="Apply" (onClick)="saveData()"> </dx-button>
     </div>
   </div>
 </div>

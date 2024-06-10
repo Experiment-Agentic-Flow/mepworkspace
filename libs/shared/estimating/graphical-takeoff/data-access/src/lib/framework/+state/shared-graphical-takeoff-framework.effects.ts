@@ -4,6 +4,7 @@ import * as SharedGraphicalTakeoffActions from '@hcworkspace/shared/estimating/g
 import {
   COMMAND,
   CanvasCommand,
+  MiscFabricGroupType,
   TOOL_CATEGORY,
   TOOL_ID,
   TOOL_TYPE,
@@ -92,6 +93,29 @@ export class SharedGraphicalTakeoffFrameworkEffects {
         name: TOOLS.patternSearch,
         source: sourceId,
         secondarySearchArea,
+      },
+    };
+  }
+
+  activateAutoCountMissedSymbolsTool$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool),
+        tap(() => {
+          const tool = this.getMissedSymbolsTool();
+          this.canvasManager.changeTool(tool);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  private getMissedSymbolsTool(): CanvasCommand {
+    return {
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      tool: {
+        name: MiscFabricGroupType.autocountMissedSymbol,
       },
     };
   }

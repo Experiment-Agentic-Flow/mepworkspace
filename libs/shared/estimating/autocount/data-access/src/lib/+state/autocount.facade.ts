@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import {
-  AutocountContextType,
   Count,
+  Match,
   MatchSelection,
   PatternSearchArea,
+  PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -15,6 +17,9 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { Guid } from 'guid-typescript';
+import { take } from 'rxjs';
+import { AddMatchesRequest } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountPartialState } from './autocount.reducer';
 import * as AutocountSelectors from './autocount.selectors';
@@ -24,19 +29,24 @@ import * as AutocountSelectors from './autocount.selectors';
 })
 export class AutocountFacade {
   activeContext$ = this.store.select(AutocountSelectors.getActiveContext);
+  activeContext = toSignal(this.activeContext$);
+
   activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
-  inReviewOnDrawing$ = this.store.select(AutocountSelectors.getInReviewOnDrawing);
+  activeContextRequiresCanvas$ = this.store.select(AutocountSelectors.getActiveContextRequiresCanvas);
   isAnyUncountedMatchSelected$ = this.store.select(AutocountSelectors.isAnyUncountedMatchSelected);
   isCountedUpdated$ = this.store.select(AutocountSelectors.isCountedUpdated);
   isTranslationLoaded$ = this.store.select(AutocountSelectors.isTranslationLoaded);
   matchSelections$ = this.store.select(AutocountSelectors.getMatchSelections);
+  pendingMissedSymbolsData$ = this.store.select(AutocountSelectors.getPendingMissedSymbolsData);
   remainingSelectionCount$ = this.store.select(AutocountSelectors.getRemainingSelectionCount);
   resultsToReviewOnDrawing$ = this.store.select(AutocountSelectors.getResultsToReviewOnDrawing);
   selectedSearch$ = this.store.select(AutocountSelectors.getSelectedSearch);
   selectedSearchId$ = this.store.select(AutocountSelectors.getSelectedSearchId);
   uncountedMatches$ = this.store.select(AutocountSelectors.getUncountedMatches);
+  pendingAIDetections$ = this.store.select(AutocountSelectors.getPendingAIDetections);
+  doneAIDetections$ = this.store.select(AutocountSelectors.getDoneAIDetections);
 
   drawResults$ = this.actions$.pipe(ofType(AutocountActions.drawResults));
   reviewOnDrawing$ = this.actions$.pipe(ofType(AutocountActions.reviewOnDrawing));
@@ -136,11 +146,63 @@ export class AutocountFacade {
     this.store.dispatch(AutocountActions.reviewOnDrawing());
   }
 
+  toggleAddingMissedSymbols() {
+    this.store.dispatch(AutocountActions.toggleAddingMissedSymbols());
+  }
+
+  pendingMissedSymbolsChanged(missedSymbols: PendingMissedSymbolsData['missedSymbols']) {
+    this.store.dispatch(AutocountActions.pendingMissedSymbolsChanged(missedSymbols));
+  }
+
+  commitPendingMissedSymbols() {
+    this.pendingMissedSymbolsData$.pipe(take(1)).subscribe((pendingMissedSymbolsData) => {
+      if (!pendingMissedSymbolsData?.missedSymbols.length) {
+        return;
+      }
+
+      const width = pendingMissedSymbolsData.symbolWidth;
+      const height = pendingMissedSymbolsData.symbolHeight;
+
+      const matchesToAdd: Match[] = pendingMissedSymbolsData.missedSymbols.map((symbol) => ({
+        className: `missed-symbol_${Guid.create().toString()}`,
+        centerX: symbol.x,
+        centerY: symbol.y,
+        confidence: 1,
+        counted: false,
+        hasSubMatch: false,
+        width,
+        height,
+        orientation: 0,
+        parentCenterX: 0,
+        parentCenterY: 0,
+        maxX: symbol.x + width / 2,
+        maxY: symbol.y + height / 2,
+        minX: symbol.x - width / 2,
+        minY: symbol.y - height / 2,
+        innerX: 0,
+        innerY: 0,
+        levelName: 'Missed Symbol',
+      }));
+
+      const addMatchesRequest: AddMatchesRequest = { matchesToAdd };
+
+      this.store.dispatch(AutocountActions.commitPendingMissedSymbols(pendingMissedSymbolsData, addMatchesRequest));
+    });
+  }
+
   drawResults(resultsToDraw: ResultsToDraw) {
     this.store.dispatch(AutocountActions.drawResults({ resultsToDraw }));
   }
 
   reviewSymbolsInGrid() {
     this.store.dispatch(AutocountActions.reviewSymbolsInGrid());
+  }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string) {
+    this.store.dispatch(AutocountActions.loadDoneAIDetectionsForEstimate(estimateId));
+  }
+
+  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
+    this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }
 }

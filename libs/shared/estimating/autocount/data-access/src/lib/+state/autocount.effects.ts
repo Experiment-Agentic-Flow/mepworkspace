@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AutocountContextType, RepeatSearchSource } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of } from 'rxjs';
-import { catchError, concatMap, map, take, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, of } from 'rxjs';
+import { catchError, concatMap, filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
@@ -13,11 +14,13 @@ import { AutocountFacade } from './autocount.facade';
 export class AutocountEffects {
   constructor(
     private actions$: Actions,
+    private autoCountFacade: AutocountFacade,
     private autocountService: AutocountService,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
-    private autoCountFacade: AutocountFacade
-  ) {}
+    private translocoService: TranslocoService
+  ) {
+    this.savePendingMissedSymbolsOnContextChange();
+  }
 
   loadSearches$ = createEffect(() =>
     this.actions$.pipe(
@@ -36,6 +39,14 @@ export class AutocountEffects {
           })
         );
       })
+    )
+  );
+
+  reloadSearches$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.reloadSearches),
+      withLatestFrom(this.autoCountFacade.activeDrawingUrl$),
+      concatMap(([_, drawingUrl]) => (drawingUrl ? of(AutocountActions.loadSearches(drawingUrl)) : EMPTY))
     )
   );
 
@@ -189,8 +200,7 @@ export class AutocountEffects {
               return AutocountActions.updateCountsSuccess({
                 searchResults: result.data,
               });
-            }
-            else{
+            } else {
               return AutocountActions.updateCountsFailure({ error: result.message });
             }
           }),
@@ -296,6 +306,134 @@ export class AutocountEffects {
           }),
           catchError((error) => {
             return of(AutocountActions.updateSubSearchFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  commitPendingMissedSymbols$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.commitPendingMissedSymbols),
+      concatMap((action) => {
+        return this.autocountService
+          .addMatchesToSearch(action.pendingMissedSymbols.searchId, action.addMatchesRequest)
+          .pipe(
+            map(() => {
+              this.toastService.success(
+                this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsSuccess', {
+                  symbolCount: action.addMatchesRequest.matchesToAdd.length,
+                  searchName: action.pendingMissedSymbols.searchName,
+                })
+              );
+
+              return AutocountActions.commitPendingMissedSymbolsSuccess();
+            }),
+            catchError((error) => {
+              this.toastService.error(
+                this.translocoService.translate('autoCount.action.commitPendingMissedSymbolsFailed')
+              );
+
+              return of(AutocountActions.commitPendingMissedSymbolsFailure({ error }));
+            })
+          );
+      })
+    )
+  );
+
+  commitPendingMissedSymbolsFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.commitPendingMissedSymbolsFailure),
+      map(() => {
+        return AutocountActions.reloadSearches();
+      })
+    )
+  );
+
+  private savePendingMissedSymbolsOnContextChange() {
+    this.autoCountFacade.activeContext$
+      .pipe(
+        takeUntilDestroyed(),
+        filter((context) => context.type !== AutocountContextType.AddingMissedSymbols)
+      )
+      .subscribe(() => {
+        this.autoCountFacade.commitPendingMissedSymbols();
+      });
+  }
+
+  runAIForSelectedDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.runAIForSelectedDrawings),
+      withLatestFrom(this.autoCountFacade.pendingAIDetections$, this.autoCountFacade.doneAIDetections$),
+      concatMap(([action, pendingAIDetection, doneAIDetections]) => {
+        const filteredDrawings: { drawingUrl: string; categories: string[] }[] = [];
+
+        action.drawingsUrl.forEach((drawingUrl) => {
+          const existPendingAIDetection = pendingAIDetection.find((x) => x.drawingUrl === drawingUrl);
+          const existDoneAIDetection = doneAIDetections.find((x) => x.drawingUrl === drawingUrl);
+
+          if (!existPendingAIDetection && !existDoneAIDetection) {
+            filteredDrawings.push({ drawingUrl, categories: action.categories });
+          } else {
+            let added = false;
+
+            if (existPendingAIDetection) {
+              const differentCategories = action.categories.filter(
+                (category) => !existPendingAIDetection.categories.includes(category)
+              );
+
+              if (differentCategories.length > 0) {
+                filteredDrawings.push({ drawingUrl, categories: differentCategories });
+                added = true;
+              }
+            }
+
+            if (!added && existDoneAIDetection) {
+              const differentCategories = action.categories.filter(
+                (category) => !existDoneAIDetection.categories.includes(category)
+              );
+
+              if (differentCategories.length > 0) {
+                filteredDrawings.push({ drawingUrl, categories: differentCategories });
+              }
+            }
+          }
+        });
+
+        if (filteredDrawings.length === 0) {
+          return of(AutocountActions.runAIForSelectedDrawingsSuccess({ drawings: [] }));
+        }
+
+        return this.autocountService.runAIForSelectedDrawings(action.estimateId, filteredDrawings).pipe(
+          map((result) => {
+            if (result.data) {
+              return AutocountActions.runAIForSelectedDrawingsSuccess({
+                drawings: filteredDrawings,
+              });
+            } else {
+              return AutocountActions.runAIForSelectedDrawingsFailure({ error: 'Failed to start AI for drawings' });
+            }
+          }),
+          catchError((error) => {
+            return of(AutocountActions.runAIForSelectedDrawingsFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  loadDoneAIDetectionsForEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AutocountActions.loadDoneAIDetectionsForEstimate),
+      concatMap((action) => {
+        return this.autocountService.loadDoneAIDetectionsForEstimate(action.estimateId).pipe(
+          map((result) => {
+            return AutocountActions.loadDoneAIDetectionsForEstimateSuccess({
+              drawings: result.data,
+            });
+          }),
+          catchError((error) => {
+            return of(AutocountActions.loadDoneAIDetectionsForEstimateFailure(error));
           })
         );
       })

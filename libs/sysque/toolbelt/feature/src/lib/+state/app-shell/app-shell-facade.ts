@@ -5,7 +5,6 @@
 import { Injectable } from '@angular/core';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Store } from '@ngrx/store';
-import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
 import { IAppShellFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import {
   CheckInvalidShortcuts,
@@ -33,6 +32,8 @@ import { selectShowAddFittingResultPanel } from '../curate-search/curate-search-
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
+import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
+import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 
 @Injectable({
   providedIn: 'root',
@@ -42,9 +43,12 @@ export class AppShellFacade implements IAppShellFacade {
     public store: Store,
     public localStorageService: LocalStorageService,
     public readonly receiveMessageHandler: ReceiveMessageHandler,
-    public backendService: BackendService
+    public backendService: BackendService,
+    private worksharingService: WorksharingService,
   ) {
-    this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorageService));
+    this.receiveMessageHandler.registerController(
+      new DockableReceiveController(this.localStorageService, this.worksharingService)
+    );
   }
 
   public dispatchShowSysquePopupAction(action: any): void {

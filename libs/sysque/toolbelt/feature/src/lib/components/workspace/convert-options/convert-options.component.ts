@@ -3,7 +3,6 @@
  */
 
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
-import { ConvertOptions } from '../../../models/convert-options-info';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
@@ -16,6 +15,7 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { ConvertOptionState } from '../../../models/convert-option-state';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -23,10 +23,9 @@ import { ConvertOptionState } from '../../../models/convert-option-state';
   styleUrls: ['./convert-options.component.scss'],
 })
 export class ConvertOptionsComponent implements OnInit {
-  @Input() data: ConvertOptions;
-  @Input() componentTitle: string = '';
   @Input() height: number;
   @Output() close = new EventEmitter();
+  public componentTitle = '';
   isRetain: boolean = false;
   isIgnore: boolean = false;
   alertType: string;
@@ -47,22 +46,29 @@ export class ConvertOptionsComponent implements OnInit {
     'Values of shared project parameters',
   ];
   warningMessage: string;
+
   constructor(
     public messageHandler: DotNetRequestMessageService,
     public localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    public service: BackendService
+    public service: BackendService,
+    private route: ActivatedRoute
   ) {
     this.convertSystemInfo = new ConvertSystemInfo();
     this.receiveMessageHandler.registerController(new PlaceCouplingReceiveController(localStorageService));
   }
+
   ngOnInit(): void {
+    this.route.data.subscribe(data => {
+      this.componentTitle = data.componentTitle;
+    });
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
     this.getButtonContent();
     this.dockedState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.systemName = this.dockedState?.selectedSystem ?? '';
     this.ValidateSelection();
     this.showAlert();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    
   }
 
   ngOnDestroy(): void {
@@ -139,14 +145,7 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   getButtonContent(): void {
-    if (this.componentTitle === GlobalConstants.ConvertSystem) {
-      this.btnContent = GlobalConstants.Convert;
-      this.componentTitle = GlobalConstants.ConvertSystem;
-    } else {
-      this.btnContent = GlobalConstants.Place;
-      this.componentTitle = GlobalConstants.PlaceCouplings;
-    }
-    this.localStorageService.updateStorage(GlobalConstants.CONVERT_OPTION_TITLE, this.componentTitle);
+    this.btnContent = this.componentTitle === GlobalConstants.ConvertSystem ? GlobalConstants.Convert :  GlobalConstants.Place;
   }
 
   showSysQuseAlert() {

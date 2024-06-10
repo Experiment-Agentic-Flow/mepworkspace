@@ -1,18 +1,18 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { CopyItemsDialogComponent } from './copy-items-dialog.component';
-import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { EMPTY, Subject, of } from 'rxjs';
 import { BomLineResponse, BomModel } from '@hcworkspace/sxui/procurement-projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { AllBomsGridComponent } from '../all-boms-grid/all-boms-grid.component';
-import { AddNewBomComponent } from '../add-new-bom/add-new-bom.component';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { DxPopupModule } from 'devextreme-angular';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { AddNewBomComponent } from '../add-new-bom/add-new-bom.component';
+import { AllBomsGridComponent } from '../all-boms-grid/all-boms-grid.component';
+import { CopyItemsDialogComponent } from './copy-items-dialog.component';
 
 describe('CopyItemsDialogComponent', () => {
   let component: CopyItemsDialogComponent;
@@ -21,7 +21,7 @@ describe('CopyItemsDialogComponent', () => {
   let selectedBoms: BomModel[];
   let selectedBomLines: BomLineResponse[];
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const projectsFacadeStub = MockService(SxuiProjectsFacade, {
       selectedBoms$: EMPTY,
       selectedBomLines$: EMPTY,
@@ -70,7 +70,7 @@ describe('CopyItemsDialogComponent', () => {
       } as BomLineResponse,
     ];
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -81,7 +81,7 @@ describe('CopyItemsDialogComponent', () => {
         }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes([]),
-        DxPopupModule
+        DxPopupModule,
       ],
       declarations: [
         CopyItemsDialogComponent,
@@ -99,7 +99,7 @@ describe('CopyItemsDialogComponent', () => {
     component = fixture.componentInstance;
     router = TestBed.inject(Router);
     fixture.detectChanges();
-  }));
+  });
 
   const mockTranslateObject = (translationKey, translationValue) => {
     const transloco = TestBed.inject(TranslocoService);
@@ -231,8 +231,8 @@ describe('CopyItemsDialogComponent', () => {
     it('should display an success toast message when the bomLines were copied to only one bom', () => {
       let translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translateObject' as any)
-       .withArgs('procurementProjects.copyItemsDialog.successMessageBom', { bomName: 'name1' } as any)
-       .and.returnValue('The bom lines were copied to bom');
+        .withArgs('procurementProjects.copyItemsDialog.successMessageBom', { bomName: 'name1' } as any)
+        .and.returnValue('The bom lines were copied to bom');
       selectedBoms = selectedBoms.filter((bom) => bom.name !== 'name2');
 
       projectsFacade.selectedBoms$ = of(selectedBoms);

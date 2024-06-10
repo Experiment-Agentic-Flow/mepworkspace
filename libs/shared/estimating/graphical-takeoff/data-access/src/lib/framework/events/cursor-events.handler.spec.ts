@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { FabricObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock.spec';
 import CursorEventsHandler from './cursor-events.handler';
 import { CursorEventsProcessor } from './cursor-events.processor';
-import { MockService } from 'ng-mocks';
 
 describe('CursorEventsHandler', () => {
   let handler: CursorEventsHandler;
@@ -63,7 +64,10 @@ describe('CursorEventsHandler', () => {
 
       callback(fabricEvent);
 
-      expect(processor.onMouseDown).toHaveBeenCalledWith(fabricEvent.e as MouseEvent, fabricEvent.target);
+      expect(processor.onMouseDown).toHaveBeenCalledWith(
+        fabricEvent.e as MouseEvent,
+        fabricEvent.target as FabricObject
+      );
     });
 
     it('should bind mouse:up', () => {

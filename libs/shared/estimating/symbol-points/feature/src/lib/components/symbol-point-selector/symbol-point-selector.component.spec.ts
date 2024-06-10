@@ -45,13 +45,12 @@ describe('SymbolPointSelectorComponent', () => {
     ];
 
     symbolPointsFacade = MockService(SymbolPointsFacade, {
-      selectedSymbolPoints$: of(mockSymbolPoints),
+      allSelectedSymbolPoints$: of(mockSymbolPoints),
       activeContext: signal<SymbolPointContext>({ type: SymbolPointContextType.none }),
     });
 
     stateService = MockService(StateService, {
-      region$: of('US' as Region),
-      enableCustomSymbolPointsFeature$: of(true),
+      region$: of('US' as Region)
     });
 
     TestBed.configureTestingModule({
@@ -184,7 +183,7 @@ describe('SymbolPointSelectorComponent', () => {
         symbolPointId: 'symbolPoint_Id2',
       } as Annotation;
 
-      symbolPointsFacade.selectedSymbolPoints$ = of([
+      symbolPointsFacade.allSelectedSymbolPoints$ = of([
         { id: 'symbolPoint_Id1', name: 'symbolPoint_name1' } as SymbolPoint,
         { id: 'symbolPoint_Id2', name: 'symbolPoint_name2' } as SymbolPoint,
         { id: 'symbolPoint_Id3', name: 'symbolPoint_name3' } as SymbolPoint,
@@ -219,7 +218,7 @@ describe('SymbolPointSelectorComponent', () => {
         symbolPointId: 'symbolPoint_Id2',
       } as Annotation;
 
-      symbolPointsFacade.selectedSymbolPoints$ = of([
+      symbolPointsFacade.allSelectedSymbolPoints$ = of([
         { id: 'symbolPoint_Id1', name: 'symbolPoint_name1' } as SymbolPoint,
         { id: 'symbolPoint_Id2', name: 'symbolPoint_name2' } as SymbolPoint,
         { id: 'symbolPoint_Id3', name: 'symbolPoint_name3' } as SymbolPoint,

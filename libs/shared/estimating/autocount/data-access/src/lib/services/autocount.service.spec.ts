@@ -1,7 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
+  AIDetectionStatus,
   Count,
+  Match,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -12,7 +14,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { cold } from 'jasmine-marbles';
-import { AutocountService } from './autocount.service';
+import { AddMatchesRequest, AutocountService } from './autocount.service';
 
 describe('AutocountService', () => {
   let autocountService: AutocountService;
@@ -287,6 +289,86 @@ describe('AutocountService', () => {
         styleId: subSearchModel.styleId,
       });
       expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
+      req.flush({ data: true });
+    });
+  });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should run AI for selected drawings', (done) => {
+      const estimateId = 'estimateId';
+      const drawings = [
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2'],
+        },
+        {
+          drawingUrl: 'drawingUrl2',
+          categories: ['category3', 'category4'],
+        },
+      ];
+
+      autocountService.runAIForSelectedDrawings(estimateId, drawings).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/start`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        estimateId,
+        drawings,
+      });
+      req.flush({ data: true });
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should load done AI detections for an estimate', (done) => {
+      const estimateId = 'estimateId';
+      const doneAIDetections: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawingUrl1',
+          categories: ['category1', 'category2'],
+        },
+      ];
+
+      autocountService.loadDoneAIDetectionsForEstimate(estimateId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toEqual(doneAIDetections);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
+
+      expect(req.request.method).toBe('GET');
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/ai/status/${estimateId}`);
+      req.flush({ data: doneAIDetections });
+    });
+  });
+
+  describe('addMatchesToSearch', () => {
+    it('should add matches to search', (done) => {
+      const searchId = 'searchId';
+      const addMatchesRequest = {
+        matchesToAdd: [
+          { confidence: 0.99, counted: true },
+          { confidence: 0.98, counted: true },
+        ] as Match[],
+      } as AddMatchesRequest;
+
+      autocountService.addMatchesToSearch(searchId, addMatchesRequest).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/matches`);
+
+      expect(req.request.method).toBe('POST');
+      expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/matches`);
+      expect(req.request.body).toEqual(addMatchesRequest);
       req.flush({ data: true });
     });
   });

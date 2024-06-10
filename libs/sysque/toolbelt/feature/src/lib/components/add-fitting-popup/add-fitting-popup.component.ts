@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { Observable, Subscription } from 'rxjs';
 import {
   ADD_FITTING_POPUP_FACADE_TOKEN,
@@ -14,8 +14,8 @@ import {
   templateUrl: './add-fitting-popup.component.html',
 })
 export class AddFittingPopupComponent implements OnInit, OnDestroy {
-  @Input() componentTitle: string;
   @Output() close = new EventEmitter();
+  public componentTitle = '';
   isManageMode$: Observable<boolean>;
   id: string = '';
   addFittingMode = true;
@@ -25,6 +25,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   constructor(@Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade) {}
 
   ngOnInit(): void {
+    this.componentTitle = "Add Fittings";
     this.facade.InitializeSystemInfo();
 
     this.isManageMode$ = this.facade.selectManageMode();

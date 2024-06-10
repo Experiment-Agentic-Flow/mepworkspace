@@ -15,21 +15,14 @@ import { ShiftSegmentReturnCodes } from '../../../../../../shared/ui/src/lib/enu
 import { GlobalConstants } from '../../constants/global-constants';
 import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
 import { RotateElementDirection } from '../../models/rotate-element-direction';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 
 @Injectable({ providedIn: 'root' })
 export class ToolbeltFacade implements IToolbeltFacade {
   constructor(
-    private readonly receiveMessageHandler: ReceiveMessageHandler,
     public store: Store,
     public backendService: BackendService,
     private localStorageService: LocalStorageService
-  ) {
-    this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService)
-    );
-  }
+  ) {}
 
   updateLocalStorage(key: string, value: any) {
     this.localStorageService.updateStorage(key, value);
@@ -60,7 +53,10 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   public rotateElement(rotateValue: number, rotateDirection: RotateElementDirection): RotateElementReturnCodes {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.RotateElement, [rotateValue, rotateDirection]);
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.RotateElement, [
+      rotateValue,
+      rotateDirection,
+    ]);
   }
 
   public shiftElement(shiftDirection: ShiftElementDirections): ShiftSegmentReturnCodes {
@@ -79,7 +75,9 @@ export class ToolbeltFacade implements IToolbeltFacade {
   }
 
   public showNonStandard(isShowNonStandard: boolean): Observable<boolean> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.ShowNonStandardCall, [isShowNonStandard]);
+    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.ShowNonStandardCall, [
+      isShowNonStandard,
+    ]);
     return of(result);
   }
 }

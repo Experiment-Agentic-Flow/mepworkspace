@@ -1,0 +1,229 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DeleteSystemCategoryComponent } from './delete-system-category.component';
+import { FormsModule } from '@angular/forms';
+import { DeleteSystemCategory } from '../models/delete-system-category';
+import { DxButtonModule, DxPopupModule } from 'devextreme-angular';
+import { of } from 'rxjs';
+import {
+  IDeleteSystemCategoryFacade,
+  DELETE_SYSTEM_CATEGORY_FACADE_TOKEN,
+} from '../../../../data-access/src/lib/domain/facades-models/delete-system-category-facade-interface';
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../constants/global-constants';
+import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
+import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
+import { ActivatedRoute } from '@angular/router';
+
+describe('DeleteSystemCategoryComponent', () => {
+  let component: DeleteSystemCategoryComponent;
+  let fixture: ComponentFixture<DeleteSystemCategoryComponent>;
+  let facade: IDeleteSystemCategoryFacade;
+  let mockActivatedRoute;
+  const localStorage = <LocalStorageService>{};
+  const msgSystemName = 'system name';
+  facade = {} as IDeleteSystemCategoryFacade;
+  facade.getSystemState = jest.fn().mockReturnValue('test');
+  facade.updateSystemInfo = jest.fn();
+  facade.closeWindow = jest.fn().mockReturnValue(of(true));
+  facade.deleteSystem = jest.fn().mockReturnValue(of('test'));
+  facade.deleteCategory = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
+  facade.windowResize = jest.fn();
+
+  beforeEach(async () => {
+    localStorage.getStorage = jest.fn().mockReturnValue('test');
+    mockActivatedRoute = {
+      data: of({ isSystemOperation: true }),
+    };
+
+    await TestBed.configureTestingModule({
+      declarations: [DeleteSystemCategoryComponent],
+      imports: [FormsModule, DxPopupModule, DxButtonModule],
+      providers: [
+        {
+          provide: LocalStorageService,
+          useValue: localStorage,
+        },
+        { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useValue: facade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DeleteSystemCategoryComponent);
+    component = fixture.componentInstance;
+    component.componentTitle = 'Remove System';
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = msgSystemName;
+    component.data = data;
+    fixture.detectChanges();
+  });
+
+  it('should set componentTitle to DELETE_CATEGORY_NAME_DIALOG when isSystemOperation is false', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: false });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.DELETE_CATEGORY_NAME_DIALOG);
+  });
+
+  it('should set componentTitle to DELETE_SYSTEM_NAME_DIALOG when isSystemOperation is true', () => {
+    mockActivatedRoute.data = of({ isSystemOperation: true });
+    component.ngOnInit();
+    expect(component.componentTitle).toEqual(GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
+  });
+
+  it('should get systemState from localStorage on ngOnInit', () => {
+    component.componentTitle = GlobalConstants.CreateSystem;
+    jest.spyOn(localStorage, 'getStorage').mockReturnValue('test');
+
+    component.ngOnInit();
+
+    expect(component.systemState).toEqual('test');
+  });
+
+  it('should close the window and emit close event when closeWindow is called', () => {
+    // Arrange
+    jest.spyOn(facade, 'closeWindow').mockReturnValue();
+    jest.spyOn(component.close, 'emit');
+
+    // Act
+    component.closeWindow();
+
+    // Assert
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should show alert message and resize window', (done) => {
+    const testAlertMessage = 'Test alert message';
+    component.showAlertMessage(testAlertMessage);
+
+    expect(component.showClose).toEqual(false);
+    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.alertName).toEqual('Failure');
+    expect(component.alertMessage).toEqual(testAlertMessage);
+    expect(component.contentHeight).toEqual(140);
+    expect(component.showOrNotShow).toEqual(true);
+    expect(facade.windowResize).toHaveBeenCalledWith(component.alertHeight);
+
+    setTimeout(() => {
+      expect(component.showOrNotShow).toEqual(false);
+      expect(component.contentHeight).toEqual(70);
+      expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
+      done();
+    }, 3000);
+  });
+
+  it('should dismiss alert and resize window', () => {
+    component.onDismissClick();
+
+    expect(component.contentHeight).toEqual(70);
+    expect(facade.windowResize).toHaveBeenCalledWith(component.nonAlertHeight);
+  });
+
+  it('should call deleteSystemCategoryFacade.deleteSystem, updateSystemInfo, and closeWindow when window is System and result is not null', () => {
+    // Arrange
+    component.windowType = GlobalConstants.System;
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = 'systemName';
+    component.data = data;
+    jest.spyOn(facade, 'deleteSystem');
+    jest.spyOn(facade, 'updateSystemInfo');
+    jest.spyOn(component, 'closeWindow');
+
+    // Act
+    component.deleteSystemCategory();
+
+    // Assert
+    expect(facade.deleteSystem).toHaveBeenCalledWith(
+      GlobalConstants.DeleteSystemRequestName,
+      component.data.msgSystemCategorymName
+    );
+    expect(facade.updateSystemInfo).toHaveBeenCalledWith(component.data.msgSystemCategorymName);
+    expect(component.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should not call deleteSystemFacade.updateSystemInfo or closeWindow when window is System and result is not null', () => {
+    // Arrange
+    component.windowType = GlobalConstants.System;
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = 'systemName';
+    component.data = data;
+    const updateSys = jest.spyOn(facade, 'updateSystemInfo');
+    const close = jest.spyOn(component, 'closeWindow');
+
+    // Act
+    component.deleteSystemCategory();
+
+    // Assert
+    expect(facade.deleteSystem).toHaveBeenCalledWith(
+      GlobalConstants.DeleteSystemRequestName,
+      component.data.msgSystemCategorymName
+    );
+    expect(updateSys).toHaveBeenCalled();
+    expect(close).toHaveBeenCalled();
+  });
+
+  it('should call deleteSystemCategoryFacade.deleteCategory with result Success', () => {
+    //Arrange
+    component.windowType = GlobalConstants.Category;
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = 'categoryName';
+    component.data = data;
+    component.systemName = 'systemName';
+    jest.spyOn(component, 'deleteCategory');
+    jest.spyOn(component, 'closeWindow');
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.Success);
+    jest.spyOn(facade, 'updateSystemInfo');
+
+    //Act
+    component.deleteSystemCategory();
+
+    //Assert
+    expect(facade.updateSystemInfo).toHaveBeenCalledWith(data.msgSystemCategorymName);
+    expect(component.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should call deleteSystemCategoryFacade.deleteSystem with result CustomContent', () => {
+    //Arrange
+    component.windowType = GlobalConstants.Category;
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = 'categoryName';
+    component.data = data;
+    component.systemName = 'systemName';
+    jest.spyOn(component, 'deleteCategory');
+    jest.spyOn(component, 'showAlertMessage');
+    jest.spyOn(facade, 'windowResize');
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.CustomContent);
+
+    //Act
+    component.deleteSystemCategory();
+
+    //Assert
+    expect(component.showAlertMessage).toHaveBeenCalledWith(
+      GlobalConstants.CustomContentDelete +
+        data.msgSystemCategorymName +
+        '... ' +
+        GlobalConstants.CustomContentTabRequired
+    );
+  });
+
+  it('should call deleteSystemCategoryFacade.deleteSystem with result Error', () => {
+    //Arrange
+    component.windowType = GlobalConstants.Category;
+    const data = new DeleteSystemCategory();
+    data.msgSystemCategorymName = 'categoryName';
+    component.data = data;
+    component.systemName = 'systemName';
+    jest.spyOn(component, 'deleteCategory');
+    jest.spyOn(component, 'showAlertMessage');
+    jest.spyOn(facade, 'windowResize');
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.Error);
+
+    //Act
+    component.deleteSystemCategory();
+
+    //Assert
+    expect(component.showAlertMessage).toHaveBeenCalledWith(GlobalConstants.ErrorCategoryOptions);
+  });
+});

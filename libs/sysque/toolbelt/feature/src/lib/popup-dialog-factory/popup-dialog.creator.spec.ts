@@ -8,12 +8,12 @@ import { AboutDialogComponent } from '../components/workspace/about-dialog/about
 import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-system-category.component';
+import { DeleteSystemCategoryComponent } from '../delete-system-category/delete-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
 import {
   AboutDialogCreator,
   CreateSystemCategoryDialogCreator,
-  RemoveSystemCategoryDialogCreator,
+  DeleteSystemCategoryDialogCreator,
   RenameSystemCategoryDialogCreator,
   ImportScheduleDialogCreator,
   PopupDialogCreator,
@@ -23,19 +23,15 @@ import {
   ApplyEquipmentIdDialogCreator,
   ElectricalSettingsDialogCreator,
   AnnotationSettingsDialogCreator,
-  SpecificationSettingsDialogCreator,
   CableTrayFamilyInformationDialogCreator,
   ConduitFamilyInformationDialogCreator,
-  AddNewProjectDialogCreator,
-  ProjectDataDialogCreator
-,
+  ProjectDataDialogCreator,
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
-  JunctionBoxFamilyInformationDialogCreator} from './popup-dialog.creator';
+  JunctionBoxFamilyInformationDialogCreator,
+} from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
-import { CircuitParameterContainerComponent } from '../components/circuit-parameter-container/circuit-parameter-container.component';
-import { AddNewSpecificationComponent } from '../components/add-new-specification/add-new-specification.component';
 import { ProjectDataComponent } from '../components/add-family-information/project-data/project-data-component';
 import { ImportSystemsComponent } from '../components/import-systems/import-systems.component';
 import { CableTrayFamilyInformation } from '../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
@@ -48,7 +44,7 @@ describe('PopupDialogCreator', () => {
   let sysquePopupConfig: SysquePopupConfig;
   let createSystemDialogCreator: PopupDialogCreator;
   let renameSystemDialogCreator: PopupDialogCreator;
-  let removeSystemDialogCreator: PopupDialogCreator;
+  let deleteSystemCategoryDialogCreator: PopupDialogCreator;
   let configurationLocationDialogCreator: PopupDialogCreator;
   let panelDataDialogCreator: PopupDialogCreator;
   let applyConduitIdDialogCreator: PopupDialogCreator;
@@ -58,13 +54,11 @@ describe('PopupDialogCreator', () => {
   let addFittingsDialogCreator: PopupDialogCreator;
   let electricalSettingsDialogCreator: PopupDialogCreator;
   let annotationSettingsDialogCreator: PopupDialogCreator;
-  let specificationSettingsDialogCreator: PopupDialogCreator;
   let cableTrayFamilyInformationDialogCreator: CableTrayFamilyInformationDialogCreator;
   let conduitFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
   let junctionBoxFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
-  let addNewProjectDialogCreator: AddNewProjectDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
-  let importSystemsDialogCreator: ImportSystemsDialogCreator
+  let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
 
   beforeEach(() => {
@@ -72,7 +66,7 @@ describe('PopupDialogCreator', () => {
     importScheduleDialogCreator = new ImportScheduleDialogCreator();
     createSystemDialogCreator = new CreateSystemCategoryDialogCreator();
     renameSystemDialogCreator = new RenameSystemCategoryDialogCreator();
-    removeSystemDialogCreator = new RemoveSystemCategoryDialogCreator();
+    deleteSystemCategoryDialogCreator = new DeleteSystemCategoryDialogCreator();
     configurationLocationDialogCreator = new ConfigurationLocationDialogCreator();
     panelDataDialogCreator = new PanelDataDialogCreator();
     applyConduitIdDialogCreator = new ApplyConduitIdDialogCreator();
@@ -83,11 +77,9 @@ describe('PopupDialogCreator', () => {
     sysquePopupConfig = {} as SysquePopupConfig;
     electricalSettingsDialogCreator = new ElectricalSettingsDialogCreator();
     annotationSettingsDialogCreator = new AnnotationSettingsDialogCreator();
-    specificationSettingsDialogCreator = new SpecificationSettingsDialogCreator();
     cableTrayFamilyInformationDialogCreator = new CableTrayFamilyInformationDialogCreator();
     conduitFamilyInformationDialogCreator = new ConduitFamilyInformationDialogCreator();
-    junctionBoxFamilyInformationDialogCreator = new JunctionBoxFamilyInformationDialogCreator();  
-    addNewProjectDialogCreator = new AddNewProjectDialogCreator();
+    junctionBoxFamilyInformationDialogCreator = new JunctionBoxFamilyInformationDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
@@ -118,9 +110,14 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
-  it('should create an instance of RemoveSystemDialog', () => {
-    removeSystemDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
+  it('should create an instance of DeleteSystemCategoryDialog', () => {
+    deleteSystemCategoryDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(DeleteSystemCategoryComponent);
+  });
+
+  it('should create an instance of DuplicateSystemDialog', () => {
+    duplicateSystemDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of DuplicateSystemDialog', () => {
@@ -168,11 +165,6 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.component).toEqual(AnnotationSettingsComponent);
   });
 
-  it('should create an instance of Specification Settings Dialog', () => {
-    specificationSettingsDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(CircuitParameterContainerComponent);
-  });
-
   it('should create an instance of Cable Tray Family Information Dialog', () => {
     cableTrayFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(CableTrayFamilyInformation);
@@ -186,12 +178,6 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of Junction Box Family Information Dialog', () => {
     junctionBoxFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(JunctionBoxFamilyInformation);
-  });
-
-  it('should create an instance of Add New Specification Dialog', () => {
-    addNewProjectDialogCreator.createDialog(sysquePopupConfig);
-
-    expect(sysquePopupConfig.component).toEqual(AddNewSpecificationComponent);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {
