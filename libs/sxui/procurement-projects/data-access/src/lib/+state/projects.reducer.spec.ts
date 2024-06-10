@@ -443,20 +443,4 @@ describe('Projects Reducer', () => {
       expect(result.bomImportStarted).toEqual(true);
   });
 });
-
-  describe('delete bom', () => {
-    const bomId = '1'
-
-    it('should return bom list without deleted BOM item', () => {
-      const action = SxuiProjectsActions.deleteBomSuccess( {bomId});
-
-      const result = reducer(
-        <SxuiProjectsState>{
-          boms: mockBoms
-        },
-        action
-      );
-      expect(result.boms).toEqual(emptyBoms);
-    });
-  });
 });

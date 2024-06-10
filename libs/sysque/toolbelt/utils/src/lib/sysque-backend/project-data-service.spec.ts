@@ -5,7 +5,14 @@
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { ProjectDataService } from './project-data-service';
-import { ParamSize, Parameters } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import {
+  ParamSize,
+  Parameters,
+} from '../../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
+import { ProjectParameterDataItems } from '../../../../feature/src/lib/models/add-project-parameter-items';
+import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
+import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 const paramList: Parameters = {
   parameters: [
@@ -20,7 +27,7 @@ const paramList: Parameters = {
       isShared: 'isShared',
       lstSizes: [],
       isPushOption: true,
-      index: 0
+      index: 0,
     },
   ],
 };
@@ -121,5 +128,108 @@ describe('ProjectDataService', () => {
     projectServiceMock.onCloseWindow();
 
     expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
+  });
+
+  it('should get definition group parameters', () => {
+    const expectedResult: ProjectDataParamInfo[] = [
+      {
+        paramKey: 'Parameter 1',
+        paramValue: 'Type 1',
+      },
+      {
+        paramKey: 'Parameter 2',
+        paramValue: 'Type 2',
+      },
+    ];
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
+
+    projectServiceMock.getDefinitionGroupParameters().subscribe((data) => {
+      expect(data).toEqual(expectedResult);
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
+        GlobalConstants.GetDefinitionGroupParameters
+      );
+    });
+  });
+
+  it('should get built-in group parameters', () => {
+    const expectedResult: ProjectDataParamInfo[] = [
+      {
+        paramKey: 'Parameter 1',
+        paramValue: 'Type 1',
+      },
+      {
+        paramKey: 'Parameter 2',
+        paramValue: 'Type 2',
+      },
+    ];
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
+
+    projectServiceMock.getBuiltInGroupParameters().subscribe((data) => {
+      expect(data).toEqual(expectedResult);
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
+        GlobalConstants.GetBuiltInGroupParameters
+      );
+    });
+  });
+
+  it('should initialize add project parameters from JSON', () => {
+    const mockProjectParametersData: ProjectParameterDataItems = {
+      projectParameterDataItems: {
+        discipline: ['Common', 'Infrastructure'],
+        common: ['Text', 'Integer'],
+        structural: ['Force', 'Linear Force'],
+        hvac: ['Density', 'Friction'],
+        energy: ['Energy', 'Thermal Conductivity'],
+        electrical: ['Current', 'Electrical Potential'],
+        piping: ['Density', 'Flow', 'Friction', 'Pressure', 'Temperature'],
+        infrastructure: ['Stationing'],
+      },
+    };
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockProjectParametersData);
+
+    projectServiceMock.initializeAddProjectParametersFromJson().subscribe((data) => {
+      expect(data).toEqual(mockProjectParametersData);
+    });
+  });
+
+  it('should get parameter categories', () => {
+    const currentCategory = 'category';
+    const expectedResult: ParamCategory[] = [
+      {
+        isChecked: false,
+        name: 'Category 1',
+      },
+      {
+        isChecked: false,
+        name: 'Category 2',
+      },
+    ];
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
+
+    projectServiceMock.getParamCategory(currentCategory).subscribe((data) => {
+      expect(data).toEqual(expectedResult);
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.GetParamCategories, [
+        currentCategory,
+      ]);
+    });
+  });
+
+  it('should add a new project parameter', () => {
+    const projectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: '',
+      categorySet: '',
+      parameterCategory: '',
+      parameterGroup: '',
+      grouping: '',
+      isShared: false,
+    };
+
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
+
+    projectServiceMock.addProjectParameter(projectParameterInfo);
+
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.AddProjectParameter, [
+      projectParameterInfo,
+    ]);
   });
 });

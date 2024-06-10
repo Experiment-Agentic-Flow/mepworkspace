@@ -1,0 +1,43 @@
+import { Injectable } from '@angular/core';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountFacade } from '../+state/autocount.facade';
+
+/**
+ * `AutocountApiService`
+ * Implements the AutocountApi interface that provides access to drawings related state and operations
+ *
+ * IMPORTANT: This class is responsible for satisfying the AutocountApi. It is not intended to be used directly.
+ * Consumers should instead inject the AutocountApi abstract type
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class AutocountApiService implements AutocountApi {
+  readonly activeContext$ = this.autocountFacade.activeContext$;
+
+  readonly activeContext = this.autocountFacade.activeContext;
+
+  readonly doneAIDetections$ = this.autocountFacade.doneAIDetections$;
+
+  readonly pendingAIDetections$ = this.autocountFacade.pendingAIDetections$;
+
+  readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
+
+  constructor(private autocountFacade: AutocountFacade) {}
+
+  toggleAddingMissedSymbols() {
+    this.autocountFacade.toggleAddingMissedSymbols();
+  }
+
+  pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
+    this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
+  }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string): void {
+    this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
+  }
+
+  runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
+    this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
+  }
+}

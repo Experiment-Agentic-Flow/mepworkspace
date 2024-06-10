@@ -1,8 +1,9 @@
 import {
-  AutocountContextType,
+  AIDetectionStatus,
   Count,
   MatchSelection,
   PatternSearchArea,
+  PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -14,6 +15,7 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
+import { AddMatchesRequest } from '../services/autocount.service';
 
 export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
 export const closeContext = createAction('[Autocount] Close Context');
@@ -40,6 +42,8 @@ export const loadSearchesSuccess = createAction(
   (payload: { drawingUrl: string; searchResults: SearchResult[] }) => payload
 );
 export const loadSearchesFailure = createAction('[Autocount] Load Searches Failure', props<{ error: any }>());
+
+export const reloadSearches = createAction('[Autocount] Reload Searches');
 
 export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
   template,
@@ -192,9 +196,61 @@ export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch
 
 export const reviewOnDrawing = createAction('[AutoCount] Review On Drawing');
 
+export const toggleAddingMissedSymbols = createAction('[AutoCount] Toggle Adding Missed Symbols');
+
+export const pendingMissedSymbolsChanged = createAction(
+  '[AutoCount] Missed Symbols Changed',
+  (missedSymbols: PendingMissedSymbolsData['missedSymbols']) => ({ missedSymbols })
+);
+
+export const commitPendingMissedSymbols = createAction(
+  '[AutoCount] Commit Pending Missed Symbols',
+  (pendingMissedSymbols: PendingMissedSymbolsData, addMatchesRequest: AddMatchesRequest) => ({
+    pendingMissedSymbols,
+    addMatchesRequest,
+  })
+);
+
+export const commitPendingMissedSymbolsSuccess = createAction('[AutoCount] Commit Pending Missed Symbols Success');
+
+export const commitPendingMissedSymbolsFailure = createAction(
+  '[AutoCount] Commit Pending Missed Symbols Failure',
+  (error: any) => ({ error })
+);
+
 export const drawResults = createAction(
   '[AutoCount] Draw Results',
   (payload: { resultsToDraw: ResultsToDraw }) => payload
 );
 
 export const reviewSymbolsInGrid = createAction('[AutoCount] Review Symbols In Grid');
+
+export const runAIForSelectedDrawings = createAction(
+  '[AutoCount] Run AI For Selected Drawings',
+  (payload: { estimateId: string; drawingsUrl: string[]; categories: string[] }) => payload
+);
+
+export const runAIForSelectedDrawingsSuccess = createAction(
+  '[AutoCount] Run AI For Selected Drawings Success',
+  (payload: { drawings: AIDetectionStatus[] }) => payload
+);
+
+export const runAIForSelectedDrawingsFailure = createAction(
+  '[AutoCount] Run AI For Selected Drawings Failure',
+  (payload: { error: any }) => payload
+);
+
+export const loadDoneAIDetectionsForEstimate = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate',
+  (estimateId: string) => ({ estimateId })
+);
+
+export const loadDoneAIDetectionsForEstimateSuccess = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate Success',
+  (payload: { drawings: AIDetectionStatus[] }) => payload
+);
+
+export const loadDoneAIDetectionsForEstimateFailure = createAction(
+  '[AutoCount] Load Done AI Detections For Estimate Failure',
+  (payload: { error: any }) => payload
+);

@@ -29,6 +29,7 @@ import { Store } from '@ngrx/store';
 import {
   ChangeFamilyInformationDialogDimensions,
   SaveFamilyInformationInXml,
+  SaveJunctionBoxFamilyInformationInXml,
   SendClosePopupAction,
 } from './add-family-information-actions';
 import { Observable } from 'rxjs';
@@ -37,10 +38,30 @@ import { AddFamilyInformationState } from './add-family-information-reducer';
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
+import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
+import { FamilyInformationReceiveController } from '../../receive-controllers/family-information-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
-  constructor(private localStorageService: LocalStorageService, private store: Store<AddFamilyInformationState>) {}
+  constructor(
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private localStorageService: LocalStorageService,
+    private store: Store<AddFamilyInformationState>,
+    private familyInformationService: FamilyInformationService
+  ) {}
+
+  public getEditFamilyInformationItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
+  }
+
+  public registerControllers(): void {
+    this.receiveMessageHandler.registerController(
+      new FamilyInformationReceiveController(this.familyInformationService)
+    );
+  }
 
   public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
     return convertCableTrayStringToSysqueSizeRangeVM(data);
@@ -66,6 +87,36 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return this.localStorageService.getStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE) as FamilyInformationItem;
   }
 
+  public updateItem(item: IFamilyInformationItem): void {
+    let state = this.localStorageService.getStorage(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    ) as SysqueElectricalState;
+
+    // Define the predicate function based on the item.isFromEdit flag
+    let predicate = item.isFromEdit
+      ? (element: Item) => element.id === item.id && element.name === item.name
+      : (element: Item) => element.id === item.id;
+
+    let index = state.fittingList.findIndex(predicate);
+
+    // If the item is not found, exit the function
+    if (index === -1) {
+      return;
+    }
+
+    if (item.isFromEdit) {
+      state.fittingList[index] = item;
+    } else {
+      state.fittingList.splice(index + 1, 0, item);
+    }
+
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+  }
+
+  public getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes> {
+    return this.familyInformationService.junctionBoxFamilyInformationSaveResult$;
+  }
+
   public getCableTrayConnectors(): connectorDescription[] {
     return getCableTrayConnectors();
   }
@@ -81,6 +132,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
     this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
     return this.store.select(selectSaveResponse);
+  }
+
+  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void {
+    this.store.dispatch(SaveJunctionBoxFamilyInformationInXml({ item: item }));
   }
 
   public windowResize(height: number): void {

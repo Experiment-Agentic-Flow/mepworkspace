@@ -21,6 +21,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { OrdersFacade } from './orders.facade';
 import { OrderService } from '../services/order.service';
+import { ContentProcurementSignalrReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { StateService } from '../application-services/state.service';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
@@ -195,6 +196,7 @@ describe('OrdersEffects', () => {
         { provide: SyncOrderService, useFactory: () => syncOrderServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: ContentProcurementSignalrReceiverService, useFactory: () => MockService(ContentProcurementSignalrReceiverService)},
         { provide: OrdersFacade, useFactory: () => ordersFacade },
         provideMockActions(() => actions$),
       ],
@@ -376,13 +378,15 @@ describe('OrdersEffects', () => {
   describe('deleteOrder$', () => {
     it('should return an action when delete order got success', () => {
       const orderService = TestBed.inject(OrderService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
       const response = {
         status: 204,
         statusText: 'No Content',
         ok: true,
         type: HttpEventType.Response
       } as HttpResponse<Object>;
-
+      signalRService.signalRConnected$ = of(true);
+      
       spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(response));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];
@@ -399,12 +403,14 @@ describe('OrdersEffects', () => {
 
     it('should return an action when delete order got failed', () => {
       const orderService = TestBed.inject(OrderService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
       const response = {
         status: 401,
         statusText: 'Unauthorized',
         ok: false,
         type: HttpEventType.Response
       } as HttpResponse<Object>;
+      signalRService.signalRConnected$ = of(true);
 
       spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(of(response));
       const effects = TestBed.inject(OrdersEffects);
@@ -422,6 +428,9 @@ describe('OrdersEffects', () => {
 
     it('should return an action when delete order throws error', () => {
       const orderService = TestBed.inject(OrderService);
+      const signalRService = TestBed.inject(ContentProcurementSignalrReceiverService);
+      signalRService.signalRConnected$ = of(true);
+
       spyOn(orderService, 'deleteOrder').withArgs('1').and.returnValue(throwError('error'));
       const effects = TestBed.inject(OrdersEffects);
       const emits = [];

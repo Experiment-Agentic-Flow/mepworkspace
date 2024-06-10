@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import {
   Count,
+  Match,
   MatchExtended,
   MatchSelection,
   PatternSearchArea,
+  PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -14,6 +16,7 @@ import {
   SecondarySearchArea,
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, Observable, of } from 'rxjs';
@@ -21,7 +24,6 @@ import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 import { AutocountPartialState, initialState } from './autocount.reducer';
 import * as AutocountSelectors from './autocount.selectors';
-import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
@@ -35,7 +37,7 @@ describe('AutocountFacade', () => {
 
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
     spyOn(store, 'dispatch');
-    spyOn(store, 'select');
+    spyOn(store, 'select').and.returnValue(of({}));
   });
 
   it('activeDrawingSearches$ should return selected from store', (done) => {
@@ -321,7 +323,7 @@ describe('AutocountFacade', () => {
     });
   });
 
-  describe('patchSearch()', () => {
+  describe('updateSubSearch()', () => {
     it('should dispatch update sub-Search action', () => {
       autocountFacade = TestBed.inject(AutocountFacade);
       const subSearchModel: UpdateSubSearchModel = {
@@ -370,6 +372,126 @@ describe('AutocountFacade', () => {
       autocountFacade.reviewSymbolsInGrid();
 
       expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.reviewSymbolsInGrid());
+    });
+  });
+
+  describe('runAIForSelectedDrawings', () => {
+    it('should dispatch run AI for selected drawings action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.runAIForSelectedDrawings(
+        'estimateId',
+        ['drawingUrl1', 'drawingUrl2'],
+        ['category1', 'category2']
+      );
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AutocountActions.runAIForSelectedDrawings({
+          estimateId: 'estimateId',
+          drawingsUrl: ['drawingUrl1', 'drawingUrl2'],
+          categories: ['category1', 'category2'],
+        })
+      );
+    });
+  });
+
+  describe('loadDoneAIDetectionsForEstimate', () => {
+    it('should dispatch load done AI detections for estimate action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.loadDoneAIDetectionsForEstimate('estimateId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'));
+    });
+  });
+
+  describe('toggleAddingMissedSymbols', () => {
+    it('should dispatch toggle adding missed symbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.toggleAddingMissedSymbols();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.toggleAddingMissedSymbols());
+    });
+  });
+
+  describe('pendingMissedSymbolsChanged', () => {
+    it('should dispatch pending missed symbols changed action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const missedSymbols = [
+        {
+          x: 1,
+          y: 2,
+        },
+      ];
+      autocountFacade.pendingMissedSymbolsChanged(missedSymbols);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.pendingMissedSymbolsChanged(missedSymbols));
+    });
+  });
+
+  describe('commitPendingMissedSymbols', () => {
+    it('should dispatch commitPendingMissedSymbols action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const pendingMissedSymbolsData = {
+        searchId: 'id',
+        searchName: 'name',
+        missedSymbols: [
+          {
+            x: 1,
+            y: 2,
+          },
+        ],
+        symbolWidth: 3,
+        symbolHeight: 4,
+      } as PendingMissedSymbolsData;
+
+      autocountFacade.pendingMissedSymbolsData$ = of(pendingMissedSymbolsData);
+      autocountFacade.commitPendingMissedSymbols();
+
+      const expectedAction = AutocountActions.commitPendingMissedSymbols(pendingMissedSymbolsData, {
+        matchesToAdd: [
+          {
+            className: jasmine.stringContaining('missed-symbol_') as any,
+            centerX: 1,
+            centerY: 2,
+            confidence: 1,
+            counted: false,
+            hasSubMatch: false,
+            width: 3,
+            height: 4,
+            orientation: 0,
+            parentCenterX: 0,
+            parentCenterY: 0,
+            maxX: 2.5,
+            maxY: 4,
+            minX: -0.5,
+            minY: 0,
+            innerX: 0,
+            innerY: 0,
+            levelName: 'Missed Symbol',
+          } as Match,
+        ],
+      });
+
+      expect(store.dispatch).toHaveBeenCalledWith(expectedAction);
+    });
+
+    it('should not dispatch commitPendingMissedSymbols action if missedSymbols is empty', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const pendingMissedSymbolsData = {
+        searchId: 'id',
+        searchName: 'name',
+        missedSymbols: [],
+        symbolWidth: 3,
+        symbolHeight: 4,
+      } as PendingMissedSymbolsData;
+
+      autocountFacade.pendingMissedSymbolsData$ = of(pendingMissedSymbolsData);
+      autocountFacade.commitPendingMissedSymbols();
+
+      expect(store.dispatch).not.toHaveBeenCalled();
     });
   });
 });

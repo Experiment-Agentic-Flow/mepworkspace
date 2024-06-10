@@ -3,10 +3,12 @@ import { PricingData } from "./pricing-data.model";
 
 export interface LengthCountAssemblyComponent {
   componentId?: string;
+  source: string;
   sourceId?: string; // New Workbench Endpoint - remove componentId TODOSS
   componentName: string;
   calculationType: string;
   catalogNumber: string;
+  catalog: string;
   componentGroup: string;
   frequency: number;
   labor: LaborData;

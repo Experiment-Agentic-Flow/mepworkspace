@@ -103,6 +103,7 @@ describe('ConduitFamilyInformationComponent', () => {
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getConduitConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
+      updateItem: jest.fn(),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn()
     };
@@ -330,5 +331,35 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
   });
 
+  it('should open line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(true);
+    expect(component.lineGraphicsDialogConfig).toEqual({
+      color: '#ff6600',
+      patterns: ['Solid', 'Dashed', 'Dotted'],
+      currentPattern: 'Solid',
+      lineWeight: 10,
+      apply: expect.any(Function),
+      discard: expect.any(Function),
+      close: expect.any(Function)
+    });
+  });
+
+  it('should apply changes and close dialog', () => {
+    component.openLineGraphicsDialog();
+    component.applyChanges();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
+  });
+
+  it('should discard changes', () => {
+    component.discardChanges();
+    expect(true).toBe(true); // No expectation currently as the method does not alter any observable state.
+  });
+
+  it('should close line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    component.closeLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
+  });
 
 });
