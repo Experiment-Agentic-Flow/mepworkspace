@@ -1,0 +1,17 @@
+import { Observable } from 'rxjs';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+
+/**
+ * `AnnotationsApi` - Defines state and operations that are exposed as part of the libraries public interface
+ */
+export abstract class AnnotationsApi {
+  /**
+   * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
+   */
+  readonly annotationQtyOrLinkChanged$: Observable<{ changedAnnotationGroupIds: string[] }>;
+
+  /**
+   * Emits the annotations groups for the current drawing (the ones that already saved and the ones that are in pending).
+   */
+  readonly annotationGroups$: Observable<AnnotationGroup[]>;
+}

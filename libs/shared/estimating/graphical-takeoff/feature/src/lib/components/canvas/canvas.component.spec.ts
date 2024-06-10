@@ -142,7 +142,7 @@ describe('CanvasComponent', () => {
       userName: 'test-user-name',
     };
     component.detachedMode = false;
-    component.activeAnnotations = {};
+    component.activeAnnotations = [];
     component.canvasLayoutElement = {} as HTMLElement;
 
     setCanvasViewPortSpy = spyOn(component, 'setCanvasViewPort');
@@ -237,10 +237,10 @@ describe('CanvasComponent', () => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
-        component.activeAnnotations = { objects: [{ id: 'test-aid' } as UngroupedAnnotation] };
+        component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
 
-        const oldAnnotations = { objects: [{ id: 'foo' }] };
-        const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
+        const oldAnnotations = [{ id: 'foo' }];
+        const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as Annotation[];
         component.ngOnChanges({
           activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
         });
@@ -264,10 +264,10 @@ describe('CanvasComponent', () => {
             callback();
           });
           component.activeDrawing = { id: 'test-drawing' } as Drawing;
-          component.activeAnnotations = { objects: [{ id: 'test-aid' } as UngroupedAnnotation] };
+          component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
 
-          const oldAnnotations = { objects: [{ id: 'foo' }] };
-          const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] as Annotation[] };
+          const oldAnnotations = [{ id: 'foo' }];
+          const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as Annotation[];
           component.ngOnChanges({
             activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
           });
@@ -289,8 +289,8 @@ describe('CanvasComponent', () => {
       (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
-      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
+      const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
+      const newAnnotationsItemDeleted = [{ id: 'foo' }] as Annotation[];
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -305,8 +305,8 @@ describe('CanvasComponent', () => {
       (activeCanvasService.whenCanvasManagerIsInitialized as jasmine.Spy).and.callFake((callback) => {
         callback();
       });
-      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] as Annotation[] };
+      const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
+      const newAnnotationsItemDeleted = [{ id: 'foo' }] as Annotation[];
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -613,7 +613,7 @@ describe('CanvasComponent', () => {
 
   it('should call legend sort', () => {
     component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-    component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as UngroupedAnnotation] };
+    component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
 
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.legend,
@@ -799,7 +799,7 @@ describe('CanvasComponent', () => {
     it('should toggle legend with active drawing and annotation objects', () => {
       (legendProcessor.isLegendActive as jasmine.Spy).and.returnValue(false);
       component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-      component.activeAnnotations = { objects: [{ id: 'test-annotation-id' } as UngroupedAnnotation] };
+      component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
 
       component.processCommand({
         type: TOOL_TYPE.toggle,

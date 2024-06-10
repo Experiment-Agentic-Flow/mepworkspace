@@ -37,7 +37,8 @@
         "warningMessage": "Veuillez noter que des éléments de relevé distincts seront créés au cas où les éléments sous-jacents auraient des types d'éléments différents.",
         "header": "Constructeur d'éléments de relevé",
         "propertyStructure": "Propriété Structure",
-        "infoText": "You can drag the properties to reorder them."
+        "infoText": "You can drag the properties to reorder them.",
+        "selectProperty": "Sélectionnez une propriété..."
       },    
       "selectContextMenu": {
         "all": "Tous"

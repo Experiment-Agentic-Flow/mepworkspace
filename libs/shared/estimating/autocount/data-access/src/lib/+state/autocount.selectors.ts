@@ -93,27 +93,37 @@ export const isAnyUncountedMatchSelected = createSelector(
   }
 );
 
-export const getInReviewOnDrawing = createSelector(
-  getActiveContext,
-  (activeContext) => activeContext.type === AutocountContextType.ReviewingOnDrawing
-);
+export const getActiveContextRequiresCanvas = createSelector(getActiveContext, (activeContext) => {
+  return (
+    activeContext.type === AutocountContextType.DrawingPrimarySearch ||
+    activeContext.type === AutocountContextType.DrawingSecondarySearch ||
+    activeContext.type === AutocountContextType.ReviewingOnDrawing ||
+    activeContext.type === AutocountContextType.AddingMissedSymbols
+  );
+});
 
 export const getResultsToReviewOnDrawing = createSelector(
-  getInReviewOnDrawing,
+  getActiveContext,
   getExtendedMatches,
   getSelectedSearchId,
-  (inReviewOnDrawing, extendedMatches, selectedSearchId): ResultsToDraw => {
-    if (!inReviewOnDrawing) {
+  (activeContext, extendedMatches, selectedSearchId): ResultsToDraw => {
+    if (
+      activeContext.type !== AutocountContextType.ReviewingOnDrawing &&
+      activeContext.type !== AutocountContextType.AddingMissedSymbols
+    ) {
       return undefined;
     }
 
     const reviewResults: ResultsToDraw = {
       searchId: selectedSearchId,
       matches: extendedMatches,
+      addingMissedSymbols: activeContext.type === AutocountContextType.AddingMissedSymbols,
     };
     return reviewResults;
   }
 );
+
+export const getPendingMissedSymbolsData = createSelector(getAutocountState, (state) => state.pendingMissedSymbolsData);
 
 export const getPendingAIDetections = createSelector(getAutocountState, (state) => state.pendingAIDetections);
 

@@ -5,11 +5,10 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { NEVER, Subject, of } from 'rxjs';
+import { EMPTY, NEVER, Subject, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { NotificationsSender } from './notifications.sender';
 
@@ -34,7 +33,6 @@ describe('NotificationsSender', () => {
       annotationGroups$: NEVER,
       selectionFromExternal$: of(false),
       selectedAnnotationGroup$: NEVER,
-      annotationQtyOrLinkChanged$: NEVER,
     });
     spyOnAllFunctions(annotationsFacade);
 
@@ -49,6 +47,9 @@ describe('NotificationsSender', () => {
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get nextTakeoff() {
         return undefined;
+      },
+      get takeoffQtyOrLinkChanged$() {
+        return EMPTY;
       },
       clearNextTakeoff: jasmine.createSpy('clearNextTakeoff'),
     });
@@ -151,10 +152,10 @@ describe('NotificationsSender', () => {
 
     describe('updateTakeoffData', () => {
       it('should be sent when a linked group is saved', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
+        const takeoffQtyOrLinkChanged = new Subject<{
+          takeoffIds: string[];
         }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
+        spyOnProperty(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$').and.returnValue(takeoffQtyOrLinkChanged);
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -178,8 +179,8 @@ describe('NotificationsSender', () => {
           },
         } as Scale);
 
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
+        takeoffQtyOrLinkChanged.next({
+          takeoffIds: ['test-takeoff-id'],
         });
 
         expect(sendMessage).toHaveBeenCalledWith({
@@ -202,102 +203,11 @@ describe('NotificationsSender', () => {
         });
       });
 
-      it('should be sent when a multi page linked group is saved using multi page id ', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
-        }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
-
-        notificationsSender.initialize(sendMessage);
-        expect(sendMessage).not.toHaveBeenCalled();
-
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
-          countedSegments: 1,
-          countedCount: 2,
-          countedLength: 12.34,
-          totalArea: 32.45,
-        });
-        annotationsFacade.annotationGroups$ = of([
-          {
-            id: 'test-group-id',
-            multiPageId: 'multiPageId',
-            estimateLineItemId: 'test-takeoff-id',
-            annotations: [
-              {
-                id: 'annotation-1',
-                multiDrawingLink: {
-                  linkGroupId: 'test-group-id1',
-                },
-              },
-            ],
-          } as AnnotationGroup,
-          {
-            id: 'test-group-id1',
-            multiPageId: 'multiPageId',
-            estimateLineItemId: 'test-takeoff-id',
-          } as AnnotationGroup,
-        ]);
-        drawingsFacade.activeDrawingScale$ = of({
-          drawingUoM: {
-            abbreviation: 'ft',
-          },
-        } as Scale);
-
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
-        });
-
-        expect(sendMessage).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: [
-            {
-              takeoffId: 'test-takeoff-id',
-              measurements: [
-                {
-                  measurementId: 'multiPageId',
-                  pointCount: 2,
-                  segmentCount: 1,
-                  length: 12.34,
-                  uom: 'ft',
-                  area: 32.45,
-                },
-              ],
-            },
-          ],
-        });
-      });
-
-      it('should clear next takeoff id if it is saved', () => {
-        annotationsFacade.annotationQtyOrLinkChanged$ = of({
-          changedAnnotationGroupIds: ['test-group-id'],
-        });
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({});
-        annotationsFacade.annotationGroups$ = of([
-          {
-            id: 'test-group-id',
-            estimateLineItemId: 'test-takeoff-id',
-            annotations: [],
-          } as AnnotationGroup,
-        ]);
-        drawingsFacade.activeDrawingScale$ = of({
-          drawingUoM: {
-            abbreviation: 'ft',
-          },
-        } as Scale);
-        spyOnProperty(graphicalTakeoffApi, 'nextTakeoff').and.returnValue({
-          takeoffId: 'test-takeoff-id',
-        } as NextTakeoff);
-
-        notificationsSender.initialize(() => {});
-
-        expect(graphicalTakeoffApi.clearNextTakeoff).toHaveBeenCalled();
-      });
-
       it('should not be sent when an unlinked group is saved', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
+        const takeoffQtyOrLinkChanged = new Subject<{
+          takeoffIds: string[];
         }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
+        spyOnProperty(graphicalTakeoffApi, 'takeoffQtyOrLinkChanged$').and.returnValue(takeoffQtyOrLinkChanged);
 
         notificationsSender.initialize(sendMessage);
         expect(sendMessage).not.toHaveBeenCalled();
@@ -320,181 +230,11 @@ describe('NotificationsSender', () => {
           },
         } as Scale);
 
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
+        takeoffQtyOrLinkChanged.next({
+          takeoffIds: [],
         });
 
         expect(sendMessage).not.toHaveBeenCalled();
-      });
-
-      it('should not be sent when a linked group is saved and there is a new multi page info', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
-        }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
-
-        notificationsSender.initialize(sendMessage);
-        expect(sendMessage).not.toHaveBeenCalled();
-
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
-          countedSegments: 1,
-          countedCount: 2,
-          countedLength: 12.34,
-        });
-        annotationsFacade.annotationGroups$ = of([
-          {
-            id: 'test-group-id',
-            estimateLineItemId: 'test-takeoff-id',
-            multiPageId: 'multiPageIdTest',
-            annotations: [
-              {
-                id: 'annotation-1',
-                multiDrawingLink: {
-                  linkGroupId: 'PENDING',
-                },
-              },
-            ],
-          } as AnnotationGroup,
-        ]);
-        drawingsFacade.activeDrawingScale$ = of({
-          drawingUoM: {
-            abbreviation: 'ft',
-          },
-        } as Scale);
-
-        const multiPageRunInfo: MultiPageRunInfo = {
-          isNew: true,
-          multiPageId: 'multiPageIdTest',
-        } as MultiPageRunInfo;
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
-
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
-        });
-
-        expect(sendMessage).not.toHaveBeenCalled();
-      });
-
-      it('should be sent when a linked group is saved and there is a multi page info not new', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
-        }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
-
-        notificationsSender.initialize(sendMessage);
-        expect(sendMessage).not.toHaveBeenCalled();
-
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
-          countedSegments: 1,
-          countedCount: 2,
-          countedLength: 12.34,
-          totalArea: 32.45,
-        });
-        annotationsFacade.annotationGroups$ = of([
-          {
-            id: 'test-group-id',
-            estimateLineItemId: 'test-takeoff-id',
-            multiPageId: 'multiPageIdTest',
-            annotations: [
-              {
-                id: 'annotation-1',
-              },
-            ],
-          } as AnnotationGroup,
-        ]);
-        drawingsFacade.activeDrawingScale$ = of({
-          drawingUoM: {
-            abbreviation: 'ft',
-          },
-        } as Scale);
-
-        const multiPageRunInfo: MultiPageRunInfo = {
-          isNew: false,
-          multiPageId: 'multiPageIdTest',
-        } as MultiPageRunInfo;
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
-
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
-        });
-
-        expect(sendMessage).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: [
-            {
-              takeoffId: 'test-takeoff-id',
-              measurements: [
-                {
-                  measurementId: 'multiPageIdTest',
-                  pointCount: 2,
-                  segmentCount: 1,
-                  length: 12.34,
-                  uom: 'ft',
-                  area: 32.45,
-                },
-              ],
-            },
-          ],
-        });
-      });
-
-      it('should be sent when a linked group is saved that has a completed multilink annotation', () => {
-        const annotationsSavedSubject = new Subject<{
-          changedAnnotationGroupIds: string[];
-        }>();
-        annotationsFacade.annotationQtyOrLinkChanged$ = annotationsSavedSubject;
-
-        notificationsSender.initialize(sendMessage);
-        expect(sendMessage).not.toHaveBeenCalled();
-
-        (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
-          countedSegments: 1,
-          countedCount: 2,
-          countedLength: 12.34,
-          totalArea: 32.45,
-        });
-        annotationsFacade.annotationGroups$ = of([
-          {
-            id: 'test-group-id',
-            estimateLineItemId: 'test-takeoff-id',
-            annotations: [
-              {
-                id: 'annotation-1',
-                multiDrawingLink: {
-                  linkGroupId: 'link-id-1',
-                },
-              },
-            ],
-          } as AnnotationGroup,
-        ]);
-        drawingsFacade.activeDrawingScale$ = of({
-          drawingUoM: {
-            abbreviation: 'ft',
-          },
-        } as Scale);
-
-        annotationsSavedSubject.next({
-          changedAnnotationGroupIds: ['test-group-id'],
-        });
-
-        expect(sendMessage).toHaveBeenCalledWith({
-          action: NOTIFICATION_COMMANDS.updateTakeoffData,
-          actionParams: [
-            {
-              takeoffId: 'test-takeoff-id',
-              measurements: [
-                {
-                  measurementId: 'test-group-id',
-                  pointCount: 2,
-                  segmentCount: 1,
-                  length: 12.34,
-                  uom: 'ft',
-                  area: 32.45,
-                },
-              ],
-            },
-          ],
-        });
       });
     });
 
