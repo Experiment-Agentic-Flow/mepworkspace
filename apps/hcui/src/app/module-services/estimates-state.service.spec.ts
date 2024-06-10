@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { BuildingDataSearchService } from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
@@ -84,7 +83,6 @@ describe('EstimatesStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
-        { provide: BuildingDataSearchService, useFactory: () => MockService(BuildingDataSearchService) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
