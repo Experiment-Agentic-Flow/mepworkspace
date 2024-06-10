@@ -15,8 +15,6 @@ import { StateService } from '../../application-services/state.service';
 export class TrimbleItemLibraryComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
 
-  @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
-
   constructor(
     private stateService: StateService,
   ) {
@@ -28,12 +26,6 @@ export class TrimbleItemLibraryComponent implements OnInit {
     this.stateService.contentProviders$.pipe(take(1)).subscribe((contentProviders) => {
       this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
       this.contentSearchOptions.providers[0].components.resultsComponent.componentOverride = TrimbleItemLibraryGridComponent;
-    });
-  }
-
-  onContentSearchReady(options: ContentSearchOptions) {
-    options?.api?.events.searchItemsAdded$.subscribe((e) => {
-      this.takeoffClicked.emit({ providerKey: e.providerKey, item: e.data[0] });
     });
   }
 }

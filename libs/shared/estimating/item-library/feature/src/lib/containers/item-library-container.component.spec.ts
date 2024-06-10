@@ -14,6 +14,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleItemLibraryContainerComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -49,6 +50,7 @@ describe('ItemLibraryContainerComponent', () => {
         ItemLibraryContainerComponent,
         MockComponent(ContentListContainerComponent),
         MockComponent(ItemLibraryToolbarComponent),
+        MockComponent(TrimbleItemLibraryContainerComponent),
       ],
       providers: [
         {
@@ -255,6 +257,21 @@ describe('ItemLibraryContainerComponent', () => {
       component.onActiveToolbarItemChange(ItemLibraryToolbarOptions.CustomLibrary);
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
+    });
+  });
+
+  describe('when active toolbar is TrimbleLibrary', () => {
+    it('should show the trimble item library container', () => {
+      initComponent();
+
+      component.activeToolbarItem = ItemLibraryToolbarOptions.TrimbleLibrary;
+      fixture.detectChanges();
+
+      const trimbleItemLibraryContainer = fixture.debugElement
+        .query(By.directive(TrimbleItemLibraryContainerComponent))
+        .injector.get(TrimbleItemLibraryContainerComponent);
+
+      expect(trimbleItemLibraryContainer).not.toBeNull();
     });
   });
 });
