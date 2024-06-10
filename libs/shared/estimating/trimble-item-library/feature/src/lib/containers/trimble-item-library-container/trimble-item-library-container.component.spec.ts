@@ -1,8 +1,8 @@
+import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TrimbleItemLibraryContainerComponent } from './trimble-item-library-container.component';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { MockModule } from 'ng-mocks';
-import { CommonModule } from '@angular/common';
+import { TrimbleItemLibraryContainerComponent } from './trimble-item-library-container.component';
 
 describe('TrimbleItemLibraryContainerComponent', () => {
   let component: TrimbleItemLibraryContainerComponent;

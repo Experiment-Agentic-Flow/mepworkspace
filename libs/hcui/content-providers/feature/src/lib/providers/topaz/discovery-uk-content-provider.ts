@@ -8,8 +8,8 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map } from 'rxjs/operators';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryUKContentProvider implements ContentProvider {

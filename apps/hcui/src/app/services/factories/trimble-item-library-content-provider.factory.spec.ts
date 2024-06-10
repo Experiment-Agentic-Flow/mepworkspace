@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoveryNAContentProvider,
   DiscoveryUKContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleLibraryContentProviderFactory } from './trimble-item-library-content-provider.factory';
 
-describe('AssembliesContentProviderFactory', () => {
+describe('TrimbleLibraryContentProviderFactory', () => {
   let licenseFacade;
 
   beforeEach(() => {

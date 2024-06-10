@@ -1,20 +1,20 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { Observable, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
-import { By } from '@angular/platform-browser';
-import { StateService } from '../application-services/state.service';
-import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
-import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
-import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
+import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { TrimbleItemLibraryContainerComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { StateService } from '../application-services/state.service';
+import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
+import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
+import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ItemLibraryContainerComponent } from './item-library-container.component';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -151,19 +151,18 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     [true, false].forEach((isImportItemsEnabled) => {
-      it(`should ${
-        isImportItemsEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
-        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
+      it(`should ${isImportItemsEnabled ? '' : 'not'
+        } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
+          stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
 
-        initComponent();
-        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
-        fixture.detectChanges();
+          initComponent();
+          component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+          fixture.detectChanges();
 
-        const contentListContainer = contentListContainerQuery();
+          const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.listItemOptions.isImportItemsEnabled()).toEqual(isImportItemsEnabled);
-      });
+          expect(contentListContainer.options.listItemOptions.isImportItemsEnabled()).toEqual(isImportItemsEnabled);
+        });
     });
   });
 

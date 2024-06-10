@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { EMPTY, of } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { EMPTY, of } from 'rxjs';
 import { TrimbleLibraryContentProviderFactory } from '../services/factories/trimble-item-library-content-provider.factory';
-import { TrimbleItemLibraryStateService } from './trimble-item-library-feature-state.service'
+import { TrimbleItemLibraryStateService } from './trimble-item-library-feature-state.service';
 
-describe('AssemblyTakeoffDataAccessStateService', () => {
+describe('TrimbleItemLibraryStateService', () => {
   const trimbleLibraryContentProviderFactoryStub = {
     get contentProviders$() {
       return EMPTY;
@@ -13,7 +13,6 @@ describe('AssemblyTakeoffDataAccessStateService', () => {
   };
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       providers: [
         TrimbleItemLibraryStateService,
@@ -43,10 +42,10 @@ describe('AssemblyTakeoffDataAccessStateService', () => {
         of(expectedContentProvider)
       );
 
-      const service: TrimbleItemLibraryStateService  = TestBed.inject(TrimbleItemLibraryStateService);
+      const service: TrimbleItemLibraryStateService = TestBed.inject(TrimbleItemLibraryStateService);
       const result = [];
       service.contentProviders$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(expectedContentProvider);
     });
   });

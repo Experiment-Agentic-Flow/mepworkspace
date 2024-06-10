@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import {
-  TopazComponentProvider,
   TOPAZ_COMPONENT_PROVIDER_KEY,
+  TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { map } from 'rxjs/operators';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class DiscoveryNAContentProvider implements ContentProvider {

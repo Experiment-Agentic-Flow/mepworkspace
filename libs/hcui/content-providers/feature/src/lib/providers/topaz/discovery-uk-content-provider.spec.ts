@@ -5,10 +5,10 @@ import { DiscoveryItem, DiscoveryItemResponse } from '@hcworkspace/shared/conten
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TOPAZ_COMPONENT_PROVIDER_KEY, TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKContentProvider } from './discovery-uk-content-provider';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery Uk Content Provider', () => {
   beforeEach(() => {
@@ -63,18 +63,18 @@ describe('Discovery Uk Content Provider', () => {
         const searchService = TestBed.inject(DiscoverySearchService);
         spyOn(searchService, 'getItemDetails').and.returnValue(of(<DiscoveryItemResponse>{}));
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem').and.returnValue(<DiscoveryItem>{
-            catalogNumber: 'catalog-number-1',
-            id: 'id-1',
-            itemDescription: 'item-description-1',
-            itemType: 'item-type-1',
-            laborHours: 10,
-            laborQuantity: 100,
-            manufacturerName: 'manufacturer-name-1',
-            measureType: measureType.measureType,
-            priceQuantity: 100,
-            size: 'size-1',
-            unitPrice: 1000,
-          });
+          catalogNumber: 'catalog-number-1',
+          id: 'id-1',
+          itemDescription: 'item-description-1',
+          itemType: 'item-type-1',
+          laborHours: 10,
+          laborQuantity: 100,
+          manufacturerName: 'manufacturer-name-1',
+          measureType: measureType.measureType,
+          priceQuantity: 100,
+          size: 'size-1',
+          unitPrice: 1000,
+        });
         const subject = TestBed.inject(DiscoveryUKContentProvider);
 
         let item: ContentItem;
