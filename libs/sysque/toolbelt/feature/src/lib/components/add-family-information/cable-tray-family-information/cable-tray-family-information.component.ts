@@ -451,7 +451,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
-    const result1 = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = result1.pushParameters;
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }

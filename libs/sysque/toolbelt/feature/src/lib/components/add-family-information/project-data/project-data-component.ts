@@ -50,12 +50,15 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-
     this.editFamilyItem = this.facade.getFamilyInformationResponse();
     this.resetData();
     this.updateLocalParams();
     this.fillParams();
   }
+
+  // ngAfterViewInit() {
+  //   this.getRowClass();
+  // }
 
   /**
    * Lifecycle hook that is called when the component is destroyed.
@@ -247,7 +250,7 @@ export class ProjectDataComponent implements OnInit {
    */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0]!="" && result.length > 0) {
+    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
       return true;
     } else {
       return false;
@@ -424,6 +427,25 @@ export class ProjectDataComponent implements OnInit {
     this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
   }
 
+  /**
+   * Returns the CSS class name for a given row based on the index and project parameter.
+   * @param index - The index of the row.
+   * @param projectParameter - The project parameter.
+   * @returns The CSS class name for the row.
+   */
+  public getClassForRow(index: number, projectParameter: Param): string {
+    const check = this.isPushValueChecked(projectParameter);
+    if (index % 2 !== 0 && check) {
+      return 'odd-background-selected';
+    } else if (index % 2 !== 0 && !check) {
+      return 'odd-background-unselected';
+    } else if (index % 2 === 0 && check) {
+      return 'even-background-selected';
+    } else {
+      return 'even-background-unselected';
+    }
+  }
+
   //#end region
 
   //#region Private methods
@@ -524,7 +546,6 @@ export class ProjectDataComponent implements OnInit {
    */
   private updateLocalParams(): void {
     const result = this.facade.getProjectParametersFromStorage();
-
     if (
       result['name'] != '' &&
       result['name'] != undefined &&
@@ -564,7 +585,7 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter.
    * @param itemIndex - The index of the item.
    */
-  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number) {
+  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number): void {
     this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
       .split(',')
       .filter((x) => x !== projectParameter.name)
@@ -581,11 +602,15 @@ export class ProjectDataComponent implements OnInit {
    * @param itemIndex - The index of the item.
    * @param projectParameter - The project parameter.
    */
-  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param) {
+  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param): void {
     if (this.projectParameterList[itemIndex].name === '') {
       this.projectParameterList[itemIndex].value = '-';
     }
-    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters + ',' + projectParameter.name;
+    if (this.editFamilyItem.pushParameters === '') {
+      this.editFamilyItem.pushParameters = projectParameter.name;
+    } else {
+      this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+    }
     this.projectParameterList[itemIndex].isPushOption = true;
   }
 
