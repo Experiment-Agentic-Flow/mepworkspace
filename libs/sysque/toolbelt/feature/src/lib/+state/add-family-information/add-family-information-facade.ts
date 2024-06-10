@@ -18,27 +18,29 @@ import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { FamilyInformationService } from "../../../../../utils/src/lib/sysque-backend/family-information.service";
-import { FamilyInformationReceiveController } from "../../receive-controllers/family-information-receive-controller";
-import { ReceiveMessageHandler } from "@mep/web-browser-bridge";
-import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { SysqueElectricalState } from "../../models/sysque-electrical-state";
+import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
+import { FamilyInformationReceiveController } from '../../receive-controllers/family-information-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
-
   constructor(
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private localStorageService: LocalStorageService,
     private store: Store<AddFamilyInformationState>,
     private familyInformationService: FamilyInformationService
-  ) { }
+  ) {}
+
+  public getEditFamilyInformationItem(): IFamilyInformationItem {
+    return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
+  }
 
   public registerControllers(): void {
     this.receiveMessageHandler.registerController(
       new FamilyInformationReceiveController(this.familyInformationService)
     );
-
   }
 
   public convertCableTrayStringToSysqueSizeRangeVM(data: string): SysqueSizeRangeItemsVM[] {
@@ -82,7 +84,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public updateItem(item: IFamilyInformationItem): void {
-    let state = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+    let state = this.localStorageService.getStorage(
+      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
+    ) as SysqueElectricalState;
 
     // Define the predicate function based on the item.isFromEdit flag
     let predicate = item.isFromEdit

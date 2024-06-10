@@ -52,7 +52,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -158,7 +158,7 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnAllFunctions(annotationsFacade);
 
     autocountFacade = MockService(AutocountFacade, {
-      inReviewOnDrawing$: EMPTY,
+      activeContextRequiresCanvas$: of(false),
     });
     spyOnAllFunctions(autocountFacade);
 
@@ -663,78 +663,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('setAutocountSnackbarBottom', () => {
-    it('closeAndDisableBottomPanel should call setAutocountSnackbarBottom with the default collapsed bottom panel height', () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-      fixture.detectChanges();
-
-      component.closeAndDisableBottomPanel();
-
-      expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(46, false);
-    });
-
-    it('applyLatestSplitSize should call setAutocountSnackbarBottom with the panel height from local storage as a percentage', () => {
-      const localStorageService = TestBed.inject(LocalStorageService);
-      spyOn(localStorageService, 'get').and.returnValue(50);
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(50, true);
-    });
-
-    it('onDragEnd should call setAutocountSnackbarBottom with the size from the splitter control as a percentage', () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      spyOn(component, 'setAutocountSnackbarBottom').and.returnValue();
-      fixture.detectChanges();
-
-      const event = {
-        sizes: [32, 68],
-      };
-
-      component.onDragEnd(event);
-
-      expect(component.setAutocountSnackbarBottom).toHaveBeenCalledWith(68, true);
-    });
-
-    [
-      { dragPercentage: 65, expectedOffset: 45 },
-      { dragPercentage: 55, expectedOffset: 35 },
-      { dragPercentage: 45, expectedOffset: 25 },
-      { dragPercentage: 35, expectedOffset: 15 },
-      { dragPercentage: 25, expectedOffset: 10 },
-    ].forEach((testCase) => {
-      it(`should set the autoTakeoffSnackbar bottom to the percentage of the bottom half of the splitter
-        minus an offset of ${testCase.expectedOffset} when the splitter is dragged above ${testCase.dragPercentage} percent`, () => {
-        const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.setAutocountSnackbarBottom(testCase.dragPercentage, true);
-
-        expect(component.autoTakeoffSnackbarBottom).toEqual(
-          'calc(' + testCase.dragPercentage + '% - ' + testCase.expectedOffset + 'px)'
-        );
-      });
-    });
-
-    it('should set the autoTakeoffSnackbar bottom to the pixel value + 20 when the splitter is collapsed', () => {
-      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.setAutocountSnackbarBottom(100, false);
-
-      expect(component.autoTakeoffSnackbarBottom).toEqual('120px');
-    });
-  });
-
   describe('handleDrawingChanged', () => {
     it('should set activeDrawing', () => {
       const drawing = {
@@ -744,7 +672,7 @@ describe('GraphicalTakeoffComponent', () => {
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
       linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
-      
+
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
@@ -825,7 +753,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
       linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
-      
+
       createComponent();
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
@@ -1922,35 +1850,21 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('closeAndOpenBottomPanelDuringReviewOnDrawing()', () => {
-    it('should close and disable bottom panel when review is in progress', () => {
-      const inReviewOnDrawing$ = new BehaviorSubject(false);
-      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+  describe('showBottomPanel$', () => {
+    it('should emit false if autocount context requires canvas', async () => {
+      autocountFacade.activeContextRequiresCanvas$ = of(true);
 
       createComponent();
-      inReviewOnDrawing$.next(true);
 
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-      expect(results[0]).toBe(true);
-      expect(component.isBottomPanelOpen).toBe(false);
+      expect(await firstValueFrom(component.showBottomPanel$)).toBe(false);
     });
 
-    it('should open and enable bottom panel when review is no longer progress', () => {
-      const inReviewOnDrawing$ = new BehaviorSubject(true);
-      autocountFacade.inReviewOnDrawing$ = inReviewOnDrawing$;
+    it('can emit true if autocount context does not require canvas', async () => {
+      autocountFacade.activeContextRequiresCanvas$ = of(false);
 
       createComponent();
-      inReviewOnDrawing$.next(false);
 
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-      expect(results[0]).toBe(false);
-      expect(component.isBottomPanelOpen).toBe(true);
+      expect(await firstValueFrom(component.showBottomPanel$)).toBe(true);
     });
   });
 
