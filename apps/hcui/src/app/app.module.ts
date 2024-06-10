@@ -53,7 +53,8 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
-  HcuiTakeoffSplitWindowFeatureModule,
+  HcuiSplitDrawingFeatureModule,
+  HcuiSplitWindowFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -611,7 +612,8 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
-    HcuiTakeoffSplitWindowFeatureModule,
+    HcuiSplitDrawingFeatureModule,
+    HcuiSplitWindowFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,

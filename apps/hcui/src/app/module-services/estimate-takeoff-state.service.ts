@@ -38,8 +38,6 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
-  isPrimaryDrawingDetached$: Observable<boolean>;
-  isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
@@ -263,8 +261,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
-    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
@@ -310,10 +306,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
-  combinePrimaryDrawing() {
-    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
   }
 
   ngOnDestroy() {

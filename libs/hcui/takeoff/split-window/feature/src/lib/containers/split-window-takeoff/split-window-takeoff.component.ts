@@ -6,7 +6,8 @@ import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -26,7 +27,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor(
-    private stateService: StateService,
+    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private stateService: PrimaryDrawingStateService,
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
@@ -82,7 +84,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private combinePrimaryDrawingWindow() {
-    this.stateService.isPrimaryDrawingDetached$
+    this.primaryDrawingFacade.isPrimaryDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
         withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
@@ -119,6 +121,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next(); //should be before combinePrimaryDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
-    this.stateService.combinePrimaryDrawing();
+    this.primaryDrawingFacade.combinePrimaryDrawing();
   }
 }
