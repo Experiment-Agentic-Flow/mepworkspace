@@ -4,6 +4,8 @@ import { hot } from 'jasmine-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ActivatedRouteSnapshot } from '@angular/router';
+import query from 'devextreme/data/query';
 
 describe('MepAuthGuard', () => {
   let guard: DesktopAccessTokenGuard;
@@ -19,7 +21,7 @@ describe('MepAuthGuard', () => {
       imports: [RouterTestingModule],
       providers: [
         DesktopAccessTokenGuard,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
       ],
     });
 
@@ -42,7 +44,9 @@ describe('MepAuthGuard', () => {
 
     spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
 
-    expect(guard.canActivate()).toBeObservable(expected$);
+    const routeSnapshot = new ActivatedRouteSnapshot();
+    routeSnapshot.queryParams = { }
+    expect(guard.canActivate(routeSnapshot)).toBeObservable(expected$);
   });
 
   it('should not activate', async () => {
@@ -50,6 +54,10 @@ describe('MepAuthGuard', () => {
     const validAuthMarbles = hot('a', { a: null });
 
     spyOnProperty(mepAuthenticateFacade, 'sessionToken$').and.returnValue(validAuthMarbles);
-    expect(guard.canActivate().pipe(take(1)).toPromise()).toBeTruthy();
+    
+    const routeSnapshot = new ActivatedRouteSnapshot();
+    routeSnapshot.queryParams = { }
+
+    expect(guard.canActivate(routeSnapshot).pipe(take(1)).toPromise()).toBeTruthy();
   });
 });
