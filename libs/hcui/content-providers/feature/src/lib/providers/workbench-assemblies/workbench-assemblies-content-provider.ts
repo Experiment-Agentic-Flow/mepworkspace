@@ -95,7 +95,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     );
   }
 
-  //TODO - GFO - Check if AssemblyComponent is the ever used and if the pricing is necessary
   private mapSplitPriceLaborAssemblyComponentToContentItem(
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {

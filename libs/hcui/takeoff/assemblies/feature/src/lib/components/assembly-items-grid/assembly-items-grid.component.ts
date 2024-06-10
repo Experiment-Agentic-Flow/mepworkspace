@@ -76,7 +76,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
         this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
-        //TODO GFO - add proper comments
+        //Retrive and set the value of the feature flag within the state
+        //so it will be accesible across the application
         this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
         this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
       });
