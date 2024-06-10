@@ -13,7 +13,6 @@ import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
 import { IFamilyInformationItem, Param } from "../add-family-information-types";
 
-
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
   let fixture: ComponentFixture<CableTrayFamilyInformation>;
@@ -103,6 +102,8 @@ describe('AddFamilyInformation', () => {
     const addFamilyInformationFacadeMock = {
       convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
       convertCableTraySysqueSizeRangeVMToString: jest.fn(),
+      convertFeetToMm: jest.fn(),
+      convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getCableTrayConnectors: jest.fn(),
@@ -208,6 +209,7 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should update length on onLengthValueChanged', () => {
+    jest.spyOn(addFamilyInformationFacade, 'convertMmToFeet').mockReturnValue(100);
     component.onLengthValueChanged({ value: '100', label: 'Length' });
     expect(component.item.length).toEqual('100');
   });
