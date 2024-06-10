@@ -112,7 +112,7 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('Realign', () => {
-    it('should show button when featureRealignDrawings is true', () => {
+    it('should show button when featureRealignDrawingsEnabled is true', () => {
       component.featureRealignDrawingsEnabled = true;
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
@@ -121,7 +121,7 @@ describe('SavedOverlaysComponent', () => {
       });
     });
 
-    it('should not show button when featureRealignDrawings is false', () => {
+    it('should not show button when featureRealignDrawingsEnabled is false', () => {
       component.featureRealignDrawingsEnabled = false;
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
