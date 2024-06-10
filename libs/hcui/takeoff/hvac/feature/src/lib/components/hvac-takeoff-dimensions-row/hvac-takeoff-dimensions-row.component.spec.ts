@@ -1,38 +1,27 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HvacTakeoffDimensionsRowComponent } from './hvac-takeoff-dimensions-row.component';
-import { MockComponent } from 'ng-mocks';
-import { DxNumberBoxComponent } from 'devextreme-angular';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxNumberBoxComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { HvacTakeoffDimensionsRowComponent } from './hvac-takeoff-dimensions-row.component';
 
 describe('HvacTakeoffDimensionsRowComponent', () => {
-  const translocoServiceStub: TranslocoService = <any>{
-    translate(item) {
-      return item;
-    },
-  };
-  
-  beforeEach(waitForAsync(() => {
-    
-    TestBed.configureTestingModule({      
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [
-        HvacTakeoffDimensionsRowComponent, 
-        MockComponent(DxNumberBoxComponent),
-      ],
-      providers: [
-      ],
+      declarations: [HvacTakeoffDimensionsRowComponent, MockComponent(DxNumberBoxComponent)],
+      providers: [],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
@@ -45,9 +34,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
 
-      const errors = component.validate(<any>{touched: false})      
-      const errorsAsString = JSON.stringify(errors)
-      
+      const errors = component.validate(<any>{ touched: false });
+      const errorsAsString = JSON.stringify(errors);
+
       expect(errorsAsString).toEqual('{"default":null}');
     });
 
@@ -55,12 +44,12 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
       component.dimension1Min = 1;
-      component.dimension1Max = 99
+      component.dimension1Max = 99;
       component.dimension1 = 82;
 
-      const errors = component.validate(<any>{touched: true});    
+      const errors = component.validate(<any>{ touched: true });
       const errorsAsString = JSON.stringify(errors);
-      
+
       expect(errorsAsString).toEqual('{}');
     });
 
@@ -70,9 +59,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       component.dimension1Min = 13;
       component.dimension1 = 12;
 
-      const errors = component.validate(<any>{touched: true})      
+      const errors = component.validate(<any>{ touched: true });
       const errorsAsString = JSON.stringify(errors);
-      
+
       expect(errorsAsString).toEqual('{"validationMessage1":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
@@ -82,9 +71,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       component.dimension1Max = 1000;
       component.dimension1 = 10001;
 
-      const errors = component.validate(<any>{touched: true})      
+      const errors = component.validate(<any>{ touched: true });
       const errorsAsString = JSON.stringify(errors);
-      
+
       expect(errorsAsString).toEqual('{"validationMessage1":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
@@ -94,9 +83,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       component.dimension2Min = 13;
       component.dimension2 = 12;
 
-      const errors = component.validate(<any>{touched: true})      
+      const errors = component.validate(<any>{ touched: true });
       const errorsAsString = JSON.stringify(errors);
-      
+
       expect(errorsAsString).toEqual('{"validationMessage2":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
 
@@ -106,9 +95,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       component.dimension2Max = 1000;
       component.dimension2 = 10001;
 
-      const errors = component.validate(<any>{touched: true})      
+      const errors = component.validate(<any>{ touched: true });
       const errorsAsString = JSON.stringify(errors);
-      
+
       expect(errorsAsString).toEqual('{"validationMessage2":"hvacTakeoffFeature.dimensionRowComponment.minMaxError"}');
     });
   });
@@ -117,13 +106,13 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
     it('should mark the control as touched and fire the onchange event', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
-      component.label1 = "testLabel1"
-      spyOn(component, "onChange");
-      spyOn(component, "markAsTouched");
+      component.label1 = 'testLabel1';
+      spyOn(component, 'onChange');
+      spyOn(component, 'markAsTouched');
 
-      component.dimension1Changed({value: 23})
+      component.dimension1Changed({ value: 23 });
 
-      expect(component.onChange).toHaveBeenCalledWith({label: "testLabel1", value: 23})
+      expect(component.onChange).toHaveBeenCalledWith({ label: 'testLabel1', value: 23 });
       expect(component.markAsTouched).toHaveBeenCalled();
     });
   });
@@ -132,13 +121,13 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
     it('should mark the control as touched and fire the onchange event', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
-      component.label2 = "testLabel2"
-      spyOn(component, "onChange");
-      spyOn(component, "markAsTouched");
+      component.label2 = 'testLabel2';
+      spyOn(component, 'onChange');
+      spyOn(component, 'markAsTouched');
 
-      component.dimension2Changed({value: 52})
+      component.dimension2Changed({ value: 52 });
 
-      expect(component.onChange).toHaveBeenCalledWith({label: "testLabel2", value: 52});
+      expect(component.onChange).toHaveBeenCalledWith({ label: 'testLabel2', value: 52 });
       expect(component.markAsTouched).toHaveBeenCalled();
     });
   });
@@ -160,13 +149,13 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const fixture = TestBed.createComponent(HvacTakeoffDimensionsRowComponent);
       const component = fixture.componentInstance;
       const onChangeSpy = jasmine.createSpy('onChange');
-      component.label2 = "testLabel2"
-      
+      component.label2 = 'testLabel2';
+
       component.registerOnChange(onChangeSpy);
       fixture.detectChanges();
-      component.dimension2Changed({value: 52})
+      component.dimension2Changed({ value: 52 });
 
-      expect(onChangeSpy).toHaveBeenCalledWith({label: "testLabel2", value: 52});
+      expect(onChangeSpy).toHaveBeenCalledWith({ label: 'testLabel2', value: 52 });
     });
   });
 
@@ -177,7 +166,7 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const component = fixture.componentInstance;
 
       component.registerOnTouched(onTouchSpy);
-      component.dimension2Changed({value: 52})
+      component.dimension2Changed({ value: 52 });
 
       expect(onTouchSpy).toHaveBeenCalled();
     });
@@ -190,14 +179,9 @@ describe('HvacTakeoffDimensionsRowComponent', () => {
       const component = fixture.componentInstance;
 
       component.registerOnTouched(onTouchSpy);
-      component.dimension2Changed({value: 52})
+      component.dimension2Changed({ value: 52 });
 
       expect(onTouchSpy).toHaveBeenCalled();
     });
   });
-
-
- 
- 
-
 });

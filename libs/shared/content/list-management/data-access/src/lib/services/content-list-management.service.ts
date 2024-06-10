@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ContentList, ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ContentListItemsByIdsResponse, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { map } from 'rxjs/operators';
 
@@ -94,6 +94,10 @@ export class ContentListManagementService {
 
   getItem(itemId: string): Observable<ContentListItem> {
     return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
+  }
+
+  getItemsByIds(itemIds: string[]): Observable<ContentListItemsByIdsResponse> {
+    return this.httpClient.post<ContentListItemsByIdsResponse>(`${this.listManagementBaseURI}/contentlist/items`, itemIds);
   }
 
   searchListItems(searchTerm: string, listCategories: string[], searchFields: string[]): Observable<ContentListItem[]> {

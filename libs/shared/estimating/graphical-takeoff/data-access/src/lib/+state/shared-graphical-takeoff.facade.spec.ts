@@ -1,26 +1,24 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { Observable, Subject } from 'rxjs';
 import {
+  activateAutoCountMissedSymbolsTool,
+  activateAutoCountTool,
+  activateAutoRenameDrawingTool,
+  drawSearchResults,
+  getExistingCounts,
+  getExistingCountsResults,
+  resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   toggleAddImageNoProjectPopup,
   toggleRenameCurrentDrawingForm,
-  drawSearchResults,
-  getExistingCounts,
-  activateAutoRenameDrawingTool,
-  activateAutoCountTool,
-  resetActiveTool,
-  getExistingCountsResults,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import test from 'node:test';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, Subject } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import { Actions } from '@ngrx/effects';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -138,6 +136,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.activateAutoCountTool(secondarySearchArea);
       expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountTool({ secondarySearchArea }));
+    });
+  });
+
+  describe('activateAutoCountMissedSymbolsTool', () => {
+    it('should dispatch action to activate the autocount missed sumbol tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAutoCountMissedSymbolsTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountMissedSymbolsTool());
     });
   });
 

@@ -247,9 +247,9 @@ export class SystemManagerComponent implements OnInit {
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
     this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
+      this.getDialogRoute(GlobalConstants.DELETE_SYSTEM_NAME_DIALOG),
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -612,6 +612,9 @@ export class SystemManagerComponent implements OnInit {
     const result = this.systemManagerFacade.saveReorderedSystems(systems);
     if (result === SystemOptionsReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+      // If the reorder was successful, the local storage will be updated
+      localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
+      localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
       // All the systems will be unselected
       this.resetSelectedSystems();
     } else {
@@ -665,13 +668,25 @@ export class SystemManagerComponent implements OnInit {
    * @param order - The order (id) of the system
    * @returns - True if the system is one of the last three elements in the list, false otherwise
    */
-  public isInLastThreeElements(order: string): boolean {
-    // Check the last element from the visibleInvisibleSystems or specificMenuSystems
+  public needContextMenuUpward(order: string): boolean {
+    // Check the last elements from the visibleInvisibleSystems or specificMenuSystems
     // If the allSystemsSelected flag is true, the last element will be check from the visibleInvisibleSystems
     // If the allSystemsSelected flag is false, the last element will be check from the specificMenuSystems
-    return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.slice(-3).some((system) => system.order === order)
-      : this.specificMenuSystems.slice(-3).some((system) => system.order === order);
+    // If the length of the list is 5, the last element will be checked
+    // If the length of the list is 6, the last two elements will be checked
+    // If the length of the list is 7 or more, the last three elements will be checked
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+    const length = systems.length;
+
+    if (length === 5) {
+      return systems[length - 1].order === order;
+    } else if (length === 6) {
+      return systems.slice(-2).some((system) => system.order === order);
+    } else if (length >= 7) {
+      return systems.slice(-3).some((system) => system.order === order);
+    }
+
+    return false;
   }
 
   /**

@@ -661,6 +661,9 @@
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],
+      "electricaldomain/common/components/page-not-found": [
+        "libs/electricaldomain/common/components/page-not-found/src/index.ts"
+      ],
       "electricaldomain/common/components/protection": [
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],

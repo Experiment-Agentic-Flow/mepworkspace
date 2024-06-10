@@ -567,6 +567,15 @@ describe('BomListGridComponent', () => {
       let isDeleteBomSuccessSubject: Subject<any> = new Subject<any>;
       const projectsFacade = TestBed.inject(SxuiProjectsFacade);
 
+      component.mepGrid.dxGrid = {
+        instance: {
+          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['selectedRowKey']),
+            getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(0),
+            deleteRow: jasmine.createSpy('deleteRow'),
+            clearSelection: jasmine.createSpy('clearSelection')
+        },
+      } as any;
+
       projectsFacade.isDeleteBomSuccess$ = isDeleteBomSuccessSubject.asObservable();
       const toastService = TestBed.inject(MepToastService);
           toastService.success = jasmine.createSpy('success');
@@ -695,7 +704,7 @@ describe('BomListGridComponent', () => {
       let emit: boolean;
       deleteBomToolbarItem.disableItem$.subscribe((result) => (emit = result));
       fixture.componentInstance.mepGrid.gridOptions.onSelectionChanged(
-        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }] 
+        { selectedRowsData: [{ id: 1, componentId: 'componentId-1' }, { id: 2, componentId: 'componentId-2' }]
       } as any);
 
       expect(emit).toEqual(true);
@@ -985,7 +994,7 @@ describe('BomListGridComponent', () => {
       spyOn(toastService, 'warning');
 
       fixture.detectChanges();
-      
+
       for(let index = 0; index < 50; index++) {
         boms.push(mockBom1);
       }
@@ -1015,7 +1024,7 @@ describe('BomListGridComponent', () => {
       const routerSpy = spyOn(router, 'navigate');
 
       fixture.detectChanges();
-      
+
       component.mepGrid.dxGrid = {
         instance: {
           deselectAll: jasmine.createSpy('deselectAll'),
