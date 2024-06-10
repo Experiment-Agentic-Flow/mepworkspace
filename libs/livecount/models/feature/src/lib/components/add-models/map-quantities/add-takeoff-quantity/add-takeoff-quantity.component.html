@@ -1,4 +1,4 @@
-<div id="dropdownContainer" *transloco="let t; read: 'modelsFeature'">
+<div id="addTakeoffQuantityContainer" *transloco="let t; read: 'modelsFeature'">
   <modus-button
     class="dropdown-button"
     color="primary"
@@ -9,7 +9,7 @@
     >{{ t('newModelList.mapQuantities.addTakeoffQuantity') }}</modus-button
   >
   <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
-    <div id="scroll-view-container">
+    <div id="dropdown-items">
       <dx-scroll-view>
         <div id="add-takeoff-quantity" *ngFor="let quantity of quantities">
           <label class="add-takeoff-quantity-label">
