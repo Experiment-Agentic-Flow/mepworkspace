@@ -82,7 +82,7 @@ export class AddModelsComponent {
     this.toggleMapQuantitiesModal();
   }
 
-  continueToAddToiBuilderProperties(selectedProperties: string[]) {
+  continueToAddToiBuilderProperties() {
     this.toggleMapQuantitiesModal();
     this.toggleSelectToiBuilderPropertiesModal();
   }
