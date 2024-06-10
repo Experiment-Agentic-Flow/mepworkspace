@@ -6,11 +6,11 @@
 </div>
 <ng-template #fileLabel>
   <div class="file-label">
-    <modus-button button-style="borderless" style="max-width: 400px;" (click)="onAttachFileClicked()">
+    <modus-button button-style="borderless" class="pdf-button" (click)="onAttachFileClicked()">
       <img src="assets/img/File.png" alt="logo" />
       <span class="file-name-button">{{fileName}}</span>
     </modus-button>
-    <modus-button button-style="borderless" style="width: 20px;" (click)="onOpenPdf()">
+    <modus-button button-style="borderless" class="edit-button" (click)="onOpenPdf()">
       <img src="assets/img/Edit-Black.png" alt="logo" />
     </modus-button>
   </div>
