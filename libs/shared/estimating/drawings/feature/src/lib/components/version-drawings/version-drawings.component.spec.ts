@@ -5,7 +5,6 @@ import { VersionDrawingsComponent } from './version-drawings.component';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EMPTY, of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 
