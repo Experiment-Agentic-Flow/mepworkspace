@@ -267,6 +267,14 @@ export class GlobalConstants {
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
   public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
   public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
+  public static ADD_PARAMETER_NAME_ERROR =  'Parameter Name is required';
+  public static ADD_PARAMETER_CATEGORIES_ERROR =  'Please select categories';
+  public static ADD_PROJECT_PARAMETER_RESPONSE =  'AddProjectParameterDataResult';
+  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY =  'Project Parameter successfully created.';
+  public static ADD_SHARED_PARAMETER_SUCCESSFULLY =  'Shared Parameter successfully created.'
+  public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
+  public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
+  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
 
   //#endregion
 
@@ -424,6 +432,7 @@ export class GlobalConstants {
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
+  public static AddProjectParameter = 'AddProjectParameter';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

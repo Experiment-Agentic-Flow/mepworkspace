@@ -61,6 +61,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
     private Spinners _spinner;
+    private int[] xyCoords = { 0, 0, 500, 0 };
 
     public ContenteSearchStep(AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
@@ -726,6 +727,8 @@ namespace hcui_e2e.Steps.ContentSearch
       Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
 
       Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      _auditTrailPage.ClickScrollBar(contentIndustry.Drawing == "No drawing" ? index : index + 1);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
 
       if (contentIndustry.MeasureType == "Count Based")
       {

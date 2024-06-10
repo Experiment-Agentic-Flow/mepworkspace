@@ -24,6 +24,7 @@
     "assemblyMovedFailure": "L'assemblage n'a pas été déplacé",
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "disabledSaveButtonLimitTooltip": "L'assemblée ne peut pas avoir plus de {{limit}} articles",
+    "disabledSaveButtonAbsoluteTooltip": "L'assemblage avec tous les éléments Absolute n'est pas possible",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
     "listMovedSuccess": "Le dossier a bien été déplacé.",

@@ -4,9 +4,10 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ListPSetsResponse } from 'trimble-connect-sdk';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Models3DConfig } from '../config/models.config';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, ColumnOptions, Model3D } from '@hcworkspace/livecount/models/model';
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
+import { Column } from '@trimble-oss/modus-web-components/loader';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -188,6 +189,20 @@ describe('ModelsService', () => {
       const request = httpTestingController.expectOne(
         `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
       );
+      expect(request.request.method).toEqual('GET');
+    });
+  });
+
+  describe('loadColumnOptions', () => {
+    it('should load column options', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      subject.loadColumnOptions('estimateId').subscribe((columnOptions: ColumnOptions) => {
+        expect(columnOptions.defaultVisibleColumns.length).toEqual(1);
+        expect(columnOptions.jobModelProperties.length).toEqual(1);
+      });
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/estimateId`);
       expect(request.request.method).toEqual('GET');
     });
   });

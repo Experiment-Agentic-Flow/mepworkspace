@@ -27,12 +27,22 @@
     justify-content: flex-start;
     padding-left: 20px;
 
+    & .drawing-name-label {
+      font-weight: $font-weight-bold;
+    }
+
+    & .versus-name-label {
+      font-size: 12px;
+      vertical-align: bottom;
+      font-weight: $font-weight-regular;
+      font-style: italic;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+
     & .drawing-name-row {
       margin-right: 20px;
-
-      & .drawing-name-label {
-        font-weight: $font-weight-regular;
-      }
+      display: flex;
 
       & .drawing-name {
         font-weight: $font-weight-regular;

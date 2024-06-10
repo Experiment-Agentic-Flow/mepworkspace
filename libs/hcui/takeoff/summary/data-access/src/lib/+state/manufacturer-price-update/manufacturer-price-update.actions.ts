@@ -10,9 +10,9 @@ export const createManufacturerPriceUpdateConnection = createAction(
 );
 
 export const disconnectManufacturerPriceUpdate = createAction(
-    '[ManufacturerPriceUpdate] Disconnect Manufacturer Price Update',
-    props<{ manufacturerPriceUpdateId: string }>()
-  );
+  '[ManufacturerPriceUpdate] Disconnect Manufacturer Price Update',
+  props<{ manufacturerPriceUpdateId: string }>()
+);
 
 export const manufacturerPricingUpdate = createAction(
   '[ManufacturerPriceUpdate] Manufacturer Pricing Update',
@@ -21,7 +21,7 @@ export const manufacturerPricingUpdate = createAction(
 
 export const applyManufacturerPriceUpdates = createAction(
   '[ManufacturerPriceUpdate] Apply Manufacturer Prices Updates',
-  props<{ estimateId: string; requestId: string }>()
+  props<{ groupId: string; estimateId: string; requestId: string }>()
 );
 
 export const manufacturerPricingUpdateDisconnected = createAction(

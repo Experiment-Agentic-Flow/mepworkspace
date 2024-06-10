@@ -35,7 +35,8 @@
   "compareDrawingsList": {
     "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif.",
     "allDrawings": "Tous les dessins",
-    "unmanagedDrawings": "Dessins non gérés"
+    "unmanagedDrawings": "Dessins non gérés",
+    "searchPlaceholder": "Rechercher"
   },
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Rechercher",
@@ -48,7 +49,8 @@
     "manualAlignButton": "Alignement manuel",
     "manualAlignAgainButton": "Réaligner manuellement",
     "nextButton": "Suivant",
-    "finishButton": "Finir"
+    "finishButton": "Finir",
+    "versusAbbreviation": "c."
   }
 }
 
