@@ -56,10 +56,6 @@ export class ProjectDataComponent implements OnInit {
     this.fillParams();
   }
 
-  // ngAfterViewInit() {
-  //   this.getRowClass();
-  // }
-
   /**
    * Lifecycle hook that is called when the component is destroyed.
    * It removes the event listener for the 'storage' event.
@@ -146,6 +142,9 @@ export class ProjectDataComponent implements OnInit {
     this.isParameterDropDownOpen = false;
   }
 
+  /**
+   * Fetches the Revit parameters for the current category and updates the local storage.
+   */
   public fetchRevitParameters(): void {
     if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
       this.getCategoryForElectricalTypeItems();
