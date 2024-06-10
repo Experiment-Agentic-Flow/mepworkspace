@@ -49,7 +49,6 @@ export class VersionDrawingsComponent implements OnInit {
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.selection.showCheckBoxesMode = 'always';
     this.gridOptions.selectedRowKeys = this.initiallySelectedDrawings.map(d => d.id);
-
     this.gridOptions.selection.selectionValueChanged = (e) => this.onHeaderCheckboxSelectionValueChanged(e);
     this.gridOptions.onSelectionChanged = (e) => this.onRowSelectionChanged(e);
     this.gridOptions.hoverStateEnabled = true;
