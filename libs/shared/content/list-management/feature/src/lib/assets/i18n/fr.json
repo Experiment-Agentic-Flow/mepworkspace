@@ -8,7 +8,8 @@
       "deleteListTooltipDisabled": "Sélectionnez une liste à supprimer",
       "editListTooltip": "Renommer la liste",
       "editListTooltipDisabled": "Sélectionnez une liste à renommer",
-      "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
+      "seededListTooltipDisabled": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
+      "importItems": "Importer des articles"
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
@@ -35,8 +36,7 @@
       "addItem": "Ajouter un item",
       "deleteItemTooltip": "Retirer l'objet",
       "deleteItemTooltipDisabled": "Sélectionnez un élément à supprimer",
-      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées",
-      "importItems": "Importer des articles"
+      "itemReadonlyTooltip": "Les listes de recommandations Trimble ne peuvent pas être modifiées"
     },
     "deleteItemDialogTitle": "Retirer l'objet?",
     "deleteItemDialogDescription": "Cela supprimera définitivement cet élément de la liste",
