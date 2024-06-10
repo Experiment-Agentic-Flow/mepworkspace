@@ -148,6 +148,17 @@ describe('VersionDrawingsComponent', () => {
     });
   });
 
+  describe('configureGridOptions', () => {
+    it('should set the selectedRowKeys to the initially selected drawings', () => {
+      createComponent();
+      component.initiallySelectedDrawings = <any>[{ id: 'test' }, { id: 'test2' }];
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.selectedRowKeys).toEqual(<any>['test', 'test2' ]);
+    });
+  });
+
   describe('onHeaderCheckboxSelectionValueChanged', () => {
     it("should call grid's selectAll when checkbox is checked", () => {
       createComponent();
