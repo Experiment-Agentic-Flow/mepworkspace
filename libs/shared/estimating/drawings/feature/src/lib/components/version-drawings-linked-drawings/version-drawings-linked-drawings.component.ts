@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxListModule } from 'devextreme-angular';
