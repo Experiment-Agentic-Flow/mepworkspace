@@ -24,11 +24,13 @@ import { Action, Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { NEVER, Observable, from, of } from 'rxjs';
+import { EMPTY, NEVER, Observable, from, of } from 'rxjs';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
+import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -42,6 +44,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
   let activeCanvasService: ActiveCanvasService;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -69,6 +72,14 @@ describe('SharedGraphicalTakeoffEffects', () => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      takeoffQtyOrLinkChanged$: EMPTY,
+      get nextTakeoff() {
+        return null;
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     TestBed.configureTestingModule({
       imports: [
         StoreModule.forRoot({}),
@@ -91,6 +102,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
         { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -226,6 +238,32 @@ describe('SharedGraphicalTakeoffEffects', () => {
     beforeEach(() => {
       store = TestBed.inject(Store);
       spyOn(store, 'dispatch');
+    });
+
+    describe('clearNextTakeoffOnTakeoffQtyChanged', () => {
+      it('should clear next takeoff when takeoff is the takeoff is the next takeoff', () => {
+        sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['takeoff-id'] });
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff').and.returnValue({
+          takeoffId: 'takeoff-id',
+        } as NextTakeoff);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(sharedGraphicalTakeoffFacade.clearNextTakeoff).toHaveBeenCalled();
+      });
+
+      it('should not clear next takeoff if the modified takeoff is not the next takeoff', () => {
+        sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$ = of({ takeoffIds: ['next-takeoff-id'] });
+        spyOnProperty(sharedGraphicalTakeoffFacade, 'nextTakeoff').and.returnValue({
+          takeoffId: 'takeoff-id',
+        } as NextTakeoff);
+
+        effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+        effects.ngrxOnInitEffects();
+
+        expect(sharedGraphicalTakeoffFacade.clearNextTakeoff).not.toHaveBeenCalled();
+      });
     });
 
     describe('drawResultsToReviewOnDrawing', () => {
