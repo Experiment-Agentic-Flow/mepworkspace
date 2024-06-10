@@ -11,7 +11,7 @@ import { SystemManagerComponent } from 'libs/sysque/toolbelt/feature/src/lib/com
 import { ElectricalSettingsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/electrical-settings';
 import { ConvertOptionsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options';
 import { ApplyPanelDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data';
-import { RemoveSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/remove-system-category';
+import { DeleteSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/delete-system-category';
 import { CableTrayFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information';
 import { ConduitFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information';
 import { FieldFabFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information';
@@ -201,23 +201,23 @@ export const appRoutes: Route[] = [
     canActivate: [AuthGuard],
   },
   {
-    path: 'dialog/remove-system-dialog',
-    component: RemoveSystemCategoryComponent,
+    path: 'dialog/delete-system-dialog',
+    component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: true },
     loadChildren: () =>
       import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
-      ).then((m) => m.RemoveSystemCategoryModule),
+        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
+      ).then((m) => m.DeleteSystemCategoryModule),
     canActivate: [AuthGuard],
   },
   {
-    path: 'dialog/remove-category-dialog',
-    component: RemoveSystemCategoryComponent,
+    path: 'dialog/delete-category-dialog',
+    component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: false },
     loadChildren: () =>
       import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
-      ).then((m) => m.RemoveSystemCategoryModule),
+        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
+      ).then((m) => m.DeleteSystemCategoryModule),
     canActivate: [AuthGuard],
   },
   {
