@@ -172,6 +172,7 @@ import {
   SharedEstimatingItemLibraryFeatureModule,
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { StateService as TrimbleItemLibraryServiceInterface } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
   MepFeatureApi,
@@ -326,6 +327,7 @@ import { TakeoffLibraryStateService } from './module-services/takeoff-library-st
 import { TakeoffOrchestratorDataAccessStateService } from './module-services/takeoff-orchestrator-data-access-state.service';
 import { TakeoffRecommendedFeatureStateService } from './module-services/takeoff-recommended-feature-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
+import { TrimbleItemLibraryStateService } from './module-services/trimble-item-library-feature-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
@@ -333,8 +335,6 @@ import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { StateService as TrimbleItemLibraryServiceInterface } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
-import { TrimbleItemLibraryStateService } from './module-services/trimble-item-library-feature-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -625,5 +625,5 @@ import { TrimbleItemLibraryStateService } from './module-services/trimble-item-l
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

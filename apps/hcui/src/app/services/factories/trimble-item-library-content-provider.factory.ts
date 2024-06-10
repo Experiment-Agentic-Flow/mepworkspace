@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscoveryNAContentProvider,
   DiscoveryUKContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';

@@ -8,10 +8,10 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryNAContentProvider } from './discovery-na-content-provider';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Discovery NA Content Provider', () => {
   beforeEach(() => {

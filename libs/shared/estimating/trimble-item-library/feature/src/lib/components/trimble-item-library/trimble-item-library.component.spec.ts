@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TrimbleItemLibraryComponent } from './trimble-item-library.component';
-import { StateService } from '../../application-services/state.service';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { ContentSearchComponent, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { CommonModule } from '@angular/common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { MockModule, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TrimbleItemLibraryGridComponent } from '../trimble-item-library-grid/trimble-item-library-grid.component';
+import { TrimbleItemLibraryComponent } from './trimble-item-library.component';
 
 describe('TrimbleItemLibraryComponent', () => {
   let component: TrimbleItemLibraryComponent;
@@ -103,10 +103,9 @@ describe('TrimbleItemLibraryComponent', () => {
                 componentOverride: undefined,
               },
             }
-           } as ContentSearchProviderConfig,
+          } as ContentSearchProviderConfig,
         },
       ];
-
       stateService.contentProviders$ = of(contentProvider);
 
       initComponent();

@@ -1,9 +1,9 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
 import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { take } from 'rxjs';
-import { TrimbleItemLibraryGridComponent } from '../trimble-item-library-grid/trimble-item-library-grid.component';
 import { StateService } from '../../application-services/state.service';
+import { TrimbleItemLibraryGridComponent } from '../trimble-item-library-grid/trimble-item-library-grid.component';
 
 @Component({
   selector: 'mep-trimble-item-library',
