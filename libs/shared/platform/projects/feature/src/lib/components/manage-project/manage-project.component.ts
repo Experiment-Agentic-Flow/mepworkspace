@@ -31,6 +31,8 @@ import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-in
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
+import { de } from 'date-fns/locale';
+import { projectId } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 @Component({
   selector: 'mep-manage-project',
@@ -112,10 +114,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onCreateEvent() {
+    let civicAddressForm = this.civicAddressComponent.civicAddressForm;
+
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isProjectAddressVisible) {
+    if (this.isProjectAddressVisible && (civicAddressForm.valid && civicAddressForm.dirty)) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       this.onCreateWithAddress();
     } else {
@@ -135,18 +139,27 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     let civicAddressForm = this.civicAddressComponent.civicAddressForm;
 
     if (civicAddressForm.valid && this.projectForm.valid) {
+      debugger;
       const newAddress = this.getAddressFromForm(civicAddressForm);
-
       this.projectsFacade.createAddress(newAddress);
 
+      this.projectsFacade.isCreateProjectSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
+        this.projectsFacade.updateAddress(this.addressUuid, newAddress, response.payload.id);
+      });
+
+      this.projectsFacade.isCreateProjectFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
+        this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
+        this.closePopUp();
+        this.showSpinner = false;
+      });
+
       this.projectsFacade.isCreatedAddressSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
-        this.addressUuid = response.uuid;
+        this.addressUuid = response.addressId;
         this.createProject(this.addressUuid);
       });
 
       this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
         this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
-        this.closePopUp();
         this.showSpinner = false;
       });
     } else {
@@ -184,7 +197,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       const addressRequest = this.getAddressFromForm(civicAddressForm);
 
       if (this.addressUuid) {
-        this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+        this.projectsFacade.updateAddress(this.addressUuid, addressRequest, this.selectedProject.id);
         this.updateProject(this.addressUuid);
       } else {
         this.projectsFacade.createAddress(addressRequest);
@@ -192,7 +205,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         this.projectsFacade.isCreatedAddressSuccess$
           .pipe(take(1), takeUntil(this.unsubscribe))
           .subscribe((response) => {
-            this.addressUuid = response.uuid;
+            this.addressUuid = response.addressId;
             this.updateProject(this.addressUuid);
           });
 
@@ -387,10 +400,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private getAddressFromForm(civicAddressForm: FormGroup) {
     return {
-      address: civicAddressForm.value.address1 ?? '',
-      addressLine2: civicAddressForm.value.address2 ?? '',
+      address1: civicAddressForm.value.address1 ?? '',
+      address2: civicAddressForm.value.address2 ?? '',
       city: civicAddressForm.value.city ?? '',
-      state: civicAddressForm.value.stateProvince ?? '',
+      stateProvince: civicAddressForm.value.stateProvince ?? '',
       country: civicAddressForm.value.country ?? '',
       postalCode: civicAddressForm.value.postalCode ?? '',
     } as AddressRequest;

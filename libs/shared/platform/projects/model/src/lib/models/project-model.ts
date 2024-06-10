@@ -1,4 +1,5 @@
 import { License } from './license';
+import { ProjectAddress } from './project-address';
 
 export class ProjectModel {
   id: string;
@@ -9,4 +10,5 @@ export class ProjectModel {
   licenseId: string;
   currentUserRole?: string;
   license?: License;
+  address?: ProjectAddress;
 }
