@@ -29,12 +29,7 @@ import { LinkedDrawingsItemTemplateComponent } from './templates/linked-drawings
 
 export class VersionDrawingsLinkedDrawingsComponent {
 
-
   @Input() selectedLinkedDrawings: LinkedDrawingItem[] = [];
 
-  constructor(private translocoService: TranslocoService) { }
-
-
-
-
+  constructor() { }
 }
