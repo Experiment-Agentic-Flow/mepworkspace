@@ -1,0 +1,11 @@
+﻿{
+  "manageTypicals": {
+    "createNewTypicals": "Créer un nouveau type",
+    "create": "Créer un nouveau type",
+    "save": "Enregistrer type",
+    "cancel": "Annuler",
+    "closeButtonTooltip": "Fermer"
+  },
+  "deleteConfirmButtonText": "Supprimer",
+  "deleteCancelButtonText": "Annuler"
+}
