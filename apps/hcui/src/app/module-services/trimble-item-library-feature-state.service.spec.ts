@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { EMPTY, of } from 'rxjs';
-import { TrimbleLibraryContentProviderFactory } from '../services/factories/trimble-item-library-content-provider.factory';
+import { TrimbleItemLibraryContentProviderFactory } from '../services/factories/trimble-item-library-content-provider.factory';
 import { TrimbleItemLibraryStateService } from './trimble-item-library-feature-state.service';
 
 describe('TrimbleItemLibraryStateService', () => {
-  const trimbleLibraryContentProviderFactoryStub = {
+  const trimbleItemLibraryContentProviderFactory = {
     get contentProviders$() {
       return EMPTY;
     },
@@ -17,8 +17,8 @@ describe('TrimbleItemLibraryStateService', () => {
       providers: [
         TrimbleItemLibraryStateService,
         {
-          provide: TrimbleLibraryContentProviderFactory,
-          useFactory: () => trimbleLibraryContentProviderFactoryStub,
+          provide: TrimbleItemLibraryContentProviderFactory,
+          useFactory: () => trimbleItemLibraryContentProviderFactory,
         },
       ],
     });
@@ -31,7 +31,7 @@ describe('TrimbleItemLibraryStateService', () => {
 
   describe('contentProviders$', () => {
     it('should set with the contentProviders$ from ContentProviderFactory', () => {
-      const contentProviderFactory: TrimbleLibraryContentProviderFactory = TestBed.inject(TrimbleLibraryContentProviderFactory);
+      const contentProviderFactory: TrimbleItemLibraryContentProviderFactory = TestBed.inject(TrimbleItemLibraryContentProviderFactory);
       const expectedContentProvider = <ContentProvider[]>[
         {
           providerKey: 'TopazComponent',

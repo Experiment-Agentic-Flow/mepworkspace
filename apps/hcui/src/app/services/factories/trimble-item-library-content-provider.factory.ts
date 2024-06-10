@@ -11,7 +11,7 @@ import { map, take } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root',
 })
-export class TrimbleLibraryContentProviderFactory {
+export class TrimbleItemLibraryContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
