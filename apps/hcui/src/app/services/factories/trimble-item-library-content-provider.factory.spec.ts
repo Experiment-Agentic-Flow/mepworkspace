@@ -6,9 +6,9 @@ import {
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
-import { TrimbleLibraryContentProviderFactory } from './trimble-item-library-content-provider.factory';
+import { TrimbleItemLibraryContentProviderFactory } from './trimble-item-library-content-provider.factory';
 
-describe('TrimbleLibraryContentProviderFactory', () => {
+describe('TrimbleItemLibraryContentProviderFactory', () => {
   let licenseFacade;
 
   beforeEach(() => {
@@ -21,7 +21,7 @@ describe('TrimbleLibraryContentProviderFactory', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        TrimbleLibraryContentProviderFactory,
+        TrimbleItemLibraryContentProviderFactory,
         { provide: LicenseFacade, useValue: licenseFacade },
         { provide: DiscoveryNAContentProvider, useValue: discoveryNAContentProviderStub },
         { provide: DiscoveryUKContentProvider, useValue: discoveryUKContentProviderStub },
@@ -30,7 +30,7 @@ describe('TrimbleLibraryContentProviderFactory', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(TrimbleLibraryContentProviderFactory);
+    const subject = TestBed.inject(TrimbleItemLibraryContentProviderFactory);
     expect(subject).toBeTruthy();
   });
 
@@ -40,7 +40,7 @@ describe('TrimbleLibraryContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(true);
 
-    const subject = TestBed.inject(TrimbleLibraryContentProviderFactory);
+    const subject = TestBed.inject(TrimbleItemLibraryContentProviderFactory);
 
     let provider;
     subject.contentProviders$.subscribe((p) => {
@@ -57,7 +57,7 @@ describe('TrimbleLibraryContentProviderFactory', () => {
 
     licenseFacade.isUkLicenseFlag$ = of(false);
 
-    const subject = TestBed.inject(TrimbleLibraryContentProviderFactory);
+    const subject = TestBed.inject(TrimbleItemLibraryContentProviderFactory);
 
     let provider;
     subject.contentProviders$.subscribe((p) => {
