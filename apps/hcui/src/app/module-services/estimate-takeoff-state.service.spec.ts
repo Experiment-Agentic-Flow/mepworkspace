@@ -128,7 +128,6 @@ describe('EstimateTakeoffStateService', () => {
       },
       getWbsReferenceData() { },
       loadNodes() { },
-      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
@@ -648,17 +647,6 @@ describe('EstimateTakeoffStateService', () => {
     subject.selectedEstimate$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(estimate);
-  });
-
-  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
-    const treeIds = ['treeId1', 'treeId2'];
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
   });
 
   describe('isAssembliesTakeoffEnabled$', () => {

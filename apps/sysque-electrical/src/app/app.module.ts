@@ -112,6 +112,7 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
 import { IMPORT_SYSTEMS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-systems/import-systems-facade';
 import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { ColorPickerModule } from 'ngx-color-picker';
 import { FITTING_PRIORITIZATION_FACADE_TOKEN } from '../../../../libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { FittingPrioritizationFacade } from '../../../../libs/sysque/toolbelt/feature/src/lib/+state/fitting-prioritization/fitting-prioritization-facade';
 
@@ -119,6 +120,7 @@ import { FittingPrioritizationFacade } from '../../../../libs/sysque/toolbelt/fe
   declarations: [AppComponent],
   imports: [
     DxTemplateModule,
+    ColorPickerModule,
     BrowserModule,
     RouterModule.forRoot(appRoutes),
     HttpClientModule,

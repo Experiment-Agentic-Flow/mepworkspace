@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.AreaAnnotationData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -55,6 +54,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       private CanvasSetupHelper _canvasSetupHelper;
       private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
       private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+      private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
       private bool _isMetric;
       private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
 
@@ -68,6 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
        LeftHandNavigationPanelPage leftHandNavigationPanelPage,
        LC_AssertHelper assertHelper,
        GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+       GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
        DebugToolsSidePanelHelper debugToolsSidePanelHelper,
        CanvasSetupHelper canvasSetupHelper,
        CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -85,6 +86,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
         _canvasSetupHelper = canvasSetupHelper;
         _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+        _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
         _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
         _isMetric = scenarioContext.IsMetric();
         _canvasContextMenuHelper = canvasContextMenuHelper;
@@ -199,7 +201,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
           _expectedAreaData = _metricAreaData;
           _expectedStyleData = _defaultStyleData;
         }
-        _canvasSetupHelper.LaunchCanvasSetActualSize();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
         _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }

@@ -1,0 +1,16 @@
+{
+    "device": {
+        "currentDevice": "Current Device",
+        "on": "On",
+        "changeDevice": "Change Device",
+        "auto": "Auto"
+    },
+    "protection": {
+        "overcurrentProtectiveDevice": "Overcurrent Protective Device"
+    },
+    "pageNotFound": {
+        "title": "Page not found",
+        "message": "Unfortunately the page you are looking for cannot be found.",
+        "messageContact": "Please contact Trimble system admin."
+    }
+}

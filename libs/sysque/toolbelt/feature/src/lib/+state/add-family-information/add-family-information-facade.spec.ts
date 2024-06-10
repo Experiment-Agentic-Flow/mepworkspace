@@ -88,7 +88,7 @@ describe('AddFamilyInformationFacade', () => {
 
   it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
     familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
-    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe(response => {
+    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe((response) => {
       expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
       done();
     });
@@ -120,9 +120,9 @@ describe('AddFamilyInformationFacade', () => {
 
   it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
-  
+
     facade.getJunctionBoxConnectors();
-  
+
     expect(spy).toHaveBeenCalled();
   });
 
@@ -183,5 +183,13 @@ describe('AddFamilyInformationFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(spy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should call getStorage of LocalStorageService when getFamilyInformationItem is called', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getEditFamilyInformationItem();
+
+    expect(spy).toHaveBeenCalled();
   });
 });

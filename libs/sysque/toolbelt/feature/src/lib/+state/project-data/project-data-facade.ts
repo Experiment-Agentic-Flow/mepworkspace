@@ -14,7 +14,6 @@ import {
 } from '../../components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -36,6 +35,8 @@ import {
 } from './project-data-selector';
 import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { AddProjectDataReceiveController } from '../../receive-controllers/add-project-parameter.receive-controller';
 
 @Injectable({
   providedIn: 'root',
@@ -47,7 +48,11 @@ export class ProjectDataFacade implements IProjectDataFacade {
     private readonly receiveMessageHandler: ReceiveMessageHandler,
     private store: Store<ProjectDataState>
   ) {
-    this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
+    this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
+  }
+
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
+    this.projectDataService.addProjectParameter(projectParameterInfo);
   }
 
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
@@ -64,7 +69,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.store.dispatch(InitializeAddProjectParameters());
     return this.store.select(selectAddProjectParameterData);
   }
-  
+
   public selectParamCategories(): Observable<ParamCategory[]> {
     return this.store.select(selectParamCategories);
   }

@@ -1,7 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContextType, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   CANVAS_CALLBACK_NAME,
@@ -41,6 +42,7 @@ export default class Utilities implements OnDestroy {
   private static borderOverride: { color: string; scaleFactor: number };
 
   constructor(
+    private autocountApi: AutocountApi,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
@@ -223,7 +225,7 @@ export default class Utilities implements OnDestroy {
       }
     }
 
-    if (object.reviewCircle) {
+    if (object.groupType === MiscFabricGroupType.reviewCircle) {
       object.lockMovementY = object.lockMovementX = true;
     }
 
@@ -231,13 +233,17 @@ export default class Utilities implements OnDestroy {
   }
 
   private canObjectBeSelected(object: any) {
-    // locked objects that can be unlocked should still be selectable per HON-20144
-    let isObjectSelectable = !object.locked || this.annotationObjectInfo.supportsLock(object);
+    if (object.locked && !this.annotationObjectInfo.supportsLock(object)) {
+      // locked objects that can be unlocked should still be selectable per HON-20144
+      return false;
+    }
 
     if (object.specialType) {
-      isObjectSelectable = false;
-    } else if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
-      isObjectSelectable = false;
+      return false;
+    }
+
+    if (!this.activeCanvasService.takeoffEditingEnabled && object.takeoffId) {
+      return false;
     }
 
     if (
@@ -247,14 +253,15 @@ export default class Utilities implements OnDestroy {
         this.activeCanvasService.nextTakeoff?.command.tool.name as AnnotationGroupType
       )
     ) {
-      isObjectSelectable = false;
+      return false;
     }
 
-    if (object.reviewCircle) {
-      isObjectSelectable = false;
+    const autocountContext = this.autocountApi.activeContext();
+    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
+      return false;
     }
 
-    return isObjectSelectable;
+    return true;
   }
 
   private setObjectSelectionStyle(object) {
