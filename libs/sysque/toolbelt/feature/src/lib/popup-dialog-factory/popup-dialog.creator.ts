@@ -26,8 +26,9 @@ import { ImportSystemsDialog } from './dialogs/import-systems-dialog';
 import { DuplicateSystemCategoryDialog } from './dialogs/duplicate-system-dialog';
 import { ConduitFamilyInformationDialog } from './dialogs/conduit-family-information-dialog';
 import { AssignProjectDialog } from './dialogs/assign-project-dialog';
-import { JunctionBoxFamilyInformationDialog } from "./dialogs/junction-box-family-information-dialog";
+import { JunctionBoxFamilyInformationDialog } from './dialogs/junction-box-family-information-dialog';
 import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-dialog';
+import { FittingPrioritizationDialog } from './dialogs/fitting-prioritization-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -154,7 +155,6 @@ export class ConduitFamilyInformationDialogCreator extends PopupDialogCreator {
 
 //Create an instance for Junction Box Family Information Dialog
 export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreator {
-
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new JunctionBoxFamilyInformationDialog().create(sysquePopupConfig);
   }
@@ -197,5 +197,11 @@ export class AssignProjectDialogCreator extends PopupDialogCreator {
 export class AddNewProjectParameterDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new AddNewProjectParameterDialog().create(sysquePopupConfig);
+  }
+}
+
+export class FittingPrioritizationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new FittingPrioritizationDialog().create(sysquePopupConfig);
   }
 }

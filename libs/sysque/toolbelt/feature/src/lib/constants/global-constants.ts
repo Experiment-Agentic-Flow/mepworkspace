@@ -39,6 +39,7 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
+  public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -213,6 +214,7 @@ export class GlobalConstants {
   public static TYPE_DESCRIPTION_LABEL = 'Type Description';
   public static PROJECT_DATA_LABEL = 'Project Data';
   public static PANEL_CIRCUIT_LABEL = 'Panel Circuit';
+  public static FIELD_FAB_CONDUIT_LABEL = 'Field Fab Conduit';
   public static WALL_TYPE_LABEL = 'Wall Type';
   public static SIZE_RANGE_LABEL = 'Size Range';
   public static HANGER_LABEL = 'Hanger';
@@ -233,6 +235,8 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
   public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
+  public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
+  public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -258,6 +262,7 @@ export class GlobalConstants {
     'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
+  public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
@@ -672,6 +677,15 @@ export class GlobalConstants {
 
   //#endregion
 
+  //#region Fitting Prioritization
+
+  public static FittingPrioritizationTitle = 'Fitting Prioritization';
+  public static ShapePlaceholder = 'Shape';
+  public static FittingTypePlaceholder = 'Fitting Type';
+  public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+
+  //#endregion
+
   //#region Buttons name
 
   public static ScheduleButton = 'Schedule name';
@@ -685,6 +699,9 @@ export class GlobalConstants {
   public static CancelButton = 'Cancel';
   public static CreateButton = 'Create';
   public static DuplicateButton = 'Duplicate';
+  public static RevertChangesButton = 'Revert Changes';
+  public static SaveOrderButton = 'Save Order';
+  public static AddComponentButton = 'Add Component';
 
   //#endregion
 
@@ -769,4 +786,5 @@ export const dialogMap = new Map<string, string>([
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
+  ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
 ]);

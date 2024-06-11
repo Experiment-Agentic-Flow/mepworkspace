@@ -146,4 +146,11 @@ describe('createDialog', () => {
     
     expect(popupDialog).not.toBeNull();
   });
+
+  it('should create an instance of FittingPrioritizationDialog', () => {
+    const dialogName = GlobalConstants.CHANGE_PRIORITY_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    
+    expect(popupDialog).not.toBeNull();
+  });
 });
