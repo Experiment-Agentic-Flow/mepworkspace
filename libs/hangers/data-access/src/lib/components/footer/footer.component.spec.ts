@@ -123,12 +123,12 @@ describe('FooterComponent', () => {
 
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
-      result: {
-        item1: 'dummy-access-token',
-        item2: 'dummy-sessionId',
-      },
-    });
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
+      new Promise<any>(() => {result : {
+        item1: 'dummy-access-token';
+        item2: 'dummy-sessionId';
+      }})
+    );
 
     component.sendPlaceRequest();
 
@@ -174,7 +174,7 @@ describe('FooterComponent', () => {
 
   it('should send cancel command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest');
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync');
 
     component.sendCancelRequest();
 
@@ -183,9 +183,10 @@ describe('FooterComponent', () => {
 
   it('should send place command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
-      result: null
-    });
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
+      new Promise<any>(() => {result: null}
+    ));
+
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendPlaceRequest();
@@ -197,7 +198,7 @@ describe('FooterComponent', () => {
 
   it('should send cancel command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(null);
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendCancelRequest();

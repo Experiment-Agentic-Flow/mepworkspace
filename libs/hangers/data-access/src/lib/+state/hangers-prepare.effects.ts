@@ -62,11 +62,11 @@ export class HangersPrepareEffects {
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatus),
-      map(() => {
+      map(async () => {
         if (!this.controller.isAvailable()) {
           return prepareActions.PollUploadModelStatusSuccess();
         }
-        const transferStatus = this.controller.getTransferStatus();
+        const transferStatus = await this.controller.getTransferStatus();
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
             {
@@ -112,8 +112,8 @@ export class HangersPrepareEffects {
   pollUploadModelStatusSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
-      map(() => {
-        const sessionId = this.controller.getSessionId();
+      map(async () => {
+        const sessionId = await this.controller.getSessionId();
         return startActions.StartDistribution({ sessionId });
       })
     )
