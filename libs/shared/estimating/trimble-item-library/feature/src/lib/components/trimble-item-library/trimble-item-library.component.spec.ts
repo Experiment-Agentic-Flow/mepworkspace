@@ -23,7 +23,8 @@ describe('TrimbleItemLibraryComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         CommonModule,
-        TrimbleItemLibraryComponent
+        TrimbleItemLibraryComponent,
+        MockModule(SharedContentUnifiedSearchFeatureModule)
       ],
       providers: [
         {
@@ -32,21 +33,6 @@ describe('TrimbleItemLibraryComponent', () => {
         },
       ]
     }).compileComponents();
-
-    TestBed.overrideComponent(TrimbleItemLibraryComponent, {
-      set: {
-        providers: [
-          {
-            provide: StateService,
-            useValue: stateService,
-          },
-        ],
-        imports: [
-          CommonModule,
-          MockModule(SharedContentUnifiedSearchFeatureModule)
-        ],
-      },
-    });
   });
 
   function initComponent() {

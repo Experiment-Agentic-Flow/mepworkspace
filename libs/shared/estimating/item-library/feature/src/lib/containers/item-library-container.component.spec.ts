@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleItemLibraryContainerComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
+import { TrimbleItemLibraryComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -50,7 +50,7 @@ describe('ItemLibraryContainerComponent', () => {
         ItemLibraryContainerComponent,
         MockComponent(ContentListContainerComponent),
         MockComponent(ItemLibraryToolbarComponent),
-        MockComponent(TrimbleItemLibraryContainerComponent),
+        MockComponent(TrimbleItemLibraryComponent),
       ],
       providers: [
         {
@@ -267,8 +267,8 @@ describe('ItemLibraryContainerComponent', () => {
       fixture.detectChanges();
 
       const trimbleItemLibraryContainer = fixture.debugElement
-        .query(By.directive(TrimbleItemLibraryContainerComponent))
-        .injector.get(TrimbleItemLibraryContainerComponent);
+        .query(By.directive(TrimbleItemLibraryComponent))
+        .injector.get(TrimbleItemLibraryComponent);
 
       expect(trimbleItemLibraryContainer).not.toBeNull();
     });
