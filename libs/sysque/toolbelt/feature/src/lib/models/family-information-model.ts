@@ -89,8 +89,7 @@ export enum AddFamilyInformationReturnCodes {
     NameAlreadyExistsInSystem = 4,
     NameAlreadyExistsInRevit = 5,
     FamilyAlreadyAddedInSystem = 6,
-    UpdateFamilies = 7
-
+    PdfDoesNotExist = 7
 }
 
 //Conectors data structure

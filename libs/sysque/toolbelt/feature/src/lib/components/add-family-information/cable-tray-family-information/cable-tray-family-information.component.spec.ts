@@ -2,17 +2,16 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ComponentFixture, TestBed, } from "@angular/core/testing";
-import { CableTrayFamilyInformation } from "./cable-tray-family-information.component";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
-import { AddFamilyInformationReturnCodes } from "../../../models/family-information-model";
-import { of } from "rxjs";
-import { GlobalConstants } from "../../../constants/global-constants";
-import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { IFamilyInformationItem, Param } from "../add-family-information-types";
-
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CableTrayFamilyInformation } from './cable-tray-family-information.component';
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { of } from 'rxjs';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { IFamilyInformationItem, Param } from '../add-family-information-types';
 
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -76,7 +75,7 @@ describe('AddFamilyInformation', () => {
     linePattern: '',
     length: '',
     serviceTypes: [],
-    supportDiscipline: ''
+    supportDiscipline: '',
   } as IFamilyInformationItem;
 
   const response = {
@@ -103,6 +102,8 @@ describe('AddFamilyInformation', () => {
     const addFamilyInformationFacadeMock = {
       convertCableTrayStringToSysqueSizeRangeVM: jest.fn(),
       convertCableTraySysqueSizeRangeVMToString: jest.fn(),
+      convertFeetToMm: jest.fn(),
+      convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getCableTrayConnectors: jest.fn(),
@@ -113,6 +114,7 @@ describe('AddFamilyInformation', () => {
       updateLocalStorage: jest.fn(),
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
+      getEditFamilyInformationItem: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -208,6 +210,7 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should update length on onLengthValueChanged', () => {
+    jest.spyOn(addFamilyInformationFacade, 'convertMmToFeet').mockReturnValue(100);
     component.onLengthValueChanged({ value: '100', label: 'Length' });
     expect(component.item.length).toEqual('100');
   });
@@ -258,8 +261,10 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    };
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [item] });
     component.item.name = '';
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
@@ -284,7 +289,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -296,8 +301,12 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
     component.doneClick();
@@ -307,7 +316,7 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -319,10 +328,16 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.InvalidFamilies)
+    );
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
@@ -334,7 +349,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -346,8 +361,12 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.IdError));
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
@@ -360,7 +379,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -372,9 +391,15 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem));
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem)
+    );
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
@@ -386,7 +411,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -398,9 +423,15 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit));
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit)
+    );
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
@@ -412,7 +443,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -424,9 +455,17 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
+    };
+
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
+      of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem)
+    );
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
@@ -438,7 +477,7 @@ describe('AddFamilyInformation', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-    const item: Param = {
+    const param: Param = {
       name: 'param1',
       value: 'oldValue',
       type: 'string',
@@ -450,15 +489,19 @@ describe('AddFamilyInformation', () => {
       lstSizes: [],
       isPushOption: true,
       index: 0,
-    }; 
-    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue({"updatedProjectParameters":[item]});
+    };
+    item.pushParameters = 'param1,param2,param3';
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
   });
-  
+
   it('should disable project data button', () => {
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
@@ -467,19 +510,19 @@ describe('AddFamilyInformation', () => {
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
     };
-  
+
     component.onProjectDataSwitchClicked(button);
-  
+
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });
-  
+
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
-  
+
     // Act
     component.onProjectDataButtonClicked();
-  
+
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });

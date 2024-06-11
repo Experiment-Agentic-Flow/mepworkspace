@@ -8,14 +8,20 @@
         <div *dxTemplate="let property of 'item'">
           <label class="properties-label">
             <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property.id)"
-              (change)="propertyChanged(property.id,$event)" />
+              (change)="propertyChanged(property.id,$event)"
+              [disabled]="(disableProperty && !selectedProperties.includes(property.id))"/>
             <span class="propertyName">{{ property.name }}</span>
           </label>
         </div>
-        <dxo-search-editor-options placeholder="{{ t('newModelList.selectProperties.search') }}"> </dxo-search-editor-options>
+        <dxo-search-editor-options placeholder="{{ t('newModelList.selectProperties.search') }}">
+        </dxo-search-editor-options>
       </dx-list>
     </div>
     <div class="buttons-section">
+      <span>
+        <b>{{ selectedProperties.length }}</b>
+        {{ t('newModelList.selectProperties.numberOfPropertiesSelected')}}
+      </span>
       <button id="selectProperties-cancel" class="theme-button-outline" (click)="cancelAddPropertiesModal()">
         {{ t('newModelList.cancel') }}
       </button>

@@ -47,6 +47,25 @@ export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
   props<{ response: string }>()
 );
 
+export const GetPdfLocationPath = createAction(
+  AddFamilyInformationActionsNames.GetPdfLocationPath()
+);
+
+export const GetPdfLocationPathSuccess = createAction(
+  AddFamilyInformationActionsNames.GetPdfLocationPathSuccess(),
+  props<{ response: string }>()
+);
+
+export const OpenPdfFile = createAction(
+  AddFamilyInformationActionsNames.OpenPdfFile(),
+  props<{ filePath: string }>()
+);
+
+export const OpenPdfFileSuccess = createAction(
+  AddFamilyInformationActionsNames.OpenPdfFileSuccess(),
+  props<{ response: AddFamilyInformationReturnCodes }>()
+);
+
 export const SendClosePopupAction = createAction(AddFamilyInformationActionsNames.SendClosePopupAction());
 
 export const SendClosePopupActionSuccess = createAction(
