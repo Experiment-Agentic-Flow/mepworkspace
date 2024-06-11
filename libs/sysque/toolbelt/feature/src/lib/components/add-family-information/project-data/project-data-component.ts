@@ -435,13 +435,13 @@ export class ProjectDataComponent implements OnInit {
   public getClassForRow(index: number, projectParameter: Param): string {
     const check = this.isPushValueChecked(projectParameter);
     if (index % 2 !== 0 && check) {
-      return 'odd-background-selected';
+      return GlobalConstants.ODD_BACKGROUND_SELECTED;
     } else if (index % 2 !== 0 && !check) {
-      return 'odd-background-unselected';
+      return GlobalConstants.ODD_BACKGROUND_UNSELECTED;
     } else if (index % 2 === 0 && check) {
-      return 'even-background-selected';
+      return GlobalConstants.EVEN_BACKGROUND_SELECTED;
     } else {
-      return 'even-background-unselected';
+      return GlobalConstants.EVEN_BACKGROUND_UNSELECTED;
     }
   }
 
