@@ -5,6 +5,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -21,7 +22,6 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -169,7 +169,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.userId = userId;
     });
 
-    this.estimateStateService.customerForest$.pipe(take(1)).subscribe((customerForest) => this.customerForest = customerForest);
+    this.estimateStateService.customerForest$
+      .pipe(take(1))
+      .subscribe((customerForest) => (this.customerForest = customerForest));
   }
 
   private storeSelectedIndustry() {
@@ -297,8 +299,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     e.component.content().parentElement.style.overflow = 'visible';
   }
 
-  public get showWarningForInvalidEstimateName() {
-    return this.estimateForm.get('estimateName').invalid && this.isOnSubmit;
+  public get showWarningForInvalidEstimateNameWhitespace() {
+    const estimateName = this.estimateForm.get('estimateName');
+    return estimateName.invalid && this.isOnSubmit && estimateName.errors?.whitespace;
+  }
+
+  public get showWarningForInvalidCharactersInEstimateName() {
+    const estimateName = this.estimateForm.get('estimateName');
+    return estimateName.invalid && this.isOnSubmit && estimateName.errors?.invalidCharactersInName;
   }
 
   public get showWarningForInvalidMeasurementUnits() {
@@ -407,12 +415,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
+    let isTemplateEstimateSelected =
+      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
-      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      if (this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
         this.handleCreateEstimateFromTemplate();
         return;
       }
@@ -444,7 +453,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
+    this.setEstimateNameValidState(true);
     if (this.isProjectRequired && !this.selectedProjectId && !this.selectedProject.isCreateNewProjectOption) {
+      return true;
+    }
+    //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project is also created.
+    if (this.isProjectRequired && this.selectedProject.isCreateNewProjectOption && !this.isValidEstimateName()) {
+      this.setEstimateNameValidState(false);
       return true;
     }
     if (this.isNewEstimate) {
@@ -556,7 +571,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     let customerForestId: string = undefined;
-    if(this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
       customerForestId = this.customerForest;
     }
 
@@ -570,5 +585,21 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     );
 
     this.storeSelectedIndustry();
+  }
+
+  private isValidEstimateName() {
+    const estimateNameValue = this.getControlValue('estimateName').trim();
+    const isWhitespace = estimateNameValue.length === 0;
+    const hasInvalidCharacters = /[/:*?"<>|]/.test(estimateNameValue);
+
+    if (!isWhitespace && hasInvalidCharacters) {
+      return false;
+    }
+
+    return true;
+  }
+
+  private setEstimateNameValidState(isValid: boolean) {
+    this.estimateForm.controls['estimateName'].setErrors(isValid ? null : { invalidCharactersInName: true });
   }
 }
