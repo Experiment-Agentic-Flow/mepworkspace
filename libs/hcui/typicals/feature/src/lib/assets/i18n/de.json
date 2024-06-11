@@ -2,10 +2,7 @@
   "manageTypicals": {
     "createNewTypicals": "Create Typical",
     "create": "Create Typical",
-    "save": "Save Typical",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close"
-  },
-  "deleteConfirmButtonText": "Delete",
-  "deleteCancelButtonText": "Cancel"
+  }
 }
