@@ -9,7 +9,7 @@ import { Subject, of } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 
@@ -23,8 +23,8 @@ describe('SavedOverlaysComponent', () => {
       notifyOverlayClosed$: new Subject<any>(),
     };
 
-    const drawingCompareApi = MockService(DrawingCompareApi, {
-      featureRealignDrawings$: of(false),
+    const licenseApi = MockService(LicenseApi, {
+      getFeatureFlagStatus: () => of(false),
     });
 
     await TestBed.configureTestingModule({
@@ -49,7 +49,7 @@ describe('SavedOverlaysComponent', () => {
       ],
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
-        { provide: DrawingCompareApi, useFactory: () => drawingCompareApi },
+        { provide: LicenseApi, useFactory: () => licenseApi },
       ],
     }).compileComponents();
   });
@@ -112,8 +112,8 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('Realign', () => {
-    it('should show button when featureRealignDrawings is true', () => {
-      component.featureRealignDrawings = true;
+    it('should show button when featureRealignDrawingsEnabled is true', () => {
+      component.featureRealignDrawingsEnabled = true;
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {
@@ -121,8 +121,8 @@ describe('SavedOverlaysComponent', () => {
       });
     });
 
-    it('should not show button when featureRealignDrawings is false', () => {
-      component.featureRealignDrawings = false;
+    it('should not show button when featureRealignDrawingsEnabled is false', () => {
+      component.featureRealignDrawingsEnabled = false;
       fixture.detectChanges();
       const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
       realignButtons.forEach(button => {
