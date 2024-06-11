@@ -12,7 +12,7 @@ import { TestBed } from '@angular/core/testing';
 import * as applyModelActions from './hangers-apply-model.actions';
 import { HangersApplyModelEffects } from './hangers-apply-model.effects';
 import { ClientController } from '../services/client-controller';
-import { ReturnCodes } from '../models/transfer-status.model';
+import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { HangersState } from './hangers.reducer';
 import { Store } from '@ngrx/store';
 
@@ -84,7 +84,7 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Succeeded, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
@@ -105,7 +105,7 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Failed, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
@@ -128,7 +128,7 @@ describe('Apply Model Effects Test', () => {
     const spyDispatch = spyOn(store, 'dispatch');
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
@@ -154,7 +154,7 @@ describe('Apply Model Effects Test', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });

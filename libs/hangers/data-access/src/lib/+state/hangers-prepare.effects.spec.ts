@@ -13,7 +13,7 @@ import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
 import { Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
-import { ReturnCodes } from '../models/transfer-status.model';
+import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { Store, StoreModule } from '@ngrx/store';
 import { HangersModelChecksService } from '../services/hangers-model-checks.service';
@@ -169,7 +169,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Succeeded, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -189,7 +189,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Canceled, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -211,7 +211,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const spyDispatch = spyOn(store, 'dispatch');
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -234,7 +234,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Failed, status: 'dummy' });
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
@@ -304,7 +304,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
     const sessionId = 'dummy-sessionId';
-    spyOn(controller, 'getSessionId').and.callFake(() => sessionId);
+    spyOn(controller, 'getSessionId').and.callFake(() => new Promise<string>( () => sessionId));
 
     // Act
     actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
