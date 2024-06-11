@@ -172,7 +172,6 @@
 }
 
 #table-row {
-  font-family: Arial, Helvetica, sans-serif;
   border-collapse: collapse;
   width: 100%;
   border: none;
@@ -188,12 +187,12 @@
 }
 
 #table-row th {
-  padding-top: 12px;
   padding-bottom: 12px;
   text-align: left;
   border: none;
   background-color: white;
   font-family: $primary-font;
+  padding-left: 15px;
 }
 
 #table-row tbody {

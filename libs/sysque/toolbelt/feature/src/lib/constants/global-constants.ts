@@ -275,6 +275,12 @@ export class GlobalConstants {
   public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
   public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
 
+  // css classes keys
+  public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
+  public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
+  public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
+  public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
+
   //#endregion
 
   // add to system messages
