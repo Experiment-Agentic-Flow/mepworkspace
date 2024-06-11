@@ -90,6 +90,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       dormant: null,
       featuretypes: ['premium'],
     },
+    /*
     {
       title: 'Estimates',
       name: 'estimates',
@@ -104,6 +105,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         'provide the maximum value to your business.',
         featuretypes:['premium'],
     },
+    */
     {
       title: 'Quotes',
       name: 'quotes',
@@ -173,6 +175,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       dormant: null,
       featuretypes: ['basic', 'advertisement'],
     },
+    /*
     {
       title: 'Estimates',
       name: 'estimates',
@@ -185,6 +188,7 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
       dormant: null,
       featuretypes: ['basic', 'advertisement'],
     },
+    */
     {
       title: 'Quotes',
       name: 'quotes',
