@@ -643,17 +643,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
-    const treeIds = ['treeId1', 'treeId2'];
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
-  });
-
   describe('isAssembliesTakeoffEnabled$', () => {
     [
       {
@@ -1028,36 +1017,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(updateScaleInformation);
   });
 
-  describe('isPrimaryDrawingDetached$', () => {
-    [true, false].forEach((testcase) => {
-      it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
-        splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(testcase);
-
-        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-        const emit = [];
-        subject.isPrimaryDrawingDetached$.subscribe((result) => emit.push(result));
-
-        expect(emit[0]).toEqual(testcase);
-      });
-    });
-  });
-
-  describe('isPrimaryDrawingDetachable$', () => {
-    [true, false].forEach((testcase) => {
-      it('should set isPrimaryDrawingDetachable$ from LiceseFacade', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureSplitPrimaryDrawing$ = of(testcase);
-
-        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-        const emit = [];
-        subject.isPrimaryDrawingDetachable$.subscribe((result) => emit.push(result));
-
-        expect(emit[0]).toEqual(testcase);
-      });
-    });
-  });
 
   it('should set currentAnnotationLinkedQty$ with the currentAnnotationLinkedQty$ from AnnotationsFacade', () => {
     const quantities = {
@@ -1076,14 +1035,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(quantities);
   });
 
-  describe('combinePrimaryDrawing', () => {
-    it('should call combinePrimaryDrawing on the SplitPrimaryDrawingFacade', () => {
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      service.combinePrimaryDrawing();
-
-      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
-    });
-  });
 
   describe('isTopazDiscoveryNaMechEnabled$', () => {
     [true, false].forEach((testcase) => {

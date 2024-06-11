@@ -5,12 +5,14 @@ import {
   Match,
   MatchExtended,
   MatchSelection,
+  PendingMissedSymbolsData,
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
 import {
   closeContext,
+  commitPendingMissedSymbols,
   createPatternSearch,
   definePrimarySearch,
   defineRepeatSearch,
@@ -28,12 +30,14 @@ import {
   loadSearches,
   loadSearchesSuccess,
   patchSearchSuccess,
+  pendingMissedSymbolsChanged,
   rerunSearch,
   reviewOnDrawing,
   reviewSymbolsInGrid,
   runAIForSelectedDrawingsSuccess,
   setSelectedSearchId,
   setTranslationLoaded,
+  toggleAddingMissedSymbols,
   toggleListingResults,
   updateCountsSuccess,
   updateSelectedMatches,
@@ -52,6 +56,8 @@ export interface AutocountState {
   selectedSearchId: string;
   /** Selection information for every match of the selected search (as defined by `selectedSearchId`) */
   selectedMatches: MatchSelection[];
+
+  pendingMissedSymbolsData: PendingMissedSymbolsData;
 
   isTranslationLoaded: boolean;
   isCountedUpdated: boolean;
@@ -72,6 +78,8 @@ export const initialState: AutocountState = {
 
   selectedSearchId: null,
   selectedMatches: [],
+
+  pendingMissedSymbolsData: undefined,
 
   isTranslationLoaded: false,
   isCountedUpdated: false,
@@ -96,6 +104,7 @@ const reducer = createReducer(
     switch (state.activeContext.type) {
       case AutocountContextType.ReviewingInGrid:
       case AutocountContextType.ReviewingOnDrawing:
+      case AutocountContextType.AddingMissedSymbols:
       case AutocountContextType.DrawingPrimarySearch:
       case AutocountContextType.DefiningPrimarySearch:
       case AutocountContextType.DefiningRepeatSearch: {
@@ -339,6 +348,65 @@ const reducer = createReducer(
     state = { ...state, activeContext: { type: AutocountContextType.ReviewingOnDrawing } };
     return state;
   }),
+  on(toggleAddingMissedSymbols, (state) => {
+    state = {
+      ...state,
+      activeContext:
+        state.activeContext.type === AutocountContextType.AddingMissedSymbols
+          ? { type: AutocountContextType.ReviewingOnDrawing }
+          : {
+              type: AutocountContextType.AddingMissedSymbols,
+              radius: getRadiusFromHighestConfidenceActiveMatch(state.activeDrawingSearches, state.selectedSearchId),
+            },
+    };
+    return state;
+  }),
+  on(pendingMissedSymbolsChanged, (state, action) => {
+    const { search } = findSearch(state.activeDrawingSearches, state.selectedSearchId);
+    if (!search) {
+      // this should never happen, pendingMissedSymbolsChanged should only be dispatched when there is a selected search
+      state = { ...state, pendingMissedSymbolsData: undefined };
+    } else {
+      const { width, height } = search.matches[0];
+      state = {
+        ...state,
+        pendingMissedSymbolsData: {
+          searchId: search.searchId,
+          searchName: search.name,
+          missedSymbols: action.missedSymbols,
+          symbolWidth: width,
+          symbolHeight: height,
+        },
+      };
+    }
+    return state;
+  }),
+  on(commitPendingMissedSymbols, (state, action) => {
+    const activeDrawingSearches = [...state.activeDrawingSearches];
+
+    const { search, searchIndex } = findSearch(activeDrawingSearches, action.pendingMissedSymbols.searchId);
+    if (search) {
+      const searchClone = cloneDeep(search);
+      searchClone.matches.push(...action.addMatchesRequest.matchesToAdd);
+      activeDrawingSearches[searchIndex] = searchClone;
+    }
+
+    const selectedMatches = state.selectedMatches.concat(
+      action.addMatchesRequest.matchesToAdd.map((m) => ({
+        className: m.className,
+        searchId: action.pendingMissedSymbols.searchId,
+        selected: true,
+      }))
+    );
+
+    state = {
+      ...state,
+      pendingMissedSymbolsData: undefined,
+      activeDrawingSearches,
+      selectedMatches,
+    };
+    return state;
+  }),
   on(reviewSymbolsInGrid, (state) => {
     state = { ...state, activeContext: { type: AutocountContextType.ReviewingInGrid } };
     return state;
@@ -558,4 +626,18 @@ export function findSearch(primarySearches: SearchResult[], id: string) {
   }
 
   return {};
+}
+
+function getRadiusFromHighestConfidenceActiveMatch(activeDrawingSearches: SearchResult[], selectedSearchId: string) {
+  const selectedSearch = activeDrawingSearches.find((search) => search.searchId === selectedSearchId);
+  if (!selectedSearch) {
+    return;
+  }
+
+  const highestConfidenceMatch = selectedSearch.matches.reduce((prev, current) =>
+    prev.confidence > current.confidence ? prev : current
+  );
+
+  const radius = Math.max(highestConfidenceMatch.width, highestConfidenceMatch.height);
+  return radius;
 }
