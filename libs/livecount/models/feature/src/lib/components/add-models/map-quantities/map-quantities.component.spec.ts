@@ -51,7 +51,7 @@ describe('MapQuantitiesComponent', () => {
 
   it('should emit continue event on clicking continue', () => {
     createComponent();
-    component.continueToAddToiBuilderProperties();
+    component.onContinue();
     expect(component.continue.emit).toHaveBeenCalledWith();
   });
 });

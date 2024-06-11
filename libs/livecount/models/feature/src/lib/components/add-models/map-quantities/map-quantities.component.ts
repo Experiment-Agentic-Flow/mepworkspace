@@ -18,7 +18,7 @@ export class MapQuantitiesComponent {
   cancel() {
     this.close.emit();
   }
-  continueToAddToiBuilderProperties() {
+  onContinue() {
     this.continue.emit();
   }
 }

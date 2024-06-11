@@ -38,7 +38,7 @@ describe('AddTakeoffQuantityComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.quantities).toEqual(Object.keys(MappingQuantities).map((key) => MappingQuantities[key]));
+    expect(component.quantityFields).toEqual(Object.keys(MappingQuantities).map((key) => MappingQuantities[key]));
     expect(component.dropdownOpen).toBeFalse();
   });
   it('should toggle dropdown', () => {
