@@ -29,16 +29,20 @@ export class FittingPrioritizationComponent implements OnInit {
   public revertChangesButton = GlobalConstants.RevertChangesButton;
   public saveOrderButton = GlobalConstants.SaveOrderButton;
   public state: SysqueElectricalState;
-  public systems$: Observable<SystemInfo[]>;
-  public categories$: Observable<string[]>;
-  public fittingTypes$: Observable<string[]>;
   public fittingPrioritizationRows: FittingPrioritizationRowVm[] = [];
-  public systemName: string;
-  public shapeName: string;
-  public fittingType: string;
   public shapePlaceholder = GlobalConstants.ShapePlaceholder;
   public fittingTypesPlaceholder = GlobalConstants.FittingTypePlaceholder;
   public columnsNames = GlobalConstants.FittingPrioritizationColumns;
+
+  //The following observables are used to get the data from the backend
+  public systems$: Observable<SystemInfo[]>;
+  public shapes$: Observable<string[]>;
+  public fittingTypes$: Observable<string[]>;
+
+  //The following variables are used to store the selected values
+  public selectedSystem: string;
+  public selectedShape: string;
+  public selectedFittingType: string;
 
   //#endregion
 
@@ -59,30 +63,12 @@ export class FittingPrioritizationComponent implements OnInit {
    * This method is used for initialization logic.
    */
   public ngOnInit(): void {
+    console.log('FittingPrioritizationComponent initialized');
+    // Get the state from the facade
     this.state = this.facade.getState();
-    this.systemName = this.state.selectedSystem;
-    this.shapeName = this.state.selectedCategory;
-    this.systems$ = of(this.state.systemList);
 
-    // Get categories of the selected system
-    //TODO: Implement the logic to get the categories
-    this.categories$ = of(['category 1', 'category 2']);
-
-    // Get fitting types of the selected system and category
-    //TODO: Implement the logic to get the fitting types
-    this.fittingTypes$ = of(['elbow', 'union']);
-
-    // Get the fittings based on system, category and fitting type
-    //TODO: Implement the logic to get the fittings properties
-    for (let i = 0; i < 10; i++) {
-      this.fittingPrioritizationRows.push({
-        index: i.toString(),
-        order: i.toString(),
-        label: 'A ridiculously long Component Name 1234567890 123456789',
-        fittingType: 'Elbow',
-        shape: 'Shape 1',
-      });
-    };
+    // Initialize the list of systems, shapes, fitting types and items
+    this.initializeList();
   }
 
   /**
@@ -99,6 +85,73 @@ export class FittingPrioritizationComponent implements OnInit {
       },
     };
   }
+
+  //#region Event handlers
+
+  /**
+   * Event handler for the system changed event
+   * @param event - The event emitted by the system dropdown
+   */
+  public onSystemChanged(event: any): void {
+    // If the selected value is undefined, return
+    if (!event.value) return;
+
+    // Set the selected system
+    this.selectedSystem = event.value;
+
+    // Get shapes of the selected system
+    this.shapes$ = this.facade.getShapes(this.selectedSystem);
+    this.shapes$.subscribe((shapes) => {
+      this.selectedShape = shapes[0];
+    });
+
+    // Get fitting types of the selected system and shape
+    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
+    this.fittingTypes$.subscribe((fittingTypes) => {
+      this.selectedFittingType = fittingTypes[0];
+    });
+
+    // Get the fitting prioritization rows
+    this.getItems();
+  }
+
+  /**
+   * Event handler for the shape changed event
+   * @param event - The event emitted by the shape dropdown
+   */
+  public onShapeChanged(event: any): void {
+    // If the selected value is undefined, return
+    if (!event.value) return;
+
+    // Set the selected shape
+    this.selectedShape = event.value;
+
+    // Get fitting types of the selected system and shape
+    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
+    this.fittingTypes$.subscribe((fittingTypes) => {
+      this.selectedFittingType = fittingTypes[0];
+    });
+
+    // Get the fitting prioritization rows
+    this.getItems();
+  }
+
+  /**
+   * Event handler for the fitting type changed event
+   * @param event - The event emitted by the fitting type dropdown
+   */
+  public onFittingTypeChanged(event: any): void {
+    // If the selected value is undefined, return
+    if (!event.value) return;
+
+    // Set the selected fitting type
+    this.selectedFittingType = event.value;
+
+    // Get the fittings based on system, category and fitting type
+    this.getItems();
+  }
+
+  //#endregion
 
   /**
    * Close the window
@@ -179,6 +232,28 @@ export class FittingPrioritizationComponent implements OnInit {
   //#region Private methods
 
   /**
+   * Get the list of items from the backend
+   */
+  private getItems() {
+    // Call the facade to make a request to backend to take the information needed for items from XML file
+    this.facade.getItems(this.selectedSystem, this.selectedShape, this.selectedFittingType).subscribe((response) => {
+      let dataSource: FittingPrioritizationRowVm[] = [];
+      let countRow = 0;
+      response.forEach((item) => {
+        dataSource.push({
+          order: item.id,
+          label: item.name,
+          index: countRow.toString(),
+          shape: item.shape,
+          fittingType: item.fittingType,
+        });
+        countRow += 1;
+      });
+      this.fittingPrioritizationRows = dataSource;
+    });
+  }
+
+  /**
    * Update the fittingPrioritizationRows array after drag and drop from top to bottom
    * @param startIndex start index of the dragged item
    * @param endIndex end index of the dragged item
@@ -203,6 +278,32 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private getPosition(index: string): number {
     return this.fittingPrioritizationRows.findIndex((system) => system.index === index);
+  }
+
+  /**
+   * Initialize the list of systems, shapes, fitting types and items
+   */
+  private initializeList(): void {
+    // Get systems and set the selected system
+    this.systems$ = this.facade.getSystems();
+    this.selectedSystem = this.state.selectedSystem;
+
+    if (!this.selectedSystem) return;
+
+    // Get shapes of the selected system
+    this.shapes$ = this.facade.getShapes(this.selectedSystem);
+    this.shapes$.subscribe((shapes) => {
+      this.selectedShape = shapes[0];
+    });
+
+    // Get fitting types of the selected system and shape
+    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
+    this.fittingTypes$.subscribe((fittingTypes) => {
+      this.selectedFittingType = fittingTypes[0];
+    });
+
+    // Get the fittings based on system, category and fitting type
+    this.getItems();
   }
 
   //#endregion

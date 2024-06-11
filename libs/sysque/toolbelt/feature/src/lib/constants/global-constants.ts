@@ -441,6 +441,10 @@ export class GlobalConstants {
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
+  public static GetShapes = 'GetShapes';
+  public static GetFittingTypes = 'GetFittingTypes';
+  public static GetFittingsByCategoryAndType = 'GetFittingsByCategoryAndType';
+  public static ReorderFittings = 'ReorderFittings';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
