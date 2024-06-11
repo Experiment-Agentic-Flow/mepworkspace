@@ -13,12 +13,7 @@
       <dx-scroll-view>
         <div id="add-takeoff-quantity" *ngFor="let field of quantityFields">
           <label class="add-takeoff-quantity-label">
-            <input
-              class="add-takeoff-quantity-checkbox"
-              type="checkbox"
-              [checked]="false"
-              (change)="quantitySelectionChanged(quantity, $event)"
-            />
+            <input class="add-takeoff-quantity-checkbox" type="checkbox" [checked]="false" />
             {{ field }}
           </label>
         </div>
