@@ -1,9 +1,19 @@
+.device-container {
+    display: flex;
+    min-width: 618px;
+    //padding: 8px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 1 0 0;
+    background: #FFF;
+}
+
 .device-header-container {
     display: flex;
-    height: 39px;
+    //height: 39px;
     padding: 8px 0px 4px 0px;
-    justify-content: left;
-    align-items: left;
+    justify-content: center;
+    align-items: center;
     gap: 10px;
 }
 
@@ -14,15 +24,18 @@
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
-    line-height: 27px; /* 150% */
+    line-height: 27px;
+    /* 150% */
     letter-spacing: 0.027px;
 }
 
 .device-contents-container {
     display: flex;
-    height: 121px;
+    //height: 121px;
     max-width: 700px;
+    padding: 8px 0px;
     flex-direction: column;
+    justify-content: flex-end;
     align-items: flex-start;
     gap: 8px;
     align-self: stretch;
@@ -53,12 +66,21 @@
 .device-text-input-container {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     flex: 1 0 0;
-    width: 542px;
+}
+
+.device-text-input {
+    width: 100%;
 }
 
 .device-button-container {
     display: flex;
+    //padding: 4px 24px;
     justify-content: center;
     align-items: center;
+}
+
+.device-button {
+    width: 144px;
 }
