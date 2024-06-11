@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable, of, from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { ElectricalDomainAuthService, accessModeAuthentication } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
+import { ElectricalDomainAuthService, accessModeAuthentication, accessModeExternal } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { accessTokenConstant, externalAuthenticationConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable({
@@ -28,8 +28,7 @@ export class DesktopAccessTokenGuard  {
     let externalMode = route.queryParams[externalAuthenticationConstant];
 
     if (accessToken != null && accessToken != ""){
-      this.authService.setQueryParameterMode();
-      localStorage.setItem(accessTokenConstant, accessToken);
+      this.authService.setQueryParameterMode(accessToken);
     } else if (externalMode === "true") {
       this.authService.setExternalMode();
     }
@@ -37,7 +36,8 @@ export class DesktopAccessTokenGuard  {
 
   canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     this.updateAuthMode(route);
-    if (this.authService.getAccessMode() === accessModeAuthentication) {
+    let accessMode = this.authService.getAccessMode();
+    if (accessMode === accessModeAuthentication) {
       return this.mepAuthenticateFacade.sessionToken$.pipe(
         switchMap((sessionToken: SessionToken | null) => {
           if (sessionToken) {
@@ -51,8 +51,21 @@ export class DesktopAccessTokenGuard  {
           }
         })
       );
+    } else if  (accessMode === accessModeExternal){
+      return from(this.ensureHasExternalAccessToken());
     } else {
       return of(true);
     }
+  }
+
+  private async ensureHasExternalAccessToken() : Promise<boolean>{
+    let token = this.authService.getAccessToken();
+    const startTime = Date.now();
+    while (token === null && this.authService.getAccessMode() === accessModeExternal && (Date.now() - startTime) < 30000) {
+      this.authService.requestExternalAccessToken();
+      await new Promise( resolve => setTimeout(resolve, 1000));
+      token = this.authService.getAccessToken();
+    }
+    return token !== null;
   }
 }

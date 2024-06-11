@@ -5,7 +5,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { DesktopAccessTokenGuard } from './desktop-access-token.guard';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ActivatedRouteSnapshot } from '@angular/router';
-import query from 'devextreme/data/query';
 
 describe('MepAuthGuard', () => {
   let guard: DesktopAccessTokenGuard;
