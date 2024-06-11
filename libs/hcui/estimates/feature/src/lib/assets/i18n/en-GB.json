@@ -94,7 +94,8 @@
     "create": "Create",
     "duplicateSuccess": "Estimate successfully duplicated",
     "doNotCopy":"– Do not copy from Estimate –",
-    "createFromEstimate":"Create From Estimate"
+    "createFromEstimate":"Create From Estimate",
+    "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
   },
   "status": {
     "draft": "Draft",

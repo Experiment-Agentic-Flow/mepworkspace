@@ -39,14 +39,19 @@
               id="estimateName"
               data-product-input="estimateName"
               class="theme-input input-with-clear"
-              [class.invalid]="showWarningForInvalidEstimateName"
+              [class.invalid]="
+                showWarningForInvalidEstimateNameWhitespace || showWarningForInvalidCharactersInEstimateName
+              "
               name="estimateName"
               formControlName="estimateName"
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
             />
-            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateNameWhitespace">
               {{ t('mepEstimates.estimates.nameRequired') }}
+            </label>
+            <label class="theme-input-error-message" *ngIf="showWarningForInvalidCharactersInEstimateName">
+              {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
             </label>
           </div>
 
