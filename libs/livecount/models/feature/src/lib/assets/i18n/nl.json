@@ -45,7 +45,8 @@
       "warningMessage": "Houd er rekening mee dat er afzonderlijke items worden gemaakt als de onderliggende elementen verschillende itemtypen hebben.",
       "header": "Items definiëren",
       "propertyStructure": "Eigenschappen structuur",
-      "infoText": "You can drag the properties to reorder them."
+      "infoText": "You can drag the properties to reorder them.",
+      "selectProperty": "Selecteer eigenschap..."
     },    
     "selectContextMenu": {
       "all": "Alle"

@@ -21,7 +21,13 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
-import { DxCheckBoxModule, DxDateBoxModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxCheckBoxModule,
+  DxDateBoxModule,
+  DxRadioGroupModule,
+  DxSelectBoxModule,
+  DxTooltipModule
+} from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -48,6 +54,9 @@ import { OrderItemsCardComponent } from "./components/order-items-card/order-ite
 import { SharedUserInterfaceMepLastEditModule } from '@hcworkspace/shared/user-interface/mep-last-edit';
 import { ShowMoreComponent } from "./components/show-more/show-more.component";
 import { SyncChangesComponent } from "./components/sync-changes-component/sync-changes.component";
+import { StepperComponent } from "./components/stepper/stepper.component";
+import { MatMenu, MatMenuItem, MatMenuModule } from "@angular/material/menu";
+import { AddressDetailsComponent } from "./components/address-details/address-details.component";
 
 export const ordersFeatureRoutes: Route[] = [
   {
@@ -103,7 +112,11 @@ export const ordersFeatureRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceMepAppliedResultFilterModule,
     SxuiOrdersDataAccessModule,
-    SharedUserInterfaceMepLastEditModule
+    SharedUserInterfaceMepLastEditModule,
+    MatMenu,
+    MatMenuItem,
+    MatMenuModule,
+    DxRadioGroupModule
   ],
   declarations: [
     OrdersComponent,
@@ -128,6 +141,8 @@ export const ordersFeatureRoutes: Route[] = [
     ComponentNameCellTemplateComponent,
     ShowMoreComponent,
     SyncChangesComponent,
+    StepperComponent,
+    AddressDetailsComponent,
   ],
   exports: [
     OrderListGridComponent,
