@@ -5,9 +5,9 @@ import {
   OnChanges,
   OnInit,
   Output,
-  Signal,
   SimpleChanges,
   computed,
+  input,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -40,7 +40,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
-  @Input() isImportItemsEnabled: Signal<boolean>;
+  isImportEnabled = input(false);
   @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
@@ -90,8 +90,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     });
 
     this.isSpinnerVisible$ = this.contentListFacade.isSpinnerVisible$;
-
-    // this.setupToolbarItems();
 
     this.operationToastService.toastOnOperationSuccess({
       created: {
@@ -245,7 +243,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         location: 'before',
         iconOnly: true,
         tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
-        isVisible: this.isImportItemsEnabled,
+        isVisible: this.isImportEnabled,
         templateCssClass: 'ticons ticons-content_export',
         itemClicked: () => this.importItemsClicked.emit(),
       }),
