@@ -15,5 +15,4 @@ export abstract class CloseoutStateService {
   abstract selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 
   abstract exportEstimate(selectedEstimate: Estimate);
-  abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
 }
