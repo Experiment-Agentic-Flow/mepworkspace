@@ -39,6 +39,7 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
+  public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -676,6 +677,15 @@ export class GlobalConstants {
 
   //#endregion
 
+  //#region Fitting Prioritization
+
+  public static FittingPrioritizationTitle = 'Fitting Prioritization';
+  public static ShapePlaceholder = 'Shape';
+  public static FittingTypePlaceholder = 'Fitting Type';
+  public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+
+  //#endregion
+
   //#region Buttons name
 
   public static ScheduleButton = 'Schedule name';
@@ -689,6 +699,9 @@ export class GlobalConstants {
   public static CancelButton = 'Cancel';
   public static CreateButton = 'Create';
   public static DuplicateButton = 'Duplicate';
+  public static RevertChangesButton = 'Revert Changes';
+  public static SaveOrderButton = 'Save Order';
+  public static AddComponentButton = 'Add Component';
 
   //#endregion
 
@@ -773,4 +786,5 @@ export const dialogMap = new Map<string, string>([
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
+  ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
 ]);
