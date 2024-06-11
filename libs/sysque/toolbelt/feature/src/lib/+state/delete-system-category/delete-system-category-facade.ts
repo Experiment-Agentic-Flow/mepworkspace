@@ -11,32 +11,38 @@ import { selectSystemInfo } from '../tool-belt.selector';
 import { BackendService } from '../../../../../utils/src';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { IRemoveSystemCategoryFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
+import { IDeleteSystemCategoryFacade } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/delete-system-category-facade-interface';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { GlobalConstants } from '../../constants/global-constants';
+import { CategoryOptionsReturnCodes } from '../../models/category-options-return-codes';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RemoveSystemCategoryFacade implements IRemoveSystemCategoryFacade {
+export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
   constructor(
     private localStorageService: LocalStorageService,
     public store: Store,
     public backendService: BackendService
   ) {}
 
-  removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
+  public deleteSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
     return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
   }
 
-  closeWindow() {
-    this.backendService.messageHandler.sendRequest('OnCloseWindow');
+  public deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes {
+    return this.backendService.messageHandler.sendRequest(requestName, [categoryName, systemName]);
   }
 
-  windowResize(height: number) {
-    this.backendService.messageHandler.sendRequest('ChangeHeight', [height]);
+  public closeWindow(): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  updateSystemInfo(sytemName: string) {
+  public windowResize(height: number): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
+  }
+
+  public updateSystemInfo(sytemName: string): void {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
@@ -46,8 +52,7 @@ export class RemoveSystemCategoryFacade implements IRemoveSystemCategoryFacade {
     this.store.dispatch(UpdateSystemInfoSuccess({ systemInfo: systemInfo }));
   }
 
-  getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage('scope');
-    return this.localStorageService.getStorage(scope);
+  public getSystemState(): SysqueElectricalState {
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
   }
 }
