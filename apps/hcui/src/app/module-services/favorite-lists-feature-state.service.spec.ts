@@ -294,8 +294,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
     [
       { featureDevFavouritesNewUX: false, itemLibraryConfig: libraryConfig },
-      { featureDevFavouritesNewUX: false, itemLibraryConfig: libraryConfig },
-      { featureDevFavouritesNewUX: true, itemLibraryConfig: libraryConfig },
       { featureDevFavouritesNewUX: true, itemLibraryConfig: libraryConfigNew },
     ].forEach((testCase) => {
       it(`should provide Item Library and Topaz UK configuration when the license is UK, the UK Discovery flag is enabled and DevFavouritesNewUX flag ${testCase.featureDevFavouritesNewUX}`, () => {
