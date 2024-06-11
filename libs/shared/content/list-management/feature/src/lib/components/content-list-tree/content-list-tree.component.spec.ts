@@ -9,7 +9,7 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { featureScopeName } from '../../transloco.scope';
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, input, signal } from '@angular/core';
 import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -189,15 +189,15 @@ describe('ContentListTreeComponent', () => {
           component.toolbarItems.find((item) => item.id === 'importItems');
 
         [
-          { isImportItemsEnabled: true, isVisible: true },
-          { isImportItemsEnabled: false, isVisible: false },
+          { isImportEnabled: true, isVisible: true },
+          { isImportEnabled: false, isVisible: false },
         ].forEach((testCase) => {
           it('should show / hide the import items button based on the import items configuration option', () => {
             fixture = TestBed.createComponent(ContentListTreeComponent);
             component = fixture.componentInstance;
-            component.isImportItemsEnabled = signal(testCase.isImportItemsEnabled);
+            fixture.componentRef.setInput( 'isImportEnabled', testCase.isImportEnabled);
             fixture.detectChanges();
-            
+
             const importItemsButton = queryImportItemsButton();
 
             expect(importItemsButton).toEqual(expect.objectContaining({ template: 'customAction' }));
