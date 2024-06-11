@@ -11,7 +11,7 @@
   <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
     <div id="dropdown-items">
       <dx-scroll-view>
-        <div id="add-takeoff-quantity" *ngFor="let quantity of quantities">
+        <div id="add-takeoff-quantity" *ngFor="let field of quantityFields">
           <label class="add-takeoff-quantity-label">
             <input
               class="add-takeoff-quantity-checkbox"
@@ -19,7 +19,7 @@
               [checked]="false"
               (change)="quantitySelectionChanged(quantity, $event)"
             />
-            {{ quantity }}
+            {{ field }}
           </label>
         </div>
       </dx-scroll-view>

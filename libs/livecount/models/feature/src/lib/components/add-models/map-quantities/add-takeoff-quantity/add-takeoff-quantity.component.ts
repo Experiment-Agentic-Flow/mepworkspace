@@ -8,7 +8,7 @@ import { MappingQuantities } from '../../../../assets/default-data/mapping-quant
 })
 export class AddTakeoffQuantityComponent {
   dropdownOpen: boolean = false;
-  quantities: string[] = Object.keys(MappingQuantities).map((key) => MappingQuantities[key]);
+  quantityFields: string[] = Object.keys(MappingQuantities).map((key) => MappingQuantities[key]);
   constructor() {}
 
   toggleDropdown() {
