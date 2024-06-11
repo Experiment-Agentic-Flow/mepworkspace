@@ -118,6 +118,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.selectedCategory = this.addFittingState.selectedCategory;
     this.facade.getFittings(this.system, this.selectedCategory).pipe(takeUntil(this.closed$)).subscribe((response) => {
       this.fittingsList = response;
+      this.sysqueStateService.updateProperty('fittingsList', response);
+      console.log('add-fitting', this.fittingsList);
     });
 
     // Update menu items
