@@ -711,6 +711,125 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
+  describe('onCellPrepared', () => {
+    it('should add "read-only-cell" class to cell element if calculationBase is "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Absolute',
+        },
+        cellElement: {
+          classList: {
+            add: jasmine.createSpy('add'),
+            remove: jasmine.createSpy('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).toHaveBeenCalledOnceWith('read-only-cell');
+      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
+    });
+
+    it('should remove "read-only-cell" class from cell element if calculationBase is not "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Count',
+        },
+        cellElement: {
+          classList: {
+            add: jasmine.createSpy('add'),
+            remove: jasmine.createSpy('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).not.toHaveBeenCalled();
+      expect(event.cellElement.classList.remove).toHaveBeenCalledOnceWith('read-only-cell');
+    });
+  });
+
+  describe('onEditingStart', () => {
+
+    it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(true);
+    });
+
+    it('should not cancel editing if calculationBase is not "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Count',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
+    });
+
+    it('should not cancel editing if column is not "frequency"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'otherColumn',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
+    });
+  });
+
   describe('Disable editor on certain cells', () => {
     it('should call itemsCountChanged if an items quantity is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
