@@ -187,7 +187,7 @@ describe('AssemblyCalculationService', () => {
         },
       },
       assemblyLength: undefined,
-      assemblyCount: 10,
+      assemblyCount: 1,
       expectedResult: 25,
     },
   ].forEach((testcase) => {

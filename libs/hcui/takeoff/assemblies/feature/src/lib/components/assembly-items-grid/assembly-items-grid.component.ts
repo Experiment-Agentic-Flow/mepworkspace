@@ -17,7 +17,7 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -229,10 +229,34 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         },
       },
     ];
+
+    //Required to enable or disable the HowMany column when calculation base is changed from/to Absolute
+    if(this.featureAssemblyItemsEnhancements) {
+      this.gridOptions.onCellPrepared = this.onCellPrepared;
+      this.gridOptions.onEditingStart = this.onEditingStart;
+    }
   }
 
   onSelectionChanged(e) {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
+  }
+
+   //Set the styling of the frequency cell when the assembly is changed/opened
+   onCellPrepared(event) {
+    if (event.rowType === 'data' && event.column.dataField === 'frequency') {
+      if (event.data.calculationBase === CalculationBaseType.Absolute) {
+        event.cellElement.classList.add('read-only-cell');
+      } else {
+        event.cellElement.classList.remove('read-only-cell');
+      }
+    }
+  }
+
+  //Prevent the user from editing the frequency cell when the calculation base is Absolute
+  onEditingStart(event) {
+    if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === 'frequency') {
+      event.cancel = true;
+    }
   }
 
   getAllAssemblyItems(): AssemblyItem[] {
