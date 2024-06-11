@@ -1,18 +1,23 @@
 <sysque-frame [componentTitle]="componentTitle">
   <div class="content-container">
     <div class="system-container">
-      <sysque-select-system [systemInfo$]="systems$" [selectedSystem]="systemName"></sysque-select-system>
+      <sysque-select-system
+        (valueChanged)="onSystemChanged($event)"
+        [systemInfo$]="systems$"
+        [selectedSystem]="selectedSystem"
+      ></sysque-select-system>
     </div>
 
     <div class="shape-fitting-container">
       <sysque-select-box
-        [data]="categories$ | async"
+        [data]="shapes$ | async"
         [disabled]="true"
         [showClearButton]="true"
         [placeholder]="shapePlaceholder"
         [width]="150"
         [height]="30"
-        [(value)]="shapeName"
+        [(value)]="selectedShape"
+        (valueChanged)="onShapeChanged($event)"
       ></sysque-select-box>
 
       <sysque-select-box
@@ -22,10 +27,11 @@
         [placeholder]="fittingTypesPlaceholder"
         [width]="150"
         [height]="30"
-        [(value)]="fittingType"
+        [(value)]="selectedFittingType"
+        (valueChanged)="onFittingTypeChanged($event)"
       ></sysque-select-box>
     </div>
-    
+
     <div class="fittings-list">
       <div class="list-container">
         <div *ngFor="let column of columnsNames; let i = index">
