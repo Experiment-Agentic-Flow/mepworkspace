@@ -121,7 +121,7 @@ describe('AddProjectParameterComponent', () => {
 
   it('should initialize component properties', () => {
     // Arrange
-
+    component.selectedCategory = [];
     const getStorageSpy = jest.spyOn(mockFacade, 'getStorage').mockReturnValue('Cable Trays');
     const getParamCategoriesSpy = jest.spyOn(mockFacade, 'getParamCategories').mockReturnValue(of([mockParamCategory]));
     const getDefinitionGroupParametersSpy = jest
@@ -249,7 +249,7 @@ describe('AddProjectParameterComponent', () => {
     // Assert
     expect(component.projectParameterInfo.grouping).toEqual(grouping);
   });
-  
+
   it('should update added items when categories list selection changes', () => {
     // Arrange
     const addedItems = ['Category 1', 'Category 2'];
