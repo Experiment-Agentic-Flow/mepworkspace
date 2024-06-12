@@ -76,3 +76,9 @@ export const setIsPrimaryDrawingDisabled = createAction(
   '[Split Primary Drawing] Set Is Primary Drawing Disabled',
   props<{ isPrimaryDrawingDisabled: boolean }>()
 );
+
+export const selectAnnotationByEstimateLineItemId = createAction(
+  '[Split Primary Drawing] Select Annotation By Estimate Line Item Id',
+  props<{ selectedLineItemId: string }>()
+);
+

@@ -140,10 +140,6 @@ export const replaceEstimateLineItem = createAction(
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
-export const selectAnnotationByEstimateLineItemId = createAction(
-  '[EstimateTakeoff] Select Annotation By Estimate Line Item Id',
-  props<{ selectedLineItemId: string }>()
-);
 
 export const linkAnnotation = createAction(
   '[EstimateTakeoff] Link Annotation',
@@ -193,7 +189,6 @@ const estimateTakeoffActions = union({
   updateLineItemQuantities,
   editAssembly,
   editAssemblySuccess,
-  selectAnnotationByEstimateLineItemId,
   linkAnnotation,
   toggleTakeoff,  
   setIsPrimaryDrawingLoaded

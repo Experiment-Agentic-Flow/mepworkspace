@@ -101,13 +101,6 @@ export class EstimateTakeoffFacade {
     );
   }
 
-  selectAnnotationByEstimateLineItemId(selectedLineItemId: string) {
-    this.store.dispatch(
-      EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({
-        selectedLineItemId,
-      })
-    );
-  }
 
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {
     this.store.dispatch(
