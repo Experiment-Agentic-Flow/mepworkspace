@@ -558,9 +558,7 @@ describe('ContentProviderFactory ', () => {
 
       let providers;
       subject.contentProviders$.subscribe((configs) => (providers = configs));
-      providers.forEach(element => {
-        console.log(element);
-      });
+
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
     });
 
