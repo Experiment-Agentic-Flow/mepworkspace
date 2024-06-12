@@ -10,13 +10,15 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { of } from 'rxjs';
 import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import { ReorderEvent } from 'devextreme/ui/sortable';
 import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
-import { ReorderEvent } from 'devextreme/ui/sortable';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -53,9 +55,83 @@ describe('FittingPrioritizationComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should initialize values', () => {
+    // Arrange
+    const state: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'system',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+    const systems: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false
+      }
+    ];
+    const shapes = ['shape1', 'shape2'];
+    const fittingTypes = ['fittingType1', 'fittingType2'];
+
+    jest.spyOn(facade, 'getState').mockReturnValue(state);
+    jest.spyOn(facade, 'getSystems').mockReturnValue(of(systems));
+    jest.spyOn(facade, 'getShapes').mockReturnValue(of(shapes));
+    jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    component.systems$.subscribe((data) => {
+      expect(data).toEqual(systems);
+    });
+    expect(component.selectedSystem).toBe('system');
+    component.shapes$.subscribe((data) => {
+      data.forEach((shape, index) => {
+        expect(shape).toBe(shapes[index]);
+      });
+    });
+    expect(component.selectedShape).toBe('shape1');
+    component.fittingTypes$.subscribe((data) => {
+      expect(data).toEqual(fittingTypes);
+    });
+  });
+
+  it('should not initialize values', () => {
+    // Arrange
+    jest.spyOn(facade, 'getState').mockReturnValue(new SysqueElectricalState());
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+    expect(component.selectedSystem).toBe('');
+  });
+
   it('should return add button object with the correct properties', () => {
+    // Assert
+    const spy = jest.spyOn(console, 'log');
+
     // Act
     const button = component.addButtonValues;
+    button.click();
 
     // Assert
     expect(button.name).toBe(GlobalConstants.AddComponentButton);
@@ -63,6 +139,19 @@ describe('FittingPrioritizationComponent', () => {
     expect(button.isBordered).toBeTruthy();
     expect(button.imageSrc).toBe('assets/img/slide_add.png');
     expect(typeof button.click).toBe('function');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should not handle system change event', () => {
+    // Arrange
+    const event = { value: undefined };
+    component.selectedSystem = 'system 1';
+
+    // Act
+    component.onSystemChanged(event);
+
+    // Assert
+    expect(component.selectedSystem).toBe('system 1');
   });
 
   it('should handle system change event', () => {
@@ -87,6 +176,18 @@ describe('FittingPrioritizationComponent', () => {
     expect(facade.getFittingTypes).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
   });
 
+  it('should not handle shape change event', () => {
+    // Arrange
+    const event = { value: undefined };
+    component.selectedShape = 'shape 1';
+
+    // Act
+    component.onShapeChanged(event);
+
+    // Assert
+    expect(component.selectedShape).toBe('shape 1');
+  });
+
   it('should handle shape change event', () => {
     // Arrange
     const event = { value: 'shape 2' };
@@ -104,6 +205,18 @@ describe('FittingPrioritizationComponent', () => {
     // Assert
     expect(component.selectedShape).toBe('shape 2');
     expect(facade.getFittingTypes).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
+  });
+
+  it('should not handle fitting type change event', () => {
+    // Arrange
+    const event = { value: undefined };
+    component.selectedFittingType = 'fittingType1';
+
+    // Act
+    component.onFittingTypeChanged(event);
+
+    // Assert
+    expect(component.selectedFittingType).toBe('fittingType1');
   });
 
   it('should handle fitting type change event', () => {
@@ -407,7 +520,7 @@ describe('FittingPrioritizationComponent', () => {
     expect(component.fittingPrioritizationRows.length).toBe(1);
   });
 
-  it('should save changes with Success code when buton Save clicked', fakeAsync(() => {
+  it('should save changes with Success code when buton Save clicked', () => {
     // Arrange
     const items: FittingPrioritization[] = [
       {
@@ -441,7 +554,7 @@ describe('FittingPrioritizationComponent', () => {
     // Assert
     expect(facade.reorderFittings).toHaveBeenCalledWith(items, component.selectedSystem, component.selectedShape);
     expect(component.fittingPrioritizationRows[0].selected).toBeFalsy();
-  }));
+  });
 
   it('should save changes with Failed code when buton Save clicked', fakeAsync(() => {
     // Arrange
