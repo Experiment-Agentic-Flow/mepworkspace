@@ -4,7 +4,7 @@
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('hcui/split-primary-drawing/feature');
+  const baseConfig = getBaseKarmaConfig('hcui/takeoff/split-window/feature');
   config.set({
     ...baseConfig,
     coverageReporter: {
