@@ -14,6 +14,7 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
+  mapQuantitiesModalVisible: boolean = false;
   selectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -39,6 +40,21 @@ export class AddModelsComponent {
     this.close.emit();
   }
 
+  toggleSelectPropertiesModal() {
+    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
+    this.close.emit();
+  }
+
+  toggleSelectToiBuilderPropertiesModal() {
+    this.selectToiBuilderPropertiesModalVisible = !this.selectToiBuilderPropertiesModalVisible;
+    this.close.emit();
+  }
+
+  toggleMapQuantitiesModal() {
+    this.mapQuantitiesModalVisible = !this.mapQuantitiesModalVisible;
+    this.close.emit();
+  }
+
   continueToAddItemTypes(selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -52,6 +68,23 @@ export class AddModelsComponent {
     this.toggleAddModelModal();
     this.toggleSelectItemTypesModal();
     this.selectedModelDetails = selectedModelDetails;
+  }
+
+  continueToAddProperties(selectedItemTypes: string[]) {
+    this.toggleSelectItemTypesModal();
+    this.toggleSelectPropertiesModal();
+    this.selectedItemTypes = selectedItemTypes;
+  }
+
+  continueToMapQuantities(selectedProperties: string[]) {
+    this.selectedProperties = selectedProperties;
+    this.toggleSelectPropertiesModal();
+    this.toggleMapQuantitiesModal();
+  }
+
+  continueToAddToiBuilderProperties() {
+    this.toggleMapQuantitiesModal();
+    this.toggleSelectToiBuilderPropertiesModal();
   }
 
   addModel(selectedToiBuilderProperties: string[]) {
@@ -86,24 +119,5 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
-  }
-
-  continueToAddProperties(selectedItemTypes: string[]) {
-    this.toggleSelectItemTypesModal();
-    this.toggleSelectPropertiesModal();
-    this.selectedItemTypes = selectedItemTypes;
-  }
-  toggleSelectPropertiesModal() {
-    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
-    this.close.emit();
-  }
-  toggleSelectToiBuilderPropertiesModal() {
-    this.selectToiBuilderPropertiesModalVisible = !this.selectToiBuilderPropertiesModalVisible;
-    this.close.emit();
-  }
-  continueToAddToiBuilderProperties(selectedProperties: string[]) {
-    this.selectedProperties = selectedProperties;
-    this.toggleSelectPropertiesModal();
-    this.toggleSelectToiBuilderPropertiesModal();
   }
 }

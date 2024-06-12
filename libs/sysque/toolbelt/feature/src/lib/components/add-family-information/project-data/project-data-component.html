@@ -2,18 +2,18 @@
   <div class="content-wrapper">
     <div class="content-wrapper-table">
       <div class="content-wraper-inner">
-        <table class="table table-striped fixed_header">
+        <table id="table-row" class="fixed_header">
           <thead>
             <tr>
               <th class="hover-text" style="width: 90px" *ngIf="isPushCheckBoxVisible">
                 <span> Push <span class="tooltip-text top">Parameter will push through run</span></span>
               </th>
               <th style="width: 230px">Parameter</th>
-              <th>Value</th>
+              <th style="width: 230px">Value</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let projectParameter  of projectParameterList  let i = index">
+            <tr *ngFor="let projectParameter  of projectParameterList  let i = index"   [ngClass]="getClassForRow(i,projectParameter)">
               <td class="icon-only" *ngIf="isPushCheckBoxVisible">
                 <modus-checkbox
                   class="modus-checkbox-r"
@@ -126,7 +126,6 @@
   </div>
 
   <div class="bottom-container">
-    <dx-button id="discard-button" class="discard-button" text="Discard"></dx-button>
     <dx-button id="apply-button" class="apply-button" text="Apply" (onClick)="saveData()"></dx-button>
   </div>
 </sysque-frame>
