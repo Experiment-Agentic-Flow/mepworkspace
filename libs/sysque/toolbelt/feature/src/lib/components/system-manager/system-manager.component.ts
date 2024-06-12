@@ -227,10 +227,18 @@ export class SystemManagerComponent implements OnInit {
       }
     });
 
+    // Get the index of the system for which the context menu is opened
+    const index = this.allSystemsSelected
+      ? this.visibleInvisibleSystems.find((system) => system.label === label).index
+      : this.specificMenuSystems.find((system) => system.label === label).index;
+
     // The system for which the context menu is opened will be set as selected
+    this.allSystemsSelected ? this.toggleSelected(index) : this.toggleSelected(index);
+
+    // Even if the context menu is closed, the system will remain selected
     this.allSystemsSelected
-      ? this.toggleSelected(this.visibleInvisibleSystems.find((system) => system.label === label).index)
-      : this.toggleSelected(this.specificMenuSystems.find((system) => system.label === label).index);
+      ? (this.visibleInvisibleSystems.find((system) => system.label === label).selected = true)
+      : (this.specificMenuSystems.find((system) => system.label === label).selected = true);
   }
 
   /**
