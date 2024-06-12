@@ -298,7 +298,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
 
   describe('onRowDblClicked', () => {
     it('should emit on double click', () => {
-      const spy = spyOn(component.rowDblClicked, 'emit');
+      const spy = jest.spyOn(component.rowDblClicked, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onRowDblClick({} as any);
@@ -309,7 +309,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
 
   describe('onSelectionChanged', () => {
     it('should emit selected items changed event', () => {
-      const spy = spyOn(component.selectedItemsChanged, 'emit');
+      const spy = jest.spyOn(component.selectedItemsChanged, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -321,7 +321,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
-      const spy = spyOn(component.componentBusy, 'emit');
+      const spy = jest.spyOn(component.componentBusy, 'emit');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onContentReady({} as any);
@@ -340,7 +340,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
           },
         },
       } as any;
-      const spy = spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      const spy = jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
       grid.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
@@ -358,7 +358,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
       component.enableMultiSelect = false;
       component.selectedItems = [{ id: '1' }];
@@ -374,7 +374,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
 
       component.enableMultiSelect = true;
       component.selectedItems = [{ id: '1' }];
@@ -390,7 +390,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
           },
         },
       } as any;
-      spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
+      jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
 
       component.selectedItems = null;
 
@@ -403,8 +403,8 @@ describe('TrimbleItemLibraryGridComponent', () => {
       component.showBeginYourSearchImage = false;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(component.componentBusy, 'emit');
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(component.componentBusy, 'emit');
 
       component.setSearchResults(['1', '2']);
 
@@ -415,8 +415,8 @@ describe('TrimbleItemLibraryGridComponent', () => {
       component.showBeginYourSearchImage = false;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(component.componentBusy, 'emit');
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(component.componentBusy, 'emit');
 
       component.setSearchResults(['1', '2']);
 
@@ -426,8 +426,8 @@ describe('TrimbleItemLibraryGridComponent', () => {
     it('should reset page index to zero when page number is 1 and grid page index is greater than one', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
-      spyOn(gridDataSource, 'pageIndex').and.returnValue(2 as any);
+      jest.spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
 
       component.setSearchResults(['1', '2']);
 
@@ -437,7 +437,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
     it('should not reload grid if results empty and total count is greater than zero', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'reload');
 
       component.setPagedSearchResults([], 1, 20);
 
@@ -447,7 +447,7 @@ describe('TrimbleItemLibraryGridComponent', () => {
     it('should not reload grid if results not empty and total count is zero', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      spyOn(gridDataSource, 'reload');
+      jest.spyOn(gridDataSource, 'reload');
 
       component.setPagedSearchResults(['1'], 1, 0);
 
@@ -477,13 +477,13 @@ describe('TrimbleItemLibraryGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       gridDataSource.pageSize(1);
-      spyOn(gridDataSource, 'isLoaded').and.returnValue(true);
+      jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
       component.setSearchResults([
         { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
         { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
         { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
       ]);
-      spyOn(component.pageChanged, 'emit');
+      jest.spyOn(component.pageChanged, 'emit');
 
       gridDataSource.pageIndex(1);
       gridDataSource.load();
