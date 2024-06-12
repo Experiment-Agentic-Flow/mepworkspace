@@ -10,7 +10,6 @@ import {
   AssembliesUKElectricalContentProvider,
   AssembliesUKMechanicalContentProvider,
   AssemblyFavoritesContentProvider,
-  BuildingDataContentProvider,
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
   DiscoveryNAElectricalContentProvider,
@@ -45,7 +44,6 @@ describe('ContentProviderFactory ', () => {
     const licenseFacadeStub = {
       featureItemManager$: of(true),
       featureHvacIndustry$: of(false),
-      featureDevTopazDiscoveryNAMech$: of(false),
       license$: of({features: []} as TrimbleLicense),
       featureDevFavouritesNewUX$: EMPTY,
     };
@@ -88,7 +86,6 @@ describe('ContentProviderFactory ', () => {
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        { provide: BuildingDataContentProvider, useFactory: () => buildingDataContentProvider },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
         { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
@@ -376,27 +373,11 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('libraryTakeoffProviders', () => {
-    it('should return Building Data and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags and the NA Mech Discovery flag is disabled', () => {
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([buildingDataContentProvider, itemLibraryContentProvider]);
-    });
-
     it('should return Discovery NA Mechanical provider and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags and the NA Mech Discovery flag is enabled', () => {
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -567,27 +548,9 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
-
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      // Act
-      let provider;
-      subject.contentProviders$.subscribe((p) => (provider = p));
-
-      // Assert
-      expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
-    });
-
     it('should return Discovery NA Mechanical provider and Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -604,7 +567,6 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery NA Mechanical provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -651,27 +613,9 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([discoveryNAElectricalProvider, mockItemLibraryContentProvider]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
-
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      // Act
-      let provider;
-      subject.libraryContentProviders$.subscribe((p) => (provider = p));
-
-      // Assert
-      expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
-    });
-
     it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -681,21 +625,6 @@ describe('ContentProviderFactory ', () => {
       subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryNAMechanicalProvider, mockItemLibraryContentProvider]);
-    });
-
-    it('should return Building Data provider provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      mockItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryContentProviders$.subscribe((configs) => (providers = configs));
-
-      expect(providers).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
     });
   });
 
@@ -833,32 +762,10 @@ describe('ContentProviderFactory ', () => {
       ]);
     });
 
-    it('should return the Building Data provider and Item Library Provider when the license is non-eu, the selected Favorite industry is Mechanical and the NA Mech Discovery flag is disabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(false);
-
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
-
-      const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-      buildingDataContentProvider.providerKey = Catalog.BuildingData;
-      const subject = TestBed.inject(ContentProviderFactory);
-
-      // Act
-      let provider;
-      subject.favoriteItemsContentProviders$.subscribe((p) => (provider = p));
-
-      // Assert
-      expect(provider).toEqual([buildingDataContentProvider, mockItemLibraryContentProvider]);
-    });
-
     it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the selected Favorite industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.featureImproveFavorites$ = of(false);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });

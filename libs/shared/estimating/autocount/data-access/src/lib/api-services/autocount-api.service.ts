@@ -15,22 +15,28 @@ import { AutocountFacade } from '../+state/autocount.facade';
 export class AutocountApiService implements AutocountApi {
   readonly activeContext$ = this.autocountFacade.activeContext$;
 
+  readonly activeContext = this.autocountFacade.activeContext;
+
   readonly doneAIDetections$ = this.autocountFacade.doneAIDetections$;
 
   readonly pendingAIDetections$ = this.autocountFacade.pendingAIDetections$;
 
+  readonly activeContextRequiresCanvas$ = this.autocountFacade.activeContextRequiresCanvas$;
+
   constructor(private autocountFacade: AutocountFacade) {}
+
+  toggleAddingMissedSymbols() {
+    this.autocountFacade.toggleAddingMissedSymbols();
+  }
+
+  pendingMissedSymbolsChanged(missedSymbolsPatternCoords: { x: number; y: number }[]) {
+    this.autocountFacade.pendingMissedSymbolsChanged(missedSymbolsPatternCoords);
+  }
 
   loadDoneAIDetectionsForEstimate(estimateId: string): void {
     this.autocountFacade.loadDoneAIDetectionsForEstimate(estimateId);
   }
 
-  /**
-   * Run AI for selected drawings
-   * @param estimateId Estimate ID
-   * @param drawingsUrl List of drawings PNG paths
-   * @param categories List of categories
-   */
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void {
     this.autocountFacade.runAIForSelectedDrawings(estimateId, drawingsUrl, categories);
   }

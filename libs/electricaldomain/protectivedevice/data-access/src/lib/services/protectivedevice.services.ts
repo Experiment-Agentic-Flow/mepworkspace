@@ -22,7 +22,7 @@ export class ProtectivedeviceService {
 
     getCombination(getCombinationRequest: GetCombinationRequest): Observable<GetCombinationResponse> {
         console.log('%cGetCombination URL:', 'background: black; color: Orange');
-        var url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/combination`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/combination`;
         console.log(url);
         return this.httpClient.post<GetCombinationResponse>(url, getCombinationRequest);
     }
