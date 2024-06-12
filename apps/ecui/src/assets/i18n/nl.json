@@ -1982,17 +1982,6 @@
     }
   },
   "cannotDeleteTakeoffToast": "nl - Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
-  "linkedView": {
-    "secondStepInstructions": {
-      "content": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen. Als u klaar bent, drukt u op de knop Volgende en plaatst u vervolgens het tweede punt.",
-      "nextButton": "Volgende",
-      "cancelButton": "Annuleren"
-    },
-    "firstStepInstructions": {
-      "content": "Plaats het eerste punt op de tekening.",
-      "cancelButton": "Annuleren"
-    }
-  },
   "labeq": {
     "databases": {
       "title": "nl - Databases",

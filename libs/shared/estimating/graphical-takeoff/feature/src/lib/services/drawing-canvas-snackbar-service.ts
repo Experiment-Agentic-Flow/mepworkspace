@@ -25,9 +25,9 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.linkedViewFirstConfig = {
         id: SnackbarNames.LinkedViewFirstStep,
-        content: this.translocoService.translate('linkedView.firstStepInstructions.content'),
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('linkedView.firstStepInstructions.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'),
       };
     } else {
       this.linkedViewFirstConfig = null;
@@ -38,10 +38,10 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.linkedViewSecondConfig = {
         id: SnackbarNames.LinkedViewSecondStep,
-        content: this.translocoService.translate('linkedView.secondStepInstructions.content'),
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'),
         type: 'snack-info',
-        okBtnText: this.translocoService.translate('linkedView.secondStepInstructions.nextButton'),
-        cancelBtnText: this.translocoService.translate('linkedView.secondStepInstructions.cancelButton'),
+        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton'),
       };
     } else {
       this.linkedViewSecondConfig = null;

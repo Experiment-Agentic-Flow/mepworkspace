@@ -227,16 +227,6 @@
     }
   },
   "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
-  "secondStepInstructions": {
-    "content": "Navigate to the drawing and area where you would like to place the second node. When ready, press the Next button and then place the second node.",
-    "nextButton": "Next",
-    "cancelButton": "Cancel"
-  },
-  "firstStepInstructions": {
-    "content": "Place the first node on the drawing.",
-    "cancelButton": "Cancel"
-  }
-  },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",
     "message": "No LiveCount license associated with this email was found. Don’t let your time with LiveCount end! Contact your system administrator today to renew your license.",
