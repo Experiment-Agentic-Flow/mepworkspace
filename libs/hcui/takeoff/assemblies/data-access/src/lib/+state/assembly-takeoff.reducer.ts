@@ -313,7 +313,9 @@ export const assemblyTakeoffReducer = createReducer(
           item.frequency
         );
       } else if (action.calculationBase === CalculationBaseType.Absolute) {
+        //Set the frequency to 1 and reset the manually changed flag
         item.frequency = 1;
+        item.frequencyManuallyChanged = false;
         totalQuantity = item.quantity;
       }
 
