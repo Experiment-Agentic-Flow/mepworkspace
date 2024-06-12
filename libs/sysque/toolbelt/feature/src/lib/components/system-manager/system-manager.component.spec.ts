@@ -1167,7 +1167,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '1', selected: true });
 
-    expect(result).toBe('banded-background-selected');
+    expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_SELECTED);
   });
 
   it('should return "banded-background-unselected" when position is odd and row is not selected', () => {
@@ -1185,7 +1185,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '1', selected: false });
 
-    expect(result).toBe('banded-background-unselected');
+    expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_UNSELECTED);
   });
 
   it('should return "unbanded-background-selected" when position is even and row is selected', () => {
@@ -1210,7 +1210,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '2', selected: true });
 
-    expect(result).toBe('unbanded-background-selected');
+    expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_SELECTED);
   });
 
   it('should return "unbanded-background-unselected" when position is even and row is not selected', () => {
@@ -1235,6 +1235,6 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '2', selected: false });
 
-    expect(result).toBe('unbanded-background-unselected');
+    expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED);
   });
 });

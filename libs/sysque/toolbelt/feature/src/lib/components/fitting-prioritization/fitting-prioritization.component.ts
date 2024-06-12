@@ -14,9 +14,9 @@ import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domai
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { FittingPrioritization } from 'libs/sysque/toolbelt/data-access/src/lib/domain/fitting-prioritization';
+import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
-import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'fitting-prioritization',
@@ -42,7 +42,7 @@ export class FittingPrioritizationComponent implements OnInit {
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
-  public shapes$: Observable<any[]>;
+  public shapes$: Observable<{shape: string, id: string}[]>;
   public fittingTypes$: Observable<string[]>;
 
   // The following variables are used to store the selected values
@@ -54,7 +54,7 @@ export class FittingPrioritizationComponent implements OnInit {
   public alertType: string;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 802;
+  public alertHeight = 822;
   public nonAlertHeight = 762;
 
   //#endregion
@@ -117,10 +117,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.createShapeList();
 
     // Get fitting types of the selected system and shape
-    this.updateFittingTypes();
-
-    // Get fittings based on system, category and fitting type
-    this.getFittingPrioritizationRows();
+    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
   }
 
   /**
@@ -135,10 +132,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedShape = event.value;
 
     // Get fitting types of the selected system and shape
-    this.updateFittingTypes();
-
-    // Get fittings based on system, category and fitting type
-    this.getFittingPrioritizationRows();
+    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
   }
 
   /**
@@ -151,9 +145,6 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Set the selected fitting type
     this.selectedFittingType = event.value;
-
-    // Get all the fittings
-    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
 
     // Get fittings based on system, category and fitting type
     this.getFittingPrioritizationRows();
@@ -220,13 +211,13 @@ export class FittingPrioritizationComponent implements OnInit {
   public getRowClass(fittingVm: { index: string; selected: boolean }): string {
     const position = this.getPosition(fittingVm.index);
     if (position % 2 !== 0 && fittingVm.selected) {
-      return 'unbanded-background-selected';
+      return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !fittingVm.selected) {
-      return 'unbanded-background-unselected';
+      return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
     } else if (position % 2 === 0 && fittingVm.selected) {
-      return 'banded-background-selected';
+      return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
-      return 'banded-background-unselected';
+      return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
     }
   }
 
@@ -253,6 +244,11 @@ export class FittingPrioritizationComponent implements OnInit {
     );
     if (result === FittingPrioritizationReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+      // If the reorder was successful, the local storage will be updated
+      localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
+      localStorage.setItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS, this.selectedSystem);
+      // All the systems will be unselected
+      this.resetSelectedFittings();
     } else {
       this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
     }
@@ -391,7 +387,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.createShapeList();
 
     // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
+    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
     this.fittingTypes$.subscribe((fittingTypes) => {
       this.selectedFittingType = fittingTypes[0];
     });
@@ -443,16 +439,6 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   /**
-   * Update the fitting types based on the selected system and shape
-   */
-  private updateFittingTypes(): void {
-    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
-    this.fittingTypes$.subscribe((fittingTypes) => {
-      this.selectedFittingType = fittingTypes[0];
-    });
-  }
-
-  /**
    * Get the fitting prioritization rows based on the fitting type
    */
   private getFittingPrioritizationRows(): void {
@@ -477,6 +463,13 @@ export class FittingPrioritizationComponent implements OnInit {
     setTimeout(() => {
       this.onDismissClick();
     }, 5000);
+  }
+
+  /**
+   * Reset the selected fittings to false
+   */
+  private resetSelectedFittings(): void {
+    this.fittingPrioritizationRows.map((fitting) => ({ ...fitting, selected: false }));
   }
 
   //#endregion
