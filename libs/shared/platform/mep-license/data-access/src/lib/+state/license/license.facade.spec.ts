@@ -514,19 +514,4 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([value]);
     });
   });
-
-  [true, false].forEach((value) => {
-    it('featureRealignDrawings$ should return TruEst_LC_RealignDrawings FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_LC_RealignDrawings: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-      const emits = [];
-      facade.featureRealignDrawings$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
 });
