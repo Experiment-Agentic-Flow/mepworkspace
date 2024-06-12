@@ -119,33 +119,6 @@ describe('CableTrayComponent', () => {
     expect(mockAnnotationSettingsFacade.getCableTrayDataFromXml).toHaveBeenCalled();
   });
 
-    // TODO Fix tests
-
-  // it('should get tag data from local storage', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getTagDataFromLocalStorageByTagName).toHaveBeenCalled();
-  // });
-
-  // it('should get tag data from xml', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName).toHaveBeenCalled();
-  // });
-
-  // it('should update storage', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.updateStorage).toHaveBeenCalled();
-  // });
-
-  // it('should get occurrence property by name', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getOccurrencePropertyByName).toHaveBeenCalled();
-  // });
-
-  // it('should get properties property by name', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getPropertiesPropertyByName).toHaveBeenCalled();
-  // });
-
   it('should load data for each tag', () => {
     component.ngOnInit();
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();

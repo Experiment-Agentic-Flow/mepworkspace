@@ -22,7 +22,7 @@ export enum PortalPageName {
   Ads = 'Ads',
   ItemSearch = 'ItemSearch',
   Downloads = 'Downloads',
-  Estimates = 'Estimates',
+  // Estimates = 'Estimates',
   Quotes = 'Quotes',
   Models  = 'Models',
   Dashboard = 'Dashboard',
