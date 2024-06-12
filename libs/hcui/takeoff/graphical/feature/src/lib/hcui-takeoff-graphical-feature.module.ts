@@ -31,7 +31,7 @@ export const graphicalTakeoffRoutes: Route[] = [
       {
         path: '',
         component: SplitWindowButtonComponent,
-        outlet: 'mep-split-primary-drawing',
+        outlet: 'mep-split-window-drawing',
       },
     ],
     component: GraphicalTakeoffComponent,
