@@ -32,7 +32,6 @@ export class LicenseFacade {
   featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
   featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
   featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
-  featureDevTopazDiscoveryNAMech$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazDiscoveryNAMech));
   featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
   featureDevEditAssemblyAfterTO$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EditAssemblyAfterTO));
   featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
@@ -53,7 +52,6 @@ export class LicenseFacade {
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
   featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));
   featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing));
-  featureRealignDrawings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_RealignDrawings));
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
 

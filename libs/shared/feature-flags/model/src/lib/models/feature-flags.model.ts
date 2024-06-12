@@ -37,7 +37,6 @@ export interface IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
@@ -109,7 +108,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_NewQuoteOrderUI: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
@@ -184,7 +182,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_NewQuoteOrderUI: false,
   LC_TrimbleConnectProjects_OptOut: false,
   CSUI_ShowSiteUnderConstruction: false,
-  TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
   LiveCount_Models: false,
   TruEst_DEV_FavouritesNewUX: false,
