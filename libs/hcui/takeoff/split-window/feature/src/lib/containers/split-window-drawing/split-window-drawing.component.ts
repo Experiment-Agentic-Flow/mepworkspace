@@ -110,7 +110,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
     this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingDisabled$.pipe(takeUntilDestroyed()).subscribe((action) => {
-      this.isPrimaryDrawingDisabled = action.payload.isPrimaryDrawingDisabled;
+      this.isPrimaryDrawingDisabled = action.isPrimaryDrawingDisabled;
     });
   }
 

@@ -195,8 +195,7 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   selectAnnotationByEstimateLineItemId,
   linkAnnotation,
-  toggleTakeoff,
-  //setIsPrimaryDrawingDisabled,
+  toggleTakeoff,  
   setIsPrimaryDrawingLoaded
 });
 
