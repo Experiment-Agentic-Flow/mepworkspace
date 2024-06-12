@@ -1337,11 +1337,15 @@
     "estimateWBS": "Subdivisions"
   },
   "linkedView": {
-    "nextStepToast": {
-      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
-      "nextButton": "Suivant ",
+    "secondStepInstructions": {
+      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
+      "nextButton": "Suivant",
       "cancelButton": "Annuler"
-    }
+    },
+    "firstStepInstructions": {
+      "content": "Placez le premier nœud sur le dessin.",
+      "cancelButton": "Annuler"
+    }    
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
