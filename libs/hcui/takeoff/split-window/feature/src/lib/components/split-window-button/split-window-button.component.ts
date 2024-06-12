@@ -4,11 +4,11 @@ import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-windo
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
-  selector: 'mep-split-primary-drawing-button',
-  templateUrl: './split-primary-drawing-button.component.html',
-  styleUrls: ['./split-primary-drawing-button.component.scss'],
+  selector: 'mep-split-window-button',
+  templateUrl: './split-window-button.component.html',
+  styleUrls: ['./split-window-button.component.scss'],
 })
-export class SplitPrimaryDrawingButtonComponent {
+export class SplitWindowButtonComponent {
   isPrimaryDrawingDetachable$ = this.stateService.isPrimaryDrawingDetachable$;
   isPrimaryDrawingDetached: boolean;
 

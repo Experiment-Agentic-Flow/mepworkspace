@@ -5,11 +5,11 @@ import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { SplitPrimaryDrawingButtonComponent } from './split-primary-drawing-button.component';
+import { SplitWindowButtonComponent } from './split-window-button.component';
 
-describe('SplitPrimaryDrawingButtonComponent', () => {
-  let component: SplitPrimaryDrawingButtonComponent;
-  let fixture: ComponentFixture<SplitPrimaryDrawingButtonComponent>;
+describe('SplitWindowButtonComponent', () => {
+  let component: SplitWindowButtonComponent;
+  let fixture: ComponentFixture<SplitWindowButtonComponent>;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
 
@@ -25,7 +25,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      declarations: [SplitPrimaryDrawingButtonComponent],
+      declarations: [SplitWindowButtonComponent],
       providers: [
         { provide: PrimaryDrawingStateService, useFactory: () => primaryDrawingStateService },
         { provide: SplitPrimaryDrawingFacade, useFactory: () => splitPrimaryDrawingFacade },
@@ -35,7 +35,7 @@ describe('SplitPrimaryDrawingButtonComponent', () => {
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(SplitPrimaryDrawingButtonComponent);
+    fixture = TestBed.createComponent(SplitWindowButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
