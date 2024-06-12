@@ -46,9 +46,9 @@ describe('DrawingCanvasSnackbarService', () => {
       service.toggleLinkedViewSecond(true);
 
       expect(service.linkedViewSecondConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('linkedView.secondStepInstructions.content');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('linkedView.secondStepInstructions.nextButton');
-      expect(translateSpy.calls.all()[2].args[0]).toEqual('linkedView.secondStepInstructions.cancelButton');
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton');
+      expect(translateSpy.calls.all()[2].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton');
     });
 
     it(`should set the linked view next config to null if argument is false`, () => {
@@ -82,8 +82,8 @@ describe('DrawingCanvasSnackbarService', () => {
       service.toggleLinkedViewFirst(true);
 
       expect(service.linkedViewFirstConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('linkedView.firstStepInstructions.content');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('linkedView.firstStepInstructions.cancelButton');
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton');
     });
 
     it(`should set the linked view next config to null if argument is false`, () => {
