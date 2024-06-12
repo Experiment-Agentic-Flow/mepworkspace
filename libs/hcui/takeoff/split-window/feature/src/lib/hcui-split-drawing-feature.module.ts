@@ -10,7 +10,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { SplitPrimaryDrawingButtonComponent } from './components/split-primary-drawing-button/split-primary-drawing-button.component';
+import { SplitWindowButtonComponent } from './components/split-window-button/split-window-button.component';
 import { SplitPrimaryDrawingComponent } from './containers/split-primary-drawing/split-primary-drawing.component';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -22,7 +22,7 @@ export const splitRoutes: Route[] = [
     children: [
       {
         path: '',
-        component: SplitPrimaryDrawingButtonComponent,
+        component: SplitWindowButtonComponent,
         outlet: 'mep-split-primary-drawing',
       },
     ],
@@ -50,8 +50,8 @@ export const splitRoutes: Route[] = [
       },
     }),
   ],
-  declarations: [SplitPrimaryDrawingButtonComponent, SplitPrimaryDrawingComponent],
-  exports: [SplitPrimaryDrawingButtonComponent],
+  declarations: [SplitWindowButtonComponent, SplitPrimaryDrawingComponent],
+  exports: [SplitWindowButtonComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -60,4 +60,4 @@ export const splitRoutes: Route[] = [
     },
   ],
 })
-export class HcuiSplitDrawingFeatureModule {}             
+export class HcuiSplitDrawingFeatureModule {}
