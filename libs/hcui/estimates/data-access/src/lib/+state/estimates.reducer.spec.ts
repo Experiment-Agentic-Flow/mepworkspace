@@ -127,7 +127,6 @@ describe('HcuiEstimatesReducer', () => {
         selectedEstimate: null,
         selectedEstimateLoaded: false,
         loaded: true,
-        estimateLaborChangeSaving: false,
         estimatesNavigationList: {},
         isActionResultSuccessfull: false,
       } as EstimatesState;
