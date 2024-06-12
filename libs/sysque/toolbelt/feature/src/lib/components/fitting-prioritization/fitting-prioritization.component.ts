@@ -14,6 +14,9 @@ import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domai
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
+import { FittingPrioritization } from 'libs/sysque/toolbelt/data-access/src/lib/domain/fitting-prioritization';
+import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
+import { AlertType } from 'libs/sysque/shared/ui/src/lib/enums/alert-types';
 
 @Component({
   selector: 'fitting-prioritization',
@@ -25,28 +28,40 @@ export class FittingPrioritizationComponent implements OnInit {
 
   //#region Public members
 
+  public state: SysqueElectricalState;
+  public fittingPrioritizationRows: FittingPrioritizationRowVm[] = [];
+
+  // Static values
   public componentTitle = GlobalConstants.FittingPrioritizationTitle;
   public revertChangesButton = GlobalConstants.RevertChangesButton;
   public saveOrderButton = GlobalConstants.SaveOrderButton;
-  public state: SysqueElectricalState;
-  public fittingPrioritizationRows: FittingPrioritizationRowVm[] = [];
   public shapePlaceholder = GlobalConstants.ShapePlaceholder;
   public fittingTypesPlaceholder = GlobalConstants.FittingTypePlaceholder;
   public columnsNames = GlobalConstants.FittingPrioritizationColumns;
+  public key = GlobalConstants.ShapeKey;
 
-  //The following observables are used to get the data from the backend
+  // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
-  public shapes$: Observable<string[]>;
+  public shapes$: Observable<any[]>;
   public fittingTypes$: Observable<string[]>;
 
-  //The following variables are used to store the selected values
+  // The following variables are used to store the selected values
   public selectedSystem: string;
   public selectedShape: string;
   public selectedFittingType: string;
 
+  // The following variables are used to show the alert message
+  public alertType: string;
+  public warningMessage = '';
+  public showWarning = false;
+  public alertHeight = 802;
+  public nonAlertHeight = 762;
+
   //#endregion
 
   //#region Private members
+
+  private allFittings$: Observable<FittingPrioritization[]>;
 
   //#endregion
 
@@ -63,7 +78,6 @@ export class FittingPrioritizationComponent implements OnInit {
    * This method is used for initialization logic.
    */
   public ngOnInit(): void {
-    console.log('FittingPrioritizationComponent initialized');
     // Get the state from the facade
     this.state = this.facade.getState();
 
@@ -100,19 +114,13 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedSystem = event.value;
 
     // Get shapes of the selected system
-    this.shapes$ = this.facade.getShapes(this.selectedSystem);
-    this.shapes$.subscribe((shapes) => {
-      this.selectedShape = shapes[0];
-    });
+    this.createShapeList();
 
     // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
-    this.fittingTypes$.subscribe((fittingTypes) => {
-      this.selectedFittingType = fittingTypes[0];
-    });
+    this.updateFittingTypes();
 
-    // Get the fitting prioritization rows
-    this.getItems();
+    // Get fittings based on system, category and fitting type
+    this.getFittingPrioritizationRows();
   }
 
   /**
@@ -127,13 +135,10 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedShape = event.value;
 
     // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
-    this.fittingTypes$.subscribe((fittingTypes) => {
-      this.selectedFittingType = fittingTypes[0];
-    });
+    this.updateFittingTypes();
 
-    // Get the fitting prioritization rows
-    this.getItems();
+    // Get fittings based on system, category and fitting type
+    this.getFittingPrioritizationRows();
   }
 
   /**
@@ -147,8 +152,11 @@ export class FittingPrioritizationComponent implements OnInit {
     // Set the selected fitting type
     this.selectedFittingType = event.value;
 
-    // Get the fittings based on system, category and fitting type
-    this.getItems();
+    // Get all the fittings
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
+
+    // Get fittings based on system, category and fitting type
+    this.getFittingPrioritizationRows();
   }
 
   //#endregion
@@ -159,6 +167,15 @@ export class FittingPrioritizationComponent implements OnInit {
   public closeWindow(): void {
     this.facade.closeWindow();
     this.close.emit();
+  }
+
+  /**
+   * This method is used to handle the click event of the dismiss button from the alert message
+   */
+  public onDismissClick(): void {
+    this.facade.resizeWindowHeight(this.nonAlertHeight);
+    this.warningMessage = '';
+    this.showWarning = false;
   }
 
   /**
@@ -217,14 +234,28 @@ export class FittingPrioritizationComponent implements OnInit {
    * Revert the changes made in the order of the fittings
    */
   public revertChanges(): void {
-    //TODO: Implement the logic to revert the changes
+    // If the user wants to revert the changes, the list of fittings will get back to the original order
+    this.getFittingPrioritizationRows();
   }
 
   /**
    * Save the order of the fittings
    */
   public saveOrder(): void {
-    //TODO: Implement the logic to save the order of the fittings
+    // If the user wants to save the order, the list of fittings will be saved
+    const items: FittingPrioritization[] = this.getListOfItems();
+
+    // Call the facade to make a request to backend to save the order of the fittings
+    const result = this.facade.reorderFittings(
+      items,
+      this.selectedSystem,
+      this.selectedShape
+    );
+    if (result === FittingPrioritizationReturnCodes.Success) {
+      this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+    } else {
+      this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
+    }
   }
 
   //#endregion
@@ -232,25 +263,21 @@ export class FittingPrioritizationComponent implements OnInit {
   //#region Private methods
 
   /**
-   * Get the list of items from the backend
+   * Converts the list of fitting prioritization rows to a list of items
+   * @returns - The list of items
    */
-  private getItems() {
-    // Call the facade to make a request to backend to take the information needed for items from XML file
-    this.facade.getItems(this.selectedSystem, this.selectedShape, this.selectedFittingType).subscribe((response) => {
-      let dataSource: FittingPrioritizationRowVm[] = [];
-      let countRow = 0;
-      response.forEach((item) => {
-        dataSource.push({
-          order: item.id,
-          label: item.name,
-          index: countRow.toString(),
-          shape: item.shape,
-          fittingType: item.fittingType,
-        });
-        countRow += 1;
+  private getListOfItems(): FittingPrioritization[] {
+    let items: FittingPrioritization[] = [];
+    this.fittingPrioritizationRows.forEach((fitting) => {
+      items.push({
+        name: fitting.label,
+        position: fitting.order,
+        shape: fitting.shape,
+        fittingType: fitting.fittingType,
       });
-      this.fittingPrioritizationRows = dataSource;
     });
+
+    return items;
   }
 
   /**
@@ -259,7 +286,42 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param endIndex end index of the dragged item
    */
   private dragAndDropFromTopToBottom(startIndex: number, endIndex: number): void {
-    //TODO: Implement the logic to update the fittingPrioritizationRows array after drag and drop from top to bottom
+    let selectedItems: FittingPrioritizationRowVm[] = [];
+    let allItems = this.fittingPrioritizationRows;
+
+    // Get the selected item
+    selectedItems = allItems.slice(startIndex, endIndex + 1);
+
+    // Check if there are no selected items
+    if (selectedItems.length === 0) {
+      return;
+    }
+
+    // Get the first item
+    const firstItem = selectedItems.shift();
+    const firstIndex = firstItem.index;
+    const firstOrder = firstItem.order;
+
+    // Update first item with index and order from last item
+    firstItem.index = selectedItems[selectedItems.length - 1].index;
+    firstItem.order = selectedItems[selectedItems.length - 1].order;
+
+    // Update the rest of the items
+    const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
+    for (let index = 1; index < selectedItems.length; index++) {
+      selectedItems[index].index = selectedItemsCopy[index - 1]?.index;
+      selectedItems[index].order = selectedItemsCopy[index - 1]?.order;
+    }
+
+    // Update second item with index and order from first item
+    selectedItems[0].index = firstIndex;
+    selectedItems[0].order = firstOrder;
+
+    // Add the updated first item to the end of the array
+    selectedItems.push(firstItem);
+
+    // Update the fittingPrioritizationRows array
+    this.fittingPrioritizationRows.splice(startIndex, endIndex - startIndex + 1, ...selectedItems);
   }
 
   /**
@@ -268,7 +330,42 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param endIndex end index of the dragged item
    */
   private dragAndDropFromBottomToTop(startIndex: number, endIndex: number): void {
-    //TODO: Implement the logic to update the fittingPrioritizationRows array after drag and drop from bottom to top
+    let selectedItems: FittingPrioritizationRowVm[] = [];
+    let allSystems = this.fittingPrioritizationRows;
+
+    // Get the selected items
+    selectedItems = allSystems.slice(endIndex, startIndex + 1);
+
+    // Check if there are no selected items
+    if (selectedItems.length === 0) {
+      return;
+    }
+
+    // Get the last item
+    const lastItem = selectedItems.pop();
+    const lastIndex = lastItem.index;
+    const lastOrder = lastItem.order;
+
+    // Update last item with index and order from first item
+    lastItem.index = selectedItems[0].index;
+    lastItem.order = selectedItems[0].order;
+
+    // Update the rest of the items
+    const selectedItemsCopy = JSON.parse(JSON.stringify(selectedItems));
+    for (let index = 0; index < selectedItems.length - 1; index++) {
+      selectedItems[index].index = selectedItemsCopy[index + 1].index;
+      selectedItems[index].order = selectedItemsCopy[index + 1].order;
+    }
+
+    // Update last but one item with index and order from last item
+    selectedItems[selectedItems.length - 1].index = lastIndex;
+    selectedItems[selectedItems.length - 1].order = lastOrder;
+
+    // Add the updated first item to the end of the array
+    selectedItems.unshift(lastItem);
+
+    // Update the fittingPrioritizationRows array
+    this.fittingPrioritizationRows.splice(endIndex, startIndex - endIndex + 1, ...selectedItems);
   }
 
   /**
@@ -291,10 +388,7 @@ export class FittingPrioritizationComponent implements OnInit {
     if (!this.selectedSystem) return;
 
     // Get shapes of the selected system
-    this.shapes$ = this.facade.getShapes(this.selectedSystem);
-    this.shapes$.subscribe((shapes) => {
-      this.selectedShape = shapes[0];
-    });
+    this.createShapeList();
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
@@ -302,8 +396,87 @@ export class FittingPrioritizationComponent implements OnInit {
       this.selectedFittingType = fittingTypes[0];
     });
 
+    // Get all the fittings
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
+
     // Get the fittings based on system, category and fitting type
     this.getItems();
+  }
+
+  /**
+   * Get the list of items based on fitting type
+   */
+  private getItems(): void {
+    // Get the fittings based on fitting type
+    this.fittingPrioritizationRows = [];
+    this.allFittings$.subscribe((fittings) => {
+      fittings.forEach((item) => {
+        if (item.fittingType === this.selectedFittingType) {
+          this.fittingPrioritizationRows.push({
+            order: item.position,
+            label: item.name,
+            index: item.position,
+            shape: item.shape,
+            fittingType: item.fittingType,
+          });
+        }
+      });
+    });
+  }
+
+  /**
+   * Create the list of shapes
+   */
+  private createShapeList(): void {
+    let otherList: { shape: string; id: string }[] = [];
+    let countShape = 0;
+    this.facade.getShapes(this.selectedSystem).subscribe((shapes) => {
+      shapes.forEach((shape) => {
+        otherList.push({ shape: shape, id: countShape.toString() });
+        countShape += 1;
+      });
+    });
+    this.shapes$ = of(otherList);
+    this.shapes$.subscribe((shapes) => {
+      this.selectedShape = shapes[0].shape;
+    });
+  }
+
+  /**
+   * Update the fitting types based on the selected system and shape
+   */
+  private updateFittingTypes(): void {
+    this.fittingTypes$ = this.facade.getFittyngTypes(this.selectedSystem, this.selectedShape);
+    this.fittingTypes$.subscribe((fittingTypes) => {
+      this.selectedFittingType = fittingTypes[0];
+    });
+  }
+
+  /**
+   * Get the fitting prioritization rows based on the fitting type
+   */
+  private getFittingPrioritizationRows(): void {
+    // Get all fittings
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
+
+    // Filter the fittings based on the fitting type
+    this.getItems();
+  }
+
+  /**
+   * Show alert message
+   * @param message - The message to be shown in the alert
+   * @param alertType - The type of the alert
+   */
+  private showAlert(message: string, alertType: string): void {
+    this.facade.resizeWindowHeight(this.alertHeight);
+    this.warningMessage = message;
+    this.showWarning = true;
+    this.alertType = alertType;
+
+    setTimeout(() => {
+      this.onDismissClick();
+    }, 5000);
   }
 
   //#endregion

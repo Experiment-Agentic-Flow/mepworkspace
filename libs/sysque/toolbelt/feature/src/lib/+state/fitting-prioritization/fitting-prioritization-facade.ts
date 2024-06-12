@@ -9,7 +9,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { Observable, of } from 'rxjs';
-import { Item } from '../../../../../data-access/src/lib/domain/item';
+import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
 
 @Injectable({
@@ -22,7 +22,7 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
     this.backendService.onCloseWindow();
   }
 
-  public windowResize(height: number): void {
+  public resizeWindowHeight(height: number): void {
     if (!!height) {
       this.backendService.changeDialogHeight(height);
     }
@@ -33,7 +33,7 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
   }
 
   public getSystems(): Observable<SystemInfo[]> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetSystems);
+    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetListOfSystems);
     return of(result as SystemInfo[]);
   }
 
@@ -47,12 +47,12 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
     return of(result as string[]);
   }
 
-  public getItems(systemName: string, shape: string, fittingType: string): Observable<Item[]> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsByCategoryAndType, [systemName, shape, fittingType]);
-    return of(result as Item[]);
+  public getItems(systemName: string, shape: string): Observable<FittingPrioritization[]> {
+    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemAndShape, [systemName, shape, ]);
+    return of(result as FittingPrioritization[]);
   }
 
-  public reorderFittings(reorderItems: Item[], systemName: string, shape: string, fittingType: string): FittingPrioritizationReturnCodes{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ReorderFittings, [reorderItems, systemName, shape, fittingType]);
+  public reorderFittings(reorderItems: FittingPrioritization[], systemName: string, shape: string): FittingPrioritizationReturnCodes{
+    return this.backendService.messageHandler.sendRequest(GlobalConstants.ReorderFittings, [reorderItems, systemName, shape]);
   };
 }
