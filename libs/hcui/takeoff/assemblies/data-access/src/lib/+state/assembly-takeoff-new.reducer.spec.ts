@@ -763,6 +763,7 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
           assemblyItemId: 'id1',
           calculationBase: CalculationBaseType.Absolute,
           frequency: 1,
+          frequencyManuallyChanged: false,
           itemId: '1',
           quantity: 5,
           totalQuantity: 5,
