@@ -641,7 +641,7 @@ export class SystemManagerComponent implements OnInit {
       // All the systems will be unselected
       this.resetSelectedSystems();
     } else {
-      this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+      this.showAlert(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
     }
   }
 

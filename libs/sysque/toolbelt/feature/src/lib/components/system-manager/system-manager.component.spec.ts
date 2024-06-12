@@ -799,7 +799,7 @@ describe('SystemManagerComponent', () => {
 
     component.onSaveChangesClick();
 
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingFailed, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
   });
 
   it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {

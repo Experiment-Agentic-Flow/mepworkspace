@@ -51,11 +51,11 @@ describe('FittingPrioritizationFacade', () => {
     expect(sendRequestSpy).toHaveBeenCalled();
   });
 
-  it('should resize window', () => {
+  it('should resize window height', () => {
     const height = 500;
     const sendRequestSpy = jest.spyOn(backendService, 'changeDialogHeight');
 
-    facade.windowResize(height);
+    facade.resizeWindowHeight(height);
 
     expect(sendRequestSpy).toHaveBeenCalled();
   });
@@ -99,14 +99,13 @@ describe('FittingPrioritizationFacade', () => {
     expect(result).toEqual(fittingTypes);
   });
 
-  it('should get items', () => {
+  it('should get all items by system and shape', () => {
     const items: Item[] = [];
     const systemName = 'systemName';
     const shape = 'shape';
-    const fittingType = 'fittingType';
     jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(items));
 
-    const result = facade.getItems(systemName, shape, fittingType);
+    const result = facade.getItems(systemName, shape);
 
     expect(result).toEqual(of(items));
   });
@@ -115,10 +114,9 @@ describe('FittingPrioritizationFacade', () => {
     const items: Item[] = [];
     const systemName = 'systemName';
     const shape = 'shape';
-    const fittingType = 'fittingType';
     jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(FittingPrioritizationReturnCodes.Success);
 
-    const result = facade.reorderFittings(items, systemName, shape, fittingType);
+    const result = facade.reorderFittings(items, systemName, shape);
 
     expect(result).toEqual(FittingPrioritizationReturnCodes.Success);
   });
