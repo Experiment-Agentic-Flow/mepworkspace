@@ -13,6 +13,7 @@ import {
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
+  DxTagBoxModule,
   DxTemplateModule,
   DxTreeViewModule,
 } from 'devextreme-angular';
@@ -46,6 +47,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     LivecountModelsDataAccessModule,
     DxSelectBoxModule,
     DxListModule,
+    DxTagBoxModule,
   ],
   declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
