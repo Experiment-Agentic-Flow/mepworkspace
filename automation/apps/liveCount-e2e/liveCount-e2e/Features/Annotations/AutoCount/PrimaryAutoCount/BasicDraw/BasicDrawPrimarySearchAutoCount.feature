@@ -42,13 +42,13 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   @CreateDrawPrimaryAutoCount @EditSearch
   Scenario: Re-Run Existing Primary Search with new parameters
   Given the estimator for LcSelenium has logged in
-  And the estimator re-runs the existing primary search with original rotation with new parameters
+  When the estimator re-runs the existing primary search with original rotation with new parameters
   Then the estimator validates the returned primary search result count
 
    @CreateDrawPrimaryAutoCount @EditSearch
   Scenario: Redefine Search Area for primary search
   Given the estimator for LcSelenium has logged in
-  And the estimator redefines the search area for primary auto count with ninety degree rotation
+  When the estimator redefines the search area for primary auto count with ninety degree rotation
   Then the estimator validates the returned primary search result count
 
   
