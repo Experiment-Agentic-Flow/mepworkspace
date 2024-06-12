@@ -71,3 +71,8 @@ export const setIsPrimaryDrawingLoaded = createAction(
   '[Split Primary Drawing] Set Is Primary Drawing Loaded',
   props<{ isPrimaryDrawingLoaded: boolean }>()
 );
+
+export const setIsPrimaryDrawingDisabled = createAction(
+  '[Split Primary Drawing] Set Is Primary Drawing Disabled',
+  props<{ isPrimaryDrawingDisabled: boolean }>()
+);

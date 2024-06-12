@@ -296,4 +296,20 @@ export class SplitPrimaryDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  isPrimaryDrawingDisabled$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.setIsPrimaryDrawingDisabled),
+        map((action) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({
+              isPrimaryDrawingDisabled: action.isPrimaryDrawingDisabled,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
 }

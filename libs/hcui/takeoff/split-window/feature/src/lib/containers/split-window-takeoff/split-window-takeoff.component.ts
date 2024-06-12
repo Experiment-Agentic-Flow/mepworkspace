@@ -8,7 +8,7 @@ import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import  {EstimateTakeoffApi} from '@hcworkspace/takeoff/estimate/api'
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -33,7 +33,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private estimateTakeoffFacade: EstimateTakeoffFacade, //TODO: Remove this
     private coreTakeoffFacade: CoreTakeoffFacade,
-    private estimateTakeoffApi:EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
@@ -64,19 +64,19 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
-      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
     });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff finished reenable primary drawing and toolbar
-      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
     });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar
-      this.estimateTakeoffFacade.setIsPrimaryDrawingDisabled(false);
+      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
     });
 

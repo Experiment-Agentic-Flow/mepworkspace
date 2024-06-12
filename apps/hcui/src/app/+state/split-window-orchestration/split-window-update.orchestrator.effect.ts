@@ -61,20 +61,4 @@ export class SplitWindowUpdateOrchestratorEffects {
     )
   );
 
-  isPrimaryDrawingDisabled$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.setIsPrimaryDrawingDisabled),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-        map(([action, _]) => {
-          this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({
-              isPrimaryDrawingDisabled: action.isPrimaryDrawingDisabled,
-            })
-          );
-        })
-      ),
-    { dispatch: false }
-  );
 }
