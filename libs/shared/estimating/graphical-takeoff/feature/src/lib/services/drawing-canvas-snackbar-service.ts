@@ -21,7 +21,7 @@ export class DrawingCanvasSnackbarService {
 
   constructor(private translocoService: TranslocoService) {}
 
-  toggleLinkedViewFirst(isShown) {
+  toggleLinkedViewFirst(isShown: boolean) {
     if (isShown) {
       this.linkedViewFirstConfig = {
         id: SnackbarNames.LinkedViewFirstStep,
@@ -34,7 +34,7 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  toggleLinkedViewSecond(isShown) {
+  toggleLinkedViewSecond(isShown: boolean) {
     if (isShown) {
       this.linkedViewSecondConfig = {
         id: SnackbarNames.LinkedViewSecondStep,
