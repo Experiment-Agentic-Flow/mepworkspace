@@ -1593,7 +1593,7 @@ describe('ProjectDataComponent', () => {
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
     component.editFamilyItem.itemType = 'ElectricalTypeItems';
-    component.editFamilyItem.shape = 'Conduits';
+    component.editFamilyItem.shape = 'Conduit';
     component.editFamilyItem.parameters = paramList;
     // Act
     component.fetchRevitParameters();

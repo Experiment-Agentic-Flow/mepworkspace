@@ -46,7 +46,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterCategory: string = '';
   public selectedParameterGroup: string = '';
   public selectedParameterGrouping: string = '';
-  public selectedCategory: string = '';
+  public selectedCategory: Array<string> = [];
   public isProjectParameter: boolean = true;
   public projectParameterInfo: ProjectParameterInfo;
 
@@ -202,23 +202,28 @@ export class AddProjectParameterComponent implements OnInit {
     this.projectParameterInfo.grouping = GlobalConstants.IdentityData;
     this.projectParameterInfo.parameterGroup = GlobalConstants.IdentityData;
     this.projectParameterInfo.parameterCategory = this.parameterCategories[0];
-    this.projectParameterInfo.categorySet = this.selectedCategory;
-    this.projectParameterInfo.projectParameterName = '';
+    this.projectParameterInfo.categorySet = this.selectedCategory[0];
   }
 
   /**
    * Updates the added items in the new project parameter information.
    * @param addedItems - An array of items to be added.
    */
-  private updateAddedItems(addedItems: any[]): void {    
-    this.projectParameterInfo.categorySet = '';
-    addedItems.forEach((item) => {
-      if (this.projectParameterInfo.categorySet === '') {
-        this.projectParameterInfo.categorySet = item;
-      } else {
-        this.projectParameterInfo.categorySet += ',' + item;
-      }
-    });
+  private updateAddedItems(addedItems: any[]): void {
+    if (addedItems.length > 1) {
+      this.projectParameterInfo.categorySet = '';
+      addedItems.forEach((item) => {
+        if (this.projectParameterInfo.categorySet === '') {
+          this.projectParameterInfo.categorySet = item;
+        } else {
+          this.projectParameterInfo.categorySet += ',' + item;
+        }
+      });
+    } else if (addedItems.length == 0) {
+      this.projectParameterInfo.categorySet += addedItems[0];
+    } else {
+      this.projectParameterInfo.categorySet += ',' + addedItems[0];
+    }
   }
 
   /**
@@ -226,12 +231,19 @@ export class AddProjectParameterComponent implements OnInit {
    * @param removedItems - An array of items to be removed.
    */
   private updateRemovedItems(removedItems: any[]): void {
-    removedItems.forEach((item) => {
+    if (removedItems.length > 1) {
+      removedItems.forEach((item) => {
+        this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
+          .split(',')
+          .filter((x) => x !== item)
+          .join(',');
+      });
+    } else {
       this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
         .split(',')
-        .filter((x) => x !== item)
+        .filter((x) => x !== removedItems[0])
         .join(',');
-    });
+    }
   }
 
   /**
@@ -306,7 +318,7 @@ export class AddProjectParameterComponent implements OnInit {
     if (alertType === AlertType.Success) {
       const element = document.getElementById('parameterNameText') as HTMLInputElement;
       element.value = '';
-      this.setDefaultProjectParameterValues();
+      this.projectParameterInfo.projectParameterName = '';
     }
 
     return false;
@@ -356,8 +368,9 @@ export class AddProjectParameterComponent implements OnInit {
    * Sets the selected category and subscribes to the paramCategories$ observable to update the categories.
    */
   private getParamCategories(): void {
-    this.selectedCategory = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
-    this.paramCategories$ = this.facade.getParamCategories(this.selectedCategory);
+    const selectedCategory : string = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
+    this.selectedCategory.push(selectedCategory);
+    this.paramCategories$ = this.facade.getParamCategories(selectedCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
       this.categories = data.map((item) => item.name);
     });

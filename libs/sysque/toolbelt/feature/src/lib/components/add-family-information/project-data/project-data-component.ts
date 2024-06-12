@@ -461,7 +461,7 @@ export class ProjectDataComponent implements OnInit {
       case GlobalConstants.WireWay:
         this.currentCategory = GlobalConstants.CableTray;
         break;
-      case GlobalConstants.Conduits:
+      case GlobalConstants.Conduit:
       case GlobalConstants.FieldFabConduit:
         this.currentCategory = GlobalConstants.Conduits;
         break;
@@ -480,7 +480,7 @@ export class ProjectDataComponent implements OnInit {
       case GlobalConstants.WireWay:
         this.currentCategory = GlobalConstants.CableTrayFittings;
         break;
-      case GlobalConstants.Conduits:
+      case GlobalConstants.Conduit:
       case GlobalConstants.FieldFabConduit:
         this.currentCategory = GlobalConstants.ConduitFittings;
         break;

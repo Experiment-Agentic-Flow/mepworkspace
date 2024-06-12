@@ -2,17 +2,27 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
-import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
-import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
-import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
-import { GlobalConstants } from "../../../constants/global-constants";
-import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
-import { IFamilyInformationItem } from "../add-family-information-types";
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import {
+  ADD_FAMILY_INFORMATION_FACADE_TOKEN,
+  IAddFamilyInformationFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
+import {
+  SysqueSizeRangeItemsVM,
+  SysqueSizeRangeVM,
+} from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+} from '../../../models/family-information-model';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { IFamilyInformationItem } from '../add-family-information-types';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -55,18 +65,23 @@ export class ConduitFamilyInformation implements OnInit {
   public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
+  public isProjectDataBtnDisabled: boolean = false;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade, private cdr: ChangeDetectorRef) { }
+  constructor(
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   public ngOnInit(): void {
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
   }
 
-  //#region data initialization 
+  //#region data initialization
   private initData(): void {
     this.titleInit();
     this.imageInit();
@@ -101,38 +116,35 @@ export class ConduitFamilyInformation implements OnInit {
       {
         label: this.item.isFromDuplicate ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
         value: this.item.isFromDuplicate ? '' : this.item.fittingType,
-        isEditable: !this.item.isFromEdit
+        isEditable: !this.item.isFromEdit,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
         value: this.item.manufacturer,
-        isEditable: false
-      }];
+        isEditable: false,
+      },
+    ];
 
     if (this.isElectricalTypeItems()) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.MATERIAL_LABEL,
-          value: this.item.material,
-          isEditable: !this.item.isFromEdit
-        })
-    };
+      this.propertiesListItems.push({
+        label: GlobalConstants.MATERIAL_LABEL,
+        value: this.item.material,
+        isEditable: !this.item.isFromEdit,
+      });
+    }
 
-    this.propertiesListItems.push(
-      {
-        label: GlobalConstants.ID_LABEL,
-        value: this.item.id,
-        isEditable: false
-      }
-    );
+    this.propertiesListItems.push({
+      label: GlobalConstants.ID_LABEL,
+      value: this.item.id,
+      isEditable: false,
+    });
 
     if (this.item.isEquipment) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
-          value: this.item.addedWireLength,
-          isEditable: !this.item.isFromEdit
-        });
+      this.propertiesListItems.push({
+        label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
+        value: this.item.addedWireLength,
+        isEditable: !this.item.isFromEdit,
+      });
     }
   }
 
@@ -143,32 +155,38 @@ export class ConduitFamilyInformation implements OnInit {
         label: GlobalConstants.LENGTH_LABEL,
         value: Number(this.item.length),
         isMetric: this.isMetric(),
-        height: "30",
-        width: "124"
-      }
+        height: '30',
+        width: '124',
+      },
     ];
   }
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
-    this.item.serviceType = this.serviceTypePlaceholder = this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
+    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.item.serviceType = this.serviceTypePlaceholder =
+      this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
 
   private angleInit(): void {
-    this.isAngleVisible = (this.isAddDefaultItem() &&
-      !(this.item.fittingType.includes(GlobalConstants.UNION) || this.item.fittingType.includes(GlobalConstants.TRANSITION) || this.item.fittingType.includes(GlobalConstants.NORMAL) ||
-        (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')) || this.isElectricalTypeItems()
-    );
+    this.isAngleVisible =
+      (this.isAddDefaultItem() &&
+        !(
+          this.item.fittingType.includes(GlobalConstants.UNION) ||
+          this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
+          this.item.fittingType.includes(GlobalConstants.NORMAL) ||
+          (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
+        )) ||
+      this.isElectricalTypeItems();
     this.angleItems = [
       {
         label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
         value: this.isAddDefaultItem() === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
-        height: "30",
-        width: "124"
-      }
+        height: '30',
+        width: '124',
+      },
     ];
   }
 
@@ -178,12 +196,16 @@ export class ConduitFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
-      this.connectorsItems.push({ label: `C${i + 1}`, data: connectors.map(x => x.connector), selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector });
+      this.connectorsItems.push({
+        label: `C${i + 1}`,
+        data: connectors.map((x) => x.connector),
+        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+      });
     }
   }
 
@@ -205,55 +227,63 @@ export class ConduitFamilyInformation implements OnInit {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
   private panelCircuitInit(): void {
-    this.isPanelCircuitVisible = this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
+    this.isPanelCircuitVisible =
+      this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
     this.panelCircuitButtonInfo = {
       title: GlobalConstants.PANEL_CIRCUIT_LABEL,
       enabled: this.item.panelCircuitChecked,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
   }
 
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(this.item.sizeRange);
+    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
+      this.item.sizeRange
+    );
   }
 
   private hangerInit(): void {
-    this.isHangerVisible = (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) || this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS))
-      && this.item.isHanger === GlobalConstants.TRUE;
+    this.isHangerVisible =
+      (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
+        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS)) &&
+      this.item.isHanger === GlobalConstants.TRUE;
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
 
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
   }
 
   private handleMessages(response: FamilyInformationItem): void {
-    if (response.ReturnCode == AddFamilyInformationReturnCodes.Success || response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage) {
+    if (
+      response.ReturnCode == AddFamilyInformationReturnCodes.Success ||
+      response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage
+    ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
       this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
     }
   }
 
-  //#endregion 
+  //#endregion
 
-  public onPropertiesValueChanged($event: { value: string, label: string }): void {
+  public onPropertiesValueChanged($event: { value: string; label: string }): void {
     switch ($event.label) {
       case GlobalConstants.CONDUIT_NAME_LABEL:
         this.item.name = $event.value;
@@ -270,7 +300,7 @@ export class ConduitFamilyInformation implements OnInit {
     }
   }
 
-  public onLengthValueChanged($event: { value: string, label: string }): void {
+  public onLengthValueChanged($event: { value: string; label: string }): void {
     this.item.length = $event.value;
   }
 
@@ -278,13 +308,13 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.serviceType = $event.toString();
   }
 
-  public onAngleValueChanged($event: { value: string, label: string }): void {
+  public onAngleValueChanged($event: { value: string; label: string }): void {
     this.item.angle = $event.value;
   }
 
-  public onConnectorValueChanged($event: { value: string, label: string }): void {
+  public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -316,46 +346,54 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach(element => {
-      selectedSizeRangeData.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
+    this.dataGrid.sizeRangeItems.forEach((element) => {
+      selectedSizeRangeData.find((x) => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
     });
-    this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(this.dataGrid.sizeRangeItems);
+    this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(
+      this.dataGrid.sizeRangeItems
+    );
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, this.item);
+  }
+
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
   }
 
   public doneClick(): void {
     if (!this.validateInput()) {
       return;
-  }
-  const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-  result.subscribe(response => {
+    }
+    this.getModifiedProjectParameters();
+    const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+    result.subscribe((response) => {
       if (response == AddFamilyInformationReturnCodes.Success) {
-          this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-          this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
-          this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
-          this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
-          this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+        this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-          this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
-  });
-  this.addFamilyInformationFacade.updateItem(this.item);
+    });
+    this.addFamilyInformationFacade.updateItem(this.item);
   }
 
   public validateInput(): boolean {
     if (this.item.name === '') {
-        this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
-        return false;
+      this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
+      return false;
     }
     if (this.isLengthVisible && Number(this.item.length) <= 0) {
-        this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
-        return false;
+      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      return false;
     }
     return true;
-}
+  }
 
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
@@ -371,7 +409,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onAlertCloseButtonClick(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = ''
+    this.warningMessage = '';
   }
 
   //#endregion
@@ -386,6 +424,10 @@ export class ConduitFamilyInformation implements OnInit {
 
   private isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
+  }
+
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = button.enabled;
   }
 
   private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
@@ -418,5 +460,18 @@ export class ConduitFamilyInformation implements OnInit {
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
     }
+  }
+
+  private getModifiedProjectParameters(): void {
+    if (Array.isArray(this.item.parameters)) {
+      this.item.parameters = { parameters: [] };
+    }
+    if (this.isProjectDataBtnDisabled) {
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
+    }
+    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
+    this.item.parameters = result['updatedProjectParameters'];
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }
