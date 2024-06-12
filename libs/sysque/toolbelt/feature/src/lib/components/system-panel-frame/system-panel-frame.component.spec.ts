@@ -25,6 +25,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -1529,6 +1530,50 @@ describe('SystemPanelFrameComponent', () => {
     }, 0);
   });
 
+  it('should handle reorder fittings', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
+      newValue: 'system',
+    });
+    const state: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      categoryList: [{ tabName: 'category', tabType: 'category', isCustomContent: 'true' }],
+      systemList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+
+    component.dockedState.selectedSystem = 'system';
+    component.dockedState.selectedCategory = 'category';
+    component.dockedState.categoryList = [{ tabName: 'category', tabType: 'category', isCustomContent: 'true' }];
+
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
+    jest.spyOn(facade, 'notifyGetFittingsListAction');
+    jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.selectedCategory).toBe('category');
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('system', 'category');
+    expect(component.dockedState.selectedCategory).toBe('category');
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
+  });
+
   it('should not show right click menu if conditions are not met', () => {
     component.selectedItems = [];
     component.srcSelectedSystem = 'selectedSystem1';
@@ -1784,6 +1829,7 @@ describe('SystemPanelFrameComponent', () => {
       expect(itemInfo.category).toBe('Category1');
     });
   });
+  
   it('should check if fitting already exists in destination', () => {
     const replaceResponse: PastedItemsInfo[] = [
       {

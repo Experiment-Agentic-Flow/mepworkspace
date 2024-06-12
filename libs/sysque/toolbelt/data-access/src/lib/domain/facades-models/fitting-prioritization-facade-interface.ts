@@ -15,7 +15,7 @@ export interface IFittingPrioritizationFacade {
   getState(): SysqueElectricalState;
   getSystems(): Observable<SystemInfo[]>;
   getShapes(systemName: string): Observable<string[]>;
-  getFittyngTypes(systemName: string, shape: string): Observable<string[]>;
+  getFittingTypes(systemName: string, shape: string): Observable<string[]>;
   getItems(systemName: string, shape: string): Observable<FittingPrioritization[]>;
   reorderFittings(reorderItems: FittingPrioritization[], systemName: string, shape: string): FittingPrioritizationReturnCodes;
 }

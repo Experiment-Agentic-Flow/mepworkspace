@@ -750,13 +750,13 @@ export class SystemManagerComponent implements OnInit {
   public getRowClass(rowVm: { index: string; selected: boolean }): string {
     const position = this.getPosition(rowVm.index);
     if (position % 2 !== 0 && rowVm.selected) {
-      return 'unbanded-background-selected';
+      return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
-      return 'unbanded-background-unselected';
+      return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
     } else if (position % 2 === 0 && rowVm.selected) {
-      return 'banded-background-selected';
+      return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
-      return 'banded-background-unselected';
+      return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
     }
   }
 

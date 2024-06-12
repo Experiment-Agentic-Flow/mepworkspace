@@ -61,6 +61,7 @@ export class GlobalConstants {
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
+  public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -287,6 +288,10 @@ export class GlobalConstants {
   public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
   public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
   public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
+  public static UNBANDED_BACKGROUND_SELECTED = 'unbanded-background-selected';
+  public static UNBANDED_BACKGROUND_UNSELECTED = 'unbanded-background-unselected';
+  public static BANDED_BACKGROUND_SELECTED = 'banded-background-selected';
+  public static BANDED_BACKGROUND_UNSELECTED = 'banded-background-unselected';
 
   //#endregion
 
