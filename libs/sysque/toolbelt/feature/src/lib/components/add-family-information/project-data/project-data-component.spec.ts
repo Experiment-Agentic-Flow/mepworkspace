@@ -1653,4 +1653,39 @@ describe('ProjectDataComponent', () => {
     expect(component.revitDocParameterList).toEqual(revitParamList);
     expect(component.isParameterDropDownOpen).toBe(false);
   });
+
+  it('should return the CSS class name for a given row based on the index and project parameter', () => {
+      const projectParameter: Param = {
+      name: 'param1',
+      value: 'value1',
+      type: 'type1',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: false,
+      index: 0,
+    };
+    jest.spyOn(component, 'isPushValueChecked').mockReturnValue(true);
+    // Test odd index and isPushValueChecked is true
+    let className = component.getClassForRow(1, projectParameter);
+    expect(className).toBe('odd-background-selected');
+    
+    // Test odd index and isPushValueChecked is false
+    jest.spyOn(component, 'isPushValueChecked').mockReturnValue(false);
+    className = component.getClassForRow(1, projectParameter);
+    expect(className).toBe('odd-background-unselected');
+    
+    // Test even index and isPushValueChecked is true
+    jest.spyOn(component, 'isPushValueChecked').mockReturnValue(true);
+    className = component.getClassForRow(2, projectParameter);
+    expect(className).toBe('even-background-selected');
+    
+    // Test even index and isPushValueChecked is false
+    jest.spyOn(component, 'isPushValueChecked').mockReturnValue(false);
+    className = component.getClassForRow(2, projectParameter);
+    expect(className).toBe('even-background-unselected');
+  });
 });
