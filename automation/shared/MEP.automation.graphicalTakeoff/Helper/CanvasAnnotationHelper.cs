@@ -44,7 +44,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void ClickAndDragMouseFromTopLeftLocationToAnother(int[] xyCoords)
     {
       //wait to be saved drawed annotations
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
 
       _actions.Reset();
       _actions
@@ -55,7 +55,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
         .Perform();
 
       // wait to be saved annotations after moving
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
     }
 
     public void DeleteAnnotationWithDelete(int[] xyCoords)

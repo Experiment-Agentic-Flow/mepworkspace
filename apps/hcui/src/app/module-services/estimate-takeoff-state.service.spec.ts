@@ -56,9 +56,6 @@ describe('EstimateTakeoffStateService', () => {
       get contentProviders$() {
         return EMPTY;
       },
-      get featureDevTopazDiscoveryNAMech$() {
-        return EMPTY;
-      }
     };
     const drawingFacadeStub = <any>{
       get selectedDrawing$() {
@@ -128,7 +125,6 @@ describe('EstimateTakeoffStateService', () => {
       },
       getWbsReferenceData() { },
       loadNodes() { },
-      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
@@ -613,17 +609,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
-    const treeIds = ['treeId1', 'treeId2'];
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
-  });
-
   describe('isAssembliesTakeoffEnabled$', () => {
     [
       {
@@ -1052,22 +1037,6 @@ describe('EstimateTakeoffStateService', () => {
       service.combinePrimaryDrawing();
 
       expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('isTopazDiscoveryNaMechEnabled$', () => {
-    [true, false].forEach((testcase) => {
-      it('should set isTopazDiscoveryNaMechEnabled$ from featureDevTopazDiscoveryNAMech', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(testcase);
-
-        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-        const emit = [];
-        subject.isTopazDiscoveryNaMechEnabled$.subscribe((result) => emit.push(result));
-
-        expect(emit[0]).toEqual(testcase);
-      });
     });
   });
 

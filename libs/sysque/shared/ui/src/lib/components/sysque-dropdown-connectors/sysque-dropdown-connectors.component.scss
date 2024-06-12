@@ -4,6 +4,10 @@
     .dropdown-connectors-title {
         display: inline-flex;
 
+        .image-info{
+          padding-bottom: 4px;
+        }
+
         .dropdown-label {
             color: $col_black;
             font-family: $primary-font;
