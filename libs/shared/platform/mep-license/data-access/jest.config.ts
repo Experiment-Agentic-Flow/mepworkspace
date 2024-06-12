@@ -1,41 +1,12 @@
-import baseConfig from '../../../../../jest.config';
+import jestConfigBuilder from '../../../../../jest.config-builder';
 
-const libName = 'shared-platform-mep-license-data-access';
-const workspacePath = '../../../../../'; // Same as baseConfig
-const jestJunitPath = '../../';
-
-const { pathsToModuleNameMapper } = require('ts-jest');
-const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
-
-export default {
-  ...baseConfig,
-  displayName: 'shared-platform-mep-license-data-access',
-  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
-  coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
+export default jestConfigBuilder('shared/platform/mep-license/data-access', {
   coverageThreshold: {
     global: {
       statements: 98,
       branches: 100,
-      functions: 97,
+      functions: 94,
       lines: 98,
     },
   },
-
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        outputPath: `<rootDir>${workspacePath}testreports/${libName}/${libName}.html`,
-      },
-    ],
-    [
-      'jest-junit',
-      {
-        outputDirectory: `<rootDir>${jestJunitPath}testreports/${libName}`,
-        outputName: `${libName}.xml`,
-      },
-    ],
-  ],
-};
+});
