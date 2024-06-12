@@ -247,7 +247,7 @@ export class FittingPrioritizationComponent implements OnInit {
       // If the reorder was successful, the local storage will be updated
       localStorage.removeItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS);
       localStorage.setItem(GlobalConstants.REORDERED_FITTINGS_SUCCESS, this.selectedSystem);
-      // All the systems will be unselected
+      // All fittings will be unselected
       this.resetSelectedFittings();
     } else {
       this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
@@ -388,15 +388,6 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
-    this.fittingTypes$.subscribe((fittingTypes) => {
-      this.selectedFittingType = fittingTypes[0];
-    });
-
-    // Get all the fittings
-    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
-
-    // Get the fittings based on system, category and fitting type
-    this.getItems();
   }
 
   /**
@@ -469,7 +460,7 @@ export class FittingPrioritizationComponent implements OnInit {
    * Reset the selected fittings to false
    */
   private resetSelectedFittings(): void {
-    this.fittingPrioritizationRows.map((fitting) => ({ ...fitting, selected: false }));
+    this.fittingPrioritizationRows = this.fittingPrioritizationRows.map((fitting) => ({ ...fitting, selected: false }));
   }
 
   //#endregion
