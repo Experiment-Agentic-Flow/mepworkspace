@@ -67,20 +67,20 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private dialogService: MepDialogService) {
 
-      this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
-        this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
-        this.isInLinkingMode = takeoff.isLinked;
-      });
+    this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed()).subscribe(takeoff => {
+      this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
+      this.isInLinkingMode = takeoff.isLinked;
+    });
 
-      this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
-        this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-        this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+    this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
+      this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
+      this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
 
-        //Retrive and set the value of the feature flag within the state
-        //so it will be accesible across the application
-        this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
-        this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
-      });
+      //Retrive and set the value of the feature flag within the state
+      //so it will be accesible across the application
+      this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
+      this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
+    });
   }
 
   ngOnInit() {
@@ -110,18 +110,18 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
 
     combineLatest([
-      this.assemblyItemsFacade.assemblyItems$, 
-      this.assemblyFacade.assemblyType$, 
+      this.assemblyItemsFacade.assemblyItems$,
+      this.assemblyFacade.assemblyType$,
       this.coreTakeoffFacade.activeTakeoff$,
-    ]).pipe(      
+    ]).pipe(
       takeUntil(this.unsubscribe$))
       .subscribe(([items, assemblyType, activeTakeoff]) => {
-      this.initReadOnly(activeTakeoff.isLinked);
+        this.initReadOnly(activeTakeoff.isLinked);
 
-      this.initFromAssemblyType(assemblyType);
-      this.initFromAssemblyItems(items);
+        this.initFromAssemblyType(assemblyType);
+        this.initFromAssemblyItems(items);
 
-      this.selectedRow.next(undefined);  // initially no row is selected
+        this.selectedRow.next(undefined);  // initially no row is selected
       });
   }
 
@@ -130,7 +130,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.handleIsMeasureReadonlyChanged(isLinked);
 
     this.isLinked = isLinked;
-  }  
+  }
 
   initFromAssemblyType(assemblyType: AssemblyType) {
     this.takeoffHasCountMeasureType = assemblyType === AssemblyType.Count || assemblyType === AssemblyType.LengthAndCount;
@@ -164,10 +164,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   gridNeedsRefresh(items: AssemblyItem[], hasSingleCountItem: boolean, hasSingleLengthItem: boolean, hasAllCountItems: boolean, hasAllLengthItems: boolean) {
     return this.items?.length != items?.length ||
-      hasSingleCountItem != this.hasSingleCountItem || 
+      hasSingleCountItem != this.hasSingleCountItem ||
       hasSingleLengthItem != this.hasSingleLengthItem ||
       hasAllCountItems != this.hasAllCountItems ||
-      hasAllLengthItems != this.hasAllLengthItems;    
+      hasAllLengthItems != this.hasAllLengthItems;
   }
 
   hasSingleMeasureTypeItem(items: AssemblyItem[], measureType: ItemMeasureType) {
@@ -181,15 +181,15 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   measureIsNotEditable() {
     return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
-  
+
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
     let disabled = false;
 
     if (this.featureDisableEditorOnCertainCells && this.measureIsNotEditable() && dataField === "measureType") {
       const item: AssemblyItem = rowData;
-      if (this.takeoffHasCountMeasureType && ! this.takeoffHasLengthMeasureType && this.hasAllCountItems)
+      if (this.takeoffHasCountMeasureType && !this.takeoffHasLengthMeasureType && this.hasAllCountItems)
         disabled = true;
-      else if (this.takeoffHasLengthMeasureType && ! this.takeoffHasCountMeasureType && this.hasAllLengthItems)
+      else if (this.takeoffHasLengthMeasureType && !this.takeoffHasCountMeasureType && this.hasAllLengthItems)
         disabled = true;
       else if (item.measureType === ItemMeasureType.Count && this.takeoffHasCountMeasureType && this.hasSingleCountItem)
         disabled = true;
@@ -231,7 +231,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     ];
 
     //Required to enable or disable the HowMany column when calculation base is changed from/to Absolute
-    if(this.featureAssemblyItemsEnhancements) {
+    if (this.featureAssemblyItemsEnhancements) {
       this.gridOptions.onCellPrepared = this.onCellPrepared;
       this.gridOptions.onEditingStart = this.onEditingStart;
     }
@@ -241,8 +241,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
-   //Set the styling of the frequency cell when the assembly is changed/opened
-   onCellPrepared(event) {
+  //Set the styling of the frequency cell when the assembly is changed/opened
+  onCellPrepared(event) {
     if (event.rowType === 'data' && event.column.dataField === 'frequency') {
       if (event.data.calculationBase === CalculationBaseType.Absolute) {
         event.cellElement.classList.add('read-only-cell');
@@ -319,7 +319,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         isDisabled = true;
       } else if (this.cannotDeleteLastAssemblyItemOfType(row, allItems)) {
         isDisabled = true;
-      } 
+      }
     } else {
       isDisabled = true;
     }
@@ -339,7 +339,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
         this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType);
       } else if (this.featureAssemblyItemsEnhancements) { //New property used only with CT_AssemblyItemsEnhancements
-        if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) { 
+        if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
           this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
         }
       }
@@ -357,7 +357,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private handleIsMeasureReadonlyChanged(readonly: boolean) {
-    
+
     if (!this.featureDisableEditorOnCertainCells) {
 
       // This code disables measureType editing on a whole column, but 
