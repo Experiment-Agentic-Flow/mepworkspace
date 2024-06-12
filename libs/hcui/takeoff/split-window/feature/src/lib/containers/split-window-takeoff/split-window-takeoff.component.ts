@@ -80,8 +80,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       this.isTakeoffToolbarDisabled$.next(false);
     });
 
-    this.estimateTakeoffFacade.broadcastedSetIsPrimaryDrawingLoaded$.pipe(take(1)).subscribe((action) => {
-      this.isPrimaryDrawingLoaded = action.payload.isPrimaryDrawingLoaded;
+    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingLoaded$.pipe(take(1)).subscribe((action) => {
+      this.isPrimaryDrawingLoaded = action.isPrimaryDrawingLoaded;
     });
   }
 
