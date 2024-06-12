@@ -125,33 +125,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     #endregion Constructor
 
-    [Given(@"the estimator re-runs the existing primary search with original rotation with new parameters")]
-    public void GivenTheEstimatorRe_RunsTheExistingPrimarySearchWithOriginalRotationWithNewParameters()
-    {
-      _expectedAutoCountData = _ninetyRotation70Confidence;
-      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
-      _graphicalTakeoffAutoCountHelper.ReRunSearchWithNewParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
-    }
-
-    [Given(@"the estimator redefines the search area for primary auto count with ninety degree rotation")]
-    public void GivenTheEstimatorRedefinesTheSearchAreaForPrimaryAutoCountWithNinetyDegreeRotation()
-    {
-      _expectedAutoCountData = _updatedSearchArea;
-
-      int[] searchArea1 = { 510, 459, 558, 543 };
-      int[] searchArea2 = { 565, 560, 595, 590 };
-
-      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
-      _graphicalTakeoffAutoCountHelper.LaunchPrimaryAutoCountSearch();
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea1);
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickEditSearchAreaButton();
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea2);
-      _graphicalTakeoffAutoCountHelper.SetAutoCountSearchParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
-      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
-    }
-
     [Then(@"the estimator filters results confidence and validates drawn results")]
     public void ThenTheEstimatorFiltersResultsConfidenceAndValidatesDrawnResults()
     {
@@ -236,6 +209,34 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void WhenTheEstimatorCreatesAPrimaryAutoCountWithOriginalRotationInARectangularWorkspace()
     {
       CreateWorkspaceForAutoCountSearch("RectangularWorkspace");
+    }
+
+    [When(@"the estimator re-runs the existing primary search with original rotation with new parameters")]
+    public void WhenTheEstimatorRe_RunsTheExistingPrimarySearchWithOriginalRotationWithNewParameters()
+    {
+      _expectedAutoCountData = _ninetyRotation70Confidence;
+
+      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
+      _graphicalTakeoffAutoCountHelper.ReRunSearchWithNewParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+    }
+
+    [When(@"the estimator redefines the search area for primary auto count with ninety degree rotation")]
+    public void WhenTheEstimatorRedefinesTheSearchAreaForPrimaryAutoCountWithNinetyDegreeRotation()
+    {
+      _expectedAutoCountData = _updatedSearchArea;
+
+      int[] searchArea1 = { 510, 459, 558, 543 };
+      int[] searchArea2 = { 565, 560, 595, 590 };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _graphicalTakeoffAutoCountHelper.LaunchPrimaryAutoCountSearch();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea1);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickEditSearchAreaButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea2);
+      _graphicalTakeoffAutoCountHelper.SetAutoCountSearchParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
 
     private void CreatePrimaryAutoCount(
