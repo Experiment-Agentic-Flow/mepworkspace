@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -20,7 +19,6 @@ export class LibraryTakeoffSearchConfigFactory {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private itemLibrarySearchConfigFactoryOld: ItemLibrarySearchConfigFactoryOld,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {}
@@ -32,9 +30,8 @@ export class LibraryTakeoffSearchConfigFactory {
         map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureItemLibraryNew$,
     ]).pipe(
-      switchMap(([{ industry, laborUnits }, isUKLicense, isItemLibraryNewEnabled]) => {
+      switchMap(([{ industry, laborUnits }, isUKLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
@@ -65,11 +62,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        if (isItemLibraryNewEnabled) {
-          configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
-        } else {
-          configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
-        }
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
 
         return forkJoin(configs);
       })
