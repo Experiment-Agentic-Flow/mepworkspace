@@ -27,6 +27,7 @@ export class AddModelsComponent {
   };
   selectedItemTypes: string[] = [];
   selectedProperties: string[] = [];
+  selectedToiBuilderProperties: string[] = [];
   constructor(private modelsFacade: ModelsFacade) {}
 
   toggleAddModelModal() {
@@ -55,7 +56,8 @@ export class AddModelsComponent {
   }
 
   addModel(selectedToiBuilderProperties: string[]) {
-    this.toggleSelectItemTypesModal();
+    this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+    this.toggleSelectToiBuilderPropertiesModal();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -75,6 +77,7 @@ export class AddModelsComponent {
                 estimateId: this.selectedModelDetails.selectedEstimateId,
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
+                groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
                 modelProperties: this.selectedProperties,
               };
