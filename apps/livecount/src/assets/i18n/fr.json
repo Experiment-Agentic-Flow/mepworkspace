@@ -228,11 +228,15 @@
   },
   "cannotDeleteTakeoffToast": "L'annotation du décollage est liée à un élément d'estimation. Veuillez élaborer d'abord ou supprimer l'élément de l'estimation",
   "linkedView": {
-    "nextStepToast": {
-      "content": "Appuyez sur le bouton Suivant lorsque vous êtes prêt à placer le deuxième nœud, puis placez le deuxième nœud",
+    "secondStepInstructions": {
+      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
       "nextButton": "Suivant",
       "cancelButton": "Annuler"
-    }
+    },
+    "firstStepInstructions": {
+      "content": "Placez le premier nœud sur le dessin.",
+      "cancelButton": "Annuler"
+    }    
   },
   "invalidLicense": {
     "title": "Uh-oh. Aucune licence n'a été trouvée.",

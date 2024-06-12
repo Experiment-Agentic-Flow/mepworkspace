@@ -227,11 +227,15 @@
 	},
 	"cannotDeleteTakeoffToast": "Annotatie is gelinkt aan een item voor het bepalen van hoeveelheden. Verwijder eerst de link of verwijder het item uit het calculatie",
 	"linkedView": {
-		"nextStepToast": {
-			"content": "Druk op de Volgende knop wanneer u klaar bent om het tweede punt te plaatsen en plaats vervolgens het tweede punt",
+		"secondStepInstructions": {
+			"content": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen. Als u klaar bent, drukt u op de knop Volgende en plaatst u vervolgens het tweede punt.",
 			"nextButton": "Volgende",
 			"cancelButton": "Annuleren"
-		}
+		  },
+		"firstStepInstructions": {
+			"content": "Plaats het eerste punt op de tekening.",
+			"cancelButton": "Annuleren"
+		  }
 	},
 	"invalidLicense": {
 		"title": "Er is geen licentie gevonden.",
