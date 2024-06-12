@@ -21,12 +21,12 @@ import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'r
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
-  selector: 'mep-split-primary-drawing',
-  templateUrl: './split-primary-drawing.component.html',
-  styleUrls: ['./split-primary-drawing.component.scss'],
+  selector: 'mep-split-window-drawing',
+  templateUrl: './split-window-drawing.component.html',
+  styleUrls: ['./split-window-drawing.component.scss'],
   providers: [TakeoffAutomaticFittingService],
 })
-export class SplitPrimaryDrawingComponent implements AfterViewInit {
+export class SplitWindowDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;

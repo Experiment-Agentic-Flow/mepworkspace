@@ -32,11 +32,11 @@ import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/da
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { SplitPrimaryDrawingComponent } from './split-primary-drawing.component';
+import { SplitWindowDrawingComponent } from './split-window-drawing.component';
 
-describe('SplitPrimaryDrawingComponent', () => {
-  let component: SplitPrimaryDrawingComponent;
-  let fixture: ComponentFixture<SplitPrimaryDrawingComponent>;
+describe('SplitWindowDrawingComponent', () => {
+  let component: SplitWindowDrawingComponent;
+  let fixture: ComponentFixture<SplitWindowDrawingComponent>;
 
   let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
@@ -146,7 +146,7 @@ describe('SplitPrimaryDrawingComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [
-        SplitPrimaryDrawingComponent,
+        SplitWindowDrawingComponent,
         MockDirective(SpinnerDirective),
         MockComponent(MainGraphicalTakeoffComponent),
         MockComponent(SnackbarComponent),
@@ -161,7 +161,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         { provide: ToolsProvider, useValue: toolsProvider },
       ],
     })
-      .overrideComponent(SplitPrimaryDrawingComponent, {
+      .overrideComponent(SplitWindowDrawingComponent, {
         set: {
           providers: [
             {
@@ -175,7 +175,7 @@ describe('SplitPrimaryDrawingComponent', () => {
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+    fixture = TestBed.createComponent(SplitWindowDrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -1112,7 +1112,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         drawingCanvasSnackbarService.annotationLinkConfig = {
           id: SnackbarNames.AnnotationLink,
         } as SnackbarConfig;
-        const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+        const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
         component.isDrawingCompareMode = false;
         fixture.detectChanges();
@@ -1130,7 +1130,7 @@ describe('SplitPrimaryDrawingComponent', () => {
       drawingCanvasSnackbarService.annotationLinkConfig = {
         id: SnackbarNames.AnnotationLink,
       } as SnackbarConfig;
-      const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+      const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
       component.isDrawingCompareMode = false;
       fixture.detectChanges();
@@ -1144,7 +1144,7 @@ describe('SplitPrimaryDrawingComponent', () => {
         id: SnackbarNames.AnnotationLink,
       } as SnackbarConfig;
 
-      const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+      const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
       const component = fixture.componentInstance;
       component.isDrawingCompareMode = false;
       fixture.detectChanges();
@@ -1156,7 +1156,7 @@ describe('SplitPrimaryDrawingComponent', () => {
     [null, undefined].forEach((annotationLinkConfig) => {
       it(`should not be visible if annotationLinkConfig is ${annotationLinkConfig}`, () => {
         drawingCanvasSnackbarService.annotationLinkConfig = annotationLinkConfig;
-        const fixture = TestBed.createComponent(SplitPrimaryDrawingComponent);
+        const fixture = TestBed.createComponent(SplitWindowDrawingComponent);
         const component = fixture.componentInstance;
         component.isDrawingCompareMode = false;
         const mepSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
