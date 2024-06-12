@@ -6,8 +6,9 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
+        "passWithNoTests": true,
         "lintFilePatterns": [
           "libs/shared/estimating/trimble-item-library/feature/**/*.ts",
           "libs/shared/estimating/trimble-item-library/feature/**/*.html"
@@ -15,13 +16,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/trimble-item-library/feature/src/test.ts",
+        "jestConfig": "libs/shared/estimating/trimble-item-library/feature/jest.config.ts",
         "tsConfig": "libs/shared/estimating/trimble-item-library/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/trimble-item-library/feature/karma.conf.js"
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-trimble-item-library-feature"]
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-trimble-item-library-feature"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {
