@@ -400,21 +400,22 @@ describe('PrimaryDrawingFacade', () => {
         emits.push(primaryDrawingStatus)
       );
 
-      const mockPayload = {
-        isPrimaryDrawingDisabled: testCase,
-      };
-      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled(mockPayload));
+      actions$.next(
+        SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingDisabled({
+          isPrimaryDrawingDisabled: testCase,
+        })
+      );
 
       expect(emits[0]).toEqual({
         type: '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled',
-        payload: mockPayload,
+        isPrimaryDrawingDisabled: testCase,
       });
     });
   });
 
   describe('setIsPrimaryDrawingLoaded', () => {
     [true, false].forEach((testCase) => {
-      it('should dispach SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded with correct data when called', () => {
+      it('should dispatch SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
         storeMock.dispatch = jasmine.createSpy('dispatch');
         const subject = TestBed.inject(SplitPrimaryDrawingFacade);
@@ -424,6 +425,53 @@ describe('PrimaryDrawingFacade', () => {
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase })
         );
+      });
+    });
+  });
+
+  it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(SplitPrimaryDrawingFacade);
+    const selectedLineItemId = 'id';
+
+    subject.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      SplitPrimaryDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId })
+    );
+  });
+
+  describe('setIsPrimaryDrawingDisabled', () => {
+    [true, false].forEach((testCase) => {
+      it('should dispatch EstimateTakeoffActions.setIsPrimaryDrawingDisabled with correct data when called', () => {
+        const storeMock = TestBed.inject(Store);
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(SplitPrimaryDrawingFacade);
+
+        subject.setIsPrimaryDrawingDisabled(testCase);
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          SplitPrimaryDrawingActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase })
+        );
+      });
+    });
+  });
+
+  [true, false].forEach((testCase) => {
+    it('should subscribe to SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded and broadcastedSetIsPrimaryDrawingLoaded$ should return the action payload', () => {
+      const subject = TestBed.inject(SplitPrimaryDrawingFacade);
+      const emits = [];
+
+      subject.broadcastedSetIsPrimaryDrawingLoaded$.subscribe((primaryDrawingLoaded) =>
+        emits.push(primaryDrawingLoaded)
+      );
+
+      actions$.next(SplitPrimaryDrawingBroadcastedActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }));
+
+      expect(emits[0]).toEqual({
+        type: '[Split Primary Drawing Broadcast] Set Is Primary Drawing Loaded',
+        isPrimaryDrawingLoaded: testCase,
       });
     });
   });

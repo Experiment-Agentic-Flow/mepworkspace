@@ -312,4 +312,20 @@ export class SplitPrimaryDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+
+    selectAnnotationByEstimateLineItemId$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitPrimaryDrawingActions.selectAnnotationByEstimateLineItemId),                
+        map((action) => {
+          this.broadcastService.publish(
+            SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({
+              selectedLineItemId: action.selectedLineItemId,
+            })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
 }

@@ -147,23 +147,6 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     });
   });
 
-  describe('selectAnnotationByEstimateLineItemId$', () => {
-    it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      const selectedLineItemId = 'line_item_id';
-      actions$ = hot('a', {
-        a: EstimateTakeoffActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
-      });
-
-      effects.selectAnnotationByEstimateLineItemId$.subscribe();
-      getTestScheduler().flush();
-
-      expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
-      );
-    });
-  });
-
   describe('measureTypeChanged$', () => {
     it(`should publish broadcastChangeMeasureType via broadcastService when MeasureTakeoffAction.measureTypeSelected and have isPrimaryDrawingDetached`, () => {
       (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);

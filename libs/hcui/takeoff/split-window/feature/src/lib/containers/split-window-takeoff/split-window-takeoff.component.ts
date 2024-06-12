@@ -3,7 +3,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
@@ -30,8 +29,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private primaryDrawingFacade: SplitPrimaryDrawingFacade,
     private stateService: PrimaryDrawingStateService,
-    private router: Router,
-    private estimateTakeoffFacade: EstimateTakeoffFacade, //TODO: Remove this
+    private router: Router,    
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateTakeoffApi: EstimateTakeoffApi
   ) {
@@ -105,7 +103,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
-    this.estimateTakeoffFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+    this.primaryDrawingFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {

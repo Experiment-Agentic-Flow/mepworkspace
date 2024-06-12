@@ -166,4 +166,12 @@ export class SplitPrimaryDrawingFacade {
   setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled: boolean) {
     this.store.dispatch(SplitPrimaryDrawingActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled }));
   }
+
+  selectAnnotationByEstimateLineItemId(selectedLineItemId: string) {
+    this.store.dispatch(
+      SplitPrimaryDrawingActions.selectAnnotationByEstimateLineItemId({
+        selectedLineItemId,
+      })
+    );
+  }
 }
