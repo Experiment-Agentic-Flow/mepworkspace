@@ -60,6 +60,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[29], 0);
       _projectHelper.DeleteAllProjects();
     }
