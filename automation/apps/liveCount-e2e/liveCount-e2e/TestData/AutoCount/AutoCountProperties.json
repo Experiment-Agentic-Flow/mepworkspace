@@ -172,6 +172,12 @@
     // 27
     // Scenario : Uncounted Search Results Modal - Custom Rotation
     "primaryAutoCountSearchCount": "123 uncounted search results"
+  },
+  {
+    // 28
+    // Scenario : Updated Search Area
+    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
+    "primaryAutoCountSearchCount": "9/9"
   }
 
 ]
