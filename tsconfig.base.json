@@ -414,6 +414,12 @@
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
         "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [
+        "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/custom-assemblies/api": [
+        "libs/shared/estimating/custom-assemblies/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/custom-assemblies/data-access": [
         "libs/shared/estimating/custom-assemblies/data-access/src/index.ts"
       ],
@@ -600,6 +606,7 @@
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/broadcast-channel": ["libs/shared/utilities/broadcast-channel/src/index.ts"],
+      "@hcworkspace/shared/utilities/connect-folder-name-validator": ["libs/shared/utilities/connect-folder-name-validator/src/index.ts"],
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/pdf": ["libs/shared/utilities/pdf/src/index.ts"],
@@ -608,12 +615,6 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
-      "@hcworkspace/shared/estimating/custom-assemblies-new/api": [
-        "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"
-      ],
-      "@hcworkspace/shared/estimating/custom-assemblies/api": [
-        "libs/shared/estimating/custom-assemblies/api/src/index.ts"
-      ],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],
