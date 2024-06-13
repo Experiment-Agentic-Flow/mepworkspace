@@ -14,6 +14,7 @@ import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/i
 import { ItemLibraryContainerComponent } from './containers/item-library-container.component';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 import { featureScopeFactory } from './transloco.scope';
+import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -36,7 +37,7 @@ export const itemLibraryRoutes: Route[] = [
     DxTooltipModule,
     ItemLibraryToolbarComponent,
     SharedEstimatingItemLibraryDataAccessModule,
-    TrimbleItemLibraryComponent
+    TrimbleContentExplorerContainerComponent
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],
