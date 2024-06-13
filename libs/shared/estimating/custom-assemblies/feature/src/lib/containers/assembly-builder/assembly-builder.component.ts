@@ -209,7 +209,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     let dataGrid;
     //Prevent accessing a non existing component
     //To be removed when the feature flag will be enabled
-    this.isAssemblyValid = this.isValidAssembly();
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
     } else {
@@ -218,7 +217,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
-        if (dataGrid.hasEditData() || !this.isAssemblyValid) {
+
+        //Recheck the validity of the saved data. This is necessary because if the focus is not lost, the isAssemblyValid value may not be updated
+        this.isAssemblyValid = this.isValidAssembly();
+        if (!this.isAssemblyValid || dataGrid.hasEditData()) {
           //Validation rules are not met
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
           return;
@@ -244,6 +246,27 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       this.config.columns[columnIndex].rows.forEach((row, index) => (row.size = e.sizes[index]));
     }
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
+  }
+
+  //this method is called only when isAssemblyValid is false
+  getTooltipMessages(): string[] {
+    //we can have multiple messages for tooltip, so we need to return an array of translation keys
+    let translationKeys: string[] = [];
+    if (this.allAssemblyItemsAbsolute) {
+      translationKeys.push('disabledSaveButtonAbsoluteTooltip');
+    }
+    if (this.assemblyItems.length === 0 || !this.assemblyName?.trim()) {
+      translationKeys.push('disabledSaveButtonTooltip');
+    }
+    if (this.assemblyItems.length > this.itemsLimit) {
+      translationKeys.push('disabledSaveButtonLimitTooltip')
+    }
+
+    //this can happen for exammple when item are not valid to save (how many is zero)
+    if (translationKeys.length === 0) {
+      translationKeys.push('disabledSaveButtonDefaultTooltip')
+    }
+    return translationKeys;
   }
 
   ngOnDestroy(): void {

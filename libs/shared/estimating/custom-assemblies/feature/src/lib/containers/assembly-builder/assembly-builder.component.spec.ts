@@ -591,7 +591,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-      component.assemblyName ="Dummy name"
+      component.assemblyName = "Dummy name"
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -980,7 +980,37 @@ describe('AssemblyBuilderComponent', () => {
       });
     }));
   });
+  describe('getTooltipMessages', () => {
+    it('should return disabledSaveButtonAbsoluteTooltip when allAssemblyItemsAbsolute is true', () => {
+      component.allAssemblyItemsAbsolute = true;
+      expect(component.getTooltipMessages()).toContain('disabledSaveButtonAbsoluteTooltip');
+    });
 
+    it('should return disabledSaveButtonTooltip when assemblyItems is empty or assemblyName is empty or only contains whitespace', () => {
+      component.assemblyItems = [];
+      component.assemblyName = '';
+      expect(component.getTooltipMessages()).toContain('disabledSaveButtonTooltip');
+
+      component.assemblyName = ' ';
+      expect(component.getTooltipMessages()).toContain('disabledSaveButtonTooltip');
+    });
+
+    it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
+      component.assemblyItems = new Array(component.itemsLimit + 1);
+      expect(component.getTooltipMessages()).toContain('disabledSaveButtonLimitTooltip');
+    });
+
+    it('should return disabledSaveButtonDefaultTooltip when no other conditions are met', () => {
+      component.allAssemblyItemsAbsolute = false;
+      component.assemblyItems = [{
+        id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+        labor: 1, price: 3, size: '1/2',
+        itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi];
+      component.assemblyName = 'test';
+      expect(component.getTooltipMessages()).toContain('disabledSaveButtonDefaultTooltip');
+    });
+  });
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
     initComponent();
     component.isSpinnerVisible$ = of(false);
