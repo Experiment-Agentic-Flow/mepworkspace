@@ -43,7 +43,7 @@ export class FittingPrioritizationComponent implements OnInit {
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
-  public shapes$: Observable<{shape: string, id: string}[]>;
+  public shapes$: Observable<{ shape: string; id: string }[]>;
   public fittingTypes$: Observable<string[]>;
 
   // The following variables are used to store the selected values
@@ -211,6 +211,7 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   public getRowClass(fittingVm: { index: string; selected: boolean }): string {
     const position = this.getPosition(fittingVm.index);
+
     if (position % 2 !== 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !fittingVm.selected) {
@@ -238,11 +239,7 @@ export class FittingPrioritizationComponent implements OnInit {
     const items: FittingPrioritization[] = this.getListOfItems();
 
     // Call the facade to make a request to backend to save the order of the fittings
-    const result = this.facade.reorderFittings(
-      items,
-      this.selectedSystem,
-      this.selectedShape
-    );
+    const result = this.facade.reorderFittings(items, this.selectedSystem, this.selectedShape);
     if (result === FittingPrioritizationReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
       // If the reorder was successful, the local storage will be updated
@@ -251,6 +248,7 @@ export class FittingPrioritizationComponent implements OnInit {
       // All fittings will be unselected
       this.resetSelectedFittings();
     } else {
+      // If the reorder was not successful, the user will be notified
       this.showAlert(GlobalConstants.ReorderingFittingsFailed, AlertType.Warning);
     }
   }
@@ -265,6 +263,8 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private getListOfItems(): FittingPrioritization[] {
     let items: FittingPrioritization[] = [];
+
+    // Get the list of items that will be sent to the backend
     this.fittingPrioritizationRows.forEach((fitting) => {
       items.push({
         name: fitting.label,
@@ -284,7 +284,7 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private dragAndDropFromTopToBottom(startIndex: number, endIndex: number): void {
     let selectedItems: FittingPrioritizationRowVm[] = [];
-    let allItems = this.fittingPrioritizationRows;
+    const allItems = this.fittingPrioritizationRows;
 
     // Get the selected item
     selectedItems = allItems.slice(startIndex, endIndex + 1);
@@ -328,10 +328,10 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private dragAndDropFromBottomToTop(startIndex: number, endIndex: number): void {
     let selectedItems: FittingPrioritizationRowVm[] = [];
-    let allSystems = this.fittingPrioritizationRows;
+    const allItems = this.fittingPrioritizationRows;
 
     // Get the selected items
-    selectedItems = allSystems.slice(endIndex, startIndex + 1);
+    selectedItems = allItems.slice(endIndex, startIndex + 1);
 
     // Check if there are no selected items
     if (selectedItems.length === 0) {
@@ -382,6 +382,8 @@ export class FittingPrioritizationComponent implements OnInit {
     this.systems$ = this.facade.getSystems();
     this.selectedSystem = this.state.selectedSystem;
 
+    // If the selected system is undefined, return
+    // Selected system is undefined when the user opens the dialog from toolbelt without selecting a system
     if (!this.selectedSystem) return;
 
     // Get shapes of the selected system
@@ -394,9 +396,10 @@ export class FittingPrioritizationComponent implements OnInit {
   /**
    * Get the list of items based on fitting type
    */
-  private getItems(): void {
-    // Get the fittings based on fitting type
+  private getItemsBasedOnFittyngType(): void {
     this.fittingPrioritizationRows = [];
+    
+    // Get the fittings based on fitting type
     this.allFittings$.subscribe((fittings) => {
       fittings.forEach((item) => {
         if (item.fittingType === this.selectedFittingType) {
@@ -418,12 +421,14 @@ export class FittingPrioritizationComponent implements OnInit {
   private createShapeList(): void {
     let otherList: { shape: string; id: string }[] = [];
     let countShape = 0;
+    
     this.facade.getShapes(this.selectedSystem).subscribe((shapes) => {
       shapes.forEach((shape) => {
         otherList.push({ shape: shape, id: countShape.toString() });
         countShape += 1;
       });
     });
+
     this.shapes$ = of(otherList);
     this.shapes$.subscribe((shapes) => {
       this.selectedShape = shapes[0].shape;
@@ -438,7 +443,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
 
     // Filter the fittings based on the fitting type
-    this.getItems();
+    this.getItemsBasedOnFittyngType();
   }
 
   /**
@@ -452,6 +457,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.showWarning = true;
     this.alertType = alertType;
 
+    // Dismiss the alert message after 5 seconds
     setTimeout(() => {
       this.onDismissClick();
     }, 5000);
