@@ -1,8 +1,8 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
+import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from "@angular/common/http";
 import { Injectable } from "@angular/core";
-import { Observable, of, from, lastValueFrom, throwError } from "rxjs";
-import { RetryConfig, catchError, retry, retryWhen, tap } from 'rxjs/operators';
-import { ElectricalDomainAuthService, accessModeExternal } from "./auth.services";
+import { Observable } from "rxjs";
+import { RetryConfig, retry, tap } from 'rxjs/operators';
+import { ElectricalDomainAuthService } from "./auth.services";
 
 export const retryConfig: RetryConfig = {
   count: 4,
