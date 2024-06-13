@@ -64,9 +64,9 @@ export const typicalsRoutes: Route[] = [
     path: '',
     children: [
       {
-        path: '',
+        path: 'typical',
         component: ManageTypicalsComponent,
-        outlet: 'mep-typicals-content',
+        outlet: 'typicals',
       },
     ],
     component: EstimateTakeoffComponent,

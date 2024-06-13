@@ -1,8 +1,7 @@
 ﻿{
   "manageTypicals": {
     "createNewTypicals": "Create Typical",
-    "create": "Create Typical",
-    "save": "Save Typical",
+    "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close"
   }

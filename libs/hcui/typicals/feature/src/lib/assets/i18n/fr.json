@@ -1,7 +1,7 @@
 ﻿{
   "manageTypicals": {
-    "createNewTypicals": "Créer un nouveau type",
-    "create": "Créer un nouveau type",
+    "createNewTypicals": "Créer un typique",
+    "create": "Créer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer"
   }

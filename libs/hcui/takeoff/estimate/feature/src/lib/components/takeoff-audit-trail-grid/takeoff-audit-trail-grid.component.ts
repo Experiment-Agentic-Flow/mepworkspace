@@ -9,7 +9,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
@@ -96,7 +96,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -597,10 +598,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   openTypicalsMenu() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-
-    this.router.navigate([{ outlets: { typicals: ['itemid', selectedRowsData[0].id] } }]);
-
     this.showTypicals.emit(selectedRowsData);
+
+    // Navigating to the named outlet
+    this.router.navigate([{ outlets: { typicals: 'typical' } }], { relativeTo: this.route, state: { isPopUpVisible: true }});
   }
 
   onCloseManageProjectPopup() {
