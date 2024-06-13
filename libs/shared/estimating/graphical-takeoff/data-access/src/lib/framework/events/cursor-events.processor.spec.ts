@@ -1,8 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import {
+  CANVAS_CALLBACK_NAME,
+  DecorationSpecialTypes,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { using } from 'jasmine-test-cases';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -12,13 +18,10 @@ import { MODES, MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
 import CallbackInvoker from '../core/callback-invoker';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { EMPTY, of } from 'rxjs';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
 
-  let autocountFacade: AutocountFacade;
   let contextProcessor: ContextProcessor;
   let activeCanvasService: ActiveCanvasService;
 
@@ -27,11 +30,6 @@ describe('CursorEventsProcessor', () => {
   let target;
 
   beforeEach(() => {
-    autocountFacade = MockService(AutocountFacade, {
-      inReviewOnDrawing$: EMPTY,
-    });
-    spyOnAllFunctions(autocountFacade);
-
     contextProcessor = MockService(ContextProcessor);
     spyOnAllFunctions(contextProcessor);
 
@@ -59,10 +57,6 @@ describe('CursorEventsProcessor', () => {
 
     subject = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: AutocountFacade,
-          useValue: autocountFacade,
-        },
         {
           provide: ContextProcessor,
           useValue: contextProcessor,
@@ -112,7 +106,6 @@ describe('CursorEventsProcessor', () => {
         selected: true,
         set() {},
       };
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       subject.onMouseDown(mouseEvent, target);
 
@@ -136,7 +129,6 @@ describe('CursorEventsProcessor', () => {
           counted: false,
           set() {},
         };
-        autocountFacade.inReviewOnDrawing$ = of(true);
 
         subject.onMouseDown(mouseEvent, target);
 
@@ -151,7 +143,6 @@ describe('CursorEventsProcessor', () => {
       const target: any = {
         counted: true,
       };
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       subject.onMouseDown(mouseEvent, target);
 
@@ -162,7 +153,6 @@ describe('CursorEventsProcessor', () => {
       mouseEvent = {
         button: MOUSE_EVENT_BUTTON.left,
       } as MouseEvent;
-      autocountFacade.inReviewOnDrawing$ = of(true);
 
       subject.onMouseDown(mouseEvent, target);
 
@@ -178,9 +168,9 @@ describe('CursorEventsProcessor', () => {
 
         const target: any = {
           selected: selected,
+          groupType: MiscFabricGroupType.reviewCircle,
           set() {},
         };
-        autocountFacade.inReviewOnDrawing$ = of(true);
 
         subject.onMouseDown(mouseEvent, target);
 
@@ -200,14 +190,14 @@ describe('CursorEventsProcessor', () => {
 
       const target: any = {
         selected: selected,
+        groupType: MiscFabricGroupType.reviewCircle,
         set: jasmine.createSpy('set'),
       };
-      autocountFacade.inReviewOnDrawing$ = of(true);
 
       subject.onMouseDown(mouseEvent, target);
 
       expect(target.set).toHaveBeenCalledWith(
-        selected === true ? { baseFill: REVIEW_COLOR.red } : { baseFill: REVIEW_COLOR.green }
+        selected === true ? { baseFill: REVIEW_COLOR.fillRed } : { baseFill: REVIEW_COLOR.fillGreen }
       );
     });
   });

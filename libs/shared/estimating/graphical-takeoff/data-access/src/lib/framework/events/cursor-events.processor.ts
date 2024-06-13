@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { CANVAS_CALLBACK_NAME, DecorationSpecialTypes } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CANVAS_CALLBACK_NAME,
+  DecorationSpecialTypes,
+  FabricObject,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
-import { take } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
@@ -17,7 +20,7 @@ export class CursorEventsProcessor {
   private mostRecentMouseEvent: MouseEvent;
   private lastCanvasMouseEvent: MouseEvent;
 
-  constructor(private contextProcessor: ContextProcessor, private autocountFacade: AutocountFacade) {}
+  constructor(private contextProcessor: ContextProcessor) {}
 
   onContextMenu(e: MouseEvent) {
     const pointer = new fabric.Point(e.offsetX, e.offsetY);
@@ -30,24 +33,27 @@ export class CursorEventsProcessor {
     return contextInfo;
   }
 
-  onMouseDown(e: MouseEvent, target) {
+  onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
 
-    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
-      if (inReviewOnDrawing && e.button === MOUSE_EVENT_BUTTON.left) {
-        //TODO: create annotation-review.processor
-        if (!target || target.counted) {
-          return;
-        }
+    this.onMouseDown_handleAutoCountReview(e, target);
+  }
 
-        target.set({
-          baseFill: target.selected === true ? REVIEW_COLOR.red : REVIEW_COLOR.green,
-        });
-        target.selected = !target.selected;
+  private onMouseDown_handleAutoCountReview(e: MouseEvent, target: FabricObject) {
+    if (!(target && 'groupType' in target && target.groupType === MiscFabricGroupType.reviewCircle)) {
+      return;
+    }
 
-        CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
-      }
+    if (target.counted || e.button !== MOUSE_EVENT_BUTTON.left) {
+      return;
+    }
+
+    target.set({
+      baseFill: target.selected === true ? REVIEW_COLOR.fillRed : REVIEW_COLOR.fillGreen,
     });
+    target.selected = !target.selected;
+
+    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.updateAnnotationReviewCallback, { target });
   }
 
   onMouseUp(e: MouseEvent) {

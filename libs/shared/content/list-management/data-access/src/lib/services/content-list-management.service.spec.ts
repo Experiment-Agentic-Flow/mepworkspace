@@ -313,6 +313,37 @@ describe('ContentListManagementService', () => {
     });
   });
 
+  describe('getItemsByIds', () => {
+    it('should call the specified URI with selected items Ids', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const items = [{
+        description: 'item-description',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
+      },
+      {
+        description: 'item-description',
+        sourceIdentifier: 'item-id',
+        itemProps: { prop: 'item-prop' },
+        source: 'source',
+        sourceName: 'source-name',
+      }];
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.getItemsByIds(['itemId1', 'item2']).subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/items`);
+      testRequest.flush(items);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(emits[0]).toEqual(items);
+    });
+  });
+
   describe('searchListItems', () => {
     it('should search list items based on keyword', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);

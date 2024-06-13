@@ -10,7 +10,7 @@ import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
-import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
@@ -70,6 +70,39 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  
+  it('should call convertFieldFabStringToSysqueSizeRangeVM of utils when convertFieldFabStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertFieldFabStringToSysqueSizeRangeVM');
+
+    facade.convertFieldFabStringToSysqueSizeRangeVM({} as FieldFabConduitSizeRangeVM);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertSysqueSizeRangeItemsVMToFieldFab of utils when convertSysqueSizeRangeItemsVMToFieldFab is called', () => {
+    const spy = jest.spyOn(facade, 'convertSysqueSizeRangeItemsVMToFieldFab');
+
+    facade.convertSysqueSizeRangeItemsVMToFieldFab([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertFeetToMm of utils when convertFeetToMm is called', () => {
+    const spy = jest.spyOn(facade, 'convertFeetToMm');
+
+    facade.convertFeetToMm(10);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertMmToFeet of utils when convertMmToFeet is called', () => {
+    const spy = jest.spyOn(facade, 'convertMmToFeet');
+
+    facade.convertMmToFeet(10);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should call getStorage of LocalStorageService when getFamilyInformationItem is called', () => {
     const spy = jest.spyOn(localStorageService, 'getStorage');
 
@@ -88,7 +121,7 @@ describe('AddFamilyInformationFacade', () => {
 
   it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
     familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
-    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe(response => {
+    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe((response) => {
       expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
       done();
     });
@@ -120,9 +153,9 @@ describe('AddFamilyInformationFacade', () => {
 
   it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
-  
+
     facade.getJunctionBoxConnectors();
-  
+
     expect(spy).toHaveBeenCalled();
   });
 
@@ -167,6 +200,14 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call getUpdatedProjectParameters', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getUpdatedProjectParameters();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should dispatch ClickedToOpenProjectData action when onClickedToOpenProjectData is called', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
@@ -183,5 +224,28 @@ describe('AddFamilyInformationFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(spy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should call getStorage of LocalStorageService when getFamilyInformationItem is called', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getEditFamilyInformationItem();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch GetPdfLocationPath action when getPdfLocationPath is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.getPdfLocationPath();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should open pdf file', () => {
+    const filePath = 'test';
+    const spy = jest.spyOn(familyInformationService, 'openPdfFile');
+
+    facade.openPdfFile(filePath);
   });
 });

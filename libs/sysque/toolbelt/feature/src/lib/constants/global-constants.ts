@@ -8,11 +8,11 @@ export class GlobalConstants {
   public static IMPORT_SCHEDULE_NAME_DIALOG = 'Import Schedule';
   public static CREATE_SYSTEM_NAME_DIALOG = 'Create System';
   public static RENAME_SYSTEM_NAME_DIALOG = 'Rename System';
-  public static REMOVE_SYSTEM_NAME_DIALOG = 'Remove System';
+  public static DELETE_SYSTEM_NAME_DIALOG = 'Delete System';
   public static DUPLICATE_SYSTEM_NAME_DIALOG = 'Duplicate System';
   public static CREATE_CATEGORY_NAME_DIALOG = 'Create Category';
   public static RENAME_CATEGORY_NAME_DIALOG = 'Rename Category';
-  public static REMOVE_CATEGORY_NAME_DIALOG = 'Remove Category';
+  public static DELETE_CATEGORY_NAME_DIALOG = 'Delete Category';
   public static APPLY_PANEL_DATA_NAME_DIALOG = 'Apply Panel/Circuit Data';
   public static CONFIGURATION_EXPORT_DIALOG = 'Configuration Export';
   public static CONFIGURATION_LOCATION_NAME_DIALOG = 'Configuration Location';
@@ -39,6 +39,7 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
+  public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -58,6 +59,7 @@ export class GlobalConstants {
   public static PROJECT_CREATION_SUCCESS = 'addNewProjectSuccess';
   public static IMPORT_SYSTEMS_FILE = 'ImportSystemsFile';
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
+  public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
@@ -66,6 +68,7 @@ export class GlobalConstants {
   public static SYSTEM_RENAMED_SUCCESS = 'systemRenamedSuccess';
   public static SYSTEM_DUPLICATED_SUCCESS = 'systemDuplicatedSuccess';
   public static CATEGORY_RENAMED_SUCCESS = 'categoryRenamedSuccess';
+  public static CATEGORY_DELETED_SUCCESS = 'categoryDeletedSuccess';
   public static PLACECOUPLING_RESPONSE = 'PlaceCouplingResponse';
   public static CONVERTSYSTEM_RESPONSE = 'ConvertSystemResponse';
   public static CONVERT_OPTION_TITLE = 'convertOptionTitle';
@@ -211,6 +214,7 @@ export class GlobalConstants {
   public static TYPE_DESCRIPTION_LABEL = 'Type Description';
   public static PROJECT_DATA_LABEL = 'Project Data';
   public static PANEL_CIRCUIT_LABEL = 'Panel Circuit';
+  public static FIELD_FAB_CONDUIT_LABEL = 'Field Fab Conduit';
   public static WALL_TYPE_LABEL = 'Wall Type';
   public static SIZE_RANGE_LABEL = 'Size Range';
   public static HANGER_LABEL = 'Hanger';
@@ -231,6 +235,8 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
   public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
+  public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
+  public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -256,6 +262,7 @@ export class GlobalConstants {
     'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
+  public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
@@ -268,6 +275,18 @@ export class GlobalConstants {
   public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
   public static ADD_PARAMETER_NAME_ERROR =  'Parameter Name is required';
   public static ADD_PARAMETER_CATEGORIES_ERROR =  'Please select categories';
+  public static ADD_PROJECT_PARAMETER_RESPONSE =  'AddProjectParameterDataResult';
+  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY =  'Project Parameter successfully created.';
+  public static ADD_SHARED_PARAMETER_SUCCESSFULLY =  'Shared Parameter successfully created.'
+  public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
+  public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
+  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
+
+  // css classes keys
+  public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
+  public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
+  public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
+  public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
 
   //#endregion
 
@@ -309,13 +328,11 @@ export class GlobalConstants {
   public static GetSystems = 'GetSystems';
   public static HangerSpecification = 'hangerSpecifications';
 
-  // Create/Remove/Rename System/Category Keys
+  // Create/Delete/Rename System/Category Keys
   public static CategoryName = 'Category Name';
   public static SystemName = 'System Name';
   public static System = 'System';
   public static Category = 'Category';
-  public static CreateCategoryRequestName = 'CreateCategory';
-  public static RenameCategoryRequestName = 'RenameCategory';
 
   //Project data keys
   public static Common = 'Common';
@@ -409,8 +426,6 @@ export class GlobalConstants {
   public static OnSystemManagerItemClick = 'OnSystemManagerItemClick';
   public static ImportSystemsLogic = 'ImportSystemsLogic';
   public static DuplicateSystemRequestName = 'DuplicateSystem';
-  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static ReadParametersFromDocument = 'ReadParametersFromDocument';
   public static OnModifyMenuItemClick = 'OnModifyMenuItemClick';
   public static ImportExcelClick = 'ImportExcelClick';
@@ -421,11 +436,17 @@ export class GlobalConstants {
   public static ProcessEnable = 'OnProcessingEnabled';
   public static ShowNonStandardCall = 'OnShowNonStandard';
   public static OnClickedToOpenProjectData: string = 'OnClickedToOpenProjectData';
+  public static CreateSystemRequestName = 'CreateSystem';
+  public static RenameSystemRequestName = 'RenameSystem';
+  public static DeleteSystemRequestName = 'DeleteSystem';
+  public static CreateCategoryRequestName = 'CreateCategory';
+  public static RenameCategoryRequestName = 'RenameCategory';
+  public static DeleteCategoryRequestName = 'DeleteCategory';
   public static GetWorksharingStatus = 'GetWorksharingStatus';
   public static GetParamCategories = 'GetParamCategories';
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
-  public static AddNewProjectParameter = 'AddNewProjectParameter';
+  public static AddProjectParameter = 'AddProjectParameter';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -471,9 +492,9 @@ export class GlobalConstants {
   public static ShowInEnclosingFolder = 'show in enclosing folder';
   public static CreateSystem = 'Create System';
   public static RenameSystem = 'Rename System';
-  public static RemoveSystem = 'Remove System';
+  public static DeleteSystem = 'Delete System';
   public static CreateCategory = 'Create Category';
-  public static RemoveCategory = 'Remove Category';
+  public static DeleteCategory = 'Delete Category';
   public static RenameCategory = 'Rename Category';
   public static CopyCategoryToSystem = 'Copy Category to System';
   public static ShowInEnclosingFolderLabel = 'Show in Enclosing Folder';
@@ -634,6 +655,8 @@ export class GlobalConstants {
   public static NameAlreadyExists = ' name already exists';
   public static GenericTab = 'Generic Tab name not allowed in CustomContent';
   public static SystemError = 'System option error';
+  public static CustomContentDelete = "Can't delete ";
+  public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
 
   // Keys for System Manager
   public static ContainmentKey = 'Containment';
@@ -660,6 +683,15 @@ export class GlobalConstants {
 
   //#endregion
 
+  //#region Fitting Prioritization
+
+  public static FittingPrioritizationTitle = 'Fitting Prioritization';
+  public static ShapePlaceholder = 'Shape';
+  public static FittingTypePlaceholder = 'Fitting Type';
+  public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+
+  //#endregion
+
   //#region Buttons name
 
   public static ScheduleButton = 'Schedule name';
@@ -673,6 +705,9 @@ export class GlobalConstants {
   public static CancelButton = 'Cancel';
   public static CreateButton = 'Create';
   public static DuplicateButton = 'Duplicate';
+  public static RevertChangesButton = 'Revert Changes';
+  public static SaveOrderButton = 'Save Order';
+  public static AddComponentButton = 'Add Component';
 
   //#endregion
 
@@ -728,10 +763,10 @@ export const dialogMap = new Map<string, string>([
   ['import-schedule-dialog', GlobalConstants.IMPORT_SCHEDULE_NAME_DIALOG],
   ['create-system-dialog', GlobalConstants.CREATE_SYSTEM_NAME_DIALOG],
   ['rename-system-dialog', GlobalConstants.RENAME_SYSTEM_NAME_DIALOG],
-  ['remove-system-dialog', GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG],
+  ['delete-system-dialog', GlobalConstants.DELETE_SYSTEM_NAME_DIALOG],
   ['create-category-dialog', GlobalConstants.CREATE_CATEGORY_NAME_DIALOG],
   ['rename-category-dialog', GlobalConstants.RENAME_CATEGORY_NAME_DIALOG],
-  ['remove-category-dialog', GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG],
+  ['delete-category-dialog', GlobalConstants.DELETE_CATEGORY_NAME_DIALOG],
   ['apply-panel-data-dialog', GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG],
   ['configuration-location-dialog', GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG],
   ['place-coupling-dialog', GlobalConstants.PLACE_COUPLING_DIALOG],
@@ -757,4 +792,5 @@ export const dialogMap = new Map<string, string>([
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
+  ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
 ]);

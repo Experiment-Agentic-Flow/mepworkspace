@@ -1,41 +1,210 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import {
+  activateAutoCountMissedSymbolsTool,
+  activateAutoCountTool,
+  activateAutoRenameDrawingTool,
+  cancelRun,
+  drawSearchResults,
+  getExistingCounts,
+  getExistingCountsResults,
+  resetActiveTool,
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   toggleAddImageNoProjectPopup,
   toggleRenameCurrentDrawingForm,
-  drawSearchResults,
-  getExistingCounts,
-  activateAutoRenameDrawingTool,
-  activateAutoCountTool,
-  resetActiveTool,
-  getExistingCountsResults,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import test from 'node:test';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, Subject } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import { Actions } from '@ngrx/effects';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
   let actions$: Observable<any>;
+  let activeCanvasService: ActiveCanvasService;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
+    activeCanvasService = MockService(ActiveCanvasService, {
+      get nextTakeoff() {
+        return undefined;
+      },
+      get nextTakeoff$() {
+        return EMPTY;
+      },
+      get currentMultiPageRunInfo() {
+        return null;
+      },
+    });
+    spyOnAllFunctions(activeCanvasService);
+
+    annotationsApi = MockService(AnnotationsApi, {
+      get annotationQtyOrLinkChanged$() {
+        return EMPTY;
+      },
+      get annotationGroups$() {
+        return EMPTY;
+      },
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      providers: [SharedGraphicalTakeoffFacade, provideMockStore(), provideMockActions(() => actions$)],
+      providers: [
+        SharedGraphicalTakeoffFacade,
+        { provide: ActiveCanvasService, useValue: activeCanvasService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        provideMockStore(),
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
   it('should exist', async () => {
     facade = TestBed.inject(SharedGraphicalTakeoffFacade);
     expect(facade).toBeDefined();
+  });
+
+  describe('nextTakeoff$', () => {
+    it('should return the next takeoff', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
+    });
+  });
+
+  describe('nextTakeoff', () => {
+    it('should return the next takeoff as readonly', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      expect(subject.nextTakeoff).toBe(activeCanvasService.nextTakeoff);
+    });
+  });
+
+  describe('takeoffQtyOrLinkChanged', () => {
+    it('should return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id' },
+      ] as AnnotationGroup[]);
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: ['estimate-line-item-id'] });
+        done();
+      });
+    });
+
+    it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and there is not a new multi page info', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id', multiPageId: 'multi-page-id' },
+      ] as AnnotationGroup[]);
+      const multiPageRunInfo = { isNew: false } as MultiPageRunInfo;
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: ['estimate-line-item-id'] });
+        done();
+      });
+    });
+
+    it('should return the takeoff ids when annotation groups that contain multiPageId are saved and quantities or linked/unlinked status changed and currentMultiPageRunInfo is null', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        { id: 'group-id-changed', estimateLineItemId: 'estimate-line-item-id', multiPageId: 'multi-page-id' },
+      ] as AnnotationGroup[]);
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(null);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: ['estimate-line-item-id'] });
+        done();
+      });
+    });
+
+    it('should not return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed and the annotation groups do contain the current multiPageId', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        {
+          id: 'group-id-changed',
+          estimateLineItemId: 'estimate-line-item-id-2',
+          multiPageId: 'current-multi-page-id',
+        },
+      ] as AnnotationGroup[]);
+      const multiPageRunInfo = {
+        isNew: true,
+        multiPageId: 'current-multi-page-id',
+      } as MultiPageRunInfo;
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo').and.returnValue(multiPageRunInfo);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: [] });
+        done();
+      });
+    });
+
+    it('should not return the takeoff ids when annotation groups are saved and quantities or linked/unlinked status changed if not estimateLineItemId on annotation groups', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([{ id: 'group-id-changed', estimateLineItemId: null }] as AnnotationGroup[]);
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: [] });
+        done();
+      });
+    });
+
+    it('should not return the takeoff ids when no changes on annotations groups', (done) => {
+      const annotationQtyOrLinkChanged$ = of({
+        changedAnnotationGroupIds: ['group-id-changed'],
+      });
+      const annotationGroups$ = of([
+        { id: 'group-id', estimateLineItemId: 'estimate-line-item-id' },
+      ] as AnnotationGroup[]);
+      spyOnProperty(annotationsApi, 'annotationQtyOrLinkChanged$').and.returnValue(annotationQtyOrLinkChanged$);
+      spyOnProperty(annotationsApi, 'annotationGroups$').and.returnValue(annotationGroups$);
+
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.takeoffQtyOrLinkChanged$.subscribe((result) => {
+        expect(result).toEqual({ takeoffIds: [] });
+        done();
+      });
+    });
   });
 
   describe('toggleRenameCurrentDrawingForm', () => {
@@ -141,6 +310,30 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('activateAutoCountMissedSymbolsTool', () => {
+    it('should dispatch action to activate the autocount missed sumbol tool', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.activateAutoCountMissedSymbolsTool();
+      expect(dispatchSpy).toHaveBeenCalledOnceWith(activateAutoCountMissedSymbolsTool());
+    });
+  });
+
+  describe('cancelRun', () => {
+    [true, false].forEach((isExternal) => {
+      it('should dispatch action to cancel run', () => {
+        const store = TestBed.inject(Store);
+        const dispatchSpy = spyOn(store, 'dispatch');
+        const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+        subject.cancelRun(isExternal);
+        expect(dispatchSpy).toHaveBeenCalledOnceWith(cancelRun({isExternal}));
+      });
+    });
+  });
+
   describe('resetActiveTool', () => {
     it('should dispatch action to reset active tool', () => {
       const store = TestBed.inject(Store);
@@ -149,6 +342,15 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       subject.resetActiveTool();
       expect(dispatchSpy).toHaveBeenCalledOnceWith(resetActiveTool());
+    });
+  });
+
+  describe('clearNextTakeoff', () => {
+    it('should clear next takeoff', () => {
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.clearNextTakeoff();
+      expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
     });
   });
 });

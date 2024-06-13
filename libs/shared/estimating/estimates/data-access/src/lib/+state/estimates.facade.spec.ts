@@ -13,7 +13,6 @@ import {
   Estimate,
   EstimateInfo,
   EstimateWithCustomerId,
-  LaborUnits,
   MeasurementSystem,
   PhysicalDrawing,
   SubJob,
@@ -30,7 +29,6 @@ describe('EstimatesFacade', () => {
       selectedEstimate: null,
       loaded: false,
       selectedEstimateLoaded: false,
-      estimateLaborChangeSaving: false,
       selectedPhysicalDrawingId: null,
       estimatesNavigationList: {},
       isSpinnerVisible: false,
@@ -218,17 +216,6 @@ describe('EstimatesFacade', () => {
       expect(emits[0]).toBe('drawing-id');
     });
 
-    it('estimateLaborChangeSaving$ should provide estimateLaborChangeSaving from state', () => {
-      store.overrideSelector(estimatesQuery.getEstimateLaborChangeSaving, true);
-
-      const emits = [];
-      facade.estimateLaborChangeSaving$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toBe(true);
-    });
-
     it('currency$ should return the currency', () => {
       store.overrideSelector(estimatesQuery.getCurrency, Currency.USD);
 
@@ -395,14 +382,6 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.clearSelectedEstimate());
-  });
-
-  it('changeLaborSavingStatus should dispatch a ChangeLaborSavingStatus action', () => {
-    facade.changeLaborSavingStatus(true);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.changeLaborSavingStatus({ change: true }));
   });
 
   it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
