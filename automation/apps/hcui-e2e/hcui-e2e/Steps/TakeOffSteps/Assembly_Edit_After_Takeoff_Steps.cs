@@ -44,6 +44,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedCountOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[27], 0);
       _projectHelper.DeleteAllProjects();
     }
@@ -52,6 +53,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLenghtOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[28], 0);
       _projectHelper.DeleteAllProjects();
     }
