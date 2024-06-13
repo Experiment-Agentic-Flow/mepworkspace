@@ -13,12 +13,13 @@ import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
 import { ReorderEvent } from 'devextreme/ui/sortable';
 import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 import { GlobalConstants } from '../../constants/global-constants';
-import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization';
+import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
-import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
+import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -144,7 +145,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should not handle system change event', () => {
     // Arrange
-    const event = { value: undefined };
+    const event: DropdownItem = { value: undefined, previousValue: undefined};
     component.selectedSystem = 'system 1';
 
     // Act
@@ -156,7 +157,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should handle system change event', () => {
     // Arrange
-    const event = { value: 'system 2' };
+    const event: DropdownItem = { value: 'system 2', previousValue: undefined};
     const shapes = ['shape1', 'shape2'];
     const fittingTypes = ['fittingType1', 'fittingType2'];
     
@@ -178,7 +179,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should not handle shape change event', () => {
     // Arrange
-    const event = { value: undefined };
+    const event: DropdownItem = { value: undefined, previousValue: undefined};
     component.selectedShape = 'shape 1';
 
     // Act
@@ -190,7 +191,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should handle shape change event', () => {
     // Arrange
-    const event = { value: 'shape 2' };
+    const event: DropdownItem = { value: 'shape 2', previousValue: undefined};
     const fittingTypes = ['fittingType1', 'fittingType2'];
 
     component.selectedSystem = 'system 1';
@@ -209,7 +210,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should not handle fitting type change event', () => {
     // Arrange
-    const event = { value: undefined };
+    const event: DropdownItem = { value: undefined, previousValue: undefined};
     component.selectedFittingType = 'fittingType1';
 
     // Act
@@ -221,7 +222,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should handle fitting type change event', () => {
     // Arrange
-    const event = { value: 'fittingType2' };
+    const event: DropdownItem = { value: 'fittingType2', previousValue: undefined};
     const fittings: FittingPrioritization[] = [
       {
         name: 'fitting1',

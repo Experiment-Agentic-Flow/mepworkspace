@@ -14,9 +14,10 @@ import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domai
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
-import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization';
-import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
+import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
+import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
+import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
 
 @Component({
   selector: 'fitting-prioritization',
@@ -38,7 +39,7 @@ export class FittingPrioritizationComponent implements OnInit {
   public shapePlaceholder = GlobalConstants.ShapePlaceholder;
   public fittingTypesPlaceholder = GlobalConstants.FittingTypePlaceholder;
   public columnsNames = GlobalConstants.FittingPrioritizationColumns;
-  public key = GlobalConstants.ShapeKey;
+  public shapeKey = GlobalConstants.ShapeKey;
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
@@ -106,7 +107,7 @@ export class FittingPrioritizationComponent implements OnInit {
    * Event handler for the system changed event
    * @param event - The event emitted by the system dropdown
    */
-  public onSystemChanged(event: any): void {
+  public onSystemChanged(event: DropdownItem): void {
     // If the selected value is undefined, return
     if (!event.value) return;
 
@@ -124,7 +125,7 @@ export class FittingPrioritizationComponent implements OnInit {
    * Event handler for the shape changed event
    * @param event - The event emitted by the shape dropdown
    */
-  public onShapeChanged(event: any): void {
+  public onShapeChanged(event: DropdownItem): void {
     // If the selected value is undefined, return
     if (!event.value) return;
 
@@ -139,7 +140,7 @@ export class FittingPrioritizationComponent implements OnInit {
    * Event handler for the fitting type changed event
    * @param event - The event emitted by the fitting type dropdown
    */
-  public onFittingTypeChanged(event: any): void {
+  public onFittingTypeChanged(event: DropdownItem): void {
     // If the selected value is undefined, return
     if (!event.value) return;
 

@@ -9,7 +9,7 @@ import { of } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
-import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
+import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 
 describe('FittingPrioritizationFacade', () => {
   let facade: FittingPrioritizationFacade;
