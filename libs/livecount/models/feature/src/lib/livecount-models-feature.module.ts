@@ -28,6 +28,7 @@ import { SelectModelPropertiesComponent } from './components/add-models/select-m
 import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
 import { MapQuantitiesComponent } from './components/add-models/map-quantities/map-quantities.component';
 import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
@@ -50,6 +51,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
     DxTagBoxModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent,MapQuantitiesComponent,AddTakeoffQuantityComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
