@@ -37,7 +37,6 @@ export interface IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
@@ -49,7 +48,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
-  TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
@@ -58,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
+  TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
 }
 
@@ -104,9 +103,9 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_DistributorPortal: boolean;
   SX_SearchItemForBoms: boolean;
   SX_MyBomsGrid: boolean;
+  SX_NewQuoteOrderUI: boolean;
   LC_TrimbleConnectProjects_OptOut: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_DEV_TopazDiscoveryNAMech: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LiveCount_Models: boolean;
   TruEst_DEV_FavouritesNewUX: boolean;
@@ -120,7 +119,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
-  TruEst_ItemLibraryNew: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
   TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
@@ -129,6 +127,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
+  TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
 }
@@ -176,9 +175,9 @@ export const initialFeatureData: FeatureToggleData = {
   SX_DistributorPortal: false,
   SX_SearchItemForBoms: false,
   SX_MyBomsGrid: false,
+  SX_NewQuoteOrderUI: false,
   LC_TrimbleConnectProjects_OptOut: false,
   CSUI_ShowSiteUnderConstruction: false,
-  TruEst_DEV_TopazDiscoveryNAMech: false,
   TruEst_LC_OrganizeDrawings: false,
   LiveCount_Models: false,
   TruEst_DEV_FavouritesNewUX: false,
@@ -192,7 +191,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
   TruEst_LC_AddImageToDrawing: false,
-  TruEst_ItemLibraryNew: false,
   TruEst_DEV_NewCompanyWBSPage: false,
   TruEst_LC_DrawingVersioning: false,
   TruEst_LC_BatchDrawingVersioning: false,
@@ -201,6 +199,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
+  TruEst_DEV_TopazUserPricing: false,
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false
 };

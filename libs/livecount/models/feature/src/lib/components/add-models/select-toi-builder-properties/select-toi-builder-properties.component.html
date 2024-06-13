@@ -1,0 +1,28 @@
+<div id="selectToiBuilderPropertiesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+    <div>
+      <div id="selectToiBuilderPropertiesDescription">
+        <label [innerHtml]="description"></label>
+      </div>
+      <div id="toi-builder-properties-container">
+        <h2>{{ t('newModelList.toiBuilder.header') }}</h2>
+        <div class="form-group">
+          <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure') }}</label>
+          <div class="property-dropdown">
+            <modus-autocomplete [showOptionsOnFocus]="true" [multiple]="true" [options]="properties" [includeSearchIcon]="false"
+              placeholder="{{ t('newModelList.toiBuilder.selectProperty') }}">
+            </modus-autocomplete>
+          </div>
+        </div>
+      </div>
+      <div class="buttons-section">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button id="continue-confirm" class="theme-button-primary btn-primary" (click)="continueToAddModel()">
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

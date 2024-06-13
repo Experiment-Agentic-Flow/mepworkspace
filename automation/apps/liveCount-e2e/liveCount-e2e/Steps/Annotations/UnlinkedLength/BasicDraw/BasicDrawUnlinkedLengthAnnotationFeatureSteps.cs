@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -52,6 +51,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LC_AssertHelper _assertHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private SettingsStyleHelper _settingsStyleHelper;
@@ -67,6 +67,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      SettingsStyleHelper settingsStyleHelper,
@@ -78,6 +79,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _waitHelper = waitHelper;
@@ -129,7 +131,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawUnlinkedLengthAnnotation(xyCoords);
     }
 
@@ -183,7 +185,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
         _expected3SegmentLengthData = _threeSegmentMetric;
         _expectedStyleData = _defaultStyleData;
       }
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawUnlinkedLengthAnnotation(xyCoords);
     }
 

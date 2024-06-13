@@ -4,13 +4,12 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { AbstractControl, FormGroup, FormControl } from '@angular/forms';
 import { combineLatest, BehaviorSubject, Subject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -66,21 +65,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    const wbsTreeList$ = this.wbsStateService.estimateWbsTreeList$.pipe(
-      switchMap((estimateWbsTreeList) => {
-        const wbsTreeList = cloneDeep(estimateWbsTreeList);
-        return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
-          map((data) => {
-            wbsTreeList.forEach((wbsTree) => {
-              wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
-            });
-            return wbsTreeList;
-          })
-        );
-      })
-    );
-
-    combineLatest([wbsTreeList$, this.wbsFacade.wbsNodes$])
+    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.wbsNodes$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items

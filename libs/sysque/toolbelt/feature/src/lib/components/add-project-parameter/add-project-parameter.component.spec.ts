@@ -10,11 +10,12 @@ import { ProjectParameterDataItems } from '../../models/add-project-parameter-it
 import { ParamCategory } from '../../models/add-project-parameter-category';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 
 describe('AddProjectParameterComponent', () => {
   let component: AddProjectParameterComponent;
   let fixture: ComponentFixture<AddProjectParameterComponent>;
-
   const mockProjectParametersData: ProjectParameterDataItems = {
     projectParameterDataItems: {
       discipline: ['Common', 'Structural', 'HVAC', 'Energy', 'Electrical', 'Piping', 'Infrastructure'],
@@ -89,6 +90,7 @@ describe('AddProjectParameterComponent', () => {
     getStorage: jest.fn().mockReturnValue(of('Cable Trays')),
     changeDialogDimensions: jest.fn().mockReturnValue(of([])),
     getParamCategories: jest.fn().mockReturnValue(of([mockParamCategory])),
+    addProjectParameter: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -101,6 +103,7 @@ describe('AddProjectParameterComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AddProjectParameterComponent);
     component = fixture.componentInstance;
+
     fixture.detectChanges();
   });
 
@@ -118,10 +121,6 @@ describe('AddProjectParameterComponent', () => {
 
   it('should initialize component properties', () => {
     // Arrange
-
-    const mockDisciplines = ['Discipline 1', 'Discipline 2'];
-    const mockParameterGroups = ['Group 1', 'Group 2'];
-    const mockGroupings = ['Grouping 1', 'Grouping 2'];
 
     const getStorageSpy = jest.spyOn(mockFacade, 'getStorage').mockReturnValue('Cable Trays');
     const getParamCategoriesSpy = jest.spyOn(mockFacade, 'getParamCategories').mockReturnValue(of([mockParamCategory]));
@@ -164,6 +163,11 @@ describe('AddProjectParameterComponent', () => {
     expect(component.parameterGroups).toEqual(['Dimensions', 'Identity Data', 'Mechanical']);
     expect(component.groupings).toEqual(['Graphics', 'Identity Data', 'Materials and Finishes']);
     expect(component.parameterCategories).toEqual(['Text', 'Integer', 'Number', 'Length', 'Area', 'Volume']);
+    expect(component.projectParameterInfo.parameterCategory).toEqual('Text');
+    expect(component.projectParameterInfo.categorySet).toEqual('Cable Trays');
+    expect(component.projectParameterInfo.grouping).toEqual('Identity Data');
+    expect(component.projectParameterInfo.parameterGroup).toEqual('Identity Data');
+    expect(component.projectParameterInfo.isShared).toEqual(true);
   });
 
   it('should return the correct parameter categories for different disciplines', () => {
@@ -190,13 +194,12 @@ describe('AddProjectParameterComponent', () => {
   it('should log the parameter name', () => {
     // Arrange
     const parameterName = 'Parameter 1';
-    const consoleSpy = jest.spyOn(console, 'log');
 
     // Act
     component.onParameterNameValueChange(parameterName);
 
     // Assert
-    expect(consoleSpy).toHaveBeenCalledWith(parameterName);
+    expect(component.projectParameterInfo.projectParameterName).toEqual(parameterName);
   });
 
   it('should update parameterCategories when discipline value changes', () => {
@@ -220,7 +223,7 @@ describe('AddProjectParameterComponent', () => {
     component.onParameterCategoryValueChanged({ value: parameterCategory });
 
     // Assert
-    expect(consoleSpy).toHaveBeenCalledWith(parameterCategory);
+    expect(component.projectParameterInfo.parameterCategory).toEqual(parameterCategory);
   });
 
   it('should log the selected parameter group', () => {
@@ -232,7 +235,7 @@ describe('AddProjectParameterComponent', () => {
     component.onParameterGroupValueChanged({ value: parameterGroup });
 
     // Assert
-    expect(consoleSpy).toHaveBeenCalledWith(parameterGroup);
+    expect(component.projectParameterInfo.parameterGroup).toEqual(parameterGroup);
   });
 
   it('should log the selected grouping', () => {
@@ -244,24 +247,39 @@ describe('AddProjectParameterComponent', () => {
     component.onGroupingValueChanged({ value: grouping });
 
     // Assert
-    expect(consoleSpy).toHaveBeenCalledWith(grouping);
+    expect(component.projectParameterInfo.grouping).toEqual(grouping);
   });
-
-  it('should handle the selection change event of the categories list', () => {
+  
+  it('should update added items when categories list selection changes', () => {
     // Arrange
-    const addedItems = [];
+    const addedItems = ['Category 1', 'Category 2'];
     const removedItems = [];
     const mockEvent = {
       addedItems,
       removedItems,
     };
-    const consoleSpy = jest.spyOn(console, 'log');
-    const selection = 'Selection 1';
+
     // Act
     component.onCategoriesListSelectionChanged(mockEvent);
 
     // Assert
-    expect(consoleSpy).toHaveBeenCalledWith(undefined);
+    expect(component.projectParameterInfo.categorySet).toEqual('Category 1,Category 2');
+  });
+
+  it('should update removed items when categories list selection changes', () => {
+    // Arrange
+    const addedItems = [];
+    const removedItems = ['Category 1', 'Category 2'];
+    const mockEvent = {
+      addedItems,
+      removedItems,
+    };
+
+    // Act
+    component.onCategoriesListSelectionChanged(mockEvent);
+
+    // Assert
+    expect(component.projectParameterInfo.categorySet).toEqual('Cable Trays');
   });
 
   it('should update isProjectParameter when parameter type value changes', () => {
@@ -284,6 +302,161 @@ describe('AddProjectParameterComponent', () => {
 
     // Assert
     expect(component.warningMessage).toBe('');
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(615);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(645);
+  });
+
+  it('should reset the warning message and change dialog dimensions', () => {
+    // Arrange
+    const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
+    component.isProjectParameter = false;
+    // Act
+    component.onDismissClick();
+
+    // Assert
+    expect(component.warningMessage).toBe('');
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(620);
+  });
+
+  it('should save data when called', () => {
+    // Arrange
+    const mockProjectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: 'Parameter Name',
+      categorySet: 'Category 1,Category 2',
+      parameterCategory: 'Text',
+      parameterGroup: 'Group 1',
+      grouping: 'Grouping 1',
+      isShared: true,
+    };
+    component.projectParameterInfo = mockProjectParameterInfo;
+    const addProjectParameterSpy = jest.spyOn(mockFacade, 'addProjectParameter');
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(addProjectParameterSpy).toHaveBeenCalledWith(mockProjectParameterInfo);
+  });
+
+  it('should save data when called', () => {
+    // Arrange
+    const mockProjectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: '',
+      categorySet: 'Category 1,Category 2',
+      parameterCategory: 'Text',
+      parameterGroup: 'Group 1',
+      grouping: 'Grouping 1',
+      isShared: true,
+    };
+    component.projectParameterInfo = mockProjectParameterInfo;
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(component.warningMessage).toBe('Parameter Name is required');
+  });
+
+  it('should save data when called', () => {
+    // Arrange
+    const mockProjectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: 'Parameter Name',
+      categorySet: '',
+      parameterCategory: 'Text',
+      parameterGroup: 'Group 1',
+      grouping: 'Grouping 1',
+      isShared: true,
+    };
+    component.isProjectParameter = false;
+    component.projectParameterInfo = mockProjectParameterInfo;
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(component.warningMessage).toBe('Please select categories');
+  });
+
+  it('should handle the storage event listener', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE,
+      newValue: JSON.stringify({ response: 5, paramList: [] }),
+      oldValue: null,
+    });
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -2,
+      paramList: [],
+    });
+    expect(component.alertType).toEqual(AlertType.Success);
+    expect(component.warningMessage).toEqual(GlobalConstants.ADD_PROJECT_PARAMETER_SUCCESSFULLY);
+  });
+
+  it('should handle the storage event listener', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE,
+      newValue: JSON.stringify({ response: 6, paramList: [] }),
+      oldValue: null,
+    });
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -2,
+      paramList: [],
+    });
+    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.warningMessage).toEqual(GlobalConstants.ADD_PROJECT_PARAMETER_ERROR);
+  });
+
+  it('should handle the storage event listener', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE,
+      newValue: JSON.stringify({ response: 7, paramList: [] }),
+      oldValue: null,
+    });
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -2,
+      paramList: [],
+    });
+    expect(component.alertType).toEqual(AlertType.Success);
+    expect(component.warningMessage).toEqual(GlobalConstants.ADD_SHARED_PARAMETER_SUCCESSFULLY);
+  });
+
+  it('should handle the storage event listener', () => {
+    // Arrange
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE,
+      newValue: JSON.stringify({ response: 8, paramList: [] }),
+      oldValue: null,
+    });
+    const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(event);
+
+    // Assert
+    expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -2,
+      paramList: [],
+    });
+    expect(component.alertType).toEqual(AlertType.Warning);
+    expect(component.warningMessage).toEqual(GlobalConstants.ADD_SHARED_PARAMETER_ERROR);
   });
 });

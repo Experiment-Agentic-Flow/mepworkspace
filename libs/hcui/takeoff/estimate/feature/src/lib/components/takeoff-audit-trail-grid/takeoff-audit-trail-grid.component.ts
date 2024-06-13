@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { catchError, filter, map, switchMap, take, takeUntil, takeWhile } from 'rxjs/operators';
+import { catchError, filter, map, take, takeUntil, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
@@ -359,20 +359,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.stateService.estimateWbsTrees$
-      .pipe(
-        switchMap((estimateWbsTreeList) => {
-          const estimateTrees: WorkBreakdownTree[] = cloneDeep(estimateWbsTreeList);
-          return this.stateService.getWorkBreakdownTreeIdColors(estimateTrees.map((tree) => tree.id)).pipe(
-            map((data) => {
-              estimateTrees.forEach((wbsTree) => {
-                wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
-              });
-              return estimateTrees;
-            })
-          );
-        }),
-        take(1)
-      )
+      .pipe(take(1))     
       .subscribe((estimateTrees) => {
         this.estimateWbsTrees = estimateTrees;
       });

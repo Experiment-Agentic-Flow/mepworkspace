@@ -1,5 +1,4 @@
 export * from './lib/hcui-content-providers-feature.module';
-export * from './lib/providers/building-data/building-data-content-provider';
 export * from './lib/providers/my-content/item-library-content-provider';
 export * from './lib/providers/my-content/favorites-content-provider';
 export * from './lib/providers/my-content/assembly-favorites-content-provider';

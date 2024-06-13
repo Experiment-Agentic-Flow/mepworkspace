@@ -1,57 +1,61 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .dropdown-connectors-container {
-    .dropdown-connectors-title {
-        display: inline-flex;
+  .dropdown-connectors-title {
+    display: inline-flex;
 
-        .dropdown-label {
-            color: $col_black;
-            font-family: $primary-font;
-            font-size: $font-size-14;
-            font-style: normal;
-            font-weight: $font-weight-semi-bold;
-            line-height: 20px;
-            margin-bottom: 12px;
-        }
-
-        .info-button {
-            width: 12px;
-            height: 16px;
-            overflow: hidden;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            display: inline-flex;
-            margin-left: 10px;
-            padding-top: 5px;
-        }
+    .image-info {
+      padding-bottom: 4px;
     }
 
-    .dropdown-connectors-content {
-        display: flex;
-        gap: 18px;
-        margin-right: 0px;
-
-        .dropdown-connector {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-
-            .dropdown-connectors-label {
-                color: $col_black;
-                font-family: $primary-font;
-                font-size: $font-size-12;
-                font-style: normal;
-                font-weight: $font-weight-regular;
-                line-height: 16px;
-                align-items: center;
-                padding-top: 8px;
-            }
-
-            .dropdown-connectors-select-box {
-                min-width: 70px;
-                max-width: 126px;
-            }
-        }
+    .dropdown-label {
+      color: $col_black;
+      font-family: $primary-font;
+      font-size: $font-size-14;
+      font-style: normal;
+      font-weight: $font-weight-semi-bold;
+      line-height: 20px;
+      margin-bottom: 12px;
     }
+
+    .info-button {
+      width: 12px;
+      height: 16px;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      display: inline-flex;
+      margin-left: 10px;
+      padding-top: 5px;
+    }
+  }
+
+  .dropdown-connectors-content {
+    display: flex;
+    gap: 18px;
+    margin-right: 0px;
+
+    .dropdown-connector {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+
+      .dropdown-connectors-label {
+        color: $col_black;
+        font-family: $primary-font;
+        font-size: $font-size-12;
+        font-style: normal;
+        font-weight: $font-weight-regular;
+        line-height: 16px;
+        align-items: center;
+        padding-top: 8px;
+      }
+
+      .dropdown-connectors-select-box {
+        min-width: 70px;
+        max-width: 126px;
+      }
+    }
+  }
 }

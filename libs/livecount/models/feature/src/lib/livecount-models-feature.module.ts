@@ -24,7 +24,10 @@ import { LivecountModelsDataAccessModule } from '@hcworkspace/livecount/models/d
 import { SelectModelComponent } from './components/add-models/select-model/select-model.component';
 import { SelectModelItemTypesComponent } from './components/add-models/select-item-types/select-model-item-types.component';
 import { SelectModelPropertiesComponent } from './components/add-models/select-model-properties/select-model-properties.component';
-import { searchPropertyPipe } from './components/add-models/searchProperty.pipe';
+import { SelectToiBuilderPropertiesComponent } from './components/add-models/select-toi-builder-properties/select-toi-builder-properties.component';
+import { MapQuantitiesComponent } from './components/add-models/map-quantities/map-quantities.component';
+import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
+
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -46,7 +49,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
   ],
-  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent,searchPropertyPipe],
+  declarations: [ModelsContainerComponent, ModelGridComponent, ThumbnailCellTemplateComponent, AddModelsComponent, SelectModelComponent, SelectModelItemTypesComponent, SelectModelPropertiesComponent, SelectToiBuilderPropertiesComponent,MapQuantitiesComponent,AddTakeoffQuantityComponent],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [
     {
