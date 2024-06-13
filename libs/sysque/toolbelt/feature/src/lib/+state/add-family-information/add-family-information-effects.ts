@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { concatMap, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -52,6 +52,28 @@ export class FamilyInformationEffects {
         this.familyInformationService
           .changeDialogDimensions(action.height)
           .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
+      )
+    );
+  });
+
+  getPdfLocationPath$ = createEffect(() => {
+    return this.actions$.pipe(
+        ofType(GetPdfLocationPath),
+        concatMap(() =>
+            this.familyInformationService
+            .getPdfLocationPath()
+            .pipe(map((data) => data && GetPdfLocationPathSuccess({ response: data })))
+        )
+    );
+});
+
+  openPdfFile$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(OpenPdfFile),
+      concatMap((action) =>
+        this.familyInformationService
+          .openPdfFile(action.filePath)
+          .pipe(map((data) => data && OpenPdfFileSuccess({ response: data })))
       )
     );
   });

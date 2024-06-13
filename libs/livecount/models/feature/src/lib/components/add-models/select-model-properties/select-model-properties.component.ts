@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';

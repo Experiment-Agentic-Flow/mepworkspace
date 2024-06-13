@@ -3,7 +3,7 @@
  */
 
 import { AddFamilyInformationReturnCodes } from "../../models/family-information-model";
-import { SaveFamilyInformationInXmlSuccess } from "./add-family-information-actions";
+import { GetPdfLocationPathSuccess, OpenPdfFileSuccess, SaveFamilyInformationInXmlSuccess } from "./add-family-information-actions";
 import { AddFamilyInformationReducer, addFamilyInformationStateInitialState } from "./add-family-information-reducer";
 
 describe('AddFamilyInformationReducer', () => {
@@ -25,7 +25,25 @@ describe('AddFamilyInformationReducer', () => {
         expect(result).toEqual(expectedState);
     });
 
+    it('should update pdfLocationPath on GetPdfLocationPathSuccess action', () => {
+        const action = GetPdfLocationPathSuccess({ response: 'test' });
+        const expectedState = {
+            ...addFamilyInformationStateInitialState,
+            pdfLocationPath: 'test'
+        };
+        const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 
+        expect(result).toEqual(expectedState);
+    });
 
+    it('should update openPdfFile on OpenPdfFileSuccess action', () => {
+        const action = OpenPdfFileSuccess({ response: 2 as AddFamilyInformationReturnCodes });
+        const expectedState = {
+            ...addFamilyInformationStateInitialState,
+            openPdfFile: 2 as AddFamilyInformationReturnCodes
+        };
+        const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 
+        expect(result).toEqual(expectedState);
+    });
 });

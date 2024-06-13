@@ -56,20 +56,15 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
     component = fixture.componentInstance;
+    component.componentTitle = 'Create System';
     const data = new SystemOptions();
     data.buttonLabel = buttonLabel;
     component.data = data;
     fixture.detectChanges();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SysqueSystemCategoryOptionsComponent);
-    component = fixture.componentInstance;
-    component.componentTitle = 'Create System';
-    const data = new SystemOptions();
-    data.buttonLabel = buttonLabel;
-    component.data = data;
-    fixture.detectChanges();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create the component', () => {
@@ -304,7 +299,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     // Assert
     expect(spy).toHaveBeenCalledWith(
-      'OnCreateSystemDialogClick',
+      GlobalConstants.CreateSystemRequestName,
       component.systemOrCategoryName,
       component.selectedCategory
     );
@@ -323,7 +318,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
 
     // Assert
     expect(spy).toHaveBeenCalledWith(
-      GlobalConstants.OnRenameSystemDialogClick,
+      GlobalConstants.RenameSystemRequestName,
       component.systemOrCategoryName,
       component.selectedCategory,
       component.oldSystemName
