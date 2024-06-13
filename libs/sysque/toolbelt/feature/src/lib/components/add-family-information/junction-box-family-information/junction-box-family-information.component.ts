@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, OnDestroy, OnInit } from "@angular/core";
+import { Component, Inject, OnInit } from "@angular/core";
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
@@ -12,14 +12,13 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 import { IFamilyInformationItem } from "../add-family-information-types";
-import { Subject, takeUntil } from "rxjs";
 
 @Component({
   selector: 'sysque-junction-box-family-information',
   templateUrl: './junction-box-family-information.component.html',
   styleUrl: './junction-box-family-information.component.scss',
 })
-export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
+export class JunctionBoxFamilyInformation implements OnInit {
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -42,8 +41,6 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
-  private readonly closed$ = new Subject<void>();
-
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
 
   public ngOnInit(): void {
@@ -53,11 +50,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-  }
-
-  public ngOnDestroy(): void {
-    this.closed$.next();
-    this.closed$.complete();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization 
@@ -169,7 +162,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     }
   }
 
-  public onadditionalWireLengthValueChanged($event: { value: string, label: string }): void {
+  public onAdditionalWireLengthValueChanged($event: { value: string, label: string }): void {
     this.item.addedWireLength = $event.value;
   }
 
@@ -188,13 +181,19 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   }
 
   public doneClick(): void {
-    //dispatch saveJunctionBoxFamilyInformationInXml - call the backend to save the information in the xml file
-    this.addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml(this.item);
+  
+    this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+  }
 
-    //receive the response - the return code for saving in xml file
-    this.addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse().pipe(takeUntil(this.closed$)).subscribe(response => {
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'familyInformationSaveResponse') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
@@ -202,8 +201,8 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
         this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
-    });
-    this.addFamilyInformationFacade.updateItem(this.item);
+    }
+    
   }
 
   //#region alert

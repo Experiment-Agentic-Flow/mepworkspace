@@ -231,7 +231,6 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
-  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
   public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
   public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
 
@@ -258,10 +257,12 @@ export class GlobalConstants {
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
+  public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
   public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
+  public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
   public static EXPORTED_SUCCESSFULLY = 'Successfully exported ';
   public static ASSIGN_PROJECT_PARAMETER_ERROR = 'Something went wrong. Please contact administrator.';
