@@ -591,7 +591,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-
+      component.assemblyName ="Dummy name"
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -608,7 +608,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith("Dummy name", assemblyItems);
     });
 
     it('should not call saveAssembly with INVALID pending data', async () => {
