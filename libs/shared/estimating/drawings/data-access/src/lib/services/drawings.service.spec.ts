@@ -99,7 +99,7 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .swapDrawings('drawing-1', 'drawing-2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);

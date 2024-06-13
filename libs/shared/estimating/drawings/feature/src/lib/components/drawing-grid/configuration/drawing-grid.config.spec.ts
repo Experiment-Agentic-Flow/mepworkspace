@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { of } from 'rxjs';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { DrawingGridConfig } from './drawing-grid.config';
 
@@ -45,18 +43,11 @@ describe('DrawingGridConfig', () => {
     },
   };
 
-  const LicenseFacadeStub = {
-    featureFlagData$: of({
-      TruEst_LC_DrawingVersioning: true,
-    }),
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         DrawingGridConfig,
         { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
-        { provide: LicenseFacade, useValue: LicenseFacadeStub },
       ],
     });
   });
@@ -66,7 +57,7 @@ describe('DrawingGridConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should provide the right columns including drawing version if the feature flag is true ', () => {
+  it('should provide the right columns', () => {
     const dataFields = [
       'highlighter',
       '',
@@ -81,29 +72,6 @@ describe('DrawingGridConfig', () => {
       'previousVersions',
       'blank1',
     ];
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of(<any>{ TruEst_LC_DrawingVersioning: true });
-    const config = TestBed.inject(DrawingGridConfig);
-
-    expect(config.options.columns.length).toEqual(dataFields.length);
-    dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
-  });
-
-  it('should provide the right columns not including drawing version if the feature flag is false ', () => {
-    const dataFields = [
-      '',
-      'thumbnailPath',
-      'originalFileName',
-      'hasAnnotations',
-      'hasPendingAIDetection',
-      'status',
-      'scale',
-      'createdDate',
-    ];
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of(<any>{ TruEst_LC_DrawingVersioning: false });
     const config = TestBed.inject(DrawingGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);

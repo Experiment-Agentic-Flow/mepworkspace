@@ -68,7 +68,6 @@ describe('CompareDrawingsComponent', () => {
       swapDrawings() {},
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
-      featureDrawingVersioningEnabled$: of(false),
       featureDrawingVersioningSagaEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
@@ -960,7 +959,6 @@ describe('CompareDrawingsComponent', () => {
             expect(stateService.swapDrawings).toHaveBeenCalledWith(
               'orig_1234',
               'rev_5678',
-              'Original_Drawing_sharedAnnotations.drawingCompare.old',
               { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
             );
             expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
@@ -1064,7 +1062,7 @@ describe('CompareDrawingsComponent', () => {
         });
       });
     });
-    it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix, and original drawing name with "_OLD" appended', () => {
+    it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       stateService.drawingOverlays$ = of([]);
@@ -1082,7 +1080,6 @@ describe('CompareDrawingsComponent', () => {
       expect(swapDrawingsSpy).toHaveBeenCalledWith(
         'orig_1234',
         'rev_5678',
-        'Original_Drawing_sharedAnnotations.drawingCompare.old',
         returnedMatrix
       );
     });
@@ -1166,19 +1163,6 @@ describe('CompareDrawingsComponent', () => {
         expect(swapDrawingsSpy).not.toHaveBeenCalled();
         expect(cloneUnlinkSpy).not.toHaveBeenCalled();
       });
-    });
-
-    it('should return the new originalDrawing Name', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsComponent);
-      const component = fixture.componentInstance;
-
-      component.featureDrawingVersioningEnabled = false;
-      const test_old = component.getOldOriginalDrawingNewName('test');
-      expect(test_old.toUpperCase().substring(test_old.length-3)).toBe('OLD');
-
-      component.featureDrawingVersioningEnabled = true;
-      const test = component.getOldOriginalDrawingNewName('test');
-      expect(test).toBe('');
     });
 
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
