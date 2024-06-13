@@ -209,6 +209,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     let dataGrid;
     //Prevent accessing a non existing component
     //To be removed when the feature flag will be enabled
+    this.isAssemblyValid = this.isValidAssembly();
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
     } else {
@@ -217,7 +218,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
-        if (dataGrid.hasEditData()) {
+        if (dataGrid.hasEditData() || !this.isAssemblyValid) {
           //Validation rules are not met
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
           return;

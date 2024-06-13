@@ -16,14 +16,18 @@
         hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
           @if(allAssemblyItemsAbsolute){
-              <p>{{ t('disabledSaveButtonAbsoluteTooltip') }}</p>
+          <p>{{ t('disabledSaveButtonAbsoluteTooltip') }}</p>
           }
           @if(assemblyItems.length === 0 || !assemblyName?.trim()){
-              <p>{{ t('disabledSaveButtonTooltip') }}</p>
+          <p>{{ t('disabledSaveButtonTooltip') }}</p>
           }
           @if(assemblyItems.length > itemsLimit ){
-              <p>{{ t('disabledSaveButtonLimitTooltip', {limit: itemsLimit}) }}</p>
+          <p>{{ t('disabledSaveButtonLimitTooltip', {limit: itemsLimit}) }}</p>
           }
+          @if(!allAssemblyItemsAbsolute && assemblyItems.length < itemsLimit &&assemblyItems.length > 0 &&
+            assemblyName?.trim()){ <p>{{
+              t('disabledSaveButtonDefaultTooltip') }}</p>
+            }
         </div>
       </dx-tooltip>
     </div>
