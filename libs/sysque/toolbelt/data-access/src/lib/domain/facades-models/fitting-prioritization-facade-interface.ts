@@ -6,8 +6,8 @@ import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
 import { SystemInfo } from '../system-info';
-import { FittingPrioritization } from '../fitting-prioritization';
-import { FittingPrioritizationReturnCodes } from '../../../../../feature/src/lib/models/fitting-prioritization-return-codes';
+import { FittingPrioritization } from '../fitting-prioritization-types';
+import { FittingPrioritizationReturnCodes } from '../../../../../feature/src/lib/models/fitting-prioritization-return-codes-types';
 
 export interface IFittingPrioritizationFacade {
   closeWindow(): void;

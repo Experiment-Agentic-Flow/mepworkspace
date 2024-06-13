@@ -9,8 +9,8 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { Observable, of } from 'rxjs';
-import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization';
-import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes';
+import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
+import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 
 @Injectable({
   providedIn: 'root',
