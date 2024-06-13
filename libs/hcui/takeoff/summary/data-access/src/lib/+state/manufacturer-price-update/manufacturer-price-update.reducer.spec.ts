@@ -31,6 +31,14 @@ describe('Manufacturer Price Update Reducer', () => {
         },
       },
       {
+        action: ManufacturerPriceUpdateActions.retrievingEstimateLineItems(),
+        currentPricingUpdateStatus: { progress: 0, progressText: '' },
+        newPricingUpdateStatus: {
+          progress: 50,
+          progressText: ManufacturerPriceUpdateStatus.CheckingPrices,
+        },
+      },
+      {
         action: ManufacturerPriceUpdateActions.applyingPrices(),
         currentPricingUpdateStatus: { progress: 0, progressText: '' },
         newPricingUpdateStatus: {
