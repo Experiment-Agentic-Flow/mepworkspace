@@ -27,6 +27,7 @@ import { DrawingCompareSidePanelComponent } from './components/compare-drawing-s
 import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
 import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
+import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 @NgModule({
   imports: [
@@ -58,6 +59,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
+    SharedLegacyUiModule
   ],
   declarations: [
     ExportOverlayPopupComponent,
