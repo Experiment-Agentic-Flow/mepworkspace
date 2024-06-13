@@ -434,11 +434,13 @@ export class CableTrayFamilyInformation implements OnInit {
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
+    item.familyCategoryName = data.FamilyCategoryName;
 
     if (data.Material != null && data.Material != undefined) {
       item.material = data.Material;
     }
     item.panelCircuitChecked = data.PanelCircuitChecked;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   private getModifiedProjectParameters(): void {
@@ -450,7 +452,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem();
     this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }

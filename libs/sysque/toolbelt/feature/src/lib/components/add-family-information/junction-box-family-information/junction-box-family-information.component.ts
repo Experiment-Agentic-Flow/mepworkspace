@@ -41,6 +41,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
+  public isProjectDataBtnDisabled: boolean = false;
 
   private readonly closed$ = new Subject<void>();
 
@@ -50,6 +51,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -138,7 +140,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: true
@@ -188,6 +190,7 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
   }
 
   public doneClick(): void {
+    this.getModifiedProjectParameters();
     //dispatch saveJunctionBoxFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml(this.item);
 
@@ -204,6 +207,14 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
       }
     });
     this.addFamilyInformationFacade.updateItem(this.item);
+  }
+
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
+
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = button.enabled;
   }
 
   //#region alert
@@ -245,6 +256,21 @@ export class JunctionBoxFamilyInformation implements OnInit, OnDestroy {
     if (!data.Manufacturer) {
       item.manufacturer = data.Manufacturer;
     };
+    item.familyCategoryName = data.FamilyCategoryName;
     item.jBoxType = data.JBoxType;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+  }
+
+  private getModifiedProjectParameters(): void {
+    if (Array.isArray(this.item.parameters)) {
+      this.item.parameters = { parameters: [] };
+    }
+    if (this.isProjectDataBtnDisabled) {
+      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
+    }
+    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
+    this.item.parameters = result['updatedProjectParameters'];
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }
