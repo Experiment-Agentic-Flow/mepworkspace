@@ -4,7 +4,6 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleItemLibraryComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
