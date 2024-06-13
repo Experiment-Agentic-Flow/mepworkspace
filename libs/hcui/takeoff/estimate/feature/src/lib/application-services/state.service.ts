@@ -48,8 +48,6 @@ export abstract class StateService {
   }>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;

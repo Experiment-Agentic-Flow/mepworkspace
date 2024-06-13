@@ -14,7 +14,6 @@ import { take, takeUntil } from 'rxjs/operators';
 @Injectable()
 export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
   options: MEPGridOptions;
-  isEditAssemblyAfterTOEnabled = false;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
@@ -28,10 +27,6 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
       });
 
       this.options.currencySymbol = currencySymbol;
-    });
-
-    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
-      this.isEditAssemblyAfterTOEnabled = enabled;
     });
   }
 
@@ -68,9 +63,7 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
     const sourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Custom,
-        translation: !this.isEditAssemblyAfterTOEnabled
-          ? this.translocoService.translate(`source.${Catalog.Custom}`)
-          : this.translocoService.translate(`source.EstimateItems`),
+        translation: this.translocoService.translate(`source.EstimateItems`),
       },
       {
         key: Catalog.ItemLibrary,
@@ -90,9 +83,7 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
       },
       {
         key: Catalog.CustomAssembly,
-        translation: !this.isEditAssemblyAfterTOEnabled
-          ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
-          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        translation: this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
         key: Catalog.Assemblies,

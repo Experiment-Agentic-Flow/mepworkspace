@@ -39,7 +39,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
-  isSaveEditedAssembliesEnabled: boolean;
   isFavoritesNewUXEnabled: boolean;
 
   isTooltipVisible = false;
@@ -89,10 +88,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
-
-    this.stateService.featureSaveEditedAssembly$
-      .pipe(take(1))
-      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
 
     this.stateService.isFavoritesNewUXEnabled$
       .pipe(take(1))

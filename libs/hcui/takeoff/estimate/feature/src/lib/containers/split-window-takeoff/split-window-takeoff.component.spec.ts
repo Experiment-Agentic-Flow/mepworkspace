@@ -31,7 +31,6 @@ describe('SplitWindowTakeoffComponent', () => {
       'selectedEstimate$',
       'hvacIndustryEnabled$',
       'isAssembliesTakeoffEnabled$',
-      'featureSaveEditedAssembly$',
       'userId$',
       'isPrimaryDrawingDetached$',
       'isPrimaryDrawingDetachable$',
@@ -42,7 +41,6 @@ describe('SplitWindowTakeoffComponent', () => {
     stateService.selectedEstimate$ = EMPTY;
     stateService.hvacIndustryEnabled$ = EMPTY;
     stateService.isAssembliesTakeoffEnabled$ = EMPTY;
-    stateService.featureSaveEditedAssembly$ = EMPTY;
     stateService.userId$ = EMPTY;
     stateService.isPrimaryDrawingDetached$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
