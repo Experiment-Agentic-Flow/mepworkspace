@@ -34,8 +34,8 @@ export class SelectToiBuilderPropertiesComponent {
     this.continue.emit(this.selectedToiBuilderProperties);
   }
 
-  onValueChanged(event: any) {
-    this.selectedToiBuilderProperties = event.value;
+  onTagRemoval(tagId: string) {
+    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
   }
 
 }
