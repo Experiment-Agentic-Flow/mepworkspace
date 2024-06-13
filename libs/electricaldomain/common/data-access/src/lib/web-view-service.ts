@@ -11,12 +11,18 @@ export class WebViewService {
   constructor() {
     window?.chrome?.webview?.addEventListener('message', (event: { data: any; }) => {
         let messageData = event.data as WebViewMessage;
-        this.webViewMessage.next(messageData);
+        if (messageData !== null && messageData !== undefined)
+        {
+          this.webViewMessage.next(messageData);
+        }
     });
     document?.addEventListener('messageReceiveEvent', event => {
       let customEvent = event as CustomEvent;
-      let messageData = customEvent.detail as WebViewMessage;
-      this.webViewMessage.next(messageData);
+      let messageData = customEvent?.detail as WebViewMessage;
+      if (messageData !== null && messageData !== undefined)
+      {
+        this.webViewMessage.next(messageData);
+      }
     });
   }
 
