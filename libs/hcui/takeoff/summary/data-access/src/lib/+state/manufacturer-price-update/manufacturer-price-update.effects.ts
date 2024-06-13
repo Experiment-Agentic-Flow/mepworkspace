@@ -70,7 +70,7 @@ export class ManufacturerPriceUpdateEffects {
           })
         );
 
-        const onRetrievingEstimateLineItems$ = hub.on(ManufacturerPriceUpdateStatus.CheckingPrices).pipe(
+        const onRetrievingEstimateLineItems$ = hub.on(ManufacturerPriceUpdateStatus.RetrievingEstimateLineItems).pipe(
           map(() => {
             return ManufacturerPriceUpdateActions.checkingPrices();
           })
