@@ -4,7 +4,6 @@ import { By } from '@angular/platform-browser';
 import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleItemLibraryComponent } from '@hcworkspace/shared/estimating/trimble-item-library/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -15,6 +14,7 @@ import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/
 import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
+import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container/trimble-content-explorer-container.component';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -50,7 +50,7 @@ describe('ItemLibraryContainerComponent', () => {
         ItemLibraryContainerComponent,
         MockComponent(ContentListContainerComponent),
         MockComponent(ItemLibraryToolbarComponent),
-        MockComponent(TrimbleItemLibraryComponent),
+        MockComponent(TrimbleContentExplorerContainerComponent),
       ],
       providers: [
         {
@@ -267,8 +267,8 @@ describe('ItemLibraryContainerComponent', () => {
       fixture.detectChanges();
 
       const trimbleItemLibraryContainer = fixture.debugElement
-        .query(By.directive(TrimbleItemLibraryComponent))
-        .injector.get(TrimbleItemLibraryComponent);
+        .query(By.directive(TrimbleContentExplorerContainerComponent))
+        .injector.get(TrimbleContentExplorerContainerComponent);
 
       expect(trimbleItemLibraryContainer).not.toBeNull();
     });
