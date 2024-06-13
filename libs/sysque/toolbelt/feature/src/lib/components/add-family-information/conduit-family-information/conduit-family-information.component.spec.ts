@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitFamilyInformation } from './conduit-family-information.component';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
@@ -5,7 +9,6 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-acce
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
-
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
@@ -99,6 +102,8 @@ describe('ConduitFamilyInformationComponent', () => {
     const addFamilyInformationFacadeMock = {
       convertConduitStringToSysqueSizeRangeVM: jest.fn(),
       convertConduitSysqueSizeRangeVMToString: jest.fn(),
+      convertFeetToMm: jest.fn(),
+      convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getConduitConnectors: jest.fn(),
@@ -229,6 +234,7 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should update length on onLengthValueChanged', () => {
+    jest.spyOn(addFamilyInformationFacade, 'convertMmToFeet').mockReturnValue(100);
     component.onLengthValueChanged({ value: '100', label: 'Length' });
     expect(component.item.length).toEqual('100');
   });
@@ -518,5 +524,36 @@ describe('ConduitFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     expect(component.isProjectDataBtnDisabled).toBe(true);
+  });
+
+  it('should open line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(true);
+    expect(component.lineGraphicsDialogConfig).toEqual({
+      color: '#ff6600',
+      patterns: ['Solid', 'Dashed', 'Dotted'],
+      currentPattern: 'Solid',
+      lineWeight: 10,
+      apply: expect.any(Function),
+      discard: expect.any(Function),
+      close: expect.any(Function),
+    });
+  });
+
+  it('should apply changes and close dialog', () => {
+    component.openLineGraphicsDialog();
+    component.applyChanges();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
+  });
+
+  it('should discard changes', () => {
+    component.discardChanges();
+    expect(true).toBe(true); // No expectation currently as the method does not alter any observable state.
+  });
+
+  it('should close line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    component.closeLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
   });
 });

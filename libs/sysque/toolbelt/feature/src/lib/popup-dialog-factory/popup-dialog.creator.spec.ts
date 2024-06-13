@@ -8,12 +8,12 @@ import { AboutDialogComponent } from '../components/workspace/about-dialog/about
 import { ApplyPanelDataComponent } from '../components/detailing/apply-panel-data/apply-panel-data.component';
 import { ConfigurationLocationComponent } from '../components/workspace/configuration-location/configuration-location.component';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { RemoveSystemCategoryComponent } from '../remove-system-category/remove-system-category.component';
+import { DeleteSystemCategoryComponent } from '../delete-system-category/delete-system-category.component';
 import { SysqueSystemCategoryOptionsComponent } from '../sysque-system-category-options/sysque-system-category-options.component';
 import {
   AboutDialogCreator,
   CreateSystemCategoryDialogCreator,
-  RemoveSystemCategoryDialogCreator,
+  DeleteSystemCategoryDialogCreator,
   RenameSystemCategoryDialogCreator,
   ImportScheduleDialogCreator,
   PopupDialogCreator,
@@ -29,6 +29,7 @@ import {
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
+  FittingPrioritizationDialogCreator,
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -37,6 +38,7 @@ import { ImportSystemsComponent } from '../components/import-systems/import-syst
 import { CableTrayFamilyInformation } from '../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
 import { ConduitFamilyInformation } from '../components/add-family-information/conduit-family-information/conduit-family-information.component';
 import { JunctionBoxFamilyInformation } from '../components/add-family-information/junction-box-family-information/junction-box-family-information.component';
+import { FittingPrioritizationComponent } from '../components/fitting-prioritization/fitting-prioritization.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -44,7 +46,7 @@ describe('PopupDialogCreator', () => {
   let sysquePopupConfig: SysquePopupConfig;
   let createSystemDialogCreator: PopupDialogCreator;
   let renameSystemDialogCreator: PopupDialogCreator;
-  let removeSystemDialogCreator: PopupDialogCreator;
+  let deleteSystemCategoryDialogCreator: PopupDialogCreator;
   let configurationLocationDialogCreator: PopupDialogCreator;
   let panelDataDialogCreator: PopupDialogCreator;
   let applyConduitIdDialogCreator: PopupDialogCreator;
@@ -60,13 +62,14 @@ describe('PopupDialogCreator', () => {
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
+  let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
     importScheduleDialogCreator = new ImportScheduleDialogCreator();
     createSystemDialogCreator = new CreateSystemCategoryDialogCreator();
     renameSystemDialogCreator = new RenameSystemCategoryDialogCreator();
-    removeSystemDialogCreator = new RemoveSystemCategoryDialogCreator();
+    deleteSystemCategoryDialogCreator = new DeleteSystemCategoryDialogCreator();
     configurationLocationDialogCreator = new ConfigurationLocationDialogCreator();
     panelDataDialogCreator = new PanelDataDialogCreator();
     applyConduitIdDialogCreator = new ApplyConduitIdDialogCreator();
@@ -83,6 +86,7 @@ describe('PopupDialogCreator', () => {
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
+    fittingPrioritizationDialogCreator = new FittingPrioritizationDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -110,9 +114,14 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
-  it('should create an instance of RemoveSystemDialog', () => {
-    removeSystemDialogCreator.createDialog(sysquePopupConfig);
-    expect(sysquePopupConfig.component).toEqual(RemoveSystemCategoryComponent);
+  it('should create an instance of DeleteSystemCategoryDialog', () => {
+    deleteSystemCategoryDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(DeleteSystemCategoryComponent);
+  });
+
+  it('should create an instance of DuplicateSystemDialog', () => {
+    duplicateSystemDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(SysqueSystemCategoryOptionsComponent);
   });
 
   it('should create an instance of DuplicateSystemDialog', () => {
@@ -191,5 +200,11 @@ describe('PopupDialogCreator', () => {
     importSystemsDialogCreator.createDialog(sysquePopupConfig);
 
     expect(sysquePopupConfig.component).toEqual(ImportSystemsComponent);
+  });
+
+  it('should create an instance of Fitting Prioritization Dialog', () => {
+    fittingPrioritizationDialogCreator.createDialog(sysquePopupConfig);
+
+    expect(sysquePopupConfig.component).toEqual(FittingPrioritizationComponent);
   });
 });

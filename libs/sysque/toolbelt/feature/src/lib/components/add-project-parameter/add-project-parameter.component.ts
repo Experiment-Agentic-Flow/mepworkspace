@@ -368,14 +368,8 @@ export class AddProjectParameterComponent implements OnInit {
    * Sets the selected category and subscribes to the paramCategories$ observable to update the categories.
    */
   private getParamCategories(): void {
-    const selectedCategory : string = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
-    if (selectedCategory === 'Cable Tray') {
-      this.selectedCategory.push("Cable Trays");
-    } else if (selectedCategory === 'Conduit') {
-      this.selectedCategory.push("Conduits");
-    } else {
-      this.selectedCategory.push(selectedCategory);
-    }
+    const selectedCategory: string = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
+    this.selectedCategory.push(selectedCategory);
     this.paramCategories$ = this.facade.getParamCategories(selectedCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
       this.categories = data.map((item) => item.name);
