@@ -62,7 +62,6 @@ export class CableTrayFamilyInformation implements OnInit {
   public isWallTypeVisible: boolean = false;
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-
   public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
@@ -386,7 +385,7 @@ export class CableTrayFamilyInformation implements OnInit {
     return true;
   }
 
-  onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
     this.isProjectDataBtnDisabled = button.enabled;
   }
 
@@ -460,7 +459,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
-    const result1 = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = result1.pushParameters;
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }
