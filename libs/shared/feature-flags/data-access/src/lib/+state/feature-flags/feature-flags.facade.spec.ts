@@ -272,22 +272,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [{ featureFlagData: { TruEst_DEV_TopazDiscoveryNAMech: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDevTopazDiscoveryNAMech$ should return TruEst_DEV_TopazDiscoveryNAMech FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDevTopazDiscoveryNAMech$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [{ featureFlagData: { TruEst_DEV_2DTakeoffCanvasSeparateWindow: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureSplitPrimaryDrawing$ should return TruEst_DEV_2DTakeoffCanvasSeparateWindow FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -315,22 +299,6 @@ describe('FeatureFlagsFacade', () => {
 
       const emits = [];
       facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { TruEst_ItemLibraryNew: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureItemLibraryNew$ should return TruEst_ItemLibraryNew FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureItemLibraryNew$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });

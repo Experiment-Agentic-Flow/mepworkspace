@@ -150,6 +150,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
     this.gridOptions.onSelectionChanged = (e) => {

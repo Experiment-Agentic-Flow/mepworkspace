@@ -62,7 +62,6 @@ export class CableTrayFamilyInformation implements OnInit {
   public isWallTypeVisible: boolean = false;
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-
   public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
@@ -136,7 +135,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: Number(this.item.length),
+        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
         isMetric: this.isMetric(),
         height: '30',
         width: '124',
@@ -178,7 +177,7 @@ export class CableTrayFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
@@ -281,7 +280,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = $event.value;
+    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -377,7 +376,7 @@ export class CableTrayFamilyInformation implements OnInit {
     return true;
   }
 
-  onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
     this.isProjectDataBtnDisabled = button.enabled;
   }
 
@@ -429,7 +428,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = data.Length;
+    item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
@@ -451,5 +450,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
     this.item.parameters = result['updatedProjectParameters'];
-  }  
+    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
+    this.item.pushParameters = editFamilyItem.pushParameters;
+  }
 }

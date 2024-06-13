@@ -158,8 +158,10 @@ namespace MEP.automation.core.Helpers
       return el.Displayed && el.Enabled;
     }
 
-    private IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition)
+    public IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
       return _wait.Until(driver =>
       {
         try

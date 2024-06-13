@@ -67,22 +67,22 @@ describe('ImportItemsComponent', () => {
       initComponent();
     });
 
-    it('should set dialog trigger to drop zone area', () => {
+    it('should set dialog trigger to drop zone container area', () => {
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
       const dialogTrigger = fileUploader.dialogTrigger as HTMLDivElement;
 
-      expect(dialogTrigger.id).toBe('dropZone');
+      expect(dialogTrigger.id).toBe('dropZoneContainer');
     });
 
-    it('should set dialog trigger to drop zone area', () => {
+    it('should set dialog trigger to drop zone container area', () => {
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
       const dropZone = fileUploader.dropZone as HTMLDivElement;
 
-      expect(dropZone.id).toBe('dropZone');
+      expect(dropZone.id).toBe('dropZoneContainer');
     });
 
     it('should support single file upload only', () => {
@@ -116,7 +116,9 @@ describe('ImportItemsComponent', () => {
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
-      const file = new File([''], 'test.json');
+      const file = new File([''], 'test.json', {
+        type: 'application/json',
+      });
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
       expect(importItemsFacade.uploadFile).toHaveBeenCalledWith(file);
@@ -132,6 +134,50 @@ describe('ImportItemsComponent', () => {
       fileUploader.onValueChanged.emit({ value: [] } as any);
 
       expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('should not emit uploadFile event when file uploader value has not a valid format', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      jest.spyOn(importItemsFacade, 'uploadFile');
+      const fileUploader = fixture.debugElement
+        .query(By.directive(DxFileUploaderComponent))
+        .injector.get(DxFileUploaderComponent);
+
+      const file = new File([''], 'test.txt');
+      fileUploader.onValueChanged.emit({ value: [file] } as any);
+
+      expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Upload Area', () => {
+    it('should show drop zone when no file was uploaded', () => {
+      initComponent();
+
+      const dropZone = fixture.nativeElement.querySelector('.dropZone-upload-area');
+      expect(dropZone).toBeTruthy();
+    });
+
+    it('should show drop zone error when invalid file format was uploaded', () => {
+      initComponent();
+
+      component.invalidFileFormat = true;
+      fixture.detectChanges();
+
+      const dropZoneError = fixture.nativeElement.querySelector('.dropZone-upload-area-error');
+      expect(dropZoneError).toBeTruthy();
+    });
+
+    it('should NOT show drop zone error when an invalid file format was uploaded and the import is cancelled', () => {
+      initComponent();
+      jest.spyOn(component.popupClosed, 'emit');
+
+      const cancelImportButton = fixture.debugElement.query(By.css('.buttons-area #cancel'))
+        .nativeElement as HTMLButtonElement;
+      cancelImportButton.click();
+
+      const dropZoneError = fixture.nativeElement.querySelector('.dropZone-upload-area-error');
+      expect(dropZoneError).toBeFalsy();
     });
   });
 

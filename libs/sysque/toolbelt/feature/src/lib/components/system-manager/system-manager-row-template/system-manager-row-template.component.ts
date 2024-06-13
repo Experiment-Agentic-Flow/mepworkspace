@@ -24,6 +24,7 @@ export class SystemManagerRowTemplateComponent {
   @Output() deleteSystem = new EventEmitter<string>();
   @Output() renameSystem = new EventEmitter<string>();
   @Output() duplicateSystem = new EventEmitter<string>();
+  @Output() setComponentPriority = new EventEmitter<string>();
   @ViewChild(SysQueContextMenuComponent) contextMenu: SysQueContextMenuComponent;
 
   public menuItems = [
@@ -71,6 +72,8 @@ export class SystemManagerRowTemplateComponent {
         this.renameSystem.emit(system);
         break;
       case GlobalConstants.SetComponentPriorityMenuItem:
+        //Emit event to set the component priority
+        this.setComponentPriority.emit(system);
         break;
       case GlobalConstants.DeleteMenuItem:
         //Emit event to delete the system

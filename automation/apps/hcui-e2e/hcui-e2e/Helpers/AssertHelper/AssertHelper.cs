@@ -19,7 +19,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private EstimatesPage _estimatesPage;
-    private int index = 2;
+    private int index = 0;
     private int[] xyCoords = { 0, 0, 500, 0 };
     private ItemsPage _itemsPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
@@ -46,7 +46,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       _projectHelper.DeleteAllProjects();
     }
 
-    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS")
+    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
@@ -55,7 +55,15 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowindex));
+
       Assert.Equal(estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
+
+      if (scrollRequired)
+      {
+        _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+
       if (estimateLineItemData.MeasureType == "Count Based")
       {
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
@@ -83,8 +91,6 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.Labor, _auditTrailPage.ReturnTextForLaborHrs(lineItemRowindex));
       Assert.Equal(estimateLineItemData.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(lineItemRowindex));
       Assert.Equal(estimateLineItemData.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(lineItemRowindex));
-      _auditTrailPage.ClickScrollBar(index);
-      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       Assert.Equal(estimateLineItemData.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(lineItemRowindex));
       Assert.Equal(estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
       Assert.Equal(estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
