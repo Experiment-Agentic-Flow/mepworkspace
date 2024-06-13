@@ -29,8 +29,11 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public item: IFamilyInformationItem;
   public localParams: Param[];
 
-  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade , private readonly receiveMessageHandler: ReceiveMessageHandler,
-  public localStorageService: LocalStorageService,) {
+  constructor(
+    @Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    public localStorageService: LocalStorageService
+  ) {
     this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
   }
 
@@ -58,34 +61,6 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
-  }
-
-  /**
-   * Initializes the project parameters based on the provided `projectParam`.
-   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
-   * the `projectParameters` will be set to `projectParam.lstSizes`.
-   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
-   * created from the `item.sizeRange` property.
-   * @param projectParameter The project parameter to initialize.
-   */
-  private initializeProjectParameters(projectParameter: Param): void {
-    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
-    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
-    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
-      this.projectParameters = validParamSizes;
-    } else {
-      this.projectParameters = [];
-      this.item.sizeRange
-        .split(',')
-        .filter((x) => !x.includes('*'))
-        .forEach((element) => {
-          const paramSize: ParamSize = {
-            id: element,
-            value: '',
-          };
-          this.projectParameters.push(paramSize);
-        });
-    }
   }
 
   /**
@@ -118,14 +93,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           data.paramSizes.forEach((element) => {
             this.projectParameters.push({ id: element.Id, value: element.Value });
           });
-        
+
           this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
           this.getWarningInfo(AlertType.Success);
           break;
       }
       this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     }
-    
   }
 
   /**
@@ -194,13 +168,41 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.facade.closeWindow();
   }
 
-    /**
+  /**
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-    private getWarningInfo(alertType: AlertType): boolean {
-      this.alertType = alertType;
-      this.facade.changeDialogDimensions(680);
-      return false;
+  private getWarningInfo(alertType: AlertType): boolean {
+    this.alertType = alertType;
+    this.facade.changeDialogDimensions(680);
+    return false;
+  }
+
+  /**
+   * Initializes the project parameters based on the provided `projectParam`.
+   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
+   * the `projectParameters` will be set to `projectParam.lstSizes`.
+   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
+   * created from the `item.sizeRange` property.
+   * @param projectParameter The project parameter to initialize.
+   */
+  private initializeProjectParameters(projectParameter: Param): void {
+    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
+    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
+    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
+      this.projectParameters = validParamSizes;
+    } else {
+      this.projectParameters = [];
+      this.item.sizeRange
+        .split(',')
+        .filter((x) => !x.includes('*'))
+        .forEach((element) => {
+          const paramSize: ParamSize = {
+            id: element,
+            value: '',
+          };
+          this.projectParameters.push(paramSize);
+        });
     }
+  }
 }

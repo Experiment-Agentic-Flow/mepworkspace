@@ -22,12 +22,9 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
-
-    combineLatest([this.stateService.currencySymbol$, this.stateService.isTopazDiscoveryNaMechEnabled$])
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe(([currencySymbol, isTopazDiscoveryNaMechEnabled]) => {
+    this.stateService.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
-        columns: this.getGridColumns(isTopazDiscoveryNaMechEnabled),
+        columns: this.getGridColumns(),
       });
 
       this.options.currencySymbol = currencySymbol;
@@ -38,13 +35,16 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
     });
   }
 
-  private getGridColumns(isTopazDiscoveryNaMechEnabled: boolean) {
+  private getGridColumns() {
     const columns = [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
       this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
@@ -61,10 +61,6 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.source,
     ];
 
-    if(isTopazDiscoveryNaMechEnabled) {
-      columns.splice(5, 0, this.columnDefinitions.material, this.columnDefinitions.color, this.columnDefinitions.finish);
-    }
-
     return columns;
   }
 
@@ -74,11 +70,12 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
         key: Catalog.BuildingData,
         translation: this.translocoService.translate(`source.${Catalog.BuildingData}`),
       },
-      { key: Catalog.Custom,
+      {
+        key: Catalog.Custom,
         translation: !this.isEditAssemblyAfterTOEnabled
           ? this.translocoService.translate(`source.${Catalog.Custom}`)
           : this.translocoService.translate(`source.EstimateItems`),
-        },
+      },
       {
         key: Catalog.ItemLibrary,
         translation: this.translocoService.translate(`source.${Catalog.ItemLibrary}`),
@@ -95,7 +92,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
         key: Catalog.CustomAssembly,
         translation: !this.isEditAssemblyAfterTOEnabled
           ? this.translocoService.translate(`source.${Catalog.CustomAssembly}`)
-          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`)
+          : this.translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
         key: Catalog.TopazComponent,
