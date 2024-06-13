@@ -30,19 +30,19 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
   }
 
-  public deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes{
+  public deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes {
     return this.backendService.messageHandler.sendRequest(requestName, [categoryName, systemName]);
   }
 
-  public closeWindow() {
+  public closeWindow(): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  public windowResize(height: number) {
+  public windowResize(height: number): void {
     this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
-  public updateSystemInfo(sytemName: string) {
+  public updateSystemInfo(sytemName: string): void {
     let systemInfo = [];
     this.store.select(selectSystemInfo).subscribe((data: SystemInfo[]) => {
       systemInfo = data;
