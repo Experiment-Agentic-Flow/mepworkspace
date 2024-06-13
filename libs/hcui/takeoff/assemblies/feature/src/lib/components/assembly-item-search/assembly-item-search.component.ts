@@ -21,7 +21,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   isAlive = true;
   isSpinnerVisible = false;
   unsubscribe$ = new Subject<void>();
-  isSaveEditedAssembliesEnabled: boolean;
 
   @Output() closeAssemblyItemSearch = new EventEmitter();
 
@@ -56,10 +55,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
-
-    this.stateService.featureSaveEditedAssembly$
-      .pipe(take(1))
-      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
 
     this.stateService.isFavoritesNewUXEnabled$
       .pipe(take(1))

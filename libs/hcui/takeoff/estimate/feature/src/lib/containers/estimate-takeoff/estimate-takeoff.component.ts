@@ -5,8 +5,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { filter, takeUntil } from 'rxjs/operators';
 import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 
 @Component({
@@ -21,12 +20,10 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
 
   disableTakeoff = false;
-  isSaveEditedAssembliesEnabled: boolean;
   activeBottomPanel: TakeoffBottomPanelType = TakeoffBottomPanelType.AuditTrail;
 
   constructor(
     private router: Router,
-    private stateService: StateService,
     private customItemTakeoffFacade: CustomItemsTakeoffFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
   ) {
@@ -47,9 +44,6 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.isDestroyed$)).subscribe((takeoff) => {
       this.disableTakeoff = takeoff.isLinked;
     });
-    this.stateService.featureSaveEditedAssembly$
-      .pipe(take(1))
-      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
   }
 
   private setActiveBottomPanel(panel: TakeoffBottomPanelType) {
