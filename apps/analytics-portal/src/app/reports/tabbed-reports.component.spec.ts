@@ -80,10 +80,10 @@ describe('ReportsTabbedComponent', () => {
   });
 
   // TESTS THAT CHANGE WITH A NEW TAB
-  it('should create 8 tabs when manufacturer role is selected', () => {
+  it('should create 7 tabs when manufacturer role is selected', () => {
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
     component.createTabs();
-    expect(component.reportTabs.length).toEqual(8);
+    expect(component.reportTabs.length).toEqual(7);
   });
 
   it('should create 3 tabs when contractor role is selected', () => {

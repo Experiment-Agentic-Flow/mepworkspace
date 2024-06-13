@@ -19,6 +19,7 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
 describe('ManageModeDestPanelFrameComponent', () => {
   let component: ManageModeDestPanelFrameComponent;
@@ -245,23 +246,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     expect(storageEventListenerSpy).toHaveBeenCalledWith(mockEvent);
   });
 
-  it('should update addFittingState.categoryList when storage event key is CATEGORY_RENAMED_SUCCESS', () => {
-    const mockEvent = new StorageEvent('storage', {
-      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
-      newValue: JSON.stringify({ test: 'test' }),
-    });
-    const mockCategories = [
-      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
-      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
-    ];
-    component.categoryList$ = of(mockCategories);
-    jest.spyOn(component, 'storageEventListenerForCategories');
-
-    component.storageEventListener(mockEvent);
-
-    expect(component.storageEventListenerForCategories).toHaveBeenCalled();
-  });
-
   it('should close all other context menus on context menu showing', () => {
     const contextMenu1 = { visible: true };
     const contextMenu2 = { visible: true };
@@ -384,12 +368,12 @@ describe('ManageModeDestPanelFrameComponent', () => {
     );
   });
 
-  it('should handle "Remove System" context menu item', () => {
+  it('should handle "Delete System" context menu item', () => {
     const sysquePopupConfig = new SysquePopupConfig();
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
-    component.handleContextMenuItem('Remove System');
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
+    component.handleContextMenuItem('Delete System');
     expect(facade.sendPopupRoutingAction).toHaveBeenCalledWith(
-      GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG,
+      GlobalConstants.DELETE_SYSTEM_NAME_DIALOG,
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -419,24 +403,229 @@ describe('ManageModeDestPanelFrameComponent', () => {
     });
   });
 
-  it('should call updateSystemList and selectSystems when storage event key is in systemActions', () => {
-    const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-    ];
-
-    systemActions.forEach((action) => {
-      const mockEvent = new StorageEvent('storage', { key: action });
-      facade.updateSystemList = jest.fn();
-      facade.selectSystems = jest.fn();
-
-      component.storageEventListener(mockEvent);
-
-      expect(facade.updateSystemList).toHaveBeenCalled();
-      expect(facade.selectSystems).toHaveBeenCalled();
+  it('should select last system in the list if key is SYSTEM_CREATION_SUCCESS', () => {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      newValue: 'true',
     });
+    const systems: SystemInfo[] = [
+      {
+        name: 'test',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'test2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.state.systemList = [systems[0]];
+
+    jest.spyOn(facade, 'updateSystemList');
+    jest.spyOn(facade, 'selectSystems').mockReturnValue(of(systems));
+
+    component.storageEventListener(event);
+
+    expect(component.state.systemList.length).toBe(2);
+  });
+
+  it('should select next system if first system deleted and key is SYSTEM_DELETED_SUCCESS', () => {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      newValue: 'true',
+    });
+    const mockSystemInfo: SystemInfo[] = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System3',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.systemInfo$ = of(mockSystemInfo);
+    component.state = {
+      selectedSystem: 'System2',
+      systemList: mockSystemInfo,
+      selectedCategory: 'Category1',
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    jest.spyOn(component, 'onValueChanged');
+    jest.spyOn(facade, 'updateSystemList');
+    jest.spyOn(facade, 'selectSystems').mockReturnValue(of([mockSystemInfo[0], mockSystemInfo[2]]));
+    jest.spyOn(component, 'onValueChanged');
+
+    component.storageEventListener(event);
+
+    expect(component.state.selectedSystem).toEqual('System1');
+  });
+
+  it('should select the renamed system if key is SYSTEM_RENAMED_SUCCESS', () => {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      newValue: 'true',
+    });
+    let mockSystemInfo: SystemInfo[] = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System3',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.systemInfo$ = of([mockSystemInfo[0], mockSystemInfo[1]]);
+    jest.spyOn(component, 'onValueChanged');
+    jest.spyOn(component, 'onValueChanged');
+    jest.spyOn(facade, 'updateSystemList');
+    jest.spyOn(facade, 'selectSystems').mockReturnValue(of([mockSystemInfo[0], mockSystemInfo[2]]));
+    component.state = {
+      selectedSystem: 'System2',
+      systemList: mockSystemInfo,
+      selectedCategory: 'Category1',
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    component.storageEventListener(event);
+
+    expect(component.state.selectedSystem).toEqual('System3');
+  });
+
+  it('should update systems list if key is SYSTEM_DUPLICATED_SUCCESS, IMPORT_SYSTEMS_SUCCESS or REORDERED_SYSTEMS_SUCCESS', () => {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.REORDERED_SYSTEMS_SUCCESS,
+      newValue: 'true',
+    });
+    const mockSystemInfo: SystemInfo[] = [
+      {
+        name: 'System1',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'System3',
+        unitType: '',
+        id: '',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    component.systemInfo$ = of(mockSystemInfo);
+    component.state = {
+      selectedSystem: 'System2',
+      selectedCategory: 'Category1',
+      systemList: [mockSystemInfo[1], mockSystemInfo[0], mockSystemInfo[2]],
+      categoryList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    jest.spyOn(facade, 'updateSystemList');
+    jest.spyOn(facade, 'selectSystems').mockReturnValue(of(mockSystemInfo));
+
+    component.storageEventListener(event);
+
+    expect(component.state.systemList).toEqual(mockSystemInfo);
   });
 
   it('should call executeCopyCategoryLogic when storage event key is CopyCategoryReplaceDuplicate and newValue is "true" or "false"', () => {
@@ -919,6 +1108,10 @@ describe('ManageModeDestPanelFrameComponent', () => {
   });
 
   it('should handle CATEGORY_CREATION_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_CREATION_SUCCESS,
+      newValue: 'true',
+    });
     const mockState: SysqueElectricalState = {
       systemList: [],
       categoryList: [],
@@ -945,27 +1138,27 @@ describe('ManageModeDestPanelFrameComponent', () => {
       { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
     ];
     component.state.selectedCategory = 'test1';
-    component.state.categoryList = mockCategories;
+    component.state.categoryList = [mockCategories[0]];
     component.state.selectedSystem = 'system test';
     component.categoryList$ = of(component.state.categoryList);
-    component.onCategoryChanged = jest.fn();
+    jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_CREATION_SUCCESS);
+    component.storageEventListener(mockEvent);
 
-    expect(component.state.selectedCategory).toBe('test1');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test1',
-      event: 'event from storage event listener',
-    });
+    expect(component.state.categoryList.length).toBe(2);
   });
 
   it('should handle CATEGORY_RENAMED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_RENAMED_SUCCESS,
+      newValue: 'true',
+    });
     const mockState: SysqueElectricalState = {
       systemList: [],
       categoryList: [],
       fittingList: [],
       selectedCategory: '',
-      selectedSystem: 'system test',
+      selectedSystem: 'abc',
       checkBoxConfigs: [],
       isHangerNeeded: false,
       isCableTrayClearanceNeeded: false,
@@ -988,17 +1181,56 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.state.categoryList = mockCategories1;
     component.state.selectedCategory = 'test2';
-    component.state.selectedSystem = 'system test';
+    component.state.selectedSystem = 'abc';
     component.categoryList$ = of(mockCategories1);
     component.onCategoryChanged = jest.fn();
 
-    component.storageEventListenerForCategories(GlobalConstants.CATEGORY_RENAMED_SUCCESS);
+    component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test2');
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({
-      value: 'test2',
-      event: 'event from storage event listener',
+  });
+
+  it('should handle CATEGORY_DELETED_SUCCESS', () => {
+    const mockEvent = new StorageEvent('storage', {
+      key: GlobalConstants.CATEGORY_DELETED_SUCCESS,
+      newValue: 'true',
     });
+    const mockState: SysqueElectricalState = {
+      systemList: [],
+      categoryList: [],
+      fittingList: [],
+      selectedCategory: '',
+      selectedSystem: 'abc',
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      isCableTrayClearance: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+    jest.spyOn(component.sysqueStateService, 'getManageSrcState').mockReturnValue(mockState);
+
+    const mockCategories1: TabDescription[] = [
+      { tabName: 'test1', tabType: 'test1', isCustomContent: 'true' },
+      { tabName: 'test2', tabType: 'test2', isCustomContent: 'true' },
+    ];
+    const mockCategories2: TabDescription[] = [{ tabName: 'test1', tabType: 'test1', isCustomContent: 'true' }];
+    component.state.selectedSystem = 'abc';
+    component.state.selectedCategory = 'test2';
+
+    component.categoryList$ = of(mockCategories1);
+    jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
+
+    component.storageEventListener(mockEvent);
+
+    expect(component.state.selectedCategory).toBe('test1');
   });
 
   it('should return an empty string if the selected category is not found', () => {

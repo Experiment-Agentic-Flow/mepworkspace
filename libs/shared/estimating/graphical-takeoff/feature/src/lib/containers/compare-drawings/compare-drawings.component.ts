@@ -25,12 +25,12 @@ import { ToolsProvider } from '../../services/tools.provider';
 })
 export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
-
+  
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
-
+  
   @Input() drawingCompareConfig: DrawingCompareConfig;
-
+  
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -39,7 +39,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
-
+  
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
@@ -48,7 +48,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   undoToolAsArray = [];
   featureDrawingVersioningEnabled = false;
   featureDrawingVersioningSagaEnabled = false;
-
+  versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
+  
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -184,7 +185,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       }
       else{
         const overlay = this.getOverlay(
-          this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name
+          this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
         );
         this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
       }
@@ -298,14 +299,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveOverlay`),
-      label: this.translocoService.translate(`sharedAnnotations.drawingCompare.name`),
-      cancel: this.translocoService.translate(`sharedAnnotations.drawingCompare.cancelButton`),
-      submit: this.translocoService.translate(`sharedAnnotations.drawingCompare.saveButton`),
+      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      input: this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
       existingOverlays$: this.stateService.drawingOverlays$,
     };
   }

@@ -1,4 +1,4 @@
-import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -18,6 +18,9 @@ export interface GetFilteredRequest {
 
   // The amount of devices that are displayed on one page.
   pageSize: number;
+
+  // The categories that are included for the filtering process.
+  categories: Array<string> | null | undefined;
 
   // The manufacturers that are included for the filtering process.
   manufacturers: Array<string> | null | undefined;
@@ -67,6 +70,9 @@ export interface DeviceData {
   // Id.
   id: DeviceDataId | null;
 
+  // Category.
+  category: string | null;
+
   // Manufacturer.
   manufacturer: string | null;
 
@@ -100,6 +106,9 @@ export interface DeviceDataId {
 
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
+  // The categories options. 
+  categories: Array<string>;
+
   // The manufacturers options. 
   manufacturers: Array<string>;
 
@@ -135,4 +144,26 @@ export enum PdSelectorAction {
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
+  ModifyCategoryFilter
+}
+
+// Request body that contains the information used for getting the device combination data.
+export interface GetCombinationRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // The id of the project where the device is present.
+  projectId: string;
+
+  // The id of the owner of the device.
+  ownerId: string;
+
+  // The id of the location where the device is used.
+  locationId: string;
+}
+
+// Response body from the service call used for getting the device combination data.
+export interface GetCombinationResponse {
+  // The OCPD data.
+  ocpd: Ocpd | null;
 }

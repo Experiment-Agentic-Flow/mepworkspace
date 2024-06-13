@@ -66,19 +66,12 @@ export class SummaryComponent implements CanComponentDeactivate {
     combineLatest([
       this.stateService.selectedEstimate$,
       this.licenseFacade.featureProcurement$,
-      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$,
       this.licenseFacade.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
-        ([
-          selectedEstimate,
-          cxProcurementStatus,
-          devTopazDiscoveryNAMechStatus,
-          featureTruEstDevTopazPriceUpdateMock,
-          calculationsStateMachine,
-        ]) => {
+        ([selectedEstimate, cxProcurementStatus, featureTruEstDevTopazPriceUpdateMock, calculationsStateMachine]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
@@ -88,11 +81,7 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.featureCalculationsStateMachine = calculationsStateMachine;
 
           this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
-          this.setUpdatePricesButtonState(
-            selectedEstimateIndustry,
-            selectedEstimateRegion,
-            devTopazDiscoveryNAMechStatus,
-          );
+          this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
       );
   }
@@ -143,13 +132,12 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   private setUpdatePricesButtonState(
     selectedEstimateIndustry: DiscriminatorIndustry,
-    selectedEstimateRegion: Discriminator,
-    devTopazDiscoveryNAMechStatus: boolean,
+    selectedEstimateRegion: Discriminator
   ) {
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-          (devTopazDiscoveryNAMechStatus === true && selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+          selectedEstimateIndustry === DiscriminatorIndustry.Mechanical)) ||
       (selectedEstimateRegion === Discriminator.UK &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
           selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))
@@ -240,11 +228,19 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   onUpdatePricesButtonClicked() {
     if (this.featureCalculationsStateMachine) {
-      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(this.estimateId, Guid.create().toString());
+      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
+        this.manufacturerPriceUpdateId,
+        this.estimateId,
+        Guid.create().toString()
+      );
       return;
     }
 
-    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(this.manufacturerPriceUpdateId, this.estimateId, this.featureTruEstDevTopazPriceUpdateMock);
+    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
+      this.manufacturerPriceUpdateId,
+      this.estimateId,
+      this.featureTruEstDevTopazPriceUpdateMock
+    );
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,
@@ -277,11 +273,15 @@ export class SummaryComponent implements CanComponentDeactivate {
     });
     if (pricingUpdateStatus?.progress === 100) {
       this.progressDialogRef?.close();
-      this.toastService.success(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`));
+      this.toastService.success(
+        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateCompleted}`)
+      );
     }
     if (pricingUpdateStatus?.progressText === ManufacturerPriceUpdateStatus.PricingUpdateFailed) {
       this.progressDialogRef?.close();
-      this.toastService.error(this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`));
+      this.toastService.error(
+        this.translocoService.translate(`summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`)
+      );
     }
   }
 

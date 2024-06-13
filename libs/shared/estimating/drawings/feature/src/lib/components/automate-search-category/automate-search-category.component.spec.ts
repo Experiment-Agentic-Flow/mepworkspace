@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutomateSearchCategoryComponent } from './automate-search-category.component';
 
@@ -27,7 +28,8 @@ describe('AutomateSearchCategoryComponent', () => {
     TestBed.configureTestingModule({
       declarations: [AutomateSearchCategoryComponent],
       imports: [
-        FormsModule,
+        MockModule(CommonModule),
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -66,15 +68,15 @@ describe('AutomateSearchCategoryComponent', () => {
         {
           id: AutocountAICategory.ReceptacleRecognition,
           name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
-          checked: false,
+          checked: true,
         },
       ]);
     });
 
-    it('should set areCheckedCategories to false', () => {
+    it('should set areCheckedCategories to true', () => {
       createComponent();
 
-      expect(component.areCheckedCategories).toBeFalse();
+      expect(component.areCheckedCategories).toBeTrue();
     });
   });
 

@@ -121,6 +121,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'componentProperties.installationType',
       caption: this.translocoService.translate(`${featureScopeName}.grid.installationType`),
       allowFiltering: true,
+      allowGrouping: true,
     });
   }
 

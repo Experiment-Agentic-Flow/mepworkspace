@@ -21,6 +21,7 @@
     "close": "Sluiten",
     "delete": "Verwijderen",
     "continue": "Doorgaan",
+    "applyFields": "Velden toepassen",
     "selectItemTypes":{
       "title": "Selecteer itemtypen",
       "description": "Selecteer de <b>itemtypen</b> die u bij het bepalen van hoeveelheden wilt gebruiken."
@@ -28,7 +29,24 @@
     "selectProperties":{
       "title": "Selecteer eigenschappen",
       "description": "Selecteer de eigenschappen uit de eerder geselecteerde itemtypen om te gebruiken tijdens het kwantificeren. Deze eigenschappen worden ook gebruikt om uw items met hoeveelheden te definiëren. Er kunnen maximaal <b>40 eigenschappen</b> worden geselecteerd.",
-      "search": "Zoeken"
+      "search": "Zoeken",
+      "numberOfPropertiesSelected": "eigenschappen geselecteerd"
+    },
+    "mapQuantities": {
+      "title": "Hoeveelheden toewijzen",
+      "description": "Voeg de hoeveelheden toe die u wilt gebruiken voor de hoeveelheidsgegevens uit uw model en wijs vervolgens de hoeveelheidseigenschappen uit het model toe aan de respectievelijke hoeveelheden. Alleen deze toegewezen hoeveelheden zullen beschikbaar zijn tijdens het kwantificatieproces.",
+      "message": "Voeg één of meerdere hoeveelheden toe om te beginnen.",
+      "header": "Hoeveelheden",
+      "addTakeoffQuantity":"Hoeveelheid toevoegen"
+    },
+    "toiBuilder": {
+      "title": "Items definiëren",
+      "description": "Organiseer elementen in uw Kwantificatietabel door de eigenschappen te kiezen en ze in de gewenste volgorde te rangschikken. De volgorde van de eigenschapswaarden bepaalt hoe de elementen worden gecategoriseerd als items in de Kwantificatietabel.",
+      "warningMessage": "Houd er rekening mee dat er afzonderlijke items worden gemaakt als de onderliggende elementen verschillende itemtypen hebben.",
+      "header": "Items definiëren",
+      "propertyStructure": "Eigenschappen structuur",
+      "infoText": "You can drag the properties to reorder them.",
+      "selectProperty": "Selecteer eigenschap..."
     },    
     "selectContextMenu": {
       "all": "Alle"

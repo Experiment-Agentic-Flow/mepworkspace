@@ -71,7 +71,7 @@ describe('TakeoffItemGridComponent', () => {
     selectedView$: EMPTY,
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
-    model3DProperties$: EMPTY,
+    columnOptions$: EMPTY,
     deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
     getAllMepGridViews: () => {},
     saveMepGridView: () => {},
@@ -136,7 +136,10 @@ describe('TakeoffItemGridComponent', () => {
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
-    stateService.model3DProperties$ = of(['property1,prop', 'property2,prop']);
+    stateService.columnOptions$ = of({
+      defaultVisibleColumns: ['itemDescription', 'itemType', 'origin', 'documentName'],
+      jobModelProperties: ['property1,prop', 'property2,prop'],
+    });
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
       dataField: 'itemDescription',
@@ -212,6 +215,7 @@ describe('TakeoffItemGridComponent', () => {
           { name: 'itemType', caption: 'Item Type' },
           { name: 'propertyName,pset', caption: 'propertyName' },
         ]),
+        addColumn: jasmine.createSpy('addColumn'),
       },
       _setOption: jasmine.createSpy('_setOption'),
       dataSource: new DataSource({
@@ -364,7 +368,14 @@ describe('TakeoffItemGridComponent', () => {
       },
     ];
 
-    let row1 = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
+    let row1 = {
+      id: '1',
+      itemDescription: 'item',
+      itemType: 'window',
+      origin: OriginType.manual,
+      instanceId: '1',
+      estimateId: '1',
+    };
     dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
@@ -375,12 +386,26 @@ describe('TakeoffItemGridComponent', () => {
     component.takeoffItems = dataSource;
 
     component.selectedRow = row1;
-
-    component.setUpColumnsByRowsItemType();
+    component.setUpColumns();
 
     expect(component.gridOptions.columns.length).toEqual(3);
-    expect(component.gridOptions.columns[1].visible).toBeTruthy();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.gridOptions.columns[1].visible).toBeFalse();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(4); //based on column options default visible columns
+  });
+
+  it('should set up columns correctly based on view config', () => {
+    createComponent();
+    fixture.detectChanges();
+    const visibleColumns = ['column1', 'column2', 'column3'];
+    component.gridOptions = { columns: visibleColumns.map((name) => ({ name })) };
+    component.selectedView = {
+      id: 'default',
+      name: 'Default',
+      gridConfig: { columns: ['column1', 'column2', 'column3'] },
+    };
+    component.setUpColumns();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+    expect(component.mepGrid.dxGrid.instance.getVisibleColumns().length).toEqual(3);
   });
 
   it('should SET UP Takeoff manager columns when group row is expanded', () => {
@@ -444,10 +469,10 @@ describe('TakeoffItemGridComponent', () => {
       },
       hiddenColumnsInfo: ['count'],
     };
-    component.setUpColumnsByRowsItemType();
+    component.setUpColumns();
     expect(component.gridOptions.columns.length).toEqual(3);
-    expect(component.gridOptions.columns[1].visible).toBeTruthy();
-    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(12);
+    expect(component.gridOptions.columns[1].visible).toBeFalse();
+    expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledTimes(4); //based on number of default visible columns
   });
 
   describe('itemClicked', () => {
@@ -464,7 +489,7 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  it('should set up columns by rows item type when takeoff manager is loaded', () => {
+  it('should set up columns by job item type when takeoff manager is loaded for the first time', () => {
     let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
 
@@ -473,9 +498,9 @@ describe('TakeoffItemGridComponent', () => {
     fixture.detectChanges();
     component.selectedView = { id: 'default', name: 'Default' };
 
-    let setUpColumnsByRowsItemTypeSpy = spyOn(component, 'setUpColumnsByRowsItemType');
+    let setUpColumnsSpy = spyOn(component, 'setUpColumns');
     component.ngOnInit();
-    expect(setUpColumnsByRowsItemTypeSpy).toHaveBeenCalled();
+    expect(setUpColumnsSpy).toHaveBeenCalled();
     expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
     expect(component.hasAnnotation).toBeFalsy();
     expect(component.isGridLoaded).toBeTruthy();
@@ -836,6 +861,17 @@ describe('TakeoffItemGridComponent', () => {
     expect(emitterSpy).toHaveBeenCalledWith('1');
   });
 
+  it('On Cell click it should do nothing, if the select filed does not have annotation linked', () => {
+    createComponent();
+    let emitterSpy = spyOn(component.selectedTakeoffId, 'emit');
+
+    component.onCellClick({
+      column: { name: 'width' },
+      data: { count: { annotationId: '1234', quantityTakeoffId: '1' } },
+    } as any);
+    expect(emitterSpy).toHaveBeenCalledWith('');
+  });
+
   it('should get Application Settings Group if exists', () => {
     createComponent();
     stateService.isApplicationSettingsGroupExists$ = of(true);
@@ -1063,6 +1099,29 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
 
+    it('should apply the visible columns settings order for 3D Model properties on Apply changes', () => {
+      createComponent();
+      expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
+
+      component.hiddenColumnsList = undefined;
+      spyOn(component, 'getCurrentApplicableVisibleColumns').and.returnValue([
+        { name: 'itemDescription', caption: 'Item Description' },
+        { name: 'propertyName,pset', caption: 'propertyName,pset' },
+      ]);
+      component.onApplyChanges({
+        visibleList: [
+          { id: 'propertyName,pset', text: 'propertyName,pset' },
+          { id: 'itemDescription', text: 'Item Description' },
+        ],
+      });
+
+      expect(component.updatedVisibleColumnsList).toEqual([
+        { id: 'propertyName,pset', text: 'propertyName,pset' },
+        { id: 'itemDescription', text: 'Item Description' },
+      ]);
+      expect(component.isColumnOptionsChangesPending).toBeTruthy();
+    });
+    
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
@@ -1117,6 +1176,7 @@ describe('TakeoffItemGridComponent', () => {
       expect(setGridEditedSpy).toHaveBeenCalledWith(true);
       expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: undefined });
       expect(component.isColumnOptionsChangesPending).toBeFalsy();
+      expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -1155,82 +1215,29 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   describe('onCellPrepared', () => {
-    it('should get elements list if the item row is expanded', () => {
+    it('should show loader if the item row is expanded', () => {
       createComponent();
       let event = {
         rowType: 'data',
         row: { isExpanded: true, data: { id: '1' } },
       };
-      component.quantityTakeoffItemExpandedList = [];
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(0);
-      const expectedRequestOptions = {
-        filterOptions: {
-          estimateId: '1',
-          parentId: '1',
-        },
-      };
-      component.takeoffItems.items = () => {
-        return [{ id: '1' }];
-      };
 
       component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
-      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
+      expect(component.mepGrid.dxGrid.instance.instance().beginCustomLoading).toHaveBeenCalledTimes(1);
+      expect(component.loaderEnabled).toBeTruthy();
     });
 
-    it('should get elements list if the item row is expanded and element list is not available', () => {
+    it('should end loader if the data is loaded', () => {
+      let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
       createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: true, data: { id: '1' } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-      component.isGetElementsCallTriggered = [{ id: '1', isCallTriggered: false }];
+      fixture.detectChanges();
 
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      const expectedRequestOptions = {
-        filterOptions: {
-          estimateId: '1',
-          parentId: '1',
-        },
-      };
-      component.takeoffItems.items = () => {
-        return [{ id: '1' }];
-      };
+      component.loaderEnabled = true;
+      component.ngOnInit();
 
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
-      expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
-      expect(component.mepGrid.dxGrid.instance.instance).toHaveBeenCalledTimes(2);
-    });
-
-    it('should not get elements list if the item row is collapsed', () => {
-      createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: false, data: { id: '1' } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: false }]);
-    });
-
-    it('should not get elements list if the row contains it already', () => {
-      createComponent();
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: true, data: { id: '1', elementsList: [{ id: '12' }] } },
-      };
-      component.quantityTakeoffItemExpandedList = [{ id: '1', isExpanded: true }];
-      expect(component.quantityTakeoffItemExpandedList.length).toEqual(1);
-
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.quantityTakeoffItemExpandedList).toEqual([{ id: '1', isExpanded: true }]);
+      expect(component.mepGrid.dxGrid.instance.instance().endCustomLoading).toHaveBeenCalledTimes(1);
+      expect(component.loaderEnabled).toBeFalsy();
     });
   });
 });
