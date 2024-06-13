@@ -29,6 +29,7 @@ export interface IFamilyInformationItem extends Item {
   addedWireLength: string;
   isEquipment: boolean;
   jBoxType: string;
+  familyCategoryName : string;
 }
 
 //#region Data Project Params

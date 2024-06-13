@@ -456,10 +456,12 @@ export class ConduitFamilyInformation implements OnInit {
     if (data.Material != null && data.Material != undefined) {
       item.material = data.Material;
     }
+    item.familyCategoryName = data.FamilyCategoryName;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
     }
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   private getModifiedProjectParameters(): void {

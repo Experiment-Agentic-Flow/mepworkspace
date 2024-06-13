@@ -36,7 +36,8 @@
                     </div>
                     <div class="size-value">
                       <modus-text-input
-                        #parameterName
+                        #parameterName [ngClass]="{
+                          'clickable': !isContainSizes}"
                         (valueChange)="onParameterNameValueChange(parameterName.value, item)"
                         value="{{ item.value }}"
                       ></modus-text-input>

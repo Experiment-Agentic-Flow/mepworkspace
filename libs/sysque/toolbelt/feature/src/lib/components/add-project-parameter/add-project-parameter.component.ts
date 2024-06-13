@@ -369,7 +369,13 @@ export class AddProjectParameterComponent implements OnInit {
    */
   private getParamCategories(): void {
     const selectedCategory : string = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
-    this.selectedCategory.push(selectedCategory);
+    if (selectedCategory === 'Cable Tray') {
+      this.selectedCategory.push("Cable Trays");
+    } else if (selectedCategory === 'Conduit') {
+      this.selectedCategory.push("Conduits");
+    } else {
+      this.selectedCategory.push(selectedCategory);
+    }
     this.paramCategories$ = this.facade.getParamCategories(selectedCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
       this.categories = data.map((item) => item.name);

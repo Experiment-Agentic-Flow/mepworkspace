@@ -692,6 +692,7 @@ describe('CategoryScopeFacade', () => {
       addedWireLength: '',
       isEquipment: false,
       jBoxType: '',
+      familyCategoryName: ''
     };
 
     jest.spyOn(storeMock, 'dispatch');
