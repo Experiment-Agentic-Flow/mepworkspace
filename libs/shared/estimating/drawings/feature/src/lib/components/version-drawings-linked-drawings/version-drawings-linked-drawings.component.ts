@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
+import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { DxListModule } from 'devextreme-angular';
+import { LinkedDrawingsItemTemplateComponent } from './templates/linked-drawings-item-template/linked-drawings-item-template.component';
 
 @Component({
   selector: 'mep-version-drawings-linked-drawings',
@@ -9,6 +12,8 @@ import { featureScopeFactory } from '../../transloco.scope';
   imports: [
     CommonModule,
     TranslocoModule,
+    DxListModule,
+    LinkedDrawingsItemTemplateComponent
   ],
   providers: [
     {
@@ -20,6 +25,11 @@ import { featureScopeFactory } from '../../transloco.scope';
   templateUrl: './version-drawings-linked-drawings.component.html',
   styleUrl: './version-drawings-linked-drawings.component.scss',
 })
+
+
 export class VersionDrawingsLinkedDrawingsComponent {
-  constructor(private translocoService: TranslocoService) { }
+
+  @Input() selectedLinkedDrawings: LinkedDrawingItem[] = [];
+
+  constructor() { }
 }
