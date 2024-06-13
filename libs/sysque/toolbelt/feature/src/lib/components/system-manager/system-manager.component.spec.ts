@@ -529,6 +529,42 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
   });
 
+  it('should maintain row selection despite context menu state', () => {
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.rowVm = { order: '1', switchValue: false, label: 'label1', index: '1', shape: 'Shape1' };
+    rowTemplate2.rowVm = { order: '1', switchValue: false, label: 'label2', index: '1', shape: 'Shape1' };
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
+    component.visibleInvisibleSystems = [
+      { label: 'label1', order: '1', switchValue: true, index: '1', shape: 'Shape1', selected: false },
+    ];
+
+    component.handleContextMenuVisibility('label1');
+
+    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+  });
+
   it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
     const item = 'testItem';
     const state = { selectedSystem: '' };
