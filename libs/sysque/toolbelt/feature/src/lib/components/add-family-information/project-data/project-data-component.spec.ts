@@ -83,6 +83,10 @@ describe('ProjectDataComponent', () => {
     isFromEdit: false,
     isFromDuplicate: false,
     jBoxType: '',
+    pdfLocation: '',
+    isUpgradeFieldFabBend: '',
+    takeUp: '',
+    extraField: '',
     familyCategoryName: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
@@ -226,6 +230,10 @@ describe('ProjectDataComponent', () => {
       isFromEdit: false,
       isFromDuplicate: false,
       jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: '',
+      takeUp: '',
+      extraField: '',
       familyCategoryName: ''
     };
 

@@ -1,7 +1,13 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
-import { SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import {
+  AutocountContext,
+  AutocountContextType,
+  SecondarySearchArea,
+} from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -37,6 +43,7 @@ import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 
 describe('Utilities', () => {
+  let autocountApi: AutocountApi;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectStyler: AnnotationObjectStyler;
   let decoration: Decoration;
@@ -47,6 +54,12 @@ describe('Utilities', () => {
   let localizationUtilities: LocalizationUtilities;
 
   beforeEach(() => {
+    autocountApi = MockService(AutocountApi, {
+      get activeContext() {
+        return signal({ type: AutocountContextType.None } as AutocountContext);
+      },
+    });
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
     (annotationObjectInfo.supportsLock as jasmine.Spy).and.callThrough();
@@ -93,6 +106,7 @@ describe('Utilities', () => {
 
     utilities = TestBed.configureTestingModule({
       providers: [
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: Connection, useValue: connection },
         { provide: Decoration, useValue: decoration },
@@ -919,6 +933,7 @@ describe('Utilities', () => {
       } as any;
       stateService.canvasSettings$ = of({ showOutline: true, outlineColor: 'red', strokeWidth: 3 } as CanvasSettings);
       utilities = new Utilities(
+        autocountApi,
         annotationObjectInfo,
         annotationObjectStyler,
         connection,
@@ -944,6 +959,7 @@ describe('Utilities', () => {
       } as any;
       stateService.canvasSettings$ = of(null);
       utilities = new Utilities(
+        autocountApi,
         annotationObjectInfo,
         annotationObjectStyler,
         connection,
@@ -974,6 +990,7 @@ describe('Utilities', () => {
       } as CanvasSettings);
       const yellowCode = 'rgba(255, 190, 0, 0.8)';
       utilities = new Utilities(
+        autocountApi,
         annotationObjectInfo,
         annotationObjectStyler,
         connection,
@@ -1477,6 +1494,38 @@ describe('Utilities', () => {
 
         expect(object.selectable).toBe(testCase.isSelectable);
       });
+    });
+
+    it('objects should not be selectable if autocount context is reviewing on drawing', () => {
+      const object = {
+        groupType: AnnotationGroupType.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
+        signal({ type: AutocountContextType.ReviewingOnDrawing })
+      );
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(false);
+    });
+
+    it('objects could be selectable if autocount context is listing results', () => {
+      const object = {
+        groupType: AnnotationGroupType.polygonWorkspace,
+        set: jasmine.createSpy('object.set'),
+        locked: false,
+      } as any;
+
+      spyOnProperty(autocountApi, 'activeContext').and.returnValue(
+        signal({ type: AutocountContextType.ListingResults })
+      );
+
+      utilities.setObjectSelectionBehavior(object);
+
+      expect(object.selectable).toBe(true);
     });
 
     [{ isLinkToEstimatingStep: true }, { isLinkToEstimatingStep: false }].forEach((testCase) => {

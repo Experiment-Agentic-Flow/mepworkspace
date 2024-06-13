@@ -135,6 +135,10 @@ describe('AssignProjectParameterValuesComponent', () => {
     addedWireLength: '',
     isEquipment: false,
     jBoxType: '',
+    pdfLocation: '',
+    isUpgradeFieldFabBend: '',
+    takeUp: '',
+    extraField: '',
     familyCategoryName: ''
   };
   const mockFacade = {

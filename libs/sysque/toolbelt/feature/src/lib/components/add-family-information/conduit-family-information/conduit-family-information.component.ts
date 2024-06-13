@@ -2,27 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
-import {
-  ADD_FAMILY_INFORMATION_FACADE_TOKEN,
-  IAddFamilyInformationFacade,
-} from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
-import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
-import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
-import {
-  SysqueSizeRangeItemsVM,
-  SysqueSizeRangeVM,
-} from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
-import {
-  AddFamilyInformationData,
-  AddFamilyInformationReturnCodes,
-  FamilyInformationItem,
-} from '../../../models/family-information-model';
-import { GlobalConstants } from '../../../constants/global-constants';
-import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
-import { IFamilyInformationItem } from '../add-family-information-types';
+import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
+import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
+import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
+import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
+import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
+import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
+import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
+import { GlobalConstants } from "../../../constants/global-constants";
+import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
+import { IFamilyInformationItem } from "../add-family-information-types";
+import { LineGraphicsDialogConfig } from "../line-graphics";
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -63,6 +54,10 @@ export class ConduitFamilyInformation implements OnInit {
   public dataGrid: SysqueSizeRangeVM;
 
   public item: IFamilyInformationItem;
+  public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
+  public isLineGraphicsDialogOpen = false;
+  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
+  public isLineGraphicsButtonVisible = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled: boolean = false;
@@ -153,7 +148,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: Number(this.item.length),
+        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
         isMetric: this.isMetric(),
         height: '30',
         width: '124',
@@ -300,8 +295,8 @@ export class ConduitFamilyInformation implements OnInit {
     }
   }
 
-  public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = $event.value;
+  public onLengthValueChanged($event: { value: string, label: string }): void {
+    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -447,7 +442,7 @@ export class ConduitFamilyInformation implements OnInit {
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = data.Length;
+    item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
@@ -475,5 +470,31 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.parameters = result['updatedProjectParameters'];
     const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
     this.item.pushParameters = editFamilyItem.pushParameters;
+  }
+  // #region Line Graphics
+  public openLineGraphicsDialog(): void {
+    const patterns = ['Solid', 'Dashed', 'Dotted'];
+    this.lineGraphicsDialogConfig = {
+      color: '#ff6600',
+      patterns,
+      currentPattern: patterns[0],
+      lineWeight: 10,
+      apply: () => this.applyChanges(),
+      discard: () => this.discardChanges(),
+      close: () => this.closeLineGraphicsDialog()
+    };
+    this.isLineGraphicsDialogOpen = true;
+  }
+
+  public applyChanges(): void {
+    this.closeLineGraphicsDialog();
+  }
+
+  public discardChanges(): void {
+    console.log('Discarded changes');
+  }
+
+  public closeLineGraphicsDialog(): void {
+    this.isLineGraphicsDialogOpen = false;
   }
 }

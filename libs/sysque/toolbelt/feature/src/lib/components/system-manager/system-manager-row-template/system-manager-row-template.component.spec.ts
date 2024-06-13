@@ -72,10 +72,12 @@ describe('SystemManagerRowComponent', () => {
   });
 
   it('should handle "Set Component Priority" category context menu item', () => {
-    //TODO: implement test
-    const system = '';
+    const system = 'test';
+    const spy = jest.spyOn(component.setComponentPriority, 'emit');
 
     component.handleContextMenuItem(GlobalConstants.SetComponentPriorityMenuItem, system);
+
+    expect(spy).toHaveBeenCalledWith(system);
   });
 
   it('should handle "Delete" category context menu item', () => {
@@ -85,10 +87,5 @@ describe('SystemManagerRowComponent', () => {
     component.handleContextMenuItem(GlobalConstants.DeleteMenuItem, system);
 
     expect(spy).toHaveBeenCalledWith(system);
-  });
-
-  it('should should not handle unknown category context menu item', () => {
-    //TODO: implement test
-    component.handleContextMenuItem('item', '');
   });
 });
