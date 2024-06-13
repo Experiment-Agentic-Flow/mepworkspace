@@ -17,7 +17,6 @@ export interface EstimatesState {
   loaded: boolean;
   selectedEstimateLoaded: boolean;
   error?: any;
-  estimateLaborChangeSaving: boolean; //provides the busy spinner when user change labor units in editing estimate ?
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: { [estimateId: string]: string };
   isSpinnerVisible: boolean;
@@ -41,7 +40,6 @@ export const initialState: EstimatesState = {
   selectedEstimate: null,
   loaded: false,
   selectedEstimateLoaded: false,
-  estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
   estimatesNavigationList: {},
   isSpinnerVisible: false,
@@ -65,7 +63,7 @@ const estimatesReducer = createReducer(
 
     return state;
   }),
-  on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
+  on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false })),
   on(EstimateActions.loadAllEstimatesInfoSuccess, (state, action) => ({
     ...state,
     allEstimatesInfo: action.estimates,
@@ -143,7 +141,6 @@ const estimatesReducer = createReducer(
   }),
   on(EstimateActions.editEstimate, (state) => ({
     ...state,
-    estimateLaborChangeSaving: true,
     isSpinnerVisible: true,
     isActionResultSuccessfull: false,
   })),
@@ -170,17 +167,12 @@ const estimatesReducer = createReducer(
   }),
   on(EstimateActions.editEstimateFailure, (state) => ({
     ...state,
-    estimateLaborChangeSaving: false,
     isSpinnerVisible: false,
     isActionResultSuccessfull: false,
   })),
   on(EstimateActions.selectPhysicalDrawing, (state, action) => ({
     ...state,
     selectedPhysicalDrawingId: action.drawingId,
-  })),
-  on(EstimateActions.changeLaborSavingStatus, (state, action) => ({
-    ...state,
-    estimateLaborChangeSaving: action.change,
   })),
   on(EstimateActions.clearSelectedEstimate, (state) => ({
     ...state,

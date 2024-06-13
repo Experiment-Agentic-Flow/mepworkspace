@@ -40,7 +40,6 @@ export class EstimatesFacade {
   selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
   selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
-  estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
@@ -87,10 +86,6 @@ export class EstimatesFacade {
 
   clearSelectedEstimate() {
     this.store.dispatch(EstimateActions.clearSelectedEstimate());
-  }
-
-  changeLaborSavingStatus(status: boolean) {
-    this.store.dispatch(EstimateActions.changeLaborSavingStatus({ change: status }));
   }
 
   toggleAttachmentsSlider(status: boolean) {

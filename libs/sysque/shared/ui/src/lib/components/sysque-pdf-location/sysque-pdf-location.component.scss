@@ -1,0 +1,39 @@
+@import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
+
+.attach-pdf-button {
+  margin-left: 10px;
+  color: rgba(0, 0, 0, 0.90);
+  font-size: $font-size-14;
+  font-family: $primary-font;
+  font-weight: $font-weight-regular;
+  line-height: 20px;
+}
+
+.file-label {
+  display: flex;
+  align-items: center;
+  max-width: fit-content;
+
+  .pdf-button {
+    max-width: 400px;
+
+    .file-name-button {
+      margin-left: 10px;
+      color: rgba(0, 0, 0, 0.61);
+      font-size: $font-size-14;
+      font-family: $primary-font;
+      font-weight: $font-weight-semi-bold;
+      line-height: 20px;
+      display: inline-block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 360px;
+      vertical-align: middle;
+    }
+  }
+
+  .edit-button {
+    width: 20px;
+  }
+}

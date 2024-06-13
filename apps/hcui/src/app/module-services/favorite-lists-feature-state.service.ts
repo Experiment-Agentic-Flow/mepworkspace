@@ -47,18 +47,12 @@ export class FavoriteListsFeatureStateService extends StateService {
   ) {
     super();
     this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
-    this.componentProviders$ = combineLatest([
-      this.licenseFacade.featureDevFavouritesNewUX$,
-      this.licenseFacade.featureItemLibraryNew$,
-    ]).pipe(
-      switchMap(([devFavouritesNewUXEnabled, itemLibraryNewEnabled]) =>
-        of([
-          this.topazComponentContentProvider,
-          devFavouritesNewUXEnabled && itemLibraryNewEnabled ? this.itemLibraryProvider : this.itemLibraryProviderOld,
-        ])
-      )
+    this.componentProviders$ = this.licenseFacade.featureDevFavouritesNewUX$.pipe(
+      map((devFavouritesNewUXEnabled) => [
+        this.topazComponentContentProvider,
+        devFavouritesNewUXEnabled ? this.itemLibraryProvider : this.itemLibraryProviderOld,
+      ])
     );
-
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
@@ -68,19 +62,11 @@ export class FavoriteListsFeatureStateService extends StateService {
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.featureHvacIndustry$,
       this.licenseFacade.featureDevFavouritesNewUX$,
-      this.licenseFacade.featureItemLibraryNew$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(
       switchMap(
-        ([
-          isUKLicense,
-          hvacFeatureEnabled,
-          devFavouritesNewUXEnabled,
-          itemLibraryNewEnabled,
-          isWorkbenchAssembliesEnabled,
-          settings,
-        ]) => {
+        ([isUKLicense, hvacFeatureEnabled, devFavouritesNewUXEnabled, isWorkbenchAssembliesEnabled, settings]) => {
           const configs: Observable<ContentSearchProviderConfig>[] = [];
           const industries = hvacFeatureEnabled
             ? settings.selectedIndustries
@@ -116,7 +102,7 @@ export class FavoriteListsFeatureStateService extends StateService {
             }
           }
 
-          if (devFavouritesNewUXEnabled && itemLibraryNewEnabled) {
+          if (devFavouritesNewUXEnabled) {
             configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
           } else {
             industries.forEach((industry) => {
