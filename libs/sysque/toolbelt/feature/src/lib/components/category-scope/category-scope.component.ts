@@ -105,6 +105,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public ngOnInit(): void {
+    if (this.categoryList$) {
+      this.categoryList$.subscribe((categories) => {
+        if (categories && categories.length > 0) {
+          this.defaultCategory = categories[0].tabName;
+        }
+      });
+    }
     this.categoryFacade.windowKey.next(this.key);
     this.categoryFacade.registerControllers();
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
