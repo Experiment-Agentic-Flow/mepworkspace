@@ -1,5 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 
+export const retrievingEstimateLineItems = createAction('[ManufacturerPriceUpdate] Retrieving Estimate Line Items');
+
 export const applyingPrices = createAction('[ManufacturerPriceUpdate] Checking Prices');
 
 export const checkingPrices = createAction('[ManufacturerPriceUpdate] Applying Prices');
