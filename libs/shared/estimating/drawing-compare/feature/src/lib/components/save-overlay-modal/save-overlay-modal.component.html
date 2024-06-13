@@ -15,7 +15,8 @@
           [(ngModel)]="data.input"
           [mepUniqueItemName]="data.input"
           [sourceListToCompare]="data.existingOverlays$"
-          [ignoreInitialItemName]="true"
+          [ignoreInitialItemName]="false"
+          mepUniqueItemName
         />
         <div *ngIf="overlayName?.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
           {{ t('saveOverlayUniqueName') }}
