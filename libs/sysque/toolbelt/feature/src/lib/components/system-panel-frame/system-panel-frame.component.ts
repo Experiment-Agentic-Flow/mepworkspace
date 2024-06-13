@@ -66,7 +66,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     { label: GlobalConstants.RemoveSystem, disabled: this.system === '' },
   ];
   public isContextMenuVisible: boolean = this.system != '';
-  public fittingsList: Item[] = [];
   public tooltipItems: TooltipItem[] = [];
   public selectedCategory: string;
   public dockedState = new SysqueElectricalState();
@@ -144,18 +143,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef
   ) {}
 
-  public filterDuplicates(array: Item[]): Item[] {
-    if (array === undefined || array.length === 0) {
-      return;
-    }
-    const seen = new Set();
-    return array.filter((item) => {
-      const duplicate = seen.has(item.id);
-      seen.add(item.id);
-      return !duplicate;
-    });
-  }
-
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
@@ -164,17 +151,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
-    this.fittingsList$ = this.facade.selectFitting();
-    this.fittingsList$.subscribe((data) => {
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
-        this.fittingsList.push(item);
-        this.dockedState.fittingList.push(item);
-      });
-
-      this.dockedState.fittingList = this.filterDuplicates(this.fittingsList);
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    });
+    
 
     this.systemInfo$ = this.facade.selectSystems();
     this.stateSystemInfo$ = this.facade.selectSystems();
@@ -218,6 +195,19 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
+    this.fittingsList$ = this.facade.selectFitting();
+    this.fittingsList$.subscribe((data) => {
+      const fittings = [];
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+        fittings.push(item);
+      });
+      // this.fittingsList = fittings;
+      this.dockedState.fittingList = fittings;
+
+      // this.dockedState.fittingList = this.filterDuplicates(this.fittingsList);
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    });
     if (e.value === undefined) {
       return;
     }
@@ -375,7 +365,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
 
   public clearFittingsAndCategories(): void {
     this.fittingsList$ = of([]);
-    this.fittingsList = [];
+    this.dockedState.fittingsList = [];
     this.circuitList$ = of([]);
     this.panelList$ = of([]);
     this.projectList$ = of([]);
@@ -532,10 +522,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     }
     this.selectedCategory = e.value;
     this.fittingsList$ = of([]);
-    this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);
     this.dockedState.selectedCategory = e.value;
-    this.dockedState.fittingList = this.fittingsList;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -586,7 +574,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
-        this.fittingsList = this.dockedState.fittingList;
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.clearFittingsAndCategories();
@@ -606,7 +593,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
           this.categoryList$ = of([]);
           this.fittingsList$ = of([]);
           this.stateCategoryList$ = of([]);
-          this.fittingsList = [];
         }
         break;
       case GlobalConstants.CATEGORY_CREATION_SUCCESS:

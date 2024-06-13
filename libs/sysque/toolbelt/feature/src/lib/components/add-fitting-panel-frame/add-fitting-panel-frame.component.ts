@@ -17,7 +17,7 @@ import {
   ViewChildren
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, filter, of, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -116,11 +116,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     // Update local variables based on current state
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
-    this.facade.getFittings(this.system, this.selectedCategory).pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.fittingsList = response;
-      this.sysqueStateService.updateProperty('fittingsList', response);
-      console.log('add-fitting', this.fittingsList);
-    });
+    // this.facade.getFittings(this.system, this.selectedCategory).pipe(takeUntil(this.closed$)).subscribe((response) => {
+    //   this.fittingsList = response;
+    // });
+    this.fittingsList = this.addFittingState.fittingList;
 
     // Update menu items
     this.menuItems = [
@@ -154,6 +153,10 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.sysqueStateService.updateProperty('selectedSystem', e.value);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+
+    this.facade.getFittings(this.system, this.selectedCategory).pipe(take(1)).subscribe((response) => {
+      this.fittingsList = response;
+    });
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
     );
