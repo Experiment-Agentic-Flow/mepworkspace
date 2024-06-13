@@ -21,8 +21,7 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureFlagData$: EMPTY,
-      isTopazDiscoveryNaMechEnabled$: EMPTY,
+      featureFlagData$: EMPTY
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -288,17 +287,6 @@ describe('SummaryFeatureStateService', () => {
     subject.datePriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(expectedDate);
-  });
-
-  it('should set "isTopazDiscoveryNaMechEnabled$" to value of "featureDevTopazDiscoveryNAMech$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isTopazDiscoveryNaMechEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should publish items for getting distributor pricing', () => {

@@ -12,7 +12,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _byLaborLink = By.Id("menuLabor");
     private By _byMyContentLink = By.Id("menuMycontent");
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
-    private By _byNewItemLibraryMenu = By.Id("menuNewItemLibrary");
+    private By _byNewItemLibraryMenu = By.Id("menuItemLibrary");
     private By _byRentalEquipmentLink = By.Id("menuRentalEquipment");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");

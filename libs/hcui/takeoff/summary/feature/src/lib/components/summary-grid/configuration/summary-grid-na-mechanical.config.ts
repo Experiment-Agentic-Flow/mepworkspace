@@ -17,16 +17,15 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
     combineLatest([
       this.stateService.selectedEstimateId$,
       this.stateService.userId$,
-      this.stateService.currencySymbol$,
-      this.stateService.isTopazDiscoveryNaMechEnabled$,
+      this.stateService.currencySymbol$
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
         filter(([selectedEstimateId, userId]) => selectedEstimateId != null && userId != null)
       )
-      .subscribe(([selectedEstimateId, userId, currencySymbol, isTopazDiscoveryNaMechEnabled]) => {
+      .subscribe(([selectedEstimateId, userId, currencySymbol]) => {
         this.options = createGridOptions({
-          columns: this.getGridColumns(isTopazDiscoveryNaMechEnabled),
+          columns: this.getGridColumns(),
         });
 
         this.options.currencySymbol = currencySymbol;
@@ -36,7 +35,7 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       });
   }
 
-  private getGridColumns(isTopazDiscoveryNaMechEnabled: boolean) {
+  private getGridColumns() {
     const columns = [
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
@@ -44,7 +43,11 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.drawing,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
+      this.columnDefinitions.installationType,
       this.columnDefinitions.manufacturer,
+      this.columnDefinitions.material,
+      this.columnDefinitions.color,
+      this.columnDefinitions.finish,
       this.columnDefinitions.supplier,
       this.columnDefinitions.quotes,
       this.columnDefinitions.quantity,
@@ -58,17 +61,6 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.laborTotal,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
-
-    if (isTopazDiscoveryNaMechEnabled) {
-      columns.splice(6, 0, this.columnDefinitions.installationType);
-      columns.splice(
-        8,
-        0,
-        this.columnDefinitions.material,
-        this.columnDefinitions.color,
-        this.columnDefinitions.finish
-      );
-    }
 
     return columns;
   }
