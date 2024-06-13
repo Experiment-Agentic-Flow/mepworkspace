@@ -156,7 +156,7 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       //createPrimaryAutoCount
       int[] primarySearchxyCoords = { 510, 459, 558, 543 };
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _primarySearchName.primaryAutoCountSearchName, _rotation.originalRotation, _sliderConfidence.seventyPercent);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _primarySearchName.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotation.originalRotation);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
 
       //createSecondaryAutoCount

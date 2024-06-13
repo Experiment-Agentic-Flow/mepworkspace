@@ -52,7 +52,7 @@ describe('Supply Reducer', () => {
       
       //Arrange
       const supplyStateLocal = supplyState;
-      const applyResponse: ApplyResponse = {success: true, errors: []}
+      const applyResponse: ApplyResponse = {success: true, eventIds:[], errors: []}
       supplyStateLocal.applyErrors = applyResponse.errors;
       supplyStateLocal.applySuccess = applyResponse.success;
       supplyStateLocal.loaded = true;
