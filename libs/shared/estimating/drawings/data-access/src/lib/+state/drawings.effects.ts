@@ -333,14 +333,12 @@ export class DrawingsEffects implements OnInitEffects {
   swapDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
-      withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.featureDrawingVersioningEnabled$),
-      concatMap(([action, selectedEstimateId, featureDrawingVersioningEnabled]) => {
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      concatMap(([action, selectedEstimateId]) => {
         return this.drawingService
           .swapDrawings(
-            featureDrawingVersioningEnabled,
             action.originalDrawingId,
             action.revisedDrawingId,
-            action.originalDrawingNewName,
             action.revisedDrawingMatrix
           )
           .pipe(
