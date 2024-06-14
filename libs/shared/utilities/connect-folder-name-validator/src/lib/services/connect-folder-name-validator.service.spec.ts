@@ -1,7 +1,7 @@
 import { isValidName } from './connect-folder-name-validator.service';
 
 describe('ConnectFolderNameValidatorService', () => {
-  ['folder1', 'folder_2', 'folder-3,folder$name'].forEach((folderName) => {
+  ['folder1', 'folder_2', 'folder-3,folder$name',null, undefined].forEach((folderName) => {
     it('should return true for valid folder names', () => {
       expect(isValidName(folderName)).toBeTruthy();
     });
