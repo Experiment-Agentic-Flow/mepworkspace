@@ -2,12 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Router } from '@angular/router';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
   let fixture: ComponentFixture<ManageTypicalsComponent>;
 
   beforeEach(async () => {
+    const router: Router = {
+      navigate: () => { },
+    } as any;
+
     await TestBed.configureTestingModule({
       imports: [
         ManageTypicalsComponent,
@@ -18,6 +23,9 @@ describe('ManageTypicalsComponent', () => {
             defaultLang: 'en',
           },
         }),
+      ],
+      providers: [
+        { provide: Router, useFactory: () => router },
       ]
     })
     .compileComponents();
@@ -32,24 +40,17 @@ describe('ManageTypicalsComponent', () => {
   });
 
   describe('on closePopUp', () => {
-    it('should set isPopUpVisible to false', () => {
-      fixture = TestBed.createComponent(ManageTypicalsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+    it('should remove outlet route', () => {
 
-      component.isPopUpVisible = true;
-
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
       component.closePopUp();
 
-      expect(component.isPopUpVisible).toBeFalsy();
+      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
   });
 
   it('onPopupHiding should reset error and close popup', () => {
-    fixture = TestBed.createComponent(ManageTypicalsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
     spyOn(component.closeManageTypicalsPopUp, 'emit');
 
     component.onPopupHiding();
@@ -60,10 +61,6 @@ describe('ManageTypicalsComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should set isDisabledSavebutton to false if isEditTypicals not true', () => {
-      fixture = TestBed.createComponent(ManageTypicalsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
       component.isEditTypicals = false;
 
       component.ngOnChanges();
@@ -72,10 +69,6 @@ describe('ManageTypicalsComponent', () => {
     });
 
     it('should set isDisabledSavebutton to true if isEditTypicals  true', () => {
-      fixture = TestBed.createComponent(ManageTypicalsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
       component.isEditTypicals = true;
 
       component.ngOnChanges();
