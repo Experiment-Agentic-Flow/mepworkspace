@@ -3,8 +3,11 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
-import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
+import {
+  ElectricalSettingsInformation,
+  ElectricalSettingsObjectInformation,
+} from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
+import { ElectricalSettingsStatusResult } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { Observable } from 'rxjs';
 import { Item } from '../item';
@@ -15,7 +18,7 @@ export interface IElectricalSettingsFacade {
   getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject>;
   getInvalidShortcuts(
     electricalSettingsChanges: ElectricalSettingsInformation
-  ): Observable<ElectricalSettingsStatusChanges[]>;
+  ): Observable<ElectricalSettingsStatusResult>;
   applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   updateLocalStorage(key: string, value: any): void;

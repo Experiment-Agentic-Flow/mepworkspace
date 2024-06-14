@@ -52,7 +52,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
   @Input() selectedCategory: string;
-  @Input() fittingsList: Item[];
+  @Input() fittingList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -150,7 +150,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     });
     this.showTooltip = true;
 
-    this.fittingsList?.forEach((fitting) => {
+    this.fittingList?.forEach((fitting) => {
       fitting.tooltipVisible = false;
     });
 
@@ -371,9 +371,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       });
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
-        this.fittingsList[i] = this.fittings[index];
-        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
-          this.fittingsList[i],
+        this.fittingList[i] = this.fittings[index];
+        this.fittingList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+          this.fittingList[i],
           this.defaultCategory
         );
       }
@@ -440,11 +440,11 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       .getFittings(this.selectedSystem, this.selectedCategory)
       .pipe(takeUntil(this.closed$))
       .subscribe((response) => {
-        this.fittingsList = response;
+        this.fittingList = response;
       });
-    for (let index = 0; index < this.fittingsList.length; index++) {
-      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
-        this.fittingsList[index],
+    for (let index = 0; index < this.fittingList.length; index++) {
+      this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+        this.fittingList[index],
         this.defaultCategory
       );
     }
@@ -564,7 +564,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public replaceItems(itemIdList: string[]): void {
     itemIdList.forEach((element) => {
       const displayPosition = element.split('_')[1];
-      this.fittingsList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
+      this.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
     this.copyPasteService.setCopiedItemsName([]);
   }
@@ -673,9 +673,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public tooltipMouseEnter(i: number): void {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
-    for (let index = 0; index < this.fittingsList.length; index++) {
+    for (let index = 0; index < this.fittingList.length; index++) {
       if (index !== i) {
-        this.fittingsList[index].tooltipVisible = false;
+        this.fittingList[index].tooltipVisible = false;
       } else {
         // Cancel any existing timeout to prevent
         // multiple tooltips from being scheduled
@@ -683,7 +683,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           clearTimeout(this.tooltipTimeout);
         }
         this.tooltipTimeout = setTimeout(() => {
-          this.fittingsList[i].tooltipVisible = true;
+          this.fittingList[i].tooltipVisible = true;
           this.cdr.detectChanges();
         }, 3000);
       }
@@ -691,7 +691,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public tooltipMouseLeave(e: any, i: number): void {
-    for (let index = 0; index < this.fittingsList.length; index++) {
+    for (let index = 0; index < this.fittingList.length; index++) {
       if (
         (e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
           e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
@@ -701,7 +701,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         return;
       } else {
         clearTimeout(this.tooltipTimeout);
-        this.fittingsList[index].tooltipVisible = false;
+        this.fittingList[index].tooltipVisible = false;
         this.cdr.detectChanges();
       }
     }
@@ -730,7 +730,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
-      this.fittingsList = fittings;
+      this.fittingList = fittings;
     }
   }
 }

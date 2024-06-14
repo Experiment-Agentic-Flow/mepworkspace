@@ -47,7 +47,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showRootPath: boolean;
   @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();
   public categoryList$: Observable<TabDescription[]>;
-  public fittingsList$: Observable<Item[]>;
+  public fittingList$: Observable<Item[]>;
   public systemInfo$: Observable<SystemInfo[]>;
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
@@ -56,7 +56,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public categoryMenuItems: any[];
   public destinationMenuItems: any[] = [{ text: 'Paste' }];
   public isContextMenuVisible: boolean = this.system != '';
-  public fittingsList: Item[];
+  public fittingList: Item[];
   public tooltipItems: TooltipItem[] = [];
   public stateSystemInfo$: Observable<SystemInfo[]>;
   public stateCategoryList$: Observable<TabDescription[]>;
@@ -97,13 +97,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
-    this.facade
-      .getFittings(this.system, this.defaultCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.fittingsList = response;
-      });
-    this.fittingsList$ = of(this.fittingsList);
+    this.fittingList = this.state.fittingList;
+    this.fittingList$ = of(this.fittingList);
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
@@ -163,9 +158,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.sysqueStateService.setManageSrcState(this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
-    this.categoryList$ = of([]);
     this.clearFittingsAndCategories();
-    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -179,8 +172,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public clearFittingsAndCategories(): void {
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
+    this.categoryList$ = of([]);
+    this.fittingList$ = of([]);
+    this.fittingList = [];
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
@@ -213,15 +207,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
       }
     });
-    this.fittingsList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
     const fittingList = [];
-    this.fittingsList$.subscribe((data) => {
+    this.fittingList$.subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         fittingList.push(item);
       });
       this.sysqueStateService.updateSrcProperty('fittingList', fittingList);
-      this.fittingsList = fittingList;
+      this.fittingList = fittingList;
     });
     this.updateState();
   }
@@ -229,23 +223,20 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
-
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    this.fittingsList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.sysqueStateService.updateSrcProperty('fittingList', { ...response });
-      this.fittingsList = response;
+    this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
+    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.sysqueStateService.updateSrcProperty('fittingList', response);
+      this.fittingList = response;
+      this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
+      this.defaultCategory = e.value;
+      this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+        this.state.selectedCategory.toLocaleLowerCase()
+      );
+      this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+        this.state.selectedCategory.toLocaleLowerCase()
+      );
+      this.updateState();
     });
-    this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
-    this.defaultCategory = e.value;
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
-      this.state.selectedCategory.toLocaleLowerCase()
-    );
-    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
-      this.state.selectedCategory.toLocaleLowerCase()
-    );
-    this.updateState();
   }
 
   public handleContextMenuItem(item: string): void {
@@ -335,7 +326,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
     if (panelStates.includes(event.key) && event.newValue !== event.oldValue) {
       this.state = event.newValue && JSON.parse(event.newValue);
-      this.fittingsList$ = of(this.state.fittingList);
+      this.fittingList$ = of(this.state.fittingList);
       this.cd.detectChanges();
     }
 
@@ -350,8 +341,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
 
     if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.categoryList$ = of([]);
-      this.fittingsList$ = of([]);
-      this.fittingsList = [];
+      this.fittingList$ = of([]);
+      this.fittingList = [];
     }
 
     if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {

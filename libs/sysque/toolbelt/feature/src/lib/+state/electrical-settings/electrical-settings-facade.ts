@@ -5,12 +5,12 @@
 import { Injectable } from '@angular/core';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
 import { Store } from '@ngrx/store';
-import { Observable, filter, from } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { IElectricalSettingsFacade } from '../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../models/electrical-settings-information';
-import { ElectricalSettingsStatusChanges } from '../../models/electrical-settings-return';
-import { ElectricalSettingsObject, ElectricalSettingsShortcuts } from '../../models/electrical-settings-shortcuts';
+import { ElectricalSettingsStatusResult } from '../../models/electrical-settings-return';
+import { ElectricalSettingsObject } from '../../models/electrical-settings-shortcuts';
 import {
   GetElectricalShortcutsModifiersInformation,
   GetElectricalSystemsInformation,
@@ -47,7 +47,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
 
   getInvalidShortcuts(
     electricalSettingsChanges: ElectricalSettingsInformation
-  ): Observable<ElectricalSettingsStatusChanges[]> {
+  ): Observable<ElectricalSettingsStatusResult> {
     this.store.dispatch(GetInvalidShortcuts({ electricalSettings: electricalSettingsChanges }));
     return this.store.select(selectInvalidShortcuts);
   }

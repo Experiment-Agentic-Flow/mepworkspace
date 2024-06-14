@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map, switchMap } from 'rxjs/operators';
+import { concatMap, map } from 'rxjs/operators';
 import {
   InitializeHangerSpecifications,
   InitializeHangerSpecificationsSuccess,
@@ -46,6 +46,8 @@ import {
   onAddProjectClickActionSuccess,
   onAddProjectClickAction,
   GetProjectsList,
+  sendClosePopupAction,
+  sendClosePopupActionSuccess,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -114,6 +116,16 @@ export class ToolbeltEffects {
     );
   });
 
+  SendClosePopupAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(sendClosePopupAction),
+      concatMap(() => {
+        this.backendService.sendClosePopupAction();
+        return of(sendClosePopupActionSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
   SendPopupRoutingAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(sendPopupRoutingAction),
@@ -162,7 +174,7 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
-          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
+          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingList: data })))
       )
     );
   });

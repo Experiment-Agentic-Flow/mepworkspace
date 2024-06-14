@@ -180,24 +180,24 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     });
   });
 
-  it('should initialize fittingsList on ngOnInit', () => {
+  it('should initialize fittingList on ngOnInit', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
     component.ngOnInit();
 
-    expect(component.fittingsList).toEqual(testFittingList);
+    expect(component.fittingList).toEqual(testFittingList);
   });
 
-  it('should initialize fittingsList$ on ngOnInit', () => {
+  it('should initialize fittingList$ on ngOnInit', () => {
     const testFittingList = [];
     jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
     component.ngOnInit();
 
-    component.fittingsList$.subscribe((value) => {
+    component.fittingList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
     });
   });

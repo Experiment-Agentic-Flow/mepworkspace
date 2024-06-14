@@ -41,7 +41,7 @@ export interface ToolBeltState {
   accordionGroups: ToolGroup[];
   systemInfo: SystemInfo[];
   categoryList: TabDescription[];
-  fittingsList: Item[];
+  fittingList: Item[];
   hangerSpecifications: HangerSpecification[];
   sysquePopupConfig?: SysquePopupConfig;
   addFittingMode: boolean;
@@ -72,7 +72,7 @@ export const initialState: ToolBeltState = {
   accordionGroups: [],
   systemInfo: [],
   categoryList: [],
-  fittingsList: [],
+  fittingList: [],
   hangerSpecifications: [],
   sysquePopupConfig: undefined,
   addFittingMode: false,
@@ -149,7 +149,7 @@ export const toolbeltReducer = createReducer(
 
   on(getFittingsListActionSuccess, (state, action) => ({
     ...state,
-    fittingsList: action.fittingsList,
+    fittingList: action.fittingList,
   })),
 
   on(InitializeRootPathSuccess, (state, action) => ({
