@@ -68,7 +68,7 @@ import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/pla
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
   ],
-  exports: [ 
+  exports: [
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     SavedOverlaysComponent,

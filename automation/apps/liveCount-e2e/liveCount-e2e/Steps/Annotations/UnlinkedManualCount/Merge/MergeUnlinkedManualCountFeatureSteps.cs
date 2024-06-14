@@ -102,6 +102,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
 
       int[] xyCoordsMerge = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
+      _waitHelper.PowerNap("large");
       MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
@@ -128,6 +129,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       int[] deselectCoords = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyCoordsCount, "UnlinkedLength", xyCoordsLength);
+      _waitHelper.PowerNap("large");
       MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
