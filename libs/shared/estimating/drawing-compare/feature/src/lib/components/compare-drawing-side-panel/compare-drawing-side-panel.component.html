@@ -24,6 +24,7 @@
         [overlaysForDrawing]="overlaysForDrawing$ | async"
         (showOverlayClicked)="onShowOverlayClicked($event)"
         (selectedItemChanged)="onSelectedItemChanged($event)"
+        (realignDrawingsClicked)="onRealignDrawingsClicked($event)"
       ></mep-saved-overlays>
 
       <mep-overlay-settings *ngIf="currentOverlay"
