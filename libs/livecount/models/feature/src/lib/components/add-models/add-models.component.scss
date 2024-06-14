@@ -68,12 +68,11 @@
   padding-right: 3px;
   padding-top: 4.5px;
 
-  .colored-chip .clear-chip-btn {
-    margin-top: -1px;
-    & i.ticons-cancel {
-      &:before {
-        padding-left: 4px;
-      }
+  .colored-chip {
+    padding-bottom: 1px;
+
+    .clear-chip-btn {
+      margin: auto;
     }
   }
 }
