@@ -552,6 +552,7 @@
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
       "@hcworkspace/shared/platform/projects/tokens": ["libs/shared/platform/projects/tokens.ts"],
+      "@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator": ["libs/shared/platform/projects/utilities/connect-folder-name-validator/src/index.ts"],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
@@ -606,7 +607,6 @@
       "@hcworkspace/shared/user-interface/toggle-button": ["libs/shared/user-interface/toggle-button/src/index.ts"],
       "@hcworkspace/shared/user-interface/xng-breadcrumb": ["libs/shared/user-interface/xng-breadcrumb/src/index.ts"],
       "@hcworkspace/shared/utilities/broadcast-channel": ["libs/shared/utilities/broadcast-channel/src/index.ts"],
-      "@hcworkspace/shared/utilities/connect-folder-name-validator": ["libs/shared/utilities/connect-folder-name-validator/src/index.ts"],
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
       "@hcworkspace/shared/utilities/pdf": ["libs/shared/utilities/pdf/src/index.ts"],

@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { isValidName } from '@hcworkspace/shared/utilities/connect-folder-name-validator';
+import { isValidName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import { take, takeWhile } from 'rxjs';
