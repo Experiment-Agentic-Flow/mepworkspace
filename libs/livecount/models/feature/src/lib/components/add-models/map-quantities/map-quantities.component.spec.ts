@@ -54,4 +54,21 @@ describe('MapQuantitiesComponent', () => {
     component.onContinue();
     expect(component.continue.emit).toHaveBeenCalledWith();
   });
+
+  it('should delete quantity field', () => {
+    createComponent();
+    const quantityField = { id: '1', name: 'quantityField1' };
+    component.selectedQuantityFields = [quantityField];
+    component.deleteField(quantityField, {});
+    expect(component.selectedQuantityFields).toEqual([]);
+    expect(component.showMessage).toBeTrue();
+  });
+
+  it('should add quantity fields', () => {
+    createComponent();
+    const event = [{ id: '1', name: 'quantityField1' }];
+    component.addQuantityFields(event);
+    expect(component.selectedQuantityFields).toEqual(event);
+    expect(component.showMessage).toBeFalse();
+  });
 });

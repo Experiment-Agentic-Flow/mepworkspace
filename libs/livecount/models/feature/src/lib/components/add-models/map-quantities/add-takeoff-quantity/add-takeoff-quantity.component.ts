@@ -9,7 +9,7 @@ import { QuantityField } from '@hcworkspace/livecount/models/model';
 })
 export class AddTakeoffQuantityComponent {
   @Output() continue = new EventEmitter<QuantityField[]>();
-  @Input() selectedQuantityFields: QuantityField[];
+  @Input() selectedQuantityFields: QuantityField[] =[];
 
   dropdownOpen: boolean = false;
   quantityFields: QuantityField[] = Object.keys(MappingQuantities).map((key) => {
