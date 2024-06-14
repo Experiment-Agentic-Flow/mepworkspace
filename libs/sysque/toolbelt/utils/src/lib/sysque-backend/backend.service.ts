@@ -15,7 +15,7 @@ import {
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
-import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
+import { ElectricalSettingsStatusResult } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
 import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
@@ -167,8 +167,8 @@ export class BackendService {
 
   public onApplyClick(
     electricalSettings: ElectricalSettingsInformation
-  ): Observable<ElectricalSettingsStatusChanges[]> {
-    return from<Promise<ElectricalSettingsStatusChanges[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]));
+  ): Observable<ElectricalSettingsStatusResult> {
+    return from<Promise<ElectricalSettingsStatusResult>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]));
   }
 
   public onApplyPreferencesClick(electricalSettings: ElectricalSettingsInformation): void {

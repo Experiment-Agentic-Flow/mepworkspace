@@ -6,7 +6,7 @@ import { createAction, props } from "@ngrx/store";
 import { ElectricalSettingsActionNames } from "./electrical-settings-action-names";
 import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from "../../models/electrical-settings-information";
 import { ElectricalSettingsObject } from "../../models/electrical-settings-shortcuts";
-import { ElectricalSettingsStatusChanges } from "../../models/electrical-settings-return";
+import { ElectricalSettingsStatusResult } from "../../models/electrical-settings-return";
 
 export const GetElectricalSystemsInformation = createAction(
     ElectricalSettingsActionNames.GetElectricalSystemsInformation()
@@ -33,7 +33,7 @@ export const GetInvalidShortcuts = createAction(
 
 export const GetInvalidShortcutsSuccess = createAction(
     ElectricalSettingsActionNames.GetInvalidShortcutsSuccess(),
-    props<{ invalidShortcuts: ElectricalSettingsStatusChanges[]}>()
+    props<{ invalidShortcuts: ElectricalSettingsStatusResult}>()
 );
 
 export const ApplyPreferences = createAction(

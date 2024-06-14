@@ -253,7 +253,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should disable category menu item if selected category is in electricalCategoryNames', () => {
     const event = { value: 'category', event: {} };
-    const fittingsList = ['fitting1', 'fitting2'];
+    const fittingList = ['fitting1', 'fitting2'];
     component.addFittingState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
@@ -277,7 +277,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingList);
 
     component.onCategoryChanged(event);
 
@@ -286,7 +286,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should not disable category menu item if selected category is not in electricalCategoryNames', () => {
     const event = { value: 'newCategory', event: {} };
-    const fittingsList = ['fitting1', 'fitting2'];
+    const fittingList = ['fitting1', 'fitting2'];
     component.addFittingState = {
       selectedSystem: 'system',
       selectedCategory: 'categoryTest',
@@ -310,7 +310,7 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingList);
 
     component.onCategoryChanged(event);
 

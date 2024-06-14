@@ -17,7 +17,7 @@ import {
   ViewChildren
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, filter, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, filter, of, switchMap, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -51,7 +51,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public categoryMenuItems: any[];
   public isContextMenuVisible: boolean = this.system != '';
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
+  @Input() fittingList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() showRootPath: boolean;
   @Output() onShowInEnclosingFolder: EventEmitter<Item> = new EventEmitter();
@@ -63,7 +63,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public selectedCategory: string;
   public addFittingState = new SysqueElectricalState();
   public systemInfo$: Observable<SystemInfo[]>;
-  public fittingsList: Item[] = [];
+  public fittingList: Item[] = [];
   public electricalCategoryNames = Object.values(ElectricalCategoryNames).map((value) => value.toLocaleLowerCase());
   public rightClickMenuItems = [{ text: GlobalConstants.Paste }];
   public showRightClickMenu = false;
@@ -117,9 +117,9 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.system = this.addFittingState.selectedSystem;
     this.selectedCategory = this.addFittingState.selectedCategory;
     // this.facade.getFittings(this.system, this.selectedCategory).pipe(takeUntil(this.closed$)).subscribe((response) => {
-    //   this.fittingsList = response;
+    //   this.fittingList = response;
     // });
-    this.fittingsList = this.addFittingState.fittingList;
+    this.fittingList = this.addFittingState.fittingList;
 
     // Update menu items
     this.menuItems = [
@@ -139,7 +139,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     // Emit changes
     this.systemInfo$ = of(this.addFittingState.systemList);
-    this.fittingsList$ = of(this.fittingsList);
+    this.fittingList$ = of(this.fittingList);
     this.categoryList$ = of(this.addFittingState.categoryList);
 
     // Detect changes
@@ -154,43 +154,24 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
 
-    this.facade.getFittings(this.system, this.selectedCategory).pipe(take(1)).subscribe((response) => {
-      this.fittingsList = response;
-    });
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
       this.addFittingState.selectedCategory.toLocaleLowerCase()
     );
 
-    this.categoryList$ = of([]);
-    this.initializeSystem(e.value);
-    this.updateMenuItems();
     this.retrieveCategories(e.value as string);
     this.setDefaultCategoryAndFittingList();
   }
 
-  private initializeSystem(selectedSystem: any): void {
-    this.showAddFittingBtn = true;
-    this.system = selectedSystem;
-    this.sysqueStateService.updateProperty('selectedSystem', selectedSystem);
-    this.updateState();
-  }
-
-  private updateMenuItems(): void {
-    this.menuItems[1].disabled = this.system === '';
-    this.menuItems[2].disabled = this.system === '';
-  }
-
   private retrieveCategories(selectedSystem: string): void {
     this.categoryList$ = this.facade.notifyGetCategoryListAction(selectedSystem);
-    this.categoryList$.subscribe((categories) => {
+    this.categoryList$.pipe(take(1)).subscribe((categories) => {
       this.sysqueStateService.updateProperty('categoryList', categories);
     });
-    this.updateState();
   }
 
   private clearFittingsAndCategories(): void {
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
+    this.fittingList$ = of([]);
+    this.fittingList = [];
   }
 
   public updateCopyPasteValues(): void {
@@ -203,26 +184,26 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public setDefaultCategoryAndFittingList(): void {
-    this.categoryList$.subscribe((categories) => {
-      if (categories && categories.length > 0) {
-        this.selectedCategory = categories[0].tabName;
-        this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
-      }
-    });
-   
-    this.fittingsList$ = this.facade.getFittings(this.addFittingState.selectedSystem, this.addFittingState.selectedCategory);
-    
-    this.sysqueStateService.updateProperty('fittingList', []);
-    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    this.categoryList$.pipe(
+      take(1),
+      switchMap((categories) => {
+        if (categories && categories.length > 0) {
+          this.selectedCategory = categories[0].tabName;
+          this.sysqueStateService.updateProperty('selectedCategory', this.selectedCategory);
+        }
+        return this.facade.getFittings(this.addFittingState.selectedSystem, this.selectedCategory);
+      }),
+      take(1)
+    ).subscribe((data) => {
       const fittingList = [];
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         fittingList.push(item);
       });
       this.sysqueStateService.updateProperty('fittingList', fittingList);
-      this.fittingsList = fittingList;
+      this.fittingList = fittingList;
+      this.updateState();
     });
-    this.updateState();
   }
 
   public updateState(): void {
@@ -231,12 +212,13 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
   public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    this.fittingsList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value);
-    this.fittingsList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+    this.fittingList$ = of([]);
+    this.fittingList = [];
+    this.fittingList$ = this.facade.notifyGetFittingsListAction(this.addFittingState.selectedSystem, e.value);
+    this.fittingList$.pipe(take(1)).subscribe((response) => {
+      console.log('category-change', response);
       this.sysqueStateService.updateProperty('fittingList', response);
-      this.fittingsList = response;
+      this.fittingList = response;
     })
     this.sysqueStateService.updateProperty('selectedCategory', e.value);
     this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
@@ -530,7 +512,7 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
     if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const data = JSON.parse(event.newValue);
       this.addFittingState = data;
-      this.fittingsList$ = of(this.addFittingState.fittingList);
+      this.fittingList$ = of(this.addFittingState.fittingList);
       this.cdr.detectChanges();
     }
 
@@ -545,8 +527,8 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
 
     if (systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
       this.categoryList$ = of([]);
-      this.fittingsList$ = of([]);
-      this.fittingsList = [];
+      this.fittingList$ = of([]);
+      this.fittingList = [];
     }
 
     if (

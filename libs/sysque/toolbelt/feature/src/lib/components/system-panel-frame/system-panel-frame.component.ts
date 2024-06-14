@@ -54,7 +54,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingsList$: Observable<Item[]>;
+  @Input() fittingList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
@@ -195,17 +195,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
-    this.fittingsList$ = this.facade.selectFitting();
-    this.fittingsList$.subscribe((data) => {
+    this.fittingList$ = this.facade.selectFitting();
+    this.fittingList$.subscribe((data) => {
       const fittings = [];
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
         fittings.push(item);
       });
-      // this.fittingsList = fittings;
+      // this.fittingList = fittings;
       this.dockedState.fittingList = fittings;
 
-      // this.dockedState.fittingList = this.filterDuplicates(this.fittingsList);
+      // this.dockedState.fittingList = this.filterDuplicates(this.fittingList);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
     if (e.value === undefined) {
@@ -364,8 +364,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public clearFittingsAndCategories(): void {
-    this.fittingsList$ = of([]);
-    this.dockedState.fittingsList = [];
+    this.fittingList$ = of([]);
+    this.dockedState.fittingList = [];
     this.circuitList$ = of([]);
     this.panelList$ = of([]);
     this.projectList$ = of([]);
@@ -521,7 +521,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedCategory = e.value;
-    this.fittingsList$ = of([]);
+    this.fittingList$ = of([]);
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);
     this.dockedState.selectedCategory = e.value;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -591,7 +591,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
         });
         if (event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
           this.categoryList$ = of([]);
-          this.fittingsList$ = of([]);
+          this.fittingList$ = of([]);
           this.stateCategoryList$ = of([]);
         }
         break;

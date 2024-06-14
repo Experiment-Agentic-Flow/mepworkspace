@@ -344,20 +344,20 @@ describe('ManageModeDestPanelFrameComponent', () => {
     });
   });
 
-  it('should initialize fittingsList on ngAfterViewInit', () => {
+  it('should initialize fittingList on ngAfterViewInit', () => {
     const testFittingList = [];
     jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
-    expect(component.fittingsList).toEqual(testFittingList);
+    expect(component.fittingList).toEqual(testFittingList);
   });
 
-  it('should initialize fittingsList$ on ngAfterViewInit', () => {
+  it('should initialize fittingList$ on ngAfterViewInit', () => {
     const testFittingList = [];
     jest.spyOn(facade, 'getFittings').mockReturnValue([]);
     component.state.fittingList = testFittingList;
     component.ngAfterViewInit();
-    component.fittingsList$.subscribe((value) => {
+    component.fittingList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
     });
   });

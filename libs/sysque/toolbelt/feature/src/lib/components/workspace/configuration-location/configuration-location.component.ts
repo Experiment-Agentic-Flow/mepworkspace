@@ -23,7 +23,7 @@ import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-
   styleUrls: ['./configuration-location.component.scss'],
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
-  @Input() fittingsList$: Observable<Item[]>;
+  @Input() fittingList$: Observable<Item[]>;
   @Output() close = new EventEmitter();
   public data: ConfigurationLocationInfo = {
     pathLabel : '',
@@ -35,7 +35,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   systemInfo$: Observable<SystemInfo[]>;
   stateSystemInfo$: Observable<SystemInfo[]>;
   dockedState = new SysqueElectricalState();
-  fittingsList: Item[];
+  fittingList: Item[];
   isDisabledButton: boolean = false;
   isApplyDisabledButton: boolean = false;
   isDisabledPath: boolean = true;

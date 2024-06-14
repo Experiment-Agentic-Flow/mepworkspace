@@ -394,7 +394,7 @@ describe('ToolbeltEffects', () => {
     actions$ = of(getFittingsListAction);
     const spy = jest.spyOn(dataInitializerService, 'InitializeFittingsList');
     effects.FittingsListAction$.subscribe((res) => {
-      expect(res).toEqual(getFittingsListActionSuccess({ fittingsList: res.fittingsList }));
+      expect(res).toEqual(getFittingsListActionSuccess({ fittingList: res.fittingList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

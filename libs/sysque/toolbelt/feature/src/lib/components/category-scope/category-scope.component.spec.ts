@@ -618,7 +618,7 @@ describe('CategoryScopeComponent', () => {
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
 
     component.onDocumentClick(new MouseEvent('click'));
 
@@ -634,7 +634,7 @@ describe('CategoryScopeComponent', () => {
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
 
     component.contextMenus = contextMenus;
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.dxSelectBox.opened = true;
     component.onDocumentClick(new MouseEvent('click'));
 
@@ -706,25 +706,25 @@ describe('CategoryScopeComponent', () => {
 
   it('should set tooltipVisible to false for all fittings except at index i', () => {
     const i = 1;
-    component.fittingsList = [fittingItem1, fittingItem2];
+    component.fittingList = [fittingItem1, fittingItem2];
 
     component.tooltipMouseEnter(i);
 
-    expect(component.fittingsList[0].tooltipVisible).toBe(false);
-    expect(component.fittingsList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
+    expect(component.fittingList[0].tooltipVisible).toBe(false);
+    expect(component.fittingList[1].tooltipVisible).toBe(false); // because tooltipVisible will be set to true after 500ms
   });
 
   it('should set tooltipVisible to true for the fitting at index i after 3000ms', () => {
     const cdrSpy = jest.spyOn(component.cdr, 'detectChanges');
     const i = 1;
-    component.fittingsList = [fittingItem1, fittingItem2];
+    component.fittingList = [fittingItem1, fittingItem2];
     component.showTooltip = true;
 
     component.tooltipMouseEnter(i);
     jest.advanceTimersByTime(3000);
 
-    expect(component.fittingsList[0].tooltipVisible).toBe(false);
-    expect(component.fittingsList[1].tooltipVisible).toBe(true);
+    expect(component.fittingList[0].tooltipVisible).toBe(false);
+    expect(component.fittingList[1].tooltipVisible).toBe(true);
     jest.runAllTimers();
     expect(cdrSpy).toHaveBeenCalled();
   });
@@ -739,11 +739,11 @@ describe('CategoryScopeComponent', () => {
       },
     };
     const index = 0;
-    component.fittingsList = [fittingItem1, fittingItem2];
+    component.fittingList = [fittingItem1, fittingItem2];
 
     component.tooltipMouseLeave(event, index);
 
-    expect(component.fittingsList[index].tooltipVisible).toBe(false);
+    expect(component.fittingList[index].tooltipVisible).toBe(false);
     expect(cdrSpy).toHaveBeenCalled();
   });
 
@@ -757,12 +757,12 @@ describe('CategoryScopeComponent', () => {
       },
     };
     const index = 0;
-    component.fittingsList = [fittingItem1, fittingItem2];
+    component.fittingList = [fittingItem1, fittingItem2];
 
     component.tooltipMouseLeave(event, index);
 
-    expect(component.fittingsList[0].tooltipVisible).toBe(false);
-    expect(component.fittingsList[1].tooltipVisible).toBe(false);
+    expect(component.fittingList[0].tooltipVisible).toBe(false);
+    expect(component.fittingList[1].tooltipVisible).toBe(false);
     expect(cdrSpy).toHaveBeenCalled();
   });
 
@@ -965,8 +965,8 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle "set as default"', () => {
-    component.fittingsList = [fittingItem1];
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.key = 'src';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
@@ -983,7 +983,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle "remove default"', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.RemoveDefault } };
@@ -997,7 +997,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
@@ -1058,7 +1058,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle "delete"', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Delete } };
@@ -1212,18 +1212,18 @@ describe('CategoryScopeComponent', () => {
       { header: 'Lead Length', value: fittingItem1.leadLength, valueAsArray: [] },
       { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
     ]);
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     const itemName = 'Test Name';
     const i = 0;
 
     component.updateTootltip(itemName, i);
 
-    expect(component.fittingsList[i].tooltipItems.length).toBeGreaterThan(0);
+    expect(component.fittingList[i].tooltipItems.length).toBeGreaterThan(0);
   });
 
   it('should handle "enable"', () => {
-    component.fittingsList = [fittingItem1];
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.key = 'src';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
@@ -1240,7 +1240,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle "disable"', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Disable } };
@@ -1254,7 +1254,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
@@ -1300,7 +1300,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle Edit', () => {
-    component.fittingsList = [famInfoItem];
+    component.fittingList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Edit } };
@@ -1312,7 +1312,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle Duplicate', () => {
-    component.fittingsList = [famInfoItem];
+    component.fittingList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Duplicate } };
@@ -1324,7 +1324,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle Edit', () => {
-    component.fittingsList = [famInfoItem];
+    component.fittingList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Edit } };
@@ -1336,7 +1336,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should handle Duplicate', () => {
-    component.fittingsList = [famInfoItem];
+    component.fittingList = [famInfoItem];
     component.selectedSystem = 'Test System';
     component.defaultCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Duplicate } };
@@ -1470,7 +1470,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should reset style and call ifReplace if cancel is false', () => {
-    component.fittingsList = [fittingItem1];
+    component.fittingList = [fittingItem1];
     component.copyPasteService.copiedItemsName$ = of(['s_4']);
     const replaceItemSpy = jest.spyOn(component, 'replaceItems');
 

@@ -233,7 +233,7 @@ describe('SystemPanelFrameComponent', () => {
     component.onCategoryChanged(event);
 
     expect(component.dockedState.selectedCategory).toBe('test');
-    expect(component.fittingsList).toEqual([]);
+    expect(component.fittingList).toEqual([]);
     expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
@@ -871,12 +871,12 @@ describe('SystemPanelFrameComponent', () => {
 
   it('should set default category and fitting list', () => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'test' }];
-    const fittingsList$: Observable<Item[]> = new Subject<Item[]>();
+    const fittingList$: Observable<Item[]> = new Subject<Item[]>();
     component.categoryList$ = of(mockCategories);
-    component.fittingsList$ = fittingsList$;
+    component.fittingList$ = fittingList$;
     component.system = 'system';
     component.selectedCategory = 'category';
-    component.fittingsList = [];
+    component.fittingList = [];
     jest.spyOn(facade, 'notifyGetFittingsListAction');
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(component.dockedState);
 

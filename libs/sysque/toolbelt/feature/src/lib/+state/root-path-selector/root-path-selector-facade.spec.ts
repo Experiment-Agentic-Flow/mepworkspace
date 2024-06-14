@@ -46,7 +46,7 @@ describe('RootPathSelectorFacade', () => {
       accordionGroups: [],
       systemInfo: [],
       categoryList: [],
-      fittingsList: [],
+      fittingList: [],
       hangerSpecifications: [],
       sysquePopupConfig: undefined,
       addFittingMode: false,

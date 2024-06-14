@@ -173,7 +173,7 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should show fittings list', () => {
-    const fittingsList: Item[] = [
+    const fittingList: Item[] = [
       {
         name: '',
         fittingType: '',
@@ -223,10 +223,10 @@ describe('ToolBelt Reducer', () => {
         height: ''
       }
     ];
-    const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
+    const action = getFittingsListActionSuccess({ fittingList: fittingList });
     const result = toolbeltReducer(state, action);
 
-    expect(result.fittingsList).toEqual(fittingsList);
+    expect(result.fittingList).toEqual(fittingList);
   });
 
   it('should get configuration location', () => {

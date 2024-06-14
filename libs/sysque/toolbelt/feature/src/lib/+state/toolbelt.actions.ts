@@ -108,7 +108,7 @@ export const UpdateRootPathSuccess = createAction(
 
 export const getFittingsListActionSuccess = createAction(
   ToolbeltActionsNames.getFittingsListActionSuccess(),
-  props<{ fittingsList: Item[] }>()
+  props<{ fittingList: Item[] }>()
 );
 
 export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
