@@ -46,6 +46,7 @@
               formControlName="estimateName"
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
+              (ngModelChange)="onEstimateNameChanged($event)"
             />
             <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateNameWhitespace">
               {{ t('mepEstimates.estimates.nameRequired') }}

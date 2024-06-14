@@ -16,6 +16,7 @@ import {
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { isValidName } from '@hcworkspace/shared/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
@@ -299,14 +300,17 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     e.component.content().parentElement.style.overflow = 'visible';
   }
 
-  public get showWarningForInvalidEstimateNameWhitespace() {
+  private isEstimateNameInvalid() {
     const estimateName = this.estimateForm.get('estimateName');
-    return estimateName.invalid && this.isOnSubmit && estimateName.errors?.whitespace;
+    return this.isOnSubmit && estimateName.invalid && estimateName.errors;
+  }
+
+  public get showWarningForInvalidEstimateNameWhitespace() {
+    return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.whitespace;
   }
 
   public get showWarningForInvalidCharactersInEstimateName() {
-    const estimateName = this.estimateForm.get('estimateName');
-    return estimateName.invalid && this.isOnSubmit && estimateName.errors?.invalidCharactersInName;
+    return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.invalidCharactersInName;
   }
 
   public get showWarningForInvalidMeasurementUnits() {
@@ -453,13 +457,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   isEstimateDataFormInvalid(): boolean {
-    this.setEstimateNameValidState(true);
     if (this.isProjectRequired && !this.selectedProjectId && !this.selectedProject.isCreateNewProjectOption) {
-      return true;
-    }
-    //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project is also created.
-    if (this.isProjectRequired && this.selectedProject.isCreateNewProjectOption && !this.isValidEstimateName()) {
-      this.setEstimateNameValidState(false);
       return true;
     }
     if (this.isNewEstimate) {
@@ -515,11 +513,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
+    this.validateEstimateNameAndSetError();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
+    this.validateEstimateNameAndSetError();
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
@@ -545,6 +545,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onDoNotCopyFromEstimateOptionClicked() {
     this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
+  }
+
+  onEstimateNameChanged() {
+    this.validateEstimateNameAndSetError();
   }
 
   private getTreeListForCurrentIndustry() {
@@ -587,19 +591,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.storeSelectedIndustry();
   }
 
-  private isValidEstimateName() {
-    const estimateNameValue = this.getControlValue('estimateName').trim();
-    const isWhitespace = estimateNameValue.length === 0;
-    const hasInvalidCharacters = /[/:*?"<>|]/.test(estimateNameValue);
+  private validateEstimateNameAndSetError() {
+    //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
+    const invalid =
+      this.isProjectRequired &&
+      !!this.selectedProject.isCreateNewProjectOption &&
+      !isValidName(this.getControlValue('estimateName'));
 
-    if (!isWhitespace && hasInvalidCharacters) {
-      return false;
-    }
-
-    return true;
-  }
-
-  private setEstimateNameValidState(isValid: boolean) {
-    this.estimateForm.controls['estimateName'].setErrors(isValid ? null : { invalidCharactersInName: true });
+    const errors = this.estimateForm.controls['estimateName'].errors || {};
+    this.estimateForm.controls['estimateName'].setErrors({ ...errors, invalidCharactersInName: invalid });
   }
 }
