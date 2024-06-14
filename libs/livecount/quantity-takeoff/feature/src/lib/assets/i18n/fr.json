@@ -89,6 +89,10 @@
           "treadSurfaceArea": "Faire marche sur la surface",
           "sideSurfaceArea": "Surface latérale"
         }
+      },
+      "addTakeoffElement":{
+        "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
+        "addTakeoffElement": "Ajouter un composante de relevé"
       }
     },
     "deleteTakeoff":{

@@ -89,6 +89,10 @@
         "treadSurfaceArea": "Oppervlakte aantrede",
         "sideSurfaceArea": "Oppervlakte zijkant"
       }
+    },
+    "addTakeoffElement":{
+      "addTakeoffElementToolTipText": "Nieuw element aan geselecteerde item toevoegen",
+      "addTakeoffElement": "Element toevoegen"
     }
   },
   "deleteTakeoff": {

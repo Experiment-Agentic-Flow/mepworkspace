@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild, input } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import {
   QuantityTakeoffItemDetailsFacade,
@@ -10,6 +10,7 @@ import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil, withLatestFrom, filter } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-quantity-takeoff-panel',
@@ -20,6 +21,9 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ViewChild(FormGroupDirective) formGroupRef!: FormGroupDirective;
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
+  @Input() isAddTakeoffElement = false;
+  @Input() description: string;
+  @Input() itemType: string;
 
   @Output() takeoffCommitted = new EventEmitter<void>();
   @Output() takeoffPanelClosed = new EventEmitter<void>();
@@ -29,7 +33,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   isPanelBusy$: Observable<boolean>;
   takeoffPanelForm: FormGroup;
-  description: string;
   isFormSubmitted = false;
   showTakeoffQuantitiesSection = false;
 
@@ -42,6 +45,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     private quantityTakeoffPanelFacade: QuantityTakeoffPanelFacade,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
+    private translocoService: TranslocoService,
     private stateService: StateService
   ) {
     this.takeoffPanelForm = formBuilder.group({});
@@ -100,6 +104,20 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
           this.takeoffCommitted.emit();
         }
       });
+  }
+
+  get headerTitle() {
+    return this.isAddTakeoffElement
+      ? this.translocoService.translate(
+          'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement'
+        )
+      : this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffPanel.panelHeader');
+  }
+
+  get buttonText(){
+    return this.isAddTakeoffElement
+      ? this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement')
+      : this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff');
   }
 
   onItemTypeChange(itemType: string) {
