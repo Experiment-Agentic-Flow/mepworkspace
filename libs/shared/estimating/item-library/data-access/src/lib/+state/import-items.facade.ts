@@ -18,7 +18,7 @@ export class ImportItemsFacade {
     this.store.dispatch(ImportItemsActions.fileImportCancelled());
   }
 
-  uploadFile(file: File) {
-    this.store.dispatch(ImportItemsActions.uploadFile({ file }));
+  startImport(file: File) {
+    this.store.dispatch(ImportItemsActions.startImport({ file }));
   }
 }

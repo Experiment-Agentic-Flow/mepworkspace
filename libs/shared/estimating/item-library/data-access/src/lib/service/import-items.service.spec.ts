@@ -22,23 +22,17 @@ describe('ImportItemsService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('uploadFile', () => {
+  describe('startImport', () => {
     it('should call httpClient get with correct URL', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ImportItemsService);
       const importItemsBaseURI = TestBed.inject(IMPORT_ITEMS_BASE_URI);
 
-      const id = 'id';
-      const file = new File([''], 'filename');
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('requestId', id);
-      subject.uploadFile(id, file).subscribe();
+      subject.startImport('requestId').subscribe();
 
-      const expectedUrl = importItemsBaseURI + '/uploadfile';
+      const expectedUrl = importItemsBaseURI + '/startImport/requestId';
       const request = httpTestingController.expectOne(expectedUrl);
-      expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(formData);
+      expect(request.request.method).toEqual('GET');
     });
   });
 });
