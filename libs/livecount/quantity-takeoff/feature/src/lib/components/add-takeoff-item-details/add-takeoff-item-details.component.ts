@@ -23,6 +23,9 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @Input() showBusy = false;
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
+  @Input() isAddTakeoffElement: boolean;
+  @Input() elementItemType: string;
+  @Input() elementDescription: string;
 
   descriptionChanged = new EventEmitter<string>();
   itemTypeChanged = new EventEmitter<string>();
@@ -59,28 +62,27 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       }),
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
-
     // Clear previous item details
     this.quantityTakeoffItemDetailsFacade.clearItemDetails();
 
+    if (this.isAddTakeoffElement) {
+      this.setItemDetails();
+    }
+
     this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.itemDetailsForm.controls.itemType.enabled) {
-        this.itemDetailsForm.controls.itemType.disable();
-      }
+      this.disableItemType();
     });
 
     this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((takeoffQuantities) => {
-      const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
-        (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-      );
-      if (quantitiesWithAnnotation.length === 0) {
-        if (this.itemDetailsForm.controls.itemType.disabled) {
-          this.itemDetailsForm.controls.itemType.enable();
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((takeoffQuantities) => {
+        const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
+          (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+        );
+        if (quantitiesWithAnnotation.length === 0 && !this.isAddTakeoffElement) {
+          this.enableItemType();
         }
-      }
-    });
+      });
   }
 
   ngOnDestroy() {
@@ -109,5 +111,27 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
     return isWhitespace ? { whitespace: true } : null;
+  }
+
+  setItemDetails() {
+    if (this.elementItemType && this.elementDescription) {
+      let itemType = this.itemTypes.find((type) => type.id === this.elementItemType).id;
+      this.itemDetailsForm.controls.itemType.setValue(itemType);
+      this.onItemTypeChange(itemType);
+      this.itemDetailsForm.controls.description.setValue(this.elementDescription);
+      this.disableItemType();
+    }
+  }
+
+  disableItemType(){
+    if (this.itemDetailsForm.controls.itemType.enabled) {
+      this.itemDetailsForm.controls.itemType.disable();
+    }
+  }
+
+  enableItemType(){
+    if (this.itemDetailsForm.controls.itemType.disabled) {
+      this.itemDetailsForm.controls.itemType.enable();
+    }
   }
 }
