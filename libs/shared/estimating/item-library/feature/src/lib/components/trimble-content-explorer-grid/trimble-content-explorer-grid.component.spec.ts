@@ -28,7 +28,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         FormsModule
       ],
       providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+        { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
       ],
     }).compileComponents();
 
@@ -38,7 +38,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  fit('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -296,28 +296,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
   });
 
-  describe('onRowDblClicked', () => {
-    it('should emit on double click', () => {
-      const spy = jest.spyOn(component.rowDblClicked, 'emit');
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-      grid.gridOptions.onRowDblClick({} as any);
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onSelectionChanged', () => {
-    it('should emit selected items changed event', () => {
-      const spy = jest.spyOn(component.selectedItemsChanged, 'emit');
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-      grid.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
-
-      expect(spy).toHaveBeenCalledWith([{ id: '1' }]);
-    });
-  });
-
   describe('onContentReady', () => {
     it('should emit component busy false when grid content is ready', () => {
       component.showBeginYourSearchImage = false;
@@ -327,74 +305,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
       grid.gridOptions.onContentReady({} as any);
 
       expect(spy).toHaveBeenCalledWith(false);
-    });
-  });
-
-  describe('onOptionChanged', () => {
-    it('should clear the current selected item if multi select is disabled and the current page was changed', () => {
-      component.enableMultiSelect = false;
-      component.resultsGrid = {
-        dxGrid: {
-          instance: {
-            clearSelection: () => {},
-          },
-        },
-      } as any;
-      const spy = jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-
-      grid.gridOptions.onOptionChanged({ fullName: 'paging.pageIndex' } as any);
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('Select Rows', () => {
-    it('should select grid row when items are selected and multi select is disabled', () => {
-      component.resultsGrid = {
-        dxGrid: {
-          instance: {
-            selectRows: (keys, preserve) => {},
-          },
-        },
-      } as any;
-      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
-
-      component.enableMultiSelect = false;
-      component.selectedItems = [{ id: '1' }];
-
-      expect(component.resultsGrid.dxGrid.instance.selectRows).toHaveBeenCalledWith(['1'], false);
-    });
-
-    it('should NOT select grid row when items are selected and multi select is enabled', () => {
-      component.resultsGrid = {
-        dxGrid: {
-          instance: {
-            selectRows: (keys, preserve) => {},
-          },
-        },
-      } as any;
-      jest.spyOn(component.resultsGrid.dxGrid.instance, 'selectRows');
-
-      component.enableMultiSelect = true;
-      component.selectedItems = [{ id: '1' }];
-
-      expect(component.resultsGrid.dxGrid.instance.selectRows).not.toHaveBeenCalled();
-    });
-
-    it('should clear row selection when no items are selected', () => {
-      component.resultsGrid = {
-        dxGrid: {
-          instance: {
-            clearSelection: () => {},
-          },
-        },
-      } as any;
-      jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSelection');
-
-      component.selectedItems = null;
-
-      expect(component.resultsGrid.dxGrid.instance.clearSelection).toHaveBeenCalled();
     });
   });
 

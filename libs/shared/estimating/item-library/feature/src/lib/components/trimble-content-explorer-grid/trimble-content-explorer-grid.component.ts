@@ -34,26 +34,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
-  @Input() enableMultiSelect = false;
-
-  private _selectedItems: Array<{ id: string }>;
-  get selectedItems(): Array<{ id: string }> {
-    return this._selectedItems;
-  }
-  @Input() set selectedItems(items: Array<{ id: string }>) {
-    this._selectedItems = items;
-    this.selectRows();
-  }
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
-  @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
+  selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
+  enableMultiSelect = false;
+  selectedItems = [];
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -103,7 +95,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
-      'contentSearch.defaultComponents.searchResults.noResultsText'
+      'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
     );
     this.gridOptions.showColumnLines = false;
     this.gridOptions.wordWrapEnabled = false;
@@ -122,21 +114,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-    this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
-    this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
-    this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
-
-    if (this.enableMultiSelect) {
-      this.gridOptions.selection = createSelectionOptions({
-        mode: 'multiple',
-        showCheckBoxesMode: 'always',
-        selectAllMode: 'page',
-      });
-    }
-  }
-
-  onRowDblClicked() {
-    this.rowDblClicked.emit();
   }
 
   setSearchResults(results: any[]) {
@@ -175,42 +152,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  selectedRowChanged(e: { selectedRowsData: any[] }) {
-    this._selectedItems = e.selectedRowsData;
-    this.selectedItemsChanged.emit(e.selectedRowsData);
-  }
-
-  // Clear the current selected item if multi select is disabled and the current page was changed
-  onOptionChanged(e: any) {
-    if (!this.enableMultiSelect && e.fullName === 'paging.pageIndex') {
-      this.resultsGrid.dxGrid.instance.clearSelection();
-    }
-  }
-
   gridContentReady(_) {
     this.emitComponentBusy(false);
-  }
-
-  private selectRows() {
-    if (this.resultsGrid) {
-      if (this.selectedItems?.length > 0) {
-        /*Server side pagination getting records for particular page only.
-        For multiselect preserving previous page selection and if user select row on current page.
-        Its triggering this method so its also try to select previous selected items as well.
-        But previous selected items wont available on current page items.
-        selectRows method can't find those previous selected items.
-        Because of that custom store load function is triggering.
-        Functionality inside load function redirecting page to 0th index.
-        To solve issue restricting select rows for multi select only.
-        NOTE: Not selecting any items outside of this component so selecting rows not needed here.*/
-        if (!this.enableMultiSelect) {
-          const selectedItemKeys = this.selectedItems.map((selectedItem) => selectedItem.id);
-          this.resultsGrid.dxGrid.instance.selectRows(selectedItemKeys, false);
-        }
-      } else {
-        this.resultsGrid.dxGrid.instance.clearSelection();
-      }
-    }
   }
 
   private emitComponentBusy(isBusy: boolean) {

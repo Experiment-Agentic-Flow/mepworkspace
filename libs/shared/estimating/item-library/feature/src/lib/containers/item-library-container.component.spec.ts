@@ -7,7 +7,7 @@ import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/d
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { StateService } from '../application-services/state.service';
 import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
@@ -25,6 +25,7 @@ describe('ItemLibraryContainerComponent', () => {
     stateService = stateService = MockService(StateService, {
       featureMigrateLegacyItems$: of(false),
       featureTopazUserPricing$: of(false),
+      searchProviderConfigs$: EMPTY,
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
