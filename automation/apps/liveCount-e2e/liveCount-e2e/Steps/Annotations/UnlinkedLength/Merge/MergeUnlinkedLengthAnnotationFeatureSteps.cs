@@ -97,7 +97,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     [Then(@"the estimator launches then cancels annotation merge")]
     public void ThenTheEstimatorLaunchesThenCancelsAnnotationMerge()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
       _waitHelper.PowerNap("large");
       _canvasSnackbarPage.ClickSnackbarCancelButton();
       _waitHelper.PowerNap("large");
@@ -109,7 +109,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       int[] xyCoords = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
@@ -122,7 +122,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       int[] xyCoords = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
       _waitHelper.PowerNap("large");

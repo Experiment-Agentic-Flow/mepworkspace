@@ -42,8 +42,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     public void WhenTheEstimatorCopyAndPastesTheAnnotationOnTheSameDrawingByContextMenu()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(85, 85);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(85, 85, "copy");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(100, 100, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _waitHelper.PowerNap("large");
     }
 
@@ -53,12 +53,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(85, 85);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(85, 85, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasDrawingDropdownPage.WaitForInvisibilityOfExpandedCanvasScaleDropdown();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(100, 100, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _waitHelper.PowerNap("large");
     }
   }

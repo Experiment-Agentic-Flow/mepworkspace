@@ -128,7 +128,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       {
         _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
         DrawDefaultLinkedArea();
-        _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
       }
 
       [When(@"the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style")]
