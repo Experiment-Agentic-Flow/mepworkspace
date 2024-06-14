@@ -18,7 +18,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
-import { Router } from '@angular/router';
+import { Router, UrlSegmentGroup } from '@angular/router';
 
 @Component({
   selector: 'manage-typicals',
@@ -44,6 +44,8 @@ import { Router } from '@angular/router';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
+  TYPICALS_OUTLET_NAME = 'typicals';
+
   private readonly unsubscribe$ = new Subject<void>();
 
   @Input() isEditTypicals: boolean;
@@ -75,7 +77,25 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   closePopUp() {
     this.isPopUpVisible = false;
     this.closeManageTypicalsPopUp.emit(false);
-    this.router.navigate(['/graphical-takeoff']);
+    this.closeOutlet(this.TYPICALS_OUTLET_NAME);
+  }
+
+  private closeOutlet(outletName: string): Promise<boolean> {
+    const currentUrlTree = this.router.parseUrl(this.router.routerState.snapshot.url);
+    const newRootSegment = this.recursivelyClearOutlet(currentUrlTree.root, outletName);
+    currentUrlTree.root = newRootSegment;
+    return this.router.navigateByUrl(currentUrlTree);
+  }
+
+  private recursivelyClearOutlet(root: UrlSegmentGroup, outletName: string): UrlSegmentGroup {
+    const newChildren = {};
+    for (const [childOutlet, child] of Object.entries(root.children)) {
+      if (childOutlet !== outletName) {
+        const newChild = this.recursivelyClearOutlet(child, outletName);
+        newChildren[childOutlet] = newChild;
+      }
+    }
+    return new UrlSegmentGroup(root.segments, newChildren);
   }
 
   ngOnDestroy(): void {
