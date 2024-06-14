@@ -39,7 +39,9 @@ describe(ModelsEffects.name, () => {
     projectId: 'projectId',
     customerId: 'customerId',
     connectFileId: 'connectFileId',
-    itemTypes: [],
+    itemTypes: ['other', 'beam', 'column'],
+    modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+    groupProperties: ['Class,Tekla Common'],
   };
   beforeEach(() => {
     service = MockService(ModelsService);

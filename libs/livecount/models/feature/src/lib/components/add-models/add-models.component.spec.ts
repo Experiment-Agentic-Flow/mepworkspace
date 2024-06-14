@@ -59,6 +59,30 @@ describe('AddModelsComponent', () => {
     expect(component.close.emit).toHaveBeenCalled();
   });
 
+  it('should toggle select properties modal', () => {
+    createComponent();
+    component.isSelectPropertiesModalVisible = true;
+    component.toggleSelectPropertiesModal();
+    expect(component.isSelectPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should toggle map quantities modal', () => {
+    createComponent();
+    component.mapQuantitiesModalVisible = true;
+    component.toggleMapQuantitiesModal();
+    expect(component.mapQuantitiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should toggle select toi builder properties modal', () => {
+    createComponent();
+    component.isSelectToiBuilderPropertiesModalVisible = true;
+    component.toggleSelectToiBuilderPropertiesModal();
+    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
   it('should continue to add item types', () => {
     createComponent();
     component.selectedModelDetails = {
@@ -74,9 +98,9 @@ describe('AddModelsComponent', () => {
   });
 
   describe('addModels()', () => {
-    it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
+    it('should read the selected file and add model', fakeAsync(() => {
       createComponent();
-      component.isSelectItemTypesModalVisible = true;
+      component.isSelectToiBuilderPropertiesModalVisible = true;
       component.selectedModelDetails = {
         allFilesPromises: [
           Promise.resolve({
@@ -89,10 +113,10 @@ describe('AddModelsComponent', () => {
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
       };
-      component.addModel(['slab']);
+      component.addModel(['Class,Tekla Common', 'Weight,Tekla Quantity']);
 
       flush();
-      expect(component.isSelectItemTypesModalVisible).toBeFalsy();
+      expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalsy();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
     }));
 
@@ -146,7 +170,7 @@ describe('AddModelsComponent', () => {
 
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
-    component.selectToiBuilderPropertiesModalVisible = false;
+    component.isSelectToiBuilderPropertiesModalVisible = false;
     component.continueToMapQuantities(['Class,Tekla Common', 'Weight,Tekla Quantity']);
     expect(component.mapQuantitiesModalVisible).toBeTrue();
     expect(component.close.emit).toHaveBeenCalled();
@@ -164,15 +188,15 @@ describe('AddModelsComponent', () => {
     createComponent();
     component.mapQuantitiesModalVisible = false;
     component.continueToAddToiBuilderProperties();
-    expect(component.selectToiBuilderPropertiesModalVisible).toBeTrue();
+    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
     expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should exit on clicking cancel button on TOI builder properties modal', () => {
     createComponent();
-    component.selectToiBuilderPropertiesModalVisible = true;
+    component.isSelectToiBuilderPropertiesModalVisible = true;
     component.toggleSelectToiBuilderPropertiesModal();
-    expect(component.selectToiBuilderPropertiesModalVisible).toBeFalse();
+    expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
     expect(component.close.emit).toHaveBeenCalled();
   });
 });
