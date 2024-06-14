@@ -303,7 +303,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
+      input: this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
       existingOverlays$: this.stateService.drawingOverlays$,
     };
   }
