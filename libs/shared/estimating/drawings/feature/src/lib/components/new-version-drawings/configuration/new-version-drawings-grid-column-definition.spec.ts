@@ -3,6 +3,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';
+import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
 
 describe('NewVersionDrawingsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -31,7 +32,7 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '75%',
+          width: '70%',
         },
       },
      
@@ -42,7 +43,20 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '25%',
+          width: '19%',
+        },
+      },
+      {
+        propertyName: 'link',
+        expected: {      
+          dataField: 'showLinkButton',
+          cssClass: 'read-only-cell',
+          width: '11%',
+          allowEditing: false,
+          customCellTemplate: {
+            templateName: 'linkDrawingsCellTemplate',
+            component: LinkDrawingsCellTemplateComponent,
+          }
         },
       }
     ];
