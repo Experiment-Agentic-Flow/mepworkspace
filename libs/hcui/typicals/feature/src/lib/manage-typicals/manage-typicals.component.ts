@@ -7,8 +7,6 @@ import {
   OnDestroy,
   OnInit,
   Output,
-  effect,
-  input,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
@@ -18,7 +16,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
-import { Router, UrlSegmentGroup } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'manage-typicals',
@@ -53,15 +51,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   @Output() typicalsAdded: EventEmitter<any> = new EventEmitter();
   @Output() typicalsEdited: EventEmitter<any> = new EventEmitter();
 
-  isPopUpVisible: boolean;
   isOnSubmit = false;
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
 
-  constructor(private router: Router) {
-    this.isPopUpVisible = this.router.getCurrentNavigation()?.extras?.state?.isPopUpVisible ?? true;
-  }
+  constructor(private router: Router) {}
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
@@ -75,7 +70,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   closePopUp() {
-    this.isPopUpVisible = false;
     this.closeManageTypicalsPopUp.emit(false);
 
     //remove outlet route
