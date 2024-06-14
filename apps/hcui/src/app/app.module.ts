@@ -225,15 +225,6 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
-import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-link-unlink.orchestrator.effects';
-import { SplitPrimaryDrawingTakeoffOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-takeoff.orchestrator.effects';
-import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-update.orchestrator.effects';
-import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
-import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
-import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
-import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
-import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
-import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -540,15 +531,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
-      SplitWindowDeleteOrchestratorEffects,
-      SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
-      SplitPrimaryDrawingLinkUnlinkOrchestratorEffects,
-      SplitWindowTakeOffOrchestratorEffects,
-      SplitPrimaryDrawingTakeoffOrchestratorEffects,
-      SplitWindowUpdateOrchestratorEffects,
-      SplitPrimaryDrawingUpdateOrchestratorEffects,
-      SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
-      SplitWindowAuditTrailOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),

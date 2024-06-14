@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,

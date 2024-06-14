@@ -413,4 +413,37 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       });
     });
   });
+
+  describe('isPrimaryDrawingDisabled$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled with ${testCase} when isPrimaryDrawingDisabled is dispached`, () => {
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }),
+        });
+
+        effects.isPrimaryDrawingDisabled$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
+          SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase })
+        );
+      });
+    });
+  });
+
+  describe('selectAnnotationByEstimateLineItemId$', () => {
+    it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
+      const selectedLineItemId = 'line_item_id';
+      actions$ = hot('a', {
+        a: SplitPrimaryDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
+      });
+
+      effects.selectAnnotationByEstimateLineItemId$.subscribe();
+      getTestScheduler().flush();
+
+      expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
+        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+      );
+    });
+  });
 });

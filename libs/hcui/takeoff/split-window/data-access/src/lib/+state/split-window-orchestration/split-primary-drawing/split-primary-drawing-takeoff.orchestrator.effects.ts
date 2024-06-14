@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationsBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 

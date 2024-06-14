@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
+import { SplitPrimaryDrawingFacade } from './../../split-primary-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -57,7 +57,6 @@ export class SplitWindowTakeOffOrchestratorEffects {
       ),
     { dispatch: false }
   );
-
 
   measureTypeChanged$ = createEffect(
     () =>
@@ -207,4 +206,16 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
+  isPrimaryDrawingLoaded$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded),
+      withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+      filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+      map(([action, _]) => {
+        return EstimateTakeoffActions.setIsPrimaryDrawingLoaded({
+          isPrimaryDrawingLoaded: action.isPrimaryDrawingLoaded,
+        });
+      })
+    )
+  );
 }

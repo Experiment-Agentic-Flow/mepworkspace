@@ -6,7 +6,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
 import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {

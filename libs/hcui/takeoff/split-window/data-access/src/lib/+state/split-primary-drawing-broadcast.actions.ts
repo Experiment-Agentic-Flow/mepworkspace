@@ -140,7 +140,7 @@ export const broadcastSaveAnnotationGroups = createAction(
 );
 
 export const broadcastSetIsPrimaryDrawingDisabled = createAction(
-  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled', 
+  '[Split Primary Drawing Broadcast] Set Is Primary Drawing Disabled',
   props<{ isPrimaryDrawingDisabled: boolean }>()
 );
 

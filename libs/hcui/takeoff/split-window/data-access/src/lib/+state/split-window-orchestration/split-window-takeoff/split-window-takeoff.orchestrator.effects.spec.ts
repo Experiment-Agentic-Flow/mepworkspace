@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
+import { SplitPrimaryDrawingFacade } from './../../split-primary-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -455,5 +455,39 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     });
   });
 
- 
+  describe('isPrimaryDrawingLoaded$', () => {
+    [true, false].forEach((testCase) => {
+      it(`should dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is true`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({
+            isPrimaryDrawingLoaded: testCase,
+          }),
+        });
+
+        const expected = hot('a', {
+          a: EstimateTakeoffActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+        });
+
+        expect(effects.isPrimaryDrawingLoaded$).toBeObservable(expected);
+      });
+    });
+
+    [true, false].forEach((testCase) => {
+      it(`should not dispach EstimateTakeoffActions.setIsPrimaryDrawingLoaded with ${testCase} when isPrimaryDrawingDetached is false`, () => {
+        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({
+            isPrimaryDrawingLoaded: testCase,
+          }),
+        });
+
+        const emits = [];
+        effects.isPrimaryDrawingLoaded$.subscribe((emit) => emits.push(emit));
+        expect(emits.length).toEqual(0);
+      });
+    });
+  });
 });
