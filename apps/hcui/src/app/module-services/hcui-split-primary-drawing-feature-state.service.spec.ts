@@ -10,6 +10,7 @@ import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/dat
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary-drawing-feature-state.service';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
@@ -17,6 +18,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let estimateFacade: EstimatesFacade;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let drawingsFacade: DrawingsFacade;
+  let mepAuthenticateFacade : MepAuthenticateFacade;
 
   beforeEach(async () => {
     licenseFacade = MockService(LicenseFacade, {
@@ -42,6 +44,10 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
       selectedDrawing$: EMPTY,
     });
 
+    mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
+      userId$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       providers: [
         { provide: LicenseFacade, useValue: licenseFacade },
@@ -49,6 +55,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
         { provide: EstimatesFacade, useValue: estimateFacade },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
       ],
     });
   });

@@ -4,7 +4,7 @@ import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/d
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
 
 @Injectable()
 export class SplitWindowAuditTrailOrchestratorEffects {

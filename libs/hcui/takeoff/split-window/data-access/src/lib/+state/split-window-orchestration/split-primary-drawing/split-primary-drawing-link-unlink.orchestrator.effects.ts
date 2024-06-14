@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingActions from './../../split-primary-drawing.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';

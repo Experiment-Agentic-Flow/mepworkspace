@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitPrimaryDrawingBroadcastActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';

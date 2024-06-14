@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-
-import * as SplitPrimaryDrawingActions from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import * as SplitPrimaryDrawingActions from './../../split-primary-drawing.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
 import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './split-primary-drawing-link-unlink.orchestrator.effects';
