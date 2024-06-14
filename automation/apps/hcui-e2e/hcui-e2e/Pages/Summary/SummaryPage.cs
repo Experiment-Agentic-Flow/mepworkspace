@@ -16,6 +16,7 @@ namespace hcui_e2e.Pages.Summary
 
     #region By locators
 
+    private By _byCancelSendQuoteButton = By.Id("cancel-send-quote-button");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearEmptyItem = By.Id("clearFilteredNotification");
     private By _byColumnGrouping = By.Id("columnGrouping");
@@ -67,31 +68,11 @@ namespace hcui_e2e.Pages.Summary
 
     #region Methods
 
-    public void SubmitSendQuote() => ActionsHelper.Click(_byConfirmSendQuoteButton);
-
-    public void EnterContactName(string emailAddress)
-    {
-      ActionsHelper.Click(_byContact);
-      ActionsHelper.SendKeys(_byContact, emailAddress + Keys.Enter);
-    }
-
-    public void EnterQuoteName(string quoteName)
-    {
-      ActionsHelper.MoveToElement(_bySendQuoteName);
-      ActionsHelper.SendKeys(_bySendQuoteName, quoteName);
-    }
-
-    public void ClickSendForQuoteButton() => ActionsHelper.Click(_bySendForQuoteButton);
-
-    public void ClickSelectAllCheckBox() => ActionsHelper.Click(_bySelectAllCheckBox);
-
     public void ClickClearEmptyItemLink() => ActionsHelper.Click(_byClearEmptyItem);
 
     public void ClickColumnGrouping() => ActionsHelper.Click(_byColumnGrouping);
 
     public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
-
-    public void ClickSupplierTextBox(int index) => ActionsHelper.Click(_bySupplier, index: index);
 
     public void ClickGroupItemSelectorDropdown() => ActionsHelper.Click(_byGroupItemSelectorDropdown);
 
@@ -115,7 +96,9 @@ namespace hcui_e2e.Pages.Summary
 
     public void ClickNotificationIcon() => ActionsHelper.Click(_byNotificationIcon);
 
-    public void IsNotificationIconVisible() => ActionsHelper.IsElementVisible(_byNotificationIcon);
+    public void ClickSelectAllCheckBox() => ActionsHelper.Click(_bySelectAllCheckBox);
+
+    public void ClickSendForQuoteButton() => ActionsHelper.Click(_bySendForQuoteButton);
 
     public void ClickShowOnlyRowsWithNotification()
     {
@@ -123,7 +106,13 @@ namespace hcui_e2e.Pages.Summary
       ActionsHelper.Click(_byShowOnlyRowsWithNotification);
     }
 
-    public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+    public void ClickSupplierTextBox(int index) => ActionsHelper.Click(_bySupplier, index: index);
+
+    public void EnterContactName(string emailAddress)
+    {
+      ActionsHelper.Click(_byContact);
+      ActionsHelper.SendKeys(_byContact, emailAddress + Keys.Enter);
+    }
 
     public void EnterDataInDiscountMultiplierTextbox(string value, int index)
     {
@@ -151,9 +140,49 @@ namespace hcui_e2e.Pages.Summary
 
     public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(byInputGridCellSupplier, value + Keys.Enter, index: index);
 
+    public void EnterQuoteName(string quoteName)
+    {
+      ActionsHelper.MoveToElement(_bySendQuoteName);
+      ActionsHelper.SendKeys(_bySendQuoteName, quoteName);
+    }
+
+    public bool IsCancelSendQuoteButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelSendQuoteButton);
+
+    public bool IsCancelSendQuoteButtonvisible() => ActionsHelper.IsElementVisible(_byCancelSendQuoteButton);
+
+    public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
+
+    public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
+
+    public bool IsColumnGroupingVisible() => ActionsHelper.IsElementVisible(_byColumnGrouping);
+
+    public bool IsColumnPickerContainerVisible() => ActionsHelper.IsElementVisible(_byColumnPickerContainer);
+
+    public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
+
     public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
 
+    public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
+
+    public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
+
+    public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
+
+    public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
+
+    public void IsNotificationIconVisible() => ActionsHelper.IsElementVisible(_byNotificationIcon);
+
     public bool IsScrollBarDisplayed() => ActionsHelper.IsElementDisplayed(_byScrollbar, Times.FIVE_SECONDS);
+
+    public void IsSendQuoteButtonEnabled() => ActionsHelper.IsElementEnabled(_bySendForQuoteButton);
+
+    public void IsSendQuoteButtonVisible() => ActionsHelper.IsElementVisible(_bySendForQuoteButton);
+
+    public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
+
+    public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
+
+    public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
@@ -169,54 +198,6 @@ namespace hcui_e2e.Pages.Summary
       return text;
     }
 
-    public string ReturnTextForManufacturerFilter(int i)
-    {
-      string text = ActionsHelper.ReturnText(_byManufacturerGroupHeader, index: i).Trim();
-      return text;
-    }
-
-    public string ReturnTextForWBSFilter(int i)
-    {
-      string text = ActionsHelper.ReturnText(_byWBSGroupHeader, index: i);
-      return text;
-    }
-
-    public string ReturnTextForSupplierFilter(int i)
-    {
-      string text = ActionsHelper.ReturnText(_bySupplierGroupHeader, index: i);
-      return text;
-    }
-
-    public string ReturnTextForItemTypeFilter(int i)
-    {
-      string text = ActionsHelper.ReturnText(_byItemTypeGroupHeader, index: i);
-      return text;
-    }
-
-    public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
-
-    public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
-
-    public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
-
-    public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
-
-    public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
-
-    public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
-
-    public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
-
-    public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
-
-    public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
-
-    public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
-
-    public bool IsColumnGroupingVisible() => ActionsHelper.IsElementVisible(_byColumnGrouping);
-
-    public bool IsColumnPickerContainerVisible() => ActionsHelper.IsElementVisible(_byColumnPickerContainer);
-
     public string ReturnTextForItemDescription(int index)
     {
       try
@@ -231,11 +212,23 @@ namespace hcui_e2e.Pages.Summary
 
     public string ReturnTextForItemType(int index) => ActionsHelper.ReturnText(_byItemType, index: index);
 
+    public string ReturnTextForItemTypeFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byItemTypeGroupHeader, index: i);
+      return text;
+    }
+
     public string ReturnTextForLabor(int index) => ActionsHelper.ReturnText(_byLabor, index: index);
 
     public string ReturnTextForLaborQuantity(int index) => ActionsHelper.ReturnText(_byLaborQuantity, index: index);
 
     public string ReturnTextForManufacturer(int index) => ActionsHelper.ReturnText(_byManufacturer, index: index);
+
+    public string ReturnTextForManufacturerFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byManufacturerGroupHeader, index: i).Trim();
+      return text;
+    }
 
     public string ReturnTextForNetPrice(int index) => ActionsHelper.ReturnText(_byNetPrice, index: index);
 
@@ -250,6 +243,12 @@ namespace hcui_e2e.Pages.Summary
     public string ReturnTextForSummaryNotificationText() => ActionsHelper.ReturnText(_bySummaryNotificationText);
 
     public string ReturnTextForSupplier(int index) => ActionsHelper.ReturnText(_bySupplier, index: index);
+
+    public string ReturnTextForSupplierFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_bySupplierGroupHeader, index: i);
+      return text;
+    }
 
     public string ReturnTextForTotalLabor(int index) => ActionsHelper.ReturnText(_byLaborTotal, index: index);
 
@@ -269,23 +268,33 @@ namespace hcui_e2e.Pages.Summary
 
     public string ReturnTextForUnitPrice(int index) => ActionsHelper.ReturnText(_byUnitPrice, index: index);
 
+    public string ReturnTextForWBSFilter(int i)
+    {
+      string text = ActionsHelper.ReturnText(_byWBSGroupHeader, index: i);
+      return text;
+    }
+
     public string ReturnTotalLaborInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 1);
 
     public string ReturnTotalPriceInFooter() => ActionsHelper.ReturnText(_byFooterData, index: 0);
 
     public void SelectDrawingFromGroupItemSelectorDropdown(string drawing) => ActionsHelper.ClickOnEqualText(_byGroupItemSelector, drawing);
 
-    public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
+    public void SubmitSendQuote() => ActionsHelper.Click(_byConfirmSendQuoteButton);
+
+    public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
 
     public void WaitForMissingLaborViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingLaborViewButton);
 
     public void WaitForMissingPriceViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingPriceViewButton);
 
+    public void WaitForShowOnlyRowsWithNotificationToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byShowOnlyRowsWithNotification);
+
+    public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
+
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
-
-    public void WaitForShowOnlyRowsWithNotificationToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byShowOnlyRowsWithNotification);
 
     #endregion Methods
   }
