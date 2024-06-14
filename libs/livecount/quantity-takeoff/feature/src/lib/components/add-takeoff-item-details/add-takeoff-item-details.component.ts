@@ -9,7 +9,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
-import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
@@ -24,8 +24,9 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
   @Input() isAddTakeoffElement: boolean;
-  @Input() elementItemType: string;
-  @Input() elementDescription: string;
+  @Input('selectedTakeoffItem') set setDetails(takeoffItem: QuantityTakeoffItem) {
+    this.setTakeoffElementDetails(takeoffItem);
+  }
 
   descriptionChanged = new EventEmitter<string>();
   itemTypeChanged = new EventEmitter<string>();
@@ -62,11 +63,10 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       }),
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
-    // Clear previous item details
-    this.quantityTakeoffItemDetailsFacade.clearItemDetails();
 
-    if (this.isAddTakeoffElement) {
-      this.setItemDetails();
+    if (!this.isAddTakeoffElement) {
+      // Clear previous item details
+      this.quantityTakeoffItemDetailsFacade.clearItemDetails();
     }
 
     this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
@@ -97,8 +97,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     return this.itemDetailsForm.get('itemType') || null;
   }
 
-  onDescriptionChange(event) {
-    let description = event.target.value;
+  onDescriptionChange(description: string) {
     this.quantityTakeoffItemDetailsFacade.descriptionUpdated(description);
     this.descriptionChanged.emit(description);
   }
@@ -113,23 +112,35 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     return isWhitespace ? { whitespace: true } : null;
   }
 
-  setItemDetails() {
-    if (this.elementItemType && this.elementDescription) {
-      let itemType = this.itemTypes.find((type) => type.id === this.elementItemType).id;
-      this.itemDetailsForm.controls.itemType.setValue(itemType);
-      this.onItemTypeChange(itemType);
-      this.itemDetailsForm.controls.description.setValue(this.elementDescription);
-      this.disableItemType();
+  setTakeoffElementDetails(takeoffItem: QuantityTakeoffItem) {
+    if (this.isAddTakeoffElement && takeoffItem) {
+      this.setDescription(takeoffItem);
+      this.setItemType(takeoffItem);
+      this.quantityTakeoffItemDetailsFacade.updateParentId(takeoffItem.id);
     }
   }
 
-  disableItemType(){
+  setDescription(takeoffItem: QuantityTakeoffItem) {
+    let count = +takeoffItem?.count?.value + 1 || 1;
+    let description = takeoffItem.itemDescription + ' (' + count + ')';
+    this.itemDetailsForm.controls.description.setValue(description);
+    this.onDescriptionChange(description);
+  }
+
+  setItemType(takeoffItem: QuantityTakeoffItem) {
+    let itemType = this.itemTypes.find((type) => type.id === takeoffItem.itemType).id;
+    this.itemDetailsForm.controls.itemType.setValue(itemType);
+    this.onItemTypeChange(itemType);
+    this.disableItemType();
+  }
+
+  disableItemType() {
     if (this.itemDetailsForm.controls.itemType.enabled) {
       this.itemDetailsForm.controls.itemType.disable();
     }
   }
 
-  enableItemType(){
+  enableItemType() {
     if (this.itemDetailsForm.controls.itemType.disabled) {
       this.itemDetailsForm.controls.itemType.enable();
     }
