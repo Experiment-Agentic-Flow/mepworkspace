@@ -593,7 +593,7 @@
   },
   // Summary Group by WBS - No WBS
   {
-    "WorkBreakdown": "",
+    "Area": "",
     "TotalPrice": "133.80",
     "TotalLabor": "74.100",
     "TotalPriceInFooter": "$647.80",
@@ -601,7 +601,7 @@
   },
   // Summary Group by WBS - Value as WBS
   {
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "TotalPrice": "444.00",
     "TotalLabor": "999.900",
     "TotalPriceInFooter": "$647.80",
@@ -609,7 +609,7 @@
   },
   // Summary Group by WBS - Value as WBS2
   {
-    "WorkBreakdown": "WBS2",
+    "Area": "Area 2",
     "TotalPrice": "70.00",
     "TotalLabor": "59.980",
     "TotalPriceInFooter": "$647.80",
