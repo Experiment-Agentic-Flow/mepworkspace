@@ -16,7 +16,7 @@
     <div>
       <button
         id="manualAlignButton"
-        *ngIf="!isInManualAlignMode"
+        *ngIf="!isInManualAlignMode && !isInRealignMode"
         class="theme-button-secondary manual-align-button"
         (click)="beginManualAlignment()"
         [disabled]="!isAutoAlignComplete$ | async"
@@ -61,6 +61,14 @@
       (click)="onCopyAllAnnotations()"
     >
       {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
+    </button>
+
+    <button
+      *ngIf="!isInManualAlignMode && isInRealignMode"
+      id="realignDrawingsButton"
+      [ngClass]="'theme-button-primary'"
+    >
+      {{ t('finishRealignButton') }}
     </button>
   </div>
 </div>

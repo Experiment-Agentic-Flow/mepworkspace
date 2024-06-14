@@ -62,6 +62,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   isDrawingCompareMode = false;
+  isInRealignMode = false;
   isScaleSet = false;
   selectedEstimateId = null;
 
@@ -631,15 +632,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasManager.setTakeoffTool(takeoffTool, estimateLineItemId);
   }
 
-  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
+  onActivateDrawingCompareMode(event: {config: DrawingCompareConfig, realignMode: boolean}): void {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = config;
+    this.drawingCompareConfig = event.config;
     this.navigationFacade.setIsSidebarShown(false);
+    if (event.realignMode) {
+      this.isInRealignMode = true;
+    }
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
+    this.isInRealignMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
 

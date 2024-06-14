@@ -105,7 +105,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Input() isCanvasToolbarDisabled: boolean = false; // TODO: not used atm, should be turned into an observable to be combined for graphicalTakeoffToolsDisabled$
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>();
+  @Output() activateDrawingCompareMode: EventEmitter<{config: DrawingCompareConfig, realignMode: boolean}> = new EventEmitter<any>();
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasAnnotationsDeleted: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasCallback = new EventEmitter<{ name: CANVAS_CALLBACK_NAME; data?: any }>();
@@ -1575,7 +1575,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
       };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+      this.activateDrawingCompareMode.emit({config: drawingCompareConfig, realignMode: false});
+    }
+  }
+
+  realignDrawings(overlay: DrawingOverlay) {
+    const initialDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+    if (initialDrawing && revisedDrawing) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: initialDrawing,
+        revisedDrawing: revisedDrawing,
+      };
+      this.activateDrawingCompareMode.emit({config: drawingCompareConfig, realignMode: true});
     }
   }
 

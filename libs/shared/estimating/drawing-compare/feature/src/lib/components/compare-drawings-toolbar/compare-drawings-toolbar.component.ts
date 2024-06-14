@@ -15,6 +15,7 @@ export class CompareDrawingsToolbarComponent {
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
+  @Input() isInRealignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
@@ -25,7 +26,7 @@ export class CompareDrawingsToolbarComponent {
   @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
-  
+
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private licenseFacade: LicenseFacade // this will go away very soon, since TruEst_LC_DrawingVersioning Feature Flag will go away very soon
@@ -37,11 +38,11 @@ export class CompareDrawingsToolbarComponent {
 
 
   get showCopyAllAnnotationsButton() {
-    return ! this.isInManualAlignMode && this.canCopyAllAnnotations
+    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations
   }
 
   get showSaveOverlayButton() {
-    return ! this.isInManualAlignMode
+    return !this.isInManualAlignMode && !this.isInRealignMode;
   }
 
   get saveOverlayButtonIsPrimary() {

@@ -25,12 +25,13 @@ import { ToolsProvider } from '../../services/tools.provider';
 })
 export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
-  
+
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
-  
+
   @Input() drawingCompareConfig: DrawingCompareConfig;
-  
+  @Input() isInRealignMode: boolean;
+
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -39,7 +40,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
-  
+
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
@@ -49,7 +50,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   featureDrawingVersioningEnabled = false;
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
-  
+
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -83,11 +84,20 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.snackbarService.hideAllSnackbars();
 
-    this.automaticallyAlignDrawings();
+    if (this.isInRealignMode) {
+      this.isInManualAlignMode = true;
+      let realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)
+      .then(() => {
+        this.onActivateManualAlignMode();
+      });
+    } else {
+      this.automaticallyAlignDrawings();
+    }
 
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(
-        takeUntil(this.unsubscribe$), 
+        takeUntil(this.unsubscribe$),
         skip(1),
         withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
       )
@@ -164,11 +174,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   // If no versions feature flag, append _OLD to original drawing name.
-  // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from 
+  // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from
   // saveOverlayAndCopyAnnotations and all subsequent calls dowwn the line to the DrawingService call.
   getOldOriginalDrawingNewName(originalDrawingName: string): string {
-    return this.featureDrawingVersioningEnabled ? 
-        '' : 
+    return this.featureDrawingVersioningEnabled ?
+        '' :
         `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
   }
 
