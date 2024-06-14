@@ -587,7 +587,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.showTypicals.emit(selectedRowsData);
 
     // Navigating to the named outlet
-    this.router.navigate([{ outlets: { typicals: 'typical' } }], { relativeTo: this.route, state: { isPopUpVisible: true }});
+    this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 
   onEditorPreparing(e) {
