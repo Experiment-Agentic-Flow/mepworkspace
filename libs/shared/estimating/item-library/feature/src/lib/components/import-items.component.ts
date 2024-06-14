@@ -26,7 +26,7 @@ export class ImportItemsComponent {
     this.invalidFileFormat = event.value[0].type !== "application/json";
     if (this.invalidFileFormat) return;
 
-    this.importItemFacade.uploadFile(event.value[0]);
+    this.importItemFacade.startImport(event.value[0]);
   }
 
   cancelImport() {
