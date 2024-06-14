@@ -13,6 +13,9 @@ export const updateDbOptionsFailure = createAction('[Update Db Options] Failure'
 export const applyDbChanges = createAction('[Apply Db Changes]', props<{projectId: string, dbId: string, distributionBoard: ViewDistributionBoard}>());
 export const applyDbChangesSuccess = createAction('[Apply Db Changes] Success', props<{applyResponse: ApplyResponse}>());
 export const applyDbChangesFailure = createAction('[Apply Db Changes] Failure', props<{error: any}>());
+export const emitDbTriggeredEvents = createAction('[Emit DB Triggered Events]', props<{eventIds: string[]}>());
+export const emitDbTriggeredEventsSuccess = createAction('[Emit DB Triggered Events] Success');
+export const emitDbTriggeredEventsFailure = createAction('[Emit DB Triggered Events] Failure');
 
 export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>());
 export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());

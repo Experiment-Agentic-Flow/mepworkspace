@@ -8,3 +8,4 @@ export * from './lib/models/drawings-selection';
 export * from './lib/models/legend-model';
 export * from './lib/models/status-type';
 export * from './lib/models/upload-request';
+export * from './lib/models/linked-drawing-item';
