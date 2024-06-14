@@ -12,8 +12,7 @@
     id="addTakeoffItem"
     [title]="isTakeoffElementButtonClick ? t('addTakeoffElement.addTakeoffElement') : t('addTakeoff')"
     [isAddTakeoffElement]="isTakeoffElementButtonClick"
-    [description]="elementDescription"
-    [itemType]="selectedRow?.itemType"
+    [selectedTakeoffItem]="selectedRow"
     (takeoffPanelClosed)="onTakeoffPanelClose()"
     (takeoffCommitted)="onTakeoffPanelAddTakeoff()"
   >

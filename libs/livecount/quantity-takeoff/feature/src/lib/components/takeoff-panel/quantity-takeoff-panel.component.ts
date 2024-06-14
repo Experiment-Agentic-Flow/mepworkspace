@@ -5,7 +5,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffPanelFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil, withLatestFrom, filter } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -22,8 +22,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
   @Input() isAddTakeoffElement = false;
-  @Input() description: string;
-  @Input() itemType: string;
+  @Input() selectedTakeoffItem: QuantityTakeoffItem;
 
   @Output() takeoffCommitted = new EventEmitter<void>();
   @Output() takeoffPanelClosed = new EventEmitter<void>();

@@ -16,3 +16,8 @@ export const updateQuantityTakeoffItemFileIds = createAction(
   '[Quantity Takeoff Item] File Ids Update',
   props<{ referenceId: string; instanceId: string }>()
 );
+
+export const updateParentId = createAction(
+  '[Quantity Takeoff Item] update Parent Id',
+  props<{ parentId: string; }>()
+);
