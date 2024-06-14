@@ -26,10 +26,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
     #region Data
 
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private CanvasToasterMessages downloadMeasurementSummary = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[7];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
@@ -65,12 +62,13 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [When(@"the estimator downloads the measurement summary with linked length annotation")]
     public void WhenTheEstimatorDownloadsTheMeasurementSummaryWithLinkedLengthAnnotation()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 200)
       };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
