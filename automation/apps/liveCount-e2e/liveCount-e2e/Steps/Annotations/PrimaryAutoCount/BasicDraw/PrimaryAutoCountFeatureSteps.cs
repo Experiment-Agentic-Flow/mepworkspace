@@ -128,9 +128,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator filters results confidence and validates drawn results")]
     public void ThenTheEstimatorFiltersResultsConfidenceAndValidatesDrawnResults()
     {
-      int[] xyCoords = { 535, 501 };
+      PointCoords[] xyPointCoords = { new(535, 501) };
+
       DrawPrimaryAutoCountResultsAtConfidence(0, 119);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -148,9 +149,10 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     [Then(@"the estimator validates the count of drawn results")]
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
-      int[] xyCoords = { 535, 501 };
+      PointCoords[] xyPointCoords = { new(535, 501) };
+
       DrawPrimaryAutoCountResults(0);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -225,8 +227,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       _expectedAutoCountData = _updatedSearchArea;
 
-      int[] searchArea1 = { 510, 459, 558, 543 };
-      int[] searchArea2 = { 565, 560, 595, 590 };
+      RectangleCoords searchArea1 = new(510, 459, 558, 543);
+      RectangleCoords searchArea2 = new(565, 560, 595, 590);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _graphicalTakeoffAutoCountHelper.LaunchPrimaryAutoCountSearch();
@@ -258,11 +260,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private void CreateWorkspaceForAutoCountSearch(string annotationType)
     {
       int[] xyCoordsRect = { -425, 45, 180, 300 };
-      int[] xyCoordsPoly = {
-        -425, 45,
-        180, 45,
-        180, 300,
-        -425, 300 };
+      int[] xyCoordsPoly = { -425, 45, 180, 45, 180, 300, -425, 300 };
 
       _expectedAutoCountData = _returnedCountWorkspace;
       _expectedDrawnCount = _drawnCountWorkspace;
@@ -312,11 +310,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       int intervalSliderValue = 0
       )
     {
-      int[] primarySearchxyCoords = { 510, 459, 558, 543 };
+      RectangleCoords xyRecCoords = new(510, 459, 558, 543);
 
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
         (
-        primarySearchxyCoords,
+        xyRecCoords,
         searchNameAutoCount,
         confidenceSliderValue,
         rotationOption,

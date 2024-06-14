@@ -9,6 +9,7 @@ using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using TechTalk.SpecFlow;
 
@@ -90,7 +91,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _expectedLinkState = common[14];
       _threeSegmentImperial = data[3];
       _threeSegmentMetric = data[5];
-  }
+    }
 
     #endregion Constructor
 
@@ -171,12 +172,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     }
     private void DrawUnlinked3SegmentLengthAnnotationDefaultStyleLayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(200, 85),
+        new(250, 85),
       };
+
       _expected3SegmentLengthData = _threeSegmentImperial;
       _expectedStyleData = _defaultStyleData;
 
@@ -186,7 +188,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
         _expectedStyleData = _defaultStyleData;
       }
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      DrawUnlinkedLengthAnnotation(xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     private void DrawUnlinkedLengthAnnotation(int[] xyCoords)
@@ -195,7 +198,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-  private void UnlinkedLength3SegmentPropertiesValidation()
+    private void UnlinkedLength3SegmentPropertiesValidation()
     {
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);

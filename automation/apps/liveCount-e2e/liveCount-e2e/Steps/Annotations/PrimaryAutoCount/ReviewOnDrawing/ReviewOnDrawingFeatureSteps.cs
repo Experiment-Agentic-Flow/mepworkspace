@@ -127,15 +127,12 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
 
     private void CreatePrimaryAutoCountSearchReviewOnDrawing()
     {
-      int[] xyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
-      };
+      RectangleCoords xyRecCoords = new(513, 462, 555, 543);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
         (
-        xyCoords,
+        xyRecCoords,
         "A1 90° Rotation 70%",
         sliderConfidence.seventyPercent,
         "90° Rotations"

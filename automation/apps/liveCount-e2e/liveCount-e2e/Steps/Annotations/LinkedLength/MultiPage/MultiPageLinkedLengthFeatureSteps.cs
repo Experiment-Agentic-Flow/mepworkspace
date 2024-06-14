@@ -290,9 +290,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [When(@"the estimator draws a multi page linked length annotation across two different drawings on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAMultiPageLinkedLengthAnnotationAcrossTwoDifferentDrawingsOnCustomLayerWithCustomStyle()
     {
-      int[] xyCoordsDrawing1 = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords1 = {
+        new(85, 85),
+        new(200, 85)
       };
 
       int[] xyCoordsDrawing2 = {
@@ -303,7 +303,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _waitHelper.PowerNap("medium");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsDrawing1);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
@@ -314,9 +314,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
     [When(@"the estimator draws a multi page linked length annotation across two different drawings on default layer with default style")]
     public void WhenTheEstimatorDrawsAMultiPageLinkedLengthAnnotationAcrossTwoDifferentDrawingsOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoordsDrawing1 = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+
+      PointCoords[] xyPointCoords1 = {
+        new(85, 85),
+        new(200, 85)
       };
 
       int[] xyCoordsDrawing2 = {
@@ -326,7 +327,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.MultiPage
       };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoordsDrawing1);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
