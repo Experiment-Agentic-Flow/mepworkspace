@@ -1,14 +1,14 @@
 [
   //Create a WBS Tag
   {
-    "WorkBreakdown": "Tag"
+    "Area": "Area Tag"
   },
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
     "MeasureType": "Count Based",
     "Quantity": "100.00",
-    "WorkBreakdown": "",
+    "Area": "",
     "SizeOne": "1/4",
     "SizeTwo": "2/3",
     "SizeThree": "",

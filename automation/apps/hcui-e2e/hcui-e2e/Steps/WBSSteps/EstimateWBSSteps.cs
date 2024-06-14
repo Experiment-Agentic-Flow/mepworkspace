@@ -51,7 +51,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _countBasedCustomItem.WorkBreakdown = _commonHelper.GenerateRandomValue();
+      _countBasedCustomItem.Area = _commonHelper.GenerateRandomValue();
       takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
     }
     [When(@"the estimator navigates to estimate level wbs")]
@@ -62,14 +62,14 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator adds new estimate level wbs tag")]
     public void WhenTheEstimatorAddsNewEstimateLevelWbsTag()
     {
-      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.Area);
     }
     [Then(@"estimate level wbs tag should be added in the grid")]
     public void ThenEstimateLevelWbsTagShouldBeAddedInTheGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.True(value);
-      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
       _projectHelper.DeleteAllProjects();
     }
     [Given(@"the estimator navigates to estimate level wbs and adds new tag")]
@@ -81,13 +81,13 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator deletes estimate level wbs tag")]
     public void WhenTheEstimatorDeletesEstimateLevelWbsTag()
     {
-      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
     }
 
     [Then(@"estimate level wbs tag should be deleted from the grid")]
     public void ThenEstimateLevelWbsTagShouldBeDeletedFromTheGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.False(value);
       _projectHelper.DeleteAllProjects();
     }
