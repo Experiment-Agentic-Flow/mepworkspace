@@ -298,23 +298,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onSaveOverlay() {
-    let existingOverlayName = undefined;
-    this.stateService.drawingOverlays$.subscribe((overlays) => {
-      const existingOverlay = overlays.find(overlay => 
-        overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
-        overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
-      )
-      if (existingOverlay) {
-        existingOverlayName = existingOverlay.name;
-      }
-    })
-
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
+      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),    
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
-      input: existingOverlayName ? existingOverlayName : this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
+      input: this.drawingCompareConfig.originalDrawing.name + ' vs. ' + this.drawingCompareConfig.revisedDrawing.name,
       existingOverlays$: this.stateService.drawingOverlays$,
     };
   }
