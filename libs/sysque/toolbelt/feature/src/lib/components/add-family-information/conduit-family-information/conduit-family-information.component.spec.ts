@@ -309,10 +309,6 @@ describe('ConduitFamilyInformationComponent', () => {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
-
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -326,9 +322,6 @@ describe('ConduitFamilyInformationComponent', () => {
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
 
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -342,9 +335,6 @@ describe('ConduitFamilyInformationComponent', () => {
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
     });
 
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -369,11 +359,6 @@ describe('ConduitFamilyInformationComponent', () => {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
