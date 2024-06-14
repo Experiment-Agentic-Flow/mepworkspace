@@ -593,12 +593,19 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   private validateEstimateNameAndSetError() {
     //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
+    const estimateNameControl = this.estimateForm?.controls.estimateName;
     const invalid =
       this.isProjectRequired &&
-      !!this.selectedProject.isCreateNewProjectOption &&
-      !isValidName(this.getControlValue('estimateName'));
-
-    const errors = this.estimateForm.controls['estimateName'].errors || {};
-    this.estimateForm.controls['estimateName'].setErrors({ ...errors, invalidCharactersInName: invalid });
+      !!this.selectedProject?.isCreateNewProjectOption &&
+      !isValidName(estimateNameControl.value);
+    if (invalid) {
+      estimateNameControl.setErrors({ invalidCharactersInName: invalid });
+    }
+    //when name is valid against invalid characters, remove 'invalidCharactersInName' error
+    //whitespace validator is executed before this method is called from 'onSelectionChanged' so if name has whitespace error, it should not be removed;
+    //because we currently show only one error message, only set errors to null when invalidCharactersInName previously existed
+    else if (estimateNameControl.errors?.invalidCharactersInName) {
+      estimateNameControl.setErrors(null);
+    }
   }
 }

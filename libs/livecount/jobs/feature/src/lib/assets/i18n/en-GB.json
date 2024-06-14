@@ -91,7 +91,8 @@
     "deleteEstimateError": "Failed to delete job",
     "save": "Save",
     "create": "Create",
-    "industry": "Industry"
+    "industry": "Industry",
+    "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
   },
   "industry": {
     "mechanical": "Mechanical",
