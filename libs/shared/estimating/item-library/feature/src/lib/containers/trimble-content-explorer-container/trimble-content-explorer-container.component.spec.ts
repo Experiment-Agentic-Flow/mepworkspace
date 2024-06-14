@@ -1,12 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container.component';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
-import { MockModule, MockService } from 'ng-mocks';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { CommonModule } from '@angular/common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
+import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container.component';
 
 describe('TrimbleContentExplorerContainerComponent', () => {
   let component: TrimbleContentExplorerContainerComponent;
@@ -14,10 +13,10 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   let stateService: StateService;
 
   beforeEach(async () => {
-    stateService = MockService(StateService, {
-      contentProviders$: of(<ContentProvider[]>[
-        { providerKey: 'topaz' } as ContentProvider,
-      ])
+    stateService = stateService = MockService(StateService, {
+      featureMigrateLegacyItems$: of(false),
+      featureTopazUserPricing$: of(false),
+      searchProviderConfigs$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -59,11 +58,11 @@ describe('TrimbleContentExplorerContainerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the content provider', () => {
-      const contentProvider = <ContentProvider[]>[
+    it('should set the content provider config', () => {
+      const contentConfig = <ContentSearchProviderConfig[]>[
         {
           providerKey: 'TopazComponent',
-          contentSearchConfig: { providerName: 'Trade Service' } as ContentSearchProviderConfig,
+          providerName: 'Trade Service',
         },
       ];
       const expectedConfig = <ContentSearchProviderConfig[]>[
@@ -71,7 +70,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
           providerName: 'Trade Service'
         },
       ];
-      stateService.contentProviders$ = of(contentProvider);
+      stateService.searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 
@@ -79,20 +78,18 @@ describe('TrimbleContentExplorerContainerComponent', () => {
     });
 
     it('should override the result component', () => {
-      const contentProvider = <ContentProvider[]>[
+      const contentConfig = <ContentSearchProviderConfig[]>[
         {
           providerKey: 'TopazComponent',
-          contentSearchConfig: {
-            providerName: 'Trade Service',
-            components: {
-              resultsComponent: {
-                componentOverride: undefined,
-              },
-            }
-          } as ContentSearchProviderConfig,
+          providerName: 'Trade Service',
+          components: {
+            resultsComponent: {
+              componentOverride: undefined,
+            },
+          }
         },
       ];
-      stateService.contentProviders$ = of(contentProvider);
+      stateService.searchProviderConfigs$ = of(contentConfig);
 
       initComponent();
 

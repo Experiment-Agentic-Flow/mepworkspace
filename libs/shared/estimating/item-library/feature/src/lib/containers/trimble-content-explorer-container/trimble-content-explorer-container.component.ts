@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { StateService } from '../../application-services/state.service';
-import { take } from 'rxjs';
+import { Observable, Subject, take, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
 
 @Component({
@@ -12,8 +12,9 @@ import { TrimbleContentExplorerGridComponent } from '../../components/trimble-co
   templateUrl: './trimble-content-explorer-container.component.html',
   styleUrl: './trimble-content-explorer-container.component.scss',
 })
-export class TrimbleContentExplorerContainerComponent {
+export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
+  unsubscribe$ = new Subject<void>();
 
   constructor(
     private stateService: StateService,
@@ -23,9 +24,13 @@ export class TrimbleContentExplorerContainerComponent {
   }
 
   ngOnInit() {
-    this.stateService.contentProviders$.pipe(take(1)).subscribe((contentProviders) => {
-      this.contentSearchOptions.providers = contentProviders.map((p) => p.contentSearchConfig);
+    this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providerConfig) => {
+      this.contentSearchOptions.providers = providerConfig;
       this.contentSearchOptions.providers[0].components.resultsComponent.componentOverride = TrimbleContentExplorerGridComponent;
     });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
