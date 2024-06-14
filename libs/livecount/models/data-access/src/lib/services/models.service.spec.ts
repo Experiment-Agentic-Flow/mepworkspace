@@ -76,7 +76,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
         groupProperties: ['Class,Tekla Common'],
       };
@@ -172,7 +172,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
         modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
         groupProperties: ['Class,Tekla Common'],
       };
