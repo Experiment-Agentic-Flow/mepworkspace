@@ -106,12 +106,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actions.Perform();
     }
 
-    public void MoveMouseToXYCoordsFromTopLeftClick(PointCoords[] xyPointCoords)
+    public void MoveMouseToXYCoordsFromTopLeftClick(PointCoords[] points)
     {
       _actions.Reset();
-      foreach (PointCoords pointCoord in xyPointCoords)
+      foreach (PointCoords point in points)
       {
-        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), pointCoord.X, pointCoord.Y).Click().Build();
+        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).Click().Build();
       }
 
       _actions.Perform();

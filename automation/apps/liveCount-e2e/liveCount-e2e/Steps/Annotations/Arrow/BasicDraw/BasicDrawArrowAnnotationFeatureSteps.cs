@@ -120,7 +120,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawArrowAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator selects the arrow annotation")]

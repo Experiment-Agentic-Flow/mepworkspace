@@ -160,7 +160,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
     private void MergeUnlinkedManualCountAnnotation(int xCoord, int yCoord, int[] xyCoords)
     {
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "merge");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
