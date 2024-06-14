@@ -81,11 +81,10 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.globalFinalMarkupsAndTotal'),
       },
       projectSubTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(projectSubTotal, 'decimal', undefined, {
-          minimumFractionDigits: 2 
-        }),
+        cellValue: projectSubTotal,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        numFmt: '#,##0.00',
       },
       totalLabourHours: {
         cellValue: this.translocoLocaleService.localizeNumber(totalDirectLaborHours, 'decimal', undefined, {
@@ -93,6 +92,7 @@ export class EstimateDetailsAndTotalsSection {
           maximumFractionDigits: 3,
         }),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours'),
+        numFmt: '#,##0.000'
       },
       projectTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -104,6 +104,7 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        numFmt: '#,##0.00'
       },
     } as FinalPricingSheetTemplate;
     return data;
