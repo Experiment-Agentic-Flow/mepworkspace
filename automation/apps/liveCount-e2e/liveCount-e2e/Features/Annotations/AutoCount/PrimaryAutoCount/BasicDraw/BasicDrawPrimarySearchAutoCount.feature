@@ -38,4 +38,17 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   When the estimator creates a primary Auto Count with original rotation in a polygon workspace
   Then the estimator validates the returned primary search result count
   And the estimator filters results confidence and validates drawn results
+
+  @CreateDrawPrimaryAutoCount @EditSearch
+  Scenario: Re-Run Existing Primary Search with new parameters
+  Given the estimator for LcSelenium has logged in
+  When the estimator re-runs the existing primary search with original rotation with new parameters
+  Then the estimator validates the returned primary search result count
+
+   @CreateDrawPrimaryAutoCount @EditSearch
+  Scenario: Redefine Search Area for primary search
+  Given the estimator for LcSelenium has logged in
+  When the estimator redefines the search area for primary auto count with ninety degree rotation
+  Then the estimator validates the returned primary search result count
+
   

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -20,15 +19,12 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const estimateFacade = MockService(EstimatesFacade, {
       selectedEstimate$: new BehaviorSubject({ industry: DiscriminatorIndustry.Electrical } as any),
     });
-    const itemLibrarySearchConfigFactoryOld = MockService(ItemLibrarySearchConfigFactoryOld, {
-      getSearchConfig: () => of(libraryConfig),
-    });
+
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
     });
     const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-      featureItemLibraryNew$: new BehaviorSubject(false),
     });
 
     TestBed.configureTestingModule({
@@ -36,7 +32,6 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         LibraryTakeoffSearchConfigFactory,
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
-        { provide: ItemLibrarySearchConfigFactoryOld, useFactory: () => itemLibrarySearchConfigFactoryOld },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],

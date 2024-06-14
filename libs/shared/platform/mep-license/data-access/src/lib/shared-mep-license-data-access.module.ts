@@ -9,6 +9,8 @@ import { LicenseEffects } from './+state/license/license.effects';
 import { LicenseFacade } from './+state/license/license.facade';
 import * as fromLicense from './+state/license/license.reducer';
 import { MepLicenseConfig } from './config/mep-license.config';
+import { LicenseApiService } from './api-services/license-api.service';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @NgModule({
   imports: [
@@ -24,7 +26,10 @@ export class SharedMepLicenseDataAccessModule {
   static forRoot(config: MepLicenseConfig): ModuleWithProviders<SharedMepLicenseDataAccessModule> {
     return {
       ngModule: SharedMepLicenseDataAccessModule,
-      providers: [{ provide: MepLicenseConfig, useValue: config }],
+      providers: [
+        { provide: MepLicenseConfig, useValue: config },
+        { provide: LicenseApi, useExisting: LicenseApiService }
+      ],
     };
   }
 }

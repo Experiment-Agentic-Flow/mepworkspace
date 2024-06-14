@@ -7,7 +7,8 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root',
 })
 export class DrawingCanvasSnackbarService {
-  linkedViewNextConfig: SnackbarConfig = null;
+  linkedViewFirstConfig: SnackbarConfig = null;
+  linkedViewSecondConfig: SnackbarConfig = null;
   annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
@@ -20,17 +21,30 @@ export class DrawingCanvasSnackbarService {
 
   constructor(private translocoService: TranslocoService) {}
 
-  toggleLinkedViewNext(isShown) {
+  toggleLinkedViewFirst(isShown: boolean) {
     if (isShown) {
-      this.linkedViewNextConfig = {
-        id: SnackbarNames.LinkedViewNextStep,
-        content: this.translocoService.translate('linkedView.nextStepToast.content'),
+      this.linkedViewFirstConfig = {
+        id: SnackbarNames.LinkedViewFirstStep,
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'),
         type: 'snack-info',
-        okBtnText: this.translocoService.translate('linkedView.nextStepToast.nextButton'),
-        cancelBtnText: this.translocoService.translate('linkedView.nextStepToast.cancelButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'),
       };
     } else {
-      this.linkedViewNextConfig = null;
+      this.linkedViewFirstConfig = null;
+    }
+  }
+
+  toggleLinkedViewSecond(isShown: boolean) {
+    if (isShown) {
+      this.linkedViewSecondConfig = {
+        id: SnackbarNames.LinkedViewSecondStep,
+        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'),
+        type: 'snack-info',
+        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton'),
+        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton'),
+      };
+    } else {
+      this.linkedViewSecondConfig = null;
     }
   }
 
@@ -140,7 +154,8 @@ export class DrawingCanvasSnackbarService {
   }
 
   hideAllSnackbars() {
-    this.toggleLinkedViewNext(false);
+    this.toggleLinkedViewFirst(false);
+    this.toggleLinkedViewSecond(false);
     this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
