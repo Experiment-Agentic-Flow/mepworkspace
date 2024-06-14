@@ -71,7 +71,6 @@ namespace hcui_e2e.Steps.WBSSteps
       Assert.True(value);
       _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
       _projectHelper.DeleteAllProjects();
-      _estimateWbsHelper.DeleteAllWbsTags();
     }
     [Given(@"the estimator navigates to estimate level wbs and adds new tag")]
     public void GivenTheEstimatorNavigatesToEstimateLevelWbsAndAddsNewTag()
@@ -91,7 +90,6 @@ namespace hcui_e2e.Steps.WBSSteps
       bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.False(value);
       _projectHelper.DeleteAllProjects();
-      _estimateWbsHelper.DeleteAllWbsTags();
     }
     [When(@"the estimator takeoff an item with estimate level wbs")]
     public void WhenTheEstimatorTakeoffAnItemWithEstimateLevelWbs()
@@ -113,7 +111,6 @@ namespace hcui_e2e.Steps.WBSSteps
       _wbsPage.ClickCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
-      _estimateWbsHelper.DeleteAllWbsTags();
     }
   }
 }

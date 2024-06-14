@@ -25,9 +25,12 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     public void AddWBSTag(string tagName)
     {
       _wbsPage.ClickCategory();
-      _wbsPage.ClickCreateTagButton();
-      _wbsPage.EnterTagName(tagName);
-      _waitHelper.PowerNap("large");
+      if (!_wbsPage.IsWbsTagDisplayed(tagName))
+      {
+        _wbsPage.ClickCreateTagButton();
+        _wbsPage.EnterTagName(tagName);
+        _waitHelper.PowerNap("large");
+      }
     }
     public void DeleteWBSTag(string tagName)
     {

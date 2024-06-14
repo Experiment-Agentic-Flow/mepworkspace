@@ -37,6 +37,7 @@ namespace hcui_e2e.Pages.WBS
     public void ClickWbsNameInGrid(int index = 0) => ActionsHelper.Click(_byWbsTagName, index);
     public void WaitUntilCreateTagButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateTagButton);
     public void WaitUntilTagNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byWbsTagName);
+    public bool IsWbsTagDisplayed(string tagName) => ActionsHelper.IsElementDisplayed(By.CssSelector("div[title='" + tagName + "']"));
 
     #endregion methods
   }
