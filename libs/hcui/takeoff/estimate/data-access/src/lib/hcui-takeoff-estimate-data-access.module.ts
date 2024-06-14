@@ -5,7 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { EstimateTakeoffEffects } from './+state/estimate-takeoff.effects';
 import { ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer } from './+state/estimate-takeoff.reducer';
 import { EstimateTakeoffAssembliesEffects } from './+state/estimate-takeoff.assemblies.effects';
-import { EstimateTakeoffApiService } from './api-service/estimate-takeoff.service';
+import { EstimateTakeoffApiService } from './api-service/estimate-takeoff-api.service';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @NgModule({
