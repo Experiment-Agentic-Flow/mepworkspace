@@ -68,7 +68,7 @@ namespace hcui_e2e.Steps.WBSSteps
     {
       bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.True(value);
-      _estimateWbsHelper.DeleteAllWbsTags();
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
     }
     [Given(@"the estimator adds new tag")]
     public void GivenTheEstimatorAddsNewTag()
@@ -105,7 +105,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0,true, takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
-      _estimateWbsHelper.DeleteAllWbsTags();
+      _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
     }
     [Given(@"the estimator has created a company wbs,project and estimate")]
     public void GivenTheEstimatorHasCreatedACompanyWbsProjectAndEstimate()
