@@ -15,7 +15,6 @@ export class FeatureFlagsFacade {
 
   isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor ?? false));
-  featureNECALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_NECALabor ?? false));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense ?? false));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail ?? false));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS ?? false));
