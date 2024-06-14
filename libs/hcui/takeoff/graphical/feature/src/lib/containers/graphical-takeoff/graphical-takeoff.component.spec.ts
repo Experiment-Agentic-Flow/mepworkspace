@@ -50,10 +50,10 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -163,7 +163,7 @@ describe('GraphicalTakeoffComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     linkedViewService = MockService(LinkedViewService, {
-      linkingInProgress$: EMPTY,
+      linkingProgress$: EMPTY,
     });
     spyOnAllFunctions(linkedViewService);
 
@@ -671,8 +671,8 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
-
+      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
@@ -686,7 +686,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
 
       createComponent();
 
@@ -700,7 +700,7 @@ describe('GraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
         } as Drawing);
         stateService.selectedDrawing$ = selectedDrawingSubject;
-        linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+        linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
 
         createComponent();
         component.isScaleSet = true;
@@ -727,7 +727,7 @@ describe('GraphicalTakeoffComponent', () => {
         scaleId: 'scaleId',
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
-      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
+      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
 
       createComponent();
 
@@ -752,8 +752,8 @@ describe('GraphicalTakeoffComponent', () => {
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
-      linkedViewService.linkingInProgress$ = new BehaviorSubject(false);
-
+      linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      
       createComponent();
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
@@ -1870,11 +1870,11 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
     it('should close and disable bottom panel when LinkedView is in progress', () => {
-      const linkingInProgress$ = new BehaviorSubject(false);
-      linkedViewService.linkingInProgress$ = linkingInProgress$;
+      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+      linkedViewService.linkingProgress$ = linkingProgress$;
 
       createComponent();
-      linkingInProgress$.next(true);
+      linkingProgress$.next(LinkedViewStep.started);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {
@@ -1885,11 +1885,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should open and enable bottom panel when LinkedView is no longer progress', () => {
-      const linkingInProgress$ = new BehaviorSubject(true);
-      linkedViewService.linkingInProgress$ = linkingInProgress$;
+      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
+      linkedViewService.linkingProgress$ = linkingProgress$;
 
       createComponent();
-      linkingInProgress$.next(false);
+      linkingProgress$.next(LinkedViewStep.notStarted);
 
       const results = [];
       component.disableBottomPanel$.subscribe((result) => {

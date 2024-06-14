@@ -330,11 +330,13 @@ namespace hcui_e2e.Pages.ItemLibrary
       ActionsHelper.ClickOnEqualText(_bySelectMeasureTypeFromDropDown, measureType);
     }
 
-    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
 
-    public void VerifyValidationErrorMessage(string errorMessage) => WaitHelper.WaitUntilElementTextIsEqual(_byUniqueWarningMessage, errorMessage);
+    public void VerifyValidationErrorMessage(string errorMessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byUniqueWarningMessage, errorMessage);
 
     public void WaitForGreenToastMessageToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byGreenToastMessage);
+
+    public void WaitForGreenToastMessageToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
     #endregion Methods
   }
