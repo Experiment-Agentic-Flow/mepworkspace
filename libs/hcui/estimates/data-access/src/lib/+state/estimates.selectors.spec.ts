@@ -5,8 +5,7 @@ import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { hcuiEstimatesQuery } from './estimates.selectors';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('Hcui Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -24,30 +23,30 @@ describe('Hcui Estimates Selectors', () => {
     physicalDrawings: PhysicalDrawing[] = [],
     isModelBased: boolean = true
   ): HcuiEstimate =>
-    ({
-      id,
-      name: name || `name-${id}`,
-      isDeleted: isDeleted,
-      measurementSystem: measurementSystem,
-      projectId: projectId,
-      estimateid: estimateid,
-      estimatorName: estimatorName,
-      dueDate: dueDate,
-      createdDate: null,
-      laborUnits: LaborUnits.TrimbleLabor,
-      availableLaborUnits: [],
-      priceUpdateAvailable: null,
-      datePriceUpdateAvailable: null,
-      physicalDrawings: physicalDrawings,
-      currency: Currency.USD,
-      mcaaLaborChosen: false,
-      region: 'US',
-      industry: DiscriminatorIndustry.Mechanical,
-      status: DRAFT,
-      contentLanguage: 'en',
-      workBreakdownTreeList: workBreakdownTreeList,
-      isModelBased: isModelBased,
-    } as HcuiEstimate);
+  ({
+    id,
+    name: name || `name-${id}`,
+    isDeleted: isDeleted,
+    measurementSystem: measurementSystem,
+    projectId: projectId,
+    estimateid: estimateid,
+    estimatorName: estimatorName,
+    dueDate: dueDate,
+    createdDate: null,
+    laborUnits: LaborUnits.TrimbleLabor,
+    availableLaborUnits: [],
+    priceUpdateAvailable: null,
+    datePriceUpdateAvailable: null,
+    physicalDrawings: physicalDrawings,
+    currency: Currency.USD,
+    mcaaLaborChosen: false,
+    region: 'US',
+    industry: DiscriminatorIndustry.Mechanical,
+    status: DRAFT,
+    contentLanguage: 'en',
+    workBreakdownTreeList: workBreakdownTreeList,
+    isModelBased: isModelBased,
+  } as HcuiEstimate);
 
   let storeState;
 
@@ -121,26 +120,42 @@ describe('Hcui Estimates Selectors', () => {
     });
 
     describe('getWbsTreeList()', () => {
+      [
+        { treeName: 'Work Breakdown', assignedColor: "#363545" },
+        { treeName: 'WorkBreakdown2', assignedColor: "#009AD9" },
+        { treeName: 'WorkBreakdown3', assignedColor: "#FFBE00" },
+        { treeName: 'WorkBreakdown4', assignedColor: "#A45DC3" },
+      ].forEach((testCase) => {
+        it(`should assign the ${testCase.assignedColor} wbs category color for ${testCase.treeName} tree of the selected estimate`, () => {
+          storeState.estimates.selectedEstimate = {
+            id: 'PRODUCT-BBB',
+            workBreakdownTreeList: [
+              <WorkBreakdownTree>{
+                id: 'treeId',
+                name: testCase.treeName,
+              },
+            ],
+          } as HcuiEstimate;
+          storeState.estimates.loaded = true;
+          const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
+
+          expect(result).toEqual([
+            <WorkBreakdownTree>{
+              color: testCase.assignedColor,
+              id: 'treeId',
+              name: testCase.treeName
+            },
+          ]);
+        });
+      });
+
       it('should return the list of wbs tree, for each estimate', () => {
-        const wbsReferenceData = [
-          <WbsReferenceData>{
-            color: 'red',
-            forestId: 'forestId',
-            id: 'id',
-            industry: DiscriminatorIndustry.Electrical,
-            region: 'UK',
-            tier: Tier.Pro,
-            treeId: 'treeId',
-            treeName: 'WorkBreakdown',
-          },
-        ];
         storeState.estimates.selectedEstimate = {
           id: 'PRODUCT-BBB',
           workBreakdownTreeList: [
             <WorkBreakdownTree>{
-              color: wbsReferenceData[0].color,
-              id: wbsReferenceData[0].treeId,
-              name: wbsReferenceData[0].treeName,
+              id: 'treeId1',
+              name: 'Work Breakdown',
             },
           ],
         } as HcuiEstimate;
@@ -149,23 +164,23 @@ describe('Hcui Estimates Selectors', () => {
 
         expect(result).toEqual([
           <WorkBreakdownTree>{
-            color: 'red',
-            id: 'treeId',
-            name: 'WorkBreakdown',
+            color: '#363545',
+            id: 'treeId1',
+            name: 'Work Breakdown',
           },
         ]);
       });
+    });
 
-      it('should return an empty list if the estimate is not loaded', () => {
-        const updatedState = {
-          estimates: {
-            loaded: false,
-          },
-        };
+    it('should return an empty list if the estimate is not loaded', () => {
+      const updatedState = {
+        estimates: {
+          loaded: false,
+        },
+      };
 
-        const result = hcuiEstimatesQuery.getWbsTreeList(updatedState);
-        expect(result).toEqual([]);
-      });
+      const result = hcuiEstimatesQuery.getWbsTreeList(updatedState);
+      expect(result).toEqual([]);
     });
 
     describe('getPendingEstimate()', () => {

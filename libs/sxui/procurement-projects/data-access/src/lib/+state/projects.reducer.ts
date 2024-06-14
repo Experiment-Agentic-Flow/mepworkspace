@@ -116,10 +116,6 @@ const projectsReducer = createReducer(
       items: state.bomLines.items.filter((bomLine) => !action.bomLineIds.includes(bomLine.id))
     } as Paginated<BomLineResponse>
   })),
-  on(SxuiProjectsActions.deleteBomSuccess, (state, action) => ({
-    ...state,
-    boms: {...state.boms, items: state.boms.items.filter((bom) => bom.id !== action.bomId)}
-  })),
   on(SxuiProjectsActions.bomImportStarted, (state, action) => ({
     ...state,
     bomImportStarted: action.bomImportStarted,
