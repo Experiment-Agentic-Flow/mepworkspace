@@ -16,7 +16,7 @@ import {
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { isValidName } from '@hcworkspace/shared/utilities/connect-folder-name-validator';
+import { isValidName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
