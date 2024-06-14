@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
@@ -57,26 +56,10 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
 import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
-import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-
-export const typicalsRoutes: Route[] = [
-  {
-    path: '',
-    children: [
-      {
-        path: 'typical',
-        component: ManageTypicalsComponent,
-        outlet: 'typicals',
-      },
-    ],
-    component: EstimateTakeoffComponent,
-  },
-];
 
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(typicalsRoutes),
     FormsModule,
     ReactiveFormsModule,
     HcuiTakeoffEstimateUiModule.forRoot(),

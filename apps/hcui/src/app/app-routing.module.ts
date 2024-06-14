@@ -57,6 +57,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -333,6 +334,11 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'takeoff-typicals',
+    component: ManageTypicalsComponent,
+    outlet: 'aux',
+  },
+  {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
@@ -591,7 +597,6 @@ const appRoutes: Routes = [
       breadcrumb: { skip: true },
     },
   },
-
 ];
 
 @NgModule({

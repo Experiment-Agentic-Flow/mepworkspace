@@ -44,7 +44,7 @@ import { Router, UrlSegmentGroup } from '@angular/router';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
-  TYPICALS_OUTLET_NAME = 'typicals';
+  TYPICALS_OUTLET_NAME = 'aux';
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -77,25 +77,11 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   closePopUp() {
     this.isPopUpVisible = false;
     this.closeManageTypicalsPopUp.emit(false);
-    this.closeOutlet(this.TYPICALS_OUTLET_NAME);
-  }
 
-  private closeOutlet(outletName: string): Promise<boolean> {
-    const currentUrlTree = this.router.parseUrl(this.router.routerState.snapshot.url);
-    const newRootSegment = this.recursivelyClearOutlet(currentUrlTree.root, outletName);
-    currentUrlTree.root = newRootSegment;
-    return this.router.navigateByUrl(currentUrlTree);
-  }
-
-  private recursivelyClearOutlet(root: UrlSegmentGroup, outletName: string): UrlSegmentGroup {
-    const newChildren = {};
-    for (const [childOutlet, child] of Object.entries(root.children)) {
-      if (childOutlet !== outletName) {
-        const newChild = this.recursivelyClearOutlet(child, outletName);
-        newChildren[childOutlet] = newChild;
-      }
-    }
-    return new UrlSegmentGroup(root.segments, newChildren);
+    //remove outlet route
+    const outlets = {};
+    outlets[this.TYPICALS_OUTLET_NAME] = null;
+    this.router.navigate([{ outlets: outlets }]);
   }
 
   ngOnDestroy(): void {
