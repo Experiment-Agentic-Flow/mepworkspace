@@ -1124,24 +1124,21 @@ describe('CompareDrawingsComponent', () => {
       {
         originalDrawingId: null,
         revisedDrawingId: 'b2',
-        originalDrawingNewName: 'c3_OLD',
         currentMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
       },
       {
         originalDrawingId: 'a1',
         revisedDrawingId: null,
-        originalDrawingNewName: 'c3_OLD',
         currentMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
       },
       {
         originalDrawingId: 'a1',
         revisedDrawingId: 'b2',
-        originalDrawingNewName: null,
         currentMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
       },
-      { originalDrawingId: 'a1', revisedDrawingId: 'b2', originalDrawingNewName: 'c3_OLD', currentMatrix: null },
-    ].forEach(({ originalDrawingId, revisedDrawingId, originalDrawingNewName, currentMatrix }) => {
-      it(`should not swap drawings or clone annotations when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, originalDrawingNewName is ${originalDrawingNewName}, and currentMatrix is ${JSON.stringify(
+      { originalDrawingId: 'a1', revisedDrawingId: 'b2', currentMatrix: null },
+    ].forEach(({ originalDrawingId, revisedDrawingId, currentMatrix }) => {
+      it(`should not swap drawings or clone annotations when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and currentMatrix is ${JSON.stringify(
         currentMatrix
       )}`, () => {
         const stateService = TestBed.inject(StateService);
@@ -1151,7 +1148,7 @@ describe('CompareDrawingsComponent', () => {
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
         component.drawingCompareConfig = <any>{
-          originalDrawing: { id: originalDrawingId, name: originalDrawingNewName },
+          originalDrawing: { id: originalDrawingId, name: 'Original'},
           revisedDrawing: { id: revisedDrawingId, name: 'Revised' },
         };
         component.currentMatrix = currentMatrix;
