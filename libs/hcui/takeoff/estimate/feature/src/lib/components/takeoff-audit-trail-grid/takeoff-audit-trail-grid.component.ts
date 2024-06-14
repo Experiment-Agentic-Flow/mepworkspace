@@ -54,7 +54,6 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
   ],
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
-  TYPICALS_OUTLET_NAME = 'typicals';
   isAlive = true;
   gridOptions: MEPGridOptions;
 
@@ -359,7 +358,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.stateService.estimateWbsTrees$
-      .pipe(take(1))     
+      .pipe(take(1))
       .subscribe((estimateTrees) => {
         this.estimateWbsTrees = estimateTrees;
       });
@@ -589,14 +588,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     // Navigating to the named outlet
     this.router.navigate([{ outlets: { typicals: 'typical' } }], { relativeTo: this.route, state: { isPopUpVisible: true }});
-  }
-
-  onCloseManageProjectPopup() {
-    //remove outlet route
-    const outlets = {};
-    outlets[this.TYPICALS_OUTLET_NAME] = null;
-
-    this.router.navigate([{ outlets: outlets }]);
   }
 
   onEditorPreparing(e) {
