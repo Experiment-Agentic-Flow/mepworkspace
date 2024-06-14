@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawings: Drawing[];
-  @Output() drawingSelected = new EventEmitter<string>();
+  @Output() drawingSelected = new EventEmitter<Drawing>();
 
   gridOptions: MEPGridOptions;
 
@@ -45,7 +45,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
     this.gridOptions.selectedRowKeys = [];
     this.gridOptions.showColumnLines = false;
     this.gridOptions.showColumnHeaders = false; // we draw our own header so the serach panel can be between header and grid
-    this.gridOptions.onSelectionChanged = this.onSelectionChanges.bind(this);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = []; 
     this.gridOptions.searchPanel = {
@@ -54,7 +54,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
     };
   }
 
-  private onSelectionChanges(e: { selectedRowKeys: string[] }) {
-    this.drawingSelected.emit(e.selectedRowKeys[0]);
+  private onSelectionChanged(e) {
+    this.drawingSelected.emit(e.selectedRowsData[0]);
   }
 }
