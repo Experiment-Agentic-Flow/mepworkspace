@@ -260,7 +260,7 @@
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
       "@hcworkspace/shared/application-settings/tokens": ["libs/shared/application-settings/tokens.ts"],
       "@hcworkspace/shared/application/error/feature": ["libs/shared/application/error/feature/src/index.ts"],
-      "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],
+      "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],      
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
@@ -646,6 +646,7 @@
       "@hcworkspace/takeoff/graphical/data-access": ["libs/hcui/takeoff/graphical/data-access/src/index.ts"],
       "@hcworkspace/takeoff/graphical/feature": ["libs/hcui/takeoff/graphical/feature/src/index.ts"],
       "@hcworkspace/takeoff/graphical/model": ["libs/hcui/takeoff/graphical/model/src/index.ts"],
+      "@hcworkspace/takeoff/orchestrator/api": ["libs/hcui/takeoff/orchestrator/api/src/index.ts"],
       "@hcworkspace/takeoff/orchestrator/data-access": ["libs/hcui/takeoff/orchestrator/data-access/src/index.ts"],
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],

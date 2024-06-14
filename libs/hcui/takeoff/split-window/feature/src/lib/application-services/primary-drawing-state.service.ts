@@ -12,7 +12,5 @@ export abstract class PrimaryDrawingStateService {
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
-  abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);
   abstract userId$: Observable<string>;  
 }

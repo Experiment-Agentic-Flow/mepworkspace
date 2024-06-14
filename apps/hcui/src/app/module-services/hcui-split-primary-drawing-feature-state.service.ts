@@ -16,13 +16,6 @@ import { Observable, map } from 'rxjs';
 })
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
 
-  createTakeoffHubConnection(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
-  }
-  disconnectTakeoffHub(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
   userId$: Observable<string>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
