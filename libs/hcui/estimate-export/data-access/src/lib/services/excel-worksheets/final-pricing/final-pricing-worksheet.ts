@@ -32,6 +32,8 @@ export class FinalPricingWorksheet {
     let columnHeaderWidth = 10;
     let columnValueWidth = 10;
     const insert = {};
+    let isNumberSet = false;
+    let isPercentSet = false;
     worksheet.eachRow((row: Row, rowNumber: number) => {
       //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
@@ -54,9 +56,18 @@ export class FinalPricingWorksheet {
             }
 
             //B column is the column that contains the values
-            const valueCell = worksheet.getCell('B' + rowNumber);
+            let valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
+            if(dataCell.numFmt){
+              if(dataCell.numFmt === '0.00%' && !isPercentSet){
+                valueCell.numFmt = dataCell.numFmt;
+                isPercentSet = true;
+              } else if(dataCell.numFmt === '#,##0.00' && !isNumberSet){
+                valueCell.numFmt = dataCell.numFmt;
+                isNumberSet = true;
+              }
+            }
 
             //calculate the width for each column
             columnHeaderWidth =
@@ -111,6 +122,7 @@ export class FinalPricingWorksheet {
     worksheet.getRow('1').height = 41;
    
     worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
+    
     return worksheet;
   }
 
