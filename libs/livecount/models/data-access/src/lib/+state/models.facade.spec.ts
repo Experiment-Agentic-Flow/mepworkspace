@@ -110,7 +110,9 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+        groupProperties: ['Class,Tekla Common'],
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -133,7 +135,9 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+        groupProperties: ['Class,Tekla Common'],
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];
