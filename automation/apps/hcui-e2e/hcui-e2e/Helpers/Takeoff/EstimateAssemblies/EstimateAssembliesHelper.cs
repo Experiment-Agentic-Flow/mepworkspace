@@ -4,6 +4,7 @@ using hcui_e2e.Pages.CustomAssembly;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using Microsoft.IdentityModel.Tokens;
 
 namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
 {
@@ -146,9 +147,9 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
             break;
         }
       }
-      if (content.WorkBreakdown != "")
+      if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.WorkBreakdown);
+        _wbsHelper.SetWBSTag(content.Area);
       }
     }
   }
