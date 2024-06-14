@@ -2,18 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
-import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
-import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
-import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
-import { GlobalConstants } from "../../../constants/global-constants";
-import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
-import { IFamilyInformationItem } from "../add-family-information-types";
-import { LineGraphicsDialogConfig } from "../line-graphics";
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import {
+  ADD_FAMILY_INFORMATION_FACADE_TOKEN,
+  IAddFamilyInformationFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
+import {
+  SysqueSizeRangeItemsVM,
+  SysqueSizeRangeVM,
+} from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+} from '../../../models/family-information-model';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { IFamilyInformationItem } from '../add-family-information-types';
+import { LineGraphicsDialogConfig } from '../line-graphics';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -68,12 +78,14 @@ export class ConduitFamilyInformation implements OnInit {
   ) {}
 
   public ngOnInit(): void {
+    this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization
@@ -148,7 +160,9 @@ export class ConduitFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
+        value: this.isMetric()
+          ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length))
+          : Number(this.item.length),
         isMetric: this.isMetric(),
         height: '30',
         width: '124',
@@ -295,8 +309,10 @@ export class ConduitFamilyInformation implements OnInit {
     }
   }
 
-  public onLengthValueChanged($event: { value: string, label: string }): void {
-    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+  public onLengthValueChanged($event: { value: string; label: string }): void {
+    this.item.length = this.isMetric()
+      ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString()
+      : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -359,10 +375,18 @@ export class ConduitFamilyInformation implements OnInit {
       return;
     }
     this.getModifiedProjectParameters();
-    const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    result.subscribe((response) => {
+    this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+  }
+
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'familyInformationSaveResponse') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
@@ -370,17 +394,16 @@ export class ConduitFamilyInformation implements OnInit {
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
         this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
-        this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+        this.showAlert(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
         this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
-    });
-    this.addFamilyInformationFacade.updateItem(this.item);
+    }
   }
 
   public validateInput(): boolean {
     if (this.item.name === '') {
-      this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
+      this.showAlert(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertType.Warning);
       return false;
     }
     if (this.isLengthVisible && Number(this.item.length) <= 0) {
@@ -481,7 +504,7 @@ export class ConduitFamilyInformation implements OnInit {
       lineWeight: 10,
       apply: () => this.applyChanges(),
       discard: () => this.discardChanges(),
-      close: () => this.closeLineGraphicsDialog()
+      close: () => this.closeLineGraphicsDialog(),
     };
     this.isLineGraphicsDialogOpen = true;
   }

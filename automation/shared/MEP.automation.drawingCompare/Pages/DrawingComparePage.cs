@@ -27,7 +27,7 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byOverlayDrawingName = By.CssSelector("[class=\"drawing-names\"]");
     private By _bySavedOverlayName = By.CssSelector("[class=\"saved-overlay\"]");
     private By _bySavedOverlayWarningText = By.CssSelector("[class=\"canvas-alert-text\"]");
-    private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-container\"]");
+    private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-handle\"]");
 
     #endregion By Locators
 
@@ -49,7 +49,7 @@ namespace MEP.automation.drawingCompare.Pages
 
     public void ClickModalCompareDrawingButton() => ActionsHelper.Click(_byModalCompareDrawingButton);
 
-    public void ClickViewSavedOverlayButton() => ActionsHelper.Click(_byViewSavedOverlayButton);
+    public void ClickViewSavedOverlayButton(int index) => ActionsHelper.Click(_byViewSavedOverlayButton, index: index);
 
     public string ReturnTextOverlayDrawingName(int index) => ActionsHelper.ReturnText(_byOverlayDrawingName, index: index);
 

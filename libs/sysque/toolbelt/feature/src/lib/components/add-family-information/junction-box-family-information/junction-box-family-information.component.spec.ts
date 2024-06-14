@@ -107,10 +107,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       getJunctionBoxConnectors: jest.fn(),
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
-      saveJunctionBoxFamilyInformationInXml: jest.fn(),
-      getJunctionBoxFamilyInformationSaveResponse: jest
-        .fn()
-        .mockReturnValue(of(AddFamilyInformationReturnCodes.Success)),
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn(),
       updateLocalStorage: jest.fn(),
@@ -177,7 +173,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   });
 
   it('should call onAdditionalWireLengthValueChanged when onAdditionalWireLengthValueChanged is called', () => {
-    component.onadditionalWireLengthValueChanged({ value: '10', label: 'C1' });
+    component.onAdditionalWireLengthValueChanged({ value: '10', label: 'C1' });
     expect(component.item.addedWireLength).toEqual('10');
   });
 
@@ -203,7 +199,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
-    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
     const param: Param = {
       name: 'param1',
@@ -223,110 +219,64 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.Success)
-    );
     component.doneClick();
-    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
   it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
-    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
+    });
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-    const param: Param = {
-      name: 'param1',
-      value: 'oldValue',
-      type: 'string',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
-      lstSizes: [],
-      isPushOption: true,
-      index: 0,
-    };
-    item.pushParameters = 'param1,param2,param3';
-    const mockSpy = jest
-      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
-      .mockReturnValue({ updatedProjectParameters: [param] });
-    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.InvalidFamilies)
-    );
-    component.doneClick();
+
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
-    expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle IdError response from saveFamilyInformationInXml', () => {
-    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
+    });
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-    const param: Param = {
-      name: 'param1',
-      value: 'oldValue',
-      type: 'string',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
-      lstSizes: [],
-      isPushOption: true,
-      index: 0,
-    };
-    item.pushParameters = 'param1,param2,param3';
-    const mockSpy = jest
-      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
-      .mockReturnValue({ updatedProjectParameters: [param] });
-    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.IdError)
-    );
-    component.doneClick();
+
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
-    expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
-    addFamilyInformationFacade.saveJunctionBoxFamilyInformationInXml.mockReturnValue(of('OK'));
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
+    });
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-    const param: Param = {
-      name: 'param1',
-      value: 'oldValue',
-      type: 'string',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
-      lstSizes: [],
-      isPushOption: true,
-      index: 0,
-    };
-    item.pushParameters = 'param1,param2,param3';
-    const mockSpy = jest
-      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
-      .mockReturnValue({ updatedProjectParameters: [param] });
-    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-    addFamilyInformationFacade.getJunctionBoxFamilyInformationSaveResponse.mockReturnValue(
-      of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem)
-    );
-    component.doneClick();
+
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
-    expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(mockSpy).toHaveBeenCalled();
   });
+
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
     // Arrange
     const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
