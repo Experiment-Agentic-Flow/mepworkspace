@@ -46,7 +46,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterCategory: string = '';
   public selectedParameterGroup: string = '';
   public selectedParameterGrouping: string = '';
-  public selectedCategory: Array<string> = [];
+  public selectedCategory: string[] = [];
   public isProjectParameter: boolean = true;
   public projectParameterInfo: ProjectParameterInfo;
 
@@ -219,7 +219,7 @@ export class AddProjectParameterComponent implements OnInit {
           this.projectParameterInfo.categorySet += ',' + item;
         }
       });
-    } else if (addedItems.length == 0) {
+    } else if (addedItems.length === 0) {
       this.projectParameterInfo.categorySet += addedItems[0];
     } else {
       this.projectParameterInfo.categorySet += ',' + addedItems[0];
