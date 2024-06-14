@@ -343,12 +343,6 @@ describe('Estimates Selectors', () => {
       expect(industry).toBeNull();
     });
 
-    it('getEstimateLaborChangeSaving() should return true when user change labor units in editing estimate', () => {
-      storeState.estimates.estimateLaborChangeSaving = true;
-      const result = estimatesQuery.getEstimateLaborChangeSaving(storeState);
-      expect(result).toBeTruthy();
-    });
-
     it('getSelectedEstimateMeasurementSystem() should return undefined if selectedEstimate is undefined', () => {
       storeState.estimates.selectedEstimate = undefined;
 

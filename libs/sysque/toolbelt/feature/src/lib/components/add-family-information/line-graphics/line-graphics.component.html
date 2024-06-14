@@ -37,8 +37,8 @@
         <input class="flex-1 line-weight border" type="number" id="line-weight" [(ngModel)]="currentLineWeight" />
       </div>
       <div class="actions d-flex">
-        <modus-button class="mr-1 flex-1" button-style="borderless" color="secondary" (click)="discardChanges()">Discard</modus-button>
-        <modus-button class="ml-1 flex-1" (click)="applyChanges()">Apply</modus-button>
+        <button class="btn btn-text-primary mr-1 flex-1" (click)="discardChanges()">Discard</button>
+        <button class="btn btn-primary ml-1 flex-1" (click)="applyChanges()">Apply</button>
       </div>
     </div>
   </div>

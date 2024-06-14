@@ -11,6 +11,9 @@ describe('NewVersionDrawingsGridConfig', () => {
     uploaded: {
       dataField: 'createdDate',
     },
+    link: {
+      dataField: 'showLinkButton',
+    },
   };
 
   beforeEach(() => {
@@ -28,7 +31,7 @@ describe('NewVersionDrawingsGridConfig', () => {
   });
 
   it('should provide the columns for version drawings', () => {
-    const dataFields = ['name','createdDate'];
+    const dataFields = ['name','createdDate', 'showLinkButton'];
     const config = TestBed.inject(NewVersionDrawingsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
