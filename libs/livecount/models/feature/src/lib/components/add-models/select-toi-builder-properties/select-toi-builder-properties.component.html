@@ -12,9 +12,9 @@
           <div class="add-models-tag-box">
             <dx-tag-box [dataSource]="properties" valueExpr="id" displayExpr="value" [searchEnabled]="true"
               placeholder="Select property..." [(value)]="selectedToiBuilderProperties" tagTemplate="tag">
-              <div *dxTemplate="let itemData of 'tag'" class="selected-property">
-                <mep-chip [id]="itemData.id" [text]="itemData.value" [backgroundColor]="'transparent'"
-                  [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval(itemData.id)">
+              <div *dxTemplate="let propertyData of 'tag'">
+                <mep-chip [id]="propertyData.id" [text]="propertyData.value" [backgroundColor]="'transparent'"
+                  [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval(propertyData.id)">
                 </mep-chip>
               </div>
             </dx-tag-box>
