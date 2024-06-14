@@ -176,6 +176,7 @@ namespace hcui_e2e.Helpers.Summary
     public void UpdateNetPrice(string netPrice, int index, bool scroll)
     {
       UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
+      _summaryPage.IsUpdateNetPriceIconVisible();
     }
 
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
