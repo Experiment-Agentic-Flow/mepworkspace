@@ -32,17 +32,16 @@
             formControlName="name"
             [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
             [class.invalid]="
-              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
+              showWarningForWhitespaceInvalidEstimateName || showWarningForInvalidCharactersInEstimateName
             "
             mepClearButton
+            (ngModelChange)="onEstimateNameChanged($event)"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="
-              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
-            "
-          >
+          <label class="theme-input-error-message" *ngIf="showWarningForWhitespaceInvalidEstimateName">
             {{ t('mepEstimates.estimates.nameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidCharactersInEstimateName">
+            {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
           </label>
         </div>
 
