@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import {
   AIDetectionStatus,
+  AutocountContext,
+  AutocountContextType,
   Count,
+  Match,
   MatchSelection,
+  PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
   SearchPatchOption,
@@ -15,8 +19,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
-import { AutocountService } from '../services/autocount.service';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
+import { AddMatchesRequest, AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountEffects } from './autocount.effects';
 import { AutocountFacade } from './autocount.facade';
@@ -55,6 +59,8 @@ describe('AutocountEffects', () => {
         { provide: ToastService, useValue: toastService },
       ],
     });
+
+    autocountFacade.activeContext$ = of();
   });
 
   describe('loadSearches$', () => {
@@ -87,6 +93,41 @@ describe('AutocountEffects', () => {
         hot('-a', {
           a: AutocountActions.loadSearchesFailure({ error: 'sad thing' }),
         })
+      );
+    });
+  });
+
+  describe('reloadSearches$', () => {
+    it('should dispatch loadSearches on success', () => {
+      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+        return of({ data: [] });
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.reloadSearches() });
+
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: 'drawingUrl' });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.reloadSearches$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches('drawingUrl'),
+        })
+      );
+    });
+
+    it('should be empty observable if no drawing URL is available', () => {
+      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+        return of({ data: [] });
+      });
+    
+      actions$ = hot('-a-|', { a: AutocountActions.reloadSearches() });
+    
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: null });
+      
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.reloadSearches$).toBeObservable(
+        hot('---|')
       );
     });
   });
@@ -660,6 +701,104 @@ describe('AutocountEffects', () => {
     });
   });
 
+  describe('commitPendingMissedSymbols$', () => {
+    it('should dispatch commitPendingMissedSymbolsSuccess on success', () => {
+      const pendingMissedSymbols = {
+        searchId: 'testSearchId',
+        searchName: 'Test Search Name',
+      } as PendingMissedSymbolsData;
+
+      const matches = [
+        {
+          height: 1,
+          width: 2,
+          centerX: 3,
+          centerY: 4,
+          confidence: 0.8,
+        },
+        {
+          height: 10,
+          width: 20,
+          centerX: 30,
+          centerY: 40,
+          confidence: 0.95,
+        },
+      ] as Match[];
+
+      const addMatchesRequest = {
+        matchesToAdd: matches,
+      } as AddMatchesRequest;
+
+      (autocountService.addMatchesToSearch as jasmine.Spy).and.callFake(() => {
+        return of(null);
+      });
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.commitPendingMissedSymbols(pendingMissedSymbols, addMatchesRequest),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.commitPendingMissedSymbols$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsSuccess() })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsSuccess');
+    });
+
+    it('should dispatch commitPendingMissedSymbolsFailure on error', () => {
+      const pendingMissedSymbols = {
+        searchId: 'testSearchId',
+        searchName: 'Test Search Name',
+      } as PendingMissedSymbolsData;
+
+      const matches = [
+        {
+          height: 1,
+          width: 2,
+          centerX: 3,
+          centerY: 4,
+          confidence: 0.8,
+        },
+        {
+          height: 10,
+          width: 20,
+          centerX: 30,
+          centerY: 40,
+          confidence: 0.95,
+        },
+      ] as Match[];
+
+      const addMatchesRequest = {
+        matchesToAdd: matches,
+      } as AddMatchesRequest;
+
+      (autocountService.addMatchesToSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('-a-|', {
+        a: AutocountActions.commitPendingMissedSymbols(pendingMissedSymbols, addMatchesRequest),
+      });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.commitPendingMissedSymbols$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsFailure({ error: 'error' }) })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsFailed');
+    });
+  });
+
+  describe('commitPendingMissedSymbolsFailure$', () => {
+    it('should reload searches on failure', () => {
+      actions$ = hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsFailure({ error: 'error' }) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.commitPendingMissedSymbolsFailure$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.reloadSearches() })
+      );
+    });
+  });
+
   describe('runAIForSelectedDrawings$', () => {
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
       (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
@@ -885,6 +1024,31 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadDoneAIDetectionsForEstimateFailure({ error: 'error' }),
         })
       );
+    });
+  });
+
+  describe('savePendingMissedSymbolsOnContextChange', () => {
+    it('should call autocountFacade.commitPendingMissedSymbols on activeContext changed', () => {
+      autocountFacade.commitPendingMissedSymbols = jasmine.createSpy('commitPendingMissedSymbols');
+      const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.ReviewingInGrid });
+      autocountFacade.activeContext$ = activeContext$;
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountFacade.commitPendingMissedSymbols).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call autocountFacade.commitPendingMissedSymbols if activeContext is AddingMissedSymbols', () => {
+      autocountFacade.commitPendingMissedSymbols = jasmine.createSpy('commitPendingMissedSymbols');
+      const activeContext$ = new BehaviorSubject<AutocountContext>({
+        type: AutocountContextType.AddingMissedSymbols,
+        radius: 1,
+      });
+      autocountFacade.activeContext$ = activeContext$;
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountFacade.commitPendingMissedSymbols).not.toHaveBeenCalled();
     });
   });
 });
