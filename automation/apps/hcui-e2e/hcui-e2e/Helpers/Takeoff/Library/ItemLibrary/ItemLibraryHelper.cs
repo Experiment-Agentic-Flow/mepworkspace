@@ -85,6 +85,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void CreateItem(List<EstimateLineItemData> items, int listIndex, Common.ToastMessage toastMessage, bool quantityIs = false)
     {
+      _itemsPage.WaitForGreenToastMessageToBeInvisible();
+
       _itemsPage.ClickItemDisplayed(listIndex);
 
       foreach (var item in items)
