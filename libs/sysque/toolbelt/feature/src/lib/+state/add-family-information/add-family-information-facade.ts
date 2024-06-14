@@ -18,7 +18,6 @@ import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { FamilyInformationReceiveController } from '../../receive-controllers/family-information-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';

@@ -240,9 +240,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -254,9 +251,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -268,9 +262,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
     component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
