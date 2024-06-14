@@ -116,7 +116,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       int[] secondarySearchxyCoords = { -26, -163, 11, -98 };
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _rotationOption.originalRotation, _sliderConfidence.fiftyPercent);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
@@ -139,7 +139,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       DrawWorkspaceOnDrawingForRepeatSearch(2, "PolygonWorkspace");
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _rotationOption.ninetyDegreeRotation, _sliderConfidence.seventyPercent);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);

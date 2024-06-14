@@ -38,7 +38,6 @@ describe('FavoriteListsFeatureStateService', () => {
       isUkLicenseFlag$: new BehaviorSubject(false),
       featureHvacIndustry$: of(false),
       featureDevFavouritesNewUX$: of(false),
-      featureItemLibraryNew$: of(false),
       license$: of({ features: [] } as TrimbleLicense),
     });
 
@@ -132,14 +131,11 @@ describe('FavoriteListsFeatureStateService', () => {
       expect(actualProviders).toEqual(expectedProviders);
     });
 
-    it(`should provide a list of all the available component providers, DevFavouritesNewUX flag disabled and ItemLibraryNew flag enabled`, () => {
+    it(`should provide a list of all the available component providers when DevFavouritesNewUX flag is disabled`, () => {
       const expectedProviders = [
         TestBed.inject(TopazComponentContentProvider),
         TestBed.inject(ItemLibraryContentProvider),
       ];
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureItemLibraryNew$ = new BehaviorSubject(true);
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualProviders;
@@ -148,7 +144,7 @@ describe('FavoriteListsFeatureStateService', () => {
       expect(actualProviders).toEqual(expectedProviders);
     });
 
-    it('should provide a list of all the available component providers, DevFavouritesNewUX flag enabled and ItemLibraryNew flag enabled', () => {
+    it('should provide a list of all the available component providers when DevFavouritesNewUX flag is enabled', () => {
       const expectedProviders = [
         TestBed.inject(TopazComponentContentProvider),
         TestBed.inject(ItemLibraryContentProviderNew),
@@ -156,7 +152,6 @@ describe('FavoriteListsFeatureStateService', () => {
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureDevFavouritesNewUX$ = new BehaviorSubject(true);
-      licenseFacade.featureItemLibraryNew$ = new BehaviorSubject(true);
 
       const subject = TestBed.inject(FavoriteListsFeatureStateService);
       let actualProviders;
@@ -298,12 +293,10 @@ describe('FavoriteListsFeatureStateService', () => {
     });
 
     [
-      { featureDevFavouritesNewUX: false, featureItemLibraryNew: false, itemLibraryConfig: libraryConfig },
-      { featureDevFavouritesNewUX: false, featureItemLibraryNew: true, itemLibraryConfig: libraryConfig },
-      { featureDevFavouritesNewUX: true, featureItemLibraryNew: false, itemLibraryConfig: libraryConfig },
-      { featureDevFavouritesNewUX: true, featureItemLibraryNew: true, itemLibraryConfig: libraryConfigNew },
+      { featureDevFavouritesNewUX: false, itemLibraryConfig: libraryConfig },
+      { featureDevFavouritesNewUX: true, itemLibraryConfig: libraryConfigNew },
     ].forEach((testCase) => {
-      it(`should provide Item Library and Topaz UK configuration when the license is UK, the UK Discovery flag is enabled, DevFavouritesNewUX flag ${testCase.featureDevFavouritesNewUX} and ItemLibraryNew flag ${testCase.featureItemLibraryNew}`, () => {
+      it(`should provide Item Library and Topaz UK configuration when the license is UK, the UK Discovery flag is enabled and DevFavouritesNewUX flag ${testCase.featureDevFavouritesNewUX}`, () => {
         const componentConfig = { provider: 'TopazComponent' } as any;
         const assembliesConfig = { provider: 'Assemblies' } as any;
         const expectedConfigs = [componentConfig, assembliesConfig, testCase.itemLibraryConfig];
@@ -311,7 +304,6 @@ describe('FavoriteListsFeatureStateService', () => {
         const licenseFacade = TestBed.inject(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
         licenseFacade.featureDevFavouritesNewUX$ = new BehaviorSubject(testCase.featureDevFavouritesNewUX);
-        licenseFacade.featureItemLibraryNew$ = new BehaviorSubject(testCase.featureItemLibraryNew);
 
         const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({
