@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { of } from 'rxjs';
+import { DxListComponent, DxListModule } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SelectModelPropertiesComponent } from '../select-model-properties/select-model-properties.component';
@@ -21,8 +21,7 @@ describe('AddModelsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         SelectModelPropertiesComponent,
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
+        MockComponent(DxListComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -32,7 +31,7 @@ describe('AddModelsComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+        DxListModule,
       ],
       providers: [
         { provide: StateService, useValue: stateService }
@@ -53,7 +52,7 @@ describe('AddModelsComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual([{id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common'},{id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity'}]);
+    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity' }]);
   });
 
   it('should emit close event', () => {
@@ -98,6 +97,7 @@ describe('AddModelsComponent', () => {
   });
 
   it('should not disable the property checkboxes when selected properties length is less than max properties allowed', () => {
+    createComponent();
     const propertyId = 'test';
     component.selectedProperties = [...Array(component.maxProperties - 2)].map((_, i) => `Class,Tekla Common ${i}`);
     component.propertyChanged('Weight,Tekla Quantity', { target: { checked: true } });

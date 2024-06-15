@@ -3,6 +3,7 @@ import { MapQuantitiesComponent } from './map-quantities.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
+import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
 
 describe('MapQuantitiesComponent', () => {
   let component: MapQuantitiesComponent;
@@ -10,7 +11,7 @@ describe('MapQuantitiesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MapQuantitiesComponent],
+      declarations: [MapQuantitiesComponent, AddTakeoffQuantityComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
