@@ -142,12 +142,13 @@ describe('ProjectsFacade', () => {
       city: 'city',
       country: 'country',
       postalCode: 'postal-code',
+      stateProvince: 'state-province'
     } as AddressRequest;
 
-    projectsFacade.createAddress(mockCreateAddress);
+    projectsFacade.createAddress(mockCreateAddress, 'testId');
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectsActions.createAddress({ createAddressRequest: mockCreateAddress })
+      ProjectsActions.createAddress({ createAddressRequest: mockCreateAddress, projectId: 'testId' })
     );
   });
 
@@ -156,7 +157,7 @@ describe('ProjectsFacade', () => {
 
     projectsFacade.loadAddress(uuid);
 
-    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadAddress({ uuid: uuid }));
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadAddress({ addressId: uuid }));
   });
 
   it('updateAddress should dispatch an updateAddress action', () => {
@@ -166,12 +167,13 @@ describe('ProjectsFacade', () => {
       city: 'city',
       country: 'country',
       postalCode: 'postal-code',
+      stateProvince: 'state-province'
     } as AddressRequest;
 
-    projectsFacade.updateAddress(uuid, mockUpdateAddress);
+    projectsFacade.updateAddress(uuid, mockUpdateAddress, 'testProjId');
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectsActions.updateAddress({ uuid: uuid, updateAddressRequest: mockUpdateAddress })
+      ProjectsActions.updateAddress({ uuid: uuid, updateAddressRequest: mockUpdateAddress, projectId: 'testProjId' })
     );
   });
 
@@ -233,9 +235,9 @@ describe('ProjectsFacade', () => {
       const emits = [];
       projectsFacade.isCreatedAddressSuccess$.subscribe((success) => emits.push(success));
 
-      actions$.next(ProjectsActions.createAddressSuccess({ uuid: '1' }));
+      actions$.next(ProjectsActions.createAddressSuccess({ addressId: '1' }));
 
-      expect(emits[0]).toEqual(ProjectsActions.createAddressSuccess({ uuid: '1' }));
+      expect(emits[0]).toEqual(ProjectsActions.createAddressSuccess({ addressId: '1' }));
     });
   });
 
