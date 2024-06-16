@@ -70,7 +70,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
     CompareDrawingsListComponent,
     CompareDrawingsToolbarComponent,
   ],
-  exports: [ 
+  exports: [
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     SavedOverlaysComponent,

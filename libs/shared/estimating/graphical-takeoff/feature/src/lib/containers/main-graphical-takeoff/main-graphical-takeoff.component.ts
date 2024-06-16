@@ -81,6 +81,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -445,7 +446,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
-    this.snackbarService.toggleLinkedViewNext(false);
+    this.snackbarService.toggleLinkedViewFirst(false);
+    this.snackbarService.toggleLinkedViewSecond(false);
   }
 
   private startSubscriptions() {
@@ -595,8 +597,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
-      this.snackbarService.toggleLinkedViewNext(showSnackbar);
+    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkingProgress) => {
+      this.snackbarService.toggleLinkedViewFirst(linkingProgress === LinkedViewStep.started);
+      this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
     this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
@@ -849,7 +852,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.resetTemporaryLinkedViews();
+      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);
