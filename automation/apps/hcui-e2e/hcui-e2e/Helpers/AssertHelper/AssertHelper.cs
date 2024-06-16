@@ -46,7 +46,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       _projectHelper.DeleteAllProjects();
     }
 
-    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS")
+    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
       Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
@@ -58,8 +58,11 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       Assert.Equal(estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
 
-      _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
-      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      if (scrollRequired)
+      {
+        _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
 
       if (estimateLineItemData.MeasureType == "Count Based")
       {
@@ -74,13 +77,13 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
         Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
-      if (!string.IsNullOrEmpty(estimateLineItemData.WorkBreakdown))
+      if (!string.IsNullOrEmpty(estimateLineItemData.Area))
       {
-        Assert.Equal(estimateLineItemData.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+        Assert.Equal(estimateLineItemData.Area, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
       }
       if (companyWBS)
       {
-        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
       Assert.Equal(estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));

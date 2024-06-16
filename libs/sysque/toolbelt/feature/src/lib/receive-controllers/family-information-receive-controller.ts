@@ -3,13 +3,12 @@
  */
 
 import { AddFamilyInformationReturnCodes } from '../models/family-information-model';
-import { FamilyInformationService } from '../../../../utils/src/lib/sysque-backend/family-information.service';
-
+import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 
 export class FamilyInformationReceiveController {
-  constructor(private familyInformationService: FamilyInformationService) {}
+  constructor(private localStorageService: LocalStorageService) {}
 
-  public JunctionBoxFamilyInformationSaveResult(response: AddFamilyInformationReturnCodes): void {
-    this.familyInformationService.setJunctionBoxFamilyInformationSaveResponse(response);
+  public FamilyInformationSaveResult(response: AddFamilyInformationReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage('familyInformationSaveResponse', JSON.stringify(response));
   }
 }

@@ -14,6 +14,17 @@
     "cancel": "Annuler",
     "save": "Enregistrer"
   },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
+      "nextButton": "Suivant",
+      "cancelButton": "Annuler"
+    },
+    "firstStepInstructions": {
+      "content": "Placez le premier nœud sur le dessin.",
+      "cancelButton": "Annuler"
+    }    
+  },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",
     "addImageWithoutConnectMessage": "Afin d'ajouter des images au dessin, vous devez associer ce travail à un projet Trimble Connect."

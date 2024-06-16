@@ -33,11 +33,6 @@ describe('MyContentMenuService', () => {
           id: 'menuNewFavorites',
         } as Menu;
       },
-      newItemLibrary: () => {
-        return {
-          id: 'menuNewItemLibrary',
-        } as Menu;
-      },
       companyWBS: () => {
         return {
           id: 'menuCompanyWBS',
@@ -195,14 +190,14 @@ describe('MyContentMenuService', () => {
     });
   });
 
-  describe('New Item Library', () => {
-    it('should contain the new item library sub-menu in myContentManagement when TruEst_ItemLibraryNew feature flag is true', (done) => {
+  describe('Item Library', () => {
+    it('should contain the item library sub-menu in myContentManagement', (done) => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
       const expectedResult = {
         id: 'menuMycontent',
-        items: [{ id: 'menuNewItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
+        items: [{ id: 'menuItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
       } as Menu;
 
       const trimbleLicense = {
@@ -211,7 +206,6 @@ describe('MyContentMenuService', () => {
 
       licenseFacade.featureFlagData$ = of({
         TruEst_DEV_FavouritesNewUX: true,
-        TruEst_ItemLibraryNew: true,
       } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
