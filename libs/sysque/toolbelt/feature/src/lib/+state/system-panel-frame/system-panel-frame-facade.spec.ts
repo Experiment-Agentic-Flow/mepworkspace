@@ -141,16 +141,6 @@ describe('SystemPanelFrameFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
   });
 
-  it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
-    const system = 'testSystem';
-    const value = 'testValue';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetFittingsListAction(system, value);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
-  });
-
   it('should dispatch getCategoryListAction when notifyGetCategoryListAction is called', () => {
     const systemName = 'testSystem';
     const dispatchSpy = jest.spyOn(store, 'dispatch');

@@ -153,6 +153,7 @@
     "completeMsg": "Tekeningen zijn succesvol vergeleken. Annotaties zijn op de herziene tekening geplaatst",
     "failedMsg": "Tekening vergelijken was niet volledig succesvol. Annotaties zijn gekopieerd naar de herziene tekening en deze zijn verwijderd uit de oorspronkelijke tekening.",
     "scaleChangeNotificationMsg": {
+      "scaleDetectedMsg": "Verschillende schaal gedetecteerd",
       "popUpContent": "De schaal van de nieuwe tekening is anders dan de schaal van de originele tekening en deze is bijgewerkt om overeen te komen met de schaal van de originele tekening. Bekijk en wijzig de schaal op de nieuwe tekening nadat de annotaties zijn gekopieerd.",
       "okButton": "OK",
       "cancelButton": "Annuleren"

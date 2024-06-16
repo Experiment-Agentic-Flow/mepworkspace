@@ -17,6 +17,7 @@ export class LineGraphicsComponent implements OnInit {
   public patterns: string[];
   public currentPattern: string;
   public currentLineWeight: number;
+  public toggle = false;
 
   public ngOnInit(): void {
     this.currentColor = this.config.color;
