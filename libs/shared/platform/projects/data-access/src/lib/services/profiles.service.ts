@@ -20,8 +20,6 @@ export class ProfilesService {
       },
     };
 
-    console.log(payload);
-
     return this.httpClient.post<string>(`${this.baseUri}/v1/addresses`, payload, { observe: 'response' });
   }
 

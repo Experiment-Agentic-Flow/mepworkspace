@@ -31,8 +31,6 @@ import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-in
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
-import { de } from 'date-fns/locale';
-import { projectId } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 @Component({
   selector: 'mep-manage-project',
