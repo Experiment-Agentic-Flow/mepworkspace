@@ -1,6 +1,9 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
+using MEP.automation.core.Pages;
+using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,15 +23,22 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private List<EstimateLineItemData> itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/ItemLibrary.json"));
     private List<EstimateLineItemData> customAssemblyData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomAssembly.json"));
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"))[10];
+    private ProjectHelper _projectHelper;
+    private Spinners _spinner;
+    private ContentSearchPage _contentSearchPage;
 
     public GraphicalTakeoff_Favorites_Steps(
-       AssertHelper assertHelper, CommonHelper commonHelper,
-       ScenarioContext scenarioContext
+       AssertHelper assertHelper, CommonHelper commonHelper, ContentSearchPage contentSearchPage,
+       ProjectHelper projectHelper,
+       ScenarioContext scenarioContext, Spinners spinners
       )
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
+      _contentSearchPage = contentSearchPage;
+      _projectHelper = projectHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _spinner = spinners;
     }
 
     [When(@"the estimator takeoff a Count based Trade Service item from New Favorites in Graphical Takeoff")]
@@ -118,7 +128,13 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the Audit Trail is displayed with the Trimble Recommended list item")]
     public void ThenTheAuditTrailIsDisplayedWithTheTrimbleRecommendedListItem()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, graphicalContentData[10], 0);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, graphicalContentData[10], 0, false, "", false);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

@@ -233,7 +233,7 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.WaitForSummaryFooterDataToBeVisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        Assert.Equal(summaryGridDataList[index].WorkBreakdown, _summaryPage.ReturnTextForWBSFilter(index));
+        Assert.Equal(summaryGridDataList[index].Area, _summaryPage.ReturnTextForWBSFilter(index));
         int totalPriceIndex = index + index;
         int laborIndex = totalPriceIndex + 1;
         Assert.Equal(summaryGridDataList[index].TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));

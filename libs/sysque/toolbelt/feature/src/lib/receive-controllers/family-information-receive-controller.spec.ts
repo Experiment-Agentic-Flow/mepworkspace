@@ -2,28 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { FamilyInformationService } from "libs/sysque/toolbelt/utils/src/lib/sysque-backend/family-information.service";
 import { AddFamilyInformationReturnCodes } from "../models/family-information-model";
 import { FamilyInformationReceiveController } from "./family-information-receive-controller";
+import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
 
 describe('FamilyInformationReceiveController', () => {
   let controller: FamilyInformationReceiveController;
-  let mockFamilyInformationService: FamilyInformationService = <FamilyInformationService>{
-    setJunctionBoxFamilyInformationSaveResponse: (response: AddFamilyInformationReturnCodes) => { }
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService><unknown>{
+    updateDispatchLocalStorage: jest.fn(),
   };
 
   beforeEach(() => {
-    controller = new FamilyInformationReceiveController(mockFamilyInformationService);
+    controller = new FamilyInformationReceiveController(mockLocalStorageService);
   });
 
   it('should create', () => {
     expect(controller).toBeTruthy();
   });
 
-  it('should call setJunctionBoxFamilyInformationSaveResponse', () => {
+  it('should call updateLocalStorage with the correct arguments for FamilyInformationSaveResult', () => {
     const response = AddFamilyInformationReturnCodes.Success;
-    const setJunctionBoxFamilyInformationSaveResponseSpy = jest.spyOn(mockFamilyInformationService, 'setJunctionBoxFamilyInformationSaveResponse');
-    controller.JunctionBoxFamilyInformationSaveResult(response);
-    expect(setJunctionBoxFamilyInformationSaveResponseSpy).toHaveBeenCalledWith(response);
+    jest.spyOn(mockLocalStorageService, 'updateDispatchLocalStorage');
+    controller.FamilyInformationSaveResult(response);
+    expect(mockLocalStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith("familyInformationSaveResponse", "0");
   });
 });

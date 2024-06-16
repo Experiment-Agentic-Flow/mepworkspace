@@ -24,16 +24,6 @@ export const SaveFamilyInformationInXml = createAction(
 
 export const SaveFamilyInformationInXmlSuccess = createAction(
   AddFamilyInformationActionsNames.SaveFamilyInformationInXmlSuccess(),
-  props<{ response: AddFamilyInformationReturnCodes }>()
-);
-
-export const SaveJunctionBoxFamilyInformationInXml = createAction(
-  AddFamilyInformationActionsNames.SaveJunctionBoxFamilyInformationInXml(),
-  props<{ item: IFamilyInformationItem }>()
-);
-
-export const SaveJunctionBoxFamilyInformationInXmlSuccess = createAction(
-  AddFamilyInformationActionsNames.SaveJunctionBoxFamilyInformationInXmlSuccess(),
   props<{ response: string }>()
 );
 
@@ -45,6 +35,25 @@ export const ChangeFamilyInformationDialogDimensions = createAction(
 export const ChangeFamilyInformationDialogDimensionsSuccess = createAction(
   AddFamilyInformationActionsNames.ChangeFamilyInformationDialogDimensionsSuccess(),
   props<{ response: string }>()
+);
+
+export const GetPdfLocationPath = createAction(
+  AddFamilyInformationActionsNames.GetPdfLocationPath()
+);
+
+export const GetPdfLocationPathSuccess = createAction(
+  AddFamilyInformationActionsNames.GetPdfLocationPathSuccess(),
+  props<{ response: string }>()
+);
+
+export const OpenPdfFile = createAction(
+  AddFamilyInformationActionsNames.OpenPdfFile(),
+  props<{ filePath: string }>()
+);
+
+export const OpenPdfFileSuccess = createAction(
+  AddFamilyInformationActionsNames.OpenPdfFileSuccess(),
+  props<{ response: AddFamilyInformationReturnCodes }>()
 );
 
 export const SendClosePopupAction = createAction(AddFamilyInformationActionsNames.SendClosePopupAction());

@@ -52,7 +52,6 @@ export abstract class StateService {
   abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;

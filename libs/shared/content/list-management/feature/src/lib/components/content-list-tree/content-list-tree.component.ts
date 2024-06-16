@@ -1,4 +1,15 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, computed, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  computed,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -7,6 +18,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
   MEPToolbarItem,
   getAddToolbarItem,
+  getDefaultCustomButtonToolbarItem,
   getDeleteToolbarItem,
   getEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -28,6 +40,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
+  isImportEnabled = input(false);
+  @Output() importItemsClicked: EventEmitter<void> = new EventEmitter();
 
   isListManagementDisabledSignal = signal(false); // Can be removed once input signals are available
   isListSelected = signal(false);
@@ -77,8 +91,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
     this.isSpinnerVisible$ = this.contentListFacade.isSpinnerVisible$;
 
-    this.setupToolbarItems();
-
     this.operationToastService.toastOnOperationSuccess({
       created: {
         stream$: this.contentListFacade.listAddedSuccess$,
@@ -127,6 +139,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.setupToolbarItems();
     this.contentListFacade.loadLists(this.categories);
   }
 
@@ -225,6 +238,15 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   private setupToolbarItems() {
     this.toolbarItems = [
+      getDefaultCustomButtonToolbarItem({
+        id: 'importItems',
+        location: 'before',
+        iconOnly: true,
+        tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.importItems`)),
+        isVisible: this.isImportEnabled,
+        templateCssClass: 'ticons ticons-content_export',
+        itemClicked: () => this.importItemsClicked.emit(),
+      }),
       getDeleteToolbarItem({
         id: 'deleteListButton',
         isDisabled: computed(
