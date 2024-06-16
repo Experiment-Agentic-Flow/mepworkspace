@@ -737,7 +737,7 @@ describe('ProjectsEffects', () => {
   });
 
   describe('createAddress$', () => {
-    it('should create the address and dispatch the createAddressSuccess action', () => {
+    it('should create the address and dispatch the createAddressSuccess action when no projectId passed', () => {
       const response = {
         status: 201,
         statusText: 'Created',
@@ -769,7 +769,38 @@ describe('ProjectsEffects', () => {
       expect(service.createAddress).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.createAddressSuccess({ addressId: 'address-id' }));
     });
+    it('should create the address and dispatch the createAddressSuccess action when projectId added', () => {
+      const response = {
+        status: 201,
+        statusText: 'Created',
+        ok: true,
+        type: HttpEventType.Response,
+        body: {
+          addressId: 'address-id',
+        } as any,
+      } as HttpResponse<Object>;
 
+      const service = TestBed.inject(ProfilesService);
+      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(of(response));
+
+      let result;
+      effects.createAddress$.subscribe((action) => (result = action));
+      actions$.next(
+        ProjectsActions.createAddress({
+          createAddressRequest: {
+            address: 'address',
+            city: 'city',
+            stateProvince: 'state-province',
+            country: 'country',
+            postalCode: 'postal-code',
+          } as AddressRequest,
+          projectId: 'testId',
+        })
+      );
+
+      expect(service.createAddress).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.createAddressSuccess({ addressId: 'address-id' }));
+    });
     it('should dispatch createAddressError action when error is thrown', () => {
       const service = TestBed.inject(ProfilesService);
       service.createAddress = jasmine.createSpy('createAddress').and.returnValue(throwError('error'));
@@ -798,12 +829,12 @@ describe('ProjectsEffects', () => {
     it('should load the address and dispatch the loadAddressSucess action', () => {
       const mockAddress = {
         uuid: 'uuid',
-        address: 'address',
-        addressLine2: 'addressLine2',
+        address1: 'address',
+        address2: 'addressLine2',
         city: 'city',
         country: 'country',
         postalCode: 'postalCode',
-        state: 'state',
+        stateProvince: 'state',
       } as AddressResponse;
       const service = TestBed.inject(ProfilesService);
       service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(of(mockAddress));

@@ -114,12 +114,12 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onCreateEvent() {
-    let civicAddressForm = this.civicAddressComponent.civicAddressForm;
+    let civicAddressForm = this.civicAddressComponent?.civicAddressForm;
 
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isProjectAddressVisible && (civicAddressForm.valid && civicAddressForm.dirty)) {
+    if (this.isProjectAddressVisible && (civicAddressForm?.valid)) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       this.onCreateWithAddress();
     } else {
@@ -139,7 +139,6 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     let civicAddressForm = this.civicAddressComponent.civicAddressForm;
 
     if (civicAddressForm.valid && this.projectForm.valid) {
-      debugger;
       const newAddress = this.getAddressFromForm(civicAddressForm);
       this.projectsFacade.createAddress(newAddress);
 
@@ -412,11 +411,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   private loadAddressInformation() {
     this.projectsFacade.address$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
       let civicAddress = {
-        address1: response?.address,
-        address2: response?.addressLine2,
+        address1: response?.address1,
+        address2: response?.address2,
         city: response?.city,
         country: response?.country,
-        stateProvince: response?.state,
+        stateProvince: response?.stateProvince,
         postalCode: response?.postalCode,
       } as CivicAddress;
 

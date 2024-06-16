@@ -79,7 +79,11 @@ export class ProjectsFacade {
     return this.projectsService.getConnectLicenses();
   }
 
-  createAddress(createAddressRequest: AddressRequest, projectId: string = 'gfjhhjkjkh') {
+  createAddress(createAddressRequest: AddressRequest, projectId?: string) {
+    if (!projectId) {
+      projectId = this.generateUniqueId(12);
+    }
+
     this.store.dispatch(ProjectsActions.createAddress({ createAddressRequest, projectId }));
   }
 
@@ -93,5 +97,18 @@ export class ProjectsFacade {
 
   deleteAddress(uuid: string) {
     this.store.dispatch(ProjectsActions.deleteAddress({ uuid }));
+  }
+
+  // function needed only once, when create project with address
+  generateUniqueId(length: number): string {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    const charactersLength = characters.length;
+
+    for (let i = 0; i < length; i++) {
+      result += characters.charAt(Math.floor(Math.random() * charactersLength));
+    }
+
+    return result;
   }
 }
