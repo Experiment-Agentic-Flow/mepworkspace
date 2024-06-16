@@ -573,7 +573,7 @@ describe('Projects Reducer', () => {
   describe('loadAddressSuccess', () => {
     it('should set the address with address result', () => {
       const addressResponse = {
-        address: 'address',
+        address1: 'address',
         city: 'city',
         country: 'country',
         postalCode: 'postalCode',

@@ -62,11 +62,11 @@ describe('Service: ProjectsSharedStateService', () => {
   } as ProjectInfo
 
   const mockAddress = {
-    address: 'address',
-    addressLine2: 'address-line-2',
+    address1: 'address1',
+    address2: 'address-line-2',
     city: 'city',
     country: 'country',
-    state: 'state',
+    stateProvince: 'state',
     postalCode: 'postal-code'
   } as AddressResponse;
 
@@ -455,22 +455,22 @@ describe('Service: ProjectsSharedStateService', () => {
       const isDialogVisible = true;
 
       spyOn(pricingService, 'createHubConnection');
-  
+
       service.createHubConnection(pricingRequestId, isDialogVisible);
-  
+
       expect(pricingService.createHubConnection).toHaveBeenCalledWith(pricingRequestId, isDialogVisible);
     });
   });
-  
+
   describe('stopExistingHubConnection', () => {
     it('should call stopExistingHubConnection on pricingService', () => {
       const service = TestBed.inject(ProcurementProjectsStateService);
       const pricingService = TestBed.inject(PricingStatusService);
-      
+
       spyOn(pricingService, 'stopExistingHubConnection');
 
       service.stopExistingHubConnection();
-  
+
       expect(pricingService.stopExistingHubConnection).toHaveBeenCalled();
     });
   });

@@ -21,10 +21,11 @@ describe('ProfilesService', () => {
   it('should get the specified address', () => {
     const address = {
       uuid: '123456',
-      address: 'address',
+      address1: 'address',
       city: 'city',
       country: 'country',
-      state: 'state',
+      stateProvince: 'state',
+      postalCode: 'postalCode',
     } as AddressResponse;
 
     const profilesURI = TestBed.inject(PROFILES_BASE_URI);
