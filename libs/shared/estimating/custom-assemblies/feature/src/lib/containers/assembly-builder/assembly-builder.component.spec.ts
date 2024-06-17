@@ -993,14 +993,14 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyItems = assemblyItems
       component.assemblyName = 'Test ';
       component.onValidateAssembly(true);
-      expect(component.tooltipKeys).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined }]);
     });
 
     it('should return disabledSaveButtonTooltip when assemblyItems is empty or assemblyName is empty or only contains whitespace', () => {
       component.assemblyItems = [];
       component.assemblyName = '';
       component.onValidateAssembly(true);
-      expect(component.tooltipKeys).toEqual([{ key: 'disabledSaveButtonTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonTooltip', value: undefined }]);
     });
 
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
@@ -1013,8 +1013,8 @@ describe('AssemblyBuilderComponent', () => {
         } as AssemblyItemUi;
       component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
       component.onValidateAssembly(true);
-      expect(component.tooltipKeys[0].key).toEqual('disabledSaveButtonLimitTooltip');
-      expect(component.tooltipKeys[0].value).toEqual({ limit: 100 });
+      expect(component.saveButtonTooltipEntries[0].key).toEqual('disabledSaveButtonLimitTooltip');
+      expect(component.saveButtonTooltipEntries[0].value).toEqual({ limit: 100 });
     });
 
     it('should return disabledSaveButtonDefaultTooltip when no other conditions are met', () => {
@@ -1025,7 +1025,7 @@ describe('AssemblyBuilderComponent', () => {
       } as AssemblyItemUi];
       component.assemblyName = 'test';
       component.onValidateAssembly(true);
-      expect(component.tooltipKeys).toEqual([{ key: 'disabledSaveButtonDefaultTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonDefaultTooltip', value: undefined }]);
     });
 
     it('should return disabledSaveButtonDefaultTooltip when all condition are meet', () => {
@@ -1037,7 +1037,7 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
       component.assemblyName = '   ';
       component.onValidateAssembly(true);
-      expect(component.tooltipKeys).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
       { key: 'disabledSaveButtonTooltip', value: undefined }, { key: 'disabledSaveButtonLimitTooltip', value: { limit: 100 } }]);
 
     });

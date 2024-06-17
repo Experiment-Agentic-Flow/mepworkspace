@@ -56,7 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
-  tooltipKeys: { key: string, value: any }[] = [];
+  saveButtonTooltipEntries: { key: string, value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -168,38 +168,38 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    this.tooltipKeys = [];
+    this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
     if (this.assemblyItems.length === 0) {
-      this.tooltipKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
       return false;
     }
 
     // Prevent saving and display proper tooltip when no assembly name
-    let nameMissing = !this.assemblyName?.trim();
+    const nameMissing = !this.assemblyName?.trim();
 
     // Prevent saving and display proper tooltip when all items have absolute calculation base
-    let allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+    const allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
 
     // Prevent saving and display proper tooltip items exceed the maximum limit
-    let itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
+    const itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
 
     if (!allAssemblyItemsAbsolute && !nameMissing && !itemsExceedLimit) {
       // Set default as save button may be disabled due to validation rules, even if this method returns true 
-      this.tooltipKeys.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
       return true;
     }
 
     if (allAssemblyItemsAbsolute) {
-      this.tooltipKeys.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
     }
 
     if (nameMissing) {
-      this.tooltipKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
     }
 
     if (itemsExceedLimit) {
-      this.tooltipKeys.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
     }
     return false;
   }
