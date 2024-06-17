@@ -168,15 +168,34 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-
+    this.tooltipKeys = [];
     // Prevent saving and display proper tooltip when all items have absolute calculation base
     let allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
-    
-    //set the tooltip keys based on the validation result
-    this.tooltipKeys = this.updateTooltipKeys(allAssemblyItemsAbsolute);
-    
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
-      && !allAssemblyItemsAbsolute;
+
+    // Prevent saving and display proper tooltip when no items or no assembly name
+    let nameOrItemsMissing = !this.assemblyItems || this.assemblyItems.length === 0 || !Boolean(this.assemblyName?.trim());
+
+    // Prevent saving and display proper tooltip items exceed the maximum limit
+    let itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
+
+    if (!allAssemblyItemsAbsolute && !nameOrItemsMissing && !itemsExceedLimit) {
+      // in some situation the save button can be disabled because some validation items rules
+      this.tooltipKeys.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
+      return true;
+    }
+
+    if (allAssemblyItemsAbsolute) {
+      this.tooltipKeys.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
+    }
+
+    if (nameOrItemsMissing) {
+      this.tooltipKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+    }
+
+    if (itemsExceedLimit) {
+      this.tooltipKeys.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
+    }
+    return false;
   }
 
   setupBreadCrumbs() {
@@ -251,31 +270,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
 
-  //this method is called only when isAssemblyValid is false
-  updateTooltipKeys(allAssemblyItemsAbsolute: boolean): { key: string, value: any }[] {
-    
-    //we can have multiple messages for tooltip, so we need to return an array of translation keys
-    let translationKeys: { key: string, value: any }[] = [];
-
-    if (allAssemblyItemsAbsolute) {
-      translationKeys.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
-    }
-    
-    if (!this.assemblyItems || this.assemblyItems.length === 0 || !this.assemblyName?.trim()) {
-      translationKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
-    }
-    
-    if (this.assemblyItems && this.assemblyItems.length > this.itemsLimit) {
-      translationKeys.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
-    }
-
-    //this can happen for exammple when item are not valid to save (how many is zero)
-    if (translationKeys.length === 0) {
-      translationKeys.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
-
-    }
-    return translationKeys;
-  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
