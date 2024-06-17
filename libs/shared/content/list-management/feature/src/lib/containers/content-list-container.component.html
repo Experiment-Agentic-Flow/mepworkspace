@@ -3,10 +3,14 @@
     <as-split-area [size]="20" [minSize]="20">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree class="content-list-tree"
+          <mep-content-list-tree
+            class="content-list-tree"
             [isListManagementDisabled]="isEditingItem"
             [isSelectionChangeDisabled]="isEditingItem"
-            [categories]="options.categories">
+            [categories]="options.categories"
+            [isImportEnabled]="options.isImportEnabled"
+            (importItemsClicked)="onImportItemsClicked()"
+          >
           </mep-content-list-tree>
         </as-split-area>
       </as-split>
@@ -19,7 +23,6 @@
         class="content-list-grid"
         [listItemOptions]="options.listItemOptions"
         (itemEditingChanged)="onItemEditingChanged($event)"
-        (importItemsClicked)="onImportItemsClicked()"
       ></mep-content-list-items-grid>
     </as-split-area>
   </as-split>
