@@ -184,7 +184,13 @@ describe('ImportItemsComponent', () => {
   describe('Uploading File Area', () => {
     it('should show progress bar when file is uploading', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 0, estimatedTimeRemaining: undefined });
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       initComponent();
 
@@ -195,7 +201,13 @@ describe('ImportItemsComponent', () => {
 
     it('should show selected file name', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 0, estimatedTimeRemaining: undefined });
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       initComponent();
 
@@ -205,7 +217,13 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should emit event when cancel the selected file upload', () => {
-      const selectedFile = { id: '1', file: new File([''], 'test.json'), progressValue: 0, estimatedTimeRemaining: undefined };
+      const selectedFile = {
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of(selectedFile);
       jest.spyOn(importItemsFacade, 'fileUploadCancelled');
@@ -223,7 +241,13 @@ describe('ImportItemsComponent', () => {
       let progressBarComponent: DxProgressBarComponent;
       beforeEach(() => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 50, estimatedTimeRemaining: undefined });
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 50,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+        });
 
         initComponent();
 

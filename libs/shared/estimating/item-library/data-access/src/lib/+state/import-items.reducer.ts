@@ -31,16 +31,23 @@ const reducer = createReducer(
       id: Guid.create().toString(),
       progressValue: 0,
       estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
     },
   })),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
-    return {...state,
-    selectedFile: {
-      ...state.selectedFile,
-      progressValue: action.event.loadedBytes / action.bytesTotal * 100,
-      //estimatedTimeRemaining: // will be implemented in HON-26005
-    }
-  }}),
+    return {
+      ...state,
+      selectedFile: {
+        ...state.selectedFile,
+        progressValue: Math.round((action.event.loadedBytes / action.bytesTotal) * 100),
+        estimatedTimeRemaining: onUploadProgressChanged(
+          action.event.loadedBytes,
+          action.bytesTotal,
+          state.selectedFile.uploadStartTime
+        ),
+      },
+    };
+  }),
   on(ImportItemsActions.fileUploadCompleted, (state) => ({
     ...state,
     selectedFile: {
@@ -50,6 +57,23 @@ const reducer = createReducer(
     },
   }))
 );
+
+export function onUploadProgressChanged(loadedBytes: number, bytesTotal: number, uploadStartTime: number) {
+  if (!uploadStartTime) {
+    uploadStartTime = new Date().getTime();
+  }
+
+  const currentTime = new Date().getTime();
+  const timeElapsed = (currentTime - uploadStartTime) / 1000; // in seconds
+  const uploadSpeed = loadedBytes / timeElapsed; // Bytes per second
+
+  const bytesRemaining = bytesTotal - loadedBytes;
+  const timeRemaining = bytesRemaining / uploadSpeed; // in seconds
+
+  const timeRemainingInMinutes = Math.round(timeRemaining / 60);
+
+  return timeRemainingInMinutes;
+}
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
   return reducer(state, action);

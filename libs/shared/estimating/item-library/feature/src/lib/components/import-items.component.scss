@@ -41,6 +41,13 @@
         }
       }
     }
+
+    .progress-time {
+      display: flex;
+      font-size: $font-size-12;
+      font-weight: 700;
+      gap: 3px;
+    }
   }
 }
 
@@ -48,7 +55,7 @@
 .dropZone-upload-area,
 .dropZone-upload-area-error,
 #dropZoneMessageArea,
-#dropZoneErrorMessageArea{
+#dropZoneErrorMessageArea {
   display: flex;
   flex-direction: column;
   justify-content: center;
