@@ -1,18 +1,24 @@
 <sysque-frame [componentTitle]="componentTitle">
-  <div class="content-container">
+  <div class="content-container" [ngClass]="showWarning ? 'container-with-alert' : 'container-without-alert'">
     <div class="system-container">
-      <sysque-select-system [systemInfo$]="systems$" [selectedSystem]="systemName"></sysque-select-system>
+      <sysque-select-system
+        (valueChanged)="onSystemChanged($event)"
+        [systemInfo$]="systems$"
+        [selectedSystem]="selectedSystem"
+      ></sysque-select-system>
     </div>
 
     <div class="shape-fitting-container">
       <sysque-select-box
-        [data]="categories$ | async"
+        [data]="shapes$ | async"
         [disabled]="true"
+        [key]="shapeKey"
         [showClearButton]="true"
         [placeholder]="shapePlaceholder"
         [width]="150"
         [height]="30"
-        [(value)]="shapeName"
+        [value]="selectedShape"
+        (valueChanged)="onShapeChanged($event)"
       ></sysque-select-box>
 
       <sysque-select-box
@@ -22,10 +28,11 @@
         [placeholder]="fittingTypesPlaceholder"
         [width]="150"
         [height]="30"
-        [(value)]="fittingType"
+        [value]="selectedFittingType"
+        (valueChanged)="onFittingTypeChanged($event)"
       ></sysque-select-box>
     </div>
-    
+
     <div class="fittings-list">
       <div class="list-container">
         <div *ngFor="let column of columnsNames; let i = index">
@@ -43,7 +50,7 @@
         <dxo-item-dragging
           group="tasks"
           [allowReordering]="true"
-          handle="drag-handle"
+          [handle]="'.drag-handle'"
           [onReorder]="reorderLogic"
         ></dxo-item-dragging>
         <div *dxTemplate="let rowVm of 'item'">
@@ -55,6 +62,15 @@
 
       <sysque-text-button [button]="addButtonValues"></sysque-text-button>
     </div>
+
+    <sysque-alert
+      [showAlertName]="true"
+      [alertType]="alertType"
+      [message]="warningMessage"
+      [isDissmisible]="true"
+      (closeButtonClicked)="onDismissClick()"
+      *ngIf="showWarning"
+    ></sysque-alert>
   </div>
 
   <div class="bottom-container">
