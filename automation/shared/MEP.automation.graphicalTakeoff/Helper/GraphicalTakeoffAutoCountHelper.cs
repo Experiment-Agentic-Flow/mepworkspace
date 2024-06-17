@@ -25,25 +25,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
     (
       int[] xyCoords,
       string searchNameAutoCount,
-      string rotationOption,
       int confidenceSliderValue,
+      string rotationOption,
       int intervalSliderValue = 0
       )
     {
       LaunchPrimaryAutoCountSearch();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
-      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
-      //small nap required to allow slider to reach final position
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
-      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
-      if (rotationOption == "Custom Rotations")
-      {
-        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
-        //small nap required to allow slider to reach final position
-        _waitHelper.PowerNap("medium");
-      }
+      SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
 
@@ -69,6 +58,45 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
+    }
+
+    public void ReRunSearchWithNewParameters(
+      string searchNameAutoCount,
+      int confidenceSliderValue,
+      string rotationOption,
+      int intervalSliderValue = 0
+      )
+    {
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickEditSearchButton();
+      SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
+    }
+
+    public void SetAutoCountSearchParameters(
+      string searchNameAutoCount,
+      int confidenceSliderValue,
+      string rotationOption,
+      int intervalSliderValue = 0
+      )
+    {
+      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
+      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
+      //small nap required to allow slider to reach final position
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
+      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
+      if (rotationOption == "Custom Rotations")
+      {
+        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
+        //small nap required to allow slider to reach final position
+        _waitHelper.PowerNap("medium");
+      }
     }
   }
 }

@@ -28,6 +28,7 @@
     >
       <mep-version-drawings
         [drawings]="drawings"
+        [initiallySelectedDrawings]="selectedDrawings"
         (close)="closeVersionDrawingsModal()"
         (continueToLink)="continueToVersionDrawingsLinkModal($event)"
       ></mep-version-drawings>
