@@ -4,5 +4,8 @@
     "create": "Créer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer"
+  },
+  "workBreakdown": {
+    "workBreakdownAndQuantity": "Subdivision et quantité"
   }
 }

@@ -4,5 +4,8 @@
     "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close"
+  },
+  "workBreakdown": {
+    "workBreakdownAndQuantity": "Work Breakdown and Quantity"
   }
 }
