@@ -301,16 +301,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   private isEstimateNameInvalid() {
-    const estimateName = this.estimateForm.get('estimateName');
+    const estimateName = this.estimateForm?.controls.estimateName;
     return this.isOnSubmit && estimateName.invalid && estimateName.errors;
   }
 
   public get showErrorForInvalidEstimateNameWhitespace() {
-    return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.whitespace;
+    return this.isEstimateNameInvalid() && this.estimateForm?.controls.estimateName.errors?.whitespace;
   }
 
   public get showErrorForInvalidCharactersInEstimateName() {
-    return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.invalidCharactersInName;
+    return this.isEstimateNameInvalid() && this.estimateForm?.controls.estimateName.errors?.invalidCharactersInName;
   }
 
   public get showErrorForInvalidMeasurementUnits() {
