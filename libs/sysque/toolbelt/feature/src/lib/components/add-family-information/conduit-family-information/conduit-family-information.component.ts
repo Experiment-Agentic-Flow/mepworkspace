@@ -515,7 +515,7 @@ export class ConduitFamilyInformation implements OnInit {
   /**
    * Closes the line graphics dialog
    */
-  private closeLineGraphicsDialog(): void {
+  public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
   }
 

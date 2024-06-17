@@ -12,7 +12,7 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { BackendService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { of } from 'rxjs';
 import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
 import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';

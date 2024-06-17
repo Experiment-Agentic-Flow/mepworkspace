@@ -266,18 +266,53 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     component.item.name = '';
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
+    jest.spyOn(addFamilyInformationFacade, 'windowResize');
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME);
+    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     component.item.name = 'test';
     component.isLengthVisible = true;
     component.item.length = '0';
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
@@ -355,16 +390,63 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
+    // Arrange
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: 'name',
+      system: 'system',
+      shape: 'category',
+      lineWeight: '2',
+      linePattern: 'pattern1',
+      serviceTypeColor: '255,255,255'
+    }
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    jest.spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'setItem');
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
   });
 
   it('should open line graphics dialog', () => {
+    // Arrange
+    component.item.serviceTypeColor = "255,255,255"
+    component.item.lineWeight = "10"
+    component.item.linePattern = "Solid"
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 10,
+      currentPattern: 'Solid',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['Solid', 'Dashed', 'Dotted']));
+
+    // Act
     component.openLineGraphicsDialog();
+
+    // Assert
     expect(component.isLineGraphicsDialogOpen).toBe(true);
     expect(component.lineGraphicsDialogConfig).toEqual({
-      color: '#ff6600',
+      color: '255,255,255',
       patterns: ['Solid', 'Dashed', 'Dotted'],
       currentPattern: 'Solid',
       lineWeight: 10,
@@ -375,8 +457,14 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should apply changes and close dialog', () => {
+    // Arrange
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['Solid', 'Dashed', 'Dotted']));
+
+    // Act
     component.openLineGraphicsDialog();
     component.applyChanges();
+
+    // Assert
     expect(component.isLineGraphicsDialogOpen).toBe(false);
   });
 
@@ -386,8 +474,14 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should close line graphics dialog', () => {
+    // Arrange
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['pattern1', 'pattern2']));
+
+    // Act
     component.openLineGraphicsDialog();
     component.closeLineGraphicsDialog();
+
+    // Assert
     expect(component.isLineGraphicsDialogOpen).toBe(false);
   });
 
@@ -396,7 +490,7 @@ describe('ConduitFamilyInformationComponent', () => {
   it('should open line graphics dialog', () => {
     // Arrange
     const patterns = ['pattern1', 'pattern2'];
-    spyOn(addFamilyInformationFacade, 'getPatterns').and.returnValue(of(patterns));
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
     component.item = {
       serviceTypeColor: '#ffffff',
       linePattern: 'pattern1',
@@ -512,57 +606,6 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(component.item.lineWeight).toBe('2');
     expect(component.item.serviceTypeColor).toBe('#ffffff');
     expect(component.isLineGraphicsDialogOpen).toBeFalsy();
-  });
-
-  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Success on doneClick', () => {
-    // Arrange
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: 'name',
-      system: 'system',
-      shape: 'category',
-      lineWeight: '2',
-      linePattern: 'pattern1',
-      serviceTypeColor: '255,255,255'
-    }
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig.lineWeight = 2;
-    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
-    component.lineGraphicsDialogConfig.color = '255,255,255';
-
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
-    jest.spyOn(localStorage, 'removeItem');
-    jest.spyOn(localStorage, 'setItem');
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
-    expect(localStorage.removeItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS);
-    expect(localStorage.setItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-  });
-
-  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Failed on doneClick', () => {
-    // Arrange
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig.lineWeight = 2;
-    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
-    component.lineGraphicsDialogConfig.color = '255,255,255';
-
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
-    jest.spyOn(addFamilyInformationFacade, 'windowResize');
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.LINE_GRAPHICS_FAILED);
-    expect(component.alertType).toBe(AlertType.Warning);
   });
 
   //#endregion

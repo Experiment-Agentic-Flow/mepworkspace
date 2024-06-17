@@ -513,7 +513,7 @@ export class CableTrayFamilyInformation implements OnInit {
   /**
    * Closes the line graphics dialog
    */
-  private closeLineGraphicsDialog(): void {
+  public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
   }
 
