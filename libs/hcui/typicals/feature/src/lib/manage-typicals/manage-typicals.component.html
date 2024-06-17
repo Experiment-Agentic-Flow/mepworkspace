@@ -50,6 +50,7 @@
         id="btnCreateTypicals"
         type="submit"
         [disabled]="isDisabledSaveButton"
+        (click)="closePopUp()"
       >
         {{ t('typicals.manageTypicals.create') }}
       </button>
