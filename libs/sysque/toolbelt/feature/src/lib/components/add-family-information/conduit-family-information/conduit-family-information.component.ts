@@ -2,18 +2,29 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectorRef, Component, Inject, OnInit } from "@angular/core";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN, IAddFamilyInformationFacade } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
-import { PropertiesListItemsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm";
-import { SysqueSwitchButtonVM } from "libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm";
-import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm";
-import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
-import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
-import { GlobalConstants } from "../../../constants/global-constants";
-import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
-import { IFamilyInformationItem } from "../add-family-information-types";
-import { LineGraphicsDialogConfig } from "../line-graphics";
+import { ChangeDetectorRef, Component, Inject, OnInit } from '@angular/core';
+import {
+  ADD_FAMILY_INFORMATION_FACADE_TOKEN,
+  IAddFamilyInformationFacade,
+} from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
+import { PropertiesListItemsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-properties-list-vm';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { SysqueDropdownConnectorsVM } from '../../../../../../../shared/ui/src/lib/models/sysque-dropdown-connectors-vm';
+import {
+  SysqueSizeRangeItemsVM,
+  SysqueSizeRangeVM,
+} from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
+import {
+  AddFamilyInformationData,
+  AddFamilyInformationReturnCodes,
+  FamilyInformationItem,
+} from '../../../models/family-information-model';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
+import { IFamilyInformationItem } from '../add-family-information-types';
+import { LineGraphicsDialogConfig } from '../line-graphics';
+import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -56,12 +67,13 @@ export class ConduitFamilyInformation implements OnInit {
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
-  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
-  public isLineGraphicsButtonVisible = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade, private cdr: ChangeDetectorRef) { }
+  constructor(
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
@@ -70,10 +82,10 @@ export class ConduitFamilyInformation implements OnInit {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
-  //#region data initialization 
+  //#region data initialization
   private initData(): void {
     this.titleInit();
     this.imageInit();
@@ -108,38 +120,35 @@ export class ConduitFamilyInformation implements OnInit {
       {
         label: this.item.isFromDuplicate ? GlobalConstants.CONDUIT_NAME_LABEL : GlobalConstants.ITEM_TYPE_LABEL,
         value: this.item.isFromDuplicate ? '' : this.item.fittingType,
-        isEditable: !this.item.isFromEdit
+        isEditable: !this.item.isFromEdit,
       },
       {
         label: GlobalConstants.MANUFACTURER_LABEL,
         value: this.item.manufacturer,
-        isEditable: false
-      }];
+        isEditable: false,
+      },
+    ];
 
     if (this.isElectricalTypeItems()) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.MATERIAL_LABEL,
-          value: this.item.material,
-          isEditable: !this.item.isFromEdit
-        })
-    };
+      this.propertiesListItems.push({
+        label: GlobalConstants.MATERIAL_LABEL,
+        value: this.item.material,
+        isEditable: !this.item.isFromEdit,
+      });
+    }
 
-    this.propertiesListItems.push(
-      {
-        label: GlobalConstants.ID_LABEL,
-        value: this.item.id,
-        isEditable: false
-      }
-    );
+    this.propertiesListItems.push({
+      label: GlobalConstants.ID_LABEL,
+      value: this.item.id,
+      isEditable: false,
+    });
 
     if (this.item.isEquipment) {
-      this.propertiesListItems.push(
-        {
-          label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
-          value: this.item.addedWireLength,
-          isEditable: !this.item.isFromEdit
-        });
+      this.propertiesListItems.push({
+        label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
+        value: this.item.addedWireLength,
+        isEditable: !this.item.isFromEdit,
+      });
     }
   }
 
@@ -148,34 +157,42 @@ export class ConduitFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
+        value: this.isMetric()
+          ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length))
+          : Number(this.item.length),
         isMetric: this.isMetric(),
-        height: "30",
-        width: "124"
-      }
+        height: '30',
+        width: '124',
+      },
     ];
   }
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
-    this.item.serviceType = this.serviceTypePlaceholder = this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
+    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.item.serviceType = this.serviceTypePlaceholder =
+      this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
 
   private angleInit(): void {
-    this.isAngleVisible = (this.isAddDefaultItem() &&
-      !(this.item.fittingType.includes(GlobalConstants.UNION) || this.item.fittingType.includes(GlobalConstants.TRANSITION) || this.item.fittingType.includes(GlobalConstants.NORMAL) ||
-        (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')) || this.isElectricalTypeItems()
-    );
+    this.isAngleVisible =
+      (this.isAddDefaultItem() &&
+        !(
+          this.item.fittingType.includes(GlobalConstants.UNION) ||
+          this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
+          this.item.fittingType.includes(GlobalConstants.NORMAL) ||
+          (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
+        )) ||
+      this.isElectricalTypeItems();
     this.angleItems = [
       {
         label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
         value: this.isAddDefaultItem() === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
-        height: "30",
-        width: "124"
-      }
+        height: '30',
+        width: '124',
+      },
     ];
   }
 
@@ -185,12 +202,16 @@ export class ConduitFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
-      this.connectorsItems.push({ label: `C${i + 1}`, data: connectors.map(x => x.connector), selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector });
+      this.connectorsItems.push({
+        label: `C${i + 1}`,
+        data: connectors.map((x) => x.connector),
+        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+      });
     }
   }
 
@@ -215,52 +236,60 @@ export class ConduitFamilyInformation implements OnInit {
       enabled: true,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
   private panelCircuitInit(): void {
-    this.isPanelCircuitVisible = this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
+    this.isPanelCircuitVisible =
+      this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
     this.panelCircuitButtonInfo = {
       title: GlobalConstants.PANEL_CIRCUIT_LABEL,
       enabled: this.item.panelCircuitChecked,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
   }
 
   private sizeRangeInit(): void {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(this.item.sizeRange);
+    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertConduitStringToSysqueSizeRangeVM(
+      this.item.sizeRange
+    );
   }
 
   private hangerInit(): void {
-    this.isHangerVisible = (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) || this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS))
-      && this.item.isHanger === GlobalConstants.TRUE;
+    this.isHangerVisible =
+      (this.item.itemPath.includes(GlobalConstants.IMPERIAL_HANGERS) ||
+        this.item.itemPath.includes(GlobalConstants.METRIC_HANGERS)) &&
+      this.item.isHanger === GlobalConstants.TRUE;
     this.hangerButtonInfo = {
       title: GlobalConstants.HANGER_LABEL,
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
 
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
   }
 
   private handleMessages(response: FamilyInformationItem): void {
-    if (response.ReturnCode == AddFamilyInformationReturnCodes.Success || response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage) {
+    if (
+      response.ReturnCode == AddFamilyInformationReturnCodes.Success ||
+      response.ReturnCode == AddFamilyInformationReturnCodes.NoMessage
+    ) {
       this.hideAlert();
     } else if (response.ReturnCode == AddFamilyInformationReturnCodes.InvalidFamilies) {
       this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
     }
   }
 
-  //#endregion 
+  //#endregion
 
-  public onPropertiesValueChanged($event: { value: string, label: string }): void {
+  public onPropertiesValueChanged($event: { value: string; label: string }): void {
     switch ($event.label) {
       case GlobalConstants.CONDUIT_NAME_LABEL:
         this.item.name = $event.value;
@@ -277,21 +306,23 @@ export class ConduitFamilyInformation implements OnInit {
     }
   }
 
-  public onLengthValueChanged($event: { value: string, label: string }): void {
-    this.item.length = this.isMetric() ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+  public onLengthValueChanged($event: { value: string; label: string }): void {
+    this.item.length = this.isMetric()
+      ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString()
+      : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
     this.item.serviceType = $event.toString();
   }
 
-  public onAngleValueChanged($event: { value: string, label: string }): void {
+  public onAngleValueChanged($event: { value: string; label: string }): void {
     this.item.angle = $event.value;
   }
 
-  public onConnectorValueChanged($event: { value: string, label: string }): void {
+  public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -323,10 +354,12 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach(element => {
-      selectedSizeRangeData.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
+    this.dataGrid.sizeRangeItems.forEach((element) => {
+      selectedSizeRangeData.find((x) => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
     });
-    this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(this.dataGrid.sizeRangeItems);
+    this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(
+      this.dataGrid.sizeRangeItems
+    );
   }
 
   public doneClick(): void {
@@ -334,6 +367,8 @@ export class ConduitFamilyInformation implements OnInit {
       return;
     }
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+
+    this.saveLineGraphicsInfo();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -385,7 +420,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onAlertCloseButtonClick(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = ''
+    this.warningMessage = '';
   }
 
   //#endregion
@@ -416,9 +451,9 @@ export class ConduitFamilyInformation implements OnInit {
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
-    item.serviceTypeColor = data.ServiceTypeColor;
-    item.lineWeight = data.LineWeight;
-    item.linePattern = data.LinePattern;
+    // item.serviceTypeColor = data.ServiceTypeColor;
+    // item.lineWeight = data.LineWeight;
+    // item.linePattern = data.LinePattern;
     item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
@@ -433,30 +468,79 @@ export class ConduitFamilyInformation implements OnInit {
       item.isEquipment = data.IsEquipment;
     }
   }
+
   // #region Line Graphics
+
+  /**
+   * Opens the line graphics dialog
+   */
   public openLineGraphicsDialog(): void {
-    const patterns = ['Solid', 'Dashed', 'Dotted'];
+    // Get patterns from facade
+    let patterns;
+    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
+
+    // Set dialog config
     this.lineGraphicsDialogConfig = {
-      color: '#ff6600',
-      patterns,
-      currentPattern: patterns[0],
-      lineWeight: 10,
+      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+      patterns: patterns,
+      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
       discard: () => this.discardChanges(),
-      close: () => this.closeLineGraphicsDialog()
+      close: () => this.closeLineGraphicsDialog(),
     };
+
+    // Open dialog
     this.isLineGraphicsDialogOpen = true;
   }
 
+  /**
+   * Updates the line graphics info with the changes made in the dialog
+   */
   public applyChanges(): void {
+    this.item.linePattern = this.lineGraphicsDialogConfig.currentPattern;
+    this.item.lineWeight = this.lineGraphicsDialogConfig.lineWeight.toString();
+    this.item.serviceTypeColor = this.lineGraphicsDialogConfig.color;
+
     this.closeLineGraphicsDialog();
   }
 
+  /**
+   * Discards the changes made in the line graphics dialog
+   */
   public discardChanges(): void {
     console.log('Discarded changes');
   }
 
-  public closeLineGraphicsDialog(): void {
+  /**
+   * Closes the line graphics dialog
+   */
+  private closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
+  }
+
+  /**
+   * Saves the line graphics info to the backend
+   */
+  private saveLineGraphicsInfo(): void {
+    // Create line graphics info object
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: this.item.name,
+      system: this.item.systemName,
+      shape: this.item.category,
+      lineWeight: this.lineGraphicsDialogConfig.lineWeight.toString(),
+      linePattern: this.lineGraphicsDialogConfig.currentPattern,
+      serviceTypeColor: this.lineGraphicsDialogConfig.color,
+    };
+
+    // Save line graphics info and get result
+    this.addFamilyInformationFacade.saveLineGraphicsInfo(lineGraphicsInfo).subscribe((result) => {
+      if (result === AddFamilyInformationReturnCodes.Success) {
+        localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
+        localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
+      } else {
+        this.showAlert(GlobalConstants.LINE_GRAPHICS_FAILED, AlertType.Warning);
+      }
+    });
   }
 }

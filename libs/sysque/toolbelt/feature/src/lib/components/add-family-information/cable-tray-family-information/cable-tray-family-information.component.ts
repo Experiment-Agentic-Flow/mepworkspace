@@ -24,6 +24,8 @@ import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
+import { LineGraphicsDialogConfig } from '../line-graphics';
+import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -63,6 +65,8 @@ export class CableTrayFamilyInformation implements OnInit {
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
   public item: IFamilyInformationItem;
+  public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
+  public isLineGraphicsDialogOpen = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled: boolean = false;
@@ -348,6 +352,9 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     this.getModifiedProjectParameters();
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+
+    // Save line graphics info
+    this.saveLineGraphicsInfo();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -434,9 +441,6 @@ export class CableTrayFamilyInformation implements OnInit {
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
-    item.serviceTypeColor = data.ServiceTypeColor;
-    item.lineWeight = data.LineWeight;
-    item.linePattern = data.LinePattern;
     item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
@@ -461,5 +465,80 @@ export class CableTrayFamilyInformation implements OnInit {
     this.item.parameters = result['updatedProjectParameters'];
     const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
     this.item.pushParameters = editFamilyItem.pushParameters;
+  }
+
+  // #region Line Graphics
+
+  /**
+   * Opens the line graphics dialog
+   */
+  public openLineGraphicsDialog(): void {
+    // Get patterns from facade
+    let patterns;
+    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
+
+    // Set dialog config
+    this.lineGraphicsDialogConfig = {
+      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+      patterns: patterns,
+      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+      apply: () => this.applyChanges(),
+      discard: () => this.discardChanges(),
+      close: () => this.closeLineGraphicsDialog(),
+    };
+
+    // Open dialog
+    this.isLineGraphicsDialogOpen = true;
+  }
+
+  /**
+   * Updates the line graphics info with the changes made in the dialog
+   */
+  public applyChanges(): void {
+    this.item.linePattern = this.lineGraphicsDialogConfig.currentPattern;
+    this.item.lineWeight = this.lineGraphicsDialogConfig.lineWeight.toString();
+    this.item.serviceTypeColor = this.lineGraphicsDialogConfig.color;
+
+    this.closeLineGraphicsDialog();
+  }
+
+  /**
+   * Discards the changes made in the line graphics dialog
+   */
+  public discardChanges(): void {
+    console.log('Discarded changes');
+  }
+
+  /**
+   * Closes the line graphics dialog
+   */
+  private closeLineGraphicsDialog(): void {
+    this.isLineGraphicsDialogOpen = false;
+  }
+
+  /**
+   * Saves the line graphics info to the backend
+   */
+  private saveLineGraphicsInfo(): void {
+    // Create line graphics info object
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: this.item.name,
+      system: this.item.systemName,
+      shape: this.item.category,
+      lineWeight: this.lineGraphicsDialogConfig.lineWeight.toString(),
+      linePattern: this.lineGraphicsDialogConfig.currentPattern,
+      serviceTypeColor: this.lineGraphicsDialogConfig.color,
+    };
+
+    // Save line graphics info and get result
+    this.addFamilyInformationFacade.saveLineGraphicsInfo(lineGraphicsInfo).subscribe((result) => {
+      if (result === AddFamilyInformationReturnCodes.Success) {
+        localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
+        localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
+      } else {
+        this.showAlert(GlobalConstants.LINE_GRAPHICS_FAILED, AlertType.Warning);
+      }
+    });
   }
 }

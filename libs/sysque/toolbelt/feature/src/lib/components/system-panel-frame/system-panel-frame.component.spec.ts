@@ -1910,4 +1910,18 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.dockedState.selectedCategory).toBe('category');
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
   });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(testEvent);
+
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
+  });
 });

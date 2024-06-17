@@ -1,6 +1,6 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
- */ 
+ */
 
 import { Component, Input, OnInit } from '@angular/core';
 import { LineGraphicsDialogConfig } from './types';
@@ -19,33 +19,94 @@ export class LineGraphicsComponent implements OnInit {
   public currentLineWeight: number;
   public toggle = false;
 
+  /**
+   * Initializes the component
+   */
   public ngOnInit(): void {
-    this.currentColor = this.config.color;
+    this.currentColor = this.rgbToHex(this.config.color);
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
+
+    console.log('LineGraphicsComponent initialized: ', this.currentColor);
   }
 
+  /**
+   * Changes the color
+   * @param color - the new color
+   */
   public onColorChange(color: string): void {
     this.currentColor = color;
   }
 
+  /**
+   * Change all parameters
+   */
   public applyChanges(): void {
-    this.config.color = this.currentColor;
+    this.config.color = this.hexToRgb(this.currentColor);
     this.config.currentPattern = this.currentPattern;
     this.config.lineWeight = this.currentLineWeight;
     this.config.apply();
   }
 
+  /**
+   * Discard all changes
+   */
   public discardChanges(): void {
-    this.currentColor = this.config.color;
+    this.currentColor =this.rgbToHex(this.config.color);
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
     this.config.discard();
   }
 
+  /**
+   * Close the dialog
+   */
   public closeDialog(): void {
     this.config.close();
+  }
+
+  /**
+   * Converts the rgb color to hex
+   * @param rgb - the rgb color
+   * @returns - the hex color
+   */
+  private rgbToHex(rgb: string): string {
+    // Define the rgb pattern
+    const rgbPattern = /^(\d{1,3}),(\d{1,3}),(\d{1,3})$/;
+
+    // Check if the rgb color is valid
+    if (!rgbPattern.test(rgb)) {
+      return null;
+    }
+
+    // Convert the rgb color to hex
+    let [r, g, b] = rgb.split(',').map(Number);
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+
+    // Return the hex color
+    return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
+  }
+
+  /**
+   * Converts the hex color to rgb
+   * @param hex - the hex color
+   * @returns - the rgb color
+   */
+  private hexToRgb(hex: string): string {
+    // Define the hex pattern
+    const hexPattern = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
+
+    // Check if the hex color is valid
+    if (!hexPattern.test(hex)) {
+      return null;
+    }
+
+    // Convert the hex color to rgb
+    const result = hexPattern.exec(hex);
+    return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)].join(',') : null;
   }
 }

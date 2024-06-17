@@ -35,8 +35,10 @@
                   [data]="serviceTypeData" 
                   [serviceTypeName]="serviceTypeName"
                   [placeholder]="serviceTypePlaceholder"
-                  (valueChanged)="onServiceTypeValueChanges($event)">
+                  (valueChanged)="onServiceTypeValueChanges($event)"
+                  (getService)="openLineGraphicsDialog()">
                 </sysque-dropdown-service-type>
+                <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
               </div>
             </div>
             <div class="angle-container">
@@ -47,8 +49,6 @@
                   (valueChanged)="onAngleValueChanged($event)">
                 </sysque-number-box-options-line>
               </div>
-              <modus-button *ngIf="isLineGraphicsButtonVisible" class="position-relative" (click)="openLineGraphicsDialog()">Open Line Graphics</modus-button>
-              <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
             </div>
             <div class="connectors-container">
               <div *ngIf="areConnectorsVisible">

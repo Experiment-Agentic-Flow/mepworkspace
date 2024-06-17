@@ -601,6 +601,11 @@ export class SystemPanelFrameComponent implements OnInit {
       case GlobalConstants.REORDERED_FITTINGS_SUCCESS:
         this.storageEventForFittings(event.newValue);
         break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.onCategoryChanged({ value: this.selectedCategory });
+        }
+        break;
       default:
         console.log('Unhandled storage event key:', event.key);
     }

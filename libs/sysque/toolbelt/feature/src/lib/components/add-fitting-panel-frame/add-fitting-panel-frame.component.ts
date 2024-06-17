@@ -561,6 +561,12 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
           });
           this.onPasteEventLogic(this.copiedItemList);
         }
+        break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.onCategoryChanged({ value: this.selectedCategory });
+        }
+        break;
     }
   }
 
