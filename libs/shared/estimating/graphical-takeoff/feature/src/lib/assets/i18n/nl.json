@@ -14,6 +14,17 @@
     "cancel": "Annuleren",
     "save": "Opslaan"
   },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Navigeer naar de tekening en het gebied waar u het tweede punt wilt plaatsen. Als u klaar bent, drukt u op de knop Volgende en plaatst u vervolgens het tweede punt.",
+      "nextButton": "Volgende",
+      "cancelButton": "Annuleren"
+    },
+    "firstStepInstructions": {
+      "content": "Plaats het eerste punt op de tekening.",
+      "cancelButton": "Annuleren"
+    }
+  },
   "projectsWithoutConnect": {
     "title": "Afbeelding toevoegen",
     "addImageWithoutConnectMessage": "Om afbeeldingen aan de tekening toe te voegen, moet u deze job aan een Trimble Connect project koppelen."

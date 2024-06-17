@@ -132,6 +132,8 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     } else {
       this.filteredViews = Object.assign([], this.allViews).filter((view) => view.name.indexOf(value) !== -1);
     }
+    //sort alphabetically: symbols > numbers > letters(not case sensitive)
+    this.filteredViews.sort((a, b)=> a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}));
   }
 
   isViewNameUnique = (control: AbstractControl): Observable<ValidationErrors | null> => {
