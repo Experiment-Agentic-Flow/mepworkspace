@@ -169,17 +169,23 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   private isValidAssembly(): boolean {
     this.tooltipKeys = [];
+    // Prevent saving and display proper tooltip when no items
+    if (this.assemblyItems.length === 0) {
+      this.tooltipKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      return false;
+    }
+
+    // Prevent saving and display proper tooltip when no assembly name
+    let nameMissing = !this.assemblyName?.trim();
+
     // Prevent saving and display proper tooltip when all items have absolute calculation base
     let allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
-
-    // Prevent saving and display proper tooltip when no items or no assembly name
-    let nameOrItemsMissing = !this.assemblyItems || this.assemblyItems.length === 0 || !Boolean(this.assemblyName?.trim());
 
     // Prevent saving and display proper tooltip items exceed the maximum limit
     let itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
 
-    if (!allAssemblyItemsAbsolute && !nameOrItemsMissing && !itemsExceedLimit) {
-      // in some situation the save button can be disabled because some validation items rules
+    if (!allAssemblyItemsAbsolute && !nameMissing && !itemsExceedLimit) {
+      // Set default as save button may be disabled due to validation rules, even if this method returns true 
       this.tooltipKeys.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
       return true;
     }
@@ -188,7 +194,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
       this.tooltipKeys.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
     }
 
-    if (nameOrItemsMissing) {
+    if (nameMissing) {
       this.tooltipKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
     }
 
