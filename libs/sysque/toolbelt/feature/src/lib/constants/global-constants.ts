@@ -61,6 +61,7 @@ export class GlobalConstants {
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
+  public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -288,6 +289,10 @@ export class GlobalConstants {
   public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
   public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
   public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
+  public static UNBANDED_BACKGROUND_SELECTED = 'unbanded-background-selected';
+  public static UNBANDED_BACKGROUND_UNSELECTED = 'unbanded-background-unselected';
+  public static BANDED_BACKGROUND_SELECTED = 'banded-background-selected';
+  public static BANDED_BACKGROUND_UNSELECTED = 'banded-background-unselected';
 
   //#endregion
 
@@ -448,6 +453,11 @@ export class GlobalConstants {
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
+  public static GetListOfSystems = 'GetListOfSystems';
+  public static GetShapes = 'GetShapes';
+  public static GetFittingTypes = 'GetFittingTypes';
+  public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
+  public static ReorderFittings = 'ReorderFittings';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -665,7 +675,7 @@ export class GlobalConstants {
   public static DialogName = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
   public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
-  public static ReorderingFailed = 'Unable to save system order changes';
+  public static ReorderingSystemsFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
@@ -690,6 +700,8 @@ export class GlobalConstants {
   public static ShapePlaceholder = 'Shape';
   public static FittingTypePlaceholder = 'Fitting Type';
   public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+  public static ShapeKey = 'shape';
+  public static ReorderingFittingsFailed = 'Unable to save fittings order changes';
 
   //#endregion
 
