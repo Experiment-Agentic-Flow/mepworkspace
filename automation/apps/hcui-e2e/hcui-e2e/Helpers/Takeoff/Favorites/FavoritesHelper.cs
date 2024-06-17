@@ -212,6 +212,8 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
         _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
 
         _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       }
     }
 

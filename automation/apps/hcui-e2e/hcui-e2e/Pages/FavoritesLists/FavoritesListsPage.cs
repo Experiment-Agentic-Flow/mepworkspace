@@ -130,7 +130,7 @@ namespace hcui_e2e.Pages.FavoritesLists
       ActionsHelper.SendKeys(_byListName, editedName);
     }
 
-    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
 
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 

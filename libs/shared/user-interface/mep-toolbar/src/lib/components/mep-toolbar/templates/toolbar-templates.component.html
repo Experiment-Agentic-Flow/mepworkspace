@@ -112,16 +112,16 @@
 >
   <button
     #customButtonActionElement
-    *ngIf="!(action.hideItem$ | async)"
+    *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)"
     id="{{ action.id }}"
     class="{{ action.templateCssClass }}"
     [ngClass]="{
-      'btn-disabled': (action.disableItem$ | async),
+      'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
       'btn image-button': action.imageSrc || action.iconOnly,
       active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
     }"
     type="button"
-    [disabled]="action.disableItem$ | async"
+    [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
     (click)="onItemClicked('custom', action, customButtonActionElement)"
   >
     <ng-container *ngTemplateOutlet="action.imageSrc ? btnImageContent : ''"></ng-container>
