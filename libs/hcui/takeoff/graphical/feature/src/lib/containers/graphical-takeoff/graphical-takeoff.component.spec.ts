@@ -672,7 +672,7 @@ describe('GraphicalTakeoffComponent', () => {
       } as Drawing;
       stateService.selectedDrawing$ = of(drawing);
       linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-      
+
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
@@ -753,7 +753,7 @@ describe('GraphicalTakeoffComponent', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
       stateService.selectedDrawing$ = selectedDrawingSubject;
       linkedViewService.linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-      
+
       createComponent();
       component.isBottomPanelOpen = true;
       fixture.detectChanges();
@@ -1200,13 +1200,39 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      const drawings = { originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } } as DrawingCompareConfig;
+      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
+      const drawingsEvent = {
+          config: drawingConfig,
+          realignMode: false,
+      };
       spyOn(component, 'onToggleSpinner');
 
-      component.onActivateDrawingCompareMode(drawings);
+      component.onActivateDrawingCompareMode(drawingsEvent);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawings);
+      expect(component.isInRealignMode).toBe(false);
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
+    });
+
+    it('should activate drawing compare mode and set isInRealignMode to true', () => {
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      spyOn(navigationFacade, 'setIsSidebarShown');
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
+      const drawingsEvent = {
+          config: drawingConfig,
+          realignMode: true,
+      };
+      spyOn(component, 'onToggleSpinner');
+
+      component.onActivateDrawingCompareMode(drawingsEvent);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.isInRealignMode ).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -1223,6 +1249,7 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
+      expect(component.isInRealignMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);

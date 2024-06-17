@@ -50,7 +50,7 @@ import {
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -3743,7 +3743,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.compareDrawings();
 
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith({config: expected, realignMode: false});
     });
 
     [
@@ -3763,6 +3763,43 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.activateDrawingCompareMode.emit).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('realignDrawings', () => {
+    it('should emit the drawings config and realignMode', () => {
+      createComponent();
+      spyOn(component.activateDrawingCompareMode, 'emit');
+
+      const drawing1 = {
+        id: 'abc',
+        scaleId: '123',
+      } as Drawing;
+
+      const drawing2 = {
+          id: 'def',
+          scaleId: '456',
+      } as Drawing;
+
+      const drawing3 = {
+        id: 'test',
+        scaleId: '789',
+      } as Drawing;
+
+      const overlay = {
+        initialDrawingId: 'abc',
+        revisedDrawingId: 'def',
+      } as DrawingOverlay;
+
+      const expected = {
+        originalDrawing: drawing1,
+        revisedDrawing: drawing2,
+      };
+
+      component.allDrawings = [drawing1, drawing2, drawing3]
+      component.realignDrawings(overlay);
+
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith({config: expected, realignMode: true});
     });
   });
 

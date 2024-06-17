@@ -86,7 +86,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     if (this.isInRealignMode) {
       this.isInManualAlignMode = true;
-      let realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)
       .then(() => {
         this.onActivateManualAlignMode();
