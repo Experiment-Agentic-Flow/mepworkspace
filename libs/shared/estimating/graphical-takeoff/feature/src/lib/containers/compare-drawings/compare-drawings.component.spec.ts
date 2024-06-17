@@ -419,6 +419,7 @@ describe('CompareDrawingsComponent', () => {
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const manualAlignSpy = spyOn(component, 'onActivateManualAlignMode');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
         drawingCompareAutoURI: 'testAuto',
@@ -439,7 +440,39 @@ describe('CompareDrawingsComponent', () => {
       component.ngOnInit();
 
       expect(alignSpy).toHaveBeenCalledWith('original', 'revised', 1, 2, null, 270);
+      expect(manualAlignSpy).not.toHaveBeenCalled();
     });
+
+    it('should set realign matrix and activate manual align mode if isInRealignMode is true', fakeAsync(() => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const autoAlignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const manualAlignSpy = spyOn(component, 'onActivateManualAlignMode');
+      const drawingCompareConfig = <any>{
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { name: 'def' },
+      };
+
+      const resultMatrix = {
+        a: 1,
+        b: 0,
+        c: 0,
+        d: 1,
+        tx: 0,
+        ty: 0,
+      };
+
+      spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
+      component.isInRealignMode = true;
+      component.ngOnInit();
+
+      fixture.whenStable().then(() => {
+        expect(manualAlignSpy).toHaveBeenCalled();
+      })
+
+      expect(component.isInManualAlignMode).toBe(true);
+      expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
+      expect(autoAlignSpy).not.toHaveBeenCalled();
+    }));
   });
 
   describe('deactivateDrawingCompareMode()', () => {
@@ -1203,9 +1236,9 @@ describe('CompareDrawingsComponent', () => {
       expect(selectSpy).toHaveBeenCalledWith('orig_1234');
     });
 
-    it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id 
+    it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
-    const stateService = TestBed.inject(StateService);    
+    const stateService = TestBed.inject(StateService);
     stateService.featureDrawingVersioningSagaEnabled$ = of(true);
     const fixture = TestBed.createComponent(CompareDrawingsComponent);
     const component = fixture.componentInstance;
