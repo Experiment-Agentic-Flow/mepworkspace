@@ -24,8 +24,8 @@ export class MapQuantitiesComponent {
   onContinue() {
     this.continue.emit();
   }
-  addQuantityFields(event) {
-    this.selectedQuantityFields = event;
+  addQuantityFields(selectedFields: QuantityField[]) {
+    this.selectedQuantityFields = selectedFields;
     this.showMessage = this.selectedQuantityFields.length < 1;
   }
   deleteField(quantityField: QuantityField, event: any) {

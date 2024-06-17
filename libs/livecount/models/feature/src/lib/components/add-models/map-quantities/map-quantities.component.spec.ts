@@ -66,9 +66,9 @@ describe('MapQuantitiesComponent', () => {
 
   it('should add quantity fields', () => {
     createComponent();
-    const event = [{ id: '1', name: 'quantityField1' }];
-    component.addQuantityFields(event);
-    expect(component.selectedQuantityFields).toEqual(event);
+    const selectedFields = [{ id: '1', name: 'quantityField1' }];
+    component.addQuantityFields(selectedFields);
+    expect(component.selectedQuantityFields).toEqual(selectedFields);
     expect(component.showMessage).toBeFalse();
   });
 });
