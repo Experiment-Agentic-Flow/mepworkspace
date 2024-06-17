@@ -214,7 +214,8 @@ describe('LandingPageComponent', () => {
         city: 'city',
         country: 'country',
         state: 'state',
-        postalCode: 'postalCode'
+        postalCode: 'postalCode',
+        stateProvince: 'stateProvince'
       } as AddressResponse;
 
       const fixture = TestBed.createComponent(LandingPageComponent);

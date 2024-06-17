@@ -39,10 +39,10 @@ export class EditProjectAddressPopupComponent implements OnChanges {
     if (changes?.addressResponse?.currentValue) {
       const address = changes.addressResponse.currentValue;
       this.loadedAddress = {
-        address1: address.address,
-        address2: address.addressLine2,
+        address1: address.address1,
+        address2: address.address2,
         city: address.city,
-        stateProvince: address.state,
+        stateProvince: address.stateProvince,
         postalCode: address.postalCode,
         country: address.country,
       };
