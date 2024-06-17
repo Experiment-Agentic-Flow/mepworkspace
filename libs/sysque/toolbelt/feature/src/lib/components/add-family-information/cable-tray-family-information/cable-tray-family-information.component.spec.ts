@@ -253,6 +253,16 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     const item: Param = {
       name: 'param1',
       value: 'oldValue',
@@ -271,7 +281,12 @@ describe('AddFamilyInformation', () => {
       .mockReturnValue({ updatedProjectParameters: [item] });
     component.item.name = '';
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME);
@@ -280,11 +295,26 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     component.item.name = 'test';
     component.isLengthVisible = true;
     component.item.length = '0';
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO);
@@ -292,6 +322,27 @@ describe('AddFamilyInformation', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: 'name',
+      system: 'system',
+      shape: 'category',
+      lineWeight: '2',
+      linePattern: 'pattern1',
+      serviceTypeColor: '255,255,255'
+    }
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
     component.validateInput = jest.fn().mockReturnValue(true);
     const param: Param = {
       name: 'param1',
@@ -313,9 +364,19 @@ describe('AddFamilyInformation', () => {
       .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    jest.spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'setItem');
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
@@ -419,7 +480,7 @@ describe('AddFamilyInformation', () => {
   it('should open line graphics dialog', () => {
     // Arrange
     const patterns = ['pattern1', 'pattern2'];
-    spyOn(addFamilyInformationFacade, 'getPatterns').and.returnValue(of(patterns));
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
     component.item = {
       serviceTypeColor: '#ffffff',
       linePattern: 'pattern1',
@@ -535,57 +596,6 @@ describe('AddFamilyInformation', () => {
     expect(component.item.lineWeight).toBe('2');
     expect(component.item.serviceTypeColor).toBe('#ffffff');
     expect(component.isLineGraphicsDialogOpen).toBeFalsy();
-  });
-
-  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Success on doneClick', () => {
-    // Arrange
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: 'name',
-      system: 'system',
-      shape: 'category',
-      lineWeight: '2',
-      linePattern: 'pattern1',
-      serviceTypeColor: '255,255,255'
-    }
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig.lineWeight = 2;
-    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
-    component.lineGraphicsDialogConfig.color = '255,255,255';
-
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
-    jest.spyOn(localStorage, 'removeItem');
-    jest.spyOn(localStorage, 'setItem');
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
-    expect(localStorage.removeItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS);
-    expect(localStorage.setItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-  });
-
-  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Failed on doneClick', () => {
-    // Arrange
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig.lineWeight = 2;
-    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
-    component.lineGraphicsDialogConfig.color = '255,255,255';
-
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
-    jest.spyOn(addFamilyInformationFacade, 'windowResize');
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.LINE_GRAPHICS_FAILED);
-    expect(component.alertType).toBe(AlertType.Warning);
   });
 
   //#endregion

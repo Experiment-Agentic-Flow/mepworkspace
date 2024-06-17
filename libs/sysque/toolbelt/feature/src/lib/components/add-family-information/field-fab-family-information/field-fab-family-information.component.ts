@@ -537,7 +537,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   /**
    * Closes the line graphics dialog
    */
-  private closeLineGraphicsDialog(): void {
+  public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
   }
 
