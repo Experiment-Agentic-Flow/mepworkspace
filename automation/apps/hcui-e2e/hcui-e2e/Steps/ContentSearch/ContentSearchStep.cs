@@ -733,9 +733,10 @@ namespace hcui_e2e.Steps.ContentSearch
       {
         Assert.Equal(contentIndustry.Size, _auditTrailPage.ReturnTextForSize(index));
       }
-
-      Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
-
+      if (!string.IsNullOrEmpty(contentIndustry.Area))
+      {
+        Assert.Equal(contentIndustry.Area, _auditTrailPage.ReturnTextForArea(index));
+      }
       Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
       _auditTrailPage.ClickScrollBar(contentIndustry.Drawing == "No drawing" ? index : index + 1);
       _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollRight);

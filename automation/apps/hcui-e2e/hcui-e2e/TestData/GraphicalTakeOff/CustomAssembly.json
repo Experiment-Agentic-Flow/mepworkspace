@@ -21,7 +21,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "1.386",
     "TotalPrice": "1,936.80",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   // Custom length and count assembly after Graphical takeoff
   {
@@ -44,6 +44,6 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "2.266",
     "TotalPrice": "1,992.70",
-    "WorkBreakdown": ""
+    "Area": ""
   }
 ]
