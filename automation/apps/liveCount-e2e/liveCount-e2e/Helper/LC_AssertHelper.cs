@@ -136,6 +136,7 @@ namespace liveCount_e2e.Helper
     {
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(canvasToasterMessages.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+      _canvasToasterPage.WaitForInvisibilityOfToasterMessageBox();
     }
 
     public void CircleAssertHelper(CircleData circleData)

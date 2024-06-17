@@ -1,6 +1,6 @@
 <sysque-frame [componentTitle]="componentTitle">
   <div class="info-container">
-    <div [ngClass]="{ 'content-container': warningMessage === '', 'content-container-alert': warningMessage !== '' }">
+    <div [ngClass]="warningMessage === '' ? 'content-container' : 'content-container-alert'">
       <div class="left-panel" style="background: var(--light-background-fill-color-layer-alt, #fff)">
         <div class="left-panel-content">
           <dx-menu
@@ -81,6 +81,7 @@
                   (deleteSystem)="deleteSystemLogic($event)"
                   (renameSystem)="renameSystem($event)"
                   (duplicateSystem)="duplicateSystem($event)"
+                  (setComponentPriority)="setComponentPriority($event)"
                 >
                 </system-manager-row-template>
               </div>

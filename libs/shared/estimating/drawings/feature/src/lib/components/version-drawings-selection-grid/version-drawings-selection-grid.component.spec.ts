@@ -108,9 +108,9 @@ describe('VersionDrawingsSelectionGridComponent', () => {
     it('should emit an event when grid selection changed', () => {
       spyOn(component.drawingSelected, 'emit');
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowKeys: ['id-1'] } as any);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{id:'id-1'}] } as any);
 
-      expect(component.drawingSelected.emit).toHaveBeenCalledWith('id-1');
+      expect(component.drawingSelected.emit).toHaveBeenCalledWith(<any>{id: 'id-1'});
     });
   });
 
