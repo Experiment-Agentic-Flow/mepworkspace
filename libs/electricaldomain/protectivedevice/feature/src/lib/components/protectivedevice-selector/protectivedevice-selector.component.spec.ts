@@ -47,29 +47,29 @@ describe('ProtectivedeviceSelectorComponent', () => {
       items: [],
       options: {
         categories: [
-          "1st category option",
-          "2nd category option",
-          "3rd category option"
+          { value: "1st category option", count: 1 },
+          { value: "2nd category option", count: 1 },
+          { value: "3rd category option", count: 1 }
         ],
         manufacturers: [
-          "1st manufacturer option",
-          "2nd manufacturer option",
-          "3rd manufacturer option"
+          { value: "1st manufacturer option", count: 1 },
+          { value: "2nd manufacturer option", count: 1 },
+          { value: "3rd manufacturer option", count: 1 }
         ],
         families: [
-          "1st family option",
-          "2nd family option",
-          "3rd family option"
+          { value: "1st family option", count: 1 },
+          { value: "2nd family option", count: 1 },
+          { value: "3rd family option", count: 1 }
         ],
         types: [
-          "1st type option",
-          "2nd type option",
-          "3rd type option"
+          { value: "1st type option", count: 1 },
+          { value: "2nd type option", count: 1 },
+          { value: "3rd type option", count: 1 }
         ],
         protections: [
-          "1st protection option",
-          "2nd protection option",
-          "3rd protection option"
+          { value: "1st protection option", count: 1 },
+          { value: "2nd protection option", count: 1 },
+          { value: "3rd protection option", count: 1 }
         ]
       }
     };
@@ -173,9 +173,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     ];
 
     let options = [
-      "1st option",
-      "2nd option",
-      "3rd option"
+      { value: "1st option", count: 1 },
+      { value: "2nd option", count: 2 },
+      { value: "3rd option", count: 3 }
     ];
 
     let filterOpts = component.updateFilter(selectedOpts, options);
@@ -205,9 +205,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     let manufacturerFilterOpts = {
       options: [
-        { displayValue: "display 1st manufacturer option", isSelected: true, value: "1st manufacturer option" },
-        { displayValue: "display 2nd manufacturer option", isSelected: false, value: "2nd manufacturer option" },
-        { displayValue: "display 3rd manufacturer option", isSelected: true, value: "3rd manufacturer option" }
+        { displayValue: "display 1st manufacturer option", isSelected: true, value: "1st manufacturer option", count: 1},
+        { displayValue: "display 2nd manufacturer option", isSelected: false, value: "2nd manufacturer option", count: 2},
+        { displayValue: "display 3rd manufacturer option", isSelected: true, value: "3rd manufacturer option", count: 3}
       ]
     };
     component.onFilterUpdated(manufacturerFilterOpts, PdSelectorAction.ModifyManufacturerFilter);
@@ -229,9 +229,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     let familyFilterOpts = {
       options: [
-        { displayValue: "display 1st family option", isSelected: true, value: "1st family option" },
-        { displayValue: "display 2nd family option", isSelected: false, value: "2nd family option" },
-        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option" }
+        { displayValue: "display 1st family option", isSelected: true, value: "1st family option", count: 1},
+        { displayValue: "display 2nd family option", isSelected: false, value: "2nd family option", count: 2},
+        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option", count: 3}
       ]
     };
     component.onFilterUpdated(familyFilterOpts, PdSelectorAction.ModifyFamilyFilter);
@@ -251,9 +251,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
     let typeFilterOpts = {
       options: [
-        { displayValue: "display 1st type option", isSelected: true, value: "1st type option" },
-        { displayValue: "display 2nd type option", isSelected: false, value: "2nd type option" },
-        { displayValue: "display 3rd type option", isSelected: true, value: "3rd type option" }
+        { displayValue: "display 1st type option", isSelected: true, value: "1st type option", count: 1},
+        { displayValue: "display 2nd type option", isSelected: false, value: "2nd type option", count: 2},
+        { displayValue: "display 3rd type option", isSelected: true, value: "3rd type option", count: 3}
       ]
     };
     component.onFilterUpdated(typeFilterOpts, PdSelectorAction.ModifyTypeFilter);
@@ -270,9 +270,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should onFilterUpdated for onProtectionFilterUpdated', () => {
     let protectionFilterOpts = {
       options: [
-        { displayValue: "display 1st protection option", isSelected: true, value: "1st protection option" },
-        { displayValue: "display 2nd protection option", isSelected: false, value: "2nd protection option" },
-        { displayValue: "display 3rd protection option", isSelected: true, value: "3rd protection option" }
+        { displayValue: "display 1st protection option", isSelected: true, value: "1st protection option", count: 1 },
+        { displayValue: "display 2nd protection option", isSelected: false, value: "2nd protection option", count: 2},
+        { displayValue: "display 3rd protection option", isSelected: true, value: "3rd protection option", count: 3}
       ]
     };
     component.onFilterUpdated(protectionFilterOpts, PdSelectorAction.ModifyProtectionFilter);
@@ -289,9 +289,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should updateSelectedOptions', () => {
     let filterOpts = {
       options: [
-        { displayValue: "display 1st option", isSelected: true, value: "1st option" },
-        { displayValue: "display 2nd option", isSelected: false, value: "2nd option" },
-        { displayValue: "display 3rd option", isSelected: true, value: "3rd option" }
+        { displayValue: "display 1st option", isSelected: true, value: "1st option", count: 1},
+        { displayValue: "display 2nd option", isSelected: false, value: "2nd option", count: 2},
+        { displayValue: "display 3rd option", isSelected: true, value: "3rd option", count: 3}
       ]
     };
     let selectedOpts = component.updateSelectedOptions(filterOpts);
