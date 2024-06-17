@@ -11,9 +11,9 @@ import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModu
 import { ImportItemsComponent } from './components/import-items.component';
 import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';
 import { ItemLibraryContainerComponent } from './containers/item-library-container.component';
+import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 import { featureScopeFactory } from './transloco.scope';
-import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 
 export const itemLibraryRoutes: Route[] = [
   {
