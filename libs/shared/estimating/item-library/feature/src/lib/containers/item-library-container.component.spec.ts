@@ -162,8 +162,8 @@ describe('ItemLibraryContainerComponent', () => {
 
           const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
-      });
+          expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
+        });
     });
   });
 

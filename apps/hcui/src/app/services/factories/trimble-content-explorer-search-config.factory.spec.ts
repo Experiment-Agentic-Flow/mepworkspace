@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { EMPTY, of } from 'rxjs';
-import { TrimbleContentExplorerSearchConfigFactory } from './trimble-content-explorer-search-config.factory';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory, TopazComponentSearchConfig } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
-import { MockService } from 'ng-mocks';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { TrimbleContentExplorerSearchConfigFactory } from './trimble-content-explorer-search-config.factory';
 
 
 describe('TrimbleContentExplorerSearchConfigFactory', () => {

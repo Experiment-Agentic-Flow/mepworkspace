@@ -1,14 +1,14 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ISearchResultsPanelComponent, PageChangeParams, ResultsComponentConfig, SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxDataGridModule } from 'devextreme-angular';
+import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BehaviorSubject, filter, take } from 'rxjs';
+import { DxDataGridModule } from 'devextreme-angular';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import CustomStore from 'devextreme/data/custom_store';
+import { BehaviorSubject, filter, take } from 'rxjs';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -47,7 +47,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   enableMultiSelect = false;
   selectedItems = [];
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);

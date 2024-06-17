@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { MEPGridComponent, SharedUserInterfaceMepGridModule, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import DataSource from 'devextreme/data/data_source';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockModule } from 'ng-mocks';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
 
 describe('TrimbleContentExplorerGridComponent', () => {

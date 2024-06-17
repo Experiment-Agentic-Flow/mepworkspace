@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
-import { MockService } from 'ng-mocks';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories/trimble-content-explorer-search-config.factory';
+import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
 
 describe('ItemLibraryFeatureStateService', () => {
   let trimbleContentExplorerSearchConfigFactory = MockService(TrimbleContentExplorerSearchConfigFactory);

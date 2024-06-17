@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ContentSearchOptions, ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ContentSearchOptions, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
+import { Subject, takeUntil } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { Observable, Subject, take, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
 
 @Component({
