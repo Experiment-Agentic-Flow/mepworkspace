@@ -19,6 +19,7 @@ import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
   FamilyInformationItem,
+  connectorDescription,
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -182,6 +183,10 @@ export class CableTrayFamilyInformation implements OnInit {
     const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
+    this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
+  }
+
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({

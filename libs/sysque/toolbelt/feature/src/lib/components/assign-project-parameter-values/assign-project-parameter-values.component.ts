@@ -62,7 +62,6 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
-    this.isContainSizes = true;
   }
 
   /**

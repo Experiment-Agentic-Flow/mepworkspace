@@ -11,7 +11,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
-import { IFamilyInformationItem, Param } from '../add-family-information-types';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -76,6 +76,7 @@ describe('ConduitFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
+    pushParameters: 'param1,param2,param3',
   } as IFamilyInformationItem;
 
   const response = {
@@ -367,29 +368,37 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
-    const param: Param = {
-      name: 'param1',
-      value: 'oldValue',
-      type: 'string',
-      category: 'category1',
-      group: 'group1',
-      groupParameterUnder: 'groupParameterUnder1',
-      isInstance: 'isInstance1',
-      isShared: 'isShared1',
-      lstSizes: [],
-      isPushOption: true,
-      index: 0,
+    component.validateInput = jest.fn().mockReturnValue(true);
+
+    const paramList: Parameters = {
+      parameters: [
+        {
+          name: 'name',
+          value: 'value',
+          type: 'type',
+          category: 'category',
+          group: 'group',
+          groupParameterUnder: 'groupParameterUnder',
+          isInstance: 'isInstance',
+          isShared: 'isShared',
+          lstSizes: [],
+          isPushOption: true,
+          index: 0,
+        },
+      ],
     };
-    item.pushParameters = 'param1,param2,param3';
-    const mockSpy = jest
-      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
-      .mockReturnValue({ updatedProjectParameters: [param] });
+
+    const mockSpyFamilyItem = jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue(item);
+    const mockSpy = jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [paramList] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+    expect(mockSpyFamilyItem).toHaveBeenCalled();
+    expect(component.item.pushParameters).toEqual('param1,param2,param3');
+    expect(component.item.parameters[0]).toEqual(paramList);
   });
 
   it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
@@ -402,6 +411,7 @@ describe('ConduitFamilyInformationComponent', () => {
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
+
   it('should disable project data button', () => {
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',

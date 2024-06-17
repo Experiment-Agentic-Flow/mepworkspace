@@ -88,6 +88,14 @@ export class ConduitFamilyInformation implements OnInit {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
+    /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It removes the event listener for the 'storage' event.
+   */
+    public ngOnDestroy(): void {
+      window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    }
+
   //#region data initialization
   private initData(): void {
     this.titleInit();
@@ -356,9 +364,8 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach((element) => {
-      selectedSizeRangeData.find((x) => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
+    this.dataGrid.sizeRangeItems.forEach(element => {
+      $event.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
     });
     this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
