@@ -330,6 +330,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -613,6 +614,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     ReportsComponent,
+    ManageTypicalsComponent,
   ],
   bootstrap: [AppComponent],
 })
