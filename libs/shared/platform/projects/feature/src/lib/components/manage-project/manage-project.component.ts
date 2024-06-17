@@ -67,6 +67,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
   isAddressActive: boolean = false;
+  isAddressFormRequired: boolean = false;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -117,13 +118,19 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isProjectAddressVisible && (civicAddressForm?.valid)) {
+    if (this.isProjectAddressVisible && (civicAddressForm?.valid && this.isAddressFormRequired)) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       this.onCreateWithAddress();
     } else {
       //the below code from this if block is used on the MEPEstimation project to create only project
       this.onCreateWithoutAddress();
     }
+  }
+
+  onAddressChange(event: {updatedCivicAddress: CivicAddress}): void {
+    const {updatedCivicAddress} = event
+
+    this.isAddressFormRequired = Object.values(updatedCivicAddress).some(value => value !== "" || value !== null);
   }
 
   onTabChange(event: any) {
