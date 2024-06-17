@@ -54,6 +54,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
       subject.startImport$.subscribe((result) => emits.push(result));
 
@@ -116,6 +117,7 @@ describe('ImportItemsEffects', () => {
         file: new File([''], 'filename'),
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
 
       const emits = [];
@@ -147,6 +149,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
 
       const emits = [];
@@ -172,6 +175,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
 
       const blockBlobClient = {
@@ -207,6 +211,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -234,6 +239,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -258,6 +264,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
@@ -285,6 +292,7 @@ describe('ImportItemsEffects', () => {
         file,
         progressValue: 0,
         estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
