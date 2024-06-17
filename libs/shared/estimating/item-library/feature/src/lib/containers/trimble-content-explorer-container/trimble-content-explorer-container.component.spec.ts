@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig, SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TrimbleContentExplorerGridComponent } from '../../components/trimble-content-explorer-grid/trimble-content-explorer-grid.component';
@@ -21,9 +21,10 @@ describe('TrimbleContentExplorerContainerComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        TrimbleContentExplorerContainerComponent,
         CommonModule,
-        TrimbleContentExplorerGridComponent,
-        MockModule(SharedContentUnifiedSearchFeatureModule)
+        MockModule(SharedContentUnifiedSearchFeatureModule),
+        TrimbleContentExplorerGridComponent
       ],
       providers: [
         {
@@ -67,6 +68,7 @@ describe('TrimbleContentExplorerContainerComponent', () => {
       ];
       const expectedConfig = <ContentSearchProviderConfig[]>[
         {
+          providerKey: 'TopazComponent',
           providerName: 'Trade Service'
         },
       ];
