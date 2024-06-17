@@ -27,10 +27,10 @@ export class FavoriteListsContainerComponent {
             const options = createContentListOptions({
               scope: FEATURE_SCOPE_IDENTIFIER,
               categories: [FEATURE_SCOPE_IDENTIFIER, applicationSettings.region],
+              isImportEnabled: false,
               listItemOptions: {
                 isCreateItemEnabled: signal(false),
                 isAddItemEnabled: signal(true),
-                isImportItemsEnabled: signal(false),
                 columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
               },

@@ -1987,13 +1987,6 @@
     }
   },
   "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Press Next button when ready to place second node and then place second node",
-      "nextButton": "Next",
-      "cancelButton": "Cancel"
-    }
-  },
   "labeq": {
     "databases": {
       "title": "Databases",

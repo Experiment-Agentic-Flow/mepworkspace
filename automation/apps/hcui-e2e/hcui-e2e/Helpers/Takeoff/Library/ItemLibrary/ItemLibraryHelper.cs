@@ -6,6 +6,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Pages;
+using Microsoft.IdentityModel.Tokens;
 using System.Collections.Generic;
 
 namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
@@ -85,6 +86,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void CreateItem(List<EstimateLineItemData> items, int listIndex, Common.ToastMessage toastMessage, bool quantityIs = false)
     {
+      _itemsPage.WaitForGreenToastMessageToBeInvisible();
+
       _itemsPage.ClickItemDisplayed(listIndex);
 
       foreach (var item in items)
@@ -273,9 +276,9 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
           _itemsPage.EnterDataInLengthTextbox(quantity);
           break;
       }
-      if (item.WorkBreakdown != "")
+      if (!string.IsNullOrEmpty(item.Area))
       {
-        _wbsHelper.SetWBSTag(item.WorkBreakdown);
+        _wbsHelper.SetWBSTag(item.Area);
       }
     }
   }
