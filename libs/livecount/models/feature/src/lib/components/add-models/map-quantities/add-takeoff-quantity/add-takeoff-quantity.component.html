@@ -3,7 +3,7 @@
     class="dropdown-button"
     color="primary"
     size="small"
-    (buttonClick)="toggleDropdown()"
+    (buttonClick)="onDropdownClose()"
     button-style="outline"
     show-caret="true"
     >{{ t('newModelList.mapQuantities.addTakeoffQuantity') }}</modus-button
@@ -25,10 +25,16 @@
       </dx-scroll-view>
     </div>
     <div class="dropdown-buttons-section">
-      <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onCancel()">{{
+      <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="onDropdownClose()">{{
         t('newModelList.cancel')
       }}</modus-button>
-      <modus-button color="primary" button-style="fill" size="small" [disabled]="disabled" (buttonClick)="onApplyFields()">
+      <modus-button
+        color="primary"
+        button-style="fill"
+        size="small"
+        [disabled]="disabled"
+        (buttonClick)="onApplyFields()"
+      >
         {{ t('newModelList.applyFields') }}</modus-button
       >
     </div>

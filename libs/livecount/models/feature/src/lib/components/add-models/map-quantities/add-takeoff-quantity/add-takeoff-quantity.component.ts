@@ -39,7 +39,7 @@ export class AddTakeoffQuantityComponent {
     this.disabled = this.selectedQuantityFields.length < 1;
   }
 
-  onCancel() {
+  onDropdownClose() {
     this.selectedQuantityFields = [...this.appliedFields];
     this.toggleDropdown();
   }
