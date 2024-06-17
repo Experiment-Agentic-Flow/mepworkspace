@@ -35,6 +35,11 @@ export interface GetFilteredRequest {
   protections: Array<string> | null | undefined;
 }
 
+export interface FilterResponseOption<T>{
+  value: T;
+  count: number;
+}
+
 // Response body from the service call used for getting the filtered devices.
 export interface GetFilteredResponse {
   // Index of the returned page.
@@ -107,28 +112,19 @@ export interface DeviceDataId {
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
   // The categories options. 
-  categories: Array<string>;
+  categories: Array<FilterResponseOption<string>>;
 
   // The manufacturers options. 
-  manufacturers: Array<string>;
+  manufacturers: Array<FilterResponseOption<string>>;
 
   // The family options.
-  families: Array<string>;
+  families: Array<FilterResponseOption<string>>;
 
   // The type options.
-  types: Array<string>;
+  types: Array<FilterResponseOption<string>>;
 
   // The protection options.
-  protections: Array<string>;
-
-  // The families by manufacturer dictionary.
-  familiesByManufacturer: FilterDictionary | undefined;
-
-  // The types by family dictionary.
-  typesByFamily: FilterDictionary | undefined;
-
-  // The protections by type dictionary.
-  protectionsByType: FilterDictionary | undefined;
+  protections: Array<FilterResponseOption<string>>;
 }
 
 export interface FilterDictionary {
