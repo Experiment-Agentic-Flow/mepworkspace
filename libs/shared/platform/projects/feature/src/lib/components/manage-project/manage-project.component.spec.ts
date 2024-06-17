@@ -855,6 +855,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.isProjectAddressVisible = true;
         component.civicAddressComponent = { civicAddressForm: <any>{ valid: false } } as any;
+        component.isAddressFormRequired = true;
 
         component.onCreateEvent();
 
@@ -866,6 +867,7 @@ describe('ManageProjectComponent', () => {
         projectForm = <any>{ valid: false };
         createComponent();
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = { civicAddressForm: <any>{ valid: true} } as any;
 
         component.onCreateEvent();
@@ -882,6 +884,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = 'address-id';
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -917,6 +920,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
 
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -959,6 +963,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
 
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -1001,6 +1006,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = 'address-id';
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -1044,6 +1050,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = undefined;
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -1088,6 +1095,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = undefined;
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -1126,6 +1134,25 @@ describe('ManageProjectComponent', () => {
         expect(closePopUpSpy).toHaveBeenCalled();
       });
     });
+  });
+
+  describe('onAddressChange', () => {
+    it('should set isAddressFormRequired to true, if any address field was changed',() => {
+      createComponent();
+      const changedAddress = {
+        updatedCivicAddress: {
+          country: "",
+          address1: "test",
+          address2: "",
+          city: "",
+          stateProvince: null,
+          postalCode: ""
+        }
+      }
+
+      component.onAddressChange(changedAddress)
+      expect(component.isAddressFormRequired).toBeTruthy()
+    })
   });
 
   describe('onTabChange()', () => {
