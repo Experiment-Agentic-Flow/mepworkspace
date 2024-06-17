@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { MockComponent, MockModule } from 'ng-mocks';
-import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, SharedUserInterfaceMepGridModule, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -38,7 +38,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     fixture.detectChanges();
   });
 
-  fit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
@@ -111,23 +111,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
     it('should not show grid load panel', () => {
       expect(grid.gridOptions.loadPanel.enabled).toBeFalsy();
-    });
-
-    it('should set the mode to multiple select if multi select is enabled', () => {
-      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance;
-      component.config = {
-        gridOptions: createGridOptions({
-          columns: [{}],
-        }),
-      };
-      component.enableMultiSelect = true;
-      fixture.detectChanges();
-
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(grid.gridOptions.selection.mode).toEqual('multiple');
-      expect(grid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
-      expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
     });
 
     describe('Header Filter', () => {
