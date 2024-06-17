@@ -982,33 +982,34 @@ describe('AssemblyBuilderComponent', () => {
   });
   describe('getTooltipMessages', () => {
     it('should return disabledSaveButtonAbsoluteTooltip when allAssemblyItemsAbsolute is true', () => {
-      component.allAssemblyItemsAbsolute = true;
-      expect(component.getTooltipMessages()).toContain('disabledSaveButtonAbsoluteTooltip');
+      expect(component.updateTooltipKeys(true)).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined }]);
     });
 
     it('should return disabledSaveButtonTooltip when assemblyItems is empty or assemblyName is empty or only contains whitespace', () => {
       component.assemblyItems = [];
       component.assemblyName = '';
-      expect(component.getTooltipMessages()).toContain('disabledSaveButtonTooltip');
+      expect(component.updateTooltipKeys(false)).toEqual([{ key: 'disabledSaveButtonTooltip', value: undefined }]);
 
       component.assemblyName = ' ';
-      expect(component.getTooltipMessages()).toContain('disabledSaveButtonTooltip');
+      expect(component.updateTooltipKeys(false)).toEqual([{ key: 'disabledSaveButtonTooltip', value: undefined }]);
     });
 
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
       component.assemblyItems = new Array(component.itemsLimit + 1);
-      expect(component.getTooltipMessages()).toContain('disabledSaveButtonLimitTooltip');
+      component.assemblyName = 'Test ';
+      expect(component.updateTooltipKeys(false)[0].key).toEqual('disabledSaveButtonLimitTooltip');
+      expect(component.updateTooltipKeys(false)[0].value).toEqual({ limit: 100 });
     });
 
     it('should return disabledSaveButtonDefaultTooltip when no other conditions are met', () => {
-      component.allAssemblyItemsAbsolute = false;
+
       component.assemblyItems = [{
         id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
         labor: 1, price: 3, size: '1/2',
         itemDescription: 'description', calculationBase: CalculationBaseType.Count,
       } as AssemblyItemUi];
       component.assemblyName = 'test';
-      expect(component.getTooltipMessages()).toContain('disabledSaveButtonDefaultTooltip');
+      expect(component.updateTooltipKeys(false)).toEqual([{ key: 'disabledSaveButtonDefaultTooltip', value: undefined }]);
     });
   });
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {

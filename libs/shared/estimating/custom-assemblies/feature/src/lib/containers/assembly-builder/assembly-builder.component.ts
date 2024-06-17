@@ -49,7 +49,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
-  allAssemblyItemsAbsolute = false;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
   isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
@@ -57,6 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
+  tooltipKeys: { key: string, value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -170,10 +170,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private isValidAssembly(): boolean {
 
     // Prevent saving and display proper tooltip when all items have absolute calculation base
-    this.allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
-
+    let allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+    
+    //set the tooltip keys based on the validation result
+    this.tooltipKeys = this.updateTooltipKeys(allAssemblyItemsAbsolute);
+    
     return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
-      && !this.allAssemblyItemsAbsolute;
+      && !allAssemblyItemsAbsolute;
   }
 
   setupBreadCrumbs() {
@@ -249,22 +252,27 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   //this method is called only when isAssemblyValid is false
-  getTooltipMessages(): string[] {
+  updateTooltipKeys(allAssemblyItemsAbsolute: boolean): { key: string, value: any }[] {
+    
     //we can have multiple messages for tooltip, so we need to return an array of translation keys
-    let translationKeys: string[] = [];
-    if (this.allAssemblyItemsAbsolute) {
-      translationKeys.push('disabledSaveButtonAbsoluteTooltip');
+    let translationKeys: { key: string, value: any }[] = [];
+
+    if (allAssemblyItemsAbsolute) {
+      translationKeys.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
     }
-    if (this.assemblyItems.length === 0 || !this.assemblyName?.trim()) {
-      translationKeys.push('disabledSaveButtonTooltip');
+    
+    if (!this.assemblyItems || this.assemblyItems.length === 0 || !this.assemblyName?.trim()) {
+      translationKeys.push({ key: 'disabledSaveButtonTooltip', value: undefined });
     }
-    if (this.assemblyItems.length > this.itemsLimit) {
-      translationKeys.push('disabledSaveButtonLimitTooltip')
+    
+    if (this.assemblyItems && this.assemblyItems.length > this.itemsLimit) {
+      translationKeys.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
     }
 
     //this can happen for exammple when item are not valid to save (how many is zero)
     if (translationKeys.length === 0) {
-      translationKeys.push('disabledSaveButtonDefaultTooltip')
+      translationKeys.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
+
     }
     return translationKeys;
   }

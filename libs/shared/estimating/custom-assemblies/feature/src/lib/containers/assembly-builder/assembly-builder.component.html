@@ -15,7 +15,7 @@
       <dx-tooltip [target]="saveAssemblyButton" *ngIf="!isAssemblyValid" position="bottom" showEvent="dxhoverstart"
         hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
-          <p *ngFor="let translationKey of getTooltipMessages()"> {{ t(translationKey) }}</p>
+          <p *ngFor="let tooltipKey of tooltipKeys"> {{ t(tooltipKey.key, tooltipKey.value) }}</p>
         </div>
       </dx-tooltip>
     </div>
