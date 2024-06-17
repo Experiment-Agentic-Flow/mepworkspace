@@ -1,15 +1,16 @@
 {
   "saveOverlayModal": {
-    "title": "Enregistrer une superposition",    
+    "title": "Enregistrer une superposition",
     "name": "Nom",
     "cancelButton": "Annuler",
-    "saveButton": "Enregistrer",    
+    "saveButton": "Enregistrer",
     "saveOverlayUniqueName": "Veuillez entrer un nom unique"
   },
   "savedOverlays": {
     "title": "Superpositions enregistrées",
     "view": "Voir",
-    "name": "Nom"
+    "name": "Nom",
+    "realign": "Réaligner"
   },
   "overlaySettings": {
     "title": "Paramètres de superposition",

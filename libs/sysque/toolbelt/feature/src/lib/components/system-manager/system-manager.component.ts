@@ -227,10 +227,18 @@ export class SystemManagerComponent implements OnInit {
       }
     });
 
+    // Get the index of the system for which the context menu is opened
+    const index = this.allSystemsSelected
+      ? this.visibleInvisibleSystems.find((system) => system.label === label).index
+      : this.specificMenuSystems.find((system) => system.label === label).index;
+
     // The system for which the context menu is opened will be set as selected
+    this.allSystemsSelected ? this.toggleSelected(index) : this.toggleSelected(index);
+
+    // Even if the context menu is closed, the system will remain selected
     this.allSystemsSelected
-      ? this.toggleSelected(this.visibleInvisibleSystems.find((system) => system.label === label).index)
-      : this.toggleSelected(this.specificMenuSystems.find((system) => system.label === label).index);
+      ? (this.visibleInvisibleSystems.find((system) => system.label === label).selected = true)
+      : (this.specificMenuSystems.find((system) => system.label === label).selected = true);
   }
 
   /**
@@ -641,7 +649,7 @@ export class SystemManagerComponent implements OnInit {
       // All the systems will be unselected
       this.resetSelectedSystems();
     } else {
-      this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+      this.showAlert(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
     }
   }
 
@@ -750,13 +758,13 @@ export class SystemManagerComponent implements OnInit {
   public getRowClass(rowVm: { index: string; selected: boolean }): string {
     const position = this.getPosition(rowVm.index);
     if (position % 2 !== 0 && rowVm.selected) {
-      return 'unbanded-background-selected';
+      return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
-      return 'unbanded-background-unselected';
+      return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
     } else if (position % 2 === 0 && rowVm.selected) {
-      return 'banded-background-selected';
+      return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
-      return 'banded-background-unselected';
+      return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
     }
   }
 

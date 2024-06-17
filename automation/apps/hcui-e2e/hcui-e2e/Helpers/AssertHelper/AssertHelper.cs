@@ -77,13 +77,13 @@ namespace hcui_e2e.Helpers.AssertHelper
         Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
         Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
       }
-      if (!string.IsNullOrEmpty(estimateLineItemData.WorkBreakdown))
+      if (!string.IsNullOrEmpty(estimateLineItemData.Area))
       {
-        Assert.Equal(estimateLineItemData.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+        Assert.Equal(estimateLineItemData.Area, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
       }
       if (companyWBS)
       {
-        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForWorkBreakdown(lineItemRowindex));
+        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
       }
       Assert.Equal(estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
       Assert.Equal(estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
