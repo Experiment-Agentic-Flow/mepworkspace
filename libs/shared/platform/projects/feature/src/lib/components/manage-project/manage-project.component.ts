@@ -130,7 +130,9 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   onAddressChange(event: {updatedCivicAddress: CivicAddress}): void {
     const {updatedCivicAddress} = event
 
-    this.isAddressFormRequired = Object.values(updatedCivicAddress).some(value => value !== "" || value !== null);
+    this.isAddressFormRequired = Object.values(updatedCivicAddress).some(value => {
+      return value !== null && typeof value === 'string' && value.trim() !== "";
+    });
   }
 
   onTabChange(event: any) {
