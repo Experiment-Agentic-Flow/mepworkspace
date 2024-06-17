@@ -54,20 +54,18 @@ describe('Import Item Reduced', () => {
 
   describe('fileUploadProgressChanged', () => {
     it('should set file progress value when file upload in progress', () => {
-      const event = { loadedBytes: 50 };
       const result = importItemsReducer(
         { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0, estimatedTimeRemaining: undefined } },
-        ImportItemsActions.fileUploadProgressChanged({ event, bytesTotal: 100 })
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: 50, bytesTotal: 100 })
       );
 
       expect(result.selectedFile.progressValue).toEqual(50);
     });
 
     it('should set file estimated time remaining value when file upload in progress', () => {
-      const event = { loadedBytes: 50 };
       const result = importItemsReducer(
         { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0, estimatedTimeRemaining: undefined } },
-        ImportItemsActions.fileUploadProgressChanged({ event, bytesTotal: 100 })
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: 50, bytesTotal: 100 })
       );
 
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
