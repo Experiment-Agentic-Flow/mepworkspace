@@ -5,6 +5,7 @@ import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -18,7 +19,6 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -60,7 +60,7 @@ describe('ManageEstimateComponent', () => {
       companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
-        TruEst_DEV_EstimateLevelWBS: false
+        TruEst_DEV_EstimateLevelWBS: false,
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
@@ -70,14 +70,14 @@ describe('ManageEstimateComponent', () => {
       get allUserProjects$() {
         return of(allUserProjects);
       },
-      setProjectId(id: string) { },
+      setProjectId(id: string) {},
       trimbleConnectLicenseId$: EMPTY,
       userId$: EMPTY,
-      customerForest$: EMPTY
+      customerForest$: EMPTY,
     };
 
     const estimatesFacadeStub = {
-      createEstimate() { },
+      createEstimate() {},
       editEstimate() {},
       manageEstimateWithNewProject() {},
       createEstimateJob() {},
@@ -1290,7 +1290,7 @@ describe('ManageEstimateComponent', () => {
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
+          () => {}
         );
 
         initComponent();
@@ -1305,14 +1305,14 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Create,
+          PendingEstimateMode.Create
         );
       });
 
       it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
+          () => {}
         );
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -1326,7 +1326,7 @@ describe('ManageEstimateComponent', () => {
 
         expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
           component.estimateViewModel,
-          PendingEstimateMode.Edit,
+          PendingEstimateMode.Edit
         );
       });
 
@@ -1657,11 +1657,11 @@ describe('ManageEstimateComponent', () => {
       expect(component.estimateViewModel.workBreakdownTreeList).toEqual(undefined);
     });
 
-    describe('get() showWarningForInvalidEstimateName', () => {
+    describe('get() showErrorForInvalidEstimateNameWhitespace', () => {
       using
         .cases([''], [' '], [null], [undefined])
         .it(
-          'estimateName should show warning when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
+          'estimateName should show error when estimate name is empty, empty with space, null or undefined and create button/enter is pressed',
           (estimateName) => {
             initComponent();
             component.isNewEstimate = true;
@@ -1672,14 +1672,14 @@ describe('ManageEstimateComponent', () => {
             component.isOnSubmit = true;
 
             expect(estimateNameControl.errors).toBeDefined();
-            expect(component.showWarningForInvalidEstimateName).toBe(true);
+            expect(component.showErrorForInvalidEstimateNameWhitespace).toBe(true);
           }
         );
 
       using
         .cases([''], [' '], [null], [undefined])
         .it(
-          'estimateName should not show warning when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
+          'estimateName should not show error when estimate name is empty, empty with space, null or undefined and create button/enter is not pressed',
           (estimateName) => {
             initComponent();
 
@@ -1687,12 +1687,55 @@ describe('ManageEstimateComponent', () => {
             estimateNameControl.setValue(estimateName);
 
             expect(estimateNameControl.errors).toBeDefined();
-            expect(component.showWarningForInvalidEstimateName).toBeFalsy();
+            expect(component.showErrorForInvalidEstimateNameWhitespace).toBeFalsy();
           }
         );
+
+      it(`estimateName should not show error when estimate name error type is different than 'whitespace'`, () => {
+        initComponent();
+
+        component.estimateForm.controls.estimateName.setErrors({ required: true });
+
+        expect(component.showErrorForInvalidEstimateNameWhitespace).toBeFalsy();
+      });
     });
 
-    describe('get() showWarningForInvalidMeasurementUnits', () => {
+    describe('get() showErrorForInvalidCharactersInEstimateName', () => {
+      it('estimateName should show error when estimate name has invalidCharactersInName and create button/enter was pressed', () => {
+        initComponent();
+        component.isNewEstimate = true;
+        fixture.detectChanges();
+
+        component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+        component.isOnSubmit = true;
+
+        expect(component.showErrorForInvalidCharactersInEstimateName).toBe(true);
+      });
+
+      using
+        .cases([''], [' '], [null], [undefined])
+        .it(
+          'estimateName should not show error when estimate name in invalid and create button/enter was not pressed',
+          (estimateName) => {
+            initComponent();
+
+            component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+            component.isOnSubmit = false;
+
+            expect(component.showErrorForInvalidCharactersInEstimateName).toBeFalsy();
+          }
+        );
+
+      it(`estimateName should not show error when estimate name error type is different than 'invalidCharactersInName'`, () => {
+        initComponent();
+
+        component.estimateForm.controls.estimateName.setErrors({ whitespace: true });
+
+        expect(component.showErrorForInvalidCharactersInEstimateName).toBeFalsy();
+      });
+    });
+
+    describe('get() showErrorForInvalidMeasurementUnits', () => {
       using
         .cases([''], [null], [undefined])
         .it(
@@ -1711,7 +1754,7 @@ describe('ManageEstimateComponent', () => {
             component.isOnSubmit = true;
 
             expect(measurementUnitsControl.errors).toBeDefined();
-            expect(component.showWarningForInvalidMeasurementUnits).toBe(true);
+            expect(component.showErrorForInvalidMeasurementUnits).toBe(true);
           }
         );
     });
@@ -1729,7 +1772,10 @@ describe('ManageEstimateComponent', () => {
 
     it('should have whitespace validator on empty name in form control', fakeAsync(() => {
       const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Mechanical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Mechanical,
+      });
       initComponent();
       component.estimateForm.setValue({
         id: '1',
@@ -2037,7 +2083,10 @@ describe('ManageEstimateComponent', () => {
 
     it('should show NECA Labor as an option in Labor Units if feature flag is on and Electrical Industry on create', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+      });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
       component.isNECAFeatureFlag = true;
@@ -2052,7 +2101,10 @@ describe('ManageEstimateComponent', () => {
 
     it('should not show NECA Labor options on edit when editing and not set to NECA', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+      });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
       component.isNECAFeatureFlag = true;
@@ -2120,7 +2172,10 @@ describe('ManageEstimateComponent', () => {
 
     it('should show Trimble Labor as an option in Labor Units if edited estimate is NA Mechanical settings on edit', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: DiscriminatorIndustry.Electrical });
+      stateServiceStub.companySettings$ = of(<CompanySettings>{
+        region: 'US',
+        industry: DiscriminatorIndustry.Electrical,
+      });
 
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
@@ -2249,8 +2304,8 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  describe('showWarningForInvalidMCAAToken', () => {
-    it('should not show MCAA warning when editing an estimate with MCAALabour already saved', () => {
+  describe('showErrorForInvalidMCAAToken', () => {
+    it('should not show MCAA error when editing an estimate with MCAALabour already saved', () => {
       const expectedResult = false;
       initComponent();
       component.estimateViewModel = {
@@ -2259,12 +2314,12 @@ describe('ManageEstimateComponent', () => {
       } as HcuiEstimateViewModel;
       component.isNewEstimate = false;
 
-      const result = component.showWarningForInvalidMCAAToken;
+      const result = component.showErrorForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
     });
 
-    it('should not show MCAA warning when MCAA valid', () => {
+    it('should not show MCAA error when MCAA valid', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
@@ -2280,12 +2335,12 @@ describe('ManageEstimateComponent', () => {
       component.currentLaborUnit = LaborUnits.MCAALabor;
       component.isOnSubmit = true;
 
-      const result = component.showWarningForInvalidMCAAToken;
+      const result = component.showErrorForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
     });
 
-    it('should not show MCAA warning when not on submit', () => {
+    it('should not show MCAA error when not on submit', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
@@ -2301,12 +2356,12 @@ describe('ManageEstimateComponent', () => {
       component.currentLaborUnit = LaborUnits.MCAALabor;
       component.isOnSubmit = false;
 
-      const result = component.showWarningForInvalidMCAAToken;
+      const result = component.showErrorForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
     });
 
-    it('should not show MCAA warning when selected labour is not MCAALabour', () => {
+    it('should not show MCAA error when selected labour is not MCAALabour', () => {
       const expectedResult = false;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
@@ -2322,12 +2377,12 @@ describe('ManageEstimateComponent', () => {
       component.currentLaborUnit = LaborUnits.TrimbleLabor;
       component.isOnSubmit = true;
 
-      const result = component.showWarningForInvalidMCAAToken;
+      const result = component.showErrorForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
     });
 
-    it('should show MCAA warning when MCAA is invalid', () => {
+    it('should show MCAA error when MCAA is invalid', () => {
       const expectedResult = true;
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.featureMCAALabor$ = of(true);
@@ -2343,7 +2398,7 @@ describe('ManageEstimateComponent', () => {
       component.currentLaborUnit = LaborUnits.MCAALabor;
       component.isOnSubmit = true;
 
-      const result = component.showWarningForInvalidMCAAToken;
+      const result = component.showErrorForInvalidMCAAToken;
 
       expect(result).toEqual(expectedResult);
     });
@@ -2495,7 +2550,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should set projectId to the selected value isNewEstimate=false', () => {
+    it(`should set projectId and selectedProject to the selected value and don't call 'setErrors' on estimateName when name is valid against special characters`, () => {
       const expectedResult = 'testId';
       const testData = {
         id: 'testId',
@@ -2506,29 +2561,36 @@ describe('ManageEstimateComponent', () => {
         licenseId: '17892',
       };
       initComponent();
-      component.isNewEstimate = false;
+
+      jasmine.createSpy('isValidName').and.returnValue(true);
+      component.estimateForm.controls.estimateName.setErrors(null);
+      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onSelectionChanged(testData);
 
       expect(component.selectedProjectId).toEqual(expectedResult);
+      expect(component.selectedProject).toEqual(testData);
+      expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
     });
 
-    it('should set projectId to the selected value when isNewEstimate=true', () => {
+    it(`should set projectId to the selected value and call 'setErrors' on estimateName when name is invalid against special characters and exists previous error with key 'invalidCharactersInName'`, () => {
       const expectedResult = 'testId';
       const testData = {
         id: 'testId',
-        name: 'nameTest',
-        description: 'testDescription',
-        startDate: '',
-        endDate: '',
-        licenseId: '17892',
+        isCreateNewProjectOption: true,
       };
       initComponent();
-      component.isNewEstimate = true;
+
+      component.isProjectRequired = true;
+      jasmine.createSpy('isValidName').and.returnValue(false);
+      component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onSelectionChanged(testData);
 
       expect(component.selectedProjectId).toEqual(expectedResult);
+      expect(component.selectedProject).toEqual(testData);
+      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith(null);
     });
   });
 
@@ -2540,6 +2602,122 @@ describe('ManageEstimateComponent', () => {
 
       expect(component.selectedProjectId).toBeUndefined();
       expect(component.selectedProject).toEqual(component.createNewProjectOption);
+    });
+
+    it(`should set the selected project to undefined, update the value of the select project to the create new project option
+      and don't call 'setErrors' on estimateName when name is valid against special characters`, () => {
+      initComponent();
+
+      jasmine.createSpy('isValidName').and.returnValue(true);
+      component.estimateForm.controls.estimateName.setErrors(null);
+      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+
+      component.onCreateNewProjectOptionClicked();
+
+      expect(component.selectedProjectId).toBeUndefined();
+      expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
+    });
+
+    it(`should set the selected project to undefined, update the value of the select project to the create new project option
+      and call 'setErrors' on estimateName when name is invalid against special characters and exists previous error with key 'invalidCharactersInName'`, () => {
+      initComponent();
+
+      jasmine.createSpy('isValidName').and.returnValue(false);
+      component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+      const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+
+      component.onCreateNewProjectOptionClicked();
+
+      expect(component.selectedProjectId).toBeUndefined();
+      expect(component.selectedProject).toEqual(component.createNewProjectOption);
+      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith(null);
+    });
+  });
+
+  describe('onEstimateNameChanged', () => {
+    describe('- validateEstimateNameAndSetError', () => {
+      [null, undefined, { someError: true }].forEach((previousError) => {
+        [
+          { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+          { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: false }, estimateName: 'valid name' },
+          { isProjectRequired: false, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+          {
+            isProjectRequired: false,
+            selectedProject: { isCreateNewProjectOption: false },
+            estimateName: 'valid name',
+          },
+          {
+            isProjectRequired: false,
+            selectedProject: { isCreateNewProjectOption: false },
+            estimateName: 'invalid/ name',
+          },
+          { isProjectRequired: false, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+          { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: false }, estimateName: 'valid name' },
+        ].forEach((testData) => {
+          it(`should not call 'setErrors' on estimateName when: "isProjectRequired" = ${testData.isProjectRequired},
+        "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
+        "isValidName" = ${testData.estimateName}
+        and doesn't exist previous error with key 'invalidCharactersInName'`, () => {
+            initComponent();
+
+            component.isProjectRequired = testData.isProjectRequired;
+            component.selectedProject = testData.selectedProject;
+            component.estimateForm.get('estimateName').setValue(testData.estimateName);
+            component.estimateForm.controls.estimateName.setErrors(previousError);
+            const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+
+            component.onEstimateNameChanged();
+
+            expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
+          });
+        });
+      });
+
+      [
+        { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+        { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: false }, estimateName: 'valid name' },
+        { isProjectRequired: false, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+        { isProjectRequired: false, selectedProject: { isCreateNewProjectOption: false }, estimateName: 'valid name' },
+        {
+          isProjectRequired: false,
+          selectedProject: { isCreateNewProjectOption: false },
+          estimateName: 'invalid/ name',
+        },
+        { isProjectRequired: false, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
+        { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: false }, estimateName: 'valid name' },
+      ].forEach((testData) => {
+        it(`should call 'setErrors' on estimateName when: "isProjectRequired" = ${testData.isProjectRequired},
+        "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
+        "isValidName" = ${testData.estimateName}
+        and exists previous error with key 'invalidCharactersInName'`, () => {
+          initComponent();
+
+          component.isProjectRequired = testData.isProjectRequired;
+          component.selectedProject = testData.selectedProject;
+          component.estimateForm.get('estimateName').setValue(testData.estimateName);
+          component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+          const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+
+          component.onEstimateNameChanged();
+
+          expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith(null);
+        });
+      });
+
+      it(`should set 'invalidCharactersInName' error on estimateName when project is required and new project must be created and estimate name is invalid against special characters`, () => {
+        initComponent();
+
+        component.isProjectRequired = true;
+        component.selectedProject = { isCreateNewProjectOption: true };
+        component.estimateForm.get('estimateName').setValue('estimate n<ame');
+        component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+        const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
+
+        component.onEstimateNameChanged();
+
+        expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
+      });
     });
   });
 

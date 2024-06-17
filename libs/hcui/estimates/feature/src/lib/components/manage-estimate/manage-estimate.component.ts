@@ -305,19 +305,19 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return this.isOnSubmit && estimateName.invalid && estimateName.errors;
   }
 
-  public get showWarningForInvalidEstimateNameWhitespace() {
+  public get showErrorForInvalidEstimateNameWhitespace() {
     return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.whitespace;
   }
 
-  public get showWarningForInvalidCharactersInEstimateName() {
+  public get showErrorForInvalidCharactersInEstimateName() {
     return this.isEstimateNameInvalid() && this.estimateForm.get('estimateName').errors?.invalidCharactersInName;
   }
 
-  public get showWarningForInvalidMeasurementUnits() {
+  public get showErrorForInvalidMeasurementUnits() {
     return this.estimateForm.get('measurementUnits').invalid && this.isOnSubmit;
   }
 
-  public get showWarningForInvalidMCAAToken() {
+  public get showErrorForInvalidMCAAToken() {
     return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
       ? false
       : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
