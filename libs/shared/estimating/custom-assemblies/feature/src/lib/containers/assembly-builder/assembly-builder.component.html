@@ -15,7 +15,9 @@
       <dx-tooltip [target]="saveAssemblyButton" *ngIf="!isAssemblyValid" position="bottom" showEvent="dxhoverstart"
         hideEvent="dxhoverend">
         <div *dxTemplate="let data of 'content'">
-          <p *ngFor="let tooltipKey of tooltipKeys"> {{ t(tooltipKey.key, tooltipKey.value) }}</p>
+          @for (saveButtonTooltipEntry of saveButtonTooltipEntries; track saveButtonTooltipEntry) {
+          <p> {{ t(saveButtonTooltipEntry.key, saveButtonTooltipEntry.value) }}</p>
+          }
         </div>
       </dx-tooltip>
     </div>
