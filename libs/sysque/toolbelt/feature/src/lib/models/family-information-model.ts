@@ -15,9 +15,6 @@ export class InputData {
     offSetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
-    lineWeight: string;
-    linePattern: string;
-    serviceTypeColor: string;
 
     constructor(item: IFamilyInformationItem) {
         this.itemType = item.itemType;
@@ -30,9 +27,6 @@ export class InputData {
         this.offSetType = item.offSetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
-        this.lineWeight = item.lineWeight;
-        this.linePattern = item.linePattern;
-        this.serviceTypeColor = item.serviceTypeColor;
     }
 }
 
