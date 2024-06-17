@@ -1443,4 +1443,18 @@ describe('ManageModeDestPanelFrameComponent', () => {
     component.onContextMenuItemClick(event);
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.state.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(testEvent);
+
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1", event: "event" });
+  });
 });

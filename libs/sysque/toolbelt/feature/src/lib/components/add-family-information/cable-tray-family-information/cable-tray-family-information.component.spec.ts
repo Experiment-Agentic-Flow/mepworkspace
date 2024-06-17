@@ -12,6 +12,7 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
+import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 describe('AddFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
@@ -116,6 +117,8 @@ describe('AddFamilyInformation', () => {
       getUpdatedProjectParameters: jest.fn(),
       onClickedToOpenProjectData: jest.fn(),
       getEditFamilyInformationItem: jest.fn(),
+      getPatterns: jest.fn(),
+      saveLineGraphicsInfo: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -410,4 +413,180 @@ describe('AddFamilyInformation', () => {
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
+
+  //#region Line Graphics
+
+  it('should open line graphics dialog', () => {
+    // Arrange
+    const patterns = ['pattern1', 'pattern2'];
+    spyOn(addFamilyInformationFacade, 'getPatterns').and.returnValue(of(patterns));
+    component.item = {
+      serviceTypeColor: '#ffffff',
+      linePattern: 'pattern1',
+      lineWeight: '2',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: 'dummyName',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '1x2,2x3,3x4',
+      serviceType: '',
+      serviceColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offSetType: '',
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      pushParameters: '',
+      parameters: undefined,
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      isEquipment: false,
+      jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: '',
+      takeUp: '',
+      extraField: '',
+    };
+
+    // Act
+    component.openLineGraphicsDialog();
+
+    // Assert
+    expect(component.isLineGraphicsDialogOpen).toBeTruthy();
+    expect(component.lineGraphicsDialogConfig).toEqual({
+      color: '#ffffff',
+      patterns: patterns,
+      currentPattern: 'pattern1',
+      lineWeight: 2,
+      apply: expect.any(Function),
+      discard: expect.any(Function),
+      close: expect.any(Function)
+    });
+  });
+
+  it('should apply line graphics changes', () => {
+    // Arrange
+    component.lineGraphicsDialogConfig = {
+      color: '#ffffff',
+      patterns: ['pattern1', 'pattern2'],
+      currentPattern: 'pattern1',
+      lineWeight: 2,
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
+    component.item.linePattern = 'pattern2';
+    component.item.lineWeight = '3';
+    component.item.serviceTypeColor = '#000000';
+
+    // Act
+    component.applyChanges();
+
+    // Assert
+    expect(component.item.linePattern).toBe('pattern1');
+    expect(component.item.lineWeight).toBe('2');
+    expect(component.item.serviceTypeColor).toBe('#ffffff');
+    expect(component.isLineGraphicsDialogOpen).toBeFalsy();
+  });
+
+  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Success on doneClick', () => {
+    // Arrange
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: 'name',
+      system: 'system',
+      shape: 'category',
+      lineWeight: '2',
+      linePattern: 'pattern1',
+      serviceTypeColor: '255,255,255'
+    }
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig.lineWeight = 2;
+    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
+    component.lineGraphicsDialogConfig.color = '255,255,255';
+
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+    jest.spyOn(localStorage, 'removeItem');
+    jest.spyOn(localStorage, 'setItem');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
+    expect(localStorage.removeItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS);
+    expect(localStorage.setItem).toHaveBeenCalledWith(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
+  });
+
+  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Failed on doneClick', () => {
+    // Arrange
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig.lineWeight = 2;
+    component.lineGraphicsDialogConfig.currentPattern = 'pattern1';
+    component.lineGraphicsDialogConfig.color = '255,255,255';
+
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
+    jest.spyOn(addFamilyInformationFacade, 'windowResize');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.LINE_GRAPHICS_FAILED);
+    expect(component.alertType).toBe(AlertType.Warning);
+  });
+
+  //#endregion
 });

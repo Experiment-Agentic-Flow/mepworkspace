@@ -36,8 +36,10 @@
                   [data]="serviceTypeData" 
                   [serviceTypeName]="serviceTypeName"
                   [placeholder]="serviceTypePlaceholder" 
-                  (valueChanged)="onServiceTypeValueChanges($event)">
+                  (valueChanged)="onServiceTypeValueChanges($event)"
+                  (getService)="openLineGraphicsDialog()">
                 </sysque-dropdown-service-type>
+                <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
               </div>
             </div>
             <div class="angle-container">

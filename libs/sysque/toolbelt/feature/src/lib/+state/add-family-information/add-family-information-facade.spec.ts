@@ -12,6 +12,10 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { BackendService } from '@hcworkspace/sysque/toolbelt/utils';
+import { of } from 'rxjs';
+import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
+import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -19,6 +23,10 @@ describe('AddFamilyInformationFacade', () => {
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
   let familyInformationService: FamilyInformationService;
+  let backendService: BackendService;
+
+  backendService = {} as BackendService;
+  backendService.messageHandler = {} as any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -27,8 +35,9 @@ describe('AddFamilyInformationFacade', () => {
     messageService = TestBed.inject(ReceiveMessageHandler);
     localStorageService = TestBed.inject(LocalStorageService);
     familyInformationService = TestBed.inject(FamilyInformationService);
+    backendService = TestBed.inject(BackendService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(store, messageService, localStorageService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
@@ -222,5 +231,42 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(familyInformationService, 'openPdfFile');
 
     facade.openPdfFile(filePath);
+  });
+
+  it('should get patterns when getPatterns is called', () => {
+    // Arrange
+    const patterns: string[] = ['test1', 'test2'];
+    
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(patterns));
+
+    // Act
+    const result = facade.getPatterns();
+
+    // Assert
+    result.subscribe((data) => {
+      expect(data).toEqual(patterns);
+    });
+  });
+
+  it('should save line graphics info when saveLineGraphicsInfo is called', () => {
+    // Arrange
+    const lineGraphicsInfo: LineGraphicsInfo = {
+      name: 'Name',
+      system: 'system',
+      shape: 'shape',
+      lineWeight: '1',
+      linePattern: 'Solif',
+      serviceTypeColor: '240,28,28'
+    };
+    
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
+
+    // Act
+    const result = facade.saveLineGraphicsInfo(lineGraphicsInfo);
+
+    // Assert
+    result.subscribe((data) => {
+      expect(data).toEqual(AddFamilyInformationReturnCodes.Success);
+    });
   });
 });
