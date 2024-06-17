@@ -267,9 +267,6 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
     component.lineGraphicsDialogConfig = {
       lineWeight: 2,
       currentPattern: 'pattern1',
@@ -281,7 +278,6 @@ describe('ConduitFamilyInformationComponent', () => {
     };
     component.item.name = '';
     jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
-    jest.spyOn(addFamilyInformationFacade, 'windowResize');
 
     // Act
     component.doneClick();
@@ -290,7 +286,6 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME);
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -606,6 +601,33 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(component.item.lineWeight).toBe('2');
     expect(component.item.serviceTypeColor).toBe('#ffffff');
     expect(component.isLineGraphicsDialogOpen).toBeFalsy();
+  });
+
+  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Failed on doneClick', () => {
+    // Arrange
+    component.item.name = 'name';
+    component.item.systemName = 'system';
+    component.item.category = 'category';
+    component.lineGraphicsDialogConfig = {
+      lineWeight: 2,
+      currentPattern: 'pattern1',
+      color: '255,255,255',
+      patterns: [],
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn()
+    };
+
+    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
+    jest.spyOn(addFamilyInformationFacade, 'windowResize');
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.LINE_GRAPHICS_FAILED);
+    expect(component.alertType).toBe(AlertType.Warning);
   });
 
   //#endregion
