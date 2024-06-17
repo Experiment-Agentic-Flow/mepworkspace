@@ -226,13 +226,6 @@
 		}
 	},
 	"cannotDeleteTakeoffToast": "Annotatie is gelinkt aan een item voor het bepalen van hoeveelheden. Verwijder eerst de link of verwijder het item uit het calculatie",
-	"linkedView": {
-		"nextStepToast": {
-			"content": "Druk op de Volgende knop wanneer u klaar bent om het tweede punt te plaatsen en plaats vervolgens het tweede punt",
-			"nextButton": "Volgende",
-			"cancelButton": "Annuleren"
-		}
-	},
 	"invalidLicense": {
 		"title": "Er is geen licentie gevonden.",
 		"message": "Er is geen LiveCount licentie bij dit e-mailadres gevonden. Laat uw periode met LiveCount niet eindigen! Neem vandaag nog contact op met uw licentiebeheerder om uw licentie te verlengen.",
