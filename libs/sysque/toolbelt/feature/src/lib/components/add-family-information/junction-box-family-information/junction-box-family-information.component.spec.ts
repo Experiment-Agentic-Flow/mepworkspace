@@ -278,6 +278,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
+  
   it('should disable project data button', () => {
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
