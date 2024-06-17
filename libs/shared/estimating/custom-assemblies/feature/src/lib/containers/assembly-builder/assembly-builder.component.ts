@@ -49,7 +49,6 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
-  allAssemblyItemsAbsolute = false;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
   isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
@@ -57,6 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
+  saveButtonTooltipEntries: { key: string, value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -168,12 +168,40 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
+    this.saveButtonTooltipEntries = [];
+    // Prevent saving and display proper tooltip when no items
+    if (this.assemblyItems.length === 0) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      return false;
+    }
+
+    // Prevent saving and display proper tooltip when no assembly name
+    const nameMissing = !this.assemblyName?.trim();
 
     // Prevent saving and display proper tooltip when all items have absolute calculation base
-    this.allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+    const allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
 
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
-      && !this.allAssemblyItemsAbsolute;
+    // Prevent saving and display proper tooltip items exceed the maximum limit
+    const itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
+
+    if (!allAssemblyItemsAbsolute && !nameMissing && !itemsExceedLimit) {
+      // Set default as save button may be disabled due to validation rules, even if this method returns true 
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
+      return true;
+    }
+
+    if (allAssemblyItemsAbsolute) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
+    }
+
+    if (nameMissing) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+    }
+
+    if (itemsExceedLimit) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
+    }
+    return false;
   }
 
   setupBreadCrumbs() {
@@ -217,7 +245,10 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
-        if (dataGrid.hasEditData()) {
+
+        //Recheck the validity of the saved data. This is necessary because if the focus is not lost, the isAssemblyValid value may not be updated
+        this.isAssemblyValid = this.isValidAssembly();
+        if (!this.isAssemblyValid || dataGrid.hasEditData()) {
           //Validation rules are not met
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
           return;
@@ -244,6 +275,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
+
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
