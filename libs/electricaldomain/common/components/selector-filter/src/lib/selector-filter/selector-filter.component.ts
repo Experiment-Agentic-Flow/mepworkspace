@@ -35,7 +35,7 @@ export class SelectorFilterComponent<T> {
       upd.isSelected = isSelected;
       if (this.useEnforceSelection && !isSelected) {
         let stillSelected = this.filterOptions.options.filter(x => x.isSelected);
-        if (stillSelected.filter(p => p.count > 0).length == 0) {
+        if (stillSelected.filter(p => p.count > 0).length === 0) {
           stillSelected.forEach(p => p.isSelected = false);
         }
       }
