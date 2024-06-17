@@ -229,6 +229,10 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.EnterQuoteName(SendQuoteDataList[0].QuoteName);
       _summaryPage.EnterContactName(SendQuoteDataList[0].EmailAddress);
       _waitHelper.PowerNap("large");
+      _summaryPage.IsCancelSendQuoteButtonvisible();
+      _summaryPage.IsCancelSendQuoteButtonEnabled();
+      _summaryPage.IsSendQuoteButtonVisible();
+      _summaryPage.IsSendQuoteButtonEnabled();
       _summaryPage.SubmitSendQuote();
     }
 
