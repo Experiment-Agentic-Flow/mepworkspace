@@ -14,19 +14,19 @@ describe('EditProjectAddressPopupComponent', () => {
   let stateService: StateService;
 
   const mockAddress = {
-    address: 'address',
-    addressLine2: 'address-line-2',
+    address1: 'address1',
+    address2: 'address2',
     city: 'city',
     country: 'country',
-    state: 'state',
+    stateProvince: 'stateProvince',
     postalCode: 'postal-code'
   } as AddressResponse;
 
   const addressRequest = {
-    address1: mockAddress.address,
-    address2: mockAddress.addressLine2,
+    address1: mockAddress.address1,
+    address2: mockAddress.address2,
     city: mockAddress.city,
-    stateProvince: mockAddress.state,
+    stateProvince: mockAddress.stateProvince,
     postalCode: mockAddress.postalCode,
     country: mockAddress.country,
   };
@@ -79,7 +79,7 @@ describe('EditProjectAddressPopupComponent', () => {
         previousValue: null
       }
     });
-
+    console.log(component.loadedAddress, 'jkhjkjkkjhjkhjkhkjhkjhkj');
     expect(component.loadedAddress).toEqual(addressRequest);
   });
 
@@ -105,7 +105,7 @@ describe('EditProjectAddressPopupComponent', () => {
 
     (component as any).updateAddress();
 
-    expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', mockAddress);
+    expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', mockAddress, 'test');
   });
 
   it('should emit closePopup emitter', () => {
