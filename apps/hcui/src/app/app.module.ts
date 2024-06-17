@@ -75,6 +75,7 @@ import {
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
 import {
+  HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -326,10 +327,10 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -396,7 +397,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     provideTranslocoLocale(),
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: HttpinterceptService,
+      useClass: HttpInterceptService,
       multi: true,
     },
     {
@@ -613,6 +614,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     ReportsComponent,
+    ManageTypicalsComponent,
   ],
   bootstrap: [AppComponent],
 })

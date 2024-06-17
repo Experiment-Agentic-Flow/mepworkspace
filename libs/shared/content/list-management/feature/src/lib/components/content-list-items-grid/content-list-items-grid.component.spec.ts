@@ -342,53 +342,6 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
-  describe('Import items', () => {
-    const queryImportItemsButton = () =>
-      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'importItems');
-
-    [
-      { isImportItemsEnabled: true, isVisible: true },
-      { isImportItemsEnabled: false, isVisible: false },
-    ].forEach((testCase) => {
-      it('should show / hide the import items button based on the import items configuration option', () => {
-        initializeComponent(true, {
-          isImportItemsEnabled: signal(testCase.isImportItemsEnabled),
-        });
-
-        const importItemsButton = queryImportItemsButton();
-
-        expect(importItemsButton).toEqual(expect.objectContaining({ template: 'secondaryButtonAction' }));
-        expect(importItemsButton.isVisible()).toBe(testCase.isVisible);
-      });
-    });
-
-    it('should display the button with translated text', () => {
-      initializeComponent();
-
-      const importItemsButton = queryImportItemsButton();
-
-      expect(importItemsButton.text).toEqual('listManagement.contentListsGrid.toolbar.importItems');
-    });
-
-    it('should set the tooltip', () => {
-      initializeComponent();
-
-      const importItemsButton = queryImportItemsButton();
-
-      expect(importItemsButton.tooltip).toEqual('listManagement.contentListsGrid.toolbar.importItems');
-    });
-
-    it('should emit importItemsClicked event', () => {
-      initializeComponent();
-      jest.spyOn(component.importItemsClicked, 'emit');
-
-      const importItemsButton = queryImportItemsButton();
-      importItemsButton.itemClicked('test');
-
-      expect(component.importItemsClicked.emit).toHaveBeenCalled();
-    });
-  });
-
   describe('Create list Item', () => {
     describe('Configuration', () => {
       [{ isCreatedItemEnabled: true }, { isCreatedItemEnabled: false }].forEach((testCase) => {

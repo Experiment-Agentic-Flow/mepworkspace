@@ -1336,13 +1336,6 @@
     "companyWBS": "Subdivision",
     "estimateWBS": "Subdivisions"
   },
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
-      "nextButton": "Suivant ",
-      "cancelButton": "Annuler"
-    }
-  },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
     "message": "[No Estimation MEP license associated with this email was found. Don’t let your time with Estimation MEP end! Contact your system administrator today to renew your license.]",

@@ -1,21 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EMPTY, of } from 'rxjs';
+import { VersionDrawingsLinkedDrawingsComponent } from '../version-drawings-linked-drawings/version-drawings-linked-drawings.component';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
   let fixture: ComponentFixture<VersionDrawingsLinkComponent>;
+  let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
+    drawingsFacade = MockService(DrawingsFacade, {
+      currentActiveDrawings$: EMPTY,
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsLinkComponent,
         MockComponent(NewVersionDrawingsGridComponent),
-        MockComponent(VersionDrawingsSelectionGridComponent),        
+        MockComponent(VersionDrawingsSelectionGridComponent),  
+        MockComponent(VersionDrawingsLinkedDrawingsComponent)      
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -26,7 +34,9 @@ describe('VersionDrawingsLinkComponent', () => {
           },
         }),
       ],
-      providers: [],
+      providers: [
+        { provide: DrawingsFacade, useFactory: () => drawingsFacade },
+      ],
     }).compileComponents();
   });
 
@@ -40,8 +50,51 @@ describe('VersionDrawingsLinkComponent', () => {
 
   it('should create', () => {
     createComponent();
+    
     expect(component).toBeTruthy();
   });
+
+  describe('ngOnInit', () => {
+    it('should set the selected Drawings quantity to 0 and drawingsSelectedOfQuantity to the lenth of the selected Drawings', () => {
+      createComponent();
+      component.drawingsSelectedQuantity = "";
+      component.drawingsSelectedOfQuantity = "0";
+      component.selectedDrawings = <any>[{id:'1234'}, {id:'5678'}];
+      fixture.detectChanges();
+      
+      component.ngOnInit();
+
+      expect(component.drawingsSelectedQuantity).toEqual("0");
+      expect(component.drawingsSelectedOfQuantity).toEqual("2");
+    });
+
+    it(`should set the available new drawings to the current active drawings minus the selected drawings that are being compared 
+      which is an array of ExtendedDrawing objects which includes a showLinkButton property which is set to false `, () => {     
+      createComponent();
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      component.selectedDrawings  = [<any>
+        { id: '1' }, 
+        { id: '4' }
+      ];
+      drawingsFacade.currentActiveDrawings$ = of(<any>[
+        { id: '1', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '2', isDigitalDrawing: false, hasAnnotations: false },
+        { id: '3', isDigitalDrawing: true, hasAnnotations: true },
+        { id: '4', isDigitalDrawing: true, hasAnnotations: false },
+        { id: '5', isDigitalDrawing: false, hasAnnotations: false },
+        { id: '6', isDigitalDrawing: true, hasAnnotations: false }
+
+      ]);
+      fixture.detectChanges();
+
+      component.ngOnInit();
+
+      expect(component.availableNewDrawings).toEqual(<any>[
+        { id: '6', isDigitalDrawing: true, hasAnnotations: false, showLinkButton: false}
+      ]);
+    });
+  });
+
 
   describe('cancelClicked', () => {
     it('should close the Version Drawings modal', () => {
@@ -52,13 +105,126 @@ describe('VersionDrawingsLinkComponent', () => {
     });
   });
 
-  describe('onDrawingSelected', () => {
-    it('should close the Version Drawings modal', () => {
+  describe('onCurrentDrawingSelected', () => {
+    it('should set the current selected Drawing', () => {
       createComponent();
-      component.selectedDrawings = [ { name: 'hello', id: '1234'}, { name: 'goodbye', id: '5678'}] as Drawing[];
-      component.onDrawingSelected('5678');
+      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      
+      component.onCurrentDrawingSelected(<any>{id:'5678'});
 
-      expect(component.selectedDrawing.name).toBe('goodbye');
+      expect(component.selectedCurrentDrawing).toEqual(<any>{id:'5678'});
+      expect(component.addLinkedDrawingItem).toHaveBeenCalled();
+    });
+  });
+
+  describe('onNewDrawingSelected', () => {
+    it('should set the new selected Drawing only if a current drawing has already been selected', () => {
+      createComponent();
+      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      component.selectedCurrentDrawing = <any>{id:'1234'};
+      
+      component.onNewDrawingSelected(<any>{id:'5678'});
+
+      expect(component.newDrawingSelected).toEqual(<any>{id:'5678'});
+      expect(component.addLinkedDrawingItem).toHaveBeenCalled();
+    });
+
+    it('should not set the new selected Drawing if a current drawing has not already been selected', () => {
+      createComponent();
+      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      component.selectedCurrentDrawing = null;
+      component.newDrawingSelected = null;
+
+      component.onNewDrawingSelected(<any>{id:'5678'});
+
+      expect(component.newDrawingSelected).toBeNull();
+      expect(component.addLinkedDrawingItem).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onNewVersionRowHover', () => {
+    it('should show the Link button on the row that is hovered over, only if a current drawing has already been selected', () => {
+      createComponent();    
+      component.selectedCurrentDrawing = <any>{id:'1234'};
+      component.currentRowHovered = null;
+      
+      component.onNewVersionRowHover(<any>{id:'5678', showLinkButton: false});
+
+      expect(component.currentRowHovered).toEqual(<any>{id:'5678', showLinkButton: true});
+    });
+
+    it('should hide the current hovered rows link button if one is already showing ', () => {
+      createComponent();   
+      const currentRowHovered = <any>{id:'9101112', showLinkButton: true}; 
+      const nextRowHovered = <any>{id:'5678', showLinkButton: false};
+      component.availableNewDrawings = <any>[currentRowHovered, nextRowHovered];
+      component.selectedCurrentDrawing = <any>{id:'1234'};
+      component.currentRowHovered = currentRowHovered;
+      
+      component.onNewVersionRowHover(nextRowHovered);
+
+      expect(currentRowHovered).toEqual({id:'9101112', showLinkButton: false});
+      expect(component.currentRowHovered).toEqual(<any>{id:'5678', showLinkButton: true});
+    });
+  });
+
+  describe('addLinkedDrawingItem', () => {
+    it(`should add a new linkedDrawings item when the selectedCurrentDrawing and selectedNewDrawing have been set
+      and remove the current drawing from the list to pick from and remove the new drawing from the list to pick from `, () => {
+      createComponent(); 
+      const selectedCurrentDrawing = <any>{id:'1234'};
+      const newDrawingSelected = <any>{id:'5678'};
+      component.selectedDrawings = [selectedCurrentDrawing]; 
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = selectedCurrentDrawing
+      component.newDrawingSelected = newDrawingSelected;
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = "0";
+     
+      component.addLinkedDrawingItem();
+
+      expect(component.selectedLinkedDrawings).toEqual(
+        [{
+          currentDrawing: <any>{id:'1234'},
+          newDrawing: <any>{id:'5678'}
+        }]
+      );
+      expect(component.selectedDrawings).toEqual([]);
+      expect(component.availableNewDrawings).toEqual([]);
+      expect(component.selectedCurrentDrawing).toBeNull();
+      expect(component.newDrawingSelected).toBeNull();
+      expect(component.drawingsSelectedQuantity).toEqual("1");
+    });
+
+    it('should create a linked drawings item if currentSelectedDrawing is not set', () => {
+      createComponent(); 
+      const newDrawingSelected = <any>{id:'5678'};
+      component.selectedDrawings = [<any>{id:'1234'}]; 
+      component.availableNewDrawings = [newDrawingSelected];
+      component.selectedCurrentDrawing = null
+      component.newDrawingSelected = newDrawingSelected;
+      component.selectedLinkedDrawings = [];
+      component.drawingsSelectedQuantity = "0";
+     
+      component.addLinkedDrawingItem();
+
+      expect(component.selectedLinkedDrawings).toEqual([]);
+      expect(component.selectedDrawings).toEqual([<any>{id:'1234'}]);
+      expect(component.availableNewDrawings).toEqual([newDrawingSelected]);
+      expect(component.selectedCurrentDrawing).toBeNull();
+      expect(component.newDrawingSelected).toBe(newDrawingSelected);
+      expect(component.drawingsSelectedQuantity).toEqual("0");
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should unsubscribe from all subscriptions', () => {
+      createComponent();
+      spyOn(component.unsubscribe$, 'next');
+      
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });
