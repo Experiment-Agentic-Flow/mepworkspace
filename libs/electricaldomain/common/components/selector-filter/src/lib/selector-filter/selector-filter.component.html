@@ -5,7 +5,7 @@
                 <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
                     style="display: block;">
                     <modus-checkbox #cbx size="small" class="selector-cb-item" [checked]="filterOption.isSelected"
-                        [label]="filterOption.displayValue"
+                        [label]="filterOption.displayValue + ' (' + filterOption.count + ')'"
                         (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>
                 </mat-list-item>
             </mat-list>
