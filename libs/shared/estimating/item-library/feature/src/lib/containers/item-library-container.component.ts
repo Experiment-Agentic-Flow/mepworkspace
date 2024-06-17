@@ -27,10 +27,10 @@ export class ItemLibraryContainerComponent {
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
+        isImportEnabled: featureMigrateLegacyItems,
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          isImportItemsEnabled: signal(featureMigrateLegacyItems),
           columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
         },
       });

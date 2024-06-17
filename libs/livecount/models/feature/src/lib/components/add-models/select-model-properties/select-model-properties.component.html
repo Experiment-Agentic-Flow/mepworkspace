@@ -6,11 +6,14 @@
     <div id="properties-container">
       <dx-list #list [dataSource]="properties" [searchEnabled]="true" searchExpr="name" searchMode="contains">
         <div *dxTemplate="let property of 'item'">
-          <label class="properties-label">
-            <input class="properties-checkbox" type="checkbox" [checked]="selectedProperties.includes(property.id)"
+          <label class="add-models-label-shared">
+            <input class="add-models-checkbox-shared" type="checkbox" [checked]="selectedProperties.includes(property.id)"
               (change)="propertyChanged(property.id,$event)"
-              [disabled]="(disableProperty && !selectedProperties.includes(property.id))"/>
-            <span class="propertyName">{{ property.name }}</span>
+              [disabled]="(disableProperty && !selectedProperties.includes(property.id))" />
+            <div class="propertyTooltip">
+              <span>{{ property.name }}</span>
+              <span class="tooltiptext">{{ property.setName }}</span>
+            </div>
           </label>
         </div>
         <dxo-search-editor-options placeholder="{{ t('newModelList.selectProperties.search') }}">

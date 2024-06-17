@@ -7,9 +7,9 @@
       <div id="item-types-container">
         <dx-scroll-view>
           <div id="item-Types" *ngFor="let itemType of itemTypes">
-            <label class="item-types-label">
+            <label class="add-models-label-shared">
               <input
-                class="item-types-checkbox"
+                class="add-models-checkbox-shared"
                 type="checkbox"
                 [checked]="selectedItemTypes.includes(itemType)"
                 (change)="itemTypeSelectionChanged(itemType, $event)"

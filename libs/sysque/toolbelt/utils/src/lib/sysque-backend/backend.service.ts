@@ -54,7 +54,7 @@ export class BackendService {
     this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
   }
 
-  onSystemManagerItemClick(route: string, width: number, height: number): void {
+  public onSystemManagerItemClick(route: string, width: number, height: number): void {
     this.messageHandler.sendRequest(GlobalConstants.OnSystemManagerItemClick, [route, width, height]);
   }
 

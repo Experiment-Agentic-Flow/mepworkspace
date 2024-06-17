@@ -7,4 +7,6 @@ import { AddFamilyInformationKey, AddFamilyInformationState } from "./add-family
 
 export const selectAddFamilyInformationState = createFeatureSelector<AddFamilyInformationState>(AddFamilyInformationKey);
 
-export const selectSaveResponse = createSelector(selectAddFamilyInformationState, (state) => state.saveResponse);
+export const selectPdfLocationPath = createSelector(selectAddFamilyInformationState, (state) => state.pdfLocationPath);
+
+export const selectOpenPdfFile = createSelector(selectAddFamilyInformationState, (state) => state.openPdfFile);
