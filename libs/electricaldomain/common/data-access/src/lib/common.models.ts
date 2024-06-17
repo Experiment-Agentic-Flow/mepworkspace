@@ -348,7 +348,8 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface FilterOption<T> {
     isSelected: boolean,
     value: T,
-    displayValue: string
+    displayValue: string,
+    count: number
 }
 
 export interface FilterOptions<T> {
