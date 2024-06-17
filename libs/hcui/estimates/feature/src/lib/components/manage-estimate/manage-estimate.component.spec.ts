@@ -1667,11 +1667,11 @@ describe('ManageEstimateComponent', () => {
             component.isNewEstimate = true;
             fixture.detectChanges();
 
-            const estimateNameControl = component.estimateForm.get('estimateName');
-            estimateNameControl.setValue(estimateName);
+            component.estimateForm.controls.estimateName.setValue(estimateName);
             component.isOnSubmit = true;
 
-            expect(estimateNameControl.errors).toBeDefined();
+            expect(component.estimateForm.controls.estimateName.errors).toBeDefined();
+            expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
             expect(component.showErrorForInvalidEstimateNameWhitespace).toBe(true);
           }
         );
@@ -1687,6 +1687,7 @@ describe('ManageEstimateComponent', () => {
             estimateNameControl.setValue(estimateName);
 
             expect(estimateNameControl.errors).toBeDefined();
+            expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
             expect(component.showErrorForInvalidEstimateNameWhitespace).toBeFalsy();
           }
         );
@@ -1712,19 +1713,14 @@ describe('ManageEstimateComponent', () => {
         expect(component.showErrorForInvalidCharactersInEstimateName).toBe(true);
       });
 
-      using
-        .cases([''], [' '], [null], [undefined])
-        .it(
-          'estimateName should not show error when estimate name in invalid and create button/enter was not pressed',
-          (estimateName) => {
-            initComponent();
+      it('estimateName should not show error when estimate name in invalid and create button/enter was not pressed', () => {
+        initComponent();
 
-            component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
-            component.isOnSubmit = false;
+        component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+        component.isOnSubmit = false;
 
-            expect(component.showErrorForInvalidCharactersInEstimateName).toBeFalsy();
-          }
-        );
+        expect(component.showErrorForInvalidCharactersInEstimateName).toBeFalsy();
+      });
 
       it(`estimateName should not show error when estimate name error type is different than 'invalidCharactersInName'`, () => {
         initComponent();
@@ -2562,7 +2558,7 @@ describe('ManageEstimateComponent', () => {
       };
       initComponent();
 
-      jasmine.createSpy('isValidName').and.returnValue(true);
+      component.estimateForm.get('estimateName').setValue('estimate name');
       component.estimateForm.controls.estimateName.setErrors(null);
       const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
@@ -2573,7 +2569,7 @@ describe('ManageEstimateComponent', () => {
       expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
     });
 
-    it(`should set projectId to the selected value and call 'setErrors' on estimateName when name is invalid against special characters and exists previous error with key 'invalidCharactersInName'`, () => {
+    it(`should set projectId to the selected value and call 'setErrors' with 'invalidCharactersInName' on estimateName when name is invalid against special characters'`, () => {
       const expectedResult = 'testId';
       const testData = {
         id: 'testId',
@@ -2582,19 +2578,19 @@ describe('ManageEstimateComponent', () => {
       initComponent();
 
       component.isProjectRequired = true;
-      jasmine.createSpy('isValidName').and.returnValue(false);
-      component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
+      component.estimateForm.get('estimateName').setValue('invalid estimate <name');
+      component.estimateForm.controls.estimateName.setErrors(null);
       const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
       component.onSelectionChanged(testData);
 
       expect(component.selectedProjectId).toEqual(expectedResult);
       expect(component.selectedProject).toEqual(testData);
-      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith(null);
+      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
     });
   });
 
-  describe('onCreateNewProjectOptionClicked', () => {
+  describe('  ', () => {
     it('should set the selected project to undefined, update the value of the select project to the create new project option', () => {
       initComponent();
 
@@ -2608,7 +2604,7 @@ describe('ManageEstimateComponent', () => {
       and don't call 'setErrors' on estimateName when name is valid against special characters`, () => {
       initComponent();
 
-      jasmine.createSpy('isValidName').and.returnValue(true);
+      component.estimateForm.get('estimateName').setValue('estimate name');
       component.estimateForm.controls.estimateName.setErrors(null);
       const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 
@@ -2623,7 +2619,7 @@ describe('ManageEstimateComponent', () => {
       and call 'setErrors' on estimateName when name is invalid against special characters and exists previous error with key 'invalidCharactersInName'`, () => {
       initComponent();
 
-      jasmine.createSpy('isValidName').and.returnValue(false);
+      component.estimateForm.get('estimateName').setValue('invalid estimate <name');
       component.estimateForm.controls.estimateName.setErrors({ invalidCharactersInName: true });
       const estimateNameControlErrorsSpy = spyOn(component.estimateForm.controls.estimateName, 'setErrors');
 

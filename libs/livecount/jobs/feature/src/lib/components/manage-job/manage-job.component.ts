@@ -167,26 +167,27 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
-    this.validateEstimateNameAndSetError();
+    this.validateNameAndSetError();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
-    this.validateEstimateNameAndSetError();
+    this.validateNameAndSetError();
   }
 
-  onEstimateNameChanged() {
-    this.validateEstimateNameAndSetError();
+  onNameChanged() {
+    this.validateNameAndSetError();
   }
 
   private storeSelectedIndustry() {
     localStorage.setItem('lastIndustrySelected', JSON.stringify(this.currentIndustry));
   }
 
-  private validateEstimateNameAndSetError() {
+  private validateNameAndSetError() {
     //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
     const jobNameControl = this.jobForm?.controls.name;
+    console.log(this.selectedProject);
     const invalid =
       !!this.selectedProject &&
       this.selectedProject == this.createNewProjectOption &&
@@ -208,12 +209,12 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     return this.isSubmitted && jobName.invalid && jobName.errors;
   }
 
-  public get showWarningForWhitespaceInvalidEstimateName(): boolean {
+  public get showErrorForWhitespaceInvalidJobName(): boolean {
     const jobName = this.jobForm?.controls.name;
     return this.isJobNameInvalid() && (jobName.errors?.required || jobName.errors?.whitespace);
   }
 
-  public get showWarningForInvalidCharactersInEstimateName(): boolean {
+  public get showErrorForInvalidCharactersInJobName(): boolean {
     return this.isJobNameInvalid() && this.jobForm?.controls.name.errors?.invalidCharactersInName;
   }
 }
