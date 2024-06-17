@@ -37,7 +37,7 @@ const reducer = createReducer(
     return {...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: action.event.loadedBytes / action.bytesTotal * 100,
+      progressValue: action.loadedBytes / action.bytesTotal * 100,
       //estimatedTimeRemaining: // will be implemented in HON-26005
     }
   }}),
