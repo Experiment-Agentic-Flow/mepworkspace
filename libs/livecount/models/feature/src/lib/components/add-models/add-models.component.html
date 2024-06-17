@@ -27,7 +27,7 @@
     <span [ngClass]="{ 'stepper-opacity': !mapQuantitiesModalVisible }"
       ><span class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span
     >
-    <span [ngClass]="{ 'stepper-opacity': !selectToiBuilderPropertiesModalVisible }"
+    <span [ngClass]="{ 'stepper-opacity': !isSelectToiBuilderPropertiesModalVisible }"
       ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
     >
   </div>
@@ -47,7 +47,7 @@
     (continue)="continueToAddToiBuilderProperties($event)"
   ></mep-map-quantities>
   <mep-select-toi-builder-properties
-    *ngIf="selectToiBuilderPropertiesModalVisible"
+    *ngIf="isSelectToiBuilderPropertiesModalVisible"
     (close)="toggleSelectToiBuilderPropertiesModal()"
     (continue)="addModel($event)"
     [selectedProperties]="selectedProperties"
