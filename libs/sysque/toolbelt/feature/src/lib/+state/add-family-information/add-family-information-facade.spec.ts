@@ -16,6 +16,7 @@ import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-
 import { of } from 'rxjs';
 import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
 import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
+import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -268,5 +269,37 @@ describe('AddFamilyInformationFacade', () => {
     result.subscribe((data) => {
       expect(data).toEqual(AddFamilyInformationReturnCodes.Success);
     });
+  });
+
+  
+
+  it('should call applyChangesForLineGraphics of utils when applyChangesForLineGraphics is called', () => {
+    // Arrange
+    const item: IFamilyInformationItem = {
+      name: 'name',
+      systemName: 'system',
+      category: 'category',
+    } as IFamilyInformationItem;
+  
+    const lineGraphicsDialogConfig: LineGraphicsDialogConfig = {
+      currentPattern: 'pattern',
+      lineWeight: 1,
+      color: 'color',
+      patterns: [],
+      apply: () => {
+        console.log('Button clicked');
+      },
+      close: () => {
+        console.log('Button clicked');
+      },
+    };
+
+    // Act
+    const updatedItem = facade.applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
+
+    // Assert
+    expect(updatedItem.linePattern).toBe(lineGraphicsDialogConfig.currentPattern);
+    expect(updatedItem.lineWeight).toBe(lineGraphicsDialogConfig.lineWeight.toString());
+    expect(updatedItem.serviceTypeColor).toBe(lineGraphicsDialogConfig.color);
   });
 });

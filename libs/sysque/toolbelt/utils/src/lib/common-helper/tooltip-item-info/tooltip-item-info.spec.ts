@@ -5,7 +5,7 @@
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "./tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from "../../../../../../shared/ui/src/lib/enums/image-description-type";
 
 describe('TooltipItemInfo', () => {
   let tooltipItemInfo: TooltipItemInfo;

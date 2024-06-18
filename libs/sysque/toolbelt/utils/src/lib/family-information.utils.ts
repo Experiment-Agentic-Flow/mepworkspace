@@ -2,9 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
+import { FieldFabConduitSizeRangeVM } from '../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import { connectorDescription } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
+import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -60,23 +62,22 @@ export function convertCableTraySysqueSizeRangeVMToString(sysqueSizeRangeItems: 
 }
 
 export function getCableTrayConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Plain End',
-    connectsTo: 'Female End',
-    notation: 200
-
-  },
-  {
-    connector: 'Female End',
-    connectsTo: 'Plain End',
-    notation: 201
-  },
-  {
-    connector: 'Flanged End',
-    connectsTo: 'Flanged End',
-    notation: 202
-  }
-
+  return [
+    {
+      connector: 'Plain End',
+      connectsTo: 'Female End',
+      notation: 200,
+    },
+    {
+      connector: 'Female End',
+      connectsTo: 'Plain End',
+      notation: 201,
+    },
+    {
+      connector: 'Flanged End',
+      connectsTo: 'Flanged End',
+      notation: 202,
+    },
   ] as connectorDescription[];
 }
 
@@ -138,56 +139,57 @@ export function convertConduitSysqueSizeRangeVMToString(sysqueSizeRangeItems: Sy
 }
 
 export function getConduitConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Male Threads',
-    connectsTo: 'Female Threads',
-    notation: 100
-  },
-  {
-    connector: 'Female Threads',
-    connectsTo: 'Male Threads',
-    notation: 101
-  },
-  {
-    connector: 'Compression Male',
-    connectsTo: 'Compression Female',
-    notation: 102
-  },
-  {
-    connector: 'Compression Female',
-    connectsTo: 'Compression Male',
-    notation: 103
-  },
-  {
-    connector: 'PVC Plain',
-    connectsTo: 'PVC Socket',
-    notation: 104
-  },
-  {
-    connector: 'PVC Socket',
-    connectsTo: 'PVC Plain',
-    notation: 105
-  },
-  {
-    connector: 'Plain',
-    connectsTo: 'Bell',
-    notation: 106
-  },
-  {
-    connector: 'Bell',
-    connectsTo: 'Plain',
-    notation: 107
-  },
-  {
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  }
+  return [
+    {
+      connector: 'Male Threads',
+      connectsTo: 'Female Threads',
+      notation: 100,
+    },
+    {
+      connector: 'Female Threads',
+      connectsTo: 'Male Threads',
+      notation: 101,
+    },
+    {
+      connector: 'Compression Male',
+      connectsTo: 'Compression Female',
+      notation: 102,
+    },
+    {
+      connector: 'Compression Female',
+      connectsTo: 'Compression Male',
+      notation: 103,
+    },
+    {
+      connector: 'PVC Plain',
+      connectsTo: 'PVC Socket',
+      notation: 104,
+    },
+    {
+      connector: 'PVC Socket',
+      connectsTo: 'PVC Plain',
+      notation: 105,
+    },
+    {
+      connector: 'Plain',
+      connectsTo: 'Bell',
+      notation: 106,
+    },
+    {
+      connector: 'Bell',
+      connectsTo: 'Plain',
+      notation: 107,
+    },
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
   ] as connectorDescription[];
 }
 
@@ -218,10 +220,10 @@ export function convertFieldFabStringToSysqueSizeRangeVM(input: FieldFabConduitS
     result.push({
       id: i,
       isChecked: isChecked,
-      'Diameter': diameter,
+      Diameter: diameter,
       'Bend Radius': bendRadius,
       'Lead Length': leadLength,
-      'Take Up': takeUp
+      'Take Up': takeUp,
     });
   }
 
@@ -234,7 +236,7 @@ export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeIt
   const leadLengths: string[] = [];
   const takeUps: string[] = [];
 
-  input.forEach(item => {
+  input.forEach((item) => {
     const diameter = item['Diameter'];
     const bendRadius = item['Bend Radius'];
     const leadLength = item['Lead Length'];
@@ -259,25 +261,42 @@ export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeIt
 //#region JunctionBox
 
 export function getJunctionBoxConnectors(): connectorDescription[] {
-  return [{
-    connector: 'Knockout Male',
-    connectsTo: 'Knockout Female',
-    notation: 108
-  },
-  {
-    connector: 'Knockout Female',
-    connectsTo: 'Knockout Male',
-    notation: 109
-  }];
-
+  return [
+    {
+      connector: 'Knockout Male',
+      connectsTo: 'Knockout Female',
+      notation: 108,
+    },
+    {
+      connector: 'Knockout Female',
+      connectsTo: 'Knockout Male',
+      notation: 109,
+    },
+  ];
 }
 
 //#endregion
 
 export function convertFeetToMm(feet: number): number {
   return feet * 304.8;
-} 
+}
 
 export function convertMmToFeet(mm: number): number {
   return mm / 304.8;
+}
+
+/**
+ * Update the line graphics information for the item
+ * @param item - Family information item
+ * @param lineGraphicsDialogConfig - Line graphics dialog configuration
+ * @returns - Updated family information item
+ */
+export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
+  // Update the line graphics information for the item
+  item.linePattern = lineGraphicsDialogConfig.currentPattern;
+  item.lineWeight = lineGraphicsDialogConfig.lineWeight.toString();
+  item.serviceTypeColor = lineGraphicsDialogConfig.color;
+
+  // Return the updated family information item
+  return item;
 }

@@ -25,7 +25,6 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { LineGraphicsDialogConfig } from '../line-graphics';
-import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -33,6 +32,9 @@ import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/l
   styleUrls: ['./cable-tray-family-information.component.scss'],
 })
 export class CableTrayFamilyInformation implements OnInit {
+
+  //#region Public members
+
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -67,9 +69,16 @@ export class CableTrayFamilyInformation implements OnInit {
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
+  public isProjectDataBtnDisabled: boolean = false;
+
+  //#endregion
+
+  //#region Private members
+
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  public isProjectDataBtnDisabled: boolean = false;
+
+  //#endregion
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -83,7 +92,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization
@@ -152,7 +161,7 @@ export class CableTrayFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -183,15 +192,15 @@ export class CableTrayFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map(x => x.connector),
+        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -217,7 +226,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true,
+      hasOptionButton: true
     };
   }
 
@@ -228,7 +237,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: this.item.isWall,
       labelForEnabled: GlobalConstants.ON,
       labelForDisabled: GlobalConstants.OFF,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
   }
 
@@ -250,7 +259,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
   }
@@ -299,7 +308,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -332,7 +341,7 @@ export class CableTrayFamilyInformation implements OnInit {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach((element) => {
-      const selectedSizeRangeItem = selectedSizeRangeData.find((x) => x.id === element.id);
+      const selectedSizeRangeItem = selectedSizeRangeData.find(x => x.id === element.id);
       element.isChecked = selectedSizeRangeItem ? 1 : 0;
     });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
@@ -352,9 +361,6 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     this.getModifiedProjectParameters();
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-
-    // Save line graphics info
-    this.saveLineGraphicsInfo();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -484,8 +490,7 @@ export class CableTrayFamilyInformation implements OnInit {
       currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
       lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
-      discard: () => this.discardChanges(),
-      close: () => this.closeLineGraphicsDialog(),
+      close: () => this.closeLineGraphicsDialog()
     };
 
     // Open dialog
@@ -496,18 +501,10 @@ export class CableTrayFamilyInformation implements OnInit {
    * Updates the line graphics info with the changes made in the dialog
    */
   public applyChanges(): void {
-    this.item.linePattern = this.lineGraphicsDialogConfig.currentPattern;
-    this.item.lineWeight = this.lineGraphicsDialogConfig.lineWeight.toString();
-    this.item.serviceTypeColor = this.lineGraphicsDialogConfig.color;
+    // Apply line graphics changes
+    this.item = this.addFamilyInformationFacade.applyChangesForLineGraphics(this.item, this.lineGraphicsDialogConfig);
 
     this.closeLineGraphicsDialog();
-  }
-
-  /**
-   * Discards the changes made in the line graphics dialog
-   */
-  public discardChanges(): void {
-    console.log('Discarded changes');
   }
 
   /**
@@ -515,30 +512,5 @@ export class CableTrayFamilyInformation implements OnInit {
    */
   public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
-  }
-
-  /**
-   * Saves the line graphics info to the backend
-   */
-  private saveLineGraphicsInfo(): void {
-    // Create line graphics info object
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: this.item.name,
-      system: this.item.systemName,
-      shape: this.item.category,
-      lineWeight: this.lineGraphicsDialogConfig.lineWeight.toString(),
-      linePattern: this.lineGraphicsDialogConfig.currentPattern,
-      serviceTypeColor: this.lineGraphicsDialogConfig.color,
-    };
-
-    // Save line graphics info and get result
-    this.addFamilyInformationFacade.saveLineGraphicsInfo(lineGraphicsInfo).subscribe((result) => {
-      if (result === AddFamilyInformationReturnCodes.Success) {
-        localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
-        localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-      } else {
-        this.showAlert(GlobalConstants.LINE_GRAPHICS_FAILED, AlertType.Warning);
-      }
-    });
   }
 }

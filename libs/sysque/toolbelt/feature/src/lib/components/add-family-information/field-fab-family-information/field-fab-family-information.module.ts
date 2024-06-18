@@ -36,7 +36,8 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
     DxTabPanelModule,
     SysqueAlertModule,
     LineGraphicsModule,
-    RouterModule.forChild(routes)],
+    RouterModule.forChild(routes)
+  ],
   exports: [FieldFabFamilyInformation],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

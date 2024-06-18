@@ -12,7 +12,6 @@ describe('LineGraphicsComponent', () => {
       currentPattern: 'solid',
       lineWeight: 1,
       apply: jest.fn(),
-      discard: jest.fn(),
       close: jest.fn(),
     };
 
@@ -59,7 +58,6 @@ describe('LineGraphicsComponent', () => {
     expect(component.patterns).toEqual(['solid', 'dashed']);
     expect(component.currentPattern).toBe('solid');
     expect(component.currentLineWeight).toBe(1);
-    expect(mockConfig.discard).toHaveBeenCalled();
   });
 
   it('should close dialog correctly', () => {
