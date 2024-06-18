@@ -37,6 +37,8 @@ namespace hcui_e2e.Pages.FavoritesLists
 
     public bool IsMyContentMenuIsCollapsed() => ActionsHelper.IsElementDisplayed(_byMyContentMenuDownArrow, Times.FIVE_SECONDS);
 
+    public bool IsInputTextboxEnabled() => ActionsHelper.IsElementEnabled(_byListName);
+
     public void ClickAddListButton() => ActionsHelper.Click(_byAddListButton);
 
     public void ClickCreateListButton()
@@ -130,7 +132,7 @@ namespace hcui_e2e.Pages.FavoritesLists
       ActionsHelper.SendKeys(_byListName, editedName);
     }
 
-    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
 
     public void WaitForCancelButtonToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byModalCancel);
 

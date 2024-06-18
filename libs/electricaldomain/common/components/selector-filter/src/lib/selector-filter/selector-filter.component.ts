@@ -28,10 +28,17 @@ export class SelectorFilterComponent<T> {
     return this.filterOptions.options.length > 0;
   }
 
+  useEnforceSelection: boolean = false;
   onUpdateFilterOption(opt: FilterOption<T>, isSelected: boolean) {
     let upd = this.filterOptions.options.find(x => x.value == opt.value);
     if (upd !== null && upd !== undefined) {
       upd.isSelected = isSelected;
+      if (this.useEnforceSelection && !isSelected) {
+        let stillSelected = this.filterOptions.options.filter(x => x.isSelected);
+        if (stillSelected.filter(p => p.count > 0).length === 0) {
+          stillSelected.forEach(p => p.isSelected = false);
+        }
+      }
       this.filterUpdated.emit(this.filterOptions);
     }
   }
