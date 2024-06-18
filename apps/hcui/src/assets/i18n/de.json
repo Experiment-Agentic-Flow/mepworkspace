@@ -625,7 +625,8 @@
     "CustomAssembly": "Benutzerdefinierte Baugruppe",
     "AssemblyLibrary": "Baugruppenbibliothek",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assembly"
+    "EstimateAssembly": "Estimate Assembly",
+    "CustomLibrary": "Custom Library"
   },
   "takeoff": {
     "countBased": "Anzahl",
