@@ -411,15 +411,14 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
 
-    switch (event.key) {
-      case GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE:
-        this.state.fittingList = [];
-        this.state = event.newValue && JSON.parse(event.newValue);
-        this.cd.detectChanges();
-        break;
-      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.updateSystemsList();
+    const systemActions = [
+      GlobalConstants.SYSTEM_CREATION_SUCCESS,
+      GlobalConstants.SYSTEM_DELETED_SUCCESS,
+      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
+      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
+    ];
+
+    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
 
     if (event && systemActions.includes(event.key)) {
       this.facade.updateSystemList();

@@ -232,6 +232,7 @@ export class GlobalConstants {
   public static YES = 'Yes';
   public static NO = 'No';
 
+  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
@@ -391,6 +392,8 @@ export class GlobalConstants {
   public static rootPath = 'rootPath';
   public static SelectionExists = 'SelectionExists';
   public static DownloadFitting = 'DownloadFitting';
+  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static SetRemoveDefaultFitting = 'SetRemoveDefaultFitting';
   public static EnableDisableFitting = 'EnableDisableFitting';
   public static DeleteItem = 'DeleteItem';
@@ -668,6 +671,7 @@ export class GlobalConstants {
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
   public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
+  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for System Manager
   public static ContainmentKey = 'Containment';

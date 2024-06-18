@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
-import { concatMap, map } from "rxjs";
+import { concatMap, map, of } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
@@ -26,9 +26,12 @@ export class FamilyInformationEffects {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
       concatMap((action) =>
-        this.familyInformationService
+        {
+          this.familyInformationService
           .saveFamilyInformationInXml(action.item)
-          .pipe(map((data) => SaveFamilyInformationInXmlSuccess({ response: data })))
+          return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
+        }
+       
       )
     );
   });
@@ -37,9 +40,11 @@ export class FamilyInformationEffects {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
       concatMap((action) =>
-        this.familyInformationService
+        {
+          this.familyInformationService
           .changeDialogDimensions(action.height)
-          .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
+          return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
+        }
       )
     );
   });

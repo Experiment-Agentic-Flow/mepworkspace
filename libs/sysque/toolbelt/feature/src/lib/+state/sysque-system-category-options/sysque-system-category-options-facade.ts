@@ -27,7 +27,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   ) {}
 
   public requestSystemOptions(
-    requestName: string,
+    nameOfRequest: string,
     systemName: string,
     selectedSystemOrCategory: string,
     oldSystemName?: string

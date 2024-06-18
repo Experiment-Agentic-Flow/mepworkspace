@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import {
   Param,
   ParamSize,
@@ -32,8 +32,8 @@ export class ProjectDataService {
    *
    * @param projectParameterInfo - The information of the project parameter to be added.
    */
-  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
-    this.messageHandler.sendRequest(GlobalConstants.AddProjectParameter, [projectParameterInfo]);
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.AddProjectParameter, [projectParameterInfo]));
   }
 
   /**
@@ -41,8 +41,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects.
    */
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetDefinitionGroupParameters);
-    return of(result);
+    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetDefinitionGroupParameters));
   }
 
   /**
@@ -50,8 +49,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects representing the built-in group parameters.
    */
   public getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetBuiltInGroupParameters);
-    return of(result);
+    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetBuiltInGroupParameters));
   }
 
   /**
@@ -69,8 +67,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ParamCategory objects.
    */
   public getParamCategory(currentCategory: string): Observable<ParamCategory[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetParamCategories, [currentCategory]);
-    return of(result);
+    return from<Promise<ParamCategory[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetParamCategories, [currentCategory]));
   }
 
   /**
