@@ -53,6 +53,7 @@ libs/hangers/        		                        @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Twine
 libs/sxui/                                          @@Blaze
+libs/sxmobile/                                      @@Softserve
 libs/sysque/                                        @@SysQue
 
 libs/electricaldomain/                              @@Rocket

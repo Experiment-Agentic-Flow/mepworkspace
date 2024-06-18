@@ -1,0 +1,151 @@
+{
+  "name": "sxmobile",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/sxmobile/src",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/apps/sxmobile",
+        "index": "apps/sxmobile/src/index.html",
+        "browser": "apps/sxmobile/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/sxmobile/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"],
+        "styles": ["apps/sxmobile/src/styles.scss"],
+        "scripts": []
+      },
+      "configurations": {
+        "dev": {
+          "fileReplacements": [
+            {
+              "replace": "apps/sxmobile/src/environments/environment.ts",
+              "with": "apps/sxmobile/src/environments/environment.dev.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxmobile/src/environments/environment.ts",
+              "with": "apps/sxmobile/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod-eu": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxmobile/src/environments/environment.ts",
+              "with": "apps/sxmobile/src/environments/environment.prod-eu.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        },
+        "prod": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/sxmobile/src/environments/environment.ts",
+              "with": "apps/sxmobile/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
+        }
+      },
+      "defaultConfiguration": ""
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "buildTarget": "sxmobile:build"
+      },
+      "configurations": {
+        "dev": {
+          "buildTarget": "sxmobile:build:dev"
+        },
+        "stg": {
+          "buildTarget": "sxmobile:build:stg"
+        },
+        "prod-eu": {
+          "buildTarget": "sxmobile:build:prod-eu"
+        },
+        "prod": {
+          "buildTarget": "sxmobile:build:prod"
+        }
+      }
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "sxmobile:build"
+      }
+    },
+    "test": {
+      "executor": "@angular-devkit/build-angular:karma",
+      "options": {
+        "main": "apps/sxmobile/src/test.ts",
+        "polyfills": "apps/sxmobile/src/polyfills.ts",
+        "tsConfig": "apps/sxmobile/tsconfig.spec.json",
+        "karmaConfig": "apps/sxmobile/karma.conf.js",
+        "styles": [],
+        "scripts": [],
+        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxui/src/assets"]
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile"]
+    },
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["apps/sxmobile/**/*.ts", "apps/sxmobile/**/*.html"]
+      }
+    }
+  }
+}
