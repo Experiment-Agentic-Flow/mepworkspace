@@ -1,16 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkBreakdownAndQuantityComponent } from './work-breakdown-and-quantity.component';
+import { TypicalsWorkBreakdownQuantityComponent } from './work-breakdown-quantity.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('WorkBreakdownAndQuantityComponent', () => {
-  let component: WorkBreakdownAndQuantityComponent;
-  let fixture: ComponentFixture<WorkBreakdownAndQuantityComponent>;
+describe('TypicalsWorkBreakdownQuantityComponent', () => {
+  let component: TypicalsWorkBreakdownQuantityComponent;
+  let fixture: ComponentFixture<TypicalsWorkBreakdownQuantityComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        WorkBreakdownAndQuantityComponent,
+        TypicalsWorkBreakdownQuantityComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -22,7 +22,7 @@ describe('WorkBreakdownAndQuantityComponent', () => {
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(WorkBreakdownAndQuantityComponent);
+    fixture = TestBed.createComponent(TypicalsWorkBreakdownQuantityComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
