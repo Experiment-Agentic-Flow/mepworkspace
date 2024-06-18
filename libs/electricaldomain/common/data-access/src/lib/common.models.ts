@@ -401,7 +401,7 @@ export interface ProtectiveDeviceType {
     pdKey: PDKey | null;
 
     // The circuit protection device type.
-    CircuitProtectionDeviceType: CircuitProtectionDeviceType | null;
+    circuitProtectionDeviceType: CircuitProtectionDeviceType | null;
 }
 
 // The protective device key.
@@ -431,3 +431,18 @@ export enum CircuitProtectionDeviceType {
     AddOnAfdd,
 }
 export const externalAuthenticationConstant = 'externalAuthentication';
+
+// Id for the device data.
+export interface DeviceDataId {
+    // Manufacturer.
+    manufacturer: string | null;
+
+    // Family.
+    family: string | null;
+
+    // Type.
+    type: string | null;
+
+    // Protection.
+    protection: string | null;
+}

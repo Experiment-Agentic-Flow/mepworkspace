@@ -1,6 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 
@@ -10,6 +10,7 @@ export interface ProtectivedeviceState {
   error?: string | null; // last known error (if any)
   getFilteredResponse?: GetFilteredResponse;
   getCombinationResponse?: GetCombinationResponse;
+  getDeviceResponse?: DeviceData;
 }
 
 export interface ProtectivedevicePartialState {
@@ -39,6 +40,14 @@ const reducer = createReducer(
     getCombinationResponse: getCombinationResponse
   })),
   on(ProtectivedeviceActions.getCombinationFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getDevice, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getDeviceSuccess, (state, { getDeviceResponse }) => ({
+    ...state,
+    loaded: true,
+    getDeviceResponse: getDeviceResponse
+  })),
+  on(ProtectivedeviceActions.getDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {
