@@ -107,7 +107,7 @@ export class ImportItemsEffects {
             blockSize: 10 * 1024 * 1024, // 10MB
             onProgress: (progress) => {
               this.store.dispatch(
-                ImportItemsActions.fileUploadProgressChanged({ event: progress, bytesTotal: selectedFile.file.size })
+                ImportItemsActions.fileUploadProgressChanged({ loadedBytes: progress.loadedBytes, bytesTotal: selectedFile.file.size })
               );
             },
           });

@@ -3,6 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
+import { calculateTimeRemaining } from '@hcworkspace/shared/estimating/item-library/util';
 
 export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
@@ -39,9 +40,9 @@ const reducer = createReducer(
       ...state,
       selectedFile: {
         ...state.selectedFile,
-        progressValue: Math.round((action.event.loadedBytes / action.bytesTotal) * 100),
-        estimatedTimeRemaining: onUploadProgressChanged(
-          action.event.loadedBytes,
+        progressValue: Math.round((action.loadedBytes / action.bytesTotal) * 100),
+        estimatedTimeRemaining: calculateTimeRemaining(
+          action.loadedBytes,
           action.bytesTotal,
           state.selectedFile.uploadStartTime
         ),
@@ -57,23 +58,6 @@ const reducer = createReducer(
     },
   }))
 );
-
-export function onUploadProgressChanged(loadedBytes: number, bytesTotal: number, uploadStartTime: number) {
-  if (!uploadStartTime) {
-    uploadStartTime = new Date().getTime();
-  }
-
-  const currentTime = new Date().getTime();
-  const timeElapsed = (currentTime - uploadStartTime) / 1000; // in seconds
-  const uploadSpeed = loadedBytes / timeElapsed; // Bytes per second
-
-  const bytesRemaining = bytesTotal - loadedBytes;
-  const timeRemaining = bytesRemaining / uploadSpeed; // in seconds
-
-  const timeRemainingInMinutes = Math.round(timeRemaining / 60);
-
-  return timeRemainingInMinutes;
-}
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
   return reducer(state, action);
