@@ -9,7 +9,7 @@ import { QuantityField } from '@hcworkspace/livecount/models/model';
 })
 export class AddTakeoffQuantityComponent {
   @Output() continue = new EventEmitter<QuantityField[]>();
-  @Input() selectedQuantityFields: QuantityField[] =[];
+  @Input() selectedQuantityFields: QuantityField[] = [];
 
   dropdownOpen: boolean = false;
   quantityFields: QuantityField[] = Object.keys(MappingQuantities).map((key) => {
@@ -41,12 +41,29 @@ export class AddTakeoffQuantityComponent {
 
   onDropdownClose() {
     this.selectedQuantityFields = [...this.appliedFields];
+    this.disabled = this.selectedQuantityFields.length < 1;
     this.toggleDropdown();
+    this.closeDropdownEventListener();
   }
 
   onApplyFields() {
     this.toggleDropdown();
     this.appliedFields = [...this.selectedQuantityFields];
     this.continue.emit(this.selectedQuantityFields);
+  }
+
+  closeDropdownEventListener() {
+    if (this.dropdownOpen) {
+      document.addEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
+    } else {
+      document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
+    }
+  }
+  closeDropdownIfClickedOutside(event: MouseEvent): void {
+    const dropdownElement = document.getElementById('addTakeoffQuantityContainer');
+    if (dropdownElement && !dropdownElement.contains(event.target as Node)) {
+      this.dropdownOpen = false;
+      document.removeEventListener('click', this.closeDropdownIfClickedOutside.bind(this), true);
+    }
   }
 }
