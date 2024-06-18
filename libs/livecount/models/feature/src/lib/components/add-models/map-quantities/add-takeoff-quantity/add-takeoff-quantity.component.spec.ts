@@ -96,6 +96,7 @@ describe('AddTakeoffQuantityComponent', () => {
     component.selectedQuantityFields = [{ id: '1', name: 'length' }];
     component.appliedFields = [{ id: '2', name: 'width' }];
     component.dropdownOpen = true;
+    spyOn(component, 'closeDropdownEventListener');
     component.onDropdownClose();
     expect(component.selectedQuantityFields).toEqual([{ id: '2', name: 'width' }]);
     expect(component.dropdownOpen).toBeFalse();
