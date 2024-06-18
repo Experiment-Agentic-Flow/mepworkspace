@@ -4,7 +4,7 @@
   #selectItemTypesTitle {
     padding-left: 20px;
     width: auto;
-    font-family: 'Open Sans', sans-serif;
+    font-family: $sans-serif;
     font-size: $font-size-14;
     font-weight: 600;
     line-height: 21px;
@@ -36,4 +36,28 @@
   .stepper-opacity{
     opacity: 0.5;
   }
+
+  .add-models-label-shared {
+    font-family: $sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0.0015em;
+    text-align: left;
+    color: #464b52;
+    padding-left: 15px;
+    text-indent: -15px;
+  }
+
+  .add-models-checkbox-shared {
+    accent-color: $col_trimble_blue_light;
+    width: 16px;
+    height: 16px;
+    vertical-align: bottom;
+    position: relative;
+    top: -1px;
+    *overflow: hidden;
+    margin-right: 4px;
+  }
+
 }

@@ -18,13 +18,15 @@ export class LinkedViewService implements OnDestroy {
   temporaryLinks: { linkedViewAnnotationGroup: AnnotationGroup; viewport: TransformMatrix }[] = [];
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;
 
-  private onLinkingInProgressChanged: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  linkingInProgress$ = this.onLinkingInProgressChanged.asObservable();
+  private onLinkingProgressChanged: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.notStarted);
+  linkingProgress$ = this.onLinkingProgressChanged.asObservable();
 
   constructor(private canvasManager: CanvasManager, private annotationsFacade: AnnotationsFacade) {}
 
   setCurrentStep() {
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted) {
+      this.currentStep = LinkedViewStep.started;
+    } else if (this.currentStep === LinkedViewStep.started) {
       this.currentStep = LinkedViewStep.firstLinkAdded;
     } else if (this.currentStep === LinkedViewStep.firstLinkAdded) {
       this.currentStep = LinkedViewStep.secondLinkAdded;
@@ -32,7 +34,7 @@ export class LinkedViewService implements OnDestroy {
       this.currentStep = LinkedViewStep.notStarted;
     }
 
-    this.onLinkingInProgressChanged.next(this.isLinkingInProgress());
+    this.onLinkingProgressChanged.next(this.currentStep);
   }
 
   linkAdded(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix) {
@@ -55,15 +57,22 @@ export class LinkedViewService implements OnDestroy {
       .map((temporaryLink) => temporaryLink.linkedViewAnnotationGroup);
   }
 
+  beginLinkingViews() {
+    this.temporaryLinks = [];
+    this.canvasManager.resumeActiveTool();
+    this.currentStep = LinkedViewStep.started;
+    this.onLinkingProgressChanged.next(LinkedViewStep.started);
+  }
+
   resetTemporaryLinkedViews() {
     this.temporaryLinks = [];
     this.canvasManager.resumeActiveTool();
     this.currentStep = LinkedViewStep.notStarted;
-    this.onLinkingInProgressChanged.next(false);
+    this.onLinkingProgressChanged.next(LinkedViewStep.notStarted);
   }
 
   isLinkingInProgress(): boolean {
-    return this.currentStep === LinkedViewStep.firstLinkAdded;
+    return this.currentStep === LinkedViewStep.started || this.currentStep === LinkedViewStep.firstLinkAdded;
   }
 
   saveLinkedView() {

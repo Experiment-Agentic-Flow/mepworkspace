@@ -16,6 +16,7 @@ import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature'
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { ProjectDataReturnCodes } from '../../models/project-data-return-codes';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -196,7 +197,7 @@ export class AddProjectParameterComponent implements OnInit {
   /**
    * Sets the default values for the new project parameter.
    */
-  private setDefaultProjectParameterValues() {
+  private setDefaultProjectParameterValues(): void {
     this.projectParameterInfo.isShared = true;
     this.projectParameterInfo.grouping = GlobalConstants.IdentityData;
     this.projectParameterInfo.parameterGroup = GlobalConstants.IdentityData;
@@ -204,12 +205,20 @@ export class AddProjectParameterComponent implements OnInit {
     this.projectParameterInfo.categorySet = this.selectedCategory;
     this.projectParameterInfo.projectParameterName = '';
   }
+
   /**
    * Updates the added items in the new project parameter information.
    * @param addedItems - An array of items to be added.
    */
-  private updateAddedItems(addedItems: any[]): void {
-    this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet + ',' + addedItems;
+  private updateAddedItems(addedItems: any[]): void {    
+    this.projectParameterInfo.categorySet = '';
+    addedItems.forEach((item) => {
+      if (this.projectParameterInfo.categorySet === '') {
+        this.projectParameterInfo.categorySet = item;
+      } else {
+        this.projectParameterInfo.categorySet += ',' + item;
+      }
+    });
   }
 
   /**
@@ -217,7 +226,12 @@ export class AddProjectParameterComponent implements OnInit {
    * @param removedItems - An array of items to be removed.
    */
   private updateRemovedItems(removedItems: any[]): void {
-    this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet.replace(removedItems + ',', '');
+    removedItems.forEach((item) => {
+      this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
+        .split(',')
+        .filter((x) => x !== item)
+        .join(',');
+    });
   }
 
   /**
@@ -232,7 +246,7 @@ export class AddProjectParameterComponent implements OnInit {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_NAME_ERROR;
       return this.getWarningInfo(AlertType.Warning);
     }
-    if (this.projectParameterInfo.categorySet === undefined || this.projectParameterInfo.categorySet.length === 0) {
+    if (this.projectParameterInfo.categorySet === undefined || this.projectParameterInfo.categorySet === '') {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_CATEGORIES_ERROR;
       return this.getWarningInfo(AlertType.Warning);
     }
@@ -254,22 +268,22 @@ export class AddProjectParameterComponent implements OnInit {
     ) {
       const data = JSON.parse(event.newValue);
       switch (data.response) {
-        case 5:
+        case ProjectDataReturnCodes.ProjectParamCreated:
           this.getWarningInfo(AlertType.Success);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_SUCCESSFULLY;
 
           break;
-        case 6:
+        case ProjectDataReturnCodes.ProjectParamAlreadyExists:
           this.getWarningInfo(AlertType.Warning);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_ERROR;
 
           break;
-        case 7:
+        case ProjectDataReturnCodes.SharedParamCreated:
           this.getWarningInfo(AlertType.Success);
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_SUCCESSFULLY;
 
           break;
-        case 8:
+        case ProjectDataReturnCodes.SharedParamAlreadyExists:
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_ERROR;
           this.getWarningInfo(AlertType.Warning);
           break;

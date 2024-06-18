@@ -20,7 +20,7 @@ namespace hcui_e2e.Steps.WBSSteps
     private CustomItemPage _customItemPage;
     private ProjectHelper _projectHelper;
     private WBSHelper _wbsHelper;
-    private string _wbsTag = wbsData[0].WorkBreakdown + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private string _wbsTag = wbsData[0].Area + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
 
     public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper, WBSHelper wbsHelper)
     {

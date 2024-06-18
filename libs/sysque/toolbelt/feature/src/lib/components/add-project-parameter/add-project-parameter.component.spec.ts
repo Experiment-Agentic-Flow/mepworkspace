@@ -249,6 +249,7 @@ describe('AddProjectParameterComponent', () => {
     // Assert
     expect(component.projectParameterInfo.grouping).toEqual(grouping);
   });
+  
   it('should update added items when categories list selection changes', () => {
     // Arrange
     const addedItems = ['Category 1', 'Category 2'];
@@ -262,7 +263,7 @@ describe('AddProjectParameterComponent', () => {
     component.onCategoriesListSelectionChanged(mockEvent);
 
     // Assert
-    expect(component.projectParameterInfo.categorySet).toEqual('Cable Trays,Category 1,Category 2');
+    expect(component.projectParameterInfo.categorySet).toEqual('Category 1,Category 2');
   });
 
   it('should update removed items when categories list selection changes', () => {
@@ -383,10 +384,10 @@ describe('AddProjectParameterComponent', () => {
       oldValue: null,
     });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  
+
     // Act
     component.storageEventListener(event);
-  
+
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
       response: -2,
@@ -404,10 +405,10 @@ describe('AddProjectParameterComponent', () => {
       oldValue: null,
     });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  
+
     // Act
     component.storageEventListener(event);
-  
+
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
       response: -2,
@@ -425,10 +426,10 @@ describe('AddProjectParameterComponent', () => {
       oldValue: null,
     });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  
+
     // Act
     component.storageEventListener(event);
-  
+
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
       response: -2,
@@ -446,10 +447,10 @@ describe('AddProjectParameterComponent', () => {
       oldValue: null,
     });
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
-  
+
     // Act
     component.storageEventListener(event);
-  
+
     // Assert
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
       response: -2,

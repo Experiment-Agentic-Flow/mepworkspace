@@ -57,6 +57,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -278,12 +279,11 @@ const appRoutes: Routes = [
       import('@hcworkspace/shared/estimating/item-library/feature').then(
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_ItemLibraryNew', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuNewItemLibrary', 'menuMycontent'],
+      menuItemIds: ['menuItemLibrary', 'menuMycontent'],
     },
   },
   {
@@ -332,6 +332,11 @@ const appRoutes: Routes = [
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
     },
+  },
+  {
+    path: 'takeoff-typicals',
+    component: ManageTypicalsComponent,
+    outlet: 'aux',
   },
   {
     path: 'estimate-takeoff',
@@ -566,16 +571,16 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.companyWbsRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.companyWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
@@ -589,7 +594,7 @@ const appRoutes: Routes = [
         useDefaultRedirect: false,
       },
       menuType: 'Estimates',
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
 ];

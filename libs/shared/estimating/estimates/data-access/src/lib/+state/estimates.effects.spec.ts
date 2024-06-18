@@ -461,138 +461,13 @@ describe('EstimatesEffects', () => {
       });
 
       expect(effects.editEstimate$).toBeObservable(
-        hot('--(ab)', {
+        hot('--(a)', {
           a: EstimateActions.editEstimateSuccess({
             estimate: {
               id: 'estimate-id-1',
               laborUnits: LaborUnits.MCAALabor,
             } as Estimate,
           }),
-          b: EstimateActions.changeLaborUnits({
-            estimate: {
-              id: 'estimate-id-1',
-              laborUnits: LaborUnits.MCAALabor,
-              region: 'US',
-              industry: DiscriminatorIndustry.Mechanical,
-              version: 2,
-            } as Estimate,
-            oldLaborUnits: LaborUnits.TrimbleLabor,
-          }),
-        })
-      );
-    });
-
-    it('should emit an action changeLaborSavingStatus when edit na mechanical v2 estimate labor units is not changed', () => {
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: { id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } as Estimate })
-      );
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.editEstimateStatus')
-        .and.returnValue('Estimate edited successfully.');
-
-      estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } as Estimate);
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({
-          estimate: {
-            id: 'estimate-id-1',
-            laborUnits: LaborUnits.TrimbleLabor,
-            region: 'US',
-            industry: DiscriminatorIndustry.Mechanical,
-            version: 2,
-          } as Estimate,
-        }),
-      });
-
-      expect(effects.editEstimate$).toBeObservable(
-        hot('--(ab)', {
-          a: EstimateActions.editEstimateSuccess({
-            estimate: {
-              id: 'estimate-id-1',
-              laborUnits: LaborUnits.TrimbleLabor,
-            } as Estimate,
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-    });
-
-    it('should emit an action changeLaborSavingStatus when edit na electrical v2 estimate', () => {
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: { id: 'estimate-id-1' } as Estimate })
-      );
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.editEstimateStatus')
-        .and.returnValue('Estimate edited successfully.');
-
-      estimatesFacade.selectedEstimate$ = of({} as Estimate);
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({
-          estimate: {
-            id: 'estimate-id-1',
-            laborUnits: LaborUnits.TrimbleLabor,
-            region: 'US',
-            industry: DiscriminatorIndustry.Electrical,
-            version: 2,
-          } as Estimate,
-        }),
-      });
-
-      expect(effects.editEstimate$).toBeObservable(
-        hot('--(ab)', {
-          a: EstimateActions.editEstimateSuccess({
-            estimate: {
-              id: 'estimate-id-1',
-            } as Estimate,
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-    });
-
-    it('should emit an action changeLaborSavingStatus when edit uk estimate', () => {
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: { id: 'estimate-id-1' } as Estimate })
-      );
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.editEstimateStatus')
-        .and.returnValue('Estimate edited successfully.');
-
-      estimatesFacade.selectedEstimate$ = of({} as Estimate);
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({
-          estimate: {
-            id: 'estimate-id-1',
-            region: 'UK',
-          } as Estimate,
-        }),
-      });
-
-      expect(effects.editEstimate$).toBeObservable(
-        hot('--(ab)', {
-          a: EstimateActions.editEstimateSuccess({
-            estimate: {
-              id: 'estimate-id-1',
-            } as Estimate,
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
         })
       );
     });
@@ -844,55 +719,6 @@ describe('EstimatesEffects', () => {
         hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
       );
       expect(console.error).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('revertEditedEstimateLaborUnits$', () => {
-    it('should return edit success action when revert labor units changing success', () => {
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(
-        cold('-b|', { b: { id: 'estimate-id' } as Estimate })
-      );
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.revertEditedEstimateLaborUnits({
-          estimate: { id: 'estimate-id' } as Estimate,
-        }),
-      });
-
-      expect(effects.revertEditedEstimateLaborUnits$).toBeObservable(
-        hot('--(a)', { a: EstimateActions.editEstimateSuccess({ estimate: { id: 'estimate-id' } as Estimate }) })
-      );
-    });
-
-    it('should return edit error action when revert labor units changing failed', () => {
-      const updateEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(updateEstimateResponse);
-
-      effects = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', {
-        a: EstimateActions.revertEditedEstimateLaborUnits({
-          estimate: { id: 'estimate-id' } as Estimate,
-        }),
-      });
-
-      expect(effects.revertEditedEstimateLaborUnits$).toBeObservable(
-        hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(2);
-    });
-
-    it('should call EstimateDataService', () => {
-      const effects = TestBed.inject(EstimatesEffects);
-      const editedEstimateResponse = cold('a', { a: { id: 'estimate-id' } as Estimate });
-      const serviceSpy = spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
-      actions$ = of(EstimateActions.revertEditedEstimateLaborUnits({ estimate: { id: 'estimate-id' } as Estimate }));
-
-      effects.revertEditedEstimateLaborUnits$.subscribe();
-
-      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 

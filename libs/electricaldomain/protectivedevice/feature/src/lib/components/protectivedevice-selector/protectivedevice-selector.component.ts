@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { FilterOption, FilterOptions, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { FilterDictionary, DeviceData, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { DeviceData, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -50,15 +50,12 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   familyFilterOpts: FilterOptions<string> | undefined;
   selectedFamilyOpts: Array<string> | undefined;
-  familiesByManufacturer: FilterDictionary | undefined;
 
   typeFilterOpts: FilterOptions<string> | undefined;
   selectedTypeOpts: Array<string> | undefined;
-  typesByFamily: FilterDictionary | undefined;
 
   protectionFilterOpts: FilterOptions<string> | undefined;
   selectedProtectionOpts: Array<string> | undefined;
-  protectionsByType: FilterDictionary | undefined;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
@@ -88,7 +85,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
         switch (this.action) {
           case PdSelectorAction.Initialization:
-          case PdSelectorAction.ModifyCategoryFilter:  
+          case PdSelectorAction.ModifyCategoryFilter:
           case PdSelectorAction.ModifyManufacturerFilter:
           case PdSelectorAction.ModifyFamilyFilter:
           case PdSelectorAction.ModifyTypeFilter:
@@ -144,26 +141,22 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.familyFilterOpts = this.updateFilter(this.selectedFamilyOpts, getFilteredResponse.options.families);
     this.typeFilterOpts = this.updateFilter(this.selectedTypeOpts, getFilteredResponse.options.types);
     this.protectionFilterOpts = this.updateFilter(this.selectedProtectionOpts, getFilteredResponse.options.protections);
-
-    this.familiesByManufacturer = getFilteredResponse.options.familiesByManufacturer;
-    this.typesByFamily = getFilteredResponse.options.typesByFamily;
-    this.protectionsByType = getFilteredResponse.options.protectionsByType;
   }
 
-  updateFilter(selectedOpts: string[] | undefined, responseOpts: string[]): FilterOptions<string> {
+  updateFilter(selectedOpts: string[] | undefined, responseOpts: FilterResponseOption<string>[]): FilterOptions<string> {
     let filterOpts = {
       options: new Array<FilterOption<string>>
     }
 
     if (selectedOpts === undefined) {
       responseOpts.forEach(opt =>
-        filterOpts.options.push({ displayValue: opt, isSelected: false, value: opt })
+        filterOpts.options.push({ displayValue: opt.value, isSelected: false, value: opt.value, count: opt.count })
       );
     }
     else {
       responseOpts.forEach(opt => {
-        let isSelected = selectedOpts.includes(opt);
-        filterOpts.options.push({ displayValue: opt, isSelected: isSelected, value: opt })
+        let isSelected = selectedOpts.includes(opt.value);
+        filterOpts.options.push({ displayValue: opt.value, isSelected: isSelected, value: opt.value, count: opt.count})
       }
       );
     }
@@ -207,19 +200,31 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     switch (this.action) {
       case PdSelectorAction.ModifyCategoryFilter:
-        this.onCategoryFilterUpdated(filterOpts);
+        this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
         break;
       case PdSelectorAction.ModifyManufacturerFilter:
-        this.onManufacturerFilterUpdated(filterOpts);
+        this.selectedManufacturerOpts = this.updateSelectedOptions(filterOpts);
+        if (this.selectedManufacturerOpts.length === 0){
+          this.selectedFamilyOpts = new Array<string>();
+          this.selectedTypeOpts = new Array<string>();
+          this.selectedProtectionOpts = new Array<string>();
+        }
         break;
       case PdSelectorAction.ModifyFamilyFilter:
-        this.onFamilyFilterUpdated(filterOpts);
+        this.selectedFamilyOpts = this.updateSelectedOptions(filterOpts);
+        if (this.selectedFamilyOpts.length === 0){
+          this.selectedTypeOpts = new Array<string>();
+          this.selectedProtectionOpts = new Array<string>();
+        }
         break;
       case PdSelectorAction.ModifyTypeFilter:
-        this.onTypeFilterUpdated(filterOpts);
+        this.selectedTypeOpts = this.updateSelectedOptions(filterOpts);
+        if (this.selectedTypeOpts.length === 0){
+          this.selectedProtectionOpts = new Array<string>();
+        }
         break;
       case PdSelectorAction.ModifyProtectionFilter:
-        this.onProtectionFilterUpdated(filterOpts);
+        this.selectedProtectionOpts = this.updateSelectedOptions(filterOpts);
         break;
       default:
         break;
@@ -238,22 +243,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
 
-  onCategoryFilterUpdated(categoryFilterOpts: FilterOptions<string>): void {
-    this.selectedCategoryOpts = this.updateSelectedOptions(categoryFilterOpts);
-    this.selectedManufacturerOpts = this.updateSelectedOptions(this.manufacturerFilterOpts!);
-    this.selectedFamilyOpts = this.updateSelectedOptionsWithKey(this.familyFilterOpts!, this.familiesByManufacturer!, this.selectedManufacturerOpts!);
-    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
-    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
-  }
-
-  onManufacturerFilterUpdated(manufacturerFilterOpts: FilterOptions<string>): void {
-    this.selectedManufacturerOpts = this.updateSelectedOptions(manufacturerFilterOpts);
-
-    this.selectedFamilyOpts = this.updateSelectedOptionsWithKey(this.familyFilterOpts!, this.familiesByManufacturer!, this.selectedManufacturerOpts!);
-    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
-    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
-  }
-
   updateSelectedOptions(filterOpts: FilterOptions<string>): Array<string> {
     let selectedOpts = new Array<string>;
     filterOpts.options.forEach(opt => {
@@ -264,43 +253,5 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     );
 
     return selectedOpts;
-  }
-
-  updateSelectedOptionsWithKey(filterOpts: FilterOptions<string>, filterDictionary: FilterDictionary, selectedKeyOpts: string[]): Array<string> {
-    let selectedOpts = new Array<string>;
-    filterOpts.options.forEach(opt => {
-      if (opt.isSelected) {
-        let key = this.getKeyByContainsInValue(filterDictionary, opt.value);
-        //console.log("key is:" + key);
-
-        if (key != undefined && selectedKeyOpts.some(selectedKey => selectedKey === key)) {
-          selectedOpts.push(opt.value);
-        }
-      }
-    }
-    );
-
-    return selectedOpts;
-  }
-
-  getKeyByContainsInValue(filterDictionary: FilterDictionary, value: string): string | undefined {
-    return Object.keys(filterDictionary).find(key => filterDictionary[key].find(item => item === value));
-  }
-
-  onFamilyFilterUpdated(familyFilterOpts: FilterOptions<string>): void {
-    this.selectedFamilyOpts = this.updateSelectedOptions(familyFilterOpts);
-
-    this.selectedTypeOpts = this.updateSelectedOptionsWithKey(this.typeFilterOpts!, this.typesByFamily!, this.selectedFamilyOpts!);
-    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
-  }
-
-  onTypeFilterUpdated(typeFilterOpts: FilterOptions<string>): void {
-    this.selectedTypeOpts = this.updateSelectedOptions(typeFilterOpts);
-
-    this.selectedProtectionOpts = this.updateSelectedOptionsWithKey(this.protectionFilterOpts!, this.protectionsByType!, this.selectedTypeOpts!);
-  }
-
-  onProtectionFilterUpdated(protectionFilterOpts: FilterOptions<string>): void {
-    this.selectedProtectionOpts = this.updateSelectedOptions(protectionFilterOpts);
   }
 }

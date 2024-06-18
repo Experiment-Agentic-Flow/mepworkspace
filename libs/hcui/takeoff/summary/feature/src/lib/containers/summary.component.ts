@@ -66,19 +66,12 @@ export class SummaryComponent implements CanComponentDeactivate {
     combineLatest([
       this.stateService.selectedEstimate$,
       this.licenseFacade.featureProcurement$,
-      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
       this.licenseFacade.featureTruEstDevTopazPriceUpdateMock$,
       this.licenseFacade.featureCalculationsStateMachine$,
     ])
       .pipe(takeUntilDestroyed())
       .subscribe(
-        ([
-          selectedEstimate,
-          cxProcurementStatus,
-          devTopazDiscoveryNAMechStatus,
-          featureTruEstDevTopazPriceUpdateMock,
-          calculationsStateMachine,
-        ]) => {
+        ([selectedEstimate, cxProcurementStatus, featureTruEstDevTopazPriceUpdateMock, calculationsStateMachine]) => {
           const selectedEstimateIndustry = selectedEstimate.industry;
           const selectedEstimateRegion = selectedEstimate.region as Discriminator;
 
@@ -88,11 +81,7 @@ export class SummaryComponent implements CanComponentDeactivate {
           this.featureCalculationsStateMachine = calculationsStateMachine;
 
           this.setSendBomButtonState(selectedEstimateIndustry, selectedEstimateRegion, cxProcurementStatus);
-          this.setUpdatePricesButtonState(
-            selectedEstimateIndustry,
-            selectedEstimateRegion,
-            devTopazDiscoveryNAMechStatus
-          );
+          this.setUpdatePricesButtonState(selectedEstimateIndustry, selectedEstimateRegion);
         }
       );
   }
@@ -143,13 +132,12 @@ export class SummaryComponent implements CanComponentDeactivate {
 
   private setUpdatePricesButtonState(
     selectedEstimateIndustry: DiscriminatorIndustry,
-    selectedEstimateRegion: Discriminator,
-    devTopazDiscoveryNAMechStatus: boolean
+    selectedEstimateRegion: Discriminator
   ) {
     if (
       ((selectedEstimateRegion === Discriminator.US || selectedEstimateRegion === Discriminator.CA) &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
-          (devTopazDiscoveryNAMechStatus === true && selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))) ||
+          selectedEstimateIndustry === DiscriminatorIndustry.Mechanical)) ||
       (selectedEstimateRegion === Discriminator.UK &&
         (selectedEstimateIndustry === DiscriminatorIndustry.Electrical ||
           selectedEstimateIndustry === DiscriminatorIndustry.Mechanical))

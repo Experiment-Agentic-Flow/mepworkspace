@@ -24,7 +24,7 @@
     "Source": "Trade Service",
     "TotalLabor": "5.000",
     "TotalPrice": "254.70",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
   },
@@ -47,7 +47,7 @@
     "Size": "10mm",
     "Source": "Luckins",
     "TotalPrice": "67.30",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // CHMech IGH
   // CHElec IGH
@@ -68,7 +68,7 @@
     "Source": "IGH",
     "TotalLabor": "0.000",
     "TotalPrice": "81.00",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // count based Assembly after search and full screen take off
   {
@@ -92,7 +92,7 @@
     "Source": "Trimble Assemblies",
     "TotalLabor": "15.400",
     "TotalPrice": "7,768.64",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // na Elec FavAssembly Item
   {
@@ -108,7 +108,7 @@
     "Drawing": "No drawing",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "NetPrice": "10.00",
     "MeasureType": "Count Based",
     "Count": "10.00",
@@ -136,7 +136,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "7,768.64",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec Length based Assembly
   {
@@ -158,7 +158,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,284.21",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec L&C Assembly
   {
@@ -182,7 +182,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "196.05",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Electrical length based trade service item - Sample Data1
   {
@@ -206,7 +206,7 @@
     "Source": "Trade Service",
     "TotalPrice": "12.53",
     "Manufacturer": "Trimble Generic",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
   },
@@ -222,6 +222,7 @@
     "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1 Custom",
     "Labor": "11.539",
     "MeasureType": "Count Based",
+    "Manufacturer": "",
     "NetPrice": "781.30",
     "NoData": "There are no items to display.",
     "Origin": "Manual",
@@ -234,7 +235,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "115.390",
     "TotalPrice": "7,813.04",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //  NA Elec length and count based Assembly
   {
@@ -258,7 +259,7 @@
     "Source": "Trimble Assemblies",
     "TotalLabor": "13.600",
     "TotalPrice": "772.87",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec length and count based Assembly with custom item
   {
@@ -266,6 +267,7 @@
     "CatalogNumber": "",
     "Length": "10.00",
     "Count": "10.00",
+    "Manufacturer": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "Steel Strut 4 x Beam Clamp + Bolt + Washer Custom",
@@ -283,7 +285,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "36.100",
     "TotalPrice": "1,650.79",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec Length based Assembly with custom item
   {
@@ -291,6 +293,8 @@
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
+    "Length": "10.00",
+    "Manufacturer": "",
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
     "Labor": "2.334",
     "MeasureType": "Length Based",
@@ -305,7 +309,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalPrice": "1,384.11",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec Length and count based Assembly
   {
@@ -327,7 +331,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec Length and count based Assembly with custom item
   {
@@ -335,6 +339,7 @@
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
+    "Manufacturer": "",
     "Length": "10.00",
     "Count": "10.00",
     "ItemDescription": "2 x 3\" EB Duct Bank Custom",
@@ -351,7 +356,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalPrice": "1,328.61",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec LnC Assembly
   {
@@ -373,7 +378,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "1,299.28",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec LnC Assembly with count based custom item
   {
@@ -381,6 +386,7 @@
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
+    "Manufacturer": "",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "Labor": "10.454",
     "MeasureType": "",
@@ -397,7 +403,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalPrice": "240.45",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec LnC Assembly with length based custom item
   {
@@ -405,6 +411,7 @@
     "CatalogNumber": "",
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
+    "Manufacturer": "",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper Custom",
     "Labor": "2.705",
     "MeasureType": "",
@@ -421,7 +428,7 @@
     "Size": "",
     "Source": "Estimate Assemblies",
     "TotalPrice": "295.95",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //NA Electrical Count based trade service item - Sample Data2
   {
@@ -445,7 +452,7 @@
     "Size": "2-1/8\" D",
     "Source": "Trade Service",
     "TotalPrice": "910.22",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   //NA Electrical Length based trade service item - Sample Data2
   {
@@ -469,7 +476,7 @@
     "Size": "#2 Red",
     "Source": "Trade Service",
     "TotalPrice": "4.17",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   // NA Electrical Count based trade service item - Sample Data3
   {
@@ -491,7 +498,7 @@
     "Source": "Trade Service",
     "TotalLabor": "50.000",
     "TotalPrice": "2,547.01",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   //NA Elec trade service item with No size
   {
@@ -513,7 +520,7 @@
     "Source": "Trade Service",
     "TotalLabor": "0.840",
     "TotalPrice": "28.53",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   // NA Mechanical Count based trade service item - MCAA Labor
   {
@@ -536,7 +543,7 @@
     "Source": "Trade Service",
     "TotalLabor": "10.300",
     "TotalPrice": "1,654.50",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   // NA Mechanical Length based trade service item - MCAA Labor
   {
@@ -559,7 +566,7 @@
     "Source": "Trade Service",
     "TotalLabor": "0.800",
     "TotalPrice": "195.10",
-    "WorkBreakdown": ""
+    "Area": ""
   },
   // NA Electrical trade service drilldown search
   {
@@ -573,7 +580,7 @@
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // Assembly Library assembly
   {
@@ -595,7 +602,7 @@
     "TotalLabor": "0.080",
     "TotalPrice": "2.53",
     "Size": "",
-    "WorkBreakdown": "",
+    "Area": "",
     "Quantity": "2"
   },
   // edited quantity count based Assembly after search and full screen take off
@@ -621,7 +628,7 @@
     "Source": "Trimble Assemblies",
     "TotalLabor": "30.800",
     "TotalPrice": "15,537.28",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // edited quantity length based Assembly after search and full screen take off
   {
@@ -645,7 +652,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "2,568.43",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // NA Elec L&C Assembly
   {
@@ -670,7 +677,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "392.12",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1",
   },
   // count based NECA Normal Trade service item after search and full screen take off
   {
@@ -692,7 +699,7 @@
     "Source": "Trade Service",
     "TotalLabor": "4.000",
     "TotalPrice": "1,143.00",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
   },
@@ -716,7 +723,7 @@
     "Source": "Trade Service",
     "TotalLabor": "5.000",
     "TotalPrice": "1,143.00",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
   },
@@ -740,7 +747,7 @@
     "Source": "Trade Service",
     "TotalLabor": "6.000",
     "TotalPrice": "1,143.00",
-    "WorkBreakdown": "WBS",
+    "Area": "Area 1",
     "Supplier": "",
     "QuoteRequest": ""
   },
@@ -762,7 +769,7 @@
     "Drawing": "SinglePage",
     "Origin": "Manual",
     "DiscountMultiplier": "1.000",
-    "WorkBreakdown": "",
+    "Area": "",
     "NetPrice": "10.00",
     "MeasureType": "Count Based",
     "Count": "2.00",
@@ -793,7 +800,7 @@
     "TotalPrice": "18.89",
     "Manufacturer": "Trimble Generic",
     "InstallationType": "None",
-    "WorkBreakdown": "",
+    "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
   }

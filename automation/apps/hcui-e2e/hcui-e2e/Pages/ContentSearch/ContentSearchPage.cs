@@ -193,9 +193,9 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public string Size() => ActionsHelper.ReturnText(_bySize);
 
-    public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription, Times.THREE_SECONDS);
+    public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription);
 
-    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField, Times.THREE_SECONDS);
+    public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField);
 
     #endregion methods
   }
