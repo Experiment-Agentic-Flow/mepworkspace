@@ -64,7 +64,7 @@
     "drawingName": "Nom de dessin",
     "versionText": "Version",
     "uploaded": "Téléchargé",
-    "drawingsSelected": "dessins sélectionnés",
+    "drawingsSelected": "<strong>{{ count }}</strong> dessins sélectionnés",
     "drawingsOfLinked": "<strong>{{ count }} sur {{ of }}</strong> dessins liés",
     "searchPlaceholder": "Rechercher",
     "currentVersionsColumnLabel": "Versions actuelles",
