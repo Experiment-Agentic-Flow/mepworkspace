@@ -63,6 +63,7 @@ namespace hcui_e2e.Pages.Summary
     private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
     private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
     private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
+    private By _byGetSupplierPricesButton = By.Id("summary-get-supplier-prices");
 
     #endregion By locators
 
@@ -151,6 +152,8 @@ namespace hcui_e2e.Pages.Summary
     public bool IsCancelSendQuoteButtonvisible() => ActionsHelper.IsElementVisible(_byCancelSendQuoteButton);
 
     public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
+
+    public bool IsGetSupplierPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetSupplierPricesButton, Times.THREE_SECONDS);
 
     public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
 
