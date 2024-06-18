@@ -12,7 +12,7 @@ import {
   GetVisibleInvisibleSystems,
   onSystemManagerItemClickAction,
 } from './system-manager-actions';
-import { Observable, from } from 'rxjs';
+import { BehaviorSubject, Observable, filter, first, from, map, mergeMap, of, withLatestFrom } from 'rxjs';
 import { selectExportReturnCodes, selectFileName, selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ISystemManagerFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
@@ -25,6 +25,7 @@ import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
 
 @Injectable({ providedIn: 'root' })
 export class SystemManagerFacade implements ISystemManagerFacade {
+  private fileNameSubject = new BehaviorSubject<string>(null);
   constructor(
     private backendService: BackendService,
     private service: CallsService,
@@ -51,11 +52,15 @@ export class SystemManagerFacade implements ISystemManagerFacade {
       this.store.dispatch(onSystemManagerItemClickAction({ route: route, width: width, height: height }));
     }
   }
-
   public browseFile(): Observable<string> {
     this.store.dispatch(BrowseClick());
-    return this.store.select(selectFileName);
-  }
+    return this.store.select(selectFileName).pipe(
+        map(filename => {
+          console.log('facade', filename);
+          return filename;
+        })
+    );
+}
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
