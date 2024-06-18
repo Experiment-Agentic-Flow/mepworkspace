@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -23,7 +23,7 @@ import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service'
 
 describe('GraphicalTakeoffStateService', () => {
   let annotationsFacade: AnnotationsFacade;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(() => {
     const estimatesFacadeStub = {
@@ -107,8 +107,8 @@ describe('GraphicalTakeoffStateService', () => {
       notifyActiveAnnotationsUpdated() {},
     };
 
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
 
     TestBed.configureTestingModule({
       imports: [
@@ -132,7 +132,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: TakeoffOrchestratorFacade, useFactory: () => takeoffOrchestratorFacadeStub },
         { provide: NotifyDetachedWindowService, useValue: notifyDetachedWindowService },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
       ],
     });
   });
@@ -352,9 +352,9 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   [true, false].forEach((testcase) => {
-    it('should set isPrimaryDrawingDetached$ from SplitPrimaryDrawingFacade', () => {
-      const splitPrimaryDrawingFacade = TestBed.inject(SplitPrimaryDrawingFacade);
-      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(testcase);
+    it('should set isWindowDrawingDetached$ from SplitWindowDrawingFacade', () => {
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(testcase);
 
       const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
 

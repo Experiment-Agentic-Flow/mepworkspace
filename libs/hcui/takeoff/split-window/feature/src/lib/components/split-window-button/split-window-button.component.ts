@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
 @Component({
@@ -14,9 +14,9 @@ export class SplitWindowButtonComponent {
 
   constructor(
     public stateService: PrimaryDrawingStateService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {
-    this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
+    this.splitWindowDrawingFacade.isWindowDrawingDetached$.pipe(takeUntilDestroyed()).subscribe((isDetached) => {
       this.isPrimaryDrawingDetached = isDetached;
     });
   }
@@ -25,13 +25,13 @@ export class SplitWindowButtonComponent {
     if (this.isPrimaryDrawingDetached) {
       return;
     }
-    this.splitPrimaryDrawingFacade.splitPrimaryDrawing();
+    this.splitWindowDrawingFacade.splitWindowDrawing();
   }
 
   combinePrimaryDrawingWindow() {
     if (!this.isPrimaryDrawingDetached) {
       return;
     }
-    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
+    this.splitWindowDrawingFacade.combineWindowDrawing();
   }
 }

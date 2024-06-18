@@ -6,26 +6,26 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { MockService } from 'ng-mocks';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BehaviorSubject } from 'rxjs';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
   let broadcastService: BroadcastService;
   let effects: SplitWindowAuditTrailOrchestratorEffects;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         SplitWindowAuditTrailOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -39,8 +39,8 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   });
 
   describe('broadcastRefreshAudiTrailGrid$', () => {
-    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isPrimaryDrawingDetached is true', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is true', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
         a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
@@ -54,7 +54,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       );
     });
 
-    it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isPrimaryDrawingDetached is false', () => {
+    it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is false', () => {
       actions$ = hot('a', {
         a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
       });

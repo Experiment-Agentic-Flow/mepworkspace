@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import {
   AutomaticFittingsActions,
   AutomaticFittingsBroadcastActions,
@@ -15,15 +15,15 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
   generateFittingsToggleInit$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AutomaticFittingsToggleActions.generateFittingsToggleInit),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
           return this.broadcastService.publish(
             AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggleInit()
@@ -37,8 +37,8 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(AutomaticFittingsToggleActions.generateFittingsToggled),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
           return this.broadcastService.publish(
             AutomaticFittingsToggleBroadcastActions.broadcastGenerateFittingsToggled()
@@ -52,8 +52,8 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(AutomaticFittingsActions.addConnector),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           return this.broadcastService.publish(
             AutomaticFittingsBroadcastActions.broadcastAddConnector({
@@ -71,8 +71,8 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(AutomaticFittingsActions.removeLastConnector),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([_, __]) => {
           return this.broadcastService.publish(AutomaticFittingsBroadcastActions.broadcastRemoveLastConnector());
         })
@@ -84,8 +84,8 @@ export class SplitWindowTakeoffAutomaticFittingsOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(AutomaticFittingsActions.clearSolutions),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([_, __]) => {
           return this.broadcastService.publish(AutomaticFittingsBroadcastActions.broadcastClearSolutions());
         })

@@ -5,10 +5,10 @@ import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BehaviorSubject } from 'rxjs';
-import * as SplitPrimaryDrawingActions from './../split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastActions from './../split-primary-drawing-broadcast.actions';
+import * as SpliWindowDrawingActions from '../split-window-drawing.actions';
+import * as SpliWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -20,7 +20,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   let broadcastService: BroadcastService;
   let translocoServiceStub: TranslocoService;
   let mepToastServiceStub: MepToastService;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let spliWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
@@ -29,8 +29,8 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     mepToastServiceStub = MockService(MepToastService);
     spyOnAllFunctions(mepToastServiceStub);
 
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    spliWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    spliWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
     translocoServiceStub = MockService(TranslocoService);
 
@@ -39,7 +39,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         { provide: BroadcastService, useValue: broadcastService },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: spliWindowDrawingFacade },
         SplitWindowDeleteOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -53,7 +53,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastStartDeleteTakeoff$', () => {
-    it('should call TakeoffOrchestratorActions.startDeleteTakeoff when have featureSplitPrimaryDrawing and isPrimaryDrawingDetached', () => {
+    it('should call TakeoffOrchestratorActions.startDeleteTakeoff when have featureSpliWindowDrawing and isWindowDrawingDetached', () => {
       const deleteItem = {
         estimateLineItemId: 'estimateLineItemId1',
         annotationGroupId: 'annotationGroupId1',
@@ -61,7 +61,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+        a: SpliWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
           estimateLineItemId: 'estimateLineItemId1',
           annotationGroupId: 'annotationGroupId1',
           estimateId: 'estimateId1',
@@ -81,7 +81,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       const annotationGroupId = 'annotationGroupId1';
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId }),
+        a: SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId }),
       });
 
       const expected = hot('a', {
@@ -91,12 +91,12 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
     });
 
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+    it('should show failure toast message on SpliWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
       const message = 'failed unlink annotation message';
       const args = 'estimateTakeoff.deleteItem.failureDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
+        a: SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
       });
 
       effects.broadcastDeleteTakeoffFailure$.subscribe();
@@ -108,14 +108,14 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {
-    it('should call SplitPrimaryDrawingActions.deleteTakeoffCompleted', () => {
+    it('should call SpliWindowDrawingActions.deleteTakeoffCompleted', () => {
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
         a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
       const expected = hot('a', {
-        a: SplitPrimaryDrawingActions.deleteTakeoffCompleted(),
+        a: SpliWindowDrawingActions.deleteTakeoffCompleted(),
       });
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
@@ -123,8 +123,8 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   });
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isWindowDrawingDetached', () => {
+      (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
@@ -142,16 +142,16 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     });
 
     [
-      { isPrimaryDrawingDetached: false, deletedAnnotationGroupId: 'test-id' },
-      { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: '' },
-      { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: null },
-      { isPrimaryDrawingDetached: true, deletedAnnotationGroupId: undefined },
+      { isWindowDrawingDetached: false, deletedAnnotationGroupId: 'test-id' },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupId: '' },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupId: null },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupId: undefined },
     ].forEach((testCase) => {
       it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when
-        and isPrimaryDrawingDetached is ${testCase.isPrimaryDrawingDetached}
+        and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(
-          testCase.isPrimaryDrawingDetached
+        (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
+          testCase.isWindowDrawingDetached
         );
 
         actions$ = hot('a', {
@@ -169,8 +169,8 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   });
 
   describe('deleteTakeoffFailed$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when have isWindowDrawingDetached', () => {
+      (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
@@ -182,14 +182,14 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
+        SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
           annotationGroupId: deleteErrorInformation.annotationGroupId,
         })
       );
     });
 
-    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish SpliWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed via broadcastService when isWindowDrawingDetached is false`, () => {
+      (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const deleteErrorInformation = { errorMessage: 'error message', annotationGroupId: 'id' };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({

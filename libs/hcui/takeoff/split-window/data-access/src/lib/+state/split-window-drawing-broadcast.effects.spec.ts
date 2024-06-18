@@ -13,13 +13,13 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable } from 'rxjs';
-import * as SplitPrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
-import { SplitPrimaryDrawingBroadcastEffects } from './split-primary-drawing-broadcast.effects';
-import * as SplitPrimaryDrawingActions from './split-primary-drawing.actions';
+import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
+import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 
-describe('SplitPrimaryDrawingBroadcastEffects', () => {
+describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
-  let effects: SplitPrimaryDrawingBroadcastEffects;
+  let effects: SplitWindowDrawingBroadcastEffects;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
   let mepToastServiceStub: MepToastService;
@@ -35,7 +35,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        SplitPrimaryDrawingBroadcastEffects,
+        SplitWindowDrawingBroadcastEffects,
         provideMockStore({}),
         provideMockActions(() => actions$),
         {
@@ -47,23 +47,23 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       ],
     });
 
-    effects = TestBed.inject(SplitPrimaryDrawingBroadcastEffects);
+    effects = TestBed.inject(SplitWindowDrawingBroadcastEffects);
   });
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('combinePrimaryDrawing$', () => {
-    it('should publish broadcastCombinePrimaryDrawing action when combinePrimaryDrawing action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.combinePrimaryDrawing();
+  describe('combineWindowDrawing$', () => {
+    it('should publish broadcastCombineWindowDrawing action when combineWindowDrawing action has been dispatched', () => {
+      const action = SplitWindowDrawingActions.combineWindowDrawing();
       actions$ = hot('-a', { a: action });
 
-      effects.combinePrimaryDrawing$.subscribe();
+      effects.combineWindowDrawing$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing()
+        SplitWindowDrawingBroadcastActions.broadcastCombineWindowDrawing()
       );
     });
   });
@@ -79,14 +79,14 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
       };
-      const action = SplitPrimaryDrawingActions.linkLineItemAnnotation({ linkItem });
+      const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
       actions$ = hot('-a', { a: action });
 
       effects.linkLineItemAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
+        SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem })
       );
     });
   });
@@ -94,10 +94,10 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   describe('broadcastLinkLineItemAnnotationFailed$', () => {
     it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
       const message = 'failed link message';
-      const args = 'splitPrimaryDrawingDataAccess.linkAnnotation.failedLink';
+      const args = 'splitWindowDrawingDataAccess.linkAnnotation.failedLink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
-      const action = SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
+      const action = SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
       actions$ = hot('-a', { a: action });
 
       effects.broadcastLinkLineItemAnnotationFailed$.subscribe();
@@ -109,11 +109,11 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUnlinkAnnotationFailed$', () => {
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
+    it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
       const message = 'failed unlink annotation message';
-      const args = 'splitPrimaryDrawingDataAccess.unlinkAnnotation.failedUnlink';
+      const args = 'splitWindowDrawingDataAccess.unlinkAnnotation.failedUnlink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
-      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
+      actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
 
       effects.broadcastUnlinkAnnotationFailed$.subscribe();
       getTestScheduler().flush();
@@ -125,21 +125,21 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateScale$ $', () => {
     it('should publish broadcastUpdateScale action when updateScale action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
+      const action = SplitWindowDrawingActions.updateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 });
       actions$ = hot('-a', { a: action });
 
       effects.broadcastUpdateScale$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
+        SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'drawingId', scaleMultiplier: 1.4 })
       );
     });
   });
 
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.startDeleteTakeoff({
+      const action = SplitWindowDrawingActions.startDeleteTakeoff({
         estimateLineItemId: 'estimateLineItemId',
         annotationGroupId: 'annotationGroupId',
         estimateId: 'estimateId',
@@ -150,7 +150,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+        SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
           estimateLineItemId: 'estimateLineItemId',
           annotationGroupId: 'annotationGroupId',
           estimateId: 'estimateId',
@@ -160,8 +160,8 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.updateLineItemByChangingAnnotationGroup({
+    it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
+      const action = SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: [],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
       });
@@ -171,7 +171,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+        SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
           itemIds: [],
           annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
         })
@@ -180,12 +180,12 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroupSuccess$', () => {
-    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
+    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
       const message = 'Update successful';
-      const args = 'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
+      const args = 'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
       });
 
       effects.broadcastUpdateLineItemByChangingAnnotationGroupSuccess$.subscribe();
@@ -197,12 +197,12 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroupFailure$', () => {
-    it('should show failure toast message on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
+    it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
       const message = 'Failed to update the Audit Trail';
-      const args = 'splitPrimaryDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
+      const args = 'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
       });
 
       effects.broadcastUpdateLineItemByChangingAnnotationGroupFailure$.subscribe();
@@ -221,7 +221,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         annotations: [],
       } as AnnotationGroup;
 
-      const action = SplitPrimaryDrawingActions.setCurrentAnnotationGroup({
+      const action = SplitWindowDrawingActions.setCurrentAnnotationGroup({
         currentAnnotation: annotation,
       });
       actions$ = hot('-a', { a: action });
@@ -230,7 +230,7 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+        SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
           currentAnnotation: annotation,
         })
       );
@@ -239,66 +239,66 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
 
   describe('broadcastCancelTakeoff$', () => {
     it('should publish broadcastCancelTakeoffFromSplitDrawing action when cancelTakeoff action has been dispatched', () => {
-      actions$ = hot('-a', { a: SplitPrimaryDrawingActions.cancelTakeoff() });
+      actions$ = hot('-a', { a: SplitWindowDrawingActions.cancelTakeoff() });
 
       effects.broadcastCancelTakeoff$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
+        SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing()
       );
     });
   });
 
   describe('broadcastCancelLinkAnnotation$', () => {
     it('should publish broadcastCancelLinkAnnotation action when cancelLinkAnnotation action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.cancelLinkAnnotation();
+      const action = SplitWindowDrawingActions.cancelLinkAnnotation();
       actions$ = hot('-a', { a: action });
 
       effects.broadcastCancelLinkAnnotation$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation()
+        SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation()
       );
     });
   });
 
   describe('broadcastToggleTakeoffToolbar$', () => {
     it('should publish broadcastToggleTakeoffToolbar action when toggleTakeoffOnDrawingCompare action has been dispatched', () => {
-      const action = SplitPrimaryDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
+      const action = SplitWindowDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff: true });
       actions$ = hot('-a', { a: action });
 
       effects.broadcastToggleTakeoffToolbar$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
+        SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true })
       );
     });
   });
 
   describe('broadcastCommitTakeoff$', () => {
     it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
-      actions$ = hot('-a', { a: SplitPrimaryDrawingActions.commitTakeoff() });
+      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff() });
 
       effects.broadcastCommitTakeoff$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+        SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
       );
     });
   });
 
   describe('broadcastTakeoffSuccess$', () => {
-    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess action', () => {
+    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess action', () => {
       const message = 'Takeoff successful';
-      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
+      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffSuccess';
       const description = 'expected description';
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
-      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess({ description }) });
+      actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description }) });
 
       effects.broadcastTakeoffSuccess$.subscribe();
       getTestScheduler().flush();
@@ -309,14 +309,14 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastTakeoffThroughSagaSuccess$', () => {
-    it('should show success toast message for line item on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
+    it('should show success toast message for line item on SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
       const message = 'Successfully added to Audit Trail';
-      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffSuccess';
+      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffSuccess';
       const itemDescription = 'line item description';
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
+        a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription }),
       });
 
       effects.broadcastTakeoffThroughSagaSuccess$.subscribe();
@@ -328,15 +328,15 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$', () => {
-    it('should show success toast message for item with fittings on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action', () => {
+    it('should show success toast message for item with fittings on SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action', () => {
       const message = 'Successfully added to Audit Trail';
-      const args = 'splitPrimaryDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
+      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
       const itemDescription = 'line item with fittings description';
       const numberOfFittings = 1;
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
       actions$ = hot('-a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+        a: SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
           itemDescription,
           numberOfFittings,
         }),
@@ -351,16 +351,16 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastTakeoffFailure$', () => {
-    it('should show success toast message on SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure action', () => {
+    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure action', () => {
       const message = 'Takeoff failed';
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
-      actions$ = hot('-a', { a: SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure() });
+      actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure() });
 
       effects.broadcastTakeoffFailure$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith('splitPrimaryDrawingDataAccess.takeoff.takeoffFailure');
+      expect(translateSpy).toHaveBeenCalledOnceWith('splitWindowDrawingDataAccess.takeoff.takeoffFailure');
     });
   });
 
@@ -386,46 +386,46 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
         },
       ] as AnnotationGroupSaveObject[];
 
-      const action = SplitPrimaryDrawingActions.saveAnnotationGroups(data);
+      const action = SplitWindowDrawingActions.saveAnnotationGroups(data);
       actions$ = hot('-a', { a: action });
 
       effects.broadcastSaveAnnotationGroups$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
+        SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
       );
     });
   });
-  describe('broadcastIsPrimaryDrawingLoaded$', () => {
+  describe('broadcastIsWindowDrawingLoaded$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded with ${testCase} when setIsPrimaryDrawingLoaded is dispached`, () => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded with ${testCase} when setIsWindowDrawingLoaded is dispached`, () => {
         actions$ = hot('a', {
-          a: SplitPrimaryDrawingActions.setIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase }),
+          a: SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase }),
         });
 
-        effects.broadcastIsPrimaryDrawingLoaded$.subscribe();
+        effects.broadcastIsWindowDrawingLoaded$.subscribe();
         getTestScheduler().flush();
 
         expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-          SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded({ isPrimaryDrawingLoaded: testCase })
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase })
         );
       });
     });
   });
 
-  describe('isPrimaryDrawingDisabled$', () => {
+  describe('isWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled with ${testCase} when isPrimaryDrawingDisabled is dispached`, () => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => {
         actions$ = hot('a', {
-          a: SplitPrimaryDrawingActions.setIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase }),
+          a: SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase }),
         });
 
-        effects.isPrimaryDrawingDisabled$.subscribe();
+        effects.isWindowDrawingDisabled$.subscribe();
         getTestScheduler().flush();
 
         expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-          SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingDisabled({ isPrimaryDrawingDisabled: testCase })
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase })
         );
       });
     });
@@ -435,14 +435,14 @@ describe('SplitPrimaryDrawingBroadcastEffects', () => {
     it('should publish broadcastSelectAnnotationByEstimateLineItemId via broadcastService', () => {
       const selectedLineItemId = 'line_item_id';
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
+        a: SplitWindowDrawingActions.selectAnnotationByEstimateLineItemId({ selectedLineItemId: selectedLineItemId }),
       });
 
       effects.selectAnnotationByEstimateLineItemId$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastServiceStub.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+        SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
       );
     });
   });

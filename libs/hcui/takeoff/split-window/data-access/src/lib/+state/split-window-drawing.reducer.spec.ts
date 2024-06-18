@@ -1,39 +1,39 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import * as PrimaryDrawingBroadcastActions from './split-primary-drawing-broadcast.actions';
-import * as PrimaryDrawingActions from './split-primary-drawing.actions';
-import { initialState, primaryDrawingReducer } from './split-primary-drawing.reducer';
+import * as WindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
+import * as WindowDrawingActions from './split-window-drawing.actions';
+import { initialState, windowDrawingReducer } from './split-window-drawing.reducer';
 
-describe('PrimaryDrawingReducer', () => {
+describe('WindowDrawingReducer', () => {
   it('should return the initial state', () => {
     const action = {} as any;
-    const state = primaryDrawingReducer(undefined, action);
+    const state = windowDrawingReducer(undefined, action);
 
     expect(state).toBe(initialState);
   });
 
-  [PrimaryDrawingActions.splitPrimaryDrawing, PrimaryDrawingActions.setIsPrimaryDrawingDetached].forEach(
+  [WindowDrawingActions.splitWindowDrawing, WindowDrawingActions.setIsWindowDrawingDetached].forEach(
     (testAction) => {
-      it(`should set isPrimaryDrawingDetached to true on ${testAction} action`, () => {
-        const state = primaryDrawingReducer(initialState, testAction);
+      it(`should set isWindowDrawingDetached to true on ${testAction} action`, () => {
+        const state = windowDrawingReducer(initialState, testAction);
 
-        expect(state.isPrimaryDrawingDetached).toBe(true);
+        expect(state.isWindowDrawingDetached).toBe(true);
       });
     }
   );
 
-  [PrimaryDrawingActions.combinePrimaryDrawing, PrimaryDrawingBroadcastActions.broadcastCombinePrimaryDrawing].forEach(
+  [WindowDrawingActions.combineWindowDrawing, WindowDrawingBroadcastActions.broadcastCombineWindowDrawing].forEach(
     (testAction) => {
-      it(`should set isPrimaryDrawingDetached to false on ${testAction} action`, () => {
-        const state = primaryDrawingReducer({ ...initialState, isPrimaryDrawingDetached: true }, testAction);
+      it(`should set isWindowDrawingDetached to false on ${testAction} action`, () => {
+        const state = windowDrawingReducer({ ...initialState, isWindowDrawingDetached: true }, testAction);
 
-        expect(state.isPrimaryDrawingDetached).toBe(false);
+        expect(state.isWindowDrawingDetached).toBe(false);
       });
     }
   );
 
-  it(`should set activeTakeoff on ${PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff} action`, () => {
-    const state = primaryDrawingReducer(
+  it(`should set activeTakeoff on ${WindowDrawingBroadcastActions.broadcastSetActiveTakeoff} action`, () => {
+    const state = windowDrawingReducer(
       {
         ...initialState,
         activeTakeoff: {
@@ -44,7 +44,7 @@ describe('PrimaryDrawingReducer', () => {
           mode: TakeoffMode.Edit,
         },
       },
-      PrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
+      WindowDrawingBroadcastActions.broadcastSetActiveTakeoff({
         estimateLineItemId: '1',
         measureType: ItemMeasureType.Count,
         itemDescription: 'description',
@@ -62,8 +62,8 @@ describe('PrimaryDrawingReducer', () => {
     });
   });
 
-  it(`should set measureType on ${PrimaryDrawingBroadcastActions.broadcastChangeMeasureType} action`, () => {
-    const state = primaryDrawingReducer(
+  it(`should set measureType on ${WindowDrawingBroadcastActions.broadcastChangeMeasureType} action`, () => {
+    const state = windowDrawingReducer(
       {
         ...initialState,
         activeTakeoff: {
@@ -74,7 +74,7 @@ describe('PrimaryDrawingReducer', () => {
           mode: TakeoffMode.Edit,
         },
       },
-      PrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+      WindowDrawingBroadcastActions.broadcastChangeMeasureType({
         measureType: ItemMeasureType.Count,
       })
     );

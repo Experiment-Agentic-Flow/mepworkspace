@@ -1,23 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
+import * as SplitPrimaryDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './split-primary-drawing-update.orchestrator.effects';
+import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroupSaveObject, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
-describe('SplitPrimaryDrawingUpdateOrchestratorEffects', () => {
+describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitPrimaryDrawingUpdateOrchestratorEffects;
+  let effects: SplitWindowDrawingUpdateOrchestratorEffects;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [SplitPrimaryDrawingUpdateOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [SplitWindowDrawingUpdateOrchestratorEffects, provideMockActions(() => actions$)],
     });
 
-    effects = TestBed.inject(SplitPrimaryDrawingUpdateOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowDrawingUpdateOrchestratorEffects);
   });
 
   it('should be created', () => {

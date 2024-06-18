@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as SplitPrimaryDrawingActions from './../../split-primary-drawing.actions';
+import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
-import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './split-primary-drawing-link-unlink.orchestrator.effects';
+import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
 
-describe('SplitPrimaryDrawingLinkUnlinkOrchestratorEffects', () => {
+describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitPrimaryDrawingLinkUnlinkOrchestratorEffects;
+  let effects: SplitWindowDrawingLinkUnlinkOrchestratorEffects;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [SplitPrimaryDrawingLinkUnlinkOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [SplitWindowDrawingLinkUnlinkOrchestratorEffects, provideMockActions(() => actions$)],
     });
 
-    effects = TestBed.inject(SplitPrimaryDrawingLinkUnlinkOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowDrawingLinkUnlinkOrchestratorEffects);
   });
 
   it('should be created', () => {
@@ -38,7 +38,7 @@ describe('SplitPrimaryDrawingLinkUnlinkOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: SplitPrimaryDrawingActions.linkLineItemAnnotationCompleted(),
+        a: SplitWindowDrawingActions.linkLineItemAnnotationCompleted(),
       });
 
       expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);

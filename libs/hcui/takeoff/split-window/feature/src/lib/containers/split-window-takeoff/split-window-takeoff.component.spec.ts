@@ -12,7 +12,7 @@ import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
@@ -26,19 +26,19 @@ describe('SplitWindowTakeoffComponent', () => {
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffApi: EstimateTakeoffApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
 
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffErrorSubject = new Subject<void>();
 
   beforeEach(async () => {
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    spyOnAllFunctions(splitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingLoaded$ = new Subject<{
-      isPrimaryDrawingLoaded: boolean;
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    spyOnAllFunctions(splitWindowDrawingFacade);
+    splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+      isWindowDrawingLoaded: boolean;
     }>();
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new Subject<boolean>();
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = new Subject<boolean>();
 
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
@@ -73,7 +73,7 @@ describe('SplitWindowTakeoffComponent', () => {
       ],
       imports: [RouterModule.forRoot([])],
       providers: [
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: PrimaryDrawingStateService, useValue: stateService },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
@@ -110,7 +110,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     it('should navigate to graphical takeoff when the primary window is not detached', () => {
       stateService.isPrimaryDrawingDetachable$ = of(true);
-      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(false);
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
 
       const router = TestBed.inject(Router);
       const spy = spyOn(router, 'navigate');
@@ -122,7 +122,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
     it('should not navigate to graphical takeoff when the primary window is already detached', () => {
       stateService.isPrimaryDrawingDetachable$ = of(true);
-      splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = of(true);
+      splitWindowDrawingFacade.isWindowDrawingDetached$ = of(true);
 
       const router = TestBed.inject(Router);
       const spy = spyOn(router, 'navigate');
@@ -204,7 +204,7 @@ describe('SplitWindowTakeoffComponent', () => {
 
       component.onSelectItemIdFromAuditTrail(selectedLineItemId);
 
-      expect(splitPrimaryDrawingFacade.selectAnnotationByEstimateLineItemId).toHaveBeenCalledOnceWith(
+      expect(splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId).toHaveBeenCalledOnceWith(
         selectedLineItemId
       );
     });
@@ -220,7 +220,7 @@ describe('SplitWindowTakeoffComponent', () => {
     it('should call combine primary drawing', () => {
       component.ngOnDestroy();
 
-      expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalled();
+      expect(splitWindowDrawingFacade.combineWindowDrawing).toHaveBeenCalled();
     });
   });
 
@@ -262,29 +262,29 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('isPrimaryDrawingDisabled', () => {
+  describe('isWindowDrawingDisabled', () => {
     [
-      { mode: TakeoffMode.Add, isLinked: false, expectedPrimaryDrawingStatus: false },
-      { mode: TakeoffMode.Edit, isLinked: false, expectedPrimaryDrawingStatus: true },
-      { mode: TakeoffMode.Add, isLinked: true, expectedPrimaryDrawingStatus: true },
-      { mode: TakeoffMode.Edit, isLinked: true, expectedPrimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: false, expectedWindowDrawingStatus: false },
+      { mode: TakeoffMode.Edit, isLinked: false, expectedWindowDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: true, expectedWindowDrawingStatus: true },
+      { mode: TakeoffMode.Edit, isLinked: true, expectedWindowDrawingStatus: true },
     ].forEach((testCase) => {
-      it('should dispatch splitPrimaryDrawingFacade.setIsPrimaryDrawingDisabled with correct values', () => {
+      it('should dispatch splitWindowDrawingFacade.setIsWindowDrawingDisabled with correct values', () => {
         coreTakeoffFacade.takeoffStarted$ = of({ mode: testCase.mode, isLinked: testCase.isLinked } as ActiveTakeoff);
 
         component.ngOnInit();
 
-        expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingDisabled).toHaveBeenCalledWith(
-          testCase.expectedPrimaryDrawingStatus
+        expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(
+          testCase.expectedWindowDrawingStatus
         );
       });
     });
 
     [
-      { mode: TakeoffMode.Add, isLinked: false, expectedPrimaryDrawingStatus: false },
-      { mode: TakeoffMode.Edit, isLinked: false, expectedPrimaryDrawingStatus: true },
-      { mode: TakeoffMode.Add, isLinked: true, expectedPrimaryDrawingStatus: true },
-      { mode: TakeoffMode.Edit, isLinked: true, expectedPrimaryDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: false, expectedWindowDrawingStatus: false },
+      { mode: TakeoffMode.Edit, isLinked: false, expectedWindowDrawingStatus: true },
+      { mode: TakeoffMode.Add, isLinked: true, expectedWindowDrawingStatus: true },
+      { mode: TakeoffMode.Edit, isLinked: true, expectedWindowDrawingStatus: true },
     ].forEach((testCase) => {
       it('should toggle isTakeoffToolbarDisabled with correct value', () => {
         const spy = spyOn(component.isTakeoffToolbarDisabled$, 'next');
@@ -292,21 +292,21 @@ describe('SplitWindowTakeoffComponent', () => {
 
         component.ngOnInit();
 
-        expect(spy).toHaveBeenCalledOnceWith(testCase.expectedPrimaryDrawingStatus);
+        expect(spy).toHaveBeenCalledOnceWith(testCase.expectedWindowDrawingStatus);
       });
     });
   });
 
-  describe('broadcastedSetIsPrimaryDrawingLoaded$', () => {
+  describe('broadcastedSetIsWindowDrawingLoaded$', () => {
     [true, false].forEach((testCase) => {
-      it('should set isPrimaryDrawingLoaded based on the action payload', () => {
+      it('should set isWindowDrawingLoaded based on the action payload', () => {
         component.isPrimaryDrawingLoaded = !testCase;
 
         (
-          splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{
-            isPrimaryDrawingLoaded: boolean;
+          splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+            isWindowDrawingLoaded: boolean;
           }>
-        ).next({ isPrimaryDrawingLoaded: testCase });
+        ).next({ isWindowDrawingLoaded: testCase });
 
         expect(component.isPrimaryDrawingLoaded).toEqual(testCase);
       });
@@ -316,8 +316,8 @@ describe('SplitWindowTakeoffComponent', () => {
       component.isPrimaryDrawingLoaded = true;
 
       (
-        splitPrimaryDrawingFacade.broadcastedSetIsPrimaryDrawingLoaded$ as Subject<{ isPrimaryDrawingLoaded: boolean }>
-      ).next({ isPrimaryDrawingLoaded: false });
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{ isWindowDrawingLoaded: boolean }>
+      ).next({ isWindowDrawingLoaded: false });
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(true);
@@ -327,10 +327,10 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('takeoffFinished$', () => {
-    it('should dispatch a setIsPrimaryDrawingDisabled action with false on takeoff finished', () => {
+    it('should dispatch a setIsWindowDrawingDisabled action with false on takeoff finished', () => {
       takeoffFinishedSubject.next();
 
-      expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingDisabled).toHaveBeenCalledWith(false);
+      expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(false);
     });
 
     it('should toggle isTakeoffToolbarDisabled with false on takeoffFinished emit', () => {
@@ -343,10 +343,10 @@ describe('SplitWindowTakeoffComponent', () => {
   });
 
   describe('takeoffError$', () => {
-    it('should dispatch a setIsPrimaryDrawingDisabled action with false on takeoff error', () => {
+    it('should dispatch a setIsWindowDrawingDisabled action with false on takeoff error', () => {
       takeoffErrorSubject.next();
 
-      expect(splitPrimaryDrawingFacade.setIsPrimaryDrawingDisabled).toHaveBeenCalledWith(false);
+      expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(false);
     });
 
     it('should toggle isTakeoffToolbarDisabled with false on takeoffError emit', () => {

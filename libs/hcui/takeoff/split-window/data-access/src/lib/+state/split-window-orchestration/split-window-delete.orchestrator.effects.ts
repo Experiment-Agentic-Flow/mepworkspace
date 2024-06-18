@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingActions from './../split-primary-drawing.actions';
-import * as SplitPrimaryDrawingBroadcastActions from './../split-primary-drawing-broadcast.actions';
+import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -8,7 +8,7 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 
 @Injectable()
@@ -16,14 +16,14 @@ export class SplitWindowDeleteOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService
   ) {}
 
   broadcastStartDeleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastStartDeleteTakeoff),
+      ofType(SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff),
       map((action) => {
         const deleteItem = {
           estimateLineItemId: action.payload.estimateLineItemId,
@@ -38,7 +38,7 @@ export class SplitWindowDeleteOrchestratorEffects {
   broadcastDeleteTakeoffFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
+        ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
           return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
@@ -53,7 +53,7 @@ export class SplitWindowDeleteOrchestratorEffects {
     this.actions$.pipe(
       ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
       map(() => {
-        return SplitPrimaryDrawingActions.deleteTakeoffCompleted();
+        return SplitWindowDrawingActions.deleteTakeoffCompleted();
       })
     )
   );
@@ -62,9 +62,9 @@ export class SplitWindowDeleteOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.deleteTakeoffSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(
-          ([action, isPrimaryDrawingDetached]) => action.deleteInformation.annotationGroupId && isPrimaryDrawingDetached
+          ([action, isWindowDrawingDetached]) => action.deleteInformation.annotationGroupId && isWindowDrawingDetached
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
@@ -79,11 +79,11 @@ export class SplitWindowDeleteOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.deleteTakeoffFailed),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
+            SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
               annotationGroupId: action.deleteErrorInformation.annotationGroupId,
             })
           );
