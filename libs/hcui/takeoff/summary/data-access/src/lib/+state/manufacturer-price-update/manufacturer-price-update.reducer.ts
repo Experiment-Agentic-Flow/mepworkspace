@@ -29,6 +29,10 @@ const manufacturerPriceUpdateReducer = createReducer(
     ...state,
     pricingUpdateStatus: { progress: 30, progressText: 'CheckingPrices' },
   })),
+  on(ManufacturerPriceUpdateActions.retrievingEstimateLineItems, (state) => ({
+    ...state,
+    pricingUpdateStatus: { progress: 50, progressText: 'CheckingPrices' },
+  })),
   on(ManufacturerPriceUpdateActions.applyingPrices, (state) => ({
     ...state,
     pricingUpdateStatus: { progress: 70, progressText: 'ApplyingPrices' },

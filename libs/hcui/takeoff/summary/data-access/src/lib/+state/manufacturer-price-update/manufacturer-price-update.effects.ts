@@ -70,6 +70,12 @@ export class ManufacturerPriceUpdateEffects {
           })
         );
 
+        const onRetrievingEstimateLineItems$ = hub.on(ManufacturerPriceUpdateStatus.RetrievingEstimateLineItems).pipe(
+          map(() => {
+            return ManufacturerPriceUpdateActions.checkingPrices();
+          })
+        );
+
         const onApplyingPrices$ = hub.on(ManufacturerPriceUpdateStatus.ApplyingPrices).pipe(
           map(() => {
             return ManufacturerPriceUpdateActions.applyingPrices();
@@ -90,6 +96,7 @@ export class ManufacturerPriceUpdateEffects {
 
         return merge(
           onCheckingPrices$,
+          onRetrievingEstimateLineItems$,
           onApplyingPrices$,
           onPricingUpdateCompleted$,
           onPricingUpdateFailed$,
