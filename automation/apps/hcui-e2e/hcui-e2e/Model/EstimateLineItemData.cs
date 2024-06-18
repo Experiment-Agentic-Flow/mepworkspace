@@ -10,7 +10,9 @@ namespace hcui_e2e.TestData
     public string ItemDescription { get; set; }
     public string MeasureType { get; set; }
     public string Quantity { get; set; }
-    public string WorkBreakdown { get; set; }
+    public string Area { get; set; }
+    public string Phase { get; set; }
+    public string System { get; set; }
     public string Size { get; set; }
     public string SizeOne { get; set; }
     public string SizeTwo { get; set; }

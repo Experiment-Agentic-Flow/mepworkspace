@@ -25,10 +25,10 @@ describe('DrawingCanvasSnackbarService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('toggleLinkedViewNext', () => {
+  describe('toggleLinkedViewSecond', () => {
     it(`should set the linked view next config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.LinkedViewNextStep,
+        id: SnackbarNames.LinkedViewSecondStep,
         content: 'translatedContent',
         type: 'snack-info',
         okBtnText: 'translatedOk',
@@ -43,12 +43,12 @@ describe('DrawingCanvasSnackbarService', () => {
         'translatedCancel'
       );
 
-      service.toggleLinkedViewNext(true);
+      service.toggleLinkedViewSecond(true);
 
-      expect(service.linkedViewNextConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual('linkedView.nextStepToast.content');
-      expect(translateSpy.calls.all()[1].args[0]).toEqual('linkedView.nextStepToast.nextButton');
-      expect(translateSpy.calls.all()[2].args[0]).toEqual('linkedView.nextStepToast.cancelButton');
+      expect(service.linkedViewSecondConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton');
+      expect(translateSpy.calls.all()[2].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton');
     });
 
     it(`should set the linked view next config to null if argument is false`, () => {
@@ -56,9 +56,44 @@ describe('DrawingCanvasSnackbarService', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate');
 
-      service.toggleLinkedViewNext(false);
+      service.toggleLinkedViewSecond(false);
 
-      expect(service.linkedViewNextConfig).toBeNull();
+      expect(service.linkedViewSecondConfig).toBeNull();
+      expect(translateSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('toggleLinkedViewFirst', () => {
+    it(`should set the linked view next config if argument is true`, () => {
+      const expected: SnackbarConfig = {
+        id: SnackbarNames.LinkedViewFirstStep,
+        content: 'translatedContent',
+        type: 'snack-info',
+        cancelBtnText: 'translatedCancel',
+      };
+
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate').and.returnValues(
+        'translatedContent',
+        'translatedCancel'
+      );
+
+      service.toggleLinkedViewFirst(true);
+
+      expect(service.linkedViewFirstConfig).toEqual(expected);
+      expect(translateSpy.calls.all()[0].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content');
+      expect(translateSpy.calls.all()[1].args[0]).toEqual('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton');
+    });
+
+    it(`should set the linked view next config to null if argument is false`, () => {
+      const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translateService, 'translate');
+
+      service.toggleLinkedViewSecond(false);
+
+      expect(service.linkedViewSecondConfig).toBeNull();
       expect(translateSpy).not.toHaveBeenCalled();
     });
   });
@@ -349,7 +384,8 @@ describe('DrawingCanvasSnackbarService', () => {
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
-      const linkedViewNextSpy = spyOn(service, 'toggleLinkedViewNext');
+      const linkedViewFirstSpy = spyOn(service, 'toggleLinkedViewFirst');
+      const linkedViewSecondSpy = spyOn(service, 'toggleLinkedViewSecond');
       const annotationMergeSpy = spyOn(service, 'toggleAnnotationMerge');
       const annotationSplitSpy = spyOn(service, 'toggleAnnotationSplit');
       const linkExistingTakeoffSpy = spyOn(service, 'toggleLinkExistingTakeoff');
@@ -361,7 +397,8 @@ describe('DrawingCanvasSnackbarService', () => {
 
       service.hideAllSnackbars();
 
-      expect(linkedViewNextSpy).toHaveBeenCalledOnceWith(false);
+      expect(linkedViewFirstSpy).toHaveBeenCalledOnceWith(false);
+      expect(linkedViewSecondSpy).toHaveBeenCalledOnceWith(false);
       expect(annotationMergeSpy).toHaveBeenCalledOnceWith(false);
       expect(annotationSplitSpy).toHaveBeenCalledOnceWith(false);
       expect(linkExistingTakeoffSpy).toHaveBeenCalledOnceWith(false);

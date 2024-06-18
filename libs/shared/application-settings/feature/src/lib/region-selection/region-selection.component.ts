@@ -28,6 +28,7 @@ export class RegionSelectionComponent implements OnInit {
     regionSettings: null,
     isEditMode: false,
     selectedIndustries: [],
+    estimationSettings: null
   };
 
   mousedownEvent = new Event('mousedown');
@@ -84,6 +85,7 @@ export class RegionSelectionComponent implements OnInit {
       this.applicationSettingsModel.industry = appSettings.industry;
       this.applicationSettingsModel.region = appSettings.region;
       this.applicationSettingsModel.selectedIndustries = appSettings.selectedIndustries || [];
+      this.applicationSettingsModel.estimationSettings = appSettings.estimationSettings;
 
       if (!this.hasSelectedIndustry() && this.applicationSettingsModel.industry) {
         this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];

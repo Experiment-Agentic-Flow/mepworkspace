@@ -30,7 +30,7 @@ import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
@@ -92,7 +92,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-  isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
@@ -119,38 +118,24 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.contentProviderConfigs$ = combineLatest([
-      this.licenseFacade.featureItemLibraryNew$,
-      this.estimatesFacade.selectedEstimate$,
-    ]).pipe(
-      switchMap(([isItemLibraryNew, selectedEstimate]) => {
-        if (isItemLibraryNew) {
-          const searchConfigs = this.contentProviderFactory.contentProviders$.pipe(
-            map((providers) =>
-              providers
-                .filter(
-                  (provider) =>
-                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
-                )
-                .map((provider) => provider.contentSearchConfig)
-            )
-          );
-          const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-            .getSearchConfig()
-            .pipe(map((searchConfig) => [searchConfig]));
-
-          return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
-            map(([config1, config2]) => [...config1, ...config2])
-          );
-        } else {
-          return this.contentProviderFactory.contentProviders$.pipe(
-            map((providers) =>
-              providers
-                .filter((provider) => provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary)
-                .map((provider) => provider.contentSearchConfig)
-            )
-          );
-        }
+    this.contentProviderConfigs$ = this.contentProviderFactory.contentProviders$.pipe(
+      map((providers) =>
+        providers
+          .filter(
+            (provider) =>
+              provider.providerKey !== Catalog.ItemLibrary &&
+              provider.providerKey !== Catalog.Assemblies &&
+              provider.providerKey !== Catalog.AssemblyLibrary
+          )
+          .map((provider) => provider.contentSearchConfig)
+      ),
+      switchMap((searchConfigs) => {
+        const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
+          .getSearchConfig()
+          .pipe(map((searchConfig) => [searchConfig]));
+        return combineLatest([of(searchConfigs), itemLibrarySearchConfig]).pipe(
+          map(([config1, config2]) => [...config1, ...config2])
+        );
       })
     );
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
@@ -264,8 +249,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-
-    this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
 
     this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
 

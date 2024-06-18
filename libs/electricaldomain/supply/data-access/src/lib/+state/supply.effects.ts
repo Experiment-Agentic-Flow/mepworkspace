@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { Observable, of } from 'rxjs';
@@ -19,9 +19,12 @@ import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-acc
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class SupplyEffects {
+  private webViewService = inject(WebViewService);
+
   getSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.initializeSupply),
@@ -72,6 +75,34 @@ export class SupplyEffects {
           })
         );
       })
+    )
+  );
+
+  applySupplyChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.updateSupplySuccess),
+      switchMap(
+        action => {
+          return of(SupplyActions.emitSupplyTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+
+  emitSupplyTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.emitSupplyTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(SupplyActions.emitSupplyTriggeredEventsSuccess());
+        }
+      )
     )
   );
 

@@ -27,6 +27,7 @@ import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/compo
 import { ImportSystemsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/import-systems/import-systems.component';
 import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values/assign-project-parameter-values.component';
 import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
+import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization/fitting-prioritization.component';
 
 export const appRoutes: Route[] = [
   {
@@ -290,6 +291,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter'
       ).then((m) => m.AddProjectParameterModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/fitting-prioritization-dialog',
+    component: FittingPrioritizationComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization'
+      ).then((m) => m.FittingPrioritizationModule),
     canActivate: [AuthGuard],
   },
   {

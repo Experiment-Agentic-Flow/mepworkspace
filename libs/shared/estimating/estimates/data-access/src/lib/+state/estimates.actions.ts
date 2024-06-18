@@ -75,21 +75,6 @@ export const selectPhysicalDrawing = createAction(
 
 export const clearSelectedEstimate = createAction('[Estimates] Clear Selected Estimate');
 
-export const changeLaborSavingStatus = createAction(
-  '[Estimates] Change Labor Saving Status',
-  props<{ change: boolean }>()
-);
-
-export const changeLaborUnits = createAction(
-  '[Estimates] Change Labor Units',
-  props<{ estimate: Estimate; oldLaborUnits: LaborUnits }>()
-);
-
-export const revertEditedEstimateLaborUnits = createAction(
-  '[Estimates] Revert Edited Estimate Labor Units',
-  props<{ estimate: Estimate }>()
-);
-
 export const setNextSubJob = createAction(
   '[Estimates] Set Next Sub Job',
   props<{ estimateId: string; subJob: SubJob }>()

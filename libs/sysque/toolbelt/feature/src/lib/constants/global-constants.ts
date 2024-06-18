@@ -39,6 +39,7 @@ export class GlobalConstants {
   public static ASSIGN_PROJECT_DIALOG = 'Assign Project';
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
+  public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -60,6 +61,7 @@ export class GlobalConstants {
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
+  public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -213,6 +215,7 @@ export class GlobalConstants {
   public static TYPE_DESCRIPTION_LABEL = 'Type Description';
   public static PROJECT_DATA_LABEL = 'Project Data';
   public static PANEL_CIRCUIT_LABEL = 'Panel Circuit';
+  public static FIELD_FAB_CONDUIT_LABEL = 'Field Fab Conduit';
   public static WALL_TYPE_LABEL = 'Wall Type';
   public static SIZE_RANGE_LABEL = 'Size Range';
   public static HANGER_LABEL = 'Hanger';
@@ -232,7 +235,8 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
-  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
+  public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
+  public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -257,9 +261,12 @@ export class GlobalConstants {
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
+  public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
+  public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
+  public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
   public static EXPORTED_SUCCESSFULLY = 'Successfully exported ';
   public static ASSIGN_PROJECT_PARAMETER_ERROR = 'Something went wrong. Please contact administrator.';
@@ -276,6 +283,16 @@ export class GlobalConstants {
   public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
   public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
   public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
+
+  // css classes keys
+  public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
+  public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
+  public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
+  public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
+  public static UNBANDED_BACKGROUND_SELECTED = 'unbanded-background-selected';
+  public static UNBANDED_BACKGROUND_UNSELECTED = 'unbanded-background-unselected';
+  public static BANDED_BACKGROUND_SELECTED = 'banded-background-selected';
+  public static BANDED_BACKGROUND_UNSELECTED = 'banded-background-unselected';
 
   //#endregion
 
@@ -436,6 +453,11 @@ export class GlobalConstants {
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
+  public static GetListOfSystems = 'GetListOfSystems';
+  public static GetShapes = 'GetShapes';
+  public static GetFittingTypes = 'GetFittingTypes';
+  public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
+  public static ReorderFittings = 'ReorderFittings';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -653,7 +675,7 @@ export class GlobalConstants {
   public static DialogName = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
   public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
-  public static ReorderingFailed = 'Unable to save system order changes';
+  public static ReorderingSystemsFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
@@ -672,6 +694,17 @@ export class GlobalConstants {
 
   //#endregion
 
+  //#region Fitting Prioritization
+
+  public static FittingPrioritizationTitle = 'Fitting Prioritization';
+  public static ShapePlaceholder = 'Shape';
+  public static FittingTypePlaceholder = 'Fitting Type';
+  public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+  public static ShapeKey = 'shape';
+  public static ReorderingFittingsFailed = 'Unable to save fittings order changes';
+
+  //#endregion
+
   //#region Buttons name
 
   public static ScheduleButton = 'Schedule name';
@@ -685,6 +718,9 @@ export class GlobalConstants {
   public static CancelButton = 'Cancel';
   public static CreateButton = 'Create';
   public static DuplicateButton = 'Duplicate';
+  public static RevertChangesButton = 'Revert Changes';
+  public static SaveOrderButton = 'Save Order';
+  public static AddComponentButton = 'Add Component';
 
   //#endregion
 
@@ -769,4 +805,5 @@ export const dialogMap = new Map<string, string>([
   ['duplicate-system-dialog', GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG],
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
+  ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
 ]);

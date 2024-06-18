@@ -218,6 +218,8 @@
     align-items: center;
     gap: 8px;
     display: inline-flex;
+    background: $col_background_gray;
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   }
 
   .apply {
