@@ -9,7 +9,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyCalculationService', () => {
   let service: AssemblyCalculationService;
-  
+
   const stateServiceStub = MockService(StateService, {
     featureAssemblyItemsEnhancements$: of(false),
   });
@@ -31,7 +31,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
         },
@@ -43,10 +43,10 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
-         },
+        },
       },
       assemblyLength: 10,
       assemblyCount: undefined,
@@ -55,10 +55,10 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
-         },
+        },
       },
       assemblyLength: undefined,
       assemblyCount: undefined,
@@ -67,10 +67,10 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
-         },
+        },
       },
       assemblyLength: undefined,
       assemblyCount: 10,
@@ -80,7 +80,7 @@ describe('AssemblyCalculationService', () => {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
         quantity: 2,
-        assemblyProperties:{}
+        assemblyProperties: {}
       },
       assemblyLength: 10,
       assemblyCount: 0,
@@ -91,7 +91,7 @@ describe('AssemblyCalculationService', () => {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
         quantity: 2,
-        assemblyProperties:{}
+        assemblyProperties: {}
       },
       assemblyLength: 0,
       assemblyCount: 10,
@@ -100,11 +100,11 @@ describe('AssemblyCalculationService', () => {
     },
     {
       estimateLineItem: {
-        measureType: ItemMeasureType.Count,        
-        assemblyProperties:{
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
           itemQuantity: 3,
           itemFrequency: 1,
-         },
+        },
       },
       assemblyLength: 0,
       assemblyCount: 10,
@@ -113,8 +113,8 @@ describe('AssemblyCalculationService', () => {
     },
     {
       estimateLineItem: {
-        measureType: ItemMeasureType.Count,        
-        assemblyProperties: { 
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
           itemQuantity: undefined,
           itemFrequency: 1
         },
@@ -140,7 +140,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
           calculationBase: CalculationBaseType.Length,
@@ -153,7 +153,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Length,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
           calculationBase: CalculationBaseType.Length,
@@ -166,7 +166,7 @@ describe('AssemblyCalculationService', () => {
     {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 2,
           itemFrequency: 1,
           calculationBase: CalculationBaseType.Count,
@@ -180,7 +180,7 @@ describe('AssemblyCalculationService', () => {
       estimateLineItem: {
         measureType: ItemMeasureType.Count,
         quantity: 25,
-        assemblyProperties:{
+        assemblyProperties: {
           itemQuantity: 25,
           itemFrequency: 1,
           calculationBase: CalculationBaseType.Absolute,
@@ -191,18 +191,18 @@ describe('AssemblyCalculationService', () => {
       expectedResult: 25,
     },
   ].forEach((testcase) => {
-  it('calculateTotal should return the correct value - assemblyItemsEnhancements enabled', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureAssemblyItemsEnhancements$ = of(true);
-    const result = service.calculateTotal(
-      <any>testcase.estimateLineItem,
-      testcase.assemblyLength,
-      testcase.assemblyCount
-    );
+    it('calculateTotal should return the correct value - assemblyItemsEnhancements enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
+      const result = service.calculateTotal(
+        <any>testcase.estimateLineItem,
+        testcase.assemblyLength,
+        testcase.assemblyCount
+      );
 
-    expect(result).toEqual(testcase.expectedResult);
+      expect(result).toEqual(testcase.expectedResult);
+    });
   });
-});
 
   describe('getCalculationBase', () => {
     it('should return length if assemblyItem has no assemblyProperties / calculationBase', () => {
@@ -250,6 +250,19 @@ describe('AssemblyCalculationService', () => {
       const result = service.getCalculationBase(assemblyItem);
 
       expect(result).toEqual(CalculationBaseType.Length);
+    });
+
+    it('should return absolute if assemblyItem has assemblyProperties with calculationBase set to absolute', () => {
+      const assemblyItem: EstimateLineItem = {
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
+          calculationBase: CalculationBaseType.Absolute,
+        },
+      } as EstimateLineItem;
+
+      const result = service.getCalculationBase(assemblyItem);
+
+      expect(result).toEqual(CalculationBaseType.Absolute);
     });
   });
 });
