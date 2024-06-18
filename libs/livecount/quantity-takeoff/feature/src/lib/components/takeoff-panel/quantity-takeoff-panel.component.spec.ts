@@ -7,7 +7,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffPanelFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType, QuantityTakeoffItem} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -298,4 +298,46 @@ describe('TakeoffPanelComponent', () => {
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     });
   });
+
+  describe('addTakeoffPanelTitle', () => {
+    it('should display add takeoff element header', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffElement = true;
+      expect(component.headerTitle).toBe('Add Takeoff Element');
+    });
+
+    it('should display default add takeoff header', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffElement = false;
+      expect(component.headerTitle).toBe('New Takeoff Item');
+    })
+  })
+
+  describe('addTakeoffPanelButtonText', () => {
+    it('should display add takeoff element button', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffElement = true;
+      expect(component.headerTitle).toBe('Add Takeoff Element');
+    });
+
+    it('should display default add takeoff button', () => {
+      const fixture = TestBed.createComponent(TakeoffPanelComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isAddTakeoffElement = false;
+      expect(component.headerTitle).toBe('Add Takeoff');
+    })
+  })
+
+
 });

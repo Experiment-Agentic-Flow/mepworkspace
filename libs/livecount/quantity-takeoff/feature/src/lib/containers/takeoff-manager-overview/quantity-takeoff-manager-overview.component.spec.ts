@@ -21,6 +21,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
   let fixture: ComponentFixture<TakeoffManagerOverviewComponent>;
   let takeoffItemGridStub: any;
+  let buttonClicked = { isTakeoffElementButtonClick: true };
   
   const activatedRouteMock = {
     paramMap: of({
@@ -113,7 +114,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    component.onAddTakeoffButtonClick();
+    component.onAddTakeoffButtonClick(buttonClicked);
     expect(facadeSpy).toHaveBeenCalled();
   });
 
