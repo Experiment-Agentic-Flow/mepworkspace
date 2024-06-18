@@ -60,7 +60,7 @@ export class AssemblyTakeoffService {
       assemblyLength: assemblyLength,
       assemblyContents: assemblyItems
       .map((child) => ({
-        assemblyProperties: {
+        assemblyProperties: { //TODO GFO - Add frequency and quantity
           calculationBase: child.calculationBase,
         },
         discountMultiplier: 1,
