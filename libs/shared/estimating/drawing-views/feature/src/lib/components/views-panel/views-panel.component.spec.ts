@@ -69,6 +69,40 @@ describe('ViewsPanelComponent', () => {
       annotationGroupId: null,
     },
     {
+      id: '1',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:40.846Z',
+      name: '@Name',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: null,
+      annotationGroupId: null,
+    },
+    {
+      id: '2',
+      viewport: {
+        a: 0.7257346393588602,
+        b: 0,
+        c: 0,
+        d: 0.7257346393588602,
+        tx: 502.139804096171,
+        ty: 353.06990204808548,
+      },
+      creationDate: '2022-04-19T09:13:40.846Z',
+      name: '4Name',
+      userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
+      userName: 'protract or1',
+      linkedViewId: null,
+      annotationGroupId: null,
+    },
+    {
       id: 'linked 1',
       viewport: {
         a: 0.7257346393588602,
@@ -353,13 +387,13 @@ describe('ViewsPanelComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should return all pinned views if no filter is applied', () => {
+    it('should return all pinned views in alphabetical order if no filter is applied', () => {
       component.filterViews('');
 
-      const expected = [allViewsMockData[0], allViewsMockData[1], allViewsMockData[2]];
+      const expected = [allViewsMockData[3], allViewsMockData[4], allViewsMockData[0], allViewsMockData[1], allViewsMockData[2]];
 
       const result = component.filteredViews;
-      expect(result.length).toEqual(3);
+      expect(result.length).toEqual(5);
       expect(result).toEqual(expected);
     });
 
@@ -394,6 +428,7 @@ describe('ViewsPanelComponent', () => {
       const result = component.filteredViews;
       expect(result.length).toEqual(0);
     });
+  
   });
 
   describe('isViewNameUnique', () => {

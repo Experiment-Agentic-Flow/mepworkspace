@@ -7,11 +7,13 @@ import { Observable } from 'rxjs';
 export class ItemLibraryFeatureStateService extends StateService {
   featureMigrateLegacyItems$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
+  isUkLicenseFlag$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade) {
     super();
 
     this.featureMigrateLegacyItems$ = this.licenseFacade.featureMigrateLegacyItems$;
     this.featureTopazUserPricing$ = this.licenseFacade.featureTopazUserPricing$;
+    this.isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   }
 }
