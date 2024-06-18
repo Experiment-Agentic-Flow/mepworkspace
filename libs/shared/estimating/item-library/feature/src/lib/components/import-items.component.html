@@ -63,9 +63,11 @@
         [showStatus]="false"
       ></dx-progress-bar>
       <div class="progress-time">
-        <p>{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
+        <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
         <p>|</p>
-        <p>{{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}</p>
+        <p class="estimated-time">
+          {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
+        </p>
       </div>
     </div>
   </div>

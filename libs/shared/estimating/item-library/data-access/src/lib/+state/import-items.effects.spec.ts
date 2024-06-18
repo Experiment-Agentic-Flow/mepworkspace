@@ -191,7 +191,7 @@ describe('ImportItemsEffects', () => {
         expect(blockBlobClient.uploadData).toHaveBeenCalled();
         expect(store.dispatch).toHaveBeenCalledWith(
           ImportItemsActions.fileUploadProgressChanged({
-            event: { loadedBytes: 10 * 1024 * 1024 },
+            loadedBytes: 10 * 1024 * 1024,
             bytesTotal: file.size,
           })
         );
