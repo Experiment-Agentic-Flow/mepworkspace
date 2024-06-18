@@ -187,7 +187,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   private validateNameAndSetError() {
     //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
     const jobNameControl = this.jobForm?.controls.name;
-    console.log(this.selectedProject);
     const invalid =
       !!this.selectedProject &&
       this.selectedProject == this.createNewProjectOption &&
