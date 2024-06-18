@@ -1,4 +1,4 @@
-import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
+import { createReducer, on, Action } from '@ngrx/store';
 
 import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
@@ -24,26 +24,29 @@ const reducer = createReducer(
     ...state,
     selectedFile: undefined,
   })),
-  on(ImportItemsActions.fileUploadInProgress, (state, { progressValue }) => ({
-    ...state,
-    selectedFile: {
-      ...state.selectedFile,
-      progressValue: parseInt(progressValue),
-    },
-  })),
-  on(ImportItemsActions.fileUploadCompleted, (state) => ({
-    ...state,
-    selectedFile: {
-      ...state.selectedFile,
-      progressValue: 100,
-    },
-  })),
-  on(ImportItemsActions.uploadFile, (state, { file }) => ({
+  on(ImportItemsActions.startImport, (state, { file }) => ({
     ...state,
     selectedFile: {
       file,
       id: Guid.create().toString(),
       progressValue: 0,
+      estimatedTimeRemaining: undefined,
+    },
+  })),
+  on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
+    return {...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: action.loadedBytes / action.bytesTotal * 100,
+      //estimatedTimeRemaining: // will be implemented in HON-26005
+    }
+  }}),
+  on(ImportItemsActions.fileUploadCompleted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 100,
+      estimatedTimeRemaining: 0,
     },
   }))
 );
