@@ -98,8 +98,6 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
   }
 
-  onTakeoffPanelClose() {}
-
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
   }
@@ -129,10 +127,5 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   getImageURL() {
     this.imageURL = this.twoDView ? 'assets/images/SegmentedSwitch_2D.svg' : 'assets/images/SegmentedSwitch_3D.svg';
-  }
-
-  get elementDescription() {
-    let count = (+this.selectedRow?.count?.value) + 1 || 1;
-    return this.selectedRow?.itemDescription + ' (' + (count) + ')';
   }
 }

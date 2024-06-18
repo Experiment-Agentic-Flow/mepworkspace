@@ -13,7 +13,6 @@
     [title]="isTakeoffElementButtonClick ? t('addTakeoffElement.addTakeoffElement') : t('addTakeoff')"
     [isAddTakeoffElement]="isTakeoffElementButtonClick"
     [selectedTakeoffItem]="selectedRow"
-    (takeoffPanelClosed)="onTakeoffPanelClose()"
     (takeoffCommitted)="onTakeoffPanelAddTakeoff()"
   >
   </mep-quantity-takeoff-panel>

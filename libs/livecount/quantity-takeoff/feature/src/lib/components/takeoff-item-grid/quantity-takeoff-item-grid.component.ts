@@ -268,7 +268,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private fetchTakeoffItemDetails() {
-    let itemRowDetails;
+    let itemRowDetails: QuantityTakeoffItem;
     if (this.selectedRow.parentId === null) {
       itemRowDetails = this.selectedRow;
     } else {
