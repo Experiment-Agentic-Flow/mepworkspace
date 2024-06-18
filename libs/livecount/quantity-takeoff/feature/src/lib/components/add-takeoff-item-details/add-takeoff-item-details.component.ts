@@ -120,27 +120,27 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  setDescription(takeoffItem: QuantityTakeoffItem) {
+  private setDescription(takeoffItem: QuantityTakeoffItem) {
     let count = +takeoffItem?.count?.value + 1 || 1;
     let description = takeoffItem.itemDescription + ' (' + count + ')';
     this.itemDetailsForm.controls.description.setValue(description);
     this.onDescriptionChange(description);
   }
 
-  setItemType(takeoffItem: QuantityTakeoffItem) {
+  private setItemType(takeoffItem: QuantityTakeoffItem) {
     let itemType = this.itemTypes.find((type) => type.id === takeoffItem.itemType).id;
     this.itemDetailsForm.controls.itemType.setValue(itemType);
     this.onItemTypeChange(itemType);
     this.disableItemType();
   }
 
-  disableItemType() {
+  private disableItemType() {
     if (this.itemDetailsForm.controls.itemType.enabled) {
       this.itemDetailsForm.controls.itemType.disable();
     }
   }
 
-  enableItemType() {
+  private enableItemType() {
     if (this.itemDetailsForm.controls.itemType.disabled) {
       this.itemDetailsForm.controls.itemType.enable();
     }

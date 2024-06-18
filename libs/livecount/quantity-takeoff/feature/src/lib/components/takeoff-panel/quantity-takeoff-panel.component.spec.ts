@@ -79,7 +79,11 @@ describe('TakeoffPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { en: {
+            'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement': 'Add Takeoff Element',
+            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.panelHeader': 'New Takeoff Item',
+            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff':'Add Takeoff'
+          } },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -299,45 +303,22 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('addTakeoffPanelTitle', () => {
-    it('should display add takeoff element header', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+  it('should display takeoff element text for header and buttton', () => {
+    const fixture = TestBed.createComponent(TakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isAddTakeoffElement = true;
+    expect(component.headerTitle).toBe('Add Takeoff Element');
+    expect(component.buttonText).toBe('Add Takeoff Element');
+  });
 
-      component.isAddTakeoffElement = true;
-      expect(component.headerTitle).toBe('Add Takeoff Element');
-    });
-
-    it('should display default add takeoff header', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.isAddTakeoffElement = false;
-      expect(component.headerTitle).toBe('New Takeoff Item');
-    })
-  })
-
-  describe('addTakeoffPanelButtonText', () => {
-    it('should display add takeoff element button', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.isAddTakeoffElement = true;
-      expect(component.headerTitle).toBe('Add Takeoff Element');
-    });
-
-    it('should display default add takeoff button', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.isAddTakeoffElement = false;
-      expect(component.headerTitle).toBe('Add Takeoff');
-    })
-  })
-
+  it('should display default takeoff text for header and button', () => {
+    const fixture = TestBed.createComponent(TakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isAddTakeoffElement = false;
+    expect(component.headerTitle).toBe('New Takeoff Item');
+    expect(component.buttonText).toBe('Add Takeoff');
+  });
 
 });
