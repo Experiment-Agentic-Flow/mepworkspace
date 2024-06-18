@@ -19,6 +19,7 @@ export interface AssemblyTakeoffState {
   isExistingAssembly: boolean;
   isRecommendedAssembly: boolean;
   isCTAssemblyItemsEnhancementsEnabled: boolean;
+  isAllAbsoluteAssembly: boolean; // TODOSS - temporarily prevent saving all absolute assemblies in the db until proper support is added
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -31,6 +32,7 @@ export const initialState: AssemblyTakeoffState = {
   isExistingAssembly: false,
   isRecommendedAssembly: false,
   isCTAssemblyItemsEnhancementsEnabled: false,
+  isAllAbsoluteAssembly: false,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -328,6 +330,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
+      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
@@ -374,6 +377,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItems: items,
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
       contentCatalog: Catalog.EstimateAssembly,
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
@@ -415,6 +419,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
@@ -427,6 +432,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: [...items],
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({
