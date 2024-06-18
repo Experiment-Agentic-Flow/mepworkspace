@@ -9,9 +9,9 @@ export interface AddModelDetails {
     createdDate: string;
     status: string;
     versionId?: string;
-    groupProperties?: string[];
+    groupProperties: string[];
     itemTypes: string[];
-    modelProperties?: string[];
+    modelProperties: string[];
   }
   export interface QuantityField {
     id: string;
