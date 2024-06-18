@@ -11,9 +11,9 @@ import { GlobalConstants } from "../../constants/global-constants";
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable } from "rxjs";
-import { selectOpenPdfFile, selectPdfLocationPath, selectSaveResponse } from "./add-family-information-selector";
+import { selectOpenPdfFile, selectPdfLocationPath } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -27,11 +27,10 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   constructor(
-    private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private localStorageService: LocalStorageService,
     private store: Store<AddFamilyInformationState>,
-    private familyInformationService: FamilyInformationService
-  ) {}
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    private localStorageService: LocalStorageService
+  ) { }
 
   public getEditFamilyInformationItem(): IFamilyInformationItem {
     return this.localStorageService.getStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM);
@@ -39,7 +38,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public registerControllers(): void {
     this.receiveMessageHandler.registerController(
-      new FamilyInformationReceiveController(this.familyInformationService)
+      new FamilyInformationReceiveController(this.localStorageService)
     );
   }
 
@@ -67,7 +66,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return convertSysqueSizeRangeItemsVMToFieldFab(data);
   }
 
-  public convertFeetToMm(feet: number): number {    
+  public convertFeetToMm(feet: number): number {
     return convertFeetToMm(feet);
   }
 
@@ -109,10 +108,6 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
 
-  public getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes> {
-    return this.familyInformationService.junctionBoxFamilyInformationSaveResult$;
-  }
-
   public getCableTrayConnectors(): connectorDescription[] {
     return getCableTrayConnectors();
   }
@@ -125,13 +120,8 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getJunctionBoxConnectors();
   }
 
-  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): void {
     this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
-    return this.store.select(selectSaveResponse);
-  }
-
-  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void {
-    this.store.dispatch(SaveJunctionBoxFamilyInformationInXml({ item: item }));
   }
 
   public windowResize(height: number): void {

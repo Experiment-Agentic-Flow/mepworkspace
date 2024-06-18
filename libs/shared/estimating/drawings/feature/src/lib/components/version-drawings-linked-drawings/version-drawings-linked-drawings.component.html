@@ -3,6 +3,22 @@
         {{ t('batchDrawingVersioning.linkedDrawingsHeader') }}
     </div>
     <div id="linkedDrawingsContent">
-        {{ t('batchDrawingVersioning.linkedDrawingsEmptyText') }}
+        <dx-list
+            id="linkedDrawingsList"
+            #linkedDrawingsList
+            [dataSource]="selectedLinkedDrawings"
+            (onSelectionChanged)="onSelectionChanged($event)"
+            [selectionMode]="single"
+            [activeStateEnabled]="true"
+            itemTemplate="item"
+            [(selectedItemKeys)]="selectedKeys"
+            >
+            <div *dxTemplate="let item of 'item'">
+                <mep-linked-drawings-item-template 
+                    [currentDrawingName]="item.currentDrawing.name"
+                    [newDrawingName]="item.newDrawing.name"
+                ></mep-linked-drawings-item-template>
+            </div>
+        </dx-list>
     </div>
 </div>

@@ -15,8 +15,8 @@ describe('SelectorFilterComponent', () => {
     component.filterId = "xyz",
       component.filterOptions = {
         options: [
-          { displayValue: "display 1st option", isSelected: false, value: "1st option" },
-          { displayValue: "display 2nd option", isSelected: false, value: "2nd option" }
+          { displayValue: "display 1st option", isSelected: false, value: "1st option", count: 1},
+          { displayValue: "display 2nd option", isSelected: false, value: "2nd option", count: 2}
         ]
       };
     fixture.detectChanges();
@@ -34,7 +34,8 @@ describe('SelectorFilterComponent', () => {
     let opt = {
       isSelected: false,
       value: "1st option",
-      displayValue: "1st option"
+      displayValue: "1st option",
+      count: 1
     }
     let isSelected = true;
     component.onUpdateFilterOption(opt, isSelected);

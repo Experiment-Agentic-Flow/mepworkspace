@@ -1,0 +1,12 @@
+<div *transloco="let t; read: 'drawingsFeature'">
+  <div *dxTemplate="let cell of 'linkDrawingsCellTemplate'" 
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [title]="cell.text"
+  >
+    <button *ngIf="cell.data.showLinkButton" id="linkDrawingButton" class="btn btn-primary-text-only" type="button"
+      (click)="linkDrawingsClicked(cell.data)">
+      {{ t('batchDrawingVersioning.link') }}
+    </button>
+  </div>
+</div>

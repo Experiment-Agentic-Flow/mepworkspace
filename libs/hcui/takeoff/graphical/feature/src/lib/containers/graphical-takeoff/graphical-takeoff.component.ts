@@ -39,6 +39,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -369,9 +370,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingInProgress$)
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingProgress$)
       )
-      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingInProgress]) => {
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress]) => {
         this.activeDrawing = selectedDrawing;
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -380,7 +381,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && !linkingInProgress) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && linkingProgress === LinkedViewStep.notStarted) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -677,10 +678,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingInProgress$
+    this.linkedViewService.linkingProgress$
       ?.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isLinkingViewInProgress) => {
-        if (isLinkingViewInProgress) {
+      .subscribe((linkingProgress) => {
+        if (linkingProgress !== LinkedViewStep.notStarted) {
           this.closeAndDisableBottomPanel();
         } else {
           this.openAndEnableBottomPanel();

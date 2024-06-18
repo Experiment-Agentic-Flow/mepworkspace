@@ -65,14 +65,15 @@
     "versionText": "Version",
     "uploaded": "Hochgeladen",
     "drawingsSelected": "ausgewählte Zeichnungen",
-    "drawingsOfSelected": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
+    "drawingsOfLinked": "<strong>{{ count }} von {{ of }}</strong> ausgewählte Zeichnungen",
     "currentVersionsColumnLabel": "Aktuelle Versionen",
     "searchPlaceholder": "Suchen",
     "cancel": "Abbrechen",
     "continue": "Fortsetzen",
     "selectNewVersions": "[Select new versions]",
     "linkedDrawingsHeader": "Linked Drawings",
-    "linkedDrawingsEmptyText": "Linked drawings will show here."
+    "linkedDrawingsEmptyText": "Linked drawings will show here.",
+    "link": "[Link]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
