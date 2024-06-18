@@ -6,7 +6,9 @@ namespace hcui_e2e.Model
     public string catalogueNumber { get; set; }
     public string itemIs { get; set; }
     public string quantity { get; set; }
-    public string wbsTag { get; set; }
+    public string area { get; set; }
+    public string phase { get; set; }
+    public string system { get; set; }
     public string sizeOne { get; set; }
     public string sizeTwo { get; set; }
     public string sizeThree { get; set; }

@@ -11,6 +11,7 @@ import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enu
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
 import { Subscription, of } from 'rxjs';
+import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 
 describe('AddFamilyInformationForImage', () => {
   let component: FieldFabFamilyInformation;
@@ -99,6 +100,7 @@ describe('AddFamilyInformationForImage', () => {
 
   beforeEach(() => {
     const addFamilyInformationFacadeMock = {
+      registerControllers: jest.fn(),
       convertFieldFabStringToSysqueSizeRangeVM: jest.fn(),
       convertSysqueSizeRangeItemsVMToFieldFab: jest.fn(),
       convertFeetToMm: jest.fn(),
@@ -163,7 +165,7 @@ describe('AddFamilyInformationForImage', () => {
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
-    it('should unsubscribe from selectedPathSubscription when ngOnDestroy is called', () => {
+  it('should unsubscribe from selectedPathSubscription when ngOnDestroy is called', () => {
     component.selectedPathSubscription = new Subscription();
     const spy = jest.spyOn(component.selectedPathSubscription, 'unsubscribe');
     component.ngOnDestroy();
@@ -258,11 +260,82 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
-    const sizeRangeItems = [{ id: 1, isChecked: 0 , 'Diameter':1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4}, { id: 2, isChecked: 0 , 'Diameter':1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4}];
+    const sizeRangeItems = [{ id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
     jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', takeUp: '4,4' });
     component.onSizeRangeSelectedItems([{ id: 1 }]);
-    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1 , 'Diameter':1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4}, { id: 2, isChecked: 0 , 'Diameter':1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4}]);
+    expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }]);
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+    component.doneClick();
+    expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
+  });
+
+  it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+  });
+
+  it('should handle IdError response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
+  });
+
+  it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
+  });
+
+  it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT);
+  });
+
+  it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 
 });
