@@ -99,6 +99,8 @@ describe('AddTakeoffQuantityComponent', () => {
     component.onDropdownClose();
     expect(component.selectedQuantityFields).toEqual([{ id: '2', name: 'width' }]);
     expect(component.dropdownOpen).toBeFalse();
+    expect(component.disabled).toBeFalse();
+    expect(component.closeDropdownEventListener).toHaveBeenCalled();
   });
 
   it('should close dropdown and set appliedFields onApplyFields', () => {
@@ -123,5 +125,32 @@ describe('AddTakeoffQuantityComponent', () => {
     };
     component.ngOnChanges(changes);
     expect(component.appliedFields).toEqual([field]);
+  });
+
+  it('should add event listener on open dropdown', () => {
+    createComponent();
+    component.dropdownOpen = true;
+    spyOn(document, 'addEventListener');
+    component.closeDropdownEventListener();
+    expect(document.addEventListener).toHaveBeenCalled();
+  });
+
+  it('should remove event listener on close dropdown', () => {
+    createComponent();
+    component.dropdownOpen = false;
+    spyOn(document, 'removeEventListener');
+    component.closeDropdownEventListener();
+    expect(document.removeEventListener).toHaveBeenCalled();
+  });
+
+  it('should close dropdown if clicked outside', () => {
+    createComponent();
+    component.dropdownOpen = true;
+    let event = new MouseEvent('click');
+    spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
+    spyOn(document, 'removeEventListener');
+    component.closeDropdownIfClickedOutside(event);
+    expect(component.dropdownOpen).toBeFalse();
+    expect(document.removeEventListener).toHaveBeenCalled();
   });
 });
