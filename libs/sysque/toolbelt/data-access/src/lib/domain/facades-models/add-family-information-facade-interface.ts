@@ -7,7 +7,6 @@ import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sys
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
-import { LineGraphicsInfo } from "../line-graphics-types";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 
 export interface IAddFamilyInformationFacade {
@@ -36,7 +35,6 @@ export interface IAddFamilyInformationFacade {
   getPdfLocationPath(): Observable<string>;
   openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes>;
   getPatterns(): Observable<string[]>;
-  saveLineGraphicsInfo(lineGraphicsInfo: LineGraphicsInfo): Observable<AddFamilyInformationReturnCodes>;
   applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem;
 }
 
