@@ -1,0 +1,28 @@
+{
+  "name": "shared-estimating-item-library-util",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/item-library/util/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-item-library-util"],
+      "options": {
+        "jestConfig": "libs/shared/estimating/item-library/util/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/item-library/util/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/estimating/item-library/util/**/*.ts",
+          "libs/shared/estimating/item-library/util/**/*.html"
+        ]
+      }
+    }
+  }
+}

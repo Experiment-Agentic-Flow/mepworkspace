@@ -3,6 +3,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
+import { calculateTimeRemaining } from '@hcworkspace/shared/estimating/item-library/util';
 
 export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
@@ -31,16 +32,23 @@ const reducer = createReducer(
       id: Guid.create().toString(),
       progressValue: 0,
       estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
     },
   })),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
-    return {...state,
-    selectedFile: {
-      ...state.selectedFile,
-      progressValue: action.loadedBytes / action.bytesTotal * 100,
-      //estimatedTimeRemaining: // will be implemented in HON-26005
-    }
-  }}),
+    return {
+      ...state,
+      selectedFile: {
+        ...state.selectedFile,
+        progressValue: Math.round((action.loadedBytes / action.bytesTotal) * 100),
+        estimatedTimeRemaining: calculateTimeRemaining(
+          action.loadedBytes,
+          action.bytesTotal,
+          state.selectedFile.uploadStartTime
+        ),
+      },
+    };
+  }),
   on(ImportItemsActions.fileUploadCompleted, (state) => ({
     ...state,
     selectedFile: {
