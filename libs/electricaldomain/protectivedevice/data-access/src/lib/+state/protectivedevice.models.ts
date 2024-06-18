@@ -1,4 +1,4 @@
-import { Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -94,21 +94,6 @@ export interface DeviceData {
   ratings: Array<number> | null;
 }
 
-// Id for the device data.
-export interface DeviceDataId {
-  // Manufacturer.
-  manufacturer: string | null;
-
-  // Family.
-  family: string | null;
-
-  // Type.
-  type: string | null;
-
-  // Protection.
-  protection: string | null;
-}
-
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
   // The categories options. 
@@ -162,4 +147,13 @@ export interface GetCombinationRequest {
 export interface GetCombinationResponse {
   // The OCPD data.
   ocpd: Ocpd | null;
+}
+
+// Request body that contains the information used for getting the device data.
+export interface GetDeviceRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // Id.
+  id: DeviceDataId;
 }

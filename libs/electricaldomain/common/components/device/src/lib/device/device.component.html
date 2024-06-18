@@ -13,7 +13,7 @@
                     </modus-switch>
                 </div>
 
-                <div class="device-details-container">
+                <div *ngIf="showDeviceDetails()" class="device-details-container">
                     <div class="device-details-subcontainer">
                         <div class="device-text-input-container">
                             <modus-text-input id="{{idPrefix}}_deviceName" class="device-text-input"

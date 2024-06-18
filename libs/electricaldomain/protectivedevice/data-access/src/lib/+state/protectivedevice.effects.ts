@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
 
 @Injectable()
 export class ProtectivedeviceEffects {
@@ -42,6 +42,25 @@ export class ProtectivedeviceEffects {
             console.log(error.error.errors);
             alert(error.message);
             return of(ProtectivedeviceActions.getCombinationFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  getDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getDevice),
+      switchMap((action) => {
+        return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
+          map((response: DeviceData) => {
+            // console.log("response: " + response);
+            return ProtectivedeviceActions.getDeviceSuccess({ getDeviceResponse: response });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getDeviceFailure({ error }));
           })
         );
       })
