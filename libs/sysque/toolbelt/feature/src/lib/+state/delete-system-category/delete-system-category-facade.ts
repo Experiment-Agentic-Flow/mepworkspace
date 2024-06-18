@@ -30,18 +30,18 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     return from<Promise<SystemOptionsReturnCodes>>(
       this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName])
     );
-    }
-
-    public deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes {
-        return this.backendService.messageHandler.sendRequest(requestName, [categoryName, systemName]);
-    }
-
-  closeWindow(): void {
-    this.backendService.messageHandler.sendRequestAsync('OnCloseWindow');
   }
 
-  windowResize(height: number): void {
-    this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]);
+  public deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<CategoryOptionsReturnCodes> {
+    return from<Promise<CategoryOptionsReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(requestName, [categoryName, systemName]));
+  }
+
+  closeWindow(): Observable<void> {
+    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('OnCloseWindow'));
+  }
+
+  windowResize(height: number): Observable<void> {
+    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]));
   }
 
   public updateSystemInfo(sytemName: string): void {

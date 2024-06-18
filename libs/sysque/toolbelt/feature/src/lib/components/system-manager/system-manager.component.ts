@@ -17,7 +17,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
@@ -91,7 +91,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     this.getVisibleInvisibleSystems();
 
     // Get the menu items for the left panel
-    this.getShapes();
+    // this.getShapes();
   }
 
   public ngOnDestroy(): void {
@@ -652,7 +652,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     // Call the facade to save the reordered systems
     this.systemManagerFacade
       .saveReorderedSystems(systems)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
             this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
@@ -802,10 +802,11 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    */
   private getVisibleInvisibleSystems() {
     // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
-    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
+    this.systemManagerFacade.getVisibleInvisibleSystems().pipe(takeUntil(this.closed$)).subscribe(systems => {
+      console.log('visible/invisible systems', systems);
       let dataSource: SystemManagerRowVm[] = [];
       let countRow = 0;
-      response.forEach((system) => {
+      systems.forEach((system) => {
         dataSource.push({
           index: countRow.toString(),
           label: system.name,
@@ -816,6 +817,10 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         countRow += 1;
       });
       this.visibleInvisibleSystems = dataSource;
+      if(this.visibleInvisibleSystems.length !== 0){
+        this.getShapes();
+      }
+      
     });
   }
 
