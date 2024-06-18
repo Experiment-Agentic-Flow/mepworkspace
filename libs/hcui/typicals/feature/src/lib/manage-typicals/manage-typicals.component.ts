@@ -17,7 +17,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
-import { WorkBreakdownAndQuantityComponent } from '../work-breakdown-and-quantity/work-breakdown-and-quantity.component';
+import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 
 @Component({
   selector: 'manage-typicals',
@@ -32,7 +32,7 @@ import { WorkBreakdownAndQuantityComponent } from '../work-breakdown-and-quantit
     SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
-    WorkBreakdownAndQuantityComponent
+    TypicalsWorkBreakdownQuantityComponent
   ],
   providers: [
     {
