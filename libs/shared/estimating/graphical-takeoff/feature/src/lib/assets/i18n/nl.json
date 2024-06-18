@@ -28,5 +28,8 @@
   "projectsWithoutConnect": {
     "title": "Afbeelding toevoegen",
     "addImageWithoutConnectMessage": "Om afbeeldingen aan de tekening toe te voegen, moet u deze job aan een Trimble Connect project koppelen."
+  },
+  "saveOverlayModal": {
+    "title": "Opgeslagen overlays"
   }
 }
