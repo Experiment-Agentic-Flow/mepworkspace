@@ -3,9 +3,11 @@
  */
 
 import { connectorDescription } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertMmToFeet, convertSysqueSizeRangeItemsVMToFieldFab, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from './family-information.utils';
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertMmToFeet, convertSysqueSizeRangeItemsVMToFieldFab, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors, applyChangesForLineGraphics } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
 import { FieldFabConduitSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
 describe('Family Information Utils', () => {
 
@@ -175,6 +177,36 @@ describe('Family Information Utils', () => {
     const expectedOutput = 1;
 
     expect(convertMmToFeet(input)).toEqual(expectedOutput);
+  });
+
+  it('should apply line graphics changes to the item', () => {
+    // Arrange
+    const item: IFamilyInformationItem = {
+      name: 'name',
+      systemName: 'system',
+      category: 'category',
+    } as IFamilyInformationItem;
+  
+    const lineGraphicsDialogConfig: LineGraphicsDialogConfig = {
+      currentPattern: 'pattern',
+      lineWeight: 1,
+      color: 'color',
+      patterns: [],
+      apply: () => {
+        console.log('Button clicked');
+      },
+      close: () => {
+        console.log('Button clicked');
+      },
+    };
+
+    // Act
+    const updatedItem = applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
+
+    // Assert
+    expect(updatedItem.linePattern).toBe(lineGraphicsDialogConfig.currentPattern);
+    expect(updatedItem.lineWeight).toBe(lineGraphicsDialogConfig.lineWeight.toString());
+    expect(updatedItem.serviceTypeColor).toBe(lineGraphicsDialogConfig.color);
   });
 });
 

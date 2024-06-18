@@ -4,7 +4,7 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors, applyChangesForLineGraphics } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
@@ -24,6 +24,7 @@ import { Item } from '../../../../../../toolbelt/data-access/src/lib/domain/item
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
+import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -170,5 +171,9 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public saveLineGraphicsInfo(lineGraphicsInfo: LineGraphicsInfo): Observable<AddFamilyInformationReturnCodes>{
     return of(this.backendService.messageHandler.sendRequest(GlobalConstants.SaveLineGraphicsInfo, [lineGraphicsInfo]));
+  }
+
+  public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem{
+    return applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
   }
 }

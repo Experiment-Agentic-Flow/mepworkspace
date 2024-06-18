@@ -27,8 +27,6 @@ export class LineGraphicsComponent implements OnInit {
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
-
-    console.log('LineGraphicsComponent initialized: ', this.currentColor);
   }
 
   /**
@@ -53,11 +51,11 @@ export class LineGraphicsComponent implements OnInit {
    * Discard all changes
    */
   public discardChanges(): void {
+    // Reset the values
     this.currentColor =this.rgbToHex(this.config.color);
     this.patterns = this.config.patterns;
     this.currentPattern = this.config.currentPattern;
     this.currentLineWeight = this.config.lineWeight;
-    this.config.discard();
   }
 
   /**

@@ -25,7 +25,6 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../add-family-information-types';
 import { Subscription } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../line-graphics';
-import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 @Component({
   selector: 'field-fab-family-information',
@@ -33,6 +32,8 @@ import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/l
   styleUrls: ['./field-fab-family-information.component.scss'],
 })
 export class FieldFabFamilyInformation implements OnInit, OnDestroy {
+  //#region Public members
+
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -73,9 +74,16 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
+
+  //#endregion
+
+  //#region Private members
+  
   private alertHeight = 865;
   private withoutAlertHeight = 815;
   private selectedPath: string = '';
+
+  //#endregion
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -88,7 +96,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   public ngOnDestroy(): void {
@@ -185,7 +193,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -217,15 +225,15 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map(x => x.connector),
+        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -250,7 +258,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       enabled: this.item.isUpgradeFieldFabBend === 'false',
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
   }
 
@@ -260,7 +268,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       enabled: true,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true,
+      hasOptionButton: true
     };
   }
 
@@ -272,7 +280,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       enabled: this.item.panelCircuitChecked,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
   }
 
@@ -339,7 +347,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -375,7 +383,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach((element) => {
-      selectedSizeRangeData.find((x) => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
+      selectedSizeRangeData.find(x => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
     });
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(
       this.dataGrid.sizeRangeItems
@@ -391,9 +399,6 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       return;
     }
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-
-    // Save line graphics info
-    this.saveLineGraphicsInfo();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -508,8 +513,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
       lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
-      discard: () => this.discardChanges(),
-      close: () => this.closeLineGraphicsDialog(),
+      close: () => this.closeLineGraphicsDialog()
     };
 
     // Open dialog
@@ -520,18 +524,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
    * Updates the line graphics info with the changes made in the dialog
    */
   public applyChanges(): void {
-    this.item.linePattern = this.lineGraphicsDialogConfig.currentPattern;
-    this.item.lineWeight = this.lineGraphicsDialogConfig.lineWeight.toString();
-    this.item.serviceTypeColor = this.lineGraphicsDialogConfig.color;
+    // Apply line graphics changes
+    this.item = this.addFamilyInformationFacade.applyChangesForLineGraphics(this.item, this.lineGraphicsDialogConfig);
 
     this.closeLineGraphicsDialog();
-  }
-
-  /**
-   * Discards the changes made in the line graphics dialog
-   */
-  public discardChanges(): void {
-    console.log('Discarded changes');
   }
 
   /**
@@ -539,30 +535,5 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
    */
   public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
-  }
-
-  /**
-   * Saves the line graphics info to the backend
-   */
-  private saveLineGraphicsInfo(): void {
-    // Create line graphics info object
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: this.item.name,
-      system: this.item.systemName,
-      shape: this.item.category,
-      lineWeight: this.lineGraphicsDialogConfig.lineWeight.toString(),
-      linePattern: this.lineGraphicsDialogConfig.currentPattern,
-      serviceTypeColor: this.lineGraphicsDialogConfig.color,
-    };
-
-    // Save line graphics info and get result
-    this.addFamilyInformationFacade.saveLineGraphicsInfo(lineGraphicsInfo).subscribe((result) => {
-      if (result === AddFamilyInformationReturnCodes.Success) {
-        localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
-        localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-      } else {
-        this.showAlert(GlobalConstants.LINE_GRAPHICS_FAILED, AlertType.Warning);
-      }
-    });
   }
 }

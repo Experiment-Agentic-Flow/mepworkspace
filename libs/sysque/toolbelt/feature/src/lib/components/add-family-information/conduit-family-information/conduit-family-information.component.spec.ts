@@ -12,7 +12,6 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem } from '../add-family-information-types';
-import { LineGraphicsInfo } from '../../../../../../data-access/src/lib/domain/line-graphics-types';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -114,7 +113,7 @@ describe('ConduitFamilyInformationComponent', () => {
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn(),
       getPatterns: jest.fn(),
-      saveLineGraphicsInfo: jest.fn(),
+      applyChangesForLineGraphics: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -267,17 +266,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
-    component.lineGraphicsDialogConfig = {
-      lineWeight: 2,
-      currentPattern: 'pattern1',
-      color: '255,255,255',
-      patterns: [],
-      apply: jest.fn(),
-      discard: jest.fn(),
-      close: jest.fn()
-    };
     component.item.name = '';
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
 
     // Act
     component.doneClick();
@@ -290,19 +279,9 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
-    component.lineGraphicsDialogConfig = {
-      lineWeight: 2,
-      currentPattern: 'pattern1',
-      color: '255,255,255',
-      patterns: [],
-      apply: jest.fn(),
-      discard: jest.fn(),
-      close: jest.fn()
-    };
     component.item.name = 'test';
     component.isLengthVisible = true;
     component.item.length = '0';
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
 
     // Act
     component.doneClick();
@@ -315,7 +294,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
     });
@@ -326,7 +305,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
@@ -338,7 +317,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
@@ -350,7 +329,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
     });
@@ -362,7 +341,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit),
     });
@@ -374,7 +353,7 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
@@ -386,37 +365,13 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     // Arrange
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: 'name',
-      system: 'system',
-      shape: 'category',
-      lineWeight: '2',
-      linePattern: 'pattern1',
-      serviceTypeColor: '255,255,255'
-    }
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig = {
-      lineWeight: 2,
-      currentPattern: 'pattern1',
-      color: '255,255,255',
-      patterns: [],
-      apply: jest.fn(),
-      discard: jest.fn(),
-      close: jest.fn()
-    };
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
-    jest.spyOn(localStorage, 'removeItem');
-    jest.spyOn(localStorage, 'setItem');
 
     // Act
     component.doneClick();
 
     // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
-    expect(addFamilyInformationFacade.saveLineGraphicsInfo).toHaveBeenCalledWith(lineGraphicsInfo);
   });
 
   it('should open line graphics dialog', () => {
@@ -430,7 +385,6 @@ describe('ConduitFamilyInformationComponent', () => {
       color: '255,255,255',
       patterns: [],
       apply: jest.fn(),
-      discard: jest.fn(),
       close: jest.fn()
     };
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['Solid', 'Dashed', 'Dotted']));
@@ -446,14 +400,20 @@ describe('ConduitFamilyInformationComponent', () => {
       currentPattern: 'Solid',
       lineWeight: 10,
       apply: expect.any(Function),
-      discard: expect.any(Function),
       close: expect.any(Function)
     });
   });
 
   it('should apply changes and close dialog', () => {
     // Arrange
+    const updatedItem = {
+      linePattern: 'pattern1',
+      lineWeight: '2',
+      serviceTypeColor: '#ffffff',
+    } as IFamilyInformationItem;
+
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['Solid', 'Dashed', 'Dotted']));
+    jest.spyOn(addFamilyInformationFacade, 'applyChangesForLineGraphics').mockReturnValue(updatedItem);
 
     // Act
     component.openLineGraphicsDialog();
@@ -461,11 +421,6 @@ describe('ConduitFamilyInformationComponent', () => {
 
     // Assert
     expect(component.isLineGraphicsDialogOpen).toBe(false);
-  });
-
-  it('should discard changes', () => {
-    component.discardChanges();
-    expect(true).toBe(true); // No expectation currently as the method does not alter any observable state.
   });
 
   it('should close line graphics dialog', () => {
@@ -559,7 +514,7 @@ describe('ConduitFamilyInformationComponent', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: '',
+      extraField: ''
     };
 
     // Act
@@ -573,25 +528,30 @@ describe('ConduitFamilyInformationComponent', () => {
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: expect.any(Function),
-      discard: expect.any(Function),
       close: expect.any(Function)
     });
   });
 
   it('should apply line graphics changes', () => {
     // Arrange
+    const updatedItem = {
+      linePattern: 'pattern1',
+      lineWeight: '2',
+      serviceTypeColor: '#ffffff',
+    } as IFamilyInformationItem;
     component.lineGraphicsDialogConfig = {
       color: '#ffffff',
       patterns: ['pattern1', 'pattern2'],
       currentPattern: 'pattern1',
       lineWeight: 2,
       apply: jest.fn(),
-      discard: jest.fn(),
       close: jest.fn()
     };
     component.item.linePattern = 'pattern2';
     component.item.lineWeight = '3';
     component.item.serviceTypeColor = '#000000';
+
+    jest.spyOn(addFamilyInformationFacade, 'applyChangesForLineGraphics').mockReturnValue(updatedItem);
 
     // Act
     component.applyChanges();
@@ -601,33 +561,6 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(component.item.lineWeight).toBe('2');
     expect(component.item.serviceTypeColor).toBe('#ffffff');
     expect(component.isLineGraphicsDialogOpen).toBeFalsy();
-  });
-
-  it('should save line graphics changes with result AddFamilyInformationReturnCodes.Failed on doneClick', () => {
-    // Arrange
-    component.item.name = 'name';
-    component.item.systemName = 'system';
-    component.item.category = 'category';
-    component.lineGraphicsDialogConfig = {
-      lineWeight: 2,
-      currentPattern: 'pattern1',
-      color: '255,255,255',
-      patterns: [],
-      apply: jest.fn(),
-      discard: jest.fn(),
-      close: jest.fn()
-    };
-
-    jest.spyOn(addFamilyInformationFacade, 'saveLineGraphicsInfo').mockReturnValue(of(AddFamilyInformationReturnCodes.Failed));
-    jest.spyOn(addFamilyInformationFacade, 'windowResize');
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.LINE_GRAPHICS_FAILED);
-    expect(component.alertType).toBe(AlertType.Warning);
   });
 
   //#endregion

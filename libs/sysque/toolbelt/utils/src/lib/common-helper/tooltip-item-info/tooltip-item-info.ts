@@ -4,7 +4,7 @@
 
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
+import { CableTrayConduitBase } from '../../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
 
 export class TooltipItemInfo {
   tooltipItems: TooltipItem[] = [];
