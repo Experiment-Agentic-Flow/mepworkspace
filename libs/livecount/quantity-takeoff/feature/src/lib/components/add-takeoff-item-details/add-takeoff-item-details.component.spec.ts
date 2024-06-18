@@ -71,7 +71,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let emitterSpy = spyOn(component.descriptionChanged, 'emit');
 
     let desc = 'new Desc';
-    component.onDescriptionChange(QuantityTakeoffItemType.other);
+    component.onDescriptionChange(desc);
     expect(descSpy).toHaveBeenCalledOnceWith(desc);
     expect(emitterSpy).toHaveBeenCalledOnceWith(desc);
   });
@@ -206,55 +206,33 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(nameValidator).toEqual({ whitespace: true });
   });
 
-  it('should enable item type', () => {
-    fixture.detectChanges();
-
-    expect(component.itemDetailsForm.controls.itemType.disabled);
-  });
-
-  it('should disable item type', () => {
-    fixture.detectChanges();
-
-    expect(component.itemDetailsForm.controls.itemType.enabled);
-  });
-
   it('should set the takeoff element details', () => {
+    
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let updateParentIdSpy = spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
+    let itemTypeUpdatedSpy = spyOn(quantityTakeoffItemDetailsFacade, 'itemTypeUpdated');
+    let emitterSpy = spyOn(component.itemTypeChanged, 'emit')
     const quantityTakeoffItem = {
       id: 'qti-id',
       itemDescription: 'QTI Description',
       count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
+      itemType: 'Wall'
     } as QuantityTakeoffItem;
-    component.setTakeoffElementDetails(quantityTakeoffItem);
+    let itemTypes = [
+      {id : 'Wall',name:'abc'},
+      {id : 'qti-id1',name:'def'}
+    ]
+    component.itemTypes = itemTypes;
+
     component.isAddTakeoffElement = true;
-    component.setDescription(quantityTakeoffItem);
-    component.setItemType(quantityTakeoffItem);
-    expect(updateParentIdSpy).toHaveBeenCalled();
+    component.setTakeoffElementDetails(quantityTakeoffItem);
+    
+    expect(component.itemDetailsForm.controls.description.setValue('description (2)'));
+    expect(component.itemDetailsForm.controls.itemType.setValue('wall'));
+    expect(component.itemDetailsForm.controls.itemType.disabled);
+    expect(updateParentIdSpy).toHaveBeenCalledOnceWith(quantityTakeoffItem.id);
+    expect(itemTypeUpdatedSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
   });
 
-  it('should set description for takeoff element', () => {
-    const quantityTakeoffItem = {
-      id: 'qti-id',
-      itemDescription: 'Description',
-      count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
-    } as QuantityTakeoffItem;
-    component.setDescription(quantityTakeoffItem);
-    const description = 'Description (2)';
-    component.itemDetailsForm.controls.description.setValue(description);
-    component.onDescriptionChange(description);
-  });
-
-  it('should set the item type for takeoff element', () => {
-    const quantityTakeoffItem = {
-      id: 'qti-id',
-      itemDescription: 'QTI Description',
-      count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
-    } as QuantityTakeoffItem;
-    component.setItemType(quantityTakeoffItem);
-    let itemType = component.itemTypes.find((type) => type.id === quantityTakeoffItem.itemType).id;
-    component.itemDetailsForm.controls.itemType.setValue(itemType);
-    component.onItemTypeChange(itemType);
-    component.disableItemType();
-  });
 });
