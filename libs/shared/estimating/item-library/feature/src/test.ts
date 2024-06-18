@@ -7,3 +7,9 @@ jest.mock('lodash/cloneDeep', () => {
     cloneDeep: jest.fn((options) => options),
   };
 });
+
+jest.mock('@azure/storage-blob', () => {
+  return {
+    __esModule: true,
+  };
+});
