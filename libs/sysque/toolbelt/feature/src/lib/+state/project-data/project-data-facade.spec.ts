@@ -334,7 +334,8 @@ describe('ProjectDataFacade', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      leadOutLength: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 

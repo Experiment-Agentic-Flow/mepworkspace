@@ -27,6 +27,7 @@ export class GlobalConstants {
   public static CONDUIT_FAMILY_INFORMATION_DIALOG = 'Conduit Family Information';
   public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG = 'Field Fab Family Information';
+  public static HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Hand and Machine Bend Family Information';
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG = 'Add New Project';
@@ -782,6 +783,7 @@ export const dialogMap = new Map<string, string>([
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
+  ['hand-and-machine-bend-family-information-dialog', GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
   ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
