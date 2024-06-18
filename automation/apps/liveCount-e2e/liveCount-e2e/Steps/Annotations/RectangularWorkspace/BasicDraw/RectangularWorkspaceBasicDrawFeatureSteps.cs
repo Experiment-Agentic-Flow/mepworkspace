@@ -23,6 +23,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
@@ -53,7 +54,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
-        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
+        GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
       _canvasContextMenuHelper = canvasContextMenuHelper;
@@ -62,6 +64,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
     }
 
     #endregion Constructor
@@ -244,7 +247,7 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
         xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
       };
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }

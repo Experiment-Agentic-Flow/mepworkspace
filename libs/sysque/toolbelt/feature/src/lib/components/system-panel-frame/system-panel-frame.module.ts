@@ -13,7 +13,7 @@ import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysq
 import { SysqueContextMenuModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-context-menu';
 import { PanelSystemModule } from '../system-options/panel-system';
 import { CableTraySystemModule } from '../system-options/cable-tray-system';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxProgressBarModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [SystemPanelFrameComponent],
@@ -28,6 +28,7 @@ import { DxButtonModule } from 'devextreme-angular';
     PanelSystemModule,
     CableTraySystemModule,
     DxButtonModule,
+    DxProgressBarModule 
   ],
   exports: [SystemPanelFrameComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

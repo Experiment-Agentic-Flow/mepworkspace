@@ -49,19 +49,6 @@
       <div id="layer-templates-settings" *ngIf="selectedSettingLink === 'canvasSettings.layerTemplatesSettings'">
         <mep-layer-templates class="layer-templates"></mep-layer-templates>
       </div>
-
-      <div
-        class="p-2"
-        id="symbol-points-settings"
-        *ngIf="
-          (enableSymbolPointsFeature$ | async) &&
-          !(enableCustomSymbolPointsFeature$ | async) &&
-          selectedSettingLink === 'canvasSettings.symbolPointsSettings'
-        "
-      >
-        <mep-symbol-points-management></mep-symbol-points-management>
-      </div>
-
       <div
         id="keyboardShortcuts-settings"
         *ngIf="selectedSettingLink === 'keyboardShortcutsSettings.keyboardShortcuts'"

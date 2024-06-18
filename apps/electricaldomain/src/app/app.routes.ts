@@ -7,7 +7,7 @@ import {
   DistributionBoardLoadingMethodComponent,
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
-import { ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
+import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
 import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
@@ -26,6 +26,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
+import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
 export const appRoutes: Route[] = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   {
@@ -38,29 +39,15 @@ export const appRoutes: Route[] = [
     path: 'supply/:projectId/:supplyId',
     component: SupplyComponentModus,
     //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
-    //canActivate: [MepAuthenticateGuard, AccessGuard],
-    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     children: [
-      // { path: "supply", component: SupplyComponent},
       { path: "overview", component: SupplyOverviewComponent },
       { path: "faultconditions", component: SupplyFaultLevelsComponentSd },
+      { path: "faultconditions/", redirectTo: "faultconditions", pathMatch:'prefix'  },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
+      { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch:'prefix' },
+      { path: "", redirectTo: "overview", pathMatch: 'full' },
+      { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
-    canActivate : [DesktopAccessTokenGuard]
-  },
-  {
-    path: 'supplyold/:projectId/:supplyId',
-    loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
-    //canActivate: [MepAuthenticateGuard, AccessGuard],
-    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
-    data: {
-      routeTranslationKey: 'supply',
-      component: SupplyComponent
-      //     breadcrumb: { skip: true },
-      //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      //     menuType: menuType.home,
-      //     menuItemIds: ['menuProjects'],
-    },
     canActivate : [DesktopAccessTokenGuard]
   },
   {
@@ -78,8 +65,13 @@ export const appRoutes: Route[] = [
     children: [
       { path: "overview", component: CableOverviewComponent },
       { path: "details", component: CableDetailsComponent },
+      { path: "details/", redirectTo: "details", pathMatch: 'prefix' },
       { path: "grouping", component: CableGroupingComponent },
+      { path: "grouping/", redirectTo: "grouping", pathMatch: 'prefix'  },
       { path: "connection", component: CableConnectionComponent },
+      { path: "connection/", redirectTo: "connection", pathMatch: 'prefix' },
+      { path: "", redirectTo: "overview", pathMatch: 'full' },
+      { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
     canActivate : [DesktopAccessTokenGuard]
   },
@@ -90,7 +82,11 @@ export const appRoutes: Route[] = [
     children: [
       { path: "details", component: LoadDetailsComponent },
       { path: "connection", component: LoadConnectionComponent },
-      { path: "voltageDrop", component: LoadVoltageDropComponent }
+      { path: "connection/", redirectTo: "connection", pathMatch: 'prefix' },
+      { path: "voltageDrop", component: LoadVoltageDropComponent },
+      { path: "voltageDrop/", redirectTo: "voltageDrop", pathMatch: 'prefix' },
+      { path: "", redirectTo: "details", pathMatch: 'full' },
+      { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],
     canActivate : [DesktopAccessTokenGuard]
   },
@@ -101,23 +97,22 @@ export const appRoutes: Route[] = [
     children: [
       { path: "details", component: DistributionBoardDetailsComponent },
       { path: "boardloadingmethod", component: DistributionBoardLoadingMethodComponent },
+      { path: "boardloadingmethod/", redirectTo: "boardloadingmethod", pathMatch: 'prefix' },
       { path: "earthing", component: DistributionBoardEarthingComponent },
+      { path: "earthing/", redirectTo: "earthing", pathMatch: 'prefix' },
       { path: "protection", component: DistributionBoardProtectionComponent },
+      { path: "protection/", redirectTo: "protection", pathMatch: 'prefix' },
+      { path: "", redirectTo: "details", pathMatch: 'full' },
+      { path: "**", redirectTo: "details", pathMatch: 'full' },
     ],
     canActivate : [DesktopAccessTokenGuard]
   },
   {
     path: 'singlelinediagram/:projectId',
     loadChildren: () => import('@hcworkspace/electricaldomain/singlelinediagram/feature').then((m) => m.ElectricaldomainSinglelinediagramFeatureModule),
-    //canActivate: [MepAuthenticateGuard, AccessGuard],
-    //resolve: { ProjectsResolverService, EstimatesResolverService, user: UserResolverService },
     data: {
       routeTranslationKey: 'singlelinediagram',
       component: SingleLineDiagramComponent
-      //     breadcrumb: { skip: true },
-      //     featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      //     menuType: menuType.home,
-      //     menuItemIds: ['menuProjects'],
     },
     canActivate : [DesktopAccessTokenGuard]
   },
@@ -126,4 +121,16 @@ export const appRoutes: Route[] = [
     component: ProtectivedeviceSelectorComponent,
     canActivate : [DesktopAccessTokenGuard]
   },
+  {
+    path: 'pd/combination/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceCombinationComponent,
+    canActivate: [DesktopAccessTokenGuard]
+  },
+  //This should always be the last entry in the Paths
+  //because Routes work on a first-match principle.
+  {
+    path: "**",
+    component: PageNotFoundComponent,
+    canActivate : [DesktopAccessTokenGuard]
+  }
 ];

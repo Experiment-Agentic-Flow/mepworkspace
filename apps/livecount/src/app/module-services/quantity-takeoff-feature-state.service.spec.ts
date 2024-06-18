@@ -9,7 +9,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Model3D, StatusType } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D, StatusType } from '@hcworkspace/livecount/models/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
@@ -58,7 +58,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
     modelsFacade = MockService(ModelsFacade, {
       models$: EMPTY,
-      model3DProperties$: EMPTY,
+      columnOptions$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -354,11 +354,17 @@ describe('QuantityTakeoffFeatureStateService', () => {
 
   describe('model3DProperties', () => {
     it('should set model3DProperties$ with the model3DProperties$ from ModelsFacade', () => {
-      modelsFacade.model3DProperties$ = of(['property1', 'property2']);
+      modelsFacade.columnOptions$ = of({
+        defaultVisibleColumns: ['itemDescription'],
+        jobModelProperties: ['property1', 'property2'],
+      });
       const service: QuantityTakeoffFeatureStateService = TestBed.inject(QuantityTakeoffFeatureStateService);
-      let result: string[];
-      service.model3DProperties$.subscribe((properties) => (result = properties));
-      expect(result).toEqual(['property1', 'property2']);
+      let result: ColumnOptions;
+      service.columnOptions$.subscribe((columnOptions) => (result = columnOptions));
+      expect(result).toEqual({
+        defaultVisibleColumns: ['itemDescription'],
+        jobModelProperties: ['property1', 'property2'],
+      });
     });
     it('should set selectedEstimateId with the selectedEstimateId from EstimatesFacade', () => {
       estimatesFacadeStub.selectedEstimateId$ = of('e-1');

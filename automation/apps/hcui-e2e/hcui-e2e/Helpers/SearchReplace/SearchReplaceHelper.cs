@@ -21,6 +21,8 @@ namespace hcui_e2e.Helpers.SearchReplace
     private Spinners _spinner;
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
+    private int Index = 0;
+    private int[] xyCoords = { 500, 0, 0, 0 };
 
     public SearchReplaceHelper(SearchAndReplacePage searchAndReplacePage, Spinners spinners, WaitHelper waitHelper, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage, Spinners spinner, AssertHelper.AssertHelper assertHelper, ProjectHelper projectHelper)
     {
@@ -159,6 +161,8 @@ namespace hcui_e2e.Helpers.SearchReplace
       for (int index = 0; index < estimateLineItemDataList.Count; index++)
       {
         _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemDataList[index], index);
+        _auditTrailPage.ClickScrollBar(Index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
       _projectHelper.DeleteAllProjects();
     }

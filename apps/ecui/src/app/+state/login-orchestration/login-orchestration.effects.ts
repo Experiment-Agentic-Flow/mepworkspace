@@ -104,7 +104,7 @@ export class LoginOrchestrationEffects {
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicenseSuccess),
-      mergeMap((action) => [OrchestrationActions.sendGainsightInfo(), OrchestrationActions.doWorkBehindFeatureFlag()])
+      map(() => OrchestrationActions.sendGainsightInfo())
     )
   );
 

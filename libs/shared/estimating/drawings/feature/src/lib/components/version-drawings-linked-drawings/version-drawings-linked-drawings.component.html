@@ -1,0 +1,24 @@
+<div id="linkedDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
+    <div id="linkedDrawingsHeader">
+        {{ t('batchDrawingVersioning.linkedDrawingsHeader') }}
+    </div>
+    <div id="linkedDrawingsContent">
+        <dx-list
+            id="linkedDrawingsList"
+            #linkedDrawingsList
+            [dataSource]="selectedLinkedDrawings"
+            (onSelectionChanged)="onSelectionChanged($event)"
+            [selectionMode]="single"
+            [activeStateEnabled]="true"
+            itemTemplate="item"
+            [(selectedItemKeys)]="selectedKeys"
+            >
+            <div *dxTemplate="let item of 'item'">
+                <mep-linked-drawings-item-template 
+                    [currentDrawingName]="item.currentDrawing.name"
+                    [newDrawingName]="item.newDrawing.name"
+                ></mep-linked-drawings-item-template>
+            </div>
+        </dx-list>
+    </div>
+</div>

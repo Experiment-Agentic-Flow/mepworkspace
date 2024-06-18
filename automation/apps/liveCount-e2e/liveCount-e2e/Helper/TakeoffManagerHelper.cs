@@ -1,4 +1,3 @@
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.QuantityTakeoff.AddTakeoffItem.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;

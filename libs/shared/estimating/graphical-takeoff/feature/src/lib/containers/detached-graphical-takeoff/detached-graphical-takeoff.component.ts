@@ -1,7 +1,11 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, DetachedMessage } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  DetachedMessage,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -29,7 +33,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;
-  activeAnnotations: { objects: any[] } = null;
+  activeAnnotations: UngroupedAnnotation[] = null;
   activeCommand: CanvasCommand = null;
   activeCommand$: Observable<CanvasCommand>;
   annotations$: Observable<AnnotationGroup[]>;
@@ -133,12 +137,12 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .map((group) => this.annotationSerializer.ungroup(group))
       .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-    this.activeAnnotations = { objects };
+    this.activeAnnotations = objects;
     this.drawingChanged = false;
   }
 
   get hasVisibleAnnotations(): boolean {
-    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
+    return this.activeAnnotations?.filter((annotation) => annotation.hidden !== true).length > 0;
   }
 
   processCommand(command: CanvasCommand) {

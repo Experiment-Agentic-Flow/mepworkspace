@@ -68,9 +68,6 @@ describe('SettingsManagementComponent', () => {
     get enableAddersElevationFeature$() {
       return of(true);
     },
-    get enableSymbolPointsFeature$() {
-      return of(true);
-    },
     get enableCustomSymbolPointsFeature$() {
       return EMPTY;
     },
@@ -287,67 +284,6 @@ describe('SettingsManagementComponent', () => {
       component.setSelectedSettingLink();
 
       expect(component.selectedSettingLink).toBe('canvasSettings.stylesSettings');
-    });
-  });
-
-  describe('Symbol Points feature', () => {
-    it('should not enable symbol points features tab when enableSymbolPointsFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'enableSymbolPointsFeature$', 'get').mockReturnValue(of(false));
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.settingsToolbarSections = [];
-
-      expect(component.settingsToolbarSections.length).toEqual(0);
-    });
-
-    it('should enable symbol points features tab when enableSymbolPointsFeature$', () => {
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'enableSymbolPointsFeature$', 'get').mockReturnValue(of(true));
-
-      fixture.detectChanges();
-      const symbolPointsElement = fixture.debugElement.query(By.css('#symbol-points-settings'));
-
-      expect(symbolPointsElement).toBeDefined();
-    });
-  });
-
-  describe('Custom Symbol Points feature', () => {
-    it('should add custom symbol points tab when enableCustomSymbolPointsFeature$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'enableCustomSymbolPointsFeature$', 'get').mockReturnValue(of(true));
-
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const customSymbolPointSetting = component.settingsToolbarSections.find(
-        (settingsToolbarSection) =>
-          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
-          settingsToolbarSection.links.find(
-            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
-          )
-      );
-      expect(customSymbolPointSetting).toBeDefined();
-    });
-
-    it('should not add custom symbol points tab when enableCustomSymbolPointsFeature$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'enableCustomSymbolPointsFeature$', 'get').mockReturnValue(of(false));
-
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const customSymbolPointSetting = component.settingsToolbarSections.find(
-        (settingsToolbarSection) =>
-          settingsToolbarSection.name === 'canvasSettings.companySettings' &&
-          settingsToolbarSection.links.find(
-            (link) => link.template === 'customSymbolPoints' && link.name === 'canvasSettings.customSymbolPoints'
-          )
-      );
-      expect(customSymbolPointSetting).toBeUndefined();
     });
   });
 

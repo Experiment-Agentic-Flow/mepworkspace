@@ -21,3 +21,22 @@
     margin-right: 10px;
   }
 }
+
+#drawings-list-container{
+  display: flex;
+  height: calc(100% - 105px);
+}
+
+#currentVersionsContainer {
+  width: 30%;
+  margin-right: 10px;
+}
+
+#newVersionsContainer{
+  width: 45%;
+  margin-right: 10px;
+}
+
+#linkedDrawingsContainer{
+  width: 25%;  
+}

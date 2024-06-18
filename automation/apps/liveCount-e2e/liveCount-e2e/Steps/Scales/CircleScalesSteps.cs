@@ -1,11 +1,11 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CircleData;
-using liveCount_e2e.TestData.DefaultDrawingScales;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -53,6 +53,7 @@ namespace liveCount_e2e.Steps.Scales
     private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ScenarioContext _scenarioContext;
@@ -71,6 +72,7 @@ namespace liveCount_e2e.Steps.Scales
       CanvasSetupHelper canvasSetupHelper,
       DrawingsHelper drawingsHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       ScenarioContext scenarioContext,
       WaitHelper waitHelper
@@ -83,6 +85,7 @@ namespace liveCount_e2e.Steps.Scales
       _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _imperialAreaPerimeter = _circleScaleChangeDataAll[2];
       _imperialCalibratedAreaPerimeter = _circleScaleChangeDataAll[3];
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -125,7 +128,7 @@ namespace liveCount_e2e.Steps.Scales
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, updatedScale);
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 

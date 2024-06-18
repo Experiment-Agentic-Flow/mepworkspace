@@ -136,20 +136,9 @@
   "drawingCompare": {
     "title": "Comparaison de dessins",
     "compareButton": "Comparer",
-    "cancelButton": "Annuler",
-    "exitButton": "Quitter",
-    "saveButton": "Enregistrer",
-    "manualAlignButton": "Alignement manuel",
-    "manualAlignAgainButton": "Réaligner manuellement",
-    "saveOverlay": "Enregistrer une superposition",
-    "saveOverlayUniqueName": "Veuillez entrer un nom unique",
-    "copyAllAnnotationsButton": "Copier toutes les annotations",
-    "copyAnnotationsToNewVersionButton": "Copier les annotations vers la nouvelle version",
-    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif.",
-    "deleteExistingOverlayMessage": "[This overlay already exists and it will be deleted when this new overlay is saved.]",
-    "deleteAllOverlaysForDrawingMessagePart1": "[The previous version of this overlay will be overwritten by this new version. Other existing overlays derived from]",
-    "deleteAllOverlaysForDrawingMessagePart2": "[will be deleted.]",
-    "name": "Nom",
+    "deleteExistingOverlayMessage": "Cette superposition existe déjà et elle sera supprimée lors de l'enregistrement de cette nouvelle superposition.",
+    "deleteAllOverlaysForDrawingMessagePart1": "La version précédente de cette superposition sera écrasée par cette nouvelle version. Les autres superpositions existantes dérivées de",
+    "deleteAllOverlaysForDrawingMessagePart2": "seront supprimées.",
     "scale": "Échelle",
     "uploaded": "Téléchargé",
     "noDrawings": "Aucun dessin",
@@ -158,12 +147,11 @@
     "manualAlignSuccessToastMsg": "Dessins alignés en utilisant les points d'alignement choisis. Copiez vos annotations sur le nouveau dessin ou cliquez sur «Réaligner manuellement» pour affiner l'alignement du dessin.",
     "firstManualAlignToastMsg": "Dessin 1 : Placez deux points d'alignement sur le premier dessin. Il est important de choisir les deux mêmes points sur chaque dessin.",
     "secondManualAlignToastMsg": "Dessin 2 : Sélectionnez les deux mêmes points dans le même ordre sur le second dessin. Il est important de choisir les deux mêmes points que ceux utilisés dans le premier dessin.",
-    "next": "Suivant",
-    "finish": "Finir",
     "old": "ANCIEN",
     "completeMsg": "Comparaison du dessin réussie, des annotations ont été placées sur le dessin révisé",
     "failedMsg": "La comparaison des dessins n'a pas été complètement réussie. Les annotations ont été copiées sur le dessin révisé mais elles ont été supprimées du dessin original.",
     "scaleChangeNotificationMsg": {
+      "scaleDetectedMsg" : "Différente échelle détectée",
       "popUpContent": "L'échelle du nouveau dessin est différente de celle du dessin original. Elle a été mise à jour pour correspondre à l'échelle du dessin original. Vérifiez et mettez à jour l'échelle du nouveau dessin une fois les annotations copiées.",
       "okButton": "OK",
       "cancelButton": "Annuler"
@@ -173,15 +161,11 @@
     },
     "drawing": "Dessin",
     "deletedDrawing": "Dessin supprimé",
-    "noSavedOverlays": "Aucune superposition enregistrée",
-    "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
-    "compareDrawings": "Comparer les dessins",
-    "exportOverlay": "Exporter la superposition",
-    "selectOverlayToDelete": "Sélectionner une superposition à supprimer",
     "overlayShownAlert": {
       "message": "Attention, toutes les annotations nouvelles et existantes sont associées au dessin actif et non à la superposition de dessin.",
       "closeButton": "Fermer la superposition"
-    }
+    },
+    "versusAbbreviation": "c."
   },
   "quantityPopup": {
     "lengthMeasurement": "Mesure de longueur",

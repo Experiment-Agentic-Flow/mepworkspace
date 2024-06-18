@@ -9,7 +9,7 @@ import {
   PopupDialogCreator,
   CreateSystemCategoryDialogCreator,
   RenameSystemCategoryDialogCreator,
-  RemoveSystemCategoryDialogCreator,
+  DeleteSystemCategoryDialogCreator,
   PanelDataDialogCreator,
   ConfigurationLocationDialogCreator,
   PlaceCouplingDialogCreator,
@@ -26,9 +26,10 @@ import {
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
   ConduitFamilyInformationDialogCreator,
-  
   AssignProjectDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
+  AddNewProjectParameterDialogCreator,
+  FittingPrioritizationDialogCreator,
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -43,16 +44,16 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.RENAME_SYSTEM_NAME_DIALOG:
       return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
-    case GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG:
-      return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+    case GlobalConstants.DELETE_SYSTEM_NAME_DIALOG:
+      return create(new DeleteSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG:
       return create(new DuplicateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.CREATE_CATEGORY_NAME_DIALOG:
       return create(new CreateSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.RENAME_CATEGORY_NAME_DIALOG:
       return create(new RenameSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
-    case GlobalConstants.REMOVE_CATEGORY_NAME_DIALOG:
-      return create(new RemoveSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
+    case GlobalConstants.DELETE_CATEGORY_NAME_DIALOG:
+      return create(new DeleteSystemCategoryDialogCreator(), sysquePopupConfig, dialogName);
     case GlobalConstants.APPLY_PANEL_DATA_NAME_DIALOG:
       return create(new PanelDataDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CONFIGURATION_LOCATION_NAME_DIALOG:
@@ -87,6 +88,11 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new AssignProjectDialogCreator(), sysquePopupConfig);
     case GlobalConstants.IMPORT_SYSTEMS_DIALOG:
       return create(new ImportSystemsDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG:
+      return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.CHANGE_PRIORITY_DIALOG:
+      return create(new FittingPrioritizationDialogCreator(), sysquePopupConfig);
+
     default:
       return null;
   }

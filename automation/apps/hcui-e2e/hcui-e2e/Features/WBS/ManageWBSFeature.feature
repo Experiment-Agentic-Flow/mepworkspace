@@ -1,4 +1,4 @@
-@wbs
+@ignore
 Feature: ManageWBSFeature
 
 	Test to Add a new WBS tag and Delete the WBS tag

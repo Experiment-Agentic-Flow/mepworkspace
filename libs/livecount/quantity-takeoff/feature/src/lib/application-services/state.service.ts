@@ -1,4 +1,5 @@
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
+import { ColumnOptions } from '@hcworkspace/livecount/models/model';
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -25,7 +26,7 @@ export abstract class StateService {
   abstract isGridViewUpdated$: Observable<boolean>;
   abstract isApplicationSettingsGroupExists$: Observable<boolean>;
   abstract activeDrawing$: Observable<Drawing>;
-  abstract model3DProperties$: Observable<string[]>;
+  abstract columnOptions$: Observable<ColumnOptions>;
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
   abstract deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds: string[]);

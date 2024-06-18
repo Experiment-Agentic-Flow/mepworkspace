@@ -1,6 +1,3 @@
-using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DefaultDrawingScales;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
@@ -8,6 +5,7 @@ using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -47,7 +45,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     #region Private Variables
 
     private CanvasScaleHelper _canvasScaleHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -60,7 +58,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     public ScaleChangeUnlinkedLengthFeatureSteps
       (
         CanvasScaleHelper canvasScaleHelper,
-        CanvasSetupHelper canvasSetupHelper,
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         DrawingsHelper drawingsHelper,
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
@@ -68,7 +66,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
       )
     {
       _canvasScaleHelper = canvasScaleHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -171,7 +169,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
         default:
           break;
       }
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
     }
   }
 }

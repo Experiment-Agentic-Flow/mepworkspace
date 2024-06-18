@@ -23,14 +23,14 @@ import {
 import { LivecountProjectsDataAccessModule } from '@hcworkspace/livecount/projects/data-access';
 import { LivecountProjectsFeatureModule } from '@hcworkspace/livecount/projects/feature';
 import {
-  QuantityTakeoffDataAccessModule,
-  StateService as QuantityTakeoffDataAccessStateServiceInterface,
+  StateService as QuantityTakeoffDataAccessStateServiceInterface
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import {
   QuantityTakeoffFeatureModule,
   StateService as QuantityTakeoffFeatureStateServiceInterface,
 } from '@hcworkspace/livecount/quantity-takeoff/feature';
 import {
+  HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -86,10 +86,6 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import {
-  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-  SharedSymbolPointsDataAccessModule,
-} from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import {
   MepFeatureApi,
@@ -132,8 +128,6 @@ import { NotificationEffects } from './+state/notifications/notifications.effect
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { OrchestrationFacade } from './+state/orchestration.facade';
-import * as fromOrchestration from './+state/orchestration.reducer';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
@@ -178,7 +172,6 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
 import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -189,7 +182,6 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { JobsGuard } from './services/guards/jobs.guard';
-import { HttpInterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
@@ -235,7 +227,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
-    SharedSymbolPointsDataAccessModule,
     SharedLegacyUiModule,
     SharedViewsDataAccessModule.forRoot(viewsConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
@@ -252,7 +243,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       windowTimeout: 15000,
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
-    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     EffectsModule.forRoot([
       LoginEffects,
       SignalREffects,
@@ -338,7 +328,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useExisting: ViewsDataAccessStateService,
     },
     NotificationsFacade,
-    OrchestrationFacade,
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
@@ -357,10 +346,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: QuantityTakeoffFeatureStateServiceInterface, useExisting: QuantityTakeoffFeatureStateService },
     { provide: ConnectViewerFeatureStateServiceInterface, useExisting: ConnectViewerFeatureStateService },
     { provide: LivecountMepGridViewsFeatureStateServiceInterface, useExisting: MepGridViewsFeatureStateService },
-    {
-      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
-    },
     {
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,

@@ -47,7 +47,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
-    private By _bySetScaleButtonDisabled = By.CssSelector("[class=\"ticons-scale btn-disabled\"]");
+    private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
     private By _byStatusCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");

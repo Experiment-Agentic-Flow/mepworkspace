@@ -1,13 +1,15 @@
 import { Inject, Injectable } from '@angular/core';
-import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens'
+import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import DataSource from 'devextreme/data/data_source';
 import { tap, take } from 'rxjs/operators';
-import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { loadTakeoffManager, takeoffManagerLoadedSuccess } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
+import {
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+} from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -30,9 +32,18 @@ export class QuantityTakeoffService {
   ) {}
 
   getDataSourceConfiguration(requestOptions: RequestOptions) {
+    const dataSource = new DataSource({
+      store: this.createStoreWithConfigurations(requestOptions),
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+      reshapeOnPush: true,
+    });
+    return dataSource;
+  }
+
+  private createStoreWithConfigurations(requestOptions: RequestOptions) {
     if (!requestOptions.filterOptions.estimateId)
       throw new Error('Invalid options provided: estimate id was not provided!');
-      
+
     let errorHandler: (error) => void;
     const options: Options = {
       key: 'id',
@@ -50,14 +61,7 @@ export class QuantityTakeoffService {
       parentId: requestOptions.filterOptions.parentId,
     };
 
-    const store = createStore(options);
-    const dataSource = new DataSource({
-      store: store, 
-      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
-      reshapeOnPush: true,
-    });
-
-    return dataSource;
+    return createStore(options);
   }
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<QuantityTakeoffItem> {
@@ -82,7 +86,7 @@ export class QuantityTakeoffService {
     });
   }
 
-  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions){
+  private onBeforeSend(method: any, options: any, requestOptions: RequestOptions) {
     this.store.dispatch(loadTakeoffManager());
     options.headers = this.getHeaders();
     return this.stateService.accessToken$

@@ -14,13 +14,13 @@ import {
   QuantityValue,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { QuantityNames } from '../../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
-import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping'
+import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -30,7 +30,7 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   private unsubscribe$ = new Subject<void>();
-  model3DProperties: string[];
+  jobModelProperties: string[];
   columnsToShow: string[];
 
   validEditOperations = [
@@ -71,9 +71,15 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.stateService.model3DProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
-      this.model3DProperties = properties;
-    });
+    this.stateService.columnOptions$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((columnOptions) => columnOptions != undefined)
+      )
+      .subscribe((columnOptions) => {
+        this.jobModelProperties = columnOptions.jobModelProperties;
+        this.columnsToShow = columnOptions.defaultVisibleColumns;
+      });
 
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
@@ -207,44 +213,8 @@ export class TakeoffItemGridConfig {
     }
   }
 
-  getColumnsByRowsItemType(gridItems: any[]) {
-    let uniqueItemTypes = this.getUniqueItemTypes(gridItems);
-    this.columnsToShow = this.loadColumnsByRowsItemType(uniqueItemTypes);
-    return this.columnsToShow;
-  }
-
-  private getUniqueItemTypes(gridItems: any[]) {
-    let uniqueItemTypes = [];
-    if (gridItems) {
-      uniqueItemTypes = [...new Set(gridItems?.map((row) => row.itemType))];
-    }
-    return uniqueItemTypes;
-  }
-
-  private loadColumnsByRowsItemType(uniqueItemTypes: string[]) {
-    if (uniqueItemTypes) {
-      let tempCol = [];
-      uniqueItemTypes.forEach((itemType) => {
-        let columnNames = this.itemTypesQuantitiesMapping[itemType];
-        tempCol.push(...columnNames);
-      });
-      let result = this.removeDuplicateColumns(tempCol);
-      return result;
-    }
-  }
-
-  private removeDuplicateColumns(tempCol: any[]) {
-    let result = [];
-    Object.values(QuantityNames).forEach((col) => {
-      if (tempCol.includes(col) && !result.includes(col)) {
-        result.push(col);
-      }
-    });
-    return result;
-  }
-
   getAllApplicableColumns() {
-    let model3DProperties = this.model3DProperties ?? [];
+    let model3DProperties = this.jobModelProperties ?? [];
     //All Applicable Columns based on Item type other than Row selector
     return [
       ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector),

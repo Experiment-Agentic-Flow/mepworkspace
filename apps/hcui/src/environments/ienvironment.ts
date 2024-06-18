@@ -68,7 +68,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
-  symbolPoints: boolean;
   layerTemplates: boolean;
   autoCountTool: boolean;
   automateTakeoffTool: boolean;

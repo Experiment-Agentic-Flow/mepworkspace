@@ -1,11 +1,10 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -30,6 +29,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     private DrawingsHelper _drawingsHelper;
     private string[] _expectedDrawingsNames;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -44,6 +44,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
      DrawingsHelper drawingsHelper,
      DrawingRenameHelper drawingRenameHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
      WaitHelper waitHelper
      )
@@ -55,6 +56,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _drawingsHelper = drawingsHelper;
       _drawingRenameHelper = drawingRenameHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
       _drawingsRenamedAll = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
       _manualRenamedDrawing = _drawingsRenamedAll[0];
@@ -134,7 +136,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     [When(@"the estimator renames the active drawing on canvas")]
     public void WhenTheEstimatorRenamesTheActiveDrawingOnCanvas()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _drawingRenameHelper.ManualRenameActiveDrawingCanvas(_manualRenamedDrawing.renamedDrawing);
     }
   }

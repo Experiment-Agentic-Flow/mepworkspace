@@ -20,7 +20,6 @@ import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { WbsFilter } from '../models/wbsFilter';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('WbsEffects', () => {
@@ -1208,7 +1207,7 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS is true ', () => {
+    it('should display "Work Breakdown" tree if it already exists and featureEstimateLevelWBS is true ', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{
@@ -1221,7 +1220,7 @@ describe('WbsEffects', () => {
       const wbsServiceStub = TestBed.inject(WbsService);
       const referenceTree = { treeId: '1', treeName: 'testTree1' };
       const workBreakdownTree = { treeId: '2', treeName: 'Work Breakdown' };
-      const referenceTreeIdNameList = [referenceTree, workBreakdownTree];
+      const referenceTreeIdNameList = [referenceTree, workBreakdownTree,];
       const treeResponse: WbsTreeResponse =
         <WbsTreeResponse>{
           id: '1',
@@ -1235,7 +1234,43 @@ describe('WbsEffects', () => {
 
       const treeListResponse: WbsTreeResponse[] = [treeResponse, workBreakdownTreeResponse];
 
-      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(workBreakdownTreeResponse));
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(workBreakdownTreeResponse),);
+
+      actions$ = hot('a', {
+        a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: referenceTreeIdNameList }),
+      });
+
+      const effects = TestBed.inject(WbsEffects);
+
+      expect(effects.setOrCreateCustomerTrees$).toBeObservable(
+        hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not display the "Work Breakdown" tree if it did not exist and featureEstimateLevelWBS is true ', () => {
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{
+          tenant: 'test_customerId',
+        })
+      );
+      spyOnProperty(wbsStateService, 'featureNewCompanyWBSPage$').and.returnValue(of(true));
+      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+
+      const wbsServiceStub = TestBed.inject(WbsService);
+      const referenceTree = { treeId: '1', treeName: 'testTree1' };
+      const workBreakdownTree = { treeId: '2', treeName: 'Work Breakdown' };
+      const referenceTreeIdNameList = [referenceTree, workBreakdownTree,];
+      const treeResponse: WbsTreeResponse =
+        <WbsTreeResponse>{
+          id: '1',
+          name: 'testTree1'
+        };
+
+      const treeListResponse: WbsTreeResponse[] = [treeResponse];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'getCategory').and.returnValues(of(treeResponse), of(null));
 
       actions$ = hot('a', {
         a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: referenceTreeIdNameList }),

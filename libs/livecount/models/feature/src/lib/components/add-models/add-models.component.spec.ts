@@ -134,15 +134,45 @@ describe('AddModelsComponent', () => {
 
   it('should continue to Add properties popup on click of continue button in Add Model Popup', () => {
     createComponent();
-    component.continueToAddProperties(['other','beam','column']);
+    component.continueToAddProperties(['other', 'beam', 'column']);
     component.isSelectItemTypesModalVisible = true;
     component.isSelectPropertiesModalVisible = false;
     component.toggleSelectItemTypesModal();
     expect(component.isSelectItemTypesModalVisible).toBeFalse();
     component.toggleSelectPropertiesModal();
     expect(component.isSelectPropertiesModalVisible).toBeTrue();
-    component.selectedItemTypes = ['other','beam','column'];
-  })
+    component.selectedItemTypes = ['other', 'beam', 'column'];
+  });
 
-  
+  it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
+    createComponent();
+    component.selectToiBuilderPropertiesModalVisible = false;
+    component.continueToMapQuantities(['Class,Tekla Common', 'Weight,Tekla Quantity']);
+    expect(component.mapQuantitiesModalVisible).toBeTrue();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should exit on clicking cancel button on map quantities modal', () => {
+    createComponent();
+    component.mapQuantitiesModalVisible = true;
+    component.toggleMapQuantitiesModal();
+    expect(component.mapQuantitiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
+    createComponent();
+    component.mapQuantitiesModalVisible = false;
+    component.continueToAddToiBuilderProperties();
+    expect(component.selectToiBuilderPropertiesModalVisible).toBeTrue();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should exit on clicking cancel button on TOI builder properties modal', () => {
+    createComponent();
+    component.selectToiBuilderPropertiesModalVisible = true;
+    component.toggleSelectToiBuilderPropertiesModal();
+    expect(component.selectToiBuilderPropertiesModalVisible).toBeFalse();
+    expect(component.close.emit).toHaveBeenCalled();
+  });
 });

@@ -13,7 +13,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
-    model3DProperties$: EMPTY,
+    columnOptions$: EMPTY,
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {

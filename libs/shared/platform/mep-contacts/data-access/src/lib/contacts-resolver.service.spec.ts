@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { ContactsResolverService } from './contacts-resolver.service';
 import { ContactsFacade } from './+state/contacts.facade';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Subject, BehaviorSubject, of } from 'rxjs';
 import * as ContactsActions from './+state/contacts.actions';
+import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 
 describe('ContactsResolverService', () => {
-  let actions$: Subject<any>;
+  let actions$: Subject<Action>;
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -38,9 +39,9 @@ describe('ContactsResolverService', () => {
     const contactsResolverService: ContactsResolverService = TestBed.inject(ContactsResolverService);
     const contactsFacadeStub = TestBed.inject(ContactsFacade);
     contactsFacadeStub.loadedContactsStatus$ = of(false);
-    const contactsFacadeSpy = spyOn(contactsFacadeStub, 'loadContacts').and.callFake(() => {});
+    const contactsFacadeSpy = jest.spyOn(contactsFacadeStub, 'loadContacts').mockImplementation(() => {});
 
-    contactsResolverService.resolve(<any>{}, <any>{});
+    contactsResolverService.resolve(<ActivatedRouteSnapshot>{}, <RouterStateSnapshot>{});
 
     expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
   });
@@ -49,7 +50,7 @@ describe('ContactsResolverService', () => {
     const contactsResolverService: ContactsResolverService = TestBed.inject(ContactsResolverService);
     const contactsFacadeStub = TestBed.inject(ContactsFacade);
     let hasLoaded = false;
-    contactsResolverService.resolve(<any>{}, <any>{}).subscribe(() => (hasLoaded = true));
+    contactsResolverService.resolve(<ActivatedRouteSnapshot>{}, <RouterStateSnapshot>{}).subscribe(() => (hasLoaded = true));
 
     actions$.next(ContactsActions.loadContactsSuccess({ payload: [] }));
     (contactsFacadeStub.loadedContactsStatus$ as BehaviorSubject<boolean>).next(true);
@@ -60,7 +61,7 @@ describe('ContactsResolverService', () => {
   it('should provide error on load contacts failure', () => {
     const contactsResolverService: ContactsResolverService = TestBed.inject(ContactsResolverService);
     let hasError = false;
-    contactsResolverService.resolve(<any>{}, <any>{}).subscribe(
+    contactsResolverService.resolve(<ActivatedRouteSnapshot>{}, <RouterStateSnapshot>{}).subscribe(
       () => {},
       () => (hasError = true)
     );

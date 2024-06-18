@@ -365,18 +365,38 @@ describe(ModelsEffects.name, () => {
       );
     });
   });
-  describe('modelsLoaded$', () => {
-    it('should dispatch loadModelsProperties on add3DModelTakeoffItemsSuccess', () => {
-      actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
+  describe('modelsListUpdated$', () => {
+    it('should dispatch loadColumnOptions on modelsLoaded', () => {
+      const models: Model3D[] = [
+        {
+          id: 'id1',
+          name: '3DModel1',
+          thumbnailPath: 'model.png',
+          status: '2',
+          createdDate: '29/05/24',
+          estimateId: 'estimateId',
+          projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
+        },
+      ];
+      actions = hot('-a-|', { a: ModelsActions.modelsLoaded({ models }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelProperties({ modelId: 'connectFileId' }),
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
-    it('should dispatch loadModelsProperties on deleteModelSuccess', () => {
+    it('should dispatch loadColumnOptions on add3DModelTakeoffItemsSuccess', () => {
+      actions = hot('-a-|', { a: ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
+      });
+      expect(effects.modelsListUpdated$).toBeObservable(expected);
+    });
+    it('should dispatch loadColumnOptions on deleteModelSuccess', () => {
       actions = hot('-a-|', { a: ModelsActions.deleteModelSuccess({ modelId: 'modelId' }) });
       const expected = hot('-a-|', {
-        a: ModelsActions.loadModelProperties({ modelId: 'connectFileId' }),
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
       });
       expect(effects.modelsListUpdated$).toBeObservable(expected);
     });
@@ -413,6 +433,25 @@ describe(ModelsEffects.name, () => {
         a: ModelsActions.modelPropertiesLoaded({ properties: ['prop1,pset'] }),
       });
       expect(effects.loadModelProperties$).toBeObservable(expected);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadColumnOptions$', () => {
+    it('should dispatch columnOptionsLoaded', () => {
+      const serviceStub = TestBed.inject(ModelsService);
+      const columnOptions = {
+        jobModelProperties: ['prop1,pset'],
+        defaultVisibleColumns: ['prop1,pset'],
+      };
+      const serviceSpy = spyOn(serviceStub, 'loadColumnOptions').and.returnValue(of(columnOptions));
+      actions = hot('-a-|', {
+        a: ModelsActions.loadColumnOptions({ estimateId: 'estimateId' }),
+      });
+      const expected = hot('-a-|', {
+        a: ModelsActions.columnOptionsLoaded({ columnOptions }),
+      });
+      expect(effects.loadColumnOptions$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });

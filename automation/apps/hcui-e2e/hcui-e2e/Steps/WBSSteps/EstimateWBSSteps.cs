@@ -1,0 +1,116 @@
+using hcui_e2e.Helpers.AssertHelper;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Takeoff.EstimateItems;
+using hcui_e2e.Helpers.Takeoff.WBS;
+using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.NavigationMenu;
+using hcui_e2e.Pages.WBS;
+using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
+using MEP.automation.project.Helper;
+using Newtonsoft.Json;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using TechTalk.SpecFlow;
+using Xunit;
+
+namespace hcui_e2e.Steps.WBSSteps
+{
+  [Binding]
+  public class EstimateWBSSteps
+  {
+    private CommonHelper _commonHelper;
+    private EstimateWBSHelper _estimateWbsHelper;
+    private WBSPage _wbsPage;
+    private AuditTrailPage _auditTrailPage;
+    private EstimateItemsHelper _estimateItemsHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private ContentSearchPage _contentSearchPage;
+    private ProjectHelper _projectHelper;
+    private AssertHelper _assertHelper;
+    private WaitHelper _waitHelper;
+    private ScenarioContext _scenarioContext;
+    private string _scenarioRegionIndustry;
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+    private EstimateLineItemData _estimateItemWithCompanyWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[1];
+    string takeoffItemWithWbsTag;
+    public EstimateWBSSteps(CommonHelper commonHelper, EstimateWBSHelper estimateWbsHelper, WBSPage wbsPage, AuditTrailPage auditTrailPage, EstimateItemsHelper estimateItemsHelper, ScenarioContext scenarioContext, NavigationMenuPage navigationMenuPage, ContentSearchPage contentSearchPage, ProjectHelper projectHelper, AssertHelper assertHelper, WaitHelper waitHelper)
+    {
+      _commonHelper = commonHelper;
+      _estimateWbsHelper = estimateWbsHelper;
+      _wbsPage = wbsPage;
+      _auditTrailPage = auditTrailPage;
+      _estimateItemsHelper = estimateItemsHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _contentSearchPage = contentSearchPage;
+      _projectHelper = projectHelper;
+      _assertHelper = assertHelper;
+      _waitHelper = waitHelper;
+      _scenarioContext = scenarioContext;
+      _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+      _countBasedCustomItem.Area = _commonHelper.GenerateRandomValue();
+      takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
+    }
+    [When(@"the estimator navigates to estimate level wbs")]
+    public void WhenTheEstimatorNavigatesToEstimateLevelWbs()
+    {
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+    }
+    [When(@"the estimator adds new estimate level wbs tag")]
+    public void WhenTheEstimatorAddsNewEstimateLevelWbsTag()
+    {
+      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.Area);
+    }
+    [Then(@"estimate level wbs tag should be added in the grid")]
+    public void ThenEstimateLevelWbsTagShouldBeAddedInTheGrid()
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
+      Assert.True(value);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
+      _projectHelper.DeleteAllProjects();
+    }
+    [Given(@"the estimator navigates to estimate level wbs and adds new tag")]
+    public void GivenTheEstimatorNavigatesToEstimateLevelWbsAndAddsNewTag()
+    {
+      WhenTheEstimatorNavigatesToEstimateLevelWbs();
+      WhenTheEstimatorAddsNewEstimateLevelWbsTag();
+    }
+    [When(@"the estimator deletes estimate level wbs tag")]
+    public void WhenTheEstimatorDeletesEstimateLevelWbsTag()
+    {
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
+    }
+
+    [Then(@"estimate level wbs tag should be deleted from the grid")]
+    public void ThenEstimateLevelWbsTagShouldBeDeletedFromTheGrid()
+    {
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
+      Assert.False(value);
+      _projectHelper.DeleteAllProjects();
+    }
+    [When(@"the estimator takeoff an item with estimate level wbs")]
+    public void WhenTheEstimatorTakeoffAnItemWithEstimateLevelWbs()
+    {
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      _estimateWbsHelper.AddWBSTag(takeoffItemWithWbsTag);
+      _navigationMenuPage.ClickTakeoffLink();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, true, takeoffItemWithWbsTag);
+    }
+    [Then(@"estimate item displayed with right estimate level wbs in audit trail")]
+    public void ThenEstimateItemDisplayedWithRightEstimateLevelWbsInAuditTrail()
+    {
+      _contentSearchPage.ClickAuditTrailLink();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _waitHelper.PowerNap("large");
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0, true, takeoffItemWithWbsTag);
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      _wbsPage.ClickCategory();
+      _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
+      _projectHelper.DeleteAllProjects();
+    }
+  }
+}

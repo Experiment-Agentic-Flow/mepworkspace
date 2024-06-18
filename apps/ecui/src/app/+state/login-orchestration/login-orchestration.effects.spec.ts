@@ -105,6 +105,22 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
+  describe('getAcceptanceTermsStatus$', () => {
+    it('should dispatch getAcceptanceTermsStatus on loadLicenseSuccess action', () => {
+      const customer = { accountId: '1234', licenseType: LicenseType.EmsNamed, sku: 'sku' } as any;
+      const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+      spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+
+      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+      actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
+
+      expect(subject.getAcceptanceTermsStatus$).toBeObservable(
+        hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku', true) })
+      );
+    });
+  });
+
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
     const customer: Customer = {
       id: '123',
@@ -153,16 +169,11 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
   });
 
-  it(`should dispatch sendGainsightInfo and "${OrchestrationActions.doWorkBehindFeatureFlag()}" on loadLicenseSuccess action`, () => {
+  it('should dispatch sendGainsightInfo on loadLicenseSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: LicenseActions.loadLicenseSuccess({} as any) });
 
-    expect(subject.dispatchGainSight$).toBeObservable(
-      hot('(ab)', {
-        a: OrchestrationActions.sendGainsightInfo(),
-        b: OrchestrationActions.doWorkBehindFeatureFlag(),
-      })
-    );
+    expect(subject.dispatchGainSight$).toBeObservable(hot('a', { a: OrchestrationActions.sendGainsightInfo() }));
   });
 
   it('should dispatch LicenseActions.loadLicense on CustomerSelected action with getByTag payload set to true', () => {

@@ -23,6 +23,10 @@ import { ExportOverlayPopupComponent } from './components/export-overlay-popup/e
 import { OverlaySettingsComponent } from './components/overlay-settings/overlay-settings.component';
 import { SaveOverlayModalComponent } from './components/save-overlay-modal/save-overlay-modal.component';
 import { SavedOverlaysComponent } from './components/saved-overlays/saved-overlays.component';
+import { DrawingCompareSidePanelComponent } from './components/compare-drawing-side-panel/compare-drawing-side-panel.component';
+import { CompareDrawingsListComponent } from './components/compare-drawings-list/compare-drawings-list.component';
+import { CompareDrawingsToolbarComponent } from './components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 
 @NgModule({
   imports: [
@@ -53,18 +57,25 @@ import { SavedOverlaysComponent } from './components/saved-overlays/saved-overla
     SharedUserInterfaceToggleButtonModule,
     SharedUserInterfaceDirectivesModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedPlatformProjectFilesFeatureModule,
   ],
   declarations: [
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
+    DrawingCompareSidePanelComponent,
+    CompareDrawingsListComponent,
+    CompareDrawingsToolbarComponent,
   ],
-  exports: [ 
+  exports: [
     ExportOverlayPopupComponent,
     OverlaySettingsComponent,
     SavedOverlaysComponent,
     SaveOverlayModalComponent,
+    DrawingCompareSidePanelComponent,
+    CompareDrawingsListComponent,
+    CompareDrawingsToolbarComponent,
   ],
   providers: [
     {

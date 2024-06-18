@@ -12,10 +12,18 @@
     "nameRequired": "Le nom est requis",
     "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
     "cancel": "Annuler",
-    "save": "Enregistrer",
-    "unmanagedDrawings": "Dessins non gérés",
-    "allDrawings": "Tous les dessins",
-    "search": "Rechercher"
+    "save": "Enregistrer"
+  },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Accédez au dessin et à la zone dans laquelle vous souhaitez placer le deuxième nœud. Lorsque vous êtes prêt, appuyez sur le bouton Suivant puis placez le deuxième nœud.",
+      "nextButton": "Suivant",
+      "cancelButton": "Annuler"
+    },
+    "firstStepInstructions": {
+      "content": "Placez le premier nœud sur le dessin.",
+      "cancelButton": "Annuler"
+    }    
   },
   "projectsWithoutConnect": {
     "title": "Ajouter une image",

@@ -21,6 +21,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -270,11 +271,13 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
+    private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly toastService: MepToastService,
     private readonly translocoService: TranslocoService
   ) {}
 
   ngrxOnInitEffects(): Action {
+    this.clearNextTakeoffOnTakeoffQtyChanged();
     this.drawResultsToReviewOnDrawing();
     this.updateDrawingHasAnnotationsOnAnnotationsSaved();
     this.updateDrawingHasAnnotationsOnAnnotationsDeleted();
@@ -282,6 +285,19 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     return SharedGraphicalTakeoffActions.initSharedGraphicalTakeoff();
   }
 
+  private clearNextTakeoffOnTakeoffQtyChanged() {
+    this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(({ takeoffIds }) => {
+        const nextTakeoffId = this.sharedGraphicalTakeoffFacade.nextTakeoff?.takeoffId;
+        // only clear next takeoff if it is the one being saved because
+        // other takeoffs may be modified during linking with estimating
+        if (takeoffIds.includes(nextTakeoffId)) {
+          this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
+        }
+      });
+  }
+  
   private drawResultsToReviewOnDrawing() {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))

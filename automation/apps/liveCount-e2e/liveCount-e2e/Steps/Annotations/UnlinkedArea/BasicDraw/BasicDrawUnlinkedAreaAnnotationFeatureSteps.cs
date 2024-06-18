@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.AreaAnnotationData;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -50,6 +49,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
 
@@ -63,6 +63,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      ScenarioContext scenarioContext
      )
@@ -77,6 +78,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _isMetric = scenarioContext.IsMetric();
     }
@@ -101,7 +103,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     [When(@"the estimator draws an unlinked area annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawDefaultUnlinkedArea(); ;
     }
 

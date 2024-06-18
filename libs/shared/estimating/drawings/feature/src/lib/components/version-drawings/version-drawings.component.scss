@@ -2,10 +2,24 @@
 
 #versionDrawingsContainer {
   height: 100%;
+  display: flex;
+  flex-direction: column;
+  ::ng-deep.dx-sort {
+    float: right;
+  }
+  ::ng-deep .dx-datagrid-headers {
+    height: 40px;
+  }
+  ::ng-deep .dx-column-indicators {
+    float: right;
+  }
+  ::ng-deep .dx-datagrid-text-content {
+    float: left;
+  }
 
   #selectInstructions {
     font-size: $font-size-14;
-    margin: 18px 0px;
+    margin-bottom: 18px;
   }
 
   .version-drawings-modal-buttons {
@@ -19,5 +33,22 @@
   #selected-drawings-counter {
     font-size: $font-size-12;
     margin-right: 10px;
+  }
+}
+
+#version-drawings-list-container{
+  height: calc(100% - 85px);
+}
+
+::ng-deep #version-drawings-grid {
+  & .dx-toolbar-before{
+    width: 100%;
+  }
+  & .dx-toolbar-after {
+    width: 100%;
+    padding-left: 0px;
+  }
+  & .dx-datagrid-search-panel {
+    margin-left: 0px;
   }
 }

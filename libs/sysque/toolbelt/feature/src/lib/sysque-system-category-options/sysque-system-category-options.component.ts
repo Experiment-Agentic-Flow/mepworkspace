@@ -28,35 +28,33 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     buttonLabel: '',
   };
   public componentTitle = '';
-  systemName = '';
-  systemOrCategoryName = '';
-  oldSystemName = '';
-  isCreateButtonDisabled = true;
-  alertMessage: string;
-  alertType: string;
-  alertName: string;
-  alertHeightSystem = 330;
-  alertHeightCategory = 283;
-  nonAlertHeightSystem = 277;
-  nonAlertHeightCategory = 223;
-  contentHeight: number;
-  showOrNotShow = false;
-  showClose = false;
-  selectedCategory: string;
-  result: Observable<SystemOptionsReturnCodes>;
-  systemState: SysqueElectricalState;
-  categoryIndex = -1;
-  disabled = false;
-  shown = false;
-  displayExpr = '';
-  categories = SystemCategories.getSystemCategories();
-  windowType = '';
-  textboxPlaceHolder = '';
-  newCategoryName = '';
-  selectedSystemName = '';
-  oldcategoryName = '';
-  cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
-  private readonly closed$ = new Subject<void>();
+  public systemName = '';
+  public systemOrCategoryName = '';
+  public oldSystemName = '';
+  public isCreateButtonDisabled = true;
+  public alertMessage: string;
+  public alertType: string;
+  public alertName: string;
+  public alertHeightSystem = 330;
+  public alertHeightCategory = 283;
+  public nonAlertHeightSystem = 277;
+  public nonAlertHeightCategory = 223;
+  public contentHeight: number;
+  public showOrNotShow = false;
+  public showClose = false;
+  public selectedCategory: string;
+  public result: Observable<SystemOptionsReturnCodes>;
+  public systemState: SysqueElectricalState;
+  public categoryIndex = -1;
+  public disabled = false;
+  public shown = false;
+  public displayExpr = '';
+  public categories = SystemCategories.getSystemCategories();
+  public windowType = '';
+  public textboxPlaceHolder = '';
+
+    private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
+    private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
@@ -102,6 +100,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
 
   public validateApply(): void {
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();
+    console.log(new Date(), '     ', this.systemState);
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
     if (
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
@@ -291,13 +290,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     switch (this.data.buttonLabel) {
       case GlobalConstants.CreateButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
-          GlobalConstants.OnCreateSystemDialogClick,
+          GlobalConstants.CreateSystemRequestName,
           this.systemOrCategoryName,
           this.selectedCategory
         );
       case GlobalConstants.ApplyButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
-          GlobalConstants.OnRenameSystemDialogClick,
+          GlobalConstants.RenameSystemRequestName,
           this.systemOrCategoryName,
           this.selectedCategory,
           this.oldSystemName

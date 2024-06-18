@@ -36,4 +36,19 @@ describe('SaveOverlayModalComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set input to empty object', () => {
+    jest.spyOn(component.data, 'primaryCallback');
+    jest.spyOn(component.data, 'secondaryCallback');
+    jest.spyOn(component.data, 'submitButtonIsEnabled');
+
+    component.data.primaryCallback();
+    component.data.secondaryCallback();
+    component.data.submitButtonIsEnabled();
+
+
+    expect(component.data.primaryCallback).toHaveBeenCalled()
+    expect(component.data.secondaryCallback).toHaveBeenCalled()
+    expect(component.data.submitButtonIsEnabled).toHaveBeenCalled()
+  });
 });

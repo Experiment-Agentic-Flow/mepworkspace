@@ -220,7 +220,7 @@ describe('NewStyleComponent', () => {
   };
 
   const symbolPointsFacadeStub = {
-    selectedSymbolPoints$: of([...SYMBOL_POINTS_MOCK]),
+    allSelectedSymbolPoints$: of([...SYMBOL_POINTS_MOCK]),
   };
 
   const stateService = MockService(StateService, {

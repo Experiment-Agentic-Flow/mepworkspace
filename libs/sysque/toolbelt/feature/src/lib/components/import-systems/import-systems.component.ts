@@ -17,12 +17,12 @@ import { Subject, takeUntil } from 'rxjs';
   templateUrl: './import-systems.component.html',
   styleUrls: ['./import-systems.component.scss'],
 })
-export class ImportSystemsComponent implements OnInit, OnDestroy {
-  @Input() componentTitle: string;
+export class ImportSystemsComponent implements OnInit {
   @Output() close = new EventEmitter();
 
   //#region Public members
-
+  
+  public componentTitle = GlobalConstants.ImportSystemTitle;
   public alertMessage = GlobalConstants.CheckSystemName;
   public alertType = AlertType.WarningError;
   public alertName = GlobalConstants.ErrorSystems;

@@ -52,7 +52,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
@@ -66,7 +66,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
-      CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       WaitHelper waitHelper,
@@ -76,7 +76,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _waitHelper = waitHelper;
@@ -133,7 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
         xy85CanvasCoordinates.yCoord,
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
     }
 

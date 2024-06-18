@@ -1,18 +1,25 @@
 import {
-  SearchResult,
-  MatchSelection,
-  MatchExtended,
-  ResultsToDraw,
+  AIDetectionStatus,
+  AutocountContext,
   AutocountContextType,
+  MatchExtended,
+  MatchSelection,
+  PendingMissedSymbolsData,
+  ResultsToDraw,
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
-import { AutocountPartialState, AUTOCOUNT_FEATURE_KEY, initialState } from './autocount.reducer';
+import cloneDeep from 'lodash/cloneDeep';
+import { AUTOCOUNT_FEATURE_KEY, AutocountPartialState, initialState } from './autocount.reducer';
 import {
   areAllUncountedMatchesSelected,
   getActiveDrawingSearches,
   getActiveDrawingUrl,
+  getDoneAIDetections,
   getExtendedMatches,
-  getInReviewOnDrawing,
+  getActiveContextRequiresCanvas,
   getMatchSelections,
+  getPendingAIDetections,
+  getPendingMissedSymbolsData,
   getRemainingSelectionCount,
   getResultsToReviewOnDrawing,
   getSelectedSearch,
@@ -23,7 +30,6 @@ import {
   isCountedUpdated,
   isTranslationLoaded,
 } from './autocount.selectors';
-import cloneDeep from 'lodash/cloneDeep';
 
 describe('Autocount Selectors', () => {
   let state: AutocountPartialState;
@@ -623,21 +629,34 @@ describe('Autocount Selectors', () => {
     });
   });
 
-  describe('getInReviewOnDrawing', () => {
-    it('should return true if context is reviewing on drawing', () => {
-      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingOnDrawing };
+  describe('getActiveContextRequiresCanvas', () => {
+    [
+      AutocountContextType.DrawingPrimarySearch,
+      AutocountContextType.DrawingSecondarySearch,
+      AutocountContextType.ReviewingOnDrawing,
+      AutocountContextType.AddingMissedSymbols,
+    ].forEach((contextType) => {
+      it(`should return true if context is ${contextType}`, () => {
+        state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: contextType } as AutocountContext;
 
-      const result = getInReviewOnDrawing(state);
+        const result = getActiveContextRequiresCanvas(state);
 
-      expect(result).toEqual(true);
+        expect(result).toEqual(true);
+      });
     });
 
-    it('should return false if context is reviewing in grid', () => {
-      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.ReviewingInGrid };
+    [
+      AutocountContextType.None,
+      AutocountContextType.ListingResults,
+      AutocountContextType.NotifyingAutomatedFound,
+    ].forEach((contextType) => {
+      it(`should return false if context is ${contextType}`, () => {
+        state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: contextType } as AutocountContext;
 
-      const result = getInReviewOnDrawing(state);
+        const result = getActiveContextRequiresCanvas(state);
 
-      expect(result).toEqual(false);
+        expect(result).toEqual(false);
+      });
     });
   });
 
@@ -726,6 +745,7 @@ describe('Autocount Selectors', () => {
             selected: true,
           },
         ] as MatchExtended[],
+        addingMissedSymbols: false,
       } as ResultsToDraw);
     });
 
@@ -786,6 +806,149 @@ describe('Autocount Selectors', () => {
       const result = getResultsToReviewOnDrawing(state);
 
       expect(result).toEqual(undefined);
+    });
+
+    it('should return the results to review on drawing when adding missing symbols mode is active', () => {
+      const selectedSearch = {
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+          },
+        ],
+      } as SearchResult;
+      const selectedMatches = [
+        {
+          searchId: 'search-id',
+          className: 'match1',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match2',
+          selected: false,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match3',
+          selected: true,
+        },
+        {
+          searchId: 'search-id',
+          className: 'match4',
+          selected: true,
+        },
+      ] as MatchSelection[];
+
+      state[AUTOCOUNT_FEATURE_KEY].selectedMatches = selectedMatches;
+      state[AUTOCOUNT_FEATURE_KEY].activeDrawingSearches = [selectedSearch];
+      state[AUTOCOUNT_FEATURE_KEY].selectedSearchId = 'search-id';
+      state[AUTOCOUNT_FEATURE_KEY].activeContext = { type: AutocountContextType.AddingMissedSymbols, radius: 10 };
+
+      const result = getResultsToReviewOnDrawing(state);
+
+      expect(result).toEqual({
+        searchId: 'search-id',
+        matches: [
+          {
+            className: 'match1',
+            counted: false,
+            confidence: 0.8,
+            selected: true,
+          },
+          {
+            className: 'match2',
+            counted: false,
+            confidence: 0.5,
+            selected: false,
+          },
+          {
+            className: 'match3',
+            counted: true,
+            confidence: 0.9,
+            selected: true,
+          },
+          {
+            className: 'match4',
+            counted: false,
+            confidence: 0.7,
+            selected: true,
+          },
+        ] as MatchExtended[],
+        addingMissedSymbols: true,
+      } as ResultsToDraw);
+    });
+  });
+
+  describe('getPendingAIDetections', () => {
+    it('should return the pending AI detections list', () => {
+      const pendingAIDetection: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawing1.png',
+          categories: ['category1', 'category2'],
+        },
+      ];
+
+      state[AUTOCOUNT_FEATURE_KEY].pendingAIDetections = pendingAIDetection;
+
+      const result = getPendingAIDetections(state);
+
+      expect(result).toEqual(pendingAIDetection);
+    });
+  });
+
+  describe('getDoneAIDetections', () => {
+    it('should return the done AI detections list', () => {
+      const doneAIDetection: AIDetectionStatus[] = [
+        {
+          drawingUrl: 'drawing1.png',
+          categories: ['category1', 'category2'],
+        },
+      ];
+
+      state[AUTOCOUNT_FEATURE_KEY].doneAIDetections = doneAIDetection;
+
+      const result = getDoneAIDetections(state);
+
+      expect(result).toEqual(doneAIDetection);
+    });
+  });
+
+  describe('getPendingMissedSymbolsData ', () => {
+    it('should get pendingMissedSymbolsData from state', () => {
+      const pendingMissedSymbolsData = {
+        searchId: 'searchId',
+        searchName: 'searchName',
+        missedSymbols: [
+          { x: 1, y: 2 },
+          { x: 3, y: 4 },
+        ],
+        symbolWidth: 10,
+        symbolHeight: 20,
+      } as PendingMissedSymbolsData;
+
+      state[AUTOCOUNT_FEATURE_KEY].pendingMissedSymbolsData = pendingMissedSymbolsData;
+
+      const result = getPendingMissedSymbolsData(state);
+
+      expect(result).toEqual(pendingMissedSymbolsData);
     });
   });
 });

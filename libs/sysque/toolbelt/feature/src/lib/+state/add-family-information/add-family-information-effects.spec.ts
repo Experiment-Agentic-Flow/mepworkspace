@@ -7,7 +7,7 @@ import { FamilyInformationEffects } from "./add-family-information-effects";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveJunctionBoxFamilyInformationInXml, SaveJunctionBoxFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
@@ -16,9 +16,10 @@ describe('FamilyInformationEffects', () => {
     let effects: FamilyInformationEffects;
     const familyInformationService = <FamilyInformationService>{};
     familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
-    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(0));
-    familyInformationService.saveJunctionBoxFamilyInformationInXml = jest.fn(() => of('OK'));
+    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
     familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
+    familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
+    familyInformationService.openPdfFile = jest.fn(() => of(7));
     familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -63,7 +64,7 @@ describe('FamilyInformationEffects', () => {
     actions$ = of(SaveFamilyInformationInXml({ item: item }));
     const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
     effects.saveFamilyInformationInXml$.subscribe((res) => {
-      expect(res).toEqual(SaveFamilyInformationInXmlSuccess({ response: 0 }));
+      expect(res).toEqual(SaveFamilyInformationInXmlSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
@@ -78,27 +79,6 @@ describe('FamilyInformationEffects', () => {
             expect(spy).toHaveBeenCalledTimes(1);
         });
     });
-
-    it('should dispatch SaveJunctionBoxFamilyInformationInXmlSuccess action on successful SaveJunctionBoxFamilyInformationInXml action', () => {
-      const item = {} as IFamilyInformationItem;
-      actions$ = of(SaveJunctionBoxFamilyInformationInXml({ item: item }));
-      const spy = jest.spyOn(familyInformationService, 'saveJunctionBoxFamilyInformationInXml');
-      effects.saveJunctionBoxFamilyInformationInXml$.subscribe((res) => {
-          expect(res).toEqual(SaveJunctionBoxFamilyInformationInXmlSuccess({ response: 'OK' }));
-          expect(spy).toHaveBeenCalledTimes(1);
-      });
-  });
-
-  it('should not dispatch SaveJunctionBoxFamilyInformationInXmlSuccess action on failed SaveJunctionBoxFamilyInformationInXml action', () => {
-      const item = {} as IFamilyInformationItem;
-      actions$ = of(SaveJunctionBoxFamilyInformationInXml({ item: item }));
-      const spy = jest.spyOn(familyInformationService, 'saveJunctionBoxFamilyInformationInXml');
-      familyInformationService.saveJunctionBoxFamilyInformationInXml = jest.fn(() => of(null));
-      effects.saveJunctionBoxFamilyInformationInXml$.subscribe((res) => {
-          expect(res).toBeUndefined();
-          expect(spy).toHaveBeenCalledTimes(1);
-      });
-  });
 
   it('should dispatch ChangeFamilyInformationDialogDimensionsSuccess action on successful ChangeFamilyInformationDialogDimensions action', () => {
     actions$ = of(ChangeFamilyInformationDialogDimensions({ height: 10 }));
@@ -115,6 +95,24 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.changeDialogDimensions = jest.fn(() => of(null));
     effects.changeDialogDimensions$.subscribe((res) => {
       expect(res).toBeUndefined();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch GetPdfLocationPathSuccess action on successful GetPdfLocationPath action', () => {
+    actions$ = of(GetPdfLocationPath());
+    const spy = jest.spyOn(familyInformationService, 'getPdfLocationPath');
+    effects.getPdfLocationPath$.subscribe((res) => {
+      expect(res).toEqual(GetPdfLocationPathSuccess({ response: 'OK' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch OpenPdfFileSuccess action on successful OpenPdfFile action', () => {
+    actions$ = of(OpenPdfFile({ filePath: 'test'}));
+    const spy = jest.spyOn(familyInformationService, 'openPdfFile');
+    effects.openPdfFile$.subscribe((res) => {
+      expect(res).toEqual(OpenPdfFileSuccess({ response: 7}));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

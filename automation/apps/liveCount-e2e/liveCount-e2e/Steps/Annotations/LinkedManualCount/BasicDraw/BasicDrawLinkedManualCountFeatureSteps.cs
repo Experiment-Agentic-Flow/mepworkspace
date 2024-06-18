@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -49,7 +48,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
 
     private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -63,7 +61,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     public BasicDrawLinkedManualCountFeatureSteps
     (
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -74,7 +71,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     {
       _assertHelper = assertHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;

@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
-import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, EuroClass, GroupingArrangement,
-    InstallationMethod, ReducedNeutral, ViewCable} from './cable.models';
+import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
+    InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
 
 export const getCableOptions = createAction('[Get Cable Options]', props<{projectId: string, cableId: string}>());
 export const getCableOptionsSuccess = createAction('[Get Cable Options] Success', props<{projectId: string, cableId: string, cable: CableEntity}>());
@@ -14,6 +14,9 @@ export const updateCableOptionsFailure = createAction('[Update Cable Options] Fa
 export const applyCableChanges = createAction('[Apply Cable Changes]', props<{projectId: string, cableId: string, cable: ViewCable}>());
 export const applyCableChangesSuccess = createAction('[Apply Cable Changes] Success', props<{applyResponse: ApplyResponse}>());
 export const applyCableChangesFailure = createAction('[Apply Cable Changes] Failure', props<{error: any}>());
+export const emitCableTriggeredEvents = createAction('[Emit Cable Triggered Events]', props<{eventIds: string[]}>());
+export const emitCableTriggeredEventsSuccess = createAction('[Emit Cable Triggered Events] Success');
+export const emitCableTriggeredEventsFailure = createAction('[Emit Cable Triggered Events] Failure');
 
 export const getCableEuroClassificationOptions = createAction('[Get Cable Euro Classification Options]', props<{euroClass: EuroClass}>());
 export const getCableEuroClassificationOptionsSuccess = createAction('[Get Cable Euro Classification Options] Success', props<{cableEuroClassificationOptions: CableEuroClassificationOptions}>());
@@ -77,3 +80,14 @@ export const setSpacing = createAction('[Set Spacing]', props<{spacing: number}>
 
 export const setApplyEnabled = createAction('[Enable Apply button]', props<{isApplyEnabled: boolean}>());
 export const setApplyingStatus = createAction('[Enable Applying]', props<{isApplying: boolean}>());
+
+export const updateConduitTrunkingMaterial = createAction('[Upd. Conduit Trunking Material]', props<{ctMat: ConduitTrunkingMaterial}>());
+export const initCpc = createAction('[Initialize Cpc]');
+export const setCpc = createAction('[Set Cpc]', props<{cpc: Cpc}>());
+export const setIntegralCpc = createAction('[Set Integral Cpc]', props<{integralCpc: GenericCpcConductor}>());
+export const setSeparateCpc = createAction('[Set Separate Cpc]', props<{separateCpc: SeparateCpcConductor}>());
+export const setArmouredCpc = createAction('[Set Armoured Cpc]', props<{armouredCpc: GenericCpcConductor}>());
+export const setSheathedCpc = createAction('[Set Sheathed Cpc]', props<{sheathedCpc: GenericCpcConductor}>());
+export const setEarthCpc = createAction('[Set Earth Cpc]', props<{earthCpc: GenericCpcConductor}>());
+export const setMetallicTrunkingCpc = createAction('[Set Metallic Trunking Cpc]', props<{metallicTrunkingCpc: GenericCpcConductor}>());
+export const setMetallicConduitCpc = createAction('[Set Metallic Conduit Cpc]', props<{metallicConduitCpc: GenericCpcConductor}>());

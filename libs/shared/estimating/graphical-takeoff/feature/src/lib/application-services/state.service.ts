@@ -13,7 +13,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract activeDrawingScale$: Observable<Scale>;
-  abstract activeDrawingSearches$: Observable<SearchResult[]>;
   abstract activeLayerId$: Observable<string>;
   abstract activeStyleId$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
@@ -33,7 +32,6 @@ export abstract class StateService {
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
-  abstract isCountedUpdated$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
@@ -41,7 +39,6 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
-  abstract selectedSearchId$: Observable<string>;
   abstract selectedSubJob$: Observable<SubJob>;
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
@@ -68,9 +65,7 @@ export abstract class StateService {
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
-  abstract setSelectedSearchId(searchId: string);
   abstract swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
-  abstract updateCounts(drawingUrl: string, counts: Count[]);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;

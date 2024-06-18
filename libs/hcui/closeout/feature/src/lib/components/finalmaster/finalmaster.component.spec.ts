@@ -14,6 +14,7 @@ import { Component, Input } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { using } from 'jasmine-test-cases';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { By } from '@angular/platform-browser';
 
 @Component({ template: '', selector: 'mep-finalmaterial' })
 class FinalmaterialMockComponent {
@@ -68,7 +69,9 @@ describe('FinalmasterComponent', () => {
   let fixture: ComponentFixture<FinalmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
   closeoutFacadeStub = <any>{
-    finalPricing$: of(dummyPayload),
+    get finalPricing$() {
+      return of(dummyPayload)
+    },
     updateMaterial: function () {},
     updateLabor: function () {},
     updateRentalEquipment: function () {},
@@ -122,7 +125,7 @@ describe('FinalmasterComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('closeoutFacade.finalPricing$.subscribe should set values', () => {
+  it('closeoutFacade.finalPricing$.subscribe should set values when value is not null', () => {
     // Values already set during component onInit
     expect(component.materialPricingModel).toEqual(dummyPayload.materialPricing);
     expect(component.laborPricingModel).toEqual(dummyPayload.laborPricing);
@@ -135,6 +138,26 @@ describe('FinalmasterComponent', () => {
     expect(component.subModelState).toEqual(dummyPayload.subContractorsPricing);
     expect(component.laborPricingState).toEqual(dummyPayload.laborPricing);
     expect(component.materialPricingState).toEqual(dummyPayload.materialPricing);
+  });
+
+  it('closeoutFacade.finalPricing$ not set values when is value is null', () => {
+    spyOnProperty(closeoutFacadeStub, 'finalPricing$').and.returnValue(of(null));
+
+    const fixture = TestBed.createComponent(FinalmasterComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.materialPricingModel).toEqual(undefined);
+    expect(component.laborPricingModel).toEqual(undefined);
+    expect(component.rentalEquipmentPricingModel).toEqual(undefined);
+    expect(component.generalExpensePricingModel).toEqual(undefined);
+    expect(component.subContractorsPricingModel).toEqual(undefined);
+
+    expect(component.geModelState).toEqual(undefined);
+    expect(component.reModelState).toEqual(undefined);
+    expect(component.subModelState).toEqual(undefined);
+    expect(component.laborPricingState).toEqual(undefined);
+    expect(component.materialPricingState).toEqual(undefined);
   });
 
   using
@@ -473,6 +496,48 @@ describe('FinalmasterComponent', () => {
         //args[1]["Is Change"] should correspond to 'aptrinsic.IsChange'
         expect(args[1]['Is Change']).toBe(true);
       });
+    });
+
+    it('should show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is true', () => {
+      component.isInitFinalPricing = true;
+      fixture.detectChanges();
+
+      const finalmaterialElement = fixture.debugElement.query(By.css('mep-finalmaterial'));
+      expect(finalmaterialElement).not.toBeNull();
+
+      const finalrentalequipmentElement = fixture.debugElement.query(By.css('mep-finalrentalequipment'));
+      expect(finalrentalequipmentElement).not.toBeNull();
+
+      const finallaborElement = fixture.debugElement.query(By.css('mep-finallabor'));
+      expect(finallaborElement).not.toBeNull();
+
+      const finalgeneralexpenseElement = fixture.debugElement.query(By.css('mep-finalgeneralexpense'));
+      expect(finalgeneralexpenseElement).not.toBeNull();
+
+      const finalsubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
+      expect(finalsubcontractorElement).not.toBeNull();
+    });
+
+
+    it('should not show mep-finalmaterial, mep-finallabor, mep-finalrentalequipment, mep-finalgeneralexpense, mep-finalsubcontractor when isInitFinalPricing is false', () => {
+      component.isInitFinalPricing = false;
+      fixture.detectChanges();
+
+      const finalMaterialElement = fixture.debugElement.query(By.css('mep-finalmaterial'));
+      expect(finalMaterialElement).toBeNull();
+
+      const finalRentalequipmentElement = fixture.debugElement.query(By.css('mep-finalrentalequipment'));
+      expect(finalRentalequipmentElement).toBeNull();
+
+      const finalLaborElement = fixture.debugElement.query(By.css('mep-finallabor'));
+      expect(finalLaborElement).toBeNull();
+
+      const finalGeneralexpenseElement = fixture.debugElement.query(By.css('mep-finalgeneralexpense'));
+      expect(finalGeneralexpenseElement).toBeNull();
+
+      const finalSubcontractorElement = fixture.debugElement.query(By.css('mep-finalsubcontractor'));
+      expect(finalSubcontractorElement).toBeNull();
+
     });
   });
 });

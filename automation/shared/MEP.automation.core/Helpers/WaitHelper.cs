@@ -60,12 +60,6 @@ namespace MEP.automation.core.Helpers
       _wait.Until(d => d.FindElement(locator).GetAttribute(attribute) != value);
     }
 
-    public void WaitUntilElementTextIsEqual(By locator, String text, double maxWaitMs = Times.MINUTE)
-    {
-      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
-      _wait.Until(d => d.FindElement(locator).Text == text);
-    }
-
     public IWebElement WaitUntilElementExists(By locator, double maxWaitMS = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMS);
@@ -158,8 +152,10 @@ namespace MEP.automation.core.Helpers
       return el.Displayed && el.Enabled;
     }
 
-    private IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition)
+    public IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition, double maxWaitMs = Times.MINUTE)
     {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
       return _wait.Until(driver =>
       {
         try

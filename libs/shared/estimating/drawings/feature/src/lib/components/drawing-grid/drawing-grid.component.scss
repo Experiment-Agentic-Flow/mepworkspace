@@ -1,5 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
+
+::ng-deep .version-drawings-modal {
+  .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 :host #drawings-container {
   height: calc(100vh - 52px);
   width: calc(100% - 1px); //needed to remove a scroolbar that appears when hovering over the edge of the table header
@@ -29,26 +38,30 @@
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded {
     border: none;
   }
-  ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded{
+  ::ng-deep tr.dx-row.dx-column-lines.dx-master-detail-row.row-expanded {
     border: none;
     & > td.dx-master-detail-cell {
       border-top: none;
     }
   }
 
-  ::ng-deep #newDrawingsListGrid .dx-datagrid-revert-tooltip.dx-overlay.dx-widget.dx-visibility-change-handler{
+  ::ng-deep #newDrawingsListGrid .dx-datagrid-revert-tooltip.dx-overlay.dx-widget.dx-visibility-change-handler {
     display: none;
   }
-  ::ng-deep #newDrawingsListGrid .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler{
+  ::ng-deep
+    #newDrawingsListGrid
+    .dx-invalid-message.dx-invalid-message-always.dx-datagrid-invalid-message.dx-overlay.dx-widget.dx-visibility-change-handler {
     display: none;
   }
   ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row.row-expanded td {
     border-top: none;
-    &:first-child  {
-      background: linear-gradient(90deg, $col_trimble_blue_light 50%,  $col_neutral_gray_light 50%);
+    &:first-child {
+      background: linear-gradient(90deg, $col_trimble_blue_light 50%, $col_neutral_gray_light 50%);
     }
   }
-  ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview, .dx-datagrid-headers + .dx-datagrid-rowsview, .dx-datagrid-rowsview.dx-datagrid-after-headers {
+  ::ng-deep .dx-datagrid-borders .dx-datagrid-rowsview,
+  .dx-datagrid-headers + .dx-datagrid-rowsview,
+  .dx-datagrid-rowsview.dx-datagrid-after-headers {
     border: none;
   }
   ::ng-deep .dx-datagrid .dx-column-lines.row-expanded > td {
@@ -58,41 +71,40 @@
       background: transparent !important;
       font-size: 12px;
     }
-    &[aria-colindex="4"] > div {
-     height:33px;
-     background-color: white !important;
-     font-size: 12px;
-     border: 1px $col_neutral_gray_0 solid;
-     display: flex;
-     align-items: center;
-     width:350px;
-    
+    &[aria-colindex='4'] > div {
+      height: 33px;
+      background-color: white !important;
+      font-size: 12px;
+      border: 1px $col_neutral_gray_0 solid;
+      display: flex;
+      align-items: center;
+      width: 350px;
     }
-    &[aria-colindex="5"] > div {
-      height:33px;
+    &[aria-colindex='5'] > div {
+      height: 33px;
       background-color: white !important;
       font-size: 12px;
       border: 1px $col_neutral_gray_0 solid;
       display: flex;
       align-items: center;
-      width:150px;
-     }
-     &[aria-colindex="7"] > div {
-      height:33px;
+      width: 150px;
+    }
+    &[aria-colindex='7'] > div {
+      height: 33px;
       background-color: white !important;
       font-size: 12px;
       border: 1px $col_neutral_gray_0 solid;
       display: flex;
       align-items: center;
-     }
-     &[aria-colindex="8"] > div {
-      height:33px;
+    }
+    &[aria-colindex='8'] > div {
+      height: 33px;
       background-color: white !important;
       font-size: 12px;
       border: 1px $col_neutral_gray_0 solid;
       display: flex;
       align-items: center;
-     }
+    }
   }
   ::ng-deep .dx-editor-cell .dx-texteditor,
   .dx-editor-cell .dx-texteditor .dx-texteditor-input {
@@ -261,10 +273,12 @@
   .ticons-scale {
     -webkit-mask-image: url('/assets/estimation/images/icon-scale.svg');
     mask-image: url('/assets/estimation/images/icon-scale.svg');
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
     min-height: 25px;
     min-width: 25px;
-    margin-right: 8px;
-    background-size: 23px;
     background-color: $col_trimble_gray;
     &.btn-disabled {
       background-color: $col_gray_2;
@@ -309,7 +323,26 @@
 }
 
 ::ng-deep .drawing-versions-link-dialog {
-  & .dx-popup-content {
-    padding: 0 20px;
+  & .dx-popup-content-scrollable {
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+}
+
+:host ::ng-deep #runAIForDrawingsMenuButton {
+  display: flex;
+  align-items: center;
+  border: 1px solid;
+  width: auto;
+  font-size: $font-size-14;
+
+  &:not(:disabled) {
+    color: #0063a3;
+  }
+
+  svg {
+    padding-right: $spacing-02;
   }
 }

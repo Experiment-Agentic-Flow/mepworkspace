@@ -1,5 +1,5 @@
 <!-- https://www.bootply.com/SiStiFFITU -->
-<div class="row">
+<div class="row" *ngIf="isInitFinalPricing">
   <div class="col-xl-6 col-lg-12">
     <div class="grey-border calc-section-holder">
       <mep-finalmaterial [materialPricingModel]="materialPricingModel" (materialChanged)="onMaterialChanged($event)" [currencySymbol$]="currencySymbol$">

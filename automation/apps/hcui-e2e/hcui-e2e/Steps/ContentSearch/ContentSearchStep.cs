@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
@@ -23,6 +24,7 @@ namespace hcui_e2e.Steps.ContentSearch
   [Binding]
   public sealed class ContenteSearchStep
   {
+    private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private NavigationMenuPage _navigationMenuPage;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
@@ -61,8 +63,10 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
     private Spinners _spinner;
+    private int[] xyCoordsToScrollRight = { 0, 0, 500, 0 };
+    private int[] xyCoordsToScrollLeft = { 500, 0, 0, 0 };
 
-    public ContenteSearchStep(AuditTrailPage auditTrailPage,
+    public ContenteSearchStep(AssertHelper assertHelper, AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, ContentSearchPage contentSearchPage,
       AssembliesHelper assembliesHelper,
       NavigationMenuPage navigationMenuPage,
@@ -72,6 +76,7 @@ namespace hcui_e2e.Steps.ContentSearch
       EstimateItemsHelper estimateItemsHelper,
       ScenarioContext scenarioContext, Spinners spinner)
     {
+      _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _contentSearchPage = contentSearchPage;
@@ -162,8 +167,9 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheCustomAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(naElecCusAssembliesContent);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, naElecCusAssembliesContent, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [Then(@"the Audit Trail Grid contains the length and count based assembly item")]
@@ -190,16 +196,18 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheLengthAndCountBasedCustomAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(Cus_naElecLnCAssemblies);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, Cus_naElecLnCAssemblies, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [Then(@"the Length and Count Custom Assembly is displayed in the audit trail")]
     public void ThenTheLengthAndCountCustomAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(Cus_naElecLnCAssembliesContent);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, Cus_naElecLnCAssembliesContent, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [Then(@"the Audit Trail Grid contains the length based assembly item")]
@@ -226,8 +234,9 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheLengthBasedCustomAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(Cus_naElecLengthAssembliesContent);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, Cus_naElecLengthAssembliesContent, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [Then(@"the Audit Trail Grid contains the length based Trade Service item")]
@@ -274,16 +283,18 @@ namespace hcui_e2e.Steps.ContentSearch
     public void ThenTheLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(Cus_naElecLnCAssemblies_);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, Cus_naElecLnCAssemblies_, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [Then(@"the LnC Assembly with Custom Length based item is displayed in the audit trail")]
     public void ThenTheLnCAssemblyWithCustomLengthBasedItemIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
-
-      AssertHelper(customLengthAndCountAssembly);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, customLengthAndCountAssembly, 0);
+      _auditTrailPage.ClickScrollBar(index);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollLeft);
     }
 
     [When(@"the estimator cancels length and count based assembly take off")]
@@ -722,10 +733,13 @@ namespace hcui_e2e.Steps.ContentSearch
       {
         Assert.Equal(contentIndustry.Size, _auditTrailPage.ReturnTextForSize(index));
       }
-
-      Assert.Equal(contentIndustry.WorkBreakdown, _auditTrailPage.ReturnTextForWorkBreakdown(index));
-
+      if (!string.IsNullOrEmpty(contentIndustry.Area))
+      {
+        Assert.Equal(contentIndustry.Area, _auditTrailPage.ReturnTextForArea(index));
+      }
       Assert.Equal(contentIndustry.Drawing, _auditTrailPage.ReturnTextForDrawing(index));
+      _auditTrailPage.ClickScrollBar(contentIndustry.Drawing == "No drawing" ? index : index + 1);
+      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoordsToScrollRight);
 
       if (contentIndustry.MeasureType == "Count Based")
       {

@@ -1,0 +1,48 @@
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { DxToolbarModule } from 'devextreme-angular';
+import { featureScopeFactory } from '../../transloco.scope';
+import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
+import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+
+@Component({
+  selector: 'mep-item-library-toolbar',
+  templateUrl: './item-library-toolbar.component.html',
+  styleUrl: './item-library-toolbar.component.scss',
+  standalone: true,
+  imports: [CommonModule, DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+})
+export class ItemLibraryToolbarComponent {
+  @Output() activeToolbarItemChange = new EventEmitter<ItemLibraryToolbarOptions>();
+
+  activeToolbarItem: ItemLibraryToolbarOptions;
+  showTrimbleLibrary = false;
+
+  constructor(private stateService: StateService) {
+    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
+      this.showTrimbleLibrary = featureTopazUserPricing;
+      this.activeToolbarItem = featureTopazUserPricing
+        ? ItemLibraryToolbarOptions.TrimbleLibrary
+        : ItemLibraryToolbarOptions.CustomLibrary;
+    });
+  }
+
+  onItemLibraryToolbarItemClick(toolbarItem: ItemLibraryToolbarOptions) {
+    this.activeToolbarItem = toolbarItem;
+    this.activeToolbarItemChange.emit(toolbarItem);
+  }
+
+  get toolbarOptions() {
+    return ItemLibraryToolbarOptions;
+  }
+}

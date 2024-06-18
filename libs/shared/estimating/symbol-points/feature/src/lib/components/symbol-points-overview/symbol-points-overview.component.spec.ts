@@ -21,7 +21,7 @@ describe('SymbolPointsOverviewComponent', () => {
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       allSymbolPoints$: EMPTY,
       selectedCompanySymbolPointIds$: EMPTY,
-      selectedCompanyDefaultSymbolPointIds$: EMPTY,
+      selectedDefaultSymbolPointIds$: EMPTY,
     });
 
     stateService = MockService(StateService, {
@@ -239,7 +239,7 @@ describe('SymbolPointsOverviewComponent', () => {
         { id: '3', name: 'test3', isDefault: true } as SymbolPoint,
       ];
 
-      symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$ = of(['3']);
+      symbolPointsFacade.selectedDefaultSymbolPointIds$ = of(['3']);
       symbolPointsFacade.allSymbolPoints$ = of(allSymbolPoints);
 
       createComponent();

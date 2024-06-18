@@ -1,88 +1,94 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .top-container {
-    display: flex;
-    gap: 22px;
-    align-items: center;
-    margin-bottom: 28px;
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-bottom: 28px;
 
-    .title {
-        color: $col_black;
-        font-family: $primary-font;
-        font-size: $font-size-14;
-        font-style: normal;
-        font-weight: $font-weight-semi-bold;
-        line-height: 20px;
-        padding-top: 8px;
-    }
+  .title {
+    color: $col_black;
+    font-family: $primary-font;
+    font-size: $font-size-14;
+    font-style: normal;
+    font-weight: $font-weight-semi-bold;
+    line-height: 20px;
+    padding-top: 8px;
+  }
 }
 
 .circuit-grid-body {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    padding-bottom: 40px;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  padding-bottom: 40px;
 }
 
 //style for odd rows
-::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd)>td,
-::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd)>tr>td {
-    background-color: $col_data_grid_row !important;
+::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd) > td,
+::ng-deep .dx-datagrid .dx-row.dx-data-row:nth-child(odd) > tr > td {
+  background-color: $col_data_grid_row !important;
 }
 
 //remove border from the header and data row
-::ng-deep.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row>td,
+::ng-deep.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers .dx-datagrid-table .dx-row > td,
 ::ng-deep.dx-datagrid.dx-gridbase-container div.dx-datagrid-headers,
 ::ng-deep .dx-datagrid-rowsview,
-.dx-datagrid-headers+.dx-datagrid-rowsview,
+.dx-datagrid-headers + .dx-datagrid-rowsview,
 .dx-datagrid-rowsview.dx-datagrid-after-headers {
-    border: none !important;
+  border: none !important;
 }
 
 // style for the header row
 ::ng-deep tr.dx-row.dx-header-row td div.dx-datagrid-text-content {
-    background-color: white !important;
-    color: rgba(0, 0, 0, 0.61) !important;
-    font-size: 14px !important;
-    font-family: $primary-font !important;
-    font-weight: 400 !important;
-    line-height: 20px !important;
-    word-wrap: break-word;
-    height: 40px !important;
-    align-content: center !important;
-    display: list-item !important;
-    text-align: center !important;
+  background-color: white !important;
+  color: rgba(0, 0, 0, 0.61) !important;
+  font-size: 14px !important;
+  font-family: $primary-font !important;
+  font-weight: 400 !important;
+  line-height: 20px !important;
+  word-wrap: break-word;
+  height: 40px !important;
+  align-content: center !important;
+  display: list-item !important;
+  text-align: center !important;
 }
 
 // style for the data row
 ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
-    text-align: center !important;
-    color: $col_black;
-    font-family: $primary-font;
-    font-size: $font-size-14;
-    font-style: normal;
-    font-weight: $font-size-14;
-    line-height: 20px;
-    height: 40px !important;
-
+  text-align: center !important;
+  color: $col_black;
+  font-family: $primary-font;
+  font-size: $font-size-14;
+  font-style: normal;
+  font-weight: $font-size-14;
+  line-height: 20px;
+  height: 40px !important;
 }
 
-::ng-deep .dx-placeholder{
-    text-align: center !important;
-    color: $col_black;
-    font-family: $primary-font;
-    font-size: $font-size-14;
-    font-style: normal;
-    font-weight: $font-size-14;
-    line-height: 20px;
-    align-content: center !important;
+::ng-deep .dx-placeholder {
+  text-align: center !important;
+  color: $col_black;
+  font-family: $primary-font;
+  font-size: $font-size-14;
+  font-style: normal;
+  font-weight: $font-size-14;
+  line-height: 20px;
+  align-content: center !important;
 }
 
-::ng-deep .dx-checkbox .dx-checkbox-icon{
-    width: 20px;
-    height: 20px; 
-    border-radius: 3px !important;
-    border-color:  rgba(0, 0, 0, 0.61) !important;
-    //background-color:  rgba(0, 0, 0, 0.02) !important;
+::ng-deep .dx-checkbox .dx-checkbox-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 3px !important;
+  border-color: rgba(0, 0, 0, 0.61) !important;
+  //background-color:  rgba(0, 0, 0, 0.02) !important;
+}
 
+::ng-deep .dx-datagrid-checkbox-size.dx-checkbox-checked .dx-checkbox-icon {
+  background: $col_sysque_blue_mid !important;
+}
+
+::ng-deep .dx-datagrid-checkbox-size.dx-checkbox-checked .dx-checkbox-icon {
+  color: $col_white !important;
 }

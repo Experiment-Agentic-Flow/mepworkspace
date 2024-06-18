@@ -135,8 +135,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[3] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
-
-      //_itemLibraryHelper.CreateMultipleItemLists(itemlibraryData[0].ItemListName, itemlibraryData[5].ItemListName, itemlibraryData[4], itemlibraryData[3], false, true);
     }
 
     [Given(@"the estimator creates a length based item and count based item")]
@@ -152,8 +150,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], false);
-
-      //_itemLibraryHelper.CreateMultipleItemLists(itemlibraryData[0].ItemListName, itemlibraryData[5].ItemListName, itemlibraryData[3], itemlibraryData[4], true, false);
     }
 
     [Given(@"the estimator creates multiple count based items")]
@@ -168,8 +164,7 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
 
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
-      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10]);
-      // _itemLibraryHelper.CreateMultipleItemLists(itemlibraryData[0].ItemListName, itemlibraryData[5].ItemListName, itemlibraryData[2], itemlibraryData[4]);
+      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10]); ;
     }
 
     [Given(@"the estimator creates multiple length based items")]
@@ -185,7 +180,6 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
       _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
       var item2 = new List<EstimateLineItemData>() { itemlibraryData[6] };
       _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
-      //_itemLibraryHelper.CreateMultipleItemLists(itemlibraryData[0].ItemListName, itemlibraryData[5].ItemListName, itemlibraryData[3], itemlibraryData[6], true, true);
     }
   }
 }

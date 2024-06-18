@@ -69,7 +69,7 @@ export class SymbolPointsOverviewComponent {
   private setupDataSource(symbolPointLevel: SymbolPointLevel) {
     const selectedSymbolPointIds$ =
       symbolPointLevel === SymbolPointLevel.Default
-        ? this.symbolPointsFacade.selectedCompanyDefaultSymbolPointIds$
+        ? this.symbolPointsFacade.selectedDefaultSymbolPointIds$
         : this.symbolPointsFacade.selectedCompanySymbolPointIds$;
 
     selectedSymbolPointIds$.pipe(take(1)).subscribe((selectedSymbolPointIds) => {

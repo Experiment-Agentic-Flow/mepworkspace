@@ -226,7 +226,7 @@ export class ProjectsComponent implements OnInit {
         this.addressUuid = project?.address?.text;
       });
 
-      if (this.isProjectAddressVisible) {
+      if (this.isProjectAddressVisible && this.addressUuid) {
         this.projectsFacade.loadAddress(this.addressUuid);
       }
 

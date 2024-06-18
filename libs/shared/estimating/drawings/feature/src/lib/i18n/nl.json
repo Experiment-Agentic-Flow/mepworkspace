@@ -64,10 +64,17 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "tekeningen geselecteerd",
+    "drawingsSelected": "geselecteerde tekeningen",
+    "drawingsOfLinked": "<strong>{{ count }} van {{ of }}</strong> tekeningen gelinkt",
+    "currentVersionsColumnLabel": "Huidige versies",
+    "searchPlaceholder": "Zoeken",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
     "cancel": "Annuleren",
-    "continue": "Doorgaan"
+    "continue": "Doorgaan",
+    "selectNewVersions": "Selecteer nieuwe versies",
+    "linkedDrawingsHeader": "Gelinkte tekeningen",
+    "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
+    "link": "Linken"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -174,5 +181,14 @@
     "messageLeft": "In order to add files to the ",
     "messageMiddle": "Document Manager ",
     "messageRight": "you need to associate this job with a Trimble Connect project."
+  },
+  "runAIOnDrawings": {
+    "runAI": "AI uitvoeren",
+    "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
+    "runAIProcesses": "AI-processen uitvoeren",
+    "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
+    "receptacleRecognition": "Wandcontactdozen herkenning",
+    "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
   }
 }

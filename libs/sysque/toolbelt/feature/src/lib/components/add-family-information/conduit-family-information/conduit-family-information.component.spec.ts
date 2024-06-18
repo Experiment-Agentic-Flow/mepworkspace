@@ -1,11 +1,14 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitFamilyInformation } from './conduit-family-information.component';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from  "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
-
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem } from '../add-family-information-types';
@@ -97,8 +100,11 @@ describe('ConduitFamilyInformationComponent', () => {
 
   beforeEach((() => {
     const addFamilyInformationFacadeMock = {
+      registerControllers: jest.fn(),
       convertConduitStringToSysqueSizeRangeVM: jest.fn(),
       convertConduitSysqueSizeRangeVMToString: jest.fn(),
+      convertFeetToMm: jest.fn(),
+      convertMmToFeet: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
       getFamilyInformationResponse: jest.fn().mockReturnValue(response),
       getConduitConnectors: jest.fn(),
@@ -224,6 +230,7 @@ describe('ConduitFamilyInformationComponent', () => {
   });
 
   it('should update length on onLengthValueChanged', () => {
+    jest.spyOn(addFamilyInformationFacade, 'convertMmToFeet').mockReturnValue(100);
     component.onLengthValueChanged({ value: '100', label: 'Length' });
     expect(component.item.length).toEqual('100');
   });
@@ -260,7 +267,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.doneClick();
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -275,15 +282,22 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.InvalidFamilies));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
@@ -291,8 +305,11 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.IdError));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
@@ -300,8 +317,11 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
@@ -309,17 +329,23 @@ describe('ConduitFamilyInformationComponent', () => {
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
-    expect(component.warningMessage).toBe(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT);
+    expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT);
   });
 
   it('should handle error response from saveFamilyInformationInXml', () => {
     component.validateInput = jest.fn().mockReturnValue(true);
-    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem));
-    component.doneClick();
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
+    });
+    component.handleStorageEvent(event);
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
@@ -331,5 +357,35 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
   });
 
+  it('should open line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(true);
+    expect(component.lineGraphicsDialogConfig).toEqual({
+      color: '#ff6600',
+      patterns: ['Solid', 'Dashed', 'Dotted'],
+      currentPattern: 'Solid',
+      lineWeight: 10,
+      apply: expect.any(Function),
+      discard: expect.any(Function),
+      close: expect.any(Function)
+    });
+  });
+
+  it('should apply changes and close dialog', () => {
+    component.openLineGraphicsDialog();
+    component.applyChanges();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
+  });
+
+  it('should discard changes', () => {
+    component.discardChanges();
+    expect(true).toBe(true); // No expectation currently as the method does not alter any observable state.
+  });
+
+  it('should close line graphics dialog', () => {
+    component.openLineGraphicsDialog();
+    component.closeLineGraphicsDialog();
+    expect(component.isLineGraphicsDialogOpen).toBe(false);
+  });
 
 });

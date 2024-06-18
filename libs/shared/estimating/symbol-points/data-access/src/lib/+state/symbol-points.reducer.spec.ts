@@ -11,7 +11,7 @@ describe('SymbolPoints Reducer', () => {
       const action = SymbolPointsActions.loadSymbolPointsSuccess({ payload: mockPayload });
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.symbolPoints).toEqual(mockPayload);
+      expect(result.allSymbolPoints).toEqual(mockPayload);
     });
   });
 
@@ -20,8 +20,7 @@ describe('SymbolPoints Reducer', () => {
       const action = SymbolPointsActions.loadSymbolPointsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.symbolPoints).toEqual([]);
-      expect(result.error).toBeTruthy();
+      expect(result.allSymbolPoints).toEqual([]);
     });
   });
 
@@ -33,71 +32,11 @@ describe('SymbolPoints Reducer', () => {
     });
   });
 
-  // selected symbol points
-  describe('LoadSelectedSymbolPoints', () => {
-    it('should set loadedSelectedSymbolPoints to be false by default', () => {
-      const action = SymbolPointsActions.loadSelectedSymbolPointIds();
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
-    });
-  });
-
-  describe('LoadSelectedSymbolPointIdsSuccess', () => {
-    it('should set LoadSelectedSymbolPointIdsSuccess and loadedSelectedSymbolPoints to true', () => {
-      const mockPayload = ['1', '2'];
-      const action = SymbolPointsActions.loadSelectedSymbolPointIdsSuccess({ payload: mockPayload });
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
-    });
-  });
-
-  describe('LoadSelectedSymbolPointsFailure', () => {
-    it('should set loadedSelectedSymbolPoints to false', () => {
-      const action = SymbolPointsActions.loadSelectedSymbolPointIdsFailure();
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.loadedSelectedSymbolPointIds).toEqual(false);
-    });
-  });
-
-  describe('LoadUpdatedSymbolPointIds', () => {
-    it('should set LoadUpdatedSymbolPointIds to false', () => {
-      const symbolPoints = ['1', '2'];
-      const action = SymbolPointsActions.loadUpdatedSymbolPointIds({ payload: symbolPoints });
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.loadedUpdatedSymbolPointIds).toEqual(false);
-    });
-  });
-
-  describe('LoadUpdatedSymbolPointIdsSuccess', () => {
-    it('should update symbolPoints and loadedSymbolPoints to true', () => {
-      const mockPayload = ['1', '2'];
-      const action = SymbolPointsActions.loadUpdatedSymbolPointIdsSuccess({ payload: mockPayload });
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.selectedSymbolPointIds).toEqual(mockPayload);
-      expect(result.loadedUpdatedSymbolPointIds).toBeTruthy();
-    });
-  });
-
-  describe('LoadUpdatedSymbolPointIdsFailure', () => {
-    it('should set loadedUpdatedSymbolPointIds to false', () => {
-      const action = SymbolPointsActions.loadUpdatedSymbolPointIdsFailure();
-      const result: SymbolPointsState = reducer(initialState, action);
-      expect(result).toBeDefined();
-      expect(result.loadedUpdatedSymbolPointIds).toEqual(false);
-    });
-  });
-
   describe('LoadCompanySelectedSymbolPointIds', () => {
     it('should set loadedCompanySelectedSymbolPointIds to false', () => {
       const action = SymbolPointsActions.loadCompanySelectedSymbolPointIds();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.loadedCompanySelectedSymbolPointIds).toEqual(false);
     });
   });
 
@@ -110,9 +49,8 @@ describe('SymbolPoints Reducer', () => {
       });
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.companySelectedSymbolPointIds).toEqual(mockPayload);
-      expect(result.companySelectedDefaultSymbolPointIds).toEqual(mockPayload);
-      expect(result.loadedCompanySelectedSymbolPointIds).toBeTruthy();
+      expect(result.selectedCompanySymbolPointIds).toEqual(mockPayload);
+      expect(result.selectedDefaultSymbolPointIds).toEqual(mockPayload);
     });
   });
 
@@ -121,7 +59,6 @@ describe('SymbolPoints Reducer', () => {
       const action = SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.loadedCompanySelectedSymbolPointIds).toEqual(false);
     });
   });
 
@@ -133,7 +70,6 @@ describe('SymbolPoints Reducer', () => {
       });
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.savedCompanySymbolPointIds).toEqual(false);
     });
   });
 
@@ -146,9 +82,8 @@ describe('SymbolPoints Reducer', () => {
       });
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.companySelectedSymbolPointIds).toEqual(mockPayload);
-      expect(result.companySelectedDefaultSymbolPointIds).toEqual(mockPayload);
-      expect(result.savedCompanySymbolPointIds).toBeTruthy();
+      expect(result.selectedCompanySymbolPointIds).toEqual(mockPayload);
+      expect(result.selectedDefaultSymbolPointIds).toEqual(mockPayload);
     });
   });
 
@@ -157,7 +92,6 @@ describe('SymbolPoints Reducer', () => {
       const action = SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.savedCompanySymbolPointIds).toEqual(false);
     });
   });
 
@@ -169,7 +103,7 @@ describe('SymbolPoints Reducer', () => {
       const result: SymbolPointsState = reducer(initialState, action);
 
       expect(result).toBeDefined();
-      expect(result.symbolPoints).toEqual([mockPayload]);
+      expect(result.allSymbolPoints).toEqual([mockPayload]);
     });
   });
 });

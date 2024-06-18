@@ -6,15 +6,14 @@ using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
-using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.DefaultDrawingScales;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
@@ -31,7 +30,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CommonHelper _commonHelper;
     private ContentSearchPage _contentsearchPage;
     private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/GraphicalTakeOff/CustomItem.json"))[0];
@@ -39,6 +37,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private EstimateLineItemData _createCountBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
     private EstimateLineItemData _createLengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
     private EstimateItemsHelper _estimateItemsHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private DrawingHelper _hcuiDrawingHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -58,7 +57,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         AssertHelper assertHelper, ContentSearchPage contentSearchPage,
         AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper,
         CanvasAnnotationHelper canvasAnnotationHelper,
-        DrawingsHelper lcuiDrawingsHelper, CanvasSetupHelper canvasSetupHelper,
+        DrawingsHelper lcuiDrawingsHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         GraphicalTakeOffHelper graphicalTakeOffHelper,
         ProjectHelper projectHelper, ScenarioContext scenarioContext,
         Spinners spinners, EstimateItemsHelper estimateItemsHelper,
@@ -68,7 +67,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _commonHelper = commonHelper;
       _contentsearchPage = contentSearchPage;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
@@ -138,7 +137,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a count based custom item")]
     public void WhenTheEstimatorCancelsTakeoffForACountBasedCustomItem()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
       CancelInTheCanvas();
@@ -147,7 +146,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator cancels takeoff for a length based custom item")]
     public void WhenTheEstimatorCancelsTakeoffForALengthBasedCustomItem()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
       CancelInTheCanvas();
@@ -156,7 +155,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the count for a count based custom item, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheCountForACountBasedCustomItemUndoOnceAndThenTakeoff()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
       UndoAndThenCommitInTheCanvas();
@@ -165,7 +164,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator selects the length for a length based custom item, undo once and then takeoff")]
     public void WhenTheEstimatorSelectsTheLengthForALengthBasedCustomItemUndoOnceAndThenTakeoff()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
       UndoAndThenCommitInTheCanvas();
@@ -174,7 +173,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a count based custom item")]
     public void WhenTheEstimatorTakeoffACountBasedCustomItem()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
       CommitInTheCanvas();
@@ -183,7 +182,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator takeoff a length based custom item")]
     public void WhenTheEstimatorTakeoffALengthBasedCustomItem()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
       CommitInTheCanvas();

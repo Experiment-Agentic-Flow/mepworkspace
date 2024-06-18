@@ -1,5 +1,8 @@
 import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -17,6 +20,7 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
+import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
@@ -25,7 +29,8 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
+
+export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'mep-drawing-grid',
@@ -40,7 +45,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  drawings: GridRowDrawing[];
+  drawings: GridRowDrawing[] = [];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -55,6 +60,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateName: string;
   expandedRows = [];
   batchDrawingVersioningIsEnabled = false;
+  selectedDrawingsForLinking: Drawing[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -96,7 +102,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   estimateHasProjectId = false;
 
+  enableAutomateTakeoff = false;
+  isRunAIForSelectedDrawingsShowPopup = false;
+  private reloadAIDetectionsTimeoutId = -1;
+
   constructor(
+    private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private newDrawingsListGridConfig: DrawingGridConfig,
@@ -115,6 +126,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
     this.addDrawingsMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((mode) => {
       this.addDrawingsMode = mode;
+    });
+
+    this.stateService.featureFlags$.pipe(takeUntilDestroyed()).subscribe((featureFlags) => {
+      this.enableAutomateTakeoff = featureFlags.TruEst_LC_2DCanvas_AutomateTakeoff;
     });
   }
 
@@ -176,9 +191,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       ])
     );
 
-    combineLatest([this.drawings$, this.scalesService.scales$])
+    combineLatest([
+      this.drawings$,
+      this.scalesService.scales$,
+      this.autocountApi.doneAIDetections$,
+      this.autocountApi.pendingAIDetections$,
+    ])
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([allDrawings, allScales]) => {
+      .subscribe(([allDrawings, allScales, doneAIDetections, pendingAIDetections]) => {
         const drawings = allDrawings.map((drawing) => {
           drawing = { ...drawing };
 
@@ -193,7 +213,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           return drawing;
         });
 
-        this.drawings = this.createGridRowDrawings(drawings);
+        this.drawings = this.createGridRowDrawings(drawings, doneAIDetections, pendingAIDetections);
         this.scalesData = [...allScales];
         this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource', this.drawings);
@@ -215,25 +235,52 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  createGridRowDrawings(drawings: Drawing[]): GridRowDrawing[] {
-    const gridRowDrawings = drawings.map(drawing => {
+  get selectedDrawingIds(): string[] {
+    return this.mepGrid.dxGrid.instance.getSelectedRowKeys();
+  }
+
+  get selectedDrawings(): Drawing[] {
+    return this.drawings.filter(d => this.selectedDrawingIds.includes(d.id));
+  }
+
+  createGridRowDrawings(
+    drawings: Drawing[],
+    doneAIDetections: AIDetectionStatus[],
+    pendingAIDetections: AIDetectionStatus[]
+  ): GridRowDrawing[] {
+    const gridRowDrawings = drawings.map((drawing) => {
       const gridRowDrawing = { ...drawing } as GridRowDrawing;
-      gridRowDrawing.previousVersions  = {
+      gridRowDrawing.previousVersions = {
         expanded: this.expandedRows.includes(gridRowDrawing.id),
-        hasPreviousDrawings: drawings.some(d => d.activeVersionId === gridRowDrawing.id)
+        hasPreviousDrawings: drawings.some((d) => d.activeVersionId === gridRowDrawing.id),
       };
+      gridRowDrawing.hasPendingAIDetection = pendingAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
+      gridRowDrawing.hasDoneAIDetection =
+        !gridRowDrawing.hasPendingAIDetection && doneAIDetections.some((x) => x.drawingUrl === gridRowDrawing.pngPath);
 
       return gridRowDrawing;
     });
 
-    return gridRowDrawings.filter(d => !d.activeVersionId);
+    if (pendingAIDetections.length > 0 && gridRowDrawings.length > 0) {
+      this.reloadAIDetectionsStatus(gridRowDrawings[0].estimateId);
+    }
+
+    return gridRowDrawings.filter((d) => !d.activeVersionId);
+  }
+
+  private reloadAIDetectionsStatus(estimateId: string) {
+    window.clearTimeout(this.reloadAIDetectionsTimeoutId);
+
+    this.reloadAIDetectionsTimeoutId = window.setTimeout(() => {
+      this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
+    }, AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS);
   }
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
     this.gridOptions.masterDetail = {
       enabled: false,
-      template: 'previousVersionsTemplate'
+      template: 'previousVersionsTemplate',
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.mode = 'infinite';
@@ -303,6 +350,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
     });
+
     if (this.batchDrawingVersioningIsEnabled) {
       this.gridOptions.toolbarOptions.items.unshift({
         ...defaultCustomButtonToolbarItem,
@@ -314,7 +362,32 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           this.isVersionDrawingsModalVisible = true;
         },
       });
-    };
+    }
+
+    if (this.enableAutomateTakeoff) {
+      this.gridOptions.toolbarOptions.items.splice(
+        this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
+        0,
+        {
+          ...defaultCustomButtonToolbarItem,
+          id: 'runAIForDrawingsMenuButton',
+          disableItem$: this.noDigitalDrawingsSelected$,
+          imageSrc: 'assets/shared/images/stars.svg',
+          tooltipText$: this.noDigitalDrawingsSelected$.pipe(
+            takeUntil(this.unsubscribe$),
+            map((noDigitalDrawingsSelected) =>
+              noDigitalDrawingsSelected
+                ? this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.selectFirstDrawing`)
+                : ''
+            )
+          ),
+          text: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.runAI`),
+          itemClicked: () => {
+            this.isRunAIForSelectedDrawingsShowPopup = !this.isRunAIForSelectedDrawingsShowPopup;
+          },
+        }
+      );
+    }
 
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -326,7 +399,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCellPrepared(e: any) {
-    if (!!e.row && e.row.data.previousVersions.expanded === true){
+    if (!!e.row && e.row.data.previousVersions.expanded === true) {
       const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
       selectedRow.classList.add('row-expanded');
     }
@@ -468,8 +541,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         e.row.data.previousVersions.expanded = false;
         this.expandedRows = this.expandedRows.filter((x) => x !== e.row.data.id);
         e.component.collapseRow(e.component.getKeyByRowIndex(e.row.rowIndex));
-      }
-      else if (e.row.data.previousVersions.hasPreviousDrawings){
+      } else if (e.row.data.previousVersions.hasPreviousDrawings) {
         e.row.data.previousVersions.expanded = true;
         e.component.expandRow(e.component.getKeyByRowIndex(e.row.rowIndex));
         const selectedRow = e.component.getRowElement(e.row.rowIndex)[0];
@@ -563,9 +635,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteDrawings() {
-    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings
-      .filter((x) => selectedDrawingIds.includes(x.id))
+      .filter((x) => this.selectedDrawingIds.includes(x.id))
       .some((x) => x.hasAnnotations);
     if (drawingContainsAnnotations) {
       const confirmDelete: Promise<boolean> = this.dialogFns
@@ -587,7 +658,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       const deleteDialog = this.dialogService.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
-          this.drawingsFacade.deleteDrawings(selectedDrawingIds);
+          this.drawingsFacade.deleteDrawings(this.selectedDrawingIds);
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       });
@@ -657,9 +728,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   download() {
-    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const selectedDigitalDrawings = this.drawings.filter(
-      (drawing) => drawing.isDigitalDrawing && selectedDrawingIds.includes(drawing.id)
+      (drawing) => drawing.isDigitalDrawing && this.selectedDrawingIds.includes(drawing.id)
     );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
@@ -708,10 +778,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isVersionDrawingsLinkModalVisible = false;
   }
 
-  continueToVersionDrawingsLinkModal() {
+  continueToVersionDrawingsLinkModal(e: Drawing[]) {
+    this.selectedDrawingsForLinking = e;
     this.isVersionDrawingsModalVisible = false;
     this.isVersionDrawingsLinkModalVisible = true;
-  }  
+  }
 }
 
 export enum AddDrawingsMode {
@@ -725,5 +796,7 @@ export interface GridRowDrawing extends Drawing {
   previousVersions: {
     hasPreviousDrawings: boolean;
     expanded: boolean;
-  }
+  };
+  hasPendingAIDetection: boolean;
+  hasDoneAIDetection: boolean;
 }

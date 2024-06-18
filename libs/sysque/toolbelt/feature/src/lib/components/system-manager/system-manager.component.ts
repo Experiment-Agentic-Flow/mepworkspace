@@ -234,10 +234,18 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       }
     });
 
+    // Get the index of the system for which the context menu is opened
+    const index = this.allSystemsSelected
+      ? this.visibleInvisibleSystems.find((system) => system.label === label).index
+      : this.specificMenuSystems.find((system) => system.label === label).index;
+
     // The system for which the context menu is opened will be set as selected
+    this.allSystemsSelected ? this.toggleSelected(index) : this.toggleSelected(index);
+
+    // Even if the context menu is closed, the system will remain selected
     this.allSystemsSelected
-      ? this.toggleSelected(this.visibleInvisibleSystems.find((system) => system.label === label).index)
-      : this.toggleSelected(this.specificMenuSystems.find((system) => system.label === label).index);
+      ? (this.visibleInvisibleSystems.find((system) => system.label === label).selected = true)
+      : (this.specificMenuSystems.find((system) => system.label === label).selected = true);
   }
 
   /**
@@ -254,9 +262,9 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
-    createDialog(sysquePopupConfig, GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG);
+    createDialog(sysquePopupConfig, GlobalConstants.DELETE_SYSTEM_NAME_DIALOG);
     this.systemManagerFacade.onSystemManagerItemClick(
-      this.getDialogRoute(GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG),
+      this.getDialogRoute(GlobalConstants.DELETE_SYSTEM_NAME_DIALOG),
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -303,6 +311,29 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     createDialog(sysquePopupConfig, GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG);
     this.systemManagerFacade.onSystemManagerItemClick(
       this.getDialogRoute(GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
+   * Opens the dialog for setting the component priority
+   * @param system - The system for which the component priority will be set
+   */
+  public setComponentPriority(system: string): void {
+    // Get the state, update selected system and update the local storage
+    const state = this.systemManagerFacade.getState();
+    const systemRow = this.visibleInvisibleSystems.find((sys) => sys.label === system);
+    state.selectedSystem = system;
+    state.selectedCategory = systemRow?.shape;
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.CHANGE_PRIORITY_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.CHANGE_PRIORITY_DIALOG),
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
@@ -624,7 +655,10 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
-          this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+            this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+            // If the reorder was successful, the local storage will be updated
+            localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
+            localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
           // All the systems will be unselected
           this.resetSelectedSystems();
         } else {
@@ -679,13 +713,25 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * @param order - The order (id) of the system
    * @returns - True if the system is one of the last three elements in the list, false otherwise
    */
-  public isInLastThreeElements(order: string): boolean {
-    // Check the last element from the visibleInvisibleSystems or specificMenuSystems
+  public needContextMenuUpward(order: string): boolean {
+    // Check the last elements from the visibleInvisibleSystems or specificMenuSystems
     // If the allSystemsSelected flag is true, the last element will be check from the visibleInvisibleSystems
     // If the allSystemsSelected flag is false, the last element will be check from the specificMenuSystems
-    return this.allSystemsSelected
-      ? this.visibleInvisibleSystems.slice(-3).some((system) => system.order === order)
-      : this.specificMenuSystems.slice(-3).some((system) => system.order === order);
+    // If the length of the list is 5, the last element will be checked
+    // If the length of the list is 6, the last two elements will be checked
+    // If the length of the list is 7 or more, the last three elements will be checked
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+    const length = systems.length;
+
+    if (length === 5) {
+      return systems[length - 1].order === order;
+    } else if (length === 6) {
+      return systems.slice(-2).some((system) => system.order === order);
+    } else if (length >= 7) {
+      return systems.slice(-3).some((system) => system.order === order);
+    }
+
+    return false;
   }
 
   /**
@@ -726,13 +772,13 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public getRowClass(rowVm: { index: string; selected: boolean }): string {
     const position = this.getPosition(rowVm.index);
     if (position % 2 !== 0 && rowVm.selected) {
-      return 'unbanded-background-selected';
+      return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
     } else if (position % 2 !== 0 && !rowVm.selected) {
-      return 'unbanded-background-unselected';
+      return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
     } else if (position % 2 === 0 && rowVm.selected) {
-      return 'banded-background-selected';
+      return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
-      return 'banded-background-unselected';
+      return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
     }
   }
 

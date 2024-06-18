@@ -5,7 +5,7 @@ import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -19,6 +19,7 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { Router } from '@angular/router';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -92,9 +93,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get selectedEstimate$() {
         return of();
       },
-      getWorkBreakdownTreeIdColors() {
-        return of([]);
-      },
       get featureDevEditAssemblyAfterTO$() {
         return of(false);
       },
@@ -144,6 +142,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       priceUnit: {},
       workBreakdownExtendedColumns: [],
     };
+    const router: Router = {
+      navigate: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -171,6 +172,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -293,12 +295,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
           color: testCase.color,
         },
       ];
-      const treeIdColors = [
-        {
-          treeId: testCase.treeId,
-          color: testCase.color,
-        },
-      ];
 
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.workBreakdownExtendedColumns = [{ dataField: testCase.dataField }];
@@ -307,7 +303,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-      spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -331,12 +326,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         color: color,
       },
     ];
-    const treeIdColors = [
-      {
-        treeId: treeId,
-        color: color,
-      },
-    ];
 
     const dataField = 'workBreakdown1';
 
@@ -347,7 +336,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -1569,6 +1557,50 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.showTypicals.emit).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
     });
+
+    it('should call openTypicalsMenu() on the audit trail typicals button click', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const typicalsSpy = spyOn(component, 'openTypicalsMenu');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(typicalsSpy).toHaveBeenCalled();
+    });
+
+    it('should call router.navigate when "openTypicalsMenu()" is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
+
+       const router = TestBed.inject(Router);
+       const routerSpy = spyOn(router, 'navigate');
+
+      component.openTypicalsMenu();
+
+      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
+    });
   });
 
   describe('openAttachmentsPanel', () => {
@@ -1805,44 +1837,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set estimateWbsTrees when ngOnInit is called', () => {
-    const estimateReferenceTrees: WorkBreakdownTree[] = <any>[
-      {
-        id: 'testTreeId',
-        name: 'Work Breakdown',
-      },
-      {
-        id: 'testTreeId2',
-        name: 'Work Breakdown2',
-      },
-    ];
-
-    const treeIdColors = [
-      {
-        treeId: 'testTreeId',
-        color: 'blue',
-      },
-      {
-        treeId: 'testTreeId2',
-        color: 'red',
-      },
-    ];
-
     const expectedWbsTrees: WorkBreakdownTree[] = [
       {
-        id: 'testTreeId',
-        name: 'Work Breakdown',
+        id: 'testTreeId2',
+        name: 'WorkBreakdown2',
         color: 'blue',
       },
       {
-        id: 'testTreeId2',
-        name: 'Work Breakdown2',
+        id: 'testTreeId3',
+        name: 'WorkBreakdown3',
         color: 'red',
+      },
+      {
+        id: 'testTreeId4',
+        name: 'WorkBreakdown4',
+        color: 'green',
       },
     ];
 
     const stateService = TestBed.inject(StateService);
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
-    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateReferenceTrees));
+    spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(expectedWbsTrees));
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;

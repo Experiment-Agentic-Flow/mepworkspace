@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
@@ -11,13 +11,16 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { IFamilyInformationItem, Param, ParamSize } from '../add-family-information/add-family-information-types';
+import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 @Component({
   selector: 'sysque-assign-project-parameter-values',
   templateUrl: './assign-project-parameter-values.component.html',
   styleUrls: ['./assign-project-parameter-values.component.scss'],
 })
 export class AssignProjectParameterValuesComponent implements OnInit {
-  @Input() componentTitle: string;
+  public componentTitle = '';
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public projectParameters: ParamSize[];
@@ -26,7 +29,13 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public item: IFamilyInformationItem;
   public localParams: Param[];
 
-  constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
+  constructor(
+    @Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade,
+    private readonly receiveMessageHandler: ReceiveMessageHandler,
+    public localStorageService: LocalStorageService
+  ) {
+    this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
+  }
 
   /**
    * Initializes the component after Angular has initialized all data-bound properties.
@@ -34,6 +43,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * and initializes the component's properties.
    */
   public ngOnInit(): void {
+    this.componentTitle = 'Assign Project Parameter Values';
     window.addEventListener('storage', this.storageEventListener.bind(this));
     const projectParam = this.facade.getEditFamilyItem();
     this.paramName = projectParam[0].name;
@@ -54,34 +64,6 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   }
 
   /**
-   * Initializes the project parameters based on the provided `projectParam`.
-   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
-   * the `projectParameters` will be set to `projectParam.lstSizes`.
-   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
-   * created from the `item.sizeRange` property.
-   * @param projectParameter The project parameter to initialize.
-   */
-  private initializeProjectParameters(projectParameter: Param): void {
-    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
-    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
-    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
-      this.projectParameters = validParamSizes;
-    } else {
-      this.projectParameters = [];
-      this.item.sizeRange
-        .split(',')
-        .filter((x) => !x.includes('*'))
-        .forEach((element) => {
-          const paramSize: ParamSize = {
-            id: element,
-            value: '',
-          };
-          this.projectParameters.push(paramSize);
-        });
-    }
-  }
-
-  /**
    * Handles the storage event and updates the project parameters based on the event data.
    * @param event - The storage event object.
    */
@@ -95,16 +77,15 @@ export class AssignProjectParameterValuesComponent implements OnInit {
       const data = JSON.parse(event.newValue);
       switch (data.response) {
         case 1:
-          this.facade.changeDialogDimensions(660);
           this.warningMessage = GlobalConstants.FAILED_TO_IMPORT;
+          this.getWarningInfo(AlertType.Warning);
           break;
         case 2:
-          this.facade.changeDialogDimensions(660);
-          this.alertType = AlertType.Success;
+          this.getWarningInfo(AlertType.Success);
           this.warningMessage = GlobalConstants.EXPORTED_SUCCESSFULLY + this.item.name + '.xls.';
           break;
         case 3:
-          this.facade.changeDialogDimensions(660);
+          this.getWarningInfo(AlertType.Warning);
           this.warningMessage = GlobalConstants.ASSIGN_PROJECT_PARAMETER_ERROR;
           break;
         case 4:
@@ -112,20 +93,20 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           data.paramSizes.forEach((element) => {
             this.projectParameters.push({ id: element.Id, value: element.Value });
           });
-          this.facade.changeDialogDimensions(660);
+
           this.warningMessage = GlobalConstants.IMPORTED_SUCCESSFULLY;
-          this.alertType = AlertType.Success;
+          this.getWarningInfo(AlertType.Success);
           break;
       }
+      this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     }
-    this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
   }
 
   /**
    * Handles the click event when the dismiss button is clicked.
    */
   public onDismissClick(): void {
-    this.facade.changeDialogDimensions(625);
+    this.facade.changeDialogDimensions(615);
     this.facade.updateLocalStorage(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     this.warningMessage = '';
   }
@@ -185,5 +166,43 @@ export class AssignProjectParameterValuesComponent implements OnInit {
     this.facade.updateLocalStorage(GlobalConstants.UPDATE_PROJECT_PARAMS_SIZES, 'true');
 
     this.facade.closeWindow();
+  }
+
+  /**
+   * Gets the warning information.
+   * Sets the alert type to Warning and changes the dialog dimensions.
+   */
+  private getWarningInfo(alertType: AlertType): boolean {
+    this.alertType = alertType;
+    this.facade.changeDialogDimensions(680);
+    return false;
+  }
+
+  /**
+   * Initializes the project parameters based on the provided `projectParam`.
+   * If `projectParam.lstSizes` is not empty and `projectParam.name` is not empty,
+   * the `projectParameters` will be set to `projectParam.lstSizes`.
+   * Otherwise, the `projectParameters` will be populated with `ParamSize` objects
+   * created from the `item.sizeRange` property.
+   * @param projectParameter The project parameter to initialize.
+   */
+  private initializeProjectParameters(projectParameter: Param): void {
+    const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
+    const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
+    if (validParamSizes?.length > 0 && projectParameter.name !== '') {
+      this.projectParameters = validParamSizes;
+    } else {
+      this.projectParameters = [];
+      this.item.sizeRange
+        .split(',')
+        .filter((x) => !x.includes('*'))
+        .forEach((element) => {
+          const paramSize: ParamSize = {
+            id: element,
+            value: '',
+          };
+          this.projectParameters.push(paramSize);
+        });
+    }
   }
 }

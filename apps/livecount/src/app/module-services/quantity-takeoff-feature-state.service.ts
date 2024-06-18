@@ -13,7 +13,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { PsetParams } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -33,7 +33,7 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isApplicationSettingsGroupExists$: Observable<boolean> = this.mepGridViewsFacade.isApplicationSettingsGroupExists$;
   allDocumentNames: { id: string; name: string }[] = [];
   activeDrawing$: Observable<Drawing> = this.drawingsFacade.selectedDrawing$;
-  model3DProperties$: Observable<string[]> = this.modelsFacade.model3DProperties$;
+  columnOptions$: Observable<ColumnOptions> = this.modelsFacade.columnOptions$;
   loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
 
   showCreateViewDialog = (show: boolean) => this.mepGridViewsFacade.showCreateViewDialog(show);
@@ -65,15 +65,17 @@ export class QuantityTakeoffFeatureStateService extends StateService {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
 
-    combineLatest([this.drawingsFacade.allActiveDrawings$, this.modelsFacade.models$]).subscribe(([drawings, models]) => {
-      this.allDocumentNames = [];
-      drawings.forEach((drawing) => {
-        this.allDocumentNames.push({ id: drawing.id, name: drawing.name });
-      });
-      models.forEach((model) => {
-        this.allDocumentNames.push({ id: model.id, name: model.name });
-      });
-    });
+    combineLatest([this.drawingsFacade.allActiveDrawings$, this.modelsFacade.models$]).subscribe(
+      ([drawings, models]) => {
+        this.allDocumentNames = [];
+        drawings.forEach((drawing) => {
+          this.allDocumentNames.push({ id: drawing.id, name: drawing.name });
+        });
+        models.forEach((model) => {
+          this.allDocumentNames.push({ id: model.id, name: model.name });
+        });
+      }
+    );
 
     combineLatest([
       this.customerFacade.selectedCustomerId$,

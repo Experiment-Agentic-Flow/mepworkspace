@@ -72,9 +72,17 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModel3DTakeoffItemsAdding(storeState);
     expect(results).toBe(true);
   });
- it('getModel3DProperties() should return the model3DProperties', () => {
+  it('getModel3DProperties() should return the model3DProperties', () => {
     modelsState.properties = ['property1', 'property2', 'property3'];
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
+  });
+  it('getColumnOptions() should return the columnOptions', () => {
+    modelsState.columnOptions = {
+      defaultVisibleColumns: ['column1', 'column2', 'column3'],
+      jobModelProperties: ['property1', 'property2', 'property3'],
+    };
+    const results = ModelsQuery.getColumnOptions(storeState);
+    expect(results).toEqual(modelsState.columnOptions);
   });
 });

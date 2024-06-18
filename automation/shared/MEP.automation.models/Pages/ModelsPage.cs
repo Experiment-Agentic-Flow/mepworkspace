@@ -3,6 +3,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using MEP.automation.quantityTakeoff.Configs;
+using Xunit.Sdk;
 
 namespace liveCount_e2e.Pages.Models
 {
@@ -20,7 +21,9 @@ namespace liveCount_e2e.Pages.Models
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
-    private By _byItemTypesCheckbox = By.ClassName("item-types-label");
+    private By _byItemTypeCheckboxes = By.ClassName("item-types-label");
+    private By _byPropertyCheckboxes = By.ClassName("properties-label");
+    private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
 
     #endregion // By Locators
 
@@ -46,12 +49,12 @@ namespace liveCount_e2e.Pages.Models
 
     public int GetCountOfItemTypeCheckboxes()
     {
-      return ActionsHelper.ReturnCount(_byItemTypesCheckbox);
+      return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
     }
 
-    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypesCheckbox, itemType.ToString());
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
 
-    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypesCheckbox, index);
+    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
 
     public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
@@ -67,6 +70,27 @@ namespace liveCount_e2e.Pages.Models
       for (int i = 0; i < itemTypes.Length; i++)
       {
         SelectOrDeselectAItemTypeCheckboxByValue(itemTypes[i]);
+      }
+    }
+
+    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
+    {
+      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+    }
+
+    public void SearchPropertiesByName(string propertyName)
+    {
+      ActionsHelper.Click(_byPropertiesSearchTextInput);
+      ActionsHelper.Clear(_byPropertiesSearchTextInput);
+      ActionsHelper.SendKeys(_byPropertiesSearchTextInput, propertyName);
+    }
+
+    public void SelectOrDeselectPropertiesByTheirValues(string[] properties)
+    {
+      for (int i = 0; i < properties.Length; i++)
+      {
+        SearchPropertiesByName(properties[i]);
+        SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
 

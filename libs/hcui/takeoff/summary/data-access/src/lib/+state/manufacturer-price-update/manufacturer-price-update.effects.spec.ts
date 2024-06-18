@@ -181,12 +181,11 @@ describe('ManufacturerPriceUpdateEffects', () => {
     });
   });
 
-
   describe('applyManufacturerPriceUpdates$', () => {
     it('should start manufacturer pricing update and return no action', () => {
       const manufacturerPriceUpdateService = TestBed.inject(ManufacturerPriceUpdateService);
       spyOn(manufacturerPriceUpdateService, 'applyManufacturerPriceUpdates')
-        .withArgs('estimateId', 'requestId')
+        .withArgs('groupId', 'estimateId', 'requestId')
         .and.returnValue(of(EMPTY));
 
       const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
@@ -197,6 +196,7 @@ describe('ManufacturerPriceUpdateEffects', () => {
       // Act
       actions$.next(
         ManufacturerPriceUpdateActions.applyManufacturerPriceUpdates({
+          groupId: 'groupId',
           estimateId: 'estimateId',
           requestId: 'requestId',
         })

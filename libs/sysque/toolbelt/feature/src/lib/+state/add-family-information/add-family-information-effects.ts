@@ -2,26 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import {
-  ChangeFamilyInformationDialogDimensions,
-  ChangeFamilyInformationDialogDimensionsSuccess,
-  GetAddFamilyInformationDialogType,
-  GetAddFamilyInformationDialogTypeSuccess,
-  SaveFamilyInformationInXml,
-  SaveFamilyInformationInXmlSuccess,
-  SaveJunctionBoxFamilyInformationInXml,
-  SaveJunctionBoxFamilyInformationInXmlSuccess,
-  SendClosePopupAction,
-  SendClosePopupActionSuccess,
-} from './add-family-information-actions';
-import { concatMap, map, of } from 'rxjs';
+import { Injectable } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { concatMap, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
 export class FamilyInformationEffects {
-  constructor(private actions$: Actions, private familyInformationService: FamilyInformationService) {}
+  constructor(private actions$: Actions, private familyInformationService: FamilyInformationService) { }
 
   getAddFamilyInformationDialogType$ = createEffect(() => {
     return this.actions$.pipe(
@@ -44,23 +33,36 @@ export class FamilyInformationEffects {
     );
   });
 
-  saveJunctionBoxFamilyInformationInXml$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(SaveJunctionBoxFamilyInformationInXml),
-      concatMap((action) => {
-        this.familyInformationService.saveJunctionBoxFamilyInformationInXml(action.item);
-        return of(SaveJunctionBoxFamilyInformationInXmlSuccess({ response: 'OK' }));
-      })
-    );
-  });
-
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap((action) => {
-        this.familyInformationService.changeDialogDimensions(action.height);
-        return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }));
-      })
+      concatMap((action) =>
+        this.familyInformationService
+          .changeDialogDimensions(action.height)
+          .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
+      )
+    );
+  });
+
+  getPdfLocationPath$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetPdfLocationPath),
+      concatMap(() =>
+        this.familyInformationService
+          .getPdfLocationPath()
+          .pipe(map((data) => data && GetPdfLocationPathSuccess({ response: data })))
+      )
+    );
+  });
+
+  openPdfFile$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(OpenPdfFile),
+      concatMap((action) =>
+        this.familyInformationService
+          .openPdfFile(action.filePath)
+          .pipe(map((data) => data && OpenPdfFileSuccess({ response: data })))
+      )
     );
   });
 

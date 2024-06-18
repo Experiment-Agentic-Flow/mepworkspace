@@ -10,7 +10,7 @@ Scenario:Add Tag to Company WBS
 
 Examples:
   | regionIndustry |
-  | USElec         |
+  | USElec        |
 
 Scenario:Delete Tag from Company WBS
   Given the estimator for <regionIndustry> has logged in
@@ -24,7 +24,7 @@ Examples:
   | USElec         |
 
 
-Scenario:Takeoff an item with added WBS
+Scenario:Takeoff an item with added Company WBS
   Given the estimator for <regionIndustry> has logged in
   And the estimator navigates to My Content - Work Breakdown
   When the estimator takeoff a estimate item with wbs

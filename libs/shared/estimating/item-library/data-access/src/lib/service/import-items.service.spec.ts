@@ -1,0 +1,44 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideMockStore } from '@ngrx/store/testing';
+
+import { IMPORT_ITEMS_BASE_URI } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { ImportItemsService } from './import-items.service';
+
+describe('ImportItemsService', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        ImportItemsService,
+        { provide: IMPORT_ITEMS_BASE_URI, useFactory: () => 'http://importitems.service' },
+        provideMockStore(),
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(ImportItemsService);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('uploadFile', () => {
+    it('should call httpClient get with correct URL', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ImportItemsService);
+      const importItemsBaseURI = TestBed.inject(IMPORT_ITEMS_BASE_URI);
+
+      const id = 'id';
+      const file = new File([''], 'filename');
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('requestId', id);
+      subject.uploadFile(id, file).subscribe();
+
+      const expectedUrl = importItemsBaseURI + '/uploadfile';
+      const request = httpTestingController.expectOne(expectedUrl);
+      expect(request.request.method).toEqual('POST');
+      expect(request.request.body).toEqual(formData);
+    });
+  });
+});

@@ -27,6 +27,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -37,7 +38,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasDrawingDropdownPage canvasDrawingDropdownPage,
       WaitHelper waitHelper,
-      CanvasSetupHelper canvasSetupHelper
+      CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
@@ -45,6 +47,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _waitHelper = waitHelper;
       _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
     [When(@"the estimator copy and pastes the annotation on the same drawing by context menu")]
@@ -52,7 +55,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     [When(@"the estimator copy and pastes the freehand highlighter annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheAnnotationOnTheSameDrawingByContextMenu()
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
+      int[] xyCoords = { 50, 45, 300, 100 };
+
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen();
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");

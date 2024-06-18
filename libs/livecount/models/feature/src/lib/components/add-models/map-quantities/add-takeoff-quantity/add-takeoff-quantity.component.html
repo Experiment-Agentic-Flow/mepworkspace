@@ -1,0 +1,31 @@
+<div id="addTakeoffQuantityContainer" *transloco="let t; read: 'modelsFeature'">
+  <modus-button
+    class="dropdown-button"
+    color="primary"
+    size="small"
+    (buttonClick)="toggleDropdown()"
+    button-style="outline"
+    show-caret="true"
+    >{{ t('newModelList.mapQuantities.addTakeoffQuantity') }}</modus-button
+  >
+  <div id="myDropdown" class="dropdown-content" [class.show]="dropdownOpen">
+    <div id="dropdown-items">
+      <dx-scroll-view>
+        <div id="add-takeoff-quantity" *ngFor="let field of quantityFields">
+          <label class="add-takeoff-quantity-label">
+            <input class="add-takeoff-quantity-checkbox" type="checkbox" [checked]="false" />
+            {{ field }}
+          </label>
+        </div>
+      </dx-scroll-view>
+    </div>
+    <div class="dropdown-buttons-section">
+      <modus-button color="secondary" button-style="outline" size="small" (buttonClick)="toggleDropdown()">{{
+        t('newModelList.cancel')
+      }}</modus-button>
+      <modus-button color="primary" size="small" button-style="fill" disabled="true">
+        {{ t('newModelList.applyFields') }}</modus-button
+      >
+    </div>
+  </div>
+</div>

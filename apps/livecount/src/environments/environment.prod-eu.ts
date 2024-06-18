@@ -40,7 +40,6 @@ export const environment: IEnvironment = {
   features: {
     addersElevation: true,
     settings: true,
-    symbolPoints: false,
     layerTemplates: false,
     autoCountTool: false,
     automateTakeoffTool: false,

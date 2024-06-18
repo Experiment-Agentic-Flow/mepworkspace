@@ -61,6 +61,11 @@ describe('ProtectivedeviceSelectorComponent', () => {
       totalItems: 0,
       items: [],
       options: {
+        categories: [
+          "1st category option",
+          "2nd category option",
+          "3rd category option"
+        ],
         manufacturers: [
           "1st manufacturer option",
           "2nd manufacturer option",
@@ -87,6 +92,24 @@ describe('ProtectivedeviceSelectorComponent', () => {
       }
     };
     component.updateFilters(getFilteredResponse);
+
+    //
+    // categoryFilterOpts
+    //
+
+    expect(component.categoryFilterOpts!.options.length).toBe(3);
+
+    expect(component.categoryFilterOpts!.options[0].displayValue).toBe("1st category option");
+    expect(component.categoryFilterOpts!.options[0].isSelected).toBe(false);
+    expect(component.categoryFilterOpts!.options[0].value).toBe("1st category option");
+
+    expect(component.categoryFilterOpts!.options[1].displayValue).toBe("2nd category option");
+    expect(component.categoryFilterOpts!.options[1].isSelected).toBe(false);
+    expect(component.categoryFilterOpts!.options[1].value).toBe("2nd category option");
+
+    expect(component.categoryFilterOpts!.options[2].displayValue).toBe("3rd category option");
+    expect(component.categoryFilterOpts!.options[2].isSelected).toBe(false);
+    expect(component.categoryFilterOpts!.options[2].value).toBe("3rd category option");
 
     //
     // manufacturerFilterOpts

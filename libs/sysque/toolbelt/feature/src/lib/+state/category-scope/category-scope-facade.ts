@@ -157,6 +157,16 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
+        case AddFamilyInformationTypeDialog.FieldFabDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height,
+            })
+          );
+          break;
       default:
         break;
     }

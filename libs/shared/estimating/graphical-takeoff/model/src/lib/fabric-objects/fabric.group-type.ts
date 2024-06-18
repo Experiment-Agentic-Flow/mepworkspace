@@ -8,8 +8,10 @@ export type FabricObjectGroupType = AnnotationGroupType | MiscFabricGroupType;
 export enum MiscFabricGroupType {
   legend = 'legend',
   manualDrawingAlign = 'manualDrawingAlign',
+  autocountMissedSymbol = 'missingSymbol',
   patternSearchBox = 'patternSearchBox',
   polygonCircle = 'polygonCircle',
   polygonWorkspaceCircle = 'polygonWorkspaceCircle',
+  reviewCircle = 'reviewCircle',
   scaleCalibration = 'scaleCalibration',
 }

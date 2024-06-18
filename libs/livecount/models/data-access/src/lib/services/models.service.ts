@@ -1,6 +1,11 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { AddModelDetails, Model3D, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  ColumnOptions,
+  Model3D,
+  add3DModelTakeoffItemsInput,
+} from '@hcworkspace/livecount/models/model';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
@@ -24,7 +29,7 @@ export class ModelsService {
   constructor(
     @Inject(Models3DConfig) private models3DConfig: Models3DConfig,
     private httpClient: HttpClient,
-    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DquantityTakeoffBaseURI: string,
+    @Inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI) private model3DQuantityTakeoffBaseURI: string,
     @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string
   ) {}
 
@@ -63,9 +68,13 @@ export class ModelsService {
 
   add3DModelTakeoffItems(model3D: AddModelDetails): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.model3DquantityTakeoffBaseURI}/Connect3DModel`,
+      `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel`,
       this.add3DModelTakeoffItemsInput(model3D)
     );
+  }
+
+  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
+    return this.httpClient.get<ColumnOptions>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/${estimateId}`);
   }
 
   loadModelProperties(connectFileId: string): Observable<any> {

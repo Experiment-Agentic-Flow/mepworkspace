@@ -49,7 +49,9 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
         this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
         this.stateService.loadOrderSummaries(selectedProject.id, 1, 25);
-        this.stateService.loadAddress(selectedProject?.address?.text);
+        if (selectedProject?.address?.text) {
+          this.stateService.loadAddress(selectedProject?.address?.text);
+        }
 
         this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
           if(result) {

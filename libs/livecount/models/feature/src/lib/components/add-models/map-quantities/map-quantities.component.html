@@ -1,0 +1,30 @@
+<div id="mapQuantitiesContainer" *transloco="let t; read: 'modelsFeature'">
+  <ng-container>
+    <div>
+      <div id="mapQuantitiesDescription">
+        <label [innerHtml]="description"></label>
+      </div>
+      <div id="map-quantities-header-container">
+        <div class="header-dropdown">
+          <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
+          <mep-add-takeoff-quantity></mep-add-takeoff-quantity>
+        </div>
+        <div class="message">
+          <p>{{ t('newModelList.mapQuantities.message') }}</p>
+        </div>
+      </div>
+      <div class="buttons-section">
+        <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
+          {{ t('newModelList.cancel') }}
+        </button>
+        <button
+          id="continue-confirm"
+          class="theme-button-primary btn-primary"
+          (click)="onContinue()"
+        >
+          {{ t('newModelList.continue') }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>

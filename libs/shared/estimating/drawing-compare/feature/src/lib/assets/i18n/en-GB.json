@@ -1,11 +1,16 @@
 {
   "saveOverlayModal": {
+    "title": "Save Overlay",
+    "name": "Name",
+    "cancelButton": "Cancel",
+    "saveButton": "Save",
     "saveOverlayUniqueName": "Please enter a unique name"
   },
   "savedOverlays": {
     "title": "Saved Overlays",
     "view": "View",
-    "name": "Name"
+    "name": "Name",
+    "realign": "Realign"
   },
   "overlaySettings": {
     "title": "Overlay Settings",
@@ -19,5 +24,34 @@
     "exportErrorMessage": "One or more overlays could not be downloaded. Please try again.",
     "exportButton": "Export",
     "cancelButton": "Cancel"
+  },
+  "compareDrawingsSidePanel": {
+    "title": "Drawing Compare",
+    "exportButton": "Export",
+    "compareDrawingsButton": "Compare Drawings",
+    "noSavedOverlays": "No Saved Overlays",
+    "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
+    "exportOverlayButton": "Export Overlay",
+    "selectOverlayToDelete": "Select overlay to delete"
+  },
+  "compareDrawingsList": {
+    "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing.",
+    "allDrawings": "All Drawings",
+    "unmanagedDrawings": "Unmanaged Drawings",
+    "searchPlaceholder": "Search"
+  },
+  "compareDrawingsToolbar": {
+    "searchPlaceholder": "Search",
+    "saveOverlayButton": "Save Overlay",
+    "copyAllAnnotationsButton": "Copy All Annotations",
+    "copyAnnotationsToNewVersionButton": "Copy Annotations to New Version",
+    "cancelButton": "Cancel",
+    "exitButton": "Exit",
+    "saveButton": "Save",
+    "manualAlignButton": "Manual Align",
+    "manualAlignAgainButton": "Manual Align Again",
+    "nextButton": "Next",
+    "finishButton": "Finish",
+    "versusAbbreviation": "vs"
   }
 }

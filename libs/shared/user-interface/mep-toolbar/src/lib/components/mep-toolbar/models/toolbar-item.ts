@@ -75,6 +75,11 @@ export const getDeleteToolbarItem = (item: Partial<MEPToolbarItem>) => {
   return deleteItem;
 };
 
+export const getDefaultCustomButtonToolbarItem = (item: Partial<MEPToolbarItem>) => {
+  const customButton = { ...defaultSignalToolbarItem, template: 'customAction', ...item };
+  return customButton;
+};
+
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
   return { ...defaultToolbarItem, ...item };
 };

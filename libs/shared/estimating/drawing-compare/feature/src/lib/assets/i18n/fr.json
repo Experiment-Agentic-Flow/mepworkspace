@@ -1,11 +1,16 @@
 {
   "saveOverlayModal": {
+    "title": "Enregistrer une superposition",
+    "name": "Nom",
+    "cancelButton": "Annuler",
+    "saveButton": "Enregistrer",
     "saveOverlayUniqueName": "Veuillez entrer un nom unique"
   },
   "savedOverlays": {
     "title": "Superpositions enregistrées",
     "view": "Voir",
-    "name": "Nom"
+    "name": "Nom",
+    "realign": "Réaligner"
   },
   "overlaySettings": {
     "title": "Paramètres de superposition",
@@ -19,6 +24,34 @@
     "exportErrorMessage": "Une ou plusieurs superpositions n'ont pas pu être téléchargés. Veuillez réessayer.",
     "exportButton": "Exporter",
     "cancelButton": "Annuler"
+  },
+  "compareDrawingsSidePanel": {
+    "title": "Comparaison de dessins",
+    "compareDrawingsButton": "Comparer les dessins",
+    "noSavedOverlays": "Aucune superposition enregistrée",
+    "noSavedOverlaysPrompt": "Lancez le processus de comparaison des dessins pour enregistrer une nouvelle superposition",
+    "exportOverlayButton": "Exporter la superposition",
+    "selectOverlayToDelete": "Sélectionner une superposition à supprimer"
+  },
+  "compareDrawingsList": {
+    "drawingCompareSelectionHint": "Sélectionnez le dessin à comparer avec le dessin actif.",
+    "allDrawings": "Tous les dessins",
+    "unmanagedDrawings": "Dessins non gérés",
+    "searchPlaceholder": "Rechercher"
+  },
+  "compareDrawingsToolbar": {
+    "searchPlaceholder": "Rechercher",
+    "saveOverlayButton": "Enregistrer une superposition",
+    "copyAllAnnotationsButton": "Copier toutes les annotations",
+    "copyAnnotationsToNewVersionButton": "Copier les annotations vers la nouvelle version",
+    "cancelButton": "Annuler",
+    "exitButton": "Quitter",
+    "saveButton": "Enregistrer",
+    "manualAlignButton": "Alignement manuel",
+    "manualAlignAgainButton": "Réaligner manuellement",
+    "nextButton": "Suivant",
+    "finishButton": "Finir",
+    "versusAbbreviation": "c."
   }
 }
 

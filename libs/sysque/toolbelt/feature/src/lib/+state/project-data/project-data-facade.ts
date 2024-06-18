@@ -14,12 +14,29 @@ import {
 } from '../../components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { AssignProjectDataReceiveController } from '../../receive-controllers/assign-project-data-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { Store } from '@ngrx/store';
 import { sendPopupRoutingAction } from '../toolbelt.actions';
+import { ProjectDataState } from './project-data-reducer';
+import {
+  GetBuiltInGroupParameters,
+  GetDefinitionGroupParameters,
+  GetParamCategory,
+  InitializeAddProjectParameters,
+} from './project-data-action';
+import { ParamCategory } from '../../models/add-project-parameter-category';
+import {
+  selectAddProjectParameterData,
+  selectBuiltInProjectParameter,
+  selectDefinitionGroupProjectParameter,
+  selectParamCategories,
+} from './project-data-selector';
+import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
+import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { AddProjectDataReceiveController } from '../../receive-controllers/add-project-parameter.receive-controller';
 
 @Injectable({
   providedIn: 'root',
@@ -29,9 +46,37 @@ export class ProjectDataFacade implements IProjectDataFacade {
     public projectDataService: ProjectDataService,
     private localStorageService: LocalStorageService,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private store: Store
+    private store: Store<ProjectDataState>
   ) {
-    this.receiveMessageHandler.registerController(new AssignProjectDataReceiveController(this.localStorageService));
+    this.receiveMessageHandler.registerController(new AddProjectDataReceiveController(this.localStorageService));
+  }
+
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
+    this.projectDataService.addProjectParameter(projectParameterInfo);
+  }
+
+  public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
+    this.store.dispatch(GetDefinitionGroupParameters());
+    return this.store.select(selectDefinitionGroupProjectParameter);
+  }
+
+  public getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> {
+    this.store.dispatch(GetBuiltInGroupParameters());
+    return this.store.select(selectBuiltInProjectParameter);
+  }
+
+  public initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]> {
+    this.store.dispatch(InitializeAddProjectParameters());
+    return this.store.select(selectAddProjectParameterData);
+  }
+
+  public selectParamCategories(): Observable<ParamCategory[]> {
+    return this.store.select(selectParamCategories);
+  }
+
+  public getParamCategories(currentCategory: string): Observable<ParamCategory[]> {
+    this.store.dispatch(GetParamCategory({ currentCategory: currentCategory }));
+    return this.store.select(selectParamCategories);
   }
 
   public getProjectParametersFromStorage(): Param[] {
@@ -62,7 +107,7 @@ export class ProjectDataFacade implements IProjectDataFacade {
     return this.projectDataService.readParametersFromDocument(selectedCategory);
   }
 
-  public getStorage(key: string): SysqueElectricalState | Param[] {
+  public getStorage(key: string): SysqueElectricalState | Param[] | string {
     return this.localStorageService.getStorage(key);
   }
 
