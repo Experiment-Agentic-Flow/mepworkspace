@@ -32,16 +32,20 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
     });
-    }
+  }
 
   getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return this.isEditAssemblyAfterTOEnabled ? Catalog.EstimateAssembly : Catalog.CustomAssembly;
-    } else if ( ! lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+    } else if (!lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
       return this.isEditAssemblyAfterTOEnabled ? "EstimateItems" : Catalog.Custom;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
-    } else {
+    }
+    else if (lineItem.catalog === Catalog.ItemLibrary) {
+      return 'CustomLibrary';
+    }
+    else {
       return lineItem.catalog;
     }
   }

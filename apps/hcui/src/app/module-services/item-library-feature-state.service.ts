@@ -9,6 +9,7 @@ import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories
 export class ItemLibraryFeatureStateService extends StateService {
   featureMigrateLegacyItems$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
+  isUkLicenseFlag$: Observable<boolean>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   constructor(private licenseFacade: LicenseFacade, private trimbleContentExplorerSearchConfigFactory: TrimbleContentExplorerSearchConfigFactory) {
@@ -16,6 +17,7 @@ export class ItemLibraryFeatureStateService extends StateService {
 
     this.featureMigrateLegacyItems$ = this.licenseFacade.featureMigrateLegacyItems$;
     this.featureTopazUserPricing$ = this.licenseFacade.featureTopazUserPricing$;
+    this.isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
     this.searchProviderConfigs$ = this.trimbleContentExplorerSearchConfigFactory.getSearchConfigs();
   }
 }
