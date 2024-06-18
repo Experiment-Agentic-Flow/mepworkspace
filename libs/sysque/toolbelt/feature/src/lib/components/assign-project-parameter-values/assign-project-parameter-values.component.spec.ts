@@ -138,7 +138,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     pdfLocation: '',
     isUpgradeFieldFabBend: '',
     takeUp: '',
-    extraField: ''
+    extraField: '',
+    leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),

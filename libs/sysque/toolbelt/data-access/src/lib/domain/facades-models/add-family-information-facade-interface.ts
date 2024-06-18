@@ -4,7 +4,7 @@
 
 import { InjectionToken } from "@angular/core";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
 
@@ -16,6 +16,8 @@ export interface IAddFamilyInformationFacade {
   convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
   convertFieldFabStringToSysqueSizeRangeVM(data: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[];
   convertSysqueSizeRangeItemsVMToFieldFab(data: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM;
+  convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offSetType: string): SysqueSizeRangeItemsVM[];
+  convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offSetType: string): HandAndMachineBendSizeRangeVM;
   convertFeetToMm(feet: number): number;
   convertMmToFeet(mm: number): number;
   getFamilyInformationItem(): IFamilyInformationItem;

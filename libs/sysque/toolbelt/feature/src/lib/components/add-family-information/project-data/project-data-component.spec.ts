@@ -86,7 +86,8 @@ describe('ProjectDataComponent', () => {
     pdfLocation: '',
     isUpgradeFieldFabBend: '',
     takeUp: '',
-    extraField: ''
+    extraField: '',
+    leadOutLength: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -232,7 +233,8 @@ describe('ProjectDataComponent', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      leadOutLength: ''
     };
 
     component.editFamilyItem.parameters = paramList;
