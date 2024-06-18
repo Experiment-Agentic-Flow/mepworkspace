@@ -4,9 +4,9 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/tr
 import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
-  selector: 'mep-work-breakdown-and-quantity',
-  templateUrl: './work-breakdown-and-quantity.component.html',
-  styleUrl: './work-breakdown-and-quantity.component.scss',
+  selector: 'mep-work-breakdown-quantity',
+  templateUrl: './work-breakdown-quantity.component.html',
+  styleUrl: './work-breakdown-quantity.component.scss',
   standalone: true,
   imports: [
     TranslocoDirective,
@@ -22,7 +22,7 @@ import { featureScopeFactory } from '../transloco.scope';
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WorkBreakdownAndQuantityComponent {
+export class TypicalsWorkBreakdownQuantityComponent {
 
   workBreakdownStorageKey = 'typicals-panel';
 
