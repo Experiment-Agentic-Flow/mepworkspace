@@ -64,7 +64,7 @@
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "{{ count }} drawings selected",
+    "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
     "drawingsOfLinked": "<strong>{{ count }} of {{ of }}</strong> drawings linked",
     "searchPlaceholder": "Search",
     "currentVersionsColumnLabel": "Current versions",
