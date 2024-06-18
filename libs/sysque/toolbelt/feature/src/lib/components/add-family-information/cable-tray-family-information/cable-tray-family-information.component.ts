@@ -25,6 +25,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -351,7 +352,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    this.getModifiedProjectParameters();
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -455,18 +456,5 @@ export class CableTrayFamilyInformation implements OnInit {
     }
     item.panelCircuitChecked = data.PanelCircuitChecked;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
-  }
-
-  private getModifiedProjectParameters(): void {
-    if (Array.isArray(this.item.parameters)) {
-      this.item.parameters = { parameters: [] };
-    }
-    if (this.isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
-    this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem();
-    this.item.pushParameters = editFamilyItem.pushParameters;
   }
 }

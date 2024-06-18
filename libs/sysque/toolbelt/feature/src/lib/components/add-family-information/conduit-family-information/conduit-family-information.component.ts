@@ -24,6 +24,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -189,12 +190,7 @@ export class ConduitFamilyInformation implements OnInit {
   private angleInit(): void {
     this.isAngleVisible =
       (this.isAddDefaultItem() &&
-        !(
-          this.item.fittingType.includes(GlobalConstants.UNION) ||
-          this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
-          this.item.fittingType.includes(GlobalConstants.NORMAL) ||
-          (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
-        )) ||
+        !this.checkFittingType()) ||
       this.isElectricalTypeItems();
     this.angleItems = [
       {
@@ -205,6 +201,13 @@ export class ConduitFamilyInformation implements OnInit {
         width: '124',
       },
     ];
+  }
+
+  private checkFittingType(): boolean {
+    return this.item.fittingType.includes(GlobalConstants.UNION) ||
+      this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
+      this.item.fittingType.includes(GlobalConstants.NORMAL) ||
+      (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '');
   }
 
   private connectorsInit(): void {
@@ -381,7 +384,7 @@ export class ConduitFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    this.getModifiedProjectParameters();
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -489,18 +492,6 @@ export class ConduitFamilyInformation implements OnInit {
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
-  private getModifiedProjectParameters(): void {
-    if (Array.isArray(this.item.parameters)) {
-      this.item.parameters = { parameters: [] };
-    }
-    if (this.isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
-    this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = editFamilyItem.pushParameters;
-  }
   // #region Line Graphics
   public openLineGraphicsDialog(): void {
     const patterns = ['Solid', 'Dashed', 'Dotted'];

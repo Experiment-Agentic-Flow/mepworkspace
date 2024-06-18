@@ -235,13 +235,13 @@ export class AddProjectParameterComponent implements OnInit {
       removedParameterCategories.forEach(item => {
         this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
           .split(',')
-          .filter((x) => x !== item)
+          .filter(x => x !== item)
           .join(',');
       });
     } else {
       this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
         .split(',')
-        .filter((x) => x !== removedParameterCategories[0])
+        .filter(x => x !== removedParameterCategories[0])
         .join(',');
     }
   }
@@ -330,9 +330,9 @@ export class AddProjectParameterComponent implements OnInit {
   private getGroupings(): void {
     this.builtInGroupParameters$ = this.facade.getBuiltInGroupParameters();
     this.builtInGroupParametersSubscription = this.builtInGroupParameters$.subscribe((data) => {
-      this.groupings = data.map((item) => item.paramValue).sort();
+      this.groupings = data.map(item => item.paramValue).sort();
       this.selectedParameterGrouping =
-        this.groupings.findIndex((x) => x == GlobalConstants.IdentityData) >= 0 ? GlobalConstants.IdentityData : '-1';
+        this.groupings.findIndex(x => x == GlobalConstants.IdentityData) >= 0 ? GlobalConstants.IdentityData : '-1';
     });
   }
 
@@ -342,9 +342,9 @@ export class AddProjectParameterComponent implements OnInit {
   private getParameterGroups(): void {
     this.definitionGroupParameters$ = this.facade.getDefinitionGroupParameters();
     this.definitionGroupParametersSubscription = this.definitionGroupParameters$.subscribe((data) => {
-      this.parameterGroups = data.map((item) => item.paramValue).sort();
+      this.parameterGroups = data.map(item => item.paramValue).sort();
       this.selectedParameterGroup =
-        this.parameterGroups.findIndex((x) => x == GlobalConstants.IdentityData) >= 0
+        this.parameterGroups.findIndex(x => x == GlobalConstants.IdentityData) >= 0
           ? GlobalConstants.IdentityData
           : '-1';
     });
@@ -357,7 +357,7 @@ export class AddProjectParameterComponent implements OnInit {
     this.addProjectParametersFromJson$ = this.facade.initializeAddProjectParametersFromJson();
     this.projectParametersFromJsonSubscription = this.addProjectParametersFromJson$.subscribe((data) => {
       this.parameterData = data;
-      this.parameterData.forEach((item) => {
+      this.parameterData.forEach(item => {
         this.disciplines = item.projectParameterDataItems.discipline;
       });
     });
@@ -372,7 +372,7 @@ export class AddProjectParameterComponent implements OnInit {
     this.selectedParameterCategories.push(currentParameterCategory);
     this.paramCategories$ = this.facade.getParamCategories(currentParameterCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
-      this.categories = data.map((item) => item.name);
+      this.categories = data.map(item => item.name);
     });
   }
 
