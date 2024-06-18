@@ -25,6 +25,7 @@
     "disabledSaveButtonTooltip": "Le nom de l'assemblage et au moins un article sont requis dans l'assemblage.",
     "disabledSaveButtonLimitTooltip": "L'assemblée ne peut pas avoir plus de {{limit}} articles",
     "disabledSaveButtonAbsoluteTooltip": "L'assemblage avec tous les éléments Absolute n'est pas possible",
+    "disabledSaveButtonDefaultTooltip": "[Assembly has validation errors]",
     "saveButton": "Enregistrer",
     "closeButton": "Fermer",
     "listMovedSuccess": "Le dossier a bien été déplacé.",

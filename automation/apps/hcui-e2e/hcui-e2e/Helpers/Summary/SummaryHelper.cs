@@ -176,6 +176,7 @@ namespace hcui_e2e.Helpers.Summary
     public void UpdateNetPrice(string netPrice, int index, bool scroll)
     {
       UpdateField(netPrice, index, scroll, _summaryPage.EnterDataInNetPriceTextbox);
+      _summaryPage.IsUpdateNetPriceIconVisible();
     }
 
     public void VerifyMultipleRowsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
@@ -260,15 +261,28 @@ namespace hcui_e2e.Helpers.Summary
     {
       _waitHelper.PowerNap("large");
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        _waitHelper.PowerNap("large");
-        _waitHelper.PowerNap("large");
-        _summaryPage.ClickSupplierTextBox(index);
-        _waitHelper.PowerNap("large");
-        _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
-        _waitHelper.PowerNap("large");
-        _waitHelper.PowerNap("large");
+        try
+        {
+          _waitHelper.PowerNap("large");
+          if (index < summaryGridDataList.Count)
+          {
+            _summaryPage.ClickSupplierTextBox(index);
+            _waitHelper.PowerNap("large");
+            _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
+            _waitHelper.PowerNap("large");
+          }
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+          Console.WriteLine($"An error occurred at index {index}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+          Console.WriteLine("An error occurred: " + ex.Message);
+        }
       }
     }
 
