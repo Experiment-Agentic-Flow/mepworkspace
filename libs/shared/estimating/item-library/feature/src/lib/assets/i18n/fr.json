@@ -11,7 +11,9 @@
     "uploadingFile": {
       "message": "Étape 1 de 2, téléchargement du fichier",
       "delete": "Supprimer"
-    }
+    },
+    "percentComplete": "{{percent}}% des travaux sont terminés",
+    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes"
   },
   "columns": {
     "description": {
