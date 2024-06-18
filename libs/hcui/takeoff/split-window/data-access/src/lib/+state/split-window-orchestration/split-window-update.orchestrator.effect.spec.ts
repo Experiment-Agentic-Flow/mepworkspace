@@ -3,10 +3,10 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import * as SplitPrimaryDrawingBroadcastActions from './../split-primary-drawing-broadcast.actions';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -17,15 +17,15 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowUpdateOrchestratorEffects;
   let broadcastService: BroadcastService;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade);
     coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
@@ -35,7 +35,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         SplitWindowUpdateOrchestratorEffects,
         provideMockActions(() => actions$),
@@ -54,8 +54,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
       { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
     ].forEach((testCase) => {
-      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
         actions$ = hot('a', {
           a: testCase.action({
             annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
@@ -66,13 +66,13 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         getTestScheduler().flush();
 
         expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
         );
       });
 
-      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
- isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+      it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
+ isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
           a: testCase.action({
@@ -92,8 +92,8 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       { action: EstimateTakeoffActions.estimateTakeoffError },
       { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
     ].forEach((testCase) => {
-      it(`should publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isPrimaryDrawingDetached and ${testCase.action} is dispatched`, () => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
         actions$ = hot('a', {
           a: testCase.action,
         });
@@ -102,13 +102,13 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         getTestScheduler().flush();
 
         expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
         );
       });
 
-      it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
-      when isPrimaryDrawingDetached is false and ${testCase.action} is dispatched`, () => {
-        (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+      it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
+      when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
           a: testCase.action,
@@ -123,9 +123,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   });
 
   describe('broadcastUpdateScale$', () => {
-    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitPrimaryDrawing', () => {
+    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitWindowDrawing', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
       });
 
       const expected = hot('a', {

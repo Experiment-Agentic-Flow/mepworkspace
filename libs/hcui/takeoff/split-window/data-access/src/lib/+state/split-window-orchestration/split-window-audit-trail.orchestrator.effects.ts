@@ -4,22 +4,22 @@ import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/d
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitPrimaryDrawingFacade } from './../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowAuditTrailOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
   broadcastRefreshAudiTrailGrid$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => this.broadcastService.publish(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()))
       ),
     { dispatch: false }

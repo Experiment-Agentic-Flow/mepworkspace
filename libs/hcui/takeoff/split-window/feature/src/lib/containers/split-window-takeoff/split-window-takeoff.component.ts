@@ -6,7 +6,7 @@ import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
@@ -28,9 +28,9 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
   constructor(
-    private primaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
-    private router: Router,    
+    private router: Router,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateTakeoffApi: EstimateTakeoffApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi
@@ -64,29 +64,29 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
-      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(isPrimaryDrawingDisabled);
+      this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
     });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff finished reenable primary drawing and toolbar
-      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(false);
+      this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
     });
 
     this.coreTakeoffFacade.takeoffError$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
       //On takeoff error reenable primary drawing nad toolbar
-      this.primaryDrawingFacade.setIsPrimaryDrawingDisabled(false);
+      this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
     });
 
-    this.primaryDrawingFacade.broadcastedSetIsPrimaryDrawingLoaded$.pipe(take(1)).subscribe((action) => {
-      this.isPrimaryDrawingLoaded = action.isPrimaryDrawingLoaded;
+    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(take(1)).subscribe((action) => {
+      this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
   }
 
   private combinePrimaryDrawingWindow() {
-    this.primaryDrawingFacade.isPrimaryDrawingDetached$
+    this.splitWindowDrawingFacade.isWindowDrawingDetached$
       .pipe(
         takeUntil(this.unsubscribe$),
         withLatestFrom(this.stateService.isPrimaryDrawingDetachable$),
@@ -105,7 +105,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
-    this.primaryDrawingFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+    this.splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
@@ -123,6 +123,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next(); //should be before combinePrimaryDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
-    this.primaryDrawingFacade.combinePrimaryDrawing();
+    this.splitWindowDrawingFacade.combineWindowDrawing();
   }
 }

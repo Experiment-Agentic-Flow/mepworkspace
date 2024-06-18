@@ -3,9 +3,9 @@ import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channe
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
-import { SplitPrimaryDrawingFacade } from './../../split-primary-drawing.facade';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { BehaviorSubject } from 'rxjs';
-import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -16,19 +16,19 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowTakeoffLinkUnlinkOrchestratorEffects;
   let broadcastService: BroadcastService;
-  let splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
 
   beforeEach(async () => {
     broadcastService = MockService(BroadcastService);
     spyOnAllFunctions(broadcastService);
 
-    splitPrimaryDrawingFacade = MockService(SplitPrimaryDrawingFacade);
-    splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
 
     await TestBed.configureTestingModule({
       providers: [
         { provide: BroadcastService, useValue: broadcastService },
-        { provide: SplitPrimaryDrawingFacade, useValue: splitPrimaryDrawingFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
         provideMockActions(() => actions$),
       ],
@@ -54,7 +54,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem }),
+        a: SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem }),
       });
 
       const expected = hot('a', {
@@ -66,8 +66,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkAnnotation$', () => {
-    it('should publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish broadcastLinkAnnotation via broadcastService when isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
@@ -84,7 +84,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastLinkAnnotation({
+        SplitWindowDrawingBroadcastActions.broadcastLinkAnnotation({
           selectedLineItemId,
           itemDescription,
           lineItemType: AnnotationGroupType.manualCountTakeoff,
@@ -92,8 +92,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish broadcastLinkAnnotation via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish broadcastLinkAnnotation via broadcastService when isWindowDrawingDetached is false`, () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const selectedLineItemId = '1';
       const itemDescription = 'item';
@@ -114,8 +114,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotationFailed$', () => {
-    it('should publish broadcastLinkLineItemAnnotationFailed via broadcastService when have featureSplitPrimaryDrawing', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish broadcastLinkLineItemAnnotationFailed via broadcastService when have featureSplitWindowDrawing', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({ linkErrorInformation: { errorMessage: 'error' } }),
@@ -125,12 +125,12 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed()
+        SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed()
       );
     });
 
-    it(`should NOT publish broadcastLinkLineItemAnnotationFailed via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish broadcastLinkLineItemAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.linkLineItemAnnotationFailed({
@@ -146,8 +146,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotationSuccess$', () => {
-    it('should publish broadcastLinkAnnotationSuccess via broadcastService when isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
         success: true,
@@ -172,8 +172,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish broadcastLinkAnnotationSuccess via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
         success: true,
@@ -194,8 +194,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'estimateLineItemId';
       actions$ = hot('a', {
@@ -211,8 +211,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const estimateLineItemId = 'estimateLineItemId';
       actions$ = hot('a', {
@@ -229,8 +229,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationFailed$', () => {
-    it('should publish SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the isPrimaryDrawingDetached', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should publish SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the isWindowDrawingDetached', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const unlinkErrorInformation = { errorMessage: 'error message' };
       actions$ = hot('a', {
@@ -243,12 +243,12 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed()
+        SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed()
       );
     });
 
-    it(`should NOT publish SplitPrimaryDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isPrimaryDrawingDetached is false`, () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const unlinkErrorInformation = { errorMessage: 'error message' };
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.unlinkAnnotationFailed({
@@ -264,11 +264,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('toggleTakeoff$', () => {
-    it('should return EstimateTakeoffActions.toggleTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is true', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should return EstimateTakeoffActions.toggleTakeoff when SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is true', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+        a: SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
       });
 
       const expected = hot('a', {
@@ -278,11 +278,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(effects.enableTakeoff$).toBeObservable(expected);
     });
 
-    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isPrimaryDrawingDetached is false', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is false', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+        a: SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
       });
 
       const emits = [];
@@ -290,8 +290,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(emits.length).toEqual(0);
     });
 
-    it('should return EstimateTakeoffActions.toggleTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is true', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+    it('should return EstimateTakeoffActions.toggleTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isWindowDrawingDetached is true', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
         success: true,
@@ -310,8 +310,8 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(effects.enableTakeoff$).toBeObservable(expected);
     });
 
-    it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isPrimaryDrawingDetached is false', () => {
-      (splitPrimaryDrawingFacade.isPrimaryDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+    it('should not emit EstimateTakeoffActions.enableTakeoff when TakeoffOrchestratorActions.linkLineItemAnnotationSuccess emit and isWindowDrawingDetached is false', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
         success: true,

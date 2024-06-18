@@ -1,21 +1,21 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { PrimaryDrawingState } from './split-primary-drawing.reducer';
-import { primaryDrawingQuery } from './split-primary-drawing.selector';
+import { WindowDrawingState } from './split-window-drawing.reducer';
+import { windowDrawingQuery } from './split-window-drawing.selector';
 
-describe('PrimaryDrawing Selectors', () => {
-  const initialState: PrimaryDrawingState = {
-    isPrimaryDrawingDetached: false,
+describe('WindowDrawing Selectors', () => {
+  const initialState: WindowDrawingState = {
+    isWindowDrawingDetached: false,
     activeTakeoff: null,
   };
 
-  it('getIsPrimaryDrawingDetached should return the isDetached property', () => {
-    const result = primaryDrawingQuery.getIsPrimaryDrawingDetached.projector(initialState);
+  it('getIsWindowDrawingDetached should return the isDetached property', () => {
+    const result = windowDrawingQuery.getIsWindowDrawingDetached.projector(initialState);
     expect(result).toBe(false);
   });
 
   it('getActiveTakeoff should return the activeTakeoff property', () => {
-    const result = primaryDrawingQuery.getActiveTakeoff.projector({
+    const result = windowDrawingQuery.getActiveTakeoff.projector({
       ...initialState,
       activeTakeoff: {
         estimateLineItemId: '1',

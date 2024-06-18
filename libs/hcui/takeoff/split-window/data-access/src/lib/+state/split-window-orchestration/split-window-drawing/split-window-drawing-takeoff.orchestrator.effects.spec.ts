@@ -1,21 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import { SplitPrimaryDrawingTakeoffOrchestratorEffects } from './split-primary-drawing-takeoff.orchestrator.effects';
+import { SplitWindowDrawingTakeoffOrchestratorEffects } from './split-window-drawing-takeoff.orchestrator.effects';
 
-describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
+describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   let actions$;
-  let effects: SplitPrimaryDrawingTakeoffOrchestratorEffects;
+  let effects: SplitWindowDrawingTakeoffOrchestratorEffects;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      providers: [SplitPrimaryDrawingTakeoffOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [SplitWindowDrawingTakeoffOrchestratorEffects, provideMockActions(() => actions$)],
     });
 
-    effects = TestBed.inject(SplitPrimaryDrawingTakeoffOrchestratorEffects);
+    effects = TestBed.inject(SplitWindowDrawingTakeoffOrchestratorEffects);
   });
 
   it('should be created', () => {
@@ -25,7 +25,7 @@ describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
   describe('broadcastSetCurrentAnnotationGroup$', () => {
     it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+        a: SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
           currentAnnotation: null,
         }),
       });
@@ -41,7 +41,7 @@ describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
   describe('broadcastCommitTakeoff$', () => {
     it('should call CoreTakeoffAction.commitTakeoff on broadcastCommitTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(),
+        a: SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {
@@ -55,7 +55,7 @@ describe('SplitPrimaryDrawingTakeoffOrchestratorEffects', () => {
   describe('broadcastCancelTakeoff$', () => {
     it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
+        a: SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {

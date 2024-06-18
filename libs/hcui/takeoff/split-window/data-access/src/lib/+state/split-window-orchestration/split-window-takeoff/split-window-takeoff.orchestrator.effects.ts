@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import * as SplitPrimaryDrawingBroadcastActions from './../../split-primary-drawing-broadcast.actions';
-import { SplitPrimaryDrawingFacade } from './../../split-primary-drawing.facade';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -17,7 +17,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
   constructor(
     private actions$: Actions,
     private broadcastService: BroadcastService,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
+    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private coreTakeoffFacade: CoreTakeoffFacade
   ) {}
 
@@ -26,13 +26,13 @@ export class SplitWindowTakeOffOrchestratorEffects {
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
         withLatestFrom(
-          this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$,
+          this.splitWindowDrawingFacade.isWindowDrawingDetached$,
           this.coreTakeoffFacade.takeoffStarted$
         ),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _, takeoffStarted]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastSetActiveTakeoff({
+            SplitWindowDrawingBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,
               estimateLineItemId: takeoffStarted.id,
               measureType: action.details.measureType,
@@ -49,10 +49,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.panelCancelled, TakeoffActions.panelClosed, CoreTakeoffAction.takeoffCommitSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([_, __]) => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff());
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff());
         })
       ),
     { dispatch: false }
@@ -65,11 +65,11 @@ export class SplitWindowTakeOffOrchestratorEffects {
           TakeoffActions.MeasureTakeoffAction.measureTypeSelected,
           TakeoffActions.CoreTakeoffAction.measureTypeChanged
         ),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastChangeMeasureType({
+            SplitWindowDrawingBroadcastActions.broadcastChangeMeasureType({
               measureType: action.measureType,
             })
           );
@@ -82,10 +82,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastLengthCleared());
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastLengthCleared());
         })
       ),
     { dispatch: false }
@@ -95,10 +95,10 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffMeasureActions.MeasureTakeoffAction.countCleared),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastCountCleared());
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCountCleared());
         })
       ),
     { dispatch: false }
@@ -106,43 +106,43 @@ export class SplitWindowTakeOffOrchestratorEffects {
 
   broadcastToggleTakeoffOnDrawingCompare$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
+      ofType(SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
       map((action) => {
         return EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: action.payload.toggleTakeoff });
       })
     )
   );
 
-  /* This effect is used to dispatch broadcastTakeoffSuccess action from split-primary-drawing module when createLineItemSuccess or createAssemblySuccess is dispatched
-   * This is needed only in separate window mode. broadcastTakeoffSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+  /* This effect is used to dispatch broadcastTakeoffSuccess action from split-window-drawing module when createLineItemSuccess or createAssemblySuccess is dispatched
+   * This is needed only in separate window mode. broadcastTakeoffSuccess action is handled in split-window-drawing module in order to show toast message in split-window-drawing window
    */
   takeoffLineItemSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.createLineItemSuccess, EstimateTakeoffActions.createAssemblySuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           const description = action.item.itemDescription;
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffSuccess({ description }));
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description }));
         })
       ),
     { dispatch: false }
   );
 
-  /* This effect is used to dispatch broadcastTakeoffThroughSagaSuccess action from split-primary-drawing module when takeoffThroughSagaSuccess is dispatched
+  /* This effect is used to dispatch broadcastTakeoffThroughSagaSuccess action from split-window-drawing module when takeoffThroughSagaSuccess is dispatched
    * This is needed only in separate window mode.
-   * broadcastTakeoffThroughSagaSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window
+   * broadcastTakeoffThroughSagaSuccess action is handled in split-window-drawing module in order to show toast message in split-window-drawing window
    */
   takeoffThroughSagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.takeoffThroughSagaSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
+            SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
               itemDescription: action.itemDescription,
             })
           );
@@ -151,19 +151,19 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  /* This effect is used to dispatch broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action from split-primary-drawing module when takeoffThroughSagaWithAutomaticFittingsSuccess is dispatched
+  /* This effect is used to dispatch broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action from split-window-drawing module when takeoffThroughSagaWithAutomaticFittingsSuccess is dispatched
    * This is needed only in separate window mode.
-   * broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window for automatic fittings
+   * broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action is handled in split-window-drawing module in order to show toast message in split-window-drawing window for automatic fittings
    */
   takeoffThroughSagaWithAutomaticFittingsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorActions.takeoffThroughSagaWithAutomaticFittingsSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitPrimaryDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+            SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
               itemDescription: action.itemDescription,
               numberOfFittings: action.numberOfFittings,
             })
@@ -178,8 +178,8 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
             AnnotationsBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
@@ -189,33 +189,20 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  /** This effect is used to dispatch broadcastTakeoffFailure action from split-primary-drawing module when takeoffCommitFailure is dispatched
+  /** This effect is used to dispatch broadcastTakeoffFailure action from split-window-drawing module when takeoffCommitFailure is dispatched
    * This is needed only in separate window mode.
-   * broadcastTakeoffFailure action is handled in split-primary-drawing module in order to show toast message in split-primary-drawing window when takeoff failed
+   * broadcastTakeoffFailure action is handled in split-window-drawing module in order to show toast message in split-window-drawing window when takeoff failed
    */
   takeoffFailure$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(CoreTakeoffAction.takeoffCommitFailure),
-        withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-        filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
+        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitPrimaryDrawingBroadcastActions.broadcastTakeoffFailure());
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure());
         })
       ),
     { dispatch: false }
-  );
-
-  isPrimaryDrawingLoaded$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitPrimaryDrawingBroadcastActions.broadcastSetIsPrimaryDrawingLoaded),
-      withLatestFrom(this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$),
-      filter(([_, isPrimaryDrawingDetached]) => isPrimaryDrawingDetached),
-      map(([action, _]) => {
-        return EstimateTakeoffActions.setIsPrimaryDrawingLoaded({
-          isPrimaryDrawingLoaded: action.isPrimaryDrawingLoaded,
-        });
-      })
-    )
   );
 }
