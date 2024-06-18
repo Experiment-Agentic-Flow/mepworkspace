@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import {
+  AIDetectionStatus,
   Count,
+  Match,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -12,6 +14,10 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { Observable, of, throwError } from 'rxjs';
+
+export interface AddMatchesRequest {
+  matchesToAdd: Match[];
+}
 
 @Injectable({
   providedIn: 'root',
@@ -64,6 +70,13 @@ export class AutocountService {
     return this.httpClient.post(`${this.patternBaseUri}/pattern/matches/${id}`, matchClassnames);
   }
 
+  /**
+   * Adds matches to a primary search.
+   */
+  addMatchesToSearch(searchId: string, request: AddMatchesRequest) {
+    return this.httpClient.post<{}>(`${this.patternBaseUri}/pattern/${searchId}/matches`, request);
+  }
+
   getUpdatedCounts(url: string, counts: Count[]) {
     const countRequest = {
       url,
@@ -113,5 +126,21 @@ export class AutocountService {
       `${this.patternBaseUri}/pattern/${subSearchModel.searchId}/sub/${subSearchModel.subSearchId}`,
       requestData
     );
+  }
+
+  runAIForSelectedDrawings(
+    estimateId: string,
+    drawings: { drawingUrl: string; categories: string[] }[]
+  ): Observable<{ data: boolean }> {
+    const body = {
+      estimateId,
+      drawings,
+    };
+
+    return this.httpClient.post<{ data: boolean }>(`${this.patternBaseUri}/pattern/ai/start`, body);
+  }
+
+  loadDoneAIDetectionsForEstimate(estimateId: string): Observable<{ data: AIDetectionStatus[] }> {
+    return this.httpClient.get<{ data: AIDetectionStatus[] }>(`${this.patternBaseUri}/pattern/ai/status/${estimateId}`);
   }
 }

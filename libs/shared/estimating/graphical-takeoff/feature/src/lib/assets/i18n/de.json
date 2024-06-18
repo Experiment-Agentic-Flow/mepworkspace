@@ -12,10 +12,18 @@
     "nameRequired": "Name ist erforderlich",
     "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
     "cancel": "Abbrechen",
-    "save": "Speichern",
-    "unmanagedDrawings": "[Unmanaged Drawings]",
-    "allDrawings": "[All Drawings]",
-    "search": "[Search]"
+    "save": "Speichern"
+  },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten. Wenn Sie fertig sind, drücken Sie die Schaltfläche Weiter und platzieren Sie den zweiten Knoten.",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    },
+    "firstStepInstructions": {
+      "content": "Platzieren Sie den ersten Knoten auf der Zeichnung.",
+      "cancelButton": "Abbrechen"
+    }    
   },
   "projectsWithoutConnect": {
     "title": "[Add Image]",

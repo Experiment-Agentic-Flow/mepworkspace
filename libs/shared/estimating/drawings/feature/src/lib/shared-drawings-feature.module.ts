@@ -7,8 +7,10 @@ import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
+import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedPlatformProjectFilesFeatureModule } from '@hcworkspace/shared/platform/project-files/feature';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-interface/auto-select';
@@ -18,6 +20,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -43,7 +46,7 @@ import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-wi
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
 import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
 import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
-import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
+import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
@@ -52,13 +55,15 @@ import { DrawingSelectionComponent } from './components/drawing-selection/drawin
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
+import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
-import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
-import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
-import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
+import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
+import { VersionDrawingsLinkedDrawingsComponent } from './components/version-drawings-linked-drawings/version-drawings-linked-drawings.component';
+import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -107,6 +112,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
+    VersionDrawingsLinkedDrawingsComponent,
   ],
   declarations: [
     DrawingRotationComponent,
@@ -118,12 +124,16 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,
+    VersionDrawingsSelectionGridComponent,
     RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
     DrawingFolderOptionsComponent,
     PreviousDrawingsComponent,
+    NewVersionDrawingsGridComponent,
+    AutomateSearchCategoryComponent,
+    LinkDrawingsCellTemplateComponent,
   ],
   exports: [
     DrawingRotationComponent,
@@ -135,9 +145,11 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AddDrawingsComponent,
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,
+    VersionDrawingsSelectionGridComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
+    NewVersionDrawingsGridComponent
   ],
   providers: [
     {

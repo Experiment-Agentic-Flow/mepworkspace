@@ -1,0 +1,12 @@
+<ng-container *ngIf="{val: earthCpc$ | async, opts: earthCpcOpts$ | async } as earCpc">
+    <ng-container *ngIf="earCpc.val !== undefined && earCpc.opts !== undefined && earCpc.opts.isUsed.available === true">
+        <div *transloco="let t">
+            <modus-checkbox id="earthCpcId" #earthCpcVar
+                [label]="t('cable.cpc.earthConductor')"
+                [checked]="earCpc.val.isUsed"
+                (checkboxClick)="updateEarthCpc(earCpc.val, earthCpcVar.checked)">
+            </modus-checkbox>
+        </div>
+    </ng-container>
+</ng-container>
+

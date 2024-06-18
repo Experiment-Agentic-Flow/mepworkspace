@@ -12,13 +12,14 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _byLaborLink = By.Id("menuLabor");
     private By _byMyContentLink = By.Id("menuMycontent");
     private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
-    private By _byNewItemLibraryMenu = By.Id("menuNewItemLibrary");
+    private By _byNewItemLibraryMenu = By.Id("menuItemLibrary");
     private By _byRentalEquipmentLink = By.Id("menuRentalEquipment");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
     private By _byMainMenu = By.Id("topNavigationHamburger");
     private By _bySubContractorsLink = By.Id("menuSubContractors");
-
+    private By _byEstimateLevelWorkBreakdownLink = By.Id("menuEstimateWBS");
+    private By _byTakeoffLink = By.Id("menuEstimateTakeoff");
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
     }
@@ -85,5 +86,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     public void WaitForNewItemLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewItemLibraryMenu);
 
     public void WaitForWorkBreakdownMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byWorkBreakdownMenu);
+    public void ClickEstimateLevelWorkBreakdownLink() => ActionsHelper.Click(_byEstimateLevelWorkBreakdownLink);
+    public void ClickTakeoffLink() => ActionsHelper.Click(_byTakeoffLink);
   }
 }

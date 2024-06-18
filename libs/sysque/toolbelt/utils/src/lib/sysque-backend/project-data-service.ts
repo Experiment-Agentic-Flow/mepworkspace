@@ -4,9 +4,18 @@
 
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, from, of } from 'rxjs';
-import { Param, ParamSize } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
+import { Observable, of } from 'rxjs';
+import {
+  Param,
+  ParamSize,
+} from '../../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { ParamCategory } from '../../../../feature/src/lib/models/add-project-parameter-category';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+
+import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectDataParamInfo } from '../../../../feature/src/lib/models/add-project-data-params-info';
+import { addProjectParameterData } from '../../../../data-access/src/lib/domain/data/add-project-parameter-data';
+import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +26,52 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
  */
 export class ProjectDataService {
   constructor(public messageHandler: DotNetRequestMessageService) {}
+
+  /**
+   * Adds a new project parameter.
+   *
+   * @param projectParameterInfo - The information of the project parameter to be added.
+   */
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
+    this.messageHandler.sendRequest(GlobalConstants.AddProjectParameter, [projectParameterInfo]);
+  }
+
+  /**
+   * Retrieves the definition group parameters.
+   * @returns An Observable that emits an array of ProjectDataParamInfo objects.
+   */
+  public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetDefinitionGroupParameters);
+    return of(result);
+  }
+
+  /**
+   * Retrieves the built-in group parameters.
+   * @returns An Observable that emits an array of ProjectDataParamInfo objects representing the built-in group parameters.
+   */
+  public getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetBuiltInGroupParameters);
+    return of(result);
+  }
+
+  /**
+   * Initializes the add project parameters from JSON.
+   * @returns An observable that emits an array of project parameter data items.
+   */
+  public initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]> {
+    const result: ProjectParameterDataItems[] = [{ projectParameterDataItems: addProjectParameterData }];
+    return of(result);
+  }
+
+  /**
+   * Retrieves the parameter categories based on the current category.
+   * @param currentCategory The current category.
+   * @returns An Observable that emits an array of ParamCategory objects.
+   */
+  public getParamCategory(currentCategory: string): Observable<ParamCategory[]> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetParamCategories, [currentCategory]);
+    return of(result);
+  }
 
   /**
    * Reads parameters from the Revit document for a selected category.

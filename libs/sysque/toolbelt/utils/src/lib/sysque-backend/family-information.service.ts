@@ -15,22 +15,9 @@ import { IFamilyInformationItem } from "../../../../feature/src/lib/components/a
 export class FamilyInformationService {
   constructor(private messageHandler: DotNetRequestMessageService) { }
 
-  private junctionBoxFamilyInformationSaveResultSubject: BehaviorSubject<AddFamilyInformationReturnCodes> = new BehaviorSubject<AddFamilyInformationReturnCodes>(
-    AddFamilyInformationReturnCodes.NoMessage
-  );
-
-  public junctionBoxFamilyInformationSaveResult$: Observable<AddFamilyInformationReturnCodes> = this.junctionBoxFamilyInformationSaveResultSubject.asObservable();
-
-  public setJunctionBoxFamilyInformationSaveResponse(response: AddFamilyInformationReturnCodes): void {
-    this.junctionBoxFamilyInformationSaveResultSubject.next(response);
-  }
-
-  public getJunctionBoxFamilyInformationSaveResponse(): AddFamilyInformationReturnCodes {
-    return this.junctionBoxFamilyInformationSaveResultSubject.getValue();
-  }
-
-  public getAddFamilyInformationDialogType(data: InputData): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]);
+  public getAddFamilyInformationDialogType(data: InputData): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]);
+    return of('OK');
   }
 
   public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
@@ -45,7 +32,18 @@ export class FamilyInformationService {
     this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]);
   }
 
-  public sendClosePopupAction(): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
+  public getPdfLocationPath(): Observable<string> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GET_PDF_LOCATION_PATH_METHOD_NAME) as string;
+    return of(result);
+  }
+
+  public openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes> {
+    const result = this.messageHandler.sendRequest(GlobalConstants.OPEN_PDF_FILE_METHOD_NAME, [path]);
+    return of(result as AddFamilyInformationReturnCodes);
+  }
+
+  public sendClosePopupAction(): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+    return of('OK');
   }
 }

@@ -27,7 +27,7 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   ) {}
 
   public requestSystemOptions(
-    nameOfRequest: string,
+    requestName: string,
     systemName: string,
     selectedSystemOrCategory: string,
     oldSystemName?: string
@@ -96,7 +96,6 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   }
 
   public getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
-    return this.localStorageService.getStorage(scope) as SysqueElectricalState;
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
   }
 }

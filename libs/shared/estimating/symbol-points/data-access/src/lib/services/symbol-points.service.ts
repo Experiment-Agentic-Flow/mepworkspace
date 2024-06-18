@@ -3,7 +3,6 @@ import { Inject, Injectable } from '@angular/core';
 import {
   CompanySymbolPointsIds,
   DefaultSymbolPointIds,
-  SymbolPointIds,
   SymbolPointResponse,
   SymbolPoints
 } from '@hcworkspace/shared/estimating/symbol-points/model';
@@ -21,16 +20,6 @@ export class SymbolPointsService {
 
   getByIds(IDs: string[]): Observable<SymbolPoints> {
     return this.http.post<SymbolPoints>(this.symbolPointsBaseUri + '/list', { symbolPointIds: IDs });
-  }
-
-  getSelectedSymbolPointsIds(): Observable<SymbolPointIds> {
-    return this.http.get<SymbolPointIds>(this.symbolPointsBaseUri + '/UserSetting');
-  }
-
-  saveSelectedSymbolPoints(selectedIDs: string[]): Observable<SymbolPointIds> {
-    return this.http.post<SymbolPointIds>(this.symbolPointsBaseUri + '/UserSetting', {
-      chosenSymbolPointIds: selectedIDs,
-    });
   }
 
   getCompanySelectedSymbolPointsIds(): Observable<CompanySymbolPointsIds> {

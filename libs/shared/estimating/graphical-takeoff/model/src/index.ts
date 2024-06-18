@@ -29,6 +29,7 @@ export * from './lib/fabric-objects/fabric.type';
 export * from './lib/fabric-objects/misc/fabric.drawing-compare-point';
 export * from './lib/fabric-objects/misc/fabric.legend';
 export * from './lib/fabric-objects/misc/fabric.polygon-circle';
+export * from './lib/fabric-objects/misc/fabric.review-circle';
 export * from './lib/fabric-objects/misc/fabric.scale-calibration';
 export * from './lib/link-types.enum';
 export * from './lib/manual-align-step';

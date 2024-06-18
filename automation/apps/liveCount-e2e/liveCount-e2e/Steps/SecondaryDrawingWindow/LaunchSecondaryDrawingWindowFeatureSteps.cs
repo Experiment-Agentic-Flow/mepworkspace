@@ -1,8 +1,7 @@
-using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System.Collections.Generic;
@@ -27,7 +26,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     private ActionsHelper _actionsHelper;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private SecondaryDrawingWindowHelper _secondaryDrawingWindowHelper;
     private WaitHelper _waitHelper;
 
@@ -39,7 +38,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
      (
      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-     CanvasSetupHelper canvasSetupHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      SecondaryDrawingWindowHelper secondaryDrawingWindowHelper,
      WaitHelper waitHelper,
      ActionsHelper actionsHelper
@@ -47,7 +46,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     {
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _secondaryDrawingWindowHelper = secondaryDrawingWindowHelper;
       _waitHelper = waitHelper;
       _actionsHelper = actionsHelper;
@@ -81,7 +80,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
       string currentUrl = _actionsHelper.GetUrl();
       if (!currentUrl.Contains("/graphical-takeoff"))
       {
-        _canvasSetupHelper.LaunchCanvasSetActualSize();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       }
 
       try
@@ -97,7 +96,7 @@ namespace liveCount_e2e.Steps.SecondaryDrawingWindow
     [When(@"the estimator launches a secondary drawing window from the canvas left hand panel drawing list")]
     public void WhenTheEstimatorLaunchesASecondaryDrawingWindowFromTheCanvasLeftHandPanelDrawingList()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _secondaryDrawingWindowHelper.LaunchSecondaryDrawingWindowByIndexFromLeftHandNavigationPanelDrawingList(0);
     }
 

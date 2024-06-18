@@ -1,0 +1,70 @@
+import { LineGraphicsComponent } from './line-graphics.component';
+import { LineGraphicsDialogConfig } from './types';
+
+describe('LineGraphicsComponent', () => {
+  let component: LineGraphicsComponent;
+  let mockConfig: LineGraphicsDialogConfig;
+
+  beforeEach(() => {
+    mockConfig = {
+      color: 'red',
+      patterns: ['solid', 'dashed'],
+      currentPattern: 'solid',
+      lineWeight: 1,
+      apply: jest.fn(),
+      discard: jest.fn(),
+      close: jest.fn(),
+    };
+
+    component = new LineGraphicsComponent();
+    component.config = mockConfig;
+  });
+
+  it('should initialize with correct values', () => {
+    component.ngOnInit();
+
+    expect(component.currentColor).toBe('red');
+    expect(component.patterns).toEqual(['solid', 'dashed']);
+    expect(component.currentPattern).toBe('solid');
+    expect(component.currentLineWeight).toBe(1);
+  });
+
+  it('should change color correctly', () => {
+    component.onColorChange('blue');
+
+    expect(component.currentColor).toBe('blue');
+  });
+
+  it('should apply changes correctly', () => {
+    component.currentColor = 'blue';
+    component.currentPattern = 'dashed';
+    component.currentLineWeight = 2;
+
+    component.applyChanges();
+
+    expect(mockConfig.color).toBe('blue');
+    expect(mockConfig.currentPattern).toBe('dashed');
+    expect(mockConfig.lineWeight).toBe(2);
+    expect(mockConfig.apply).toHaveBeenCalled();
+  });
+
+  it('should discard changes correctly', () => {
+    component.currentColor = 'blue';
+    component.currentPattern = 'dashed';
+    component.currentLineWeight = 2;
+
+    component.discardChanges();
+
+    expect(component.currentColor).toBe('red');
+    expect(component.patterns).toEqual(['solid', 'dashed']);
+    expect(component.currentPattern).toBe('solid');
+    expect(component.currentLineWeight).toBe(1);
+    expect(mockConfig.discard).toHaveBeenCalled();
+  });
+
+  it('should close dialog correctly', () => {
+    component.closeDialog();
+
+    expect(mockConfig.close).toHaveBeenCalled();
+  });
+});

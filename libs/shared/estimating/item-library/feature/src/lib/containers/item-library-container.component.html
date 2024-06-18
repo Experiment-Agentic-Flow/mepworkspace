@@ -1,22 +1,14 @@
-<mep-content-list-container
-  class="item-library-container"
-  [options]="contentListOptions"
-  (importItemsClicked)="openPopup()"
->
-</mep-content-list-container>
-<dx-popup
-  *transloco="let t; read: 'itemLibrary.importItems'"
-  id="importItemsPopupId"
-  [visible]="isImportItemsPopupVisible"
-  [width]="'700px'"
-  [height]="'auto'"
-  [showTitle]="true"
-  [dragEnabled]="false"
-  [hideOnOutsideClick]="false"
-  [showCloseButton]="true"
-  title="{{ t('title') }}"
-  (onHiding)="closePopup()"
-  [wrapperAttr]="{ class: 'import-items-dialog' }"
->
-  <mep-import-items (popupClosed)="closePopup()"></mep-import-items>
-</dx-popup>
+<div class="mep-item-library-container">
+  <mep-item-library-toolbar (activeToolbarItemChange)="onActiveToolbarItemChange($event)"></mep-item-library-toolbar>
+  <div class="h-100" *ngIf="activeToolbarItem === toolbarOptions.CustomLibrary">
+    <mep-content-list-container class="item-library-container" [options]="contentListOptions"
+      (importItemsClicked)="openPopup()">
+    </mep-content-list-container>
+    <dx-popup *transloco="let t; read: 'itemLibrary.importItems'" id="importItemsPopupId"
+      [visible]="isImportItemsPopupVisible" [width]="'700px'" [height]="'auto'" [showTitle]="true" [dragEnabled]="false"
+      [hideOnOutsideClick]="false" [showCloseButton]="true" title="{{ t('title') }}" (onHiding)="closePopup()"
+      [wrapperAttr]="{ class: 'import-items-dialog' }">
+      <mep-import-items (popupClosed)="closePopup()"></mep-import-items>
+    </dx-popup>
+  </div>
+</div>

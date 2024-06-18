@@ -9,8 +9,10 @@ import { Route, RouterModule } from '@angular/router';
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
-import { DxFileUploaderModule, DxPopupModule } from 'devextreme-angular';
+import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModule } from 'devextreme-angular';
 import { ImportItemsComponent } from './components/import-items.component';
+import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';
+import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -29,6 +31,10 @@ export const itemLibraryRoutes: Route[] = [
     SharedContentListManagementFeatureModule,
     DxPopupModule,
     DxFileUploaderModule,
+    DxProgressBarModule,
+    DxTooltipModule,
+    ItemLibraryToolbarComponent,
+    SharedEstimatingItemLibraryDataAccessModule,
   ],
   declarations: [ItemLibraryContainerComponent, ImportItemsComponent],
   exports: [ItemLibraryContainerComponent, ImportItemsComponent],

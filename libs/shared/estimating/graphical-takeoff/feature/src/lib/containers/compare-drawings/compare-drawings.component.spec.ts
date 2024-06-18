@@ -21,7 +21,7 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
@@ -868,7 +868,7 @@ describe('CompareDrawingsComponent', () => {
 
         const expectedOverlay = {
           id: null,
-          name: 'Original_Drawing vs. Revised_drawing',
+          name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
           estimateId: 'Est_56789',
           initialDrawingId: 'orig_1234',
           initialDrawingPath: 'http://test_original_imagePath',
@@ -909,6 +909,7 @@ describe('CompareDrawingsComponent', () => {
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
             component.estimateId = 'Est_56789';
             component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+            component.versus = `sharedAnnotation.drawingCompare.vs`;
             component.drawingCompareConfig = <any>{
               originalDrawing: {
                 id: 'orig_1234',
@@ -929,7 +930,7 @@ describe('CompareDrawingsComponent', () => {
 
             const expectedOverlay = {
               id: null,
-              name: 'Original_Drawing vs. Revised_drawing',
+              name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
               estimateId: 'Est_56789',
               initialDrawingId: 'orig_1234',
               initialDrawingPath: 'http://test_original_imagePath',
@@ -1045,7 +1046,7 @@ describe('CompareDrawingsComponent', () => {
 
           const expectedOverlay = {
             id: null,
-            name: 'Original_Drawing vs. Revised_drawing',
+            name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
             initialDrawingPath: 'http://test_original_pngPath',

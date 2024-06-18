@@ -19,11 +19,12 @@ namespace hcui_e2e.Pages.Summary
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearEmptyItem = By.Id("clearFilteredNotification");
     private By _byColumnGrouping = By.Id("columnGrouping");
+    private By _byColumnPickerContainer = By.Id("columnPickerContainer");
+    private By _byConfirmSendQuoteButton = By.Id("confirm-send-quote-button");
+    private By _byContact = By.CssSelector("[data-test-field='inputContactEmail']");
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
+    private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
-    private By _byGenericInputGridCell = By.CssSelector("[class='dx-texteditor-input']");
-    private By _bySummaryGrid = By.Id("summaryGrid");
-    private By _bySummaryToolBar = By.Id("summaryToolbar");
     private By _byGroupItemSelector = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byIconTrash = By.Id("iconTrash");
@@ -38,27 +39,29 @@ namespace hcui_e2e.Pages.Summary
     private By _byMissingLaborViewButton = By.Id("missingLaborViewBtn");
     private By _byMissingPriceViewButton = By.Id("missingPriceViewBtn");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
-    private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
-    private By _bySupplierGroupHeader = By.CssSelector("[data-test-group-header='supplier']");
-    private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
-    private By _byColumnPickerContainer = By.Id("columnPickerContainer");
     private By _byNotificationIcon = By.Id("summary-notifications-toolbar-itemContainer");
     private By _byPriceQuantity = By.CssSelector("[data-test-field='priceQuantity']");
     private By _byQuantity = By.CssSelector("[data-test-field='quantity']");
     private By _byQuotes = By.CssSelector("[data-test-field='quotes']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
-    private By _byShowOnlyRowsWithNotification = By.Id("viewMenuItem-0");
-    private By _bySizeString = By.CssSelector("[data-test-field='sizeString']");
-    private By _bySummaryNotificationText = By.CssSelector(".notifications-filter-applied");
-    private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
-    private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
-    private By _byTotalPriceWithGrouping = By.CssSelector(".dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content");
-    private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _bySelectAllCheckBox = By.CssSelector("div[aria-label='Select all'] span[class='dx-checkbox-icon']");
     private By _bySendForQuoteButton = By.Id("summary-send-for-quote");
     private By _bySendQuoteName = By.Id("send-quote-title-edit");
-    private By _byContact = By.CssSelector("[data-test-field='inputContactEmail']");
-    private By _byConfirmSendQuoteButton = By.Id("confirm-send-quote-button");
+    private By _byShowOnlyRowsWithNotification = By.Id("viewMenuItem-0");
+    private By _bySizeString = By.CssSelector("[data-test-field='sizeString']");
+    private By _bySummaryGrid = By.Id("summaryGrid");
+    private By _bySummaryNotificationText = By.CssSelector(".notifications-filter-applied");
+    private By _bySummaryToolBar = By.Id("summaryToolbar");
+    private By _bySupplier = By.CssSelector("[data-test-field='supplier']");
+    private By _bySupplierGroupHeader = By.CssSelector("[data-test-group-header='supplier']");
+    private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
+    private By _byTotalPriceWithGrouping = By.CssSelector(".dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content");
+    private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
+    private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
+    private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"15\"] .dx-texteditor-input");
+    private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
+    private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
+    private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
 
     #endregion By locators
 
@@ -122,13 +125,31 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
 
-    public void EnterDataInDiscountMultiplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+    public void EnterDataInDiscountMultiplierTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byDiscountMuliplier);
+      ActionsHelper.SendKeys(byInputGridCellDiscountMultiplier, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
 
-    public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+    public void EnterDataInLaborTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byLabor);
+      ActionsHelper.SendKeys(byInputGridCellLabor, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
 
-    public void EnterDataInLaborTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+    public void EnterDataInNetPriceTextbox(string value, int index)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byNetPrice);
+      ActionsHelper.SendKeys(byInputGridCellNetPrice, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
 
-    public void EnterDataInNetPriceTextbox(string value, int index) => ActionsHelper.SendKeys(_byGenericInputGridCell, value + Keys.Enter, index: index);
+    public void EnterDataInSupplierTextbox(string value, int index) => ActionsHelper.SendKeys(byInputGridCellSupplier, value + Keys.Enter, index: index);
 
     public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
 
@@ -175,6 +196,8 @@ namespace hcui_e2e.Pages.Summary
     public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
 
     public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
+
+    public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
 
     public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
 
@@ -254,7 +277,9 @@ namespace hcui_e2e.Pages.Summary
 
     public void WaitForSummaryFooterDataToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFooterData);
 
-    public void WaitForMissingLaborButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byLabor);
+    public void WaitForMissingLaborViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingLaborViewButton);
+
+    public void WaitForMissingPriceViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingPriceViewButton);
 
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 

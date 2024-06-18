@@ -3,7 +3,7 @@
     <div id="modalBody">
       <div class="form-group">
         <label id="modalSubTitle" class="modalLabel" for="overlayName">
-          {{ data.label }}
+          {{ t('name') }}
         </label>
         <input
           #overlayName="ngModel"
@@ -29,7 +29,7 @@
         class="btn btn-secondary modalButton"
         (click)="data.secondaryCallback(data)"
       >
-        {{ data?.cancel }}
+        {{  t('cancelButton') }}
       </button>
       <button
         id="modalSubmit"
@@ -38,7 +38,7 @@
         (click)="data.primaryCallback(data)"
         [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName?.errors"
       >
-        {{ data.submit }}
+        {{ t('saveButton') }}
       </button>
     </div>
   </form>

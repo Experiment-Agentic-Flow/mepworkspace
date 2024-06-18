@@ -1,4 +1,3 @@
-using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
@@ -60,11 +59,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -75,21 +74,21 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       (
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      CanvasSetupHelper canvasSetupHelper,
       CanvasSnackbarPage canvasSnackbarPage,
       CanvasToasterPage canvasToasterPage,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       WaitHelper waitHelper
       )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
     }
 
@@ -235,7 +234,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
         xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords2);

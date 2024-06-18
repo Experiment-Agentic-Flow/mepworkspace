@@ -1,4 +1,4 @@
-import { Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -149,10 +149,25 @@ describe('Models Reducer', () => {
 
     it('should set properties as undefined', () => {
       const state = { properties: [] };
-      const action = ModelsActions.loadModelProperties({ modelId: '123'});
+      const action = ModelsActions.loadModelProperties({ modelId: '123' });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.properties).toBeUndefined();
+    });
+
+    it('should set columnOptions as undefined', () => {
+      const state = { columnOptions: [] };
+      const action = ModelsActions.loadColumnOptions({ estimateId: 'estimateId' });
+      const result: ModelsState = modelsReducer(<any>state, action);
+
+      expect(result.columnOptions).toBeUndefined();
+    });
+    it('should set columnOptions', () => {
+      const state = { columnOptions: [] };
+      const columnOptions: ColumnOptions = { defaultVisibleColumns: ['column1'], jobModelProperties: ['property1'] };
+      const action = ModelsActions.columnOptionsLoaded({ columnOptions });
+      const result: ModelsState = modelsReducer(<any>state, action);
+      expect(result.columnOptions).toBe(columnOptions);
     });
   });
 });

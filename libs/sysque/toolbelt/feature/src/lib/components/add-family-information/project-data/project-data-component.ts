@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ITextButton } from 'libs/sysque/shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
@@ -12,7 +12,6 @@ import {
   PROJECT_DATA_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-
 @Component({
   selector: 'sysque-project-data',
   templateUrl: './project-data-component.html',
@@ -37,7 +36,6 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-  public textValue = '';
 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
@@ -52,7 +50,6 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-
     this.editFamilyItem = this.facade.getFamilyInformationResponse();
     this.resetData();
     this.updateLocalParams();
@@ -65,6 +62,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public ngOnDestroy(): void {
     window.removeEventListener('storage', this.storageEventListener.bind(this));
+    this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+      response: -1,
+      paramList: undefined,
+    });
   }
 
   /**
@@ -99,7 +100,7 @@ export class ProjectDataComponent implements OnInit {
     this.projectParameters.forEach((element: Param) => {
       this.projectParameterList.push(element);
     });
-    this.onParameterDropDownOpened();
+    this.fetchRevitParameters();
   }
 
   /**
@@ -117,16 +118,48 @@ export class ProjectDataComponent implements OnInit {
    * Retrieves the category based on the item type and fetches the parameters from the document.
    */
   public onParameterDropDownOpened(): void {
+    const result = this.facade.getStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE) as Param[];
+
+    if (result != undefined && result['paramList'] != undefined && result['response'] != -1) {
+      this.revitDocParameterList = [];
+      result['paramList'].forEach((element) => {
+        const newProjectParam = {
+          name: element.Name,
+          value: element.Value,
+          type: element.Type,
+          category: element.Category,
+          group: element.Group,
+          groupParameterUnder: element.GroupParameterUnder,
+          isInstance: element.IsInstance,
+          isShared: element.IsShared,
+          lstSizes: [],
+          isPushOption: element.IsPushOption,
+        } as Param;
+        this.revitDocParameterList.push(newProjectParam);
+      });
+    }
+
+    this.isParameterDropDownOpen = false;
+  }
+
+  /**
+   * Fetches the Revit parameters for the current category and updates the local storage.
+   */
+  public fetchRevitParameters(): void {
     if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
       this.getCategoryForElectricalTypeItems();
     } else {
       this.getCategoryForAddDefaultItems();
     }
+    this.facade.updateLocalStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY, this.currentCategory);
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
     this.params$.subscribe((data) => {
       this.revitDocParameterList = data;
-      this.isParameterDropDownOpen = false;
+      this.facade.updateLocalStorage(GlobalConstants.ADD_PROJECT_PARAMETER_RESPONSE, {
+        response: -1,
+        paramList: this.revitDocParameterList,
+      });
     });
   }
 
@@ -216,7 +249,7 @@ export class ProjectDataComponent implements OnInit {
    */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result.length > 0) {
+    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
       return true;
     } else {
       return false;
@@ -229,9 +262,11 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter object.
    */
   public onPushValueChanged(event: any, projectParameter: Param): void {
-    const itemIndex = this.projectParameterList.findIndex((x) => x.name === projectParameter.name);
+    const itemIndex = this.projectParameterList.findIndex((x) => x.index === projectParameter.index);
     if (event.detail) {
-      this.projectParameterList[itemIndex].value = '';
+      this.updatePushParametersIfPushIsTrue(itemIndex, projectParameter);
+    } else {
+      this.updatePushParametersIfPushIsFalse(projectParameter, itemIndex);
     }
   }
 
@@ -286,9 +321,10 @@ export class ProjectDataComponent implements OnInit {
    */
   public getParameterTextValue(event: Param): string {
     if (event.lstSizes != undefined && event.lstSizes.length > 0) {
-      return (this.textValue = GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES);
+      // Return a constant value for parameters with multiple sizes
+      return GlobalConstants.PARAMETER_TEXT_MULTIPLE_VALUES;
     }
-    return (this.textValue = event.value);
+    return event.value;
   }
 
   /**
@@ -310,17 +346,17 @@ export class ProjectDataComponent implements OnInit {
   public validateData(): boolean {
     if (this.projectParameterList.some((item) => item.name === '')) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_NAME_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.getDuplicatesProjectParameterName(this.projectParameterList).length > 0) {
       this.warningMessage = GlobalConstants.DUPLICATE_PARAMETER_ERRORS;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
 
     if (this.projectParameterList.some((item) => item.value === '' && item.lstSizes.length === 0)) {
       this.warningMessage = GlobalConstants.INPUT_PARAMETER_VALUE_ERROR;
-      return this.getWarningInfo();
+      return this.getWarningInfo(AlertType.Warning);
     }
     return true;
   }
@@ -375,6 +411,7 @@ export class ProjectDataComponent implements OnInit {
       updatedProjectParameters: this.projectParameters,
       name: this.editFamilyItem.name,
     });
+    this.facade.updateLocalStorage(GlobalConstants.EDIT_FAMILY_INFORMATION_ITEM, this.editFamilyItem);
   }
 
   /**
@@ -383,6 +420,29 @@ export class ProjectDataComponent implements OnInit {
   public onDismissClick(): void {
     this.facade.changeDialogDimensions(590);
     this.warningMessage = '';
+  }
+
+  public addNewProjectParameter(): void {
+    this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
+  }
+
+  /**
+   * Returns the CSS class name for a given row based on the index and project parameter.
+   * @param index - The index of the row.
+   * @param projectParameter - The project parameter.
+   * @returns The CSS class name for the row.
+   */
+  public getClassForRow(index: number, projectParameter: Param): string {
+    const check = this.isPushValueChecked(projectParameter);
+    if (index % 2 !== 0 && check) {
+      return GlobalConstants.ODD_BACKGROUND_SELECTED;
+    } else if (index % 2 !== 0 && !check) {
+      return GlobalConstants.ODD_BACKGROUND_UNSELECTED;
+    } else if (index % 2 === 0 && check) {
+      return GlobalConstants.EVEN_BACKGROUND_SELECTED;
+    } else {
+      return GlobalConstants.EVEN_BACKGROUND_UNSELECTED;
+    }
   }
 
   //#end region
@@ -394,7 +454,7 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForElectricalTypeItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
+      case GlobalConstants.LadderCableTray:
       case GlobalConstants.WireMeshCableTray:
       case GlobalConstants.ChannelCableTray:
       case GlobalConstants.BusWay:
@@ -413,15 +473,15 @@ export class ProjectDataComponent implements OnInit {
    */
   private getCategoryForAddDefaultItems(): void {
     switch (this.editFamilyItem.shape) {
-      case  GlobalConstants.LadderCableTray:
-        case GlobalConstants.WireMeshCableTray:
-        case GlobalConstants.ChannelCableTray:
-        case GlobalConstants.BusWay:
-        case GlobalConstants.WireWay:
-        this.currentCategory =GlobalConstants.CableTrayFittings;
+      case GlobalConstants.LadderCableTray:
+      case GlobalConstants.WireMeshCableTray:
+      case GlobalConstants.ChannelCableTray:
+      case GlobalConstants.BusWay:
+      case GlobalConstants.WireWay:
+        this.currentCategory = GlobalConstants.CableTrayFittings;
         break;
-        case GlobalConstants.Conduits:
-          case GlobalConstants.FieldFabConduit:
+      case GlobalConstants.Conduits:
+      case GlobalConstants.FieldFabConduit:
         this.currentCategory = GlobalConstants.ConduitFittings;
         break;
     }
@@ -471,8 +531,8 @@ export class ProjectDataComponent implements OnInit {
    * Gets the warning information.
    * Sets the alert type to Warning and changes the dialog dimensions.
    */
-  private getWarningInfo(): boolean {
-    this.alertType = AlertType.Warning;
+  private getWarningInfo(alertType: AlertType): boolean {
+    this.alertType = alertType;
     this.facade.changeDialogDimensions(650);
     return false;
   }
@@ -485,7 +545,6 @@ export class ProjectDataComponent implements OnInit {
    */
   private updateLocalParams(): void {
     const result = this.facade.getProjectParametersFromStorage();
-
     if (
       result['name'] != '' &&
       result['name'] != undefined &&
@@ -518,6 +577,40 @@ export class ProjectDataComponent implements OnInit {
     this.revitDocParameterList = [];
     this.projectParameterList = [];
     this.projectParameters = [];
+  }
+
+  /**
+   * Updates the push parameters if the push is false.
+   * @param projectParameter - The project parameter.
+   * @param itemIndex - The index of the item.
+   */
+  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number): void {
+    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
+      .split(',')
+      .filter((x) => x !== projectParameter.name)
+      .join(',');
+    if (this.projectParameterList[itemIndex].value === '-') {
+      this.projectParameterList[itemIndex].value = '';
+    }
+    this.projectParameterList[itemIndex].isPushOption = false;
+  }
+
+  /**
+   * Updates the push parameters if push is true.
+   *
+   * @param itemIndex - The index of the item.
+   * @param projectParameter - The project parameter.
+   */
+  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param): void {
+    if (this.projectParameterList[itemIndex].name === '') {
+      this.projectParameterList[itemIndex].value = '-';
+    }
+    if (this.editFamilyItem.pushParameters === '') {
+      this.editFamilyItem.pushParameters = projectParameter.name;
+    } else {
+      this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+    }
+    this.projectParameterList[itemIndex].isPushOption = true;
   }
 
   //#end region

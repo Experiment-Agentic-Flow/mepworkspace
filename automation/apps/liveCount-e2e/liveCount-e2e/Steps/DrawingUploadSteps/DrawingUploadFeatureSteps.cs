@@ -1,10 +1,10 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Pages;
 using MEP.automation.documentManager.Helper;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.Pages;
 using System;
 using TechTalk.SpecFlow;
 using Xunit;

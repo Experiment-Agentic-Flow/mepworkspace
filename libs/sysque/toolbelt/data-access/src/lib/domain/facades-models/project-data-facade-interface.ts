@@ -10,10 +10,15 @@ import {
 } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { Observable } from 'rxjs';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
+import { ParamCategory } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-category';
+import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature';
+import { ProjectDataParamInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-data-params-info';
+import { ProjectParameterInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/add-project-parameter-info';
 
 export interface IProjectDataFacade {
+  addProjectParameter(projectParameterInfo: ProjectParameterInfo): void;
   closeWindow(): void;
-  getStorage(key: string): SysqueElectricalState | Param[];
+  getStorage(key: string): SysqueElectricalState | Param[] | string;
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
   sendPopupRoutingAction(dialogRoute: string): void;
@@ -23,6 +28,11 @@ export interface IProjectDataFacade {
   changeDialogDimensions(height: number): void;
   getProjectParametersFromStorage(): Param[];
   getEditFamilyItem(): Param[];
+  getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
+  selectParamCategories(): Observable<ParamCategory[]>;
+  initializeAddProjectParametersFromJson(): Observable<ProjectParameterDataItems[]>;
+  getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> ;
+  getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> ;
 }
 
 export const PROJECT_DATA_FACADE_TOKEN = new InjectionToken<IProjectDataFacade>('PROJECT_DATA_FACADE_TOKEN');

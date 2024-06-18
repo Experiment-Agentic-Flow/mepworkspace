@@ -23,6 +23,7 @@ export enum AutocountContextType {
 
   ReviewingOnDrawing = 'Reviewing On Drawing',
   ReviewingInGrid = 'Reviewing In Grid',
+  AddingMissedSymbols = 'Adding Missed Symbols',
 }
 
 export type AutocountContext =
@@ -61,4 +62,8 @@ export type AutocountContext =
     }
   | {
       type: AutocountContextType.ReviewingInGrid;
+    }
+  | {
+      type: AutocountContextType.AddingMissedSymbols;
+      radius: number;
     };

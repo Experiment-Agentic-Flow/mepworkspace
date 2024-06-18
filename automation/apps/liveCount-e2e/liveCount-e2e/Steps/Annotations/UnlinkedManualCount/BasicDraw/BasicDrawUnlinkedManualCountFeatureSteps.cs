@@ -1,5 +1,4 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.ManualCountData;
 using MEP.automation.graphicalTakeoff.Helper;

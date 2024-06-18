@@ -5,6 +5,7 @@ using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using Xunit;
@@ -70,9 +71,9 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
-      if (!string.IsNullOrEmpty(estimateItemData.WorkBreakdown))
+      if (!string.IsNullOrEmpty(estimateItemData.Area))
       {
-        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
+        _wbsHelper.SetWBSTag(estimateItemData.Area);
       }
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
@@ -93,6 +94,18 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
 
+      _createAndTakeoffItemSliderPage.WaitForCommitButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.WaitForCancelButtonToBeVisible();
+
+      _createAndTakeoffItemSliderPage.IsCommitButtonEnabled();
+
+      _createAndTakeoffItemSliderPage.IsCancelButtonEnabled();
+
+      _spinners.WaitForTinyBlueSpinnerToBeVisible(Times.FIVE_SECONDS);
+
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+
       _createAndTakeoffItemSliderPage.ClickCreateAndCommitButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -104,6 +117,10 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
+      if (!string.IsNullOrEmpty(estimateItemData.Area))
+      {
+        _wbsHelper.SetWBSTag(estimateItemData.Area);
+      }
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
       _waitHelper.PowerNap("large");
@@ -120,11 +137,6 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
         _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       }
       _waitHelper.PowerNap("large");
-
-      if (estimateItemData.WorkBreakdown != "")
-      {
-        _wbsHelper.SetWBSTag(estimateItemData.WorkBreakdown);
-      }
 
       _createAndTakeoffItemSliderPage.EnterSizeOne(estimateItemData.SizeOne);
       _createAndTakeoffItemSliderPage.EnterSizeTwo(estimateItemData.SizeTwo);

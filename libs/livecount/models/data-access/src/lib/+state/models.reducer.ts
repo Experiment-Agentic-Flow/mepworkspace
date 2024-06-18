@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
 
@@ -14,6 +14,7 @@ export interface ModelsState {
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
   properties: string[];
+  columnOptions: ColumnOptions;
 }
 export const initialState: ModelsState = {
   modelsList: [],
@@ -25,6 +26,7 @@ export const initialState: ModelsState = {
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
   properties: undefined,
+  columnOptions: undefined,
 };
 
 export const modelsReducer = createReducer<ModelsState>(
@@ -114,5 +116,15 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.modelPropertiesLoaded, (state, action) => ({
     ...state,
     properties: action.properties,
+  })),
+  on(ModelsActions.loadColumnOptions, (state, action) => {
+    return {
+      ...state,
+      columnOptions: undefined,
+    };
+  }),
+  on(ModelsActions.columnOptionsLoaded, (state, action) => ({
+    ...state,
+    columnOptions: action.columnOptions,
   }))
 );

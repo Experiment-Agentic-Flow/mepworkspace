@@ -73,3 +73,11 @@ export * from './lib/+state/add-family-information/add-family-information-action
 export * from './lib/+state/add-family-information/add-family-information-facade';
 export * from './lib/+state/add-family-information/add-family-information-effects';
 export * from './lib/+state/add-family-information/add-family-information-reducer';
+
+export * from './lib/+state/project-data/project-data-action';
+export * from './lib/+state/project-data/project-data-facade';
+export * from './lib/+state/project-data/project-data-effects';
+export * from './lib/+state/project-data/project-data-reducer';
+export * from './lib/models/add-project-parameter-items';
+export * from './lib/components/add-family-information/add-family-information-types';
+

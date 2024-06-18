@@ -3,21 +3,24 @@
     //0
     // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
     "primaryAutoCountSearchName": "A1 Original 50%",
-    "primaryAutoCountSearchCount": "199/199"
+    "primaryAutoCountSearchCount": "199/199",
+    "uncountedSearchesResultsModal": "199a uncounted search results"
   },
 
   {
     //1
     // Scenario : Create a new Primary AutoCount search using 90° rotation with 70% confidence
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "124/124"
+    "primaryAutoCountSearchCount": "124/124",
+    "uncountedSearchesResultsModal": "124b uncounted search results"
   },
 
   {
     //2
     // Scenario : Create a new Primary AutoCount search using custom rotation with 80% confidence, start slider 90° and end slider 120°
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
-    "primaryAutoCountSearchCount": "123/123"
+    "primaryAutoCountSearchCount": "123/123",
+    "uncountedSearchesResultsModal": "123c uncounted search results"
   },
 
   {
@@ -154,6 +157,27 @@
     // Scenario : Repeat Primary search to new drawing
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
     "primaryAutoCountSearchCount": "8/8"
+  },
+  {
+    // 25
+    // Scenario : Uncounted Search Results Modal - Original Rotation
+    "primaryAutoCountSearchCount": "199 uncounted search results"
+  },
+  {
+    // 26
+    // Scenario : Uncounted Search Results Modal - 90 Rotation
+    "primaryAutoCountSearchCount": "124 uncounted search results"
+  },
+  {
+    // 27
+    // Scenario : Uncounted Search Results Modal - Custom Rotation
+    "primaryAutoCountSearchCount": "123 uncounted search results"
+  },
+  {
+    // 28
+    // Scenario : Updated Search Area
+    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
+    "primaryAutoCountSearchCount": "9/9"
   }
 
 ]

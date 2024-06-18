@@ -1,11 +1,11 @@
 using liveCount_e2e.Pages.Jobs;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.drawingUpload.Pages;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
+using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;

@@ -44,8 +44,14 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
-  it('should create an instance of RemoveSystemDialog', () => {
-    const dialogName = GlobalConstants.REMOVE_SYSTEM_NAME_DIALOG;
+  it('should create an instance of DuplicateSystemDialog', () => {
+    const dialogName = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of DeleteSystemCategoryDialog', () => {
+    const dialogName = GlobalConstants.DELETE_SYSTEM_NAME_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     expect(popupDialog).not.toBeNull();
   });
@@ -136,6 +142,13 @@ describe('createDialog', () => {
 
   it('should create an instance of ImportSystemsDialog', () => {
     const dialogName = GlobalConstants.IMPORT_SYSTEMS_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    
+    expect(popupDialog).not.toBeNull();
+  });
+
+  it('should create an instance of FittingPrioritizationDialog', () => {
+    const dialogName = GlobalConstants.CHANGE_PRIORITY_DIALOG;
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
     
     expect(popupDialog).not.toBeNull();

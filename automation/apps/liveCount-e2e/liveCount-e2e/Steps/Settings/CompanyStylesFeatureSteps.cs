@@ -1,9 +1,9 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
+using MEP.automation.graphicalTakeoff.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;

@@ -10,7 +10,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -49,6 +49,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   private readonly unsubscribe$ = new Subject<void>();
   @ViewChild(AssemblyDetailsComponent) assemblyDetails: AssemblyDetailsComponent;
   isAssemblyValid = false;
+  allAssemblyItemsAbsolute = false;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
   isNewAssembly = true;
   breadCrumbs: Breadcrumb[];
@@ -77,7 +78,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
-      this.stateService.assemblyItemsEnhancements$
+    this.stateService.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -108,7 +109,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
       //TODO - Remove after the feature flag will be enabled
       //Overwrite the default splitter config 
-      if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
+      if (this.assemblyItemsEnhancements && this.config.columns[0].size < 29) {
         this.config.columns[0].size = 29;
         this.config.columns[0].minSize = 29;
         this.config.columns[1].size = 71;
@@ -167,7 +168,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit;
+
+    // Prevent saving and display proper tooltip when all items have absolute calculation base
+    this.allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+
+    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit
+      && !this.allAssemblyItemsAbsolute;
   }
 
   setupBreadCrumbs() {
@@ -205,7 +211,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
-    }else{
+    } else {
       dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     }
     //Check if the grid has pending changes and save them 

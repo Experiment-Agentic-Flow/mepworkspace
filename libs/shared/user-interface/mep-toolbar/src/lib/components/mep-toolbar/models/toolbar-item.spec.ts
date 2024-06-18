@@ -119,6 +119,26 @@ describe('MEPToolbarItem', () => {
     });
   });
 
+  describe('getCustomButtonToolbarItem', () => {
+    it('should return a custom button toolbar item', () => {
+      const toolbarItem = defaultCustomButtonToolbarItem;
+
+      expect(toolbarItem.template).toEqual('customAction');
+    });
+
+    it('should return the item configured with specified options', () => {
+      const options = {
+        id: 'id',
+        isDisabled: signal(true),
+        tooltip: signal('tooltip'),
+        isVisible: signal(false),
+      };
+      const toolbarItem = { ...defaultCustomButtonToolbarItem, ...options };
+
+      expect(toolbarItem).toEqual(jasmine.objectContaining({ ...options }));
+    });
+  });
+
   it('should provide default configuration for toolbar item', () => {
     const item = createToolbarItem();
     let disabled: boolean;

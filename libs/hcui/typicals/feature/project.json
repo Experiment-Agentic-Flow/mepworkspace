@@ -1,34 +1,36 @@
 {
   "name": "hcui-typicals-feature",
-  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/hcui/typicals/feature/src",
   "prefix": "mep",
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
-	  "outputs": ["{workspaceRoot}/testreports/hcui-typicals-feature"],
       "options": {
-        "lintFilePatterns": ["libs/hcui/typicals/feature/**/*.ts", "libs/hcui/typicals/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/hcui/typicals/feature/**/*.ts",
+          "libs/hcui/typicals/feature/**/*.html"
+        ]
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
-		"jestConfig": "libs/hcui/typicals/feature/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
+        "main": "libs/hcui/typicals/feature/src/test.ts",
+        "tsConfig": "libs/hcui/typicals/feature/tsconfig.spec.json",
+        "karmaConfig": "libs/hcui/typicals/feature/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
         }
-      }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-typicals-feature"]
     }
   },
   "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
+    "@nx/angular:component": {
+      "styleext": "scss"
     }
   },
   "tags": ["scope:hcui", "type:feature"]

@@ -7,11 +7,15 @@
     },
     "selector":{
         "title": "Stroomkringbeveiliging selecteren",
+        "category": "Toestel sort",
         "manufacturer": "Fabrikant",
         "family": "Categorie",
         "type": "Type",
         "protection": "Beveiliging",
         "rating" : "Nominale stroom (A)",
         "filters" : "Filters"
+    },
+    "combination":{
+        "title": "Beveiliging toestellen"
     }
 }

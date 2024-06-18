@@ -5,18 +5,18 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 
 @Component({
   selector: 'mep-quantity-takeoff-container',
@@ -46,6 +46,11 @@ export class TakeoffContainerComponent implements OnInit {
   show3DViewer = false;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   showIframeHider: boolean;
+  showBottomPanel$ = this.autocountFacade.activeContextRequiresCanvas$.pipe(
+    map((autocountContextRequiresCanvas) => {
+      return !autocountContextRequiresCanvas;
+    })
+  );
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -76,7 +81,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
-    this.closeAndOpenBottomPanelDuringReviewOnDrawing();
   }
 
   ngOnDestroy(): void {
@@ -103,7 +107,7 @@ export class TakeoffContainerComponent implements OnInit {
         this.activeQuantityChanged = true;
         this.activeQuantity = activeQuantity;
         this.activeQuantityTakeoffId = Guid.create().toString();
-        
+
         this.setTakeoffTool();
       });
   }
@@ -132,19 +136,19 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private resetOnQuantityCleared(){
+  private resetOnQuantityCleared() {
     this.quantityTakeoffItemQuantitiesFacade.quantityValueCleared$
-    .pipe(
-      filter((quantity) => !!quantity),
-      withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
-      takeUntil(this.unsubscribe$)
-    )
-    .subscribe(([quantity, takeoff]) => {
-      if(this.activeQuantity.name === quantity.quantityName){
-        this.activeQuantityTakeoffId = Guid.create().toString();
-        this.setTakeoffTool();
-      }
-    });
+      .pipe(
+        filter((quantity) => !!quantity),
+        withLatestFrom(this.quantityTakeoffFacade.quantityTakeoffItem$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([quantity, takeoff]) => {
+        if (this.activeQuantity.name === quantity.quantityName) {
+          this.activeQuantityTakeoffId = Guid.create().toString();
+          this.setTakeoffTool();
+        }
+      });
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
@@ -154,7 +158,9 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+        if (
+          this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+        ) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
@@ -170,12 +176,14 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+        if (
+          this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+        ) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
           });
-        } 
+        }
       });
   }
 
@@ -186,7 +194,6 @@ export class TakeoffContainerComponent implements OnInit {
     if (takeoffTool) {
       this.canvasManager.setTakeoffTool(takeoffTool, this.activeQuantityTakeoffId);
     }
-   
   }
 
   private getTakeoffToolFromQuantityAnnotationType(annotationType: QuantityAnnotationType) {
@@ -205,7 +212,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   onDragStart() {
     this.showIframeHider = true;
-  };
+  }
 
   onDragEnd(e: { sizes: number[] }) {
     this.showIframeHider = false;
@@ -257,8 +264,9 @@ export class TakeoffContainerComponent implements OnInit {
           value: annotationGroup.annotations[0].area,
           annotationId: annotationGroup.id,
         });
-      }
-      else if (this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+      } else if (
+        this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])
+      ) {
         this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].length,
@@ -303,18 +311,6 @@ export class TakeoffContainerComponent implements OnInit {
       this.splitComponent.unit = 'percent';
       this.getLatestSplitSize();
     }
-  }
-
-  private closeAndOpenBottomPanelDuringReviewOnDrawing() {
-    this.autocountFacade.inReviewOnDrawing$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isReviewOnDrawingInProgress) => {
-        if (isReviewOnDrawingInProgress) {
-          this.collapseBottomPanel();
-        } else {
-          this.expandBottomPanel();
-        }
-      });
   }
 
   toShow3DViewer($event: boolean) {

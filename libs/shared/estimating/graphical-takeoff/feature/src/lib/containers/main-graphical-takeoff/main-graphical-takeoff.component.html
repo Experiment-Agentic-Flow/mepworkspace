@@ -17,7 +17,7 @@
       [availableScales]="scales$ | async"
       [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
       [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
-      [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || isIsometricDrawingWithAnnotation"
+      [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
       [disabled]="graphicalTakeoffToolsDisabled$ | async"
       [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
       (toolSelected)="onToolSelected($event)"
@@ -31,6 +31,15 @@
     >
     </mep-main-graphical-takeoff-toolbar>
   </div>
+
+  <mep-annotation-properties
+    *ngIf="isAnnotationPropertiesVisible"
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
+    [showPointText]="showPointText$ | async"
+    [isIsometric]="isIsometric"
+    [customPanel]="customAnnotationPropertiesPanel"
+  >
+  </mep-annotation-properties>
 
   <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-drawings-list-panel
@@ -110,7 +119,7 @@
       [activeDrawing]="activeDrawing$ | async"
       [userSettings]="this.defaultUserSettings"
       [canvasCommand]="activeCommand"
-      [activeAnnotations]="activeAnnotations"
+      [activeAnnotations]="activeAnnotations$ | async"
       (notificationEvent)="onNotifyUser($event)"
       (dataChangedEvent)="onDataChanged($event)"
       (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
@@ -136,9 +145,8 @@
     <mep-canvas-navigation-toolbar
       id="sidePanelToolbar"
       [activeDrawing]="activeDrawing"
-      [canRotate]="canRotate"
+      [canRotate]="canRotate$ | async"
       [disabled]="navigationToolsDisabled$ | async"
-      (rotationChangedEvent)="onRotationChangedEvent($event)"
       (toolSelected)="onToolSelected($event)"
       (filterSelected)="onFilterSelected($event)"
       (viewsSelected)="onViewsSelected($event)"
@@ -257,15 +265,6 @@
     </dx-popup>
   </div>
 
-  <mep-annotation-properties
-    *ngIf="isAnnotationPropertiesVisible"
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
-    [showPointText]="showPointText$ | async"
-    [isIsometric]="isIsometric"
-    [customPanel]="customAnnotationPropertiesPanel"
-  >
-  </mep-annotation-properties>
-
   <mep-drawing-compare-side-panel
     [isOpen]="isDrawingComparePanelOpen"
     (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
@@ -348,10 +347,16 @@
   </dx-popup>
 
   <mep-snackbar
-    *ngIf="snackbarService.linkedViewNextConfig"
+    *ngIf="snackbarService.linkedViewFirstConfig"
+    (snackbarCancel)="onLinkedViewCancelled()"
+    [config]="snackbarService.linkedViewFirstConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkedViewSecondConfig"
     (snackbarOk)="onLinkedViewNextBtnClicked()"
     (snackbarCancel)="onLinkedViewCancelled()"
-    [config]="snackbarService.linkedViewNextConfig"
+    [config]="snackbarService.linkedViewSecondConfig"
   ></mep-snackbar>
 
   <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">

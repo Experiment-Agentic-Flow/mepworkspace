@@ -57,7 +57,6 @@ describe('App Reducer', () => {
       'userSettings',
       'styles',
       'layers',
-      'orchestration',
       'applicationSettings',
       'terms',
     ].forEach((value) =>

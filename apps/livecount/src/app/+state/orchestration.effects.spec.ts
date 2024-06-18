@@ -21,7 +21,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
@@ -32,14 +31,11 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
-import { OrchestrationFacade } from './orchestration.facade';
-import { ActionWithFeatureFlag } from './orchestration.reducer';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
   let estimatesFacade: EstimatesFacade;
   let licenseFacade: LicenseFacade;
-  let orchestrationFacade: OrchestrationFacade;
   let livecountJobsFacade: LivecountJobsFacade;
 
   beforeEach(() => {
@@ -51,11 +47,6 @@ describe('OrchestrationEffects', () => {
       featureFlagData$: EMPTY,
       license$: of(undefined),
     });
-
-    orchestrationFacade = MockService(OrchestrationFacade, {
-      actionsWithFeatureFlag$: EMPTY,
-    });
-
     livecountJobsFacade = MockService(LivecountJobsFacade, {
       pendingJob$: EMPTY,
     });
@@ -74,7 +65,6 @@ describe('OrchestrationEffects', () => {
         OrchestrationEffects,
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: OrchestrationFacade, useValue: orchestrationFacade },
         { provide: LivecountJobsFacade, useValue: livecountJobsFacade },
         provideMockActions(() => actions$),
       ],
@@ -175,193 +165,13 @@ describe('OrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch checkNextActionWithFeatureFlag on doWorkBehindFeatureFlag action', () => {
-    actions$ = hot('a', { a: OrchestrationActions.doWorkBehindFeatureFlag() });
-    const subject = TestBed.inject(OrchestrationEffects);
-
-    expect(subject.doWorkBehindFeatureFlag$).toBeObservable(
-      hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-    );
-  });
-
-  describe('handleWorkBehindFeatureFlag$', () => {
-    it('should dispatch executeActionWithFeatureFlag on checkNextActionWithFeatureFlag action when an action with feature flag is not executed', () => {
-      actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
-
-      const actionWithFeatureFlag: ActionWithFeatureFlag = {
-        action: <any>{},
-        flag: 'Flag',
-        isExecuted: false,
-      };
-      orchestrationFacade.actionsWithFeatureFlag$ = of([actionWithFeatureFlag]);
+  describe('loadFeatureFlagsByGroupSuccess', () => {
+    it('should dispatch loginAndCustomerSetupDone action on loadFeatureFlagsByGroupSuccess', () => {
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroupSuccess });
       const subject = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
-        hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) })
-      );
-    });
-
-    it('should dispatch workBehindFeatureFlagDone on checkNextActionWithFeatureFlag action when all actions with feature flag are executed', () => {
-      actions$ = hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() });
-
-      const actionsWithFeatureFlag: ActionWithFeatureFlag[] = [
-        {
-          action: <any>{},
-          flag: 'Flag1',
-          isExecuted: true,
-        },
-        {
-          action: <any>{},
-          flag: 'Flag2',
-          isExecuted: true,
-        },
-      ];
-      orchestrationFacade.actionsWithFeatureFlag$ = of(actionsWithFeatureFlag);
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.handleWorkBehindFeatureFlag$).toBeObservable(
-        hot('a', { a: OrchestrationActions.workBehindFeatureFlagDone() })
-      );
-    });
-  });
-
-  describe('executeActionBehindFeatureFlag$', () => {
-    it('should dispatch the action set on payload on executeActionWithFeatureFlag action when a flag is set to false', () => {
-      const actionWithFeatureFlag: ActionWithFeatureFlag = {
-        action: <any>{},
-        flag: 'Test_Flag',
-        isExecuted: true,
-      };
-      actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
-
-      licenseFacade.featureFlagData$ = of(<any>{ Test_Flag: true });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.executeActionBehindFeatureFlag$).toBeObservable(hot('a', { a: <any>{} }));
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on executeActionWithFeatureFlag action when a flag is set to false', () => {
-      const actionWithFeatureFlag: ActionWithFeatureFlag = {
-        action: <any>{},
-        flag: 'Test_Flag',
-        isExecuted: false,
-      };
-
-      actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
-
-      licenseFacade.featureFlagData$ = of(<any>{ Test_Flag: false });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.executeActionBehindFeatureFlag$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-  });
-
-  describe('loadSymbolPoints$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadsymbolPointsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSymbolPointsSuccess,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadSymbolPoints$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadSymbolPointsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSymbolPointsFailure,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadSymbolPoints$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('loadSelectedSymbolPointIds$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadSelectedSymbolPointIdsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadSelectedSymbolPointIdsFailure,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadSelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('loadCompanySelectedSymbolPointIds$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadCompanySelectedSymbolPointIdsFailure action', () => {
-      actions$ = hot('a', {
-        a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure,
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.loadCompanySelectedSymbolPointIds$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('workBehindFeatureFlagDone$', () => {
-    it('should dispatch loginAndCustomerSetupDone on workBehindFeatureFlagDone action', () => {
-      actions$ = hot('a', {
-        a: OrchestrationActions.workBehindFeatureFlagDone(),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.workBehindFeatureFlagDone$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.loginAndCustomerSetupDone(),
-        })
+      expect(subject.loadFeatureFlagsByGroupSuccess$).toBeObservable(
+        hot('a', { a: OrchestrationActions.loginAndCustomerSetupDone() })
       );
     });
   });

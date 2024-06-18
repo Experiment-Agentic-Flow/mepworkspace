@@ -50,9 +50,9 @@ export const environment = {
   showContactsFeature: false,
 
   // Web Service Urls
-  reportServiceUrl: 'https://analyticsreportservice.trimbleplatform.net/',
-  notificationServiceUrl: 'https://analyticsnotificationservice.trimbleplatform.net/',
-  userServiceUrl: 'https://analyticsuserservice.trimbleplatform.net/',
+  reportServiceUrl: 'https://cloud.api.trimble.com/constructionanalytics/ReportService/v1/',
+  notificationServiceUrl: 'https://cloud.api.trimble.com/constructionanalytics/NotificationService/v1/',
+  userServiceUrl: 'https://cloud.api.trimble.com/constructionanalytics/UserService/v1/',
   customerListUrl: 'https://services.trimbleplatform.com/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.api.trimble.com/access-management/1.0',
 

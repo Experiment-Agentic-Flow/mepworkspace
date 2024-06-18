@@ -31,7 +31,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
 
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       allSymbolPoints$: EMPTY,
-      selectedSymbolPointIds$: EMPTY,
+      allSelectedSymbolPointIds$: EMPTY,
     });
     spyOnAllFunctions(symbolPointsFacade);
 
@@ -282,38 +282,10 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     it('should provide selectedSymbolPointIds$ value based on symbol points load', () => {
       const selectedSymbolPointIDs = ['1', '2'];
       const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
-      symbolPointsFacadeStub.selectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
+      symbolPointsFacadeStub.allSelectedSymbolPointIds$ = hot('a', { a: selectedSymbolPointIDs });
       const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
       expect(subject.selectedSymbolPointIds$).toBeObservable(hot('a', { a: selectedSymbolPointIDs }));
     });
-  });
-
-  it('should call loadSymbolPoints on loadAllSymbolPoints()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    service.loadAllSymbolPoints();
-    expect(symbolPointsFacadeStub.loadSymbolPoints).toHaveBeenCalled();
-  });
-
-  it('should call loadSelectedSymbolPointIds on loadSelectedSymbolPointIds()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    service.loadSelectedSymbolPointIds();
-    expect(symbolPointsFacadeStub.loadSelectedSymbolPointIds).toHaveBeenCalled();
-  });
-
-  it('should call saveSelectedSymbolPointIds on updateSelectedSymbolPointIds()', () => {
-    const symbolPointsFacadeStub = TestBed.inject(SymbolPointsFacade);
-    const service: SharedGraphicalTakeoffSettingsStateService = TestBed.inject(
-      SharedGraphicalTakeoffSettingsStateService
-    );
-    const selectedIDs = ['1', '2'];
-    service.updateSelectedSymbolPointIds(selectedIDs);
-    expect(symbolPointsFacadeStub.saveSelectedSymbolPointIds).toHaveBeenCalled();
   });
 
   describe('enableAddersElevationFeature$', () => {
@@ -324,28 +296,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableAddersElevationFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableSymbolPointsFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_SymbolPoints: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableCustomSymbolPointsFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CustomSymbolPoints: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableCustomSymbolPointsFeature$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

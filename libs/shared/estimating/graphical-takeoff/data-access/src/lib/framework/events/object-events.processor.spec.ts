@@ -901,6 +901,15 @@ describe('ObjectEventsProcessor', () => {
 
       expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
     });
+
+    it('should not select if target group type is stickyNote', function () {
+      const object = AnnotationsHelper.generateAnnotationObjects_stickyNotes();
+
+      const e = { target: object };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByGroupIds).not.toHaveBeenCalled();
+    });
   });
 
   describe('onObjectSelected', () => {

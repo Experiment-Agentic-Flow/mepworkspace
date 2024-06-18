@@ -55,9 +55,9 @@ export const environment = {
   showContactsFeature: false,
 
   // Web Service Urls
-  reportServiceUrl: 'https://stg-analyticsreportservice.mepdevelopment.net/',
-  notificationServiceUrl: 'https://stg-analyticsnotificationservice.mepdevelopment.net/',
-  userServiceUrl: 'https://stg-analyticsuserservice.mepdevelopment.net/',
+  reportServiceUrl: 'https://cloud.stage.api.trimblecloud.com/constructionanalytics/ReportService/v1/',
+  notificationServiceUrl: 'https://cloud.stage.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
+  userServiceUrl: 'https://cloud.stage.api.trimblecloud.com/constructionanalytics/UserService/v1/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
   // Reports

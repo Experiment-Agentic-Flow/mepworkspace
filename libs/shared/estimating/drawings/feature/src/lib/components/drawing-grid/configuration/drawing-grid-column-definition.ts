@@ -1,23 +1,24 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  createColumnOptions,
-  createRequiredRule,
+  AIDetectionsCellTemplateComponent,
+  HasAnnotationsCellTemplateComponent,
+  ShowHidePreviousVersionsCellTemplateComponent,
+  ThumbnailCellTemplateComponent,
+} from '@hcworkspace/shared/estimating/drawings/ui';
+import {
   MEPColumnOptions,
   createAsyncRule,
+  createColumnOptions,
+  createRequiredRule,
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import {
-  ThumbnailCellTemplateComponent,
-  HasAnnotationsCellTemplateComponent,
-  ShowHidePreviousVersionsCellTemplateComponent,
-} from '@hcworkspace/shared/estimating/drawings/ui';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { of } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { ScalesService } from '../../../services/scales.service';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +39,6 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     private drawingsService: DrawingsService,
     private drawingsFacade: DrawingsFacade
   ) {
-
     this.scalesService.scales$.pipe(take(1)).subscribe((scaleData) => {
       this.scalesData = scaleData;
     });
@@ -48,13 +48,12 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
-
   get highlighter(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'highlighter',      
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'highlighter',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '1%',   
+      width: '1%',
     });
   }
 
@@ -118,11 +117,11 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '10%',
+      width: '8%',
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
-        if ( ! versionText) {
+        if (!versionText) {
           versionText = this.formatVersionText(rowData?.versionNumber ?? 1);
         }
 
@@ -135,10 +134,22 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'hasAnnotations',
       cssClass: 'read-only-cell',
-      width: '5%',
+      width: '3%',
       customCellTemplate: {
         templateName: 'hasAnnotationsCelltemplate',
         component: HasAnnotationsCellTemplateComponent,
+      },
+      allowSorting: false,
+    });
+  }
+  get hasAIDetections(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'hasPendingAIDetection',
+      cssClass: 'read-only-cell',
+      width: '3%',
+      customCellTemplate: {
+        templateName: 'hasAIDetectionsCelltemplate',
+        component: AIDetectionsCellTemplateComponent,
       },
       allowSorting: false,
     });
@@ -189,21 +200,21 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'previousVersions',
       caption: '',
-      cssClass: 'read-only-cell',     
-      width: '16%', 
+      cssClass: 'read-only-cell',
+      width: '16%',
       customCellTemplate: {
         templateName: 'showHidePreviousVersionsCelltemplate',
         component: ShowHidePreviousVersionsCellTemplateComponent,
-      },      
+      },
     });
   }
 
   get blank1(): MEPColumnOptions {
-    return createColumnOptions({  
-      dataField: 'blank1',      
-      dataType: 'string',      
+    return createColumnOptions({
+      dataField: 'blank1',
+      dataType: 'string',
       cssClass: 'read-only-cell',
-      width: '1%',   
+      width: '1%',
     });
   }
 
@@ -224,8 +235,10 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       .toPromise();
   }
 
-  formatVersionText(versionNumber: number): string { 
-    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
+  formatVersionText(versionNumber: number): string {
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', {
+      versionNumber: versionNumber,
+    });
   }
 
   ngOnDestroy(): void {

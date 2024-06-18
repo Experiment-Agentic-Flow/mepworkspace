@@ -29,6 +29,7 @@ namespace liveCount_e2e.Steps.Models
     private ToastsPage _toastsPage;
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
+    private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
@@ -65,8 +66,8 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects a model file, chooses the Item Types, and clicks the Continue button in the Add Model dialog")]
-    public void WhenSelectsAModelFileSelectsTheItemTypesAndClicksTheContinueButtonInTheAddModelDialog()
+    [When(@"selects a model file, chooses the Item Types, Properties and clicks the Continue button in the Add Model dialog")]
+    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesAndClicksTheContinueButtonInTheAddModelDialog()
     {
       // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
@@ -83,6 +84,13 @@ namespace liveCount_e2e.Steps.Models
       // Selects the Stair and Window item types
       ItemType[] itemTypesToSelect = { ItemType.Stair, ItemType.Window };
       _modelsPage.SelectOrDeselectItemTypesByTheirValues(itemTypesToSelect);
+
+      // Clicks the Continue button after selecting the item types
+      _modelsPage.ClickAddModelContinueButton();
+      _waitHelper.PowerNap("large");
+
+      // Selects the properties
+      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }

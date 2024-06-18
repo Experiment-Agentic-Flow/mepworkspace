@@ -23,10 +23,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
     private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasSnackbarPage _canvasSnackbarPage;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     public BasicDrawLinkedViewsFeatureSteps
@@ -35,10 +35,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
      CanvasContextMenuPage canvasContextMenuPage,
      CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-     CanvasSetupHelper canvasSetupHelper,
      CanvasSnackbarPage canvasSnackbarPage,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      WaitHelper waitHelper
      )
     {
@@ -46,10 +46,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       _canvasContextMenuPage = canvasContextMenuPage;
       _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _canvasSetupHelper = canvasSetupHelper;
       _canvasSnackbarPage = canvasSnackbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
     }
 
@@ -59,7 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       int[] xyCoords = {xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord};
       int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LinkedView", "Click", xyCoords);
       _canvasSnackbarPage.ClickSnackbarNextButton();
       _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
@@ -93,8 +93,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
       int[] xyCoords2 = { xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
-     
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       // draws  linked view on drawing 1
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LinkedView", "Click", xyCoords);
       // changes to drawing 2 and sets view
@@ -122,9 +122,5 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       // small nap to allow saved view to be retrieved and canvas refresh
       _waitHelper.PowerNap("medium");
     }
-
-
-
-
   }
 }

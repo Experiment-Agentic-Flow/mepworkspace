@@ -8,8 +8,6 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using vnui_e2e.TestData.AddTakeoffItemWithQuantitiesLinkedToAnnotations;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 {
@@ -56,8 +54,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
 
     #endregion Private Variables
 
@@ -65,13 +63,13 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
     public PolygonWorkspaceBasicDrawFeatureSteps
       (
+        LC_AssertHelper assertHelper,
         CanvasContextMenuHelper canvasContextMenuHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-        GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper,
-        LC_AssertHelper assertHelper
+        GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper
       )
     {
       _assertHelper = assertHelper;
@@ -79,9 +77,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
-
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _defaultStyleData = common[15];
       _customStyleData = common[16];
       _expectedAnnotationType = common[10];
@@ -234,7 +231,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       _expectedStyleData = _defaultStyleData;
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);

@@ -154,22 +154,17 @@ import {
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import {
-  StateService as SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-  SharedSymbolPointsDataAccessModule,
-} from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
-import { OrchestrationFacade } from './+state/orchestration.facade';
-import * as fromOrchestration from './+state/orchestration.reducer';
 import { AppEndpointModule } from './app-endpoint.module';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { layersConfig } from './module-configs/layers.config';
@@ -195,14 +190,12 @@ import { SharedCanvasFrameworkFeatureStateService } from './module-services/shar
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedEstimatingSymbolPointsDataAccessStateService } from './module-services/shared-estimating-symbol-points-data-access-state.service';
 import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -237,7 +230,6 @@ const env = browserWindow['__environment'] || {};
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
-    OrchestrationFacade,
     ApplicationSettingsFacade,
     { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
     { provide: EcuiSharedCostLibraryStateServiceInterface, useExisting: EcuiSharedCostLibraryStateService },
@@ -290,10 +282,6 @@ const env = browserWindow['__environment'] || {};
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
     {
-      provide: SharedEstimatingSymbolPointsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingSymbolPointsDataAccessStateService,
-    },
-    {
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
@@ -315,7 +303,6 @@ const env = browserWindow['__environment'] || {};
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
-    SharedSymbolPointsDataAccessModule,
     MultiWindowModule.forRoot({
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
@@ -342,7 +329,6 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
-    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument({connectInZone: true}), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.

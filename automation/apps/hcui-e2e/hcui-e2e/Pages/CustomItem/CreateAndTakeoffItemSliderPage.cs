@@ -37,6 +37,14 @@ namespace hcui_e2e.Pages.CustomItem
 
     public void ClickCreateAndCommitButton() => ActionsHelper.Click(_byCreateAndCommitButton);
 
+    public void WaitForCommitButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateAndCommitButton);
+
+    public void WaitForCancelButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCancelButton);
+
+    public bool IsCommitButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateAndCommitButton);
+
+    public bool IsCancelButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelButton);
+
     public void ClickItemIsDropdown() => ActionsHelper.Click(_byItemIsDropdown);
 
     public void EnterCatalogueNumber(string catalogueNumber) => ActionsHelper.SendKeys(_byCatalogueNumberTxtBox, catalogueNumber + Keys.Tab);

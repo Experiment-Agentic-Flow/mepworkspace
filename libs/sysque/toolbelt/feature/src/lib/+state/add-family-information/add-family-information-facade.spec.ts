@@ -9,8 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
-import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
@@ -29,7 +28,7 @@ describe('AddFamilyInformationFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     familyInformationService = TestBed.inject(FamilyInformationService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(messageService, localStorageService, store, familyInformationService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
@@ -70,6 +69,39 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+
+  it('should call convertFieldFabStringToSysqueSizeRangeVM of utils when convertFieldFabStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertFieldFabStringToSysqueSizeRangeVM');
+
+    facade.convertFieldFabStringToSysqueSizeRangeVM({} as FieldFabConduitSizeRangeVM);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertSysqueSizeRangeItemsVMToFieldFab of utils when convertSysqueSizeRangeItemsVMToFieldFab is called', () => {
+    const spy = jest.spyOn(facade, 'convertSysqueSizeRangeItemsVMToFieldFab');
+
+    facade.convertSysqueSizeRangeItemsVMToFieldFab([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertFeetToMm of utils when convertFeetToMm is called', () => {
+    const spy = jest.spyOn(facade, 'convertFeetToMm');
+
+    facade.convertFeetToMm(10);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertMmToFeet of utils when convertMmToFeet is called', () => {
+    const spy = jest.spyOn(facade, 'convertMmToFeet');
+
+    facade.convertMmToFeet(10);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should call getStorage of LocalStorageService when getFamilyInformationItem is called', () => {
     const spy = jest.spyOn(localStorageService, 'getStorage');
 
@@ -84,14 +116,6 @@ describe('AddFamilyInformationFacade', () => {
     facade.getFamilyInformationResponse();
 
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
-    familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
-    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe(response => {
-      expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
-      done();
-    });
   });
 
   it('should call getCableTrayConnectors of utils when getCableTrayConnectors is called', () => {
@@ -120,9 +144,9 @@ describe('AddFamilyInformationFacade', () => {
 
   it('should call getJunctionBoxConnectors of utils when getJunctionBoxConnectors is called', () => {
     const spy = jest.spyOn(facade, 'getJunctionBoxConnectors');
-  
+
     facade.getJunctionBoxConnectors();
-  
+
     expect(spy).toHaveBeenCalled();
   });
 
@@ -133,22 +157,6 @@ describe('AddFamilyInformationFacade', () => {
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
     facade.updateItem(item);
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-  });
-
-  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.saveJunctionBoxFamilyInformationInXml({} as any);
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.saveJunctionBoxFamilyInformationInXml({} as any);
-
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should dispatch ChangeFamilyInformationDialogDimensions action when windowResize is called', () => {
@@ -163,6 +171,14 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(store, 'dispatch');
 
     facade.sendClosePopupAction();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call getUpdatedProjectParameters', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getUpdatedProjectParameters();
 
     expect(spy).toHaveBeenCalled();
   });
@@ -183,5 +199,28 @@ describe('AddFamilyInformationFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(spy).toHaveBeenCalledWith(key, value);
+  });
+
+  it('should call getStorage of LocalStorageService when getFamilyInformationItem is called', () => {
+    const spy = jest.spyOn(localStorageService, 'getStorage');
+
+    facade.getEditFamilyInformationItem();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should dispatch GetPdfLocationPath action when getPdfLocationPath is called', () => {
+    const spy = jest.spyOn(store, 'dispatch');
+
+    facade.getPdfLocationPath();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should open pdf file', () => {
+    const filePath = 'test';
+    const spy = jest.spyOn(familyInformationService, 'openPdfFile');
+
+    facade.openPdfFile(filePath);
   });
 });

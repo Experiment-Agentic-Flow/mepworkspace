@@ -56,9 +56,6 @@ describe('EstimateTakeoffStateService', () => {
       get contentProviders$() {
         return EMPTY;
       },
-      get featureDevTopazDiscoveryNAMech$() {
-        return EMPTY;
-      }
     };
     const drawingFacadeStub = <any>{
       get selectedDrawing$() {
@@ -128,7 +125,6 @@ describe('EstimateTakeoffStateService', () => {
       },
       getWbsReferenceData() { },
       loadNodes() { },
-      getTreeIdColors() { },
     };
 
     const takeoffOrchestratorFacadeStub = <any>{
@@ -276,43 +272,13 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   describe('contentProviderConfigs$', () => {
-    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory when New Item Library flag is disabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureItemLibraryNew$ = of(false);
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-        of(<any>{ region: 'NA' as Region })
-      );
+    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory and configuration for Item Library provider from ItemLibrarySearchConfigFactory', () => {
       const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
       spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
         of(<ContentProvider[]>[
           {
-            providerKey: 'ItemLibrary',
-            contentSearchConfig: <any>{ providerName: 'ItemLibrary' },
-          },
-        ])
-      );
-
-      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-      const result = [];
-      service.contentProviderConfigs$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual([{ providerName: 'ItemLibrary' }]);
-    });
-
-    it('should set contentProviderConfigs$ with providers configurations from ContentProviderFactory and configuration for Item Library provider from ItemLibrarySearchConfigFactory when New Item Library flag is enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureItemLibraryNew$ = of(true);
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-        of(<any>{ region: 'NA' as Region })
-      );
-      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
-        of(<ContentProvider[]>[
-          {
-            providerKey: 'AssemblyLibrary',
-            contentSearchConfig: <any>{ providerName: 'AssemblyLibrary' },
+            providerKey: 'TopazComponent',
+            contentSearchConfig: <any>{ providerName: 'TopazComponent' },
           },
         ])
       );
@@ -329,7 +295,36 @@ describe('EstimateTakeoffStateService', () => {
       const result = [];
       service.contentProviderConfigs$.subscribe((res) => result.push(res));
 
-      expect(result[0]).toEqual([{ providerName: 'AssemblyLibrary' }, { providerName: 'ItemLibrary' }]);
+      expect(result[0]).toEqual([{ providerName: 'TopazComponent' }, { providerName: 'ItemLibrary' }]);
+    });
+
+    it('should apply filter for providers configurations from ContentProviderFactory and ignore ItemLibrary, Assemblies and AssemblyLibrary', () => {
+      const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
+      spyOnProperty(contentProviderFactory, 'contentProviders$').and.returnValue(
+        of(<ContentProvider[]>[
+          {
+            providerKey: 'ItemLibrary',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'ItemLibrary' },
+          },
+          {
+            providerKey: 'Assemblies',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'Assemblies' },
+          },
+          {
+            providerKey: 'AssemblyLibrary',
+            contentSearchConfig: <ContentSearchProviderConfig>{ providerName: 'AssemblyLibrary' },
+          },
+        ])
+      );
+
+      const itemLibrarySearchConfigFactory = TestBed.inject(ItemLibrarySearchConfigFactory);
+      spyOn(itemLibrarySearchConfigFactory, 'getSearchConfig').and.returnValue(of());
+
+      const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+      const result = [];
+      service.contentProviderConfigs$.subscribe((res) => result.push(res));
+
+      expect(result.length).toEqual(0);
     });
   });
 
@@ -614,17 +609,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(estimate);
   });
 
-  it('getWorkBreakdownTreeIdColors() should call WbsFacade getTreeIdColors', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const getTreeIdColorsSpy = spyOn(wbsFacade, 'getTreeIdColors');
-    const treeIds = ['treeId1', 'treeId2'];
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(getTreeIdColorsSpy).toHaveBeenCalledWith(treeIds);
-  });
-
   describe('isAssembliesTakeoffEnabled$', () => {
     [
       {
@@ -782,7 +766,7 @@ describe('EstimateTakeoffStateService', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-        
+
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
         spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
@@ -1053,22 +1037,6 @@ describe('EstimateTakeoffStateService', () => {
       service.combinePrimaryDrawing();
 
       expect(splitPrimaryDrawingFacade.combinePrimaryDrawing).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('isTopazDiscoveryNaMechEnabled$', () => {
-    [true, false].forEach((testcase) => {
-      it('should set isTopazDiscoveryNaMechEnabled$ from featureDevTopazDiscoveryNAMech', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(testcase);
-
-        const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-        const emit = [];
-        subject.isTopazDiscoveryNaMechEnabled$.subscribe((result) => emit.push(result));
-
-        expect(emit[0]).toEqual(testcase);
-      });
     });
   });
 

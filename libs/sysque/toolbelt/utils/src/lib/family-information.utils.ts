@@ -3,6 +3,7 @@
  */
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
+import { FieldFabConduitSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 
 //#region CableTray
@@ -190,6 +191,73 @@ export function getConduitConnectors(): connectorDescription[] {
   ] as connectorDescription[];
 }
 
+//#endregion
+
+//#region FieldFab
+
+export function convertFieldFabStringToSysqueSizeRangeVM(input: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[] {
+  if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.takeUp) {
+    return [];
+  }
+
+  const sizeRanges = input.sizeRange.split(',');
+  const bendRadii = input.bendRadius.split(',');
+  const leadLengths = input.leadLength.split(',');
+  const takeUps = input.takeUp.split(',');
+
+  const result: SysqueSizeRangeItemsVM[] = [];
+
+  for (let i = 0; i < sizeRanges.length; i++) {
+    const diameter = parseFloat(sizeRanges[i].replace('*', '')) || 0;
+    const bendRadius = parseFloat(bendRadii[i].replace('*', '')) || 0;
+    const leadLength = parseFloat(leadLengths[i].replace('*', '')) || 0;
+    const takeUp = parseFloat(takeUps[i].replace('*', '')) || 0;
+
+    const isChecked = sizeRanges[i].includes('*') ? 0 : 1;
+
+    result.push({
+      id: i,
+      isChecked: isChecked,
+      'Diameter': diameter,
+      'Bend Radius': bendRadius,
+      'Lead Length': leadLength,
+      'Take Up': takeUp
+    });
+  }
+
+  return result;
+}
+
+export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM {
+  const sizeRanges: string[] = [];
+  const bendRadii: string[] = [];
+  const leadLengths: string[] = [];
+  const takeUps: string[] = [];
+
+  input.forEach(item => {
+    const diameter = item['Diameter'];
+    const bendRadius = item['Bend Radius'];
+    const leadLength = item['Lead Length'];
+    const takeUp = item['Take Up'];
+    const isChecked = item.isChecked;
+
+    sizeRanges.push(isChecked ? `${diameter}` : `${diameter}*`);
+    bendRadii.push(isChecked ? `${bendRadius}` : `${bendRadius}*`);
+    leadLengths.push(isChecked ? `${leadLength}` : `${leadLength}*`);
+    takeUps.push(isChecked ? `${takeUp}` : `${takeUp}*`);
+  });
+
+  return new FieldFabConduitSizeRangeVM(
+    sizeRanges.join(','),
+    bendRadii.join(','),
+    leadLengths.join(','),
+    takeUps.join(',')
+  );
+}
+//#endregion
+
+//#region JunctionBox
+
 export function getJunctionBoxConnectors(): connectorDescription[] {
   return [{
     connector: 'Knockout Male',
@@ -202,4 +270,14 @@ export function getJunctionBoxConnectors(): connectorDescription[] {
     notation: 109
   }];
 
+}
+
+//#endregion
+
+export function convertFeetToMm(feet: number): number {
+  return feet * 304.8;
+} 
+
+export function convertMmToFeet(mm: number): number {
+  return mm / 304.8;
 }

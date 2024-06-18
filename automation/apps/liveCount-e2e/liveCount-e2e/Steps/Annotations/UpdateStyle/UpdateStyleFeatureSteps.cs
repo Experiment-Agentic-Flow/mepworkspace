@@ -1,8 +1,8 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.LeftHandNavigationPanel;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.TestData;
+using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
 using Newtonsoft.Json;
@@ -41,7 +41,7 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
 
     public UpdateStyleFeatureSteps
      (
-      CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasSetupHelper canvasSetupHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
@@ -56,7 +56,6 @@ namespace liveCount_e2e.Steps.Annotations.UpdateStyle
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStylesPage = settingsStylesPage;
-
       _waitHelper = waitHelper;
     }
 

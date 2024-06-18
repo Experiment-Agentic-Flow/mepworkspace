@@ -1,4 +1,3 @@
-using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -44,7 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private WaitHelper _waitHelper;
@@ -56,7 +55,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasKeyboardShortcutsHelper canvasKeyboardShortcutsHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-      CanvasSetupHelper canvasSetupHelper,
+      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       WaitHelper waitHelper
@@ -65,7 +64,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasKeyboardShortcutsHelper = canvasKeyboardShortcutsHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
 
@@ -228,7 +227,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Uncount
         xy85CanvasCoordinates.yCoord,
       };
 
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasKeyboardShortcutsHelper.UncountDefaultShortcutKeyDown();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();

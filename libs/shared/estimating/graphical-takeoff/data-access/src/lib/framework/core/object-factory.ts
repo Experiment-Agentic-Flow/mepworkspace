@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
-import { DEFAULT_POINT_TEXT_BACKGROUND, DEFAULT_POINT_TEXT_COLOR, LATEST_ANNOTATION_VERSION } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  DEFAULT_POINT_TEXT_BACKGROUND,
+  DEFAULT_POINT_TEXT_COLOR,
+  LATEST_ANNOTATION_VERSION,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   FabricLinkedViewAnnotation,
   FabricNoteAnnotation,
   FabricPolygonWorkspaceAnnotation,
   FabricRectangularWorkspaceAnnotation,
+  FabricReviewCircle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
@@ -101,8 +106,7 @@ export class ObjectFactory {
     return circle;
   }
 
-  //simple circle with no connections used for search results preview
-  buildCircleForReview(options: any, left: number, top: number, radius: number) {
+  buildCircleForReview(options: Partial<FabricReviewCircle>, left: number, top: number, radius: number) {
     const properties = ObjectFactory.buildProperties(options);
 
     if (properties.strokeWidth > 4) properties.strokeWidth = 4;
@@ -113,7 +117,7 @@ export class ObjectFactory {
     properties.stroke = properties.vertexStroke;
     properties.circleStyle = 'circle';
 
-    var circle = new fabric.Circle(properties);
+    const circle = new fabric.Circle(properties) as FabricReviewCircle;
     this.utilities.setObjectSelectionBehavior(circle);
     return circle;
   }

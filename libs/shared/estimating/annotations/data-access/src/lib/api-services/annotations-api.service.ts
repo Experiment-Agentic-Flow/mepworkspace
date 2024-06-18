@@ -1,0 +1,20 @@
+import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationsFacade } from '../+state/annotations.facade';
+
+/**
+ * `AnnotationsApiService`
+ * Implements the AnnotationsApi interface that provides access to annotations related state and operations
+ *
+ * IMPORTANT: This class is responsible for satisfying the AnnotationsApi. It is not intended to be used directly.
+ * Consumers should instead inject the AnnotationsApi abstract type
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class AnnotationsApiService implements AnnotationsApi {
+  readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
+  readonly annotationGroups$ =  this.annotationsFacade.annotationGroups$;
+  
+  constructor(private annotationsFacade: AnnotationsFacade) {}
+}

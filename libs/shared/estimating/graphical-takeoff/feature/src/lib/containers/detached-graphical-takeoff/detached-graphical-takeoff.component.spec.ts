@@ -3,7 +3,11 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -236,17 +240,17 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   describe('hasVisibleAnnotations', () => {
     [null, undefined, false].forEach((value) => {
       it(`should return true for ${value}`, () => {
-        const objects = [{ id: 1, hidden: value }];
+        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
         createComponent();
-        component.activeAnnotations = { objects };
+        component.activeAnnotations = objects;
 
         expect(component.hasVisibleAnnotations).toEqual(true);
       });
 
       it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: 1, hidden: true }];
+        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
         createComponent();
-        component.activeAnnotations = { objects };
+        component.activeAnnotations = objects;
 
         expect(component.hasVisibleAnnotations).toEqual(false);
       });
@@ -255,9 +259,14 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
   describe('loadAnnotations', () => {
     it('should set active annotations based on drawingId', () => {
-      const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
-      const mockObject2 = { ...mockObject, id: 'foo43' };
-      const mockCanvasObjects = [mockObject, mockObject2];
+      const mockObject = {
+        groupType: AnnotationGroupType.manualCountTakeoff,
+        groupId: 'a1',
+        id: 'foo42',
+        takeoffId: 'abc123',
+      } as UngroupedAnnotation;
+      const mockObject2 = { ...mockObject, id: 'foo43' } as UngroupedAnnotation;
+      const mockCanvasObjects = [mockObject, mockObject2] as UngroupedAnnotation[];
 
       const mockAnnotationGroups = [
         { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
@@ -271,7 +280,7 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       component.annotationGroups = mockAnnotationGroups;
       component.loadAnnotations();
 
-      expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
+      expect(component.activeAnnotations).toEqual(mockCanvasObjects);
       expect(component.drawingChanged).toBe(false);
     });
   });

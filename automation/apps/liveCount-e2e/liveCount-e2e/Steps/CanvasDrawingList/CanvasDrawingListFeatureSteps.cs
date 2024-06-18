@@ -1,10 +1,10 @@
-using liveCount_e2e.Helper;
 using liveCount_e2e.TestData.CircleData;
-using liveCount_e2e.TestData.DefaultDrawingScales;
-using liveCount_e2e.TestData.DrawingData;
 using MEP.automation.core.Helpers;
 using MEP.automation.drawingUpload.Helper;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
+using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -34,9 +34,9 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
 
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
-    private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
     #endregion Global / Private Variables
@@ -47,17 +47,17 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
      (
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasScaleDropdownPage canvasScaleDropdownPage,
-     CanvasSetupHelper canvasSetupHelper,
      DrawingsHelper drawingsHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      WaitHelper waitHelper
      )
     {
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasScaleDropdownPage = canvasScaleDropdownPage;
-      _canvasSetupHelper = canvasSetupHelper;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
       _circleScaleChangeDataAll = JsonConvert.DeserializeObject<List<CircleData>>(File.ReadAllText(@"TestData/CircleData/CircleData.json"));
       _imperialScaleChange = _circleScaleChangeDataAll[0];
@@ -138,7 +138,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     [When(@"the estimator expands the canvas left hand panel drawing list")]
     public void WhenTheEstimatorExpandsTheCanvasLeftHandPanelDrawingList()
     {
-      _canvasSetupHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
     }
 

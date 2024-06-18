@@ -10,6 +10,9 @@ import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/component
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { DxListModule, DxButtonModule } from 'devextreme-angular';
+import { RouterModule, Routes } from '@angular/router';
+
+const routes: Routes = [{ path: 'dialog/assign-project-data', component: AssignProjectParameterValuesComponent }];
 
 @NgModule({
   declarations: [AssignProjectParameterValuesComponent],
@@ -21,6 +24,7 @@ import { DxListModule, DxButtonModule } from 'devextreme-angular';
     DxListModule,
     SysqueAlertModule,
     DxButtonModule,
+    RouterModule.forChild(routes)
   ],
   exports: [AssignProjectParameterValuesComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

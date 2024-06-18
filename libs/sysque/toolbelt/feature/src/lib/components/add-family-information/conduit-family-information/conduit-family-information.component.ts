@@ -13,6 +13,7 @@ import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInform
 import { GlobalConstants } from "../../../constants/global-constants";
 import { SysqueNumberBoxVM } from "libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm";
 import { IFamilyInformationItem } from "../add-family-information-types";
+import { LineGraphicsDialogConfig } from "../line-graphics";
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -53,17 +54,23 @@ export class ConduitFamilyInformation implements OnInit {
   public dataGrid: SysqueSizeRangeVM;
 
   public item: IFamilyInformationItem;
+  public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
+  public isLineGraphicsDialogOpen = false;
+  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
+  public isLineGraphicsButtonVisible = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
 
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade, private cdr: ChangeDetectorRef) { }
 
   public ngOnInit(): void {
+    this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization 
@@ -141,7 +148,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: Number(this.item.length),
+        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
         isMetric: this.isMetric(),
         height: "30",
         width: "124"
@@ -271,7 +278,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string, label: string }): void {
-    this.item.length = $event.value;
+    this.item.length = this.isMetric() ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -325,37 +332,44 @@ export class ConduitFamilyInformation implements OnInit {
   public doneClick(): void {
     if (!this.validateInput()) {
       return;
+    }
+    this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
-  const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-  result.subscribe(response => {
-      if (response == AddFamilyInformationReturnCodes.Success) {
-          this.addFamilyInformationFacade.sendClosePopupAction();
-      } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
-          this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
-      } else if (response == AddFamilyInformationReturnCodes.IdError) {
-          this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
-      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
-          this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
-      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
-          this.showAlert(GlobalConstants.CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
-      } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
-          this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'familyInformationSaveResponse') {
+      if (event.newValue === '') {
+        return;
       }
-  });
-  this.addFamilyInformationFacade.updateItem(this.item);
+      const response = JSON.parse(event.newValue);
+      if (response == AddFamilyInformationReturnCodes.Success) {
+        this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.updateItem(this.item);
+      } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
+        this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.IdError) {
+        this.showAlert(GlobalConstants.PLEASE_ENTER_ID_FIELD, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem) {
+        this.showAlert(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit) {
+        this.showAlert(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT, AlertType.Warning);
+      } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
+        this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
+      }
+    }
   }
 
   public validateInput(): boolean {
     if (this.item.name === '') {
-        this.showAlert(GlobalConstants.PLEASE_ENTER_CABLE_TRAY_NAME, AlertType.Warning);
-        return false;
+      this.showAlert(GlobalConstants.PLEASE_ENTER_CONDUIT_NAME, AlertType.Warning);
+      return false;
     }
     if (this.isLengthVisible && Number(this.item.length) <= 0) {
-        this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
-        return false;
+      this.showAlert(GlobalConstants.LENGTH_SHOULD_BE_GREATER_THAN_ZERO, AlertType.Warning);
+      return false;
     }
     return true;
-}
+  }
 
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
@@ -405,7 +419,7 @@ export class ConduitFamilyInformation implements OnInit {
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = data.Length;
+    item.length = !data.Length ? item.length : data.Length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
@@ -418,5 +432,31 @@ export class ConduitFamilyInformation implements OnInit {
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
     }
+  }
+  // #region Line Graphics
+  public openLineGraphicsDialog(): void {
+    const patterns = ['Solid', 'Dashed', 'Dotted'];
+    this.lineGraphicsDialogConfig = {
+      color: '#ff6600',
+      patterns,
+      currentPattern: patterns[0],
+      lineWeight: 10,
+      apply: () => this.applyChanges(),
+      discard: () => this.discardChanges(),
+      close: () => this.closeLineGraphicsDialog()
+    };
+    this.isLineGraphicsDialogOpen = true;
+  }
+
+  public applyChanges(): void {
+    this.closeLineGraphicsDialog();
+  }
+
+  public discardChanges(): void {
+    console.log('Discarded changes');
+  }
+
+  public closeLineGraphicsDialog(): void {
+    this.isLineGraphicsDialogOpen = false;
   }
 }

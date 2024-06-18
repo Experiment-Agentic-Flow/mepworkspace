@@ -20,7 +20,7 @@
       </button>
     </div>
 
-    <div class="footer-markups" *ngIf="isOnFinalPricing">
+    <div class="footer-markups" *ngIf="isOnFinalPricing && finalPricingPayloadModel">
       <div class="footer-title">{{ t('finalPricingTab.finalTotalMarkup') }}</div>
       <div class="total-holder">
         <div class="total-title">
