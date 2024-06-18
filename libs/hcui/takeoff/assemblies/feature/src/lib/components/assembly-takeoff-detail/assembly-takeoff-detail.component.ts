@@ -24,27 +24,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private originalItemId: string = null;
   private featureAssemblyItemsEnhancements = false;
 
+  // TODOSS - at the moment it is not possible to disable both length and count at the same time because of 
+  // how mep-takeoff-measure is coded. It is possible to disable one or the other but not both. Since changing that component
+  // might have side effects in other takeoff modes, it will be handled separately, together with the canvas on/off switch.
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
-  // TODOSS - the code below doesn't appear to work since disabling the controls will change the behavior for save changes button
-  // isCountDisabled$ = combineLatest([
-  //   this.assemblyFacade.assemblyType$,
-  //   this.assemblyFacade.isAllAbsoluteAssembly$,
-  // ]).pipe(
-  //   map(([assemblyType, isAllAbsoluteAssembly]) => isAllAbsoluteAssembly === true || assemblyType === AssemblyType.Length)
-  // );
 
   isLengthDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Count)
   );
-  // TODOSS - the code below doesn't appear to work since disabling the controls will change the behavior for save changes button
-  // isLengthDisabled$ = combineLatest([
-  //   this.assemblyFacade.assemblyType$,
-  //   this.assemblyFacade.isAllAbsoluteAssembly$,
-  // ]).pipe(
-  //   map(([assemblyType, isAllAbsoluteAssembly]) => isAllAbsoluteAssembly === true || assemblyType === AssemblyType.Count)
-  // );
 
   constructor(
     private assemblyFacade: AssemblyFacade,
