@@ -31,6 +31,7 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
 export class SystemManagerComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
+  private isShapeInfoNeeded = true;
 
   //#region Public members
   public data: SystemManagerInfo = {
@@ -89,9 +90,6 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Get the visible and invisible systems
     this.getVisibleInvisibleSystems();
-
-    // Get the menu items for the left panel
-    // this.getShapes();
   }
 
   public ngOnDestroy(): void {
@@ -304,7 +302,6 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
     state.selectedSystem = system;
     state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
@@ -456,13 +453,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    * If the file is valid, update the local storage with the file path and open the import systems dialog
    */
   public onImportClick(): void {
+
     // Browse the file and get the file path
-    this.selectedFilePath$ = this.systemManagerFacade.browseFile();
-    this.selectedFileNameSub = this.selectedFilePath$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+    this.systemManagerFacade.browseFile().pipe(take(1)).subscribe((response) => {
       // Check if the file path is invalid
       if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
         return;
       }
+
+      console.log('return-code', response);
 
       this.filePath = response;
       this.selectedFileName = response.split('\\').pop();
@@ -479,23 +478,21 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       } else {
         this.validFileName = this.selectedFileName;
       }
+      if (this.validFileName) {
+        // Update the local storage with the file path
+        this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
+  
+        // Create a new popup dialog configuration
+        let sysquePopupConfig = new SysquePopupConfig();
+        createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+        this.systemManagerFacade.onSystemManagerItemClick(
+          this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
+      }
     });
-    if (this.validFileName) {
-      // Update the local storage with the file path
-      this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
-
-      // Create a new popup dialog configuration
-      let sysquePopupConfig = new SysquePopupConfig();
-      createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
-      this.systemManagerFacade.onSystemManagerItemClick(
-        this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
-        sysquePopupConfig.width,
-        sysquePopupConfig.height
-      );
-
-      // Clear the selected file name
-      this.selectedFileNameSub.unsubscribe();
-    }
+    
   }
 
   /**
@@ -637,6 +634,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public onDiscardChangesClick(): void {
     // If the discard changes button is clicked,
     // The visible and invisible systems will be updated to the original state
+    this.isShapeInfoNeeded = false;
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
   }
@@ -673,6 +671,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
    */
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
+    this.isShapeInfoNeeded = false;
 
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
@@ -803,7 +802,6 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   private getVisibleInvisibleSystems() {
     // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
     this.systemManagerFacade.getVisibleInvisibleSystems().pipe(takeUntil(this.closed$)).subscribe(systems => {
-      console.log('visible/invisible systems', systems);
       let dataSource: SystemManagerRowVm[] = [];
       let countRow = 0;
       systems.forEach((system) => {
@@ -817,7 +815,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         countRow += 1;
       });
       this.visibleInvisibleSystems = dataSource;
-      if(this.visibleInvisibleSystems.length !== 0){
+      if(this.visibleInvisibleSystems.length !== 0 && this.isShapeInfoNeeded){
         this.getShapes();
       }
       
