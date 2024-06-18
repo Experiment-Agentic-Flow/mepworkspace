@@ -461,7 +461,6 @@ export class GlobalConstants {
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
-  public static SaveLineGraphicsInfo = 'SaveLineGraphicsInfo';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

@@ -14,7 +14,6 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { of } from 'rxjs';
-import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
 import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
 import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 
@@ -248,30 +247,6 @@ describe('AddFamilyInformationFacade', () => {
       expect(data).toEqual(patterns);
     });
   });
-
-  it('should save line graphics info when saveLineGraphicsInfo is called', () => {
-    // Arrange
-    const lineGraphicsInfo: LineGraphicsInfo = {
-      name: 'Name',
-      system: 'system',
-      shape: 'shape',
-      lineWeight: '1',
-      linePattern: 'Solif',
-      serviceTypeColor: '240,28,28'
-    };
-    
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(AddFamilyInformationReturnCodes.Success));
-
-    // Act
-    const result = facade.saveLineGraphicsInfo(lineGraphicsInfo);
-
-    // Assert
-    result.subscribe((data) => {
-      expect(data).toEqual(AddFamilyInformationReturnCodes.Success);
-    });
-  });
-
-  
 
   it('should call applyChangesForLineGraphics of utils when applyChangesForLineGraphics is called', () => {
     // Arrange

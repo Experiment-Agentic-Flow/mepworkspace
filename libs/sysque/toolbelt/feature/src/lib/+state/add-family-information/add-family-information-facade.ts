@@ -23,7 +23,6 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Item } from '../../../../../../toolbelt/data-access/src/lib/domain/item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
-import { LineGraphicsInfo } from "../../../../../data-access/src/lib/domain/line-graphics-types";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 
 @Injectable({ providedIn: 'root' })
@@ -167,10 +166,6 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getPatterns(): Observable<string[]> {
     return of(this.backendService.messageHandler.sendRequest(GlobalConstants.GetPatterns));
-  }
-
-  public saveLineGraphicsInfo(lineGraphicsInfo: LineGraphicsInfo): Observable<AddFamilyInformationReturnCodes>{
-    return of(this.backendService.messageHandler.sendRequest(GlobalConstants.SaveLineGraphicsInfo, [lineGraphicsInfo]));
   }
 
   public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem{
