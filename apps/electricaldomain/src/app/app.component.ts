@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { accessTokenConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { accessTokenConstant, externalAuthenticationConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 
 @Component({
   selector: 'mep-root',
@@ -11,15 +12,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 export class AppComponent {
   title = 'electricaldomain';
   
-  constructor(private route: ActivatedRoute, private mepAuthenticateFacade: MepAuthenticateFacade) {
+  constructor() {
  }
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe(qp => {
-      let accessToken = qp[accessTokenConstant];
-      if (accessToken != null && accessToken != ""){
-        localStorage.setItem(accessTokenConstant, accessToken);
-      }
-    });
   }
 }

@@ -33,6 +33,9 @@ export const updateTtFaultLevelsFailure = createAction('[Calculation/CalculateTt
 export const updateSupply = createAction('[Update Supply]', props<{projectId: string, supplyId: string, viewSupply: ViewSupply}>());
 export const updateSupplySuccess = createAction('[Supply/Apply] Update Success', props<{applyResponse: ApplyResponse}>());
 export const updateSupplyFailure = createAction('[Supply/Apply] Update Failure', props<{error: any}>());
+export const emitSupplyTriggeredEvents = createAction('[Emit Supply Triggered Events]', props<{eventIds: string[]}>());
+export const emitSupplyTriggeredEventsSuccess = createAction('[Emit Supply Triggered Events] Success');
+export const emitSupplyTriggeredEventsFailure = createAction('[Emit Supply Triggered Events] Failure');
 
 // The "typeOfFaultLevel" can have the value "Earth" for earth type or "Phase" for phase (line) type.
 // The "changedProperty" represents the property that is being changed by the user, can be either Phase, NominalVoltage, FaultCurrent, PowerFactor, Ze, Re or Xe.

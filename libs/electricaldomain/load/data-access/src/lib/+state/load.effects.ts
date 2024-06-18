@@ -9,12 +9,14 @@ import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.
 import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class LoadEffects {
   private actions$ = inject(Actions);
   private loadService$ = inject(LoadService);
   private loadFacade$ = inject(LoadFacade);
+  private webViewService = inject(WebViewService);
 
   getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -64,6 +66,34 @@ export class LoadEffects {
           })
         );
       })
+    )
+  );
+
+  applyLoadChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.applyLoadChangesSuccess),
+      switchMap(
+        action => {
+          return of(LoadActions.emitLoadTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+  
+  emitCableTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadActions.emitLoadTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(LoadActions.emitLoadTriggeredEventsSuccess());
+        }
+      )
     )
   );
 

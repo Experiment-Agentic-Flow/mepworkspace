@@ -298,6 +298,7 @@ export interface FaultLevelsResponse{
 export interface ApplyResponse{
     success: boolean
     errors: Array<string>
+    eventIds: Array<string>
 }
 
 export enum RegulatoryAuthority{
@@ -348,7 +349,8 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface FilterOption<T> {
     isSelected: boolean,
     value: T,
-    displayValue: string
+    displayValue: string,
+    count: number
 }
 
 export interface FilterOptions<T> {
@@ -428,3 +430,4 @@ export enum CircuitProtectionDeviceType {
     // The add-on AFDD protective device.
     AddOnAfdd,
 }
+export const externalAuthenticationConstant = 'externalAuthentication';
