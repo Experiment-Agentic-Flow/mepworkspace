@@ -35,6 +35,7 @@ import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoRootModule } from './transloco-root.module';
 import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { WebViewService } from '../../../../libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @NgModule({
   declarations: [AppComponent, RedirectGuard],
@@ -68,7 +69,8 @@ import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/e
     ],
   providers: [
        {  provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
-       RedirectGuard
+       RedirectGuard,
+       WebViewService
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

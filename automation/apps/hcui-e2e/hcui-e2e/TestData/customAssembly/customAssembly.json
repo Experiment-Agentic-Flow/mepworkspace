@@ -21,7 +21,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "20.400",
     "TotalPrice": "8,049.12",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom Length and count only assembly
   {
@@ -45,7 +45,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
     "TotalPrice": "1,564.69",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC Assembly
   {
@@ -69,7 +69,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
     "TotalPrice": "450.75",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Count Assembly
   {
@@ -92,7 +92,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "20.400",
     "TotalPrice": "8,023.34",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC assembly
   {
@@ -116,7 +116,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "15.528",
     "TotalPrice": "7,788.03",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom Length Only assembly
   {
@@ -139,7 +139,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "0.968",
     "TotalPrice": "1,303.60",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom Length Only assembly
   {
@@ -163,7 +163,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
     "TotalPrice": "1,538.91",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC Assembly
   {
@@ -187,7 +187,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "4.675",
     "TotalPrice": "215.44",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC assembly
   {
@@ -211,7 +211,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "15.512",
     "TotalPrice": "7,781.17",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom Length Only assembly
   {
@@ -234,7 +234,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "0.952",
     "TotalPrice": "1,296.74",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC Assembly
   {
@@ -258,7 +258,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "4.659",
     "TotalPrice": "208.58",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // Length Only assembly
   {
@@ -281,7 +281,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
     "TotalPrice": "1,564.69",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // LnC assembly
   {
@@ -305,7 +305,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "5.840",
     "TotalPrice": "1,564.69",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   //Custom LnC Assembly
   {
@@ -329,7 +329,7 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "9.547",
     "TotalPrice": "476.53",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // Custom Count only assembly
   {
@@ -352,6 +352,6 @@
     "Source": "Estimate Assemblies",
     "TotalLabor": "20.400",
     "TotalPrice": "8,049.12",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   }
 ]

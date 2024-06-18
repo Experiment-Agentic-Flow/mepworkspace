@@ -4,15 +4,29 @@
   height: 32px;
   background-color: $col_neutral_gray_light;
   padding: 4px 16px 4px 24px;
-  border-width: 1px;
-  border-style: solid;
-  border-color: $col_neutral_gray_2;
+  border-bottom: 1px solid $col_neutral_gray_2;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
   line-height: 24px;
 }
 
 #linkedDrawingsContent {
-    padding: 16px 24px;
-    font-size: $font-size-14;
+  font-size: $font-size-14;
+  line-height: 21px;
+  height: calc(100% - 32px);
+}
+
+#linkedDrawingsContainer {
+  border: 1px solid $col_neutral_gray_2;
+  height: 100%;
+}
+
+#linkedDrawingsList {
+  & ::ng-deep .dx-item-content {
+    padding: 0;
+  }
+  & ::ng-deep .dx-list-item {
+    border-top: none;
+    border-bottom: 1px solid $col_neutral_gray_2;
+  }
 }

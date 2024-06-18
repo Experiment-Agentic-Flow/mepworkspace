@@ -115,6 +115,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -262,7 +263,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
-    linkedViewService.linkingInProgress$ = of(false);
+    linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -856,21 +857,39 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('linked view service linkingInProgress$', () => {
-    it('should display the linked view next snackbar if linkingInProgress$ is true', () => {
-      linkedViewService.linkingInProgress$ = of(true);
+  describe('linked view service linkingProgress$ 1', () => {
+    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
 
       createComponent();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
     });
 
-    it('should NOT display the linked view next snackbar if linkingInProgress$ is false', () => {
-      linkedViewService.linkingInProgress$ = of(false);
+    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
       createComponent();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('linked view service linkingProgress$ 2', () => {
+    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
+    });
+
+    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewSecond).toHaveBeenCalledWith(false);
     });
   });
 
@@ -918,7 +937,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should hide the linked view next snackbar', () => {
       createComponent().onLinkedViewCancelled();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
     });
   });
 
@@ -1236,22 +1255,22 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should reset temporary linked views if the tool selected is linkedView', () => {
+      it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
+        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
-        expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+        expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
       });
 
-      it('should reset temporary linked views if the tool selected is not linkedView', () => {
-        spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
+      it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
+        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
 
         component.onToolSelected(toolsProvider['autoCount']);
 
-        expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
+        expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
       });
 
       it(`should not call process command when the command has callback function`, () => {
