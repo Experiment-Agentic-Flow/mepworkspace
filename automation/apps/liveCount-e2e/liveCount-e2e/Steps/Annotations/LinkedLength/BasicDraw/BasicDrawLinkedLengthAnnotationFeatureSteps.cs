@@ -142,6 +142,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       Draw1SegmentLinkedLengthDefaultStylelayer();
+      _waitHelper.PowerNap("medium");
     }
 
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]

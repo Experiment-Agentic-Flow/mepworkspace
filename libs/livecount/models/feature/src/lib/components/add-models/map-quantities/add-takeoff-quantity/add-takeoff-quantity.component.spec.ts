@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
+import { MockComponent } from 'ng-mocks';
 
 describe('AddTakeoffQuantityComponent', () => {
   let component: AddTakeoffQuantityComponent;
@@ -11,7 +12,10 @@ describe('AddTakeoffQuantityComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AddTakeoffQuantityComponent],
+      declarations: [
+        AddTakeoffQuantityComponent,
+        MockComponent(DxScrollViewComponent),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,7 +24,7 @@ describe('AddTakeoffQuantityComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+        DxScrollViewModule,
       ],
       providers: [provideMockStore()],
     }).compileComponents();

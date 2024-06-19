@@ -639,7 +639,8 @@
     "CustomAssembly": "Assemblage personnalisé",
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
-    "EstimateAssembly": "Assemblages d'estimation"
+    "EstimateAssembly": "Assemblages d'estimation",
+    "CustomLibrary": "Bibliothèque personnalisée"
   },
   "takeoff": {
     "countBased": "Coût",
@@ -1335,13 +1336,6 @@
     "allEstimates": "Toutes les offres",
     "companyWBS": "Subdivision",
     "estimateWBS": "Subdivisions"
-  },
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Appuyez sur le bouton «Suivant» lorsque vous êtes prêt à placer le deuxième nœud pour ensuite le placer",
-      "nextButton": "Suivant ",
-      "cancelButton": "Annuler"
-    }
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",
