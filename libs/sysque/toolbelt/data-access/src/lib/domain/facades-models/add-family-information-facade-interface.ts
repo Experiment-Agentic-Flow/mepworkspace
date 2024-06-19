@@ -21,12 +21,10 @@ export interface IAddFamilyInformationFacade {
   getFamilyInformationItem(): IFamilyInformationItem;
   getFamilyInformationResponse(): FamilyInformationItem;
   updateItem(item: IFamilyInformationItem): void;
-  getJunctionBoxFamilyInformationSaveResponse(): Observable<AddFamilyInformationReturnCodes>;
   getCableTrayConnectors(): connectorDescription[];
   getConduitConnectors(): connectorDescription[];
   getJunctionBoxConnectors(): connectorDescription[];
-  saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes>;
-  saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): void;
+  saveFamilyInformationInXml(item: IFamilyInformationItem): void;
   windowResize(height: number): void;
   sendClosePopupAction(): void;
   getUpdatedProjectParameters(): Parameters;

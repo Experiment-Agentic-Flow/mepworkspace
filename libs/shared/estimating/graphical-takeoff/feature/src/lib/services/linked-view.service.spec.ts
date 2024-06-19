@@ -60,7 +60,7 @@ describe('LinkedViewService', () => {
           viewport: { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 },
         },
       ];
-
+      service.currentStep = LinkedViewStep.started
       service.linkAdded(<any>{ id: '1234' }, { a: 0, b: 1, c: 2, d: 3, tx: 123, ty: 3445 });
 
       expect(canvasManager.pauseActiveTool).toHaveBeenCalled();
@@ -125,19 +125,47 @@ describe('LinkedViewService', () => {
     });
   });
 
-  describe('setCurrentStep', () => {
-    it('should set current step to firstLinkAdded if current step is notStarted', () => {
+  describe('beginLinkingViews', () => {
+    it('should set temporaryLinks to an empty list, should set linkedView tool to not be paused., should set the current step to started', () => {
       const service = TestBed.inject(LinkedViewService);
+      service.temporaryLinks = <any>[
+        { id: '1234', drawingId: 'draw_1' },
+        { id: '78910', drawingId: 'draw_2' },
+      ];
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(canvasManager, 'resumeActiveTool');
       service.currentStep = LinkedViewStep.notStarted;
+
+      service.beginLinkingViews();
+
+      expect(service.currentStep).toEqual(LinkedViewStep.started);
+      expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
+      expect(service.temporaryLinks.length).toBe(0);
+    });
+  });
+
+  describe('setCurrentStep', () => {
+    it('should set current step to started if current step is notStarted', () => {
+      const service = TestBed.inject(LinkedViewService);
+      service.currentStep = LinkedViewStep.started;
 
       service.setCurrentStep();
 
       expect(service.currentStep).toEqual(LinkedViewStep.firstLinkAdded);
     });
 
-    it('should set current step to firstLinkAdded if current step is null', () => {
+    it('should set current step to started if current step is null', () => {
       const service = TestBed.inject(LinkedViewService);
       service.currentStep = null;
+
+      service.setCurrentStep();
+
+      expect(service.currentStep).toEqual(LinkedViewStep.started);
+    });
+
+    it('should set current step to firstLinkAdded if current step is started', () => {
+      const service = TestBed.inject(LinkedViewService);
+      service.currentStep = LinkedViewStep.started;
 
       service.setCurrentStep();
 
@@ -164,6 +192,15 @@ describe('LinkedViewService', () => {
   });
 
   describe('isLinkingInProgress', () => {
+    it('should return true if the current step is started', () => {
+      const service = TestBed.inject(LinkedViewService);
+      service.currentStep = LinkedViewStep.started;
+
+      const inProgress = service.isLinkingInProgress();
+
+      expect(inProgress).toEqual(true);
+    });
+
     it('should return true if the current step is firstLinkAdded', () => {
       const service = TestBed.inject(LinkedViewService);
       service.currentStep = LinkedViewStep.firstLinkAdded;

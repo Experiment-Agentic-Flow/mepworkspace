@@ -103,14 +103,14 @@ export const getProjectFailure = createAction('[Projects] Get Project Failure', 
 
 export const createAddress = createAction(
   '[Projects] Create Address',
-  props<{ createAddressRequest: AddressRequest }>()
+  props<{ createAddressRequest: AddressRequest, projectId: string }>()
 );
 
-export const createAddressSuccess = createAction('[Projects] Create Address Success', props<{ uuid: string }>());
+export const createAddressSuccess = createAction('[Projects] Create Address Success', props<{ addressId: string }>());
 
 export const createAddressFailure = createAction('[Projects] Create Address Failure', props<{ errorMessage: any }>());
 
-export const loadAddress = createAction('[Projects] Load Address', props<{ uuid: string }>());
+export const loadAddress = createAction('[Projects] Load Address', props<{ addressId: string }>());
 
 export const loadAddressSuccess = createAction(
   '[Projects] Load Address Success',
@@ -121,10 +121,10 @@ export const loadAddressFailure = createAction('[Projects] Load Address Failure'
 
 export const updateAddress = createAction(
   '[Projects] Update Address',
-  props<{ uuid: string; updateAddressRequest: AddressRequest }>()
+  props<{ uuid: string; updateAddressRequest: AddressRequest, projectId: string }>()
 );
 
-export const updateAddressSuccess = createAction('[Projects] Update Address Success', props<{ uuid: string }>());
+export const updateAddressSuccess = createAction('[Projects] Update Address Success', props<{ addressId: string }>());
 
 export const updateAddressFailure = createAction('[Projects] Update Address Failure', props<{ errorMessage: any }>());
 

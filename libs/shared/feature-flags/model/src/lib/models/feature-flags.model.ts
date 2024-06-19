@@ -4,7 +4,6 @@ export interface IFeatureToggle {
   BreakdownFactor: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_DEV_NECALabor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
@@ -57,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_Calculations_State_Machine: boolean;
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
+  TruEst_LC_RealignDrawings: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -66,7 +66,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruestEventLog: boolean;
   TruEst_UKLicense: boolean;
   TruEst_MCAA_Labor: boolean;
-  TruEst_DEV_NECALabor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_LMP: boolean;
@@ -128,6 +127,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
+  TruEst_LC_RealignDrawings: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -137,7 +137,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruestEventLog: false,
   TruEst_UKLicense: false,
   TruEst_MCAA_Labor: false,
-  TruEst_DEV_NECALabor: false,
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_LMP: false,
@@ -198,5 +197,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Calculations_State_Machine: false,
   TruEst_DEV_TopazUserPricing: false,
   TruEst_LC_DrawingVersioningSaga: false,
-  TruEst_DEV_Typicals: false
+  TruEst_DEV_Typicals: false,
+  TruEst_LC_RealignDrawings: false,
 };

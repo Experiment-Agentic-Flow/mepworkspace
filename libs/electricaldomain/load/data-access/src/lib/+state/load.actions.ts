@@ -14,6 +14,9 @@ export const updateLoadOptionsFailure = createAction('[Update Load Options] Fail
 export const applyLoadChanges = createAction('[Apply Load Changes]', props<{ projectId: string, loadId: string, load: ViewLoad }>());
 export const applyLoadChangesSuccess = createAction('[Apply Load Changes] Success', props<{ applyResponse: ApplyResponse }>());
 export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failure', props<{ error: any }>());
+export const emitLoadTriggeredEvents = createAction('[Emit Load Triggered Events]', props<{eventIds: string[]}>());
+export const emitLoadTriggeredEventsSuccess = createAction('[Emit Load Triggered Events] Success');
+export const emitLoadTriggeredEventsFailure = createAction('[Emit Load Triggered Events] Failure');
 
 export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ id: number }>());
 export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type IsDomesticLighting]', props<{ isDomesticLighting: boolean }>());

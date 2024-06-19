@@ -529,6 +529,42 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
   });
 
+  it('should maintain row selection despite context menu state', () => {
+    const rowTemplates = new QueryList<SystemManagerRowTemplateComponent>();
+    const rowTemplate1 = new SystemManagerRowTemplateComponent();
+    const rowTemplate2 = new SystemManagerRowTemplateComponent();
+    rowTemplate1.rowVm = { order: '1', switchValue: false, label: 'label1', index: '1', shape: 'Shape1' };
+    rowTemplate2.rowVm = { order: '1', switchValue: false, label: 'label2', index: '1', shape: 'Shape1' };
+    rowTemplate1.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+
+    rowTemplate2.contextMenu = {
+      hideContextMenu: jest.fn(),
+      contextMenuVisibility: jest.fn(),
+      emitEvent: jest.fn(),
+      menuItems: [],
+      contextMenuItemSelected: null,
+      contextMenuOpened: null,
+      isContextMenuVisible: false,
+    };
+    rowTemplates.reset([rowTemplate1, rowTemplate2]);
+    component.rowTemplates = rowTemplates;
+    component.visibleInvisibleSystems = [
+      { label: 'label1', order: '1', switchValue: true, index: '1', shape: 'Shape1', selected: false },
+    ];
+
+    component.handleContextMenuVisibility('label1');
+
+    expect(component.visibleInvisibleSystems[0].selected).toBeTruthy();
+  });
+
   it('should call updateLocalStorage and onSystemManagerItemClick when deleteSystem is called', () => {
     const item = 'testItem';
     const state = { selectedSystem: '' };
@@ -799,7 +835,7 @@ describe('SystemManagerComponent', () => {
 
     component.onSaveChangesClick();
 
-    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingFailed, AlertType.Warning);
+    expect(component.showAlert).toHaveBeenCalledWith(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
   });
 
   it('should call dragAndDropFromTopToBottom when startIndex is less than endIndex', () => {
@@ -1167,7 +1203,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '1', selected: true });
 
-    expect(result).toBe('banded-background-selected');
+    expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_SELECTED);
   });
 
   it('should return "banded-background-unselected" when position is odd and row is not selected', () => {
@@ -1185,7 +1221,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '1', selected: false });
 
-    expect(result).toBe('banded-background-unselected');
+    expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_UNSELECTED);
   });
 
   it('should return "unbanded-background-selected" when position is even and row is selected', () => {
@@ -1210,7 +1246,7 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '2', selected: true });
 
-    expect(result).toBe('unbanded-background-selected');
+    expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_SELECTED);
   });
 
   it('should return "unbanded-background-unselected" when position is even and row is not selected', () => {
@@ -1235,6 +1271,6 @@ describe('SystemManagerComponent', () => {
 
     const result = component.getRowClass({ index: '2', selected: false });
 
-    expect(result).toBe('unbanded-background-unselected');
+    expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED);
   });
 });

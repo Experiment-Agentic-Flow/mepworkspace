@@ -19,11 +19,13 @@ import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
   FamilyInformationItem,
+  connectorDescription,
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -72,12 +74,14 @@ export class CableTrayFamilyInformation implements OnInit {
   ) {}
 
   public ngOnInit(): void {
+    this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization
@@ -180,6 +184,10 @@ export class CableTrayFamilyInformation implements OnInit {
     const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
+    this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
+  }
+
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -280,7 +288,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+    this.item.length = this.isMetric() ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -344,11 +352,19 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    this.getModifiedProjectParameters();
-    const result = this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-    result.subscribe((response) => {
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
+    this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+  }
+
+  public handleStorageEvent(event: StorageEvent): void {
+    if (event.key === 'familyInformationSaveResponse') {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
         this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
@@ -360,8 +376,7 @@ export class CableTrayFamilyInformation implements OnInit {
       } else if (response == AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem) {
         this.showAlert(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM, AlertType.Warning);
       }
-    });
-    this.addFamilyInformationFacade.updateItem(this.item);
+    }
   }
 
   public validateInput(): boolean {
@@ -434,23 +449,12 @@ export class CableTrayFamilyInformation implements OnInit {
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
+    item.familyCategoryName = data.FamilyCategoryName;
 
     if (data.Material != null && data.Material != undefined) {
       item.material = data.Material;
     }
     item.panelCircuitChecked = data.PanelCircuitChecked;
-  }
-
-  private getModifiedProjectParameters(): void {
-    if (Array.isArray(this.item.parameters)) {
-      this.item.parameters = { parameters: [] };
-    }
-    if (this.isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
-    this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = editFamilyItem.pushParameters;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 }

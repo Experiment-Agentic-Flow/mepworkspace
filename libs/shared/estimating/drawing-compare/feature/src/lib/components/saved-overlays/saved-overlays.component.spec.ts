@@ -5,10 +5,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
-import { Subject } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { SavedOverlaysComponent } from './saved-overlays.component';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { MockService } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 
 describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
@@ -19,6 +22,10 @@ describe('SavedOverlaysComponent', () => {
     savedOverlaysService = {
       notifyOverlayClosed$: new Subject<any>(),
     };
+
+    const licenseApi = MockService(LicenseApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,6 +49,7 @@ describe('SavedOverlaysComponent', () => {
       ],
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
+        { provide: LicenseApi, useFactory: () => licenseApi },
       ],
     }).compileComponents();
   });
@@ -67,26 +75,26 @@ describe('SavedOverlaysComponent', () => {
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
 
-      change1.firstChange = true; 
+      change1.firstChange = true;
       changes[fieldName] = change1;
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
 
-      change1.firstChange = false; 
+      change1.firstChange = false;
       changes[fieldName] = change1;
       change1.currentValue = [];
       change1.previousValue = [];
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
 
-      change1.firstChange = false; 
+      change1.firstChange = false;
       changes[fieldName] = change1;
       change1.currentValue = undefined;
       change1.previousValue = [];
       component.ngOnChanges(changes);
       expect(component.resetActiveOverlay).not.toHaveBeenCalled();
-      
-      change1.firstChange = false; 
+
+      change1.firstChange = false;
       changes[fieldName] = change1;
       change1.currentValue = [];
       change1.previousValue = undefined;
@@ -103,6 +111,26 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
+  describe('Realign', () => {
+    it('should show button when featureRealignDrawingsEnabled is true', () => {
+      component.featureRealignDrawingsEnabled = true;
+      fixture.detectChanges();
+      const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
+      realignButtons.forEach(button => {
+        expect(button.nativeElement.hidden).toBe(false);
+      });
+    });
+
+    it('should not show button when featureRealignDrawingsEnabled is false', () => {
+      component.featureRealignDrawingsEnabled = false;
+      fixture.detectChanges();
+      const realignButtons = fixture.debugElement.queryAll(By.css('.realign-button'));
+      realignButtons.forEach(button => {
+        expect(button.nativeElement.hidden).toBe(true);
+      });
+    });
+  });
+
   describe('onSelectionChanged', () => {
     it('should not change the selected row when the toggle is changed and not emit selectedItemChanged', () => {
       component.userToggleInProgress = true;
@@ -113,7 +141,7 @@ describe('SavedOverlaysComponent', () => {
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
         removedItems: [],
-      };      
+      };
       component.onSelectionChanged(event);
 
       expect(component.selectedKeys).toEqual([{ name: 'Test 1' } as DrawingOverlay]);
@@ -129,7 +157,7 @@ describe('SavedOverlaysComponent', () => {
       const event = {
         addedItems: [{ name: 'Test 3' } as DrawingOverlay],
         removedItems: [],
-      };        
+      };
       component.onSelectionChanged(event);
 
       expect(component.selectedKeys).toEqual([]);
@@ -189,7 +217,7 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
- 
+
 
   describe('onToggleClick', () => {
     it('should set userToggleInProgress to true and the lastItemClicked to the item id passed in', () => {
@@ -204,7 +232,7 @@ describe('SavedOverlaysComponent', () => {
   });
 
   describe('onToggleValueChanged', () => {
-    it(`should set userToggleInProgress to false and the currentOverlay to the component in the event 
+    it(`should set userToggleInProgress to false and the currentOverlay to the component in the event
         and emit showOverlayClicked if the itemId is the actual item that was clicked`, () => {
       component.userToggleInProgress = true;
       component.lastItemClicked = '5678';
@@ -274,12 +302,12 @@ describe('SavedOverlaysComponent', () => {
       const currentOverlayToggleComponent = {
         option(property, value) {
           previousOverlayValue = value;
-          return value;          
+          return value;
         },
         id: '1234',
       };
       component.lastItemClicked = '1234';
-            
+
       const event = {
         component: currentOverlayToggleComponent,
       };
@@ -334,7 +362,7 @@ describe('SavedOverlaysComponent', () => {
         option(property, value) {
           toggleValue = value;
           toggleProperty = property;
-          return value;          
+          return value;
         },
       };
 

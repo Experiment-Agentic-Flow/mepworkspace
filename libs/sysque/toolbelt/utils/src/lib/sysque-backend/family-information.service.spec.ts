@@ -5,7 +5,6 @@
 import { TestBed } from "@angular/core/testing";
 import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
 import { FamilyInformationService } from "./family-information.service";
-import { AddFamilyInformationReturnCodes } from "../../../../feature/src/lib/models/family-information-model";
 
 
 describe('FamilyInformationService', () => {
@@ -21,12 +20,6 @@ describe('FamilyInformationService', () => {
 
     it('should be created', () => {
       expect(true).toBeTruthy();
-    });
-
-    it('should set and get junctionBoxFamilyInformationSaveResponse correctly', () => {
-      const service = TestBed.inject(FamilyInformationService);
-      service.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
-      expect(service.getJunctionBoxFamilyInformationSaveResponse()).toEqual(AddFamilyInformationReturnCodes.Success);
     });
 
     it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
@@ -55,13 +48,6 @@ describe('FamilyInformationService', () => {
       service.saveFamilyInformationInXml({} as any).subscribe((res) => {
         expect(res).toBe(0);
       });
-    });
-
-    it('should call sendRequest of DotNetRequestMessageService when saveJunctionBoxFamilyInformationInXml is called', () => {
-      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
-      const service = TestBed.inject(FamilyInformationService);
-      service.saveJunctionBoxFamilyInformationInXml({} as any);
-      expect(spy).toHaveBeenCalled();
     });
 
     it('should call sendRequest of DotNetRequestMessageService when changeDialogDimensions is called', () => {
