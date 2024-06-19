@@ -41,5 +41,10 @@
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",
     "customLibrary": "Custom Library"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "No results found"
+    }
   }
 }
