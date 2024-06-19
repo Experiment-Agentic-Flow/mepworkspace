@@ -8,7 +8,7 @@ import { QuantityField } from '@hcworkspace/livecount/models/model';
   styleUrl: './add-takeoff-quantity.component.scss',
 })
 export class AddTakeoffQuantityComponent {
-  @Output() continue = new EventEmitter<QuantityField[]>();
+  @Output() applyFields = new EventEmitter<QuantityField[]>();
   @Input() selectedQuantityFields: QuantityField[] = [];
 
   dropdownOpen: boolean = false;
@@ -49,7 +49,7 @@ export class AddTakeoffQuantityComponent {
   onApplyFields() {
     this.toggleDropdown();
     this.appliedFields = [...this.selectedQuantityFields];
-    this.continue.emit(this.selectedQuantityFields);
+    this.applyFields.emit(this.selectedQuantityFields);
   }
 
   closeDropdownEventListener() {

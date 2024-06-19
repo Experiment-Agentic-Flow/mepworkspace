@@ -9,7 +9,7 @@
           <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
           <mep-add-takeoff-quantity
             [selectedQuantityFields]="selectedQuantityFields"
-            (continue)="addQuantityFields($event)"
+            (applyFields)="addQuantityFields($event)"
           ></mep-add-takeoff-quantity>
         </div>
         <div *ngIf="showMessage" class="message">
