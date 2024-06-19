@@ -143,11 +143,11 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
   setupRequiredField() {
     return (this.isEmailToSupplierCheck || this.isSyncSubmitted || this.isDigital);
   }
-  
+
   displayErrorMessage() {
     return this.isSubmitted && (this.isEmailToSupplierCheck || this.isDigital);
   }
-  
+
   displaySyncError() {
     if(this.isRequired) {
       return this.isSyncSubmitted;
@@ -155,7 +155,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
       return !(this.addressIsEmpty(this.civicAddress)) && this.isSyncSubmitted;
     }
   }
-  
+
   addValidationRules() {
     this.countryControl.updateValueAndValidity();
     this.address1Control.updateValueAndValidity();
@@ -165,7 +165,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
     this.postalCodeControl.updateValueAndValidity();
   }
 
-  private verifyIfFormAlreadyEnabled(){    
+  private verifyIfFormAlreadyEnabled(){
     if(this.civicAddressForm.disabled)
       this.civicAddressForm.enable();
   }
@@ -270,7 +270,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   private getValidators(validators: ValidatorFn[]): ValidatorFn {
     return (control: AbstractControl): ValidationErrors | null => {
-      if (control.value && control.value.trim() !== '' || this.id !== "project") {
+      if (!!control?.value && (control?.value?.length && control?.value?.trim() !== '') || this.id !== "project") {
         return Validators.compose(validators)(control);
       } else {
         return null;
