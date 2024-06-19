@@ -436,6 +436,37 @@ describe('AddFamilyInformation', () => {
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
 
+  it('should open line graphics dialog when item clicked is "Define Line Graphics"', () => {
+    // Arrange
+    jest.spyOn(component, 'openLineGraphicsDialog');
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.LineGraphicsMenuItem);
+
+    // Assert
+    expect(component.openLineGraphicsDialog).toHaveBeenCalled();
+  });
+
+  it('should open line graphics dialog when item clicked is "Add Service"', () => {
+    // Arrange
+    //TODO: Add test for Add Service
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.AddServiceMenuItem);
+
+    // Assert
+  });
+
+  it('should open line graphics dialog when item clicked is "Remove Service"', () => {
+    // Arrange
+    //TODO: Add test for Remove Service
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.RemoveServiceMenuItem);
+
+    // Assert
+  });
+
   //#region Line Graphics
 
   it('should open line graphics dialog', () => {

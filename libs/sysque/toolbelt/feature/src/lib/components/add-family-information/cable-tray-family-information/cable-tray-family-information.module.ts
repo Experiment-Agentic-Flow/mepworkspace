@@ -16,6 +16,7 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { DxButtonModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 
 const routes: Routes = [{ path: 'dialog/cable-tray-family-information-dialog', component: CableTrayFamilyInformation }];
 
@@ -33,6 +34,7 @@ const routes: Routes = [{ path: 'dialog/cable-tray-family-information-dialog', c
     SysqueAlertModule,
     DxButtonModule,
     LineGraphicsModule,
+    SysqueContextMenuModule,
     RouterModule.forChild(routes)
   ],
   exports: [CableTrayFamilyInformation],

@@ -72,6 +72,11 @@ export class CableTrayFamilyInformation implements OnInit {
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
   public isProjectDataBtnDisabled: boolean = false;
+  public menuItems = [
+    { label: GlobalConstants.AddServiceMenuItem, disabled: false, imageSrc: 'assets/img/Add-Black.png' },
+    { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
+    { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
+  ];
 
   //#endregion
 
@@ -406,6 +411,22 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
     this.isProjectDataBtnDisabled = button.enabled;
+  }
+
+  /**
+   * Handles the context menu item click
+   * @param item - the item that was clicked
+   */
+  public handleContextMenuItem(item: string): void {
+    switch (item) {
+      case GlobalConstants.AddServiceMenuItem:
+        break;
+      case GlobalConstants.RemoveServiceMenuItem:
+        break;
+      case GlobalConstants.LineGraphicsMenuItem:
+        this.openLineGraphicsDialog();
+        break;
+    }
   }
 
   //#region alert

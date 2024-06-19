@@ -68,6 +68,11 @@ export class ConduitFamilyInformation implements OnInit {
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
+  public menuItems = [
+    { label: GlobalConstants.AddServiceMenuItem, disabled: false, imageSrc: 'assets/img/Add-Black.png' },
+    { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
+    { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
+  ];
 
   //#endregion
 
@@ -393,6 +398,10 @@ export class ConduitFamilyInformation implements OnInit {
     }
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+
+    // Set the line graphics success flag to true to update items in dockable/add fitting windows
+    localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
+    localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -428,6 +437,22 @@ export class ConduitFamilyInformation implements OnInit {
       return false;
     }
     return true;
+  }
+
+  /**
+   * Handles the context menu item click
+   * @param item - the item that was clicked
+   */
+  public handleContextMenuItem(item: string): void {
+    switch (item) {
+      case GlobalConstants.AddServiceMenuItem:
+        break;
+      case GlobalConstants.RemoveServiceMenuItem:
+        break;
+      case GlobalConstants.LineGraphicsMenuItem:
+        this.openLineGraphicsDialog();
+        break;
+    }
   }
 
   //#region alert

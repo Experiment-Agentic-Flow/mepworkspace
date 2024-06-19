@@ -459,9 +459,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
         }
         break;
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
-        if(event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
-          this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event'});
-        }
+        this.onCategoryChanged({ value: this.state.selectedCategory });
         break;
     }
   }

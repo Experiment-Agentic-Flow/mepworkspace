@@ -35,10 +35,16 @@
                 <sysque-dropdown-service-type 
                   [data]="serviceTypeData" 
                   [serviceTypeName]="serviceTypeName"
-                  [placeholder]="serviceTypePlaceholder" 
+                  [placeholder]="serviceTypePlaceholder"
                   (valueChanged)="onServiceTypeValueChanges($event)"
-                  (getService)="openLineGraphicsDialog()">
+                  (openContextMenu)="contextMenu.contextMenuVisibility($event)">
                 </sysque-dropdown-service-type>
+                <sysque-context-menu
+                  #contextMenu
+                  target="#modus-button"
+                  (contextMenuItemSelected)="handleContextMenuItem($event)"
+                  [menuItems]="menuItems"
+                ></sysque-context-menu>
                 <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
               </div>
             </div>

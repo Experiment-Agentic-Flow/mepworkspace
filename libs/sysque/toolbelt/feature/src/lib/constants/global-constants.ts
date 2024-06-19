@@ -542,6 +542,9 @@ export class GlobalConstants {
   public static DisableMenu = 'Disable';
   public static BuildingLayoutCategory = 'BuildingLayout';
   public static FieldFabConduitCategory = 'FieldFabConduit';
+  public static AddServiceMenuItem = 'Add Service';
+  public static RemoveServiceMenuItem = 'Remove Service';
+  public static LineGraphicsMenuItem = 'Define Line Graphics';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';

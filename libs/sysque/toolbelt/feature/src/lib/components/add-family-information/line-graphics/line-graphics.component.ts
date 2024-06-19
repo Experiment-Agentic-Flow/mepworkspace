@@ -67,20 +67,26 @@ export class LineGraphicsComponent implements OnInit {
 
   /**
    * Converts the rgb color to hex
-   * @param rgb - the rgb color
+   * @param color - the rgb color
    * @returns - the hex color
    */
-  private rgbToHex(rgb: string): string {
+  private rgbToHex(color: string): string {
     // Define the rgb pattern
     const rgbPattern = /^(\d{1,3}),(\d{1,3}),(\d{1,3})$/;
+    const hexPattern = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+
+    // Check if the color is already in hex format
+    if (hexPattern.test(color)) {
+      return color;
+    }
 
     // Check if the rgb color is valid
-    if (!rgbPattern.test(rgb)) {
+    if (!rgbPattern.test(color)) {
       return null;
     }
 
     // Convert the rgb color to hex
-    let [r, g, b] = rgb.split(',').map(Number);
+    let [r, g, b] = color.split(',').map(Number);
     r = Math.max(0, Math.min(255, r));
     g = Math.max(0, Math.min(255, g));
     b = Math.max(0, Math.min(255, b));
@@ -91,20 +97,26 @@ export class LineGraphicsComponent implements OnInit {
 
   /**
    * Converts the hex color to rgb
-   * @param hex - the hex color
+   * @param color - the hex color
    * @returns - the rgb color
    */
-  private hexToRgb(hex: string): string {
+  private hexToRgb(color: string): string {
     // Define the hex pattern
+    const rgbPattern = /^(\d{1,3}),(\d{1,3}),(\d{1,3})$/;
     const hexPattern = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
 
+    // Check if the color is already in rgb format
+    if (rgbPattern.test(color)) {
+      return color;
+    }
+
     // Check if the hex color is valid
-    if (!hexPattern.test(hex)) {
+    if (!hexPattern.test(color)) {
       return null;
     }
 
     // Convert the hex color to rgb
-    const result = hexPattern.exec(hex);
+    const result = hexPattern.exec(color);
     return result ? [parseInt(result[1], 16), parseInt(result[2], 16), parseInt(result[3], 16)].join(',') : null;
   }
 }
