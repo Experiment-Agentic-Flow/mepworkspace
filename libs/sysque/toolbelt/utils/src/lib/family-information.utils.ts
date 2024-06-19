@@ -276,12 +276,12 @@ export function getJunctionBoxConnectors(): connectorDescription[] {
 
 //#region HandAndMachineBend
 
-export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAndMachineBendSizeRangeVM, offSetType: string): SysqueSizeRangeItemsVM[] {
+export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[] {
   if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.leadOutLength || !input.takeUp) {
     return [];
   }
 
-  const isSaddle = offSetType.toLowerCase() !== "stub machine bend";
+  const isSaddle = offsetType.toLowerCase() !== "stub machine bend";
   const sizeRanges = input.sizeRange?.split(',');
   const bendRadii = input.bendRadius?.split(',');
   const leadLengths = input.leadLength?.split(',');
@@ -316,7 +316,7 @@ export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAn
   return sysqueSizeRangeItems;
 }
 
-export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: SysqueSizeRangeItemsVM[], offSetType: string): HandAndMachineBendSizeRangeVM {
+export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
   const sizeRanges: string[] = [];
   const bendRadii: string[] = [];
   const leadLengths: string[] = [];
@@ -329,7 +329,7 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
 
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
 
-    if (offSetType.toLowerCase() !== "stub machine bend") {
+    if (offsetType.toLowerCase() !== "stub machine bend") {
       leadLengths.push(item.isChecked ? `${item['Lead Length']}` : `${item['Lead Length']}*`);
       leadOutLengths.push(item.isChecked ? `${item['Lead Out Length']}` : `${item['Lead Out Length']}*`);
       takeUps.push(item.isChecked ? `${item['Take Up']}` : `${item['Take Up']}*`);

@@ -161,11 +161,11 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     this.dataGrid = new SysqueSizeRangeVM();
     this.dataGrid.title = GlobalConstants.SIZE_RANGE_LABEL;
     const itemSizeRange: HandAndMachineBendSizeRangeVM = new HandAndMachineBendSizeRangeVM(this.item.sizeRange, this.item.bendRadius, this.item.leadLength, this.item.leadOutLength, this.item.takeUp);
-    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertHandAndMachineBendStringToSysqueSizeRangeVM(itemSizeRange, this.item.offSetType);
+    this.dataGrid.sizeRangeItems = this.addFamilyInformationFacade.convertHandAndMachineBendStringToSysqueSizeRangeVM(itemSizeRange, this.item.offsetType);
   }
 
   private tabImageInit(): void {
-    this.tabImage = 'assets/img/' + this.item.offSetType.replace(/\s+/g, '') +'.png';
+    this.tabImage = 'assets/img/' + this.item.offsetType.replace(/\s+/g, '') +'.png';
   }
 
   private handleMessages(response: FamilyInformationItem): void {
@@ -214,7 +214,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     this.dataGrid.sizeRangeItems.forEach(element => {
       $event.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
     });
-    const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeVMToHandAndMachineBendString(this.dataGrid.sizeRangeItems, this.item.offSetType);
+    const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeVMToHandAndMachineBendString(this.dataGrid.sizeRangeItems, this.item.offsetType);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
     this.item.leadLength = fieldFabSizeRange?.leadLength;
@@ -303,7 +303,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     item.panelCircuitChecked = data.PanelCircuitChecked;
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
-      item.offSetType = data.OffSetType;
+      item.offsetType = data.OffsetType;
     }
   }
 }

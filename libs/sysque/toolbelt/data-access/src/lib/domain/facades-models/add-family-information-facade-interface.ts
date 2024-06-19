@@ -16,8 +16,8 @@ export interface IAddFamilyInformationFacade {
   convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
   convertFieldFabStringToSysqueSizeRangeVM(data: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[];
   convertSysqueSizeRangeItemsVMToFieldFab(data: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM;
-  convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offSetType: string): SysqueSizeRangeItemsVM[];
-  convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offSetType: string): HandAndMachineBendSizeRangeVM;
+  convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[];
+  convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM;
   convertFeetToMm(feet: number): number;
   convertMmToFeet(mm: number): number;
   getFamilyInformationItem(): IFamilyInformationItem;
