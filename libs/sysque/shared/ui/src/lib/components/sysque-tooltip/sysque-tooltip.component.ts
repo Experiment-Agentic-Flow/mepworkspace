@@ -31,7 +31,7 @@ export class SysqueTooltipComponent {
       return { templateName: 'size', data: tooltipItem.valueAsArray };
     }
     else if (this.hasColor(tooltipItem)) {
-      return { templateName: 'color', data: tooltipItem.value };
+      return { templateName: 'color', data: this.rgbToHex(tooltipItem.value) };
     }
     else {
       return { templateName: 'default', data: [tooltipItem.value] };
@@ -47,5 +47,35 @@ export class SysqueTooltipComponent {
 
   public slice(d: string, isLast: boolean): string {
     return isLast ? d : d + ',';
+  }
+
+  /**
+   * Converts the rgb color to hex
+   * @param color - the rgb color
+   * @returns - the hex color
+   */
+  private rgbToHex(color: string): string {
+    // Define the rgb pattern
+    const rgbPattern = /^(\d{1,3}),(\d{1,3}),(\d{1,3})$/;
+    const hexPattern = /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/;
+
+    // Check if the color is already in hex format
+    if (hexPattern.test(color)) {
+      return color;
+    }
+
+    // Check if the rgb color is valid
+    if (!rgbPattern.test(color)) {
+      return null;
+    }
+
+    // Convert the rgb color to hex
+    let [r, g, b] = color.split(',').map(Number);
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+
+    // Return the hex color
+    return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0');
   }
 }

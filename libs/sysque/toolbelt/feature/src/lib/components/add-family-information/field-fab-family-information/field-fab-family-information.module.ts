@@ -17,6 +17,7 @@ import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/
 import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 
 const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', component: FieldFabFamilyInformation }];
 
@@ -36,6 +37,7 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
     DxTabPanelModule,
     SysqueAlertModule,
     LineGraphicsModule,
+    SysqueContextMenuModule,
     RouterModule.forChild(routes)
   ],
   exports: [FieldFabFamilyInformation],
