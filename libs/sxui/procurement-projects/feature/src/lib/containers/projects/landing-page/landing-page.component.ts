@@ -64,7 +64,6 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((addressResponse) => {
-        console.log(addressResponse);
         this.addressResponse = addressResponse;
       });
   }

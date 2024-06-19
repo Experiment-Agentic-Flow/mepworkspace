@@ -79,7 +79,6 @@ describe('EditProjectAddressPopupComponent', () => {
         previousValue: null,
       },
     });
-    console.log(component.loadedAddress, 'jkhjkjkkjhjkhjkhkjhkjhkj');
     expect(component.loadedAddress).toEqual(addressRequest);
   });
 
