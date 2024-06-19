@@ -737,7 +737,8 @@ describe('CategoryScopeFacade', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      familyCategoryName: ''
     };
 
     jest.spyOn(storeMock, 'dispatch');
