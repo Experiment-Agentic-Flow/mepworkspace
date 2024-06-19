@@ -636,10 +636,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = event.config;
+    this.isInRealignMode = event.realignMode;
     this.navigationFacade.setIsSidebarShown(false);
-    if (event.realignMode) {
-      this.isInRealignMode = true;
-    }
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {

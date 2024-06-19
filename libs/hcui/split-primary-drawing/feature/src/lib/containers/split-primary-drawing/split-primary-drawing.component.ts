@@ -186,10 +186,8 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit {
     this.isSpinnerVisible = true;
     this.isDrawingCompareMode = true;
     this.drawingCompareConfig = event.config;
+    this.isInRealignMode = event.realignMode;
     this.primaryDrawingFacade.toggleTakeoff(true);
-    if (event.realignMode) {
-      this.isInRealignMode = true;
-    }
   }
 
   onDeactivateDrawingCompareMode(): void {

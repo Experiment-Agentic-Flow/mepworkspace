@@ -90,6 +90,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)
       .then(() => {
         this.onActivateManualAlignMode();
+        this.currentMatrix = realignMatrix;
       });
     } else {
       this.automaticallyAlignDrawings();

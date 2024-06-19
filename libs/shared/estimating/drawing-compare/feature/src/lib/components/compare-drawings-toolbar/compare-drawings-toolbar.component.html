@@ -16,7 +16,7 @@
     <div>
       <button
         id="manualAlignButton"
-        *ngIf="!isInManualAlignMode && !isInRealignMode"
+        *ngIf="!isInManualAlignMode"
         class="theme-button-secondary manual-align-button"
         (click)="beginManualAlignment()"
         [disabled]="!isAutoAlignComplete$ | async"

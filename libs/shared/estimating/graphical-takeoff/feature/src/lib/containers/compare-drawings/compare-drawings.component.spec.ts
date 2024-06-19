@@ -467,6 +467,7 @@ describe('CompareDrawingsComponent', () => {
 
       fixture.whenStable().then(() => {
         expect(manualAlignSpy).toHaveBeenCalled();
+        expect(component.currentMatrix).toEqual(resultMatrix);
       })
 
       expect(component.isInManualAlignMode).toBe(true);
