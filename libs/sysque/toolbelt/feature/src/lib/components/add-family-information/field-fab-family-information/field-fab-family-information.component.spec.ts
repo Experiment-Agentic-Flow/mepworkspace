@@ -423,7 +423,8 @@ describe('AddFamilyInformationForImage', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      familyCategoryName: ''
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

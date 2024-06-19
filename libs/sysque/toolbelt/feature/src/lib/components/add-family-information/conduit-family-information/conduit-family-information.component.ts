@@ -24,6 +24,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -74,6 +75,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   private alertHeight = 885;
   private withoutAlertHeight = 815;
+  public isProjectDataBtnDisabled: boolean = false;
 
   //#endregion
 
@@ -86,11 +88,20 @@ export class ConduitFamilyInformation implements OnInit {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
+
+    /**
+   * Lifecycle hook that is called when the component is destroyed.
+   * It removes the event listener for the 'storage' event.
+   */
+    public ngOnDestroy(): void {
+      window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    }
 
   //#region data initialization
   private initData(): void {
@@ -185,12 +196,7 @@ export class ConduitFamilyInformation implements OnInit {
   private angleInit(): void {
     this.isAngleVisible =
       (this.isAddDefaultItem() &&
-        !(
-          this.item.fittingType.includes(GlobalConstants.UNION) ||
-          this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
-          this.item.fittingType.includes(GlobalConstants.NORMAL) ||
-          (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
-        )) ||
+        !this.checkFittingType()) ||
       this.isElectricalTypeItems();
     this.angleItems = [
       {
@@ -203,13 +209,20 @@ export class ConduitFamilyInformation implements OnInit {
     ];
   }
 
+  private checkFittingType(): boolean {
+    return this.item.fittingType.includes(GlobalConstants.UNION) ||
+      this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
+      this.item.fittingType.includes(GlobalConstants.NORMAL) ||
+      (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '');
+  }
+
   private connectorsInit(): void {
     const itemConnectors = this.item.connectors;
     if (!itemConnectors) {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
@@ -240,10 +253,10 @@ export class ConduitFamilyInformation implements OnInit {
   private projectDataInit(): void {
     this.projectDataButtonInfo = {
       title: GlobalConstants.PROJECT_DATA_LABEL,
-      enabled: true,
+      enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
@@ -255,7 +268,7 @@ export class ConduitFamilyInformation implements OnInit {
       enabled: this.item.panelCircuitChecked,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
   }
 
@@ -277,7 +290,7 @@ export class ConduitFamilyInformation implements OnInit {
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
 
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
@@ -329,7 +342,7 @@ export class ConduitFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -367,13 +380,18 @@ export class ConduitFamilyInformation implements OnInit {
     this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
     );
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, this.item);
+  }
+
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
   }
 
   public doneClick(): void {
     if (!this.validateInput()) {
       return;
     }
-
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -443,6 +461,10 @@ export class ConduitFamilyInformation implements OnInit {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = button.enabled;
+  }
+
   private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
     item.serviceTypes = data.ServiceTypes;
     item.electricalType = data.ElectricalType;
@@ -466,10 +488,12 @@ export class ConduitFamilyInformation implements OnInit {
     if (data.Material != null && data.Material != undefined) {
       item.material = data.Material;
     }
+    item.familyCategoryName = data.FamilyCategoryName;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
     }
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
   // #region Line Graphics

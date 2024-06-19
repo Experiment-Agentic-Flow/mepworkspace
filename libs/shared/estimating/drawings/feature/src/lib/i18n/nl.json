@@ -64,7 +64,7 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "geselecteerde tekeningen",
+    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
     "drawingsOfLinked": "<strong>{{ count }} van {{ of }}</strong> tekeningen gelinkt",
     "currentVersionsColumnLabel": "Huidige versies",
     "searchPlaceholder": "Zoeken",
