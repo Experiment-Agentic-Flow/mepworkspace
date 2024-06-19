@@ -96,9 +96,9 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let component = fixture.componentInstance;
     component.takeoffItemForm = new FormGroup({});
 
+    component.isAddTakeoffElement = false;
     fixture.detectChanges();
     
-    component.isAddTakeoffElement = false;
     expect(clearItemDetailsSpy).toHaveBeenCalled();
   });
 
@@ -111,10 +111,10 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let component = fixture.componentInstance;
     component.takeoffItemForm = new FormGroup({});
 
-    fixture.detectChanges();
-    
     component.isAddTakeoffElement = true;
-    expect(clearItemDetailsSpy).toHaveBeenCalled();
+    fixture.detectChanges();
+
+    expect(clearItemDetailsSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should disable item type control when atleast one quantity has been resolved', () => {
