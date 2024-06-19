@@ -14,8 +14,6 @@ import {
   DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingRotation,
@@ -24,6 +22,8 @@ import {
   EditDrawingScaleError,
   EditDrawingStatus,
   EditDrawingStatusError,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
@@ -108,7 +108,6 @@ describe('Drawings Reducer', () => {
         estimateId: 'estimate-id',
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
-        runAutoDetection: false,
         scaleId: 'scale-id',
       };
       const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', documentToConvert));
