@@ -1,10 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import {
-  ProcurementProject,
-  ProcurementProjectResponse,
-} from '@hcworkspace/sxui/procurement-projects/model';
+import { ProcurementProject, ProcurementProjectResponse } from '@hcworkspace/sxui/procurement-projects/model';
 import { Observable, Subject, of } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
@@ -33,7 +30,7 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
     private stateService: StateService,
     private bomsService: BomsService,
     private translocoService: TranslocoService,
-    private ordersFacade: OrdersFacade,
+    private ordersFacade: OrdersFacade
   ) {}
 
   ngOnInit() {
@@ -46,41 +43,47 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
         this.mapToProjectDetails(selectedProject as ProcurementProjectResponse);
       });
 
-      this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-        this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
-        this.stateService.loadOrderSummaries(selectedProject.id, 1, 25);
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.bomsService.loadAllBoms(selectedProject.id, 1, 25);
+      this.stateService.loadOrderSummaries(selectedProject.id, 1, 25);
 
-        if (selectedProject?.address?.text) {
-          this.stateService.loadAddress(selectedProject?.address?.text);
+      if (selectedProject?.address?.text) {
+        this.stateService.loadAddress(selectedProject?.address?.text);
+      }
+
+      this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
+        if (result) {
+          this.orderSummaries$ = of(result.items);
         }
-
-        this.stateService.orderSummaries$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
-          if(result) {
-            this.orderSummaries$ = of(result.items);
-          }
-        });
       });
+    });
 
-      this.stateService.address$.pipe(filter((address) => !!address), takeUntil(this.unsubscribe$)).subscribe((addressResponse) => {
+    this.stateService.address$
+      .pipe(
+        filter((address) => !!address),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((addressResponse) => {
+        console.log(addressResponse);
         this.addressResponse = addressResponse;
       });
   }
 
   ngAfterViewInit(): void {
-    this.projectsFacade.selectedProject$.pipe(take(1)).subscribe(selectedProject => {
+    this.projectsFacade.selectedProject$.pipe(take(1)).subscribe((selectedProject) => {
       this.ordersFacade.setOrdersBreadcrumbs([
         {
-        id: 'projects',
-        name: this.translocoService.translateObject('procurementProjects.projects'),
-        path: Url.projects,
-      },
-      {
-        id: 'projectName',
-        name: selectedProject.name,
-        path: `${Url.projects}/${selectedProject.id}`,
-      },
-    ]);
-  });
+          id: 'projects',
+          name: this.translocoService.translateObject('procurementProjects.projects'),
+          path: Url.projects,
+        },
+        {
+          id: 'projectName',
+          name: selectedProject.name,
+          path: `${Url.projects}/${selectedProject.id}`,
+        },
+      ]);
+    });
   }
 
   mapToProjectDetails(currentProjectDetails: ProcurementProjectResponse) {
@@ -102,7 +105,7 @@ export class LandingPageComponent implements OnInit, OnDestroy, AfterViewInit {
         internalProjectId: currentProjectDetails.procurement?.internalProjectId ?? '',
         accountProjectId: currentProjectDetails.procurement?.accountProjectId ?? '',
         suppliers: currentProjectDetails.procurement?.suppliers ?? [],
-        erpJobCode: currentProjectDetails.procurement?.erpJobCode ?? ''
+        erpJobCode: currentProjectDetails.procurement?.erpJobCode ?? '',
       },
     };
   }
