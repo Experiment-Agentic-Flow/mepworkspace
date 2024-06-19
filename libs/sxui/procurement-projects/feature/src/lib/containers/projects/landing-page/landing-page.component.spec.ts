@@ -207,7 +207,7 @@ describe('LandingPageComponent', () => {
     it('should populate the addressResponse with the infromation from state', () => {
       const addressMock = {
         address: {
-          address: 'address',
+          address1: 'address',
           city: 'city',
           country: 'country',
           state: 'state',
