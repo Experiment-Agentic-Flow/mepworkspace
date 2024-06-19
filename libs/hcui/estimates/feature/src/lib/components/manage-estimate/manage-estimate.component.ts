@@ -41,7 +41,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
-  isFeatureNECALabor$: Observable<boolean>;
   featureFlags: FeatureToggleData;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
@@ -61,7 +60,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
   isMCAAValid: boolean;
-  isNECAFeatureFlag = false;
   isAlive: boolean;
   projects: ProjectResponse[];
   isProjectRequired: boolean;
@@ -98,7 +96,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       });
     this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.isFeatureMCAALabour$ = this.estimateStateService.featureMCAALabor$;
-    this.isFeatureNECALabor$ = this.estimateStateService.featureNECALabor$;
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
       this.featureFlags = featureFlagData;
     });
@@ -116,10 +113,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((result) => {
         this.isMCAAValid = result;
       });
-
-    this.isFeatureNECALabor$.pipe(takeWhile(() => this.isAlive)).subscribe((result) => {
-      this.isNECAFeatureFlag = result;
-    });
 
     this.createNewProjectOption = <any>{
       name: this.translocoService.translateObject('mepEstimates.createNewProject'),
@@ -488,7 +481,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
 
       if (this.isNECALabor(laborUnit)) {
-        return this.isNECAFeatureFlag && industry === DiscriminatorIndustry.Electrical && isCreate;
+        return industry === DiscriminatorIndustry.Electrical && isCreate;
       }
 
       return true;

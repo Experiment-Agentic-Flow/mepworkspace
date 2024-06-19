@@ -208,7 +208,7 @@ export class ProjectsComponent implements OnInit {
         this.projectIdDeleting = project.id;
         this.projectsFacade.deleteProject(project.id);
 
-        if (this.isProjectAddressVisible) {
+        if (this.isProjectAddressVisible && this.selectedProject?.address?.text) {
           this.projectsFacade.deleteAddress(this.addressUuid);
         }
 
@@ -225,10 +225,6 @@ export class ProjectsComponent implements OnInit {
       this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe)).subscribe((project) => {
         this.addressUuid = project?.address?.text;
       });
-
-      if (this.isProjectAddressVisible && this.addressUuid) {
-        this.projectsFacade.loadAddress(this.addressUuid);
-      }
 
       if (this.selectedProject.currentUserRole === 'ADMIN') {
         this.toolbarItemDisabled$.next(false);

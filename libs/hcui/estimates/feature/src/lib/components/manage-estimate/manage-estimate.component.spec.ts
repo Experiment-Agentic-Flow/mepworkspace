@@ -64,7 +64,6 @@ describe('ManageEstimateComponent', () => {
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
-      featureNECALabor$: EMPTY,
       mcaaAuthDetails$: of({}),
       applicationId$: of(),
       get allUserProjects$() {
@@ -2077,7 +2076,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
-    it('should show NECA Labor as an option in Labor Units if feature flag is on and Electrical Industry on create', () => {
+    it('should show NECA Labor as an option in Labor Units if Electrical Industry on create', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.companySettings$ = of(<CompanySettings>{
         region: 'US',
@@ -2085,7 +2084,6 @@ describe('ManageEstimateComponent', () => {
       });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
-      component.isNECAFeatureFlag = true;
 
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
@@ -2103,7 +2101,6 @@ describe('ManageEstimateComponent', () => {
       });
       stateServiceStub.isUkLicense$ = of(false);
       initComponent();
-      component.isNECAFeatureFlag = true;
 
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, false);
 
@@ -2149,7 +2146,7 @@ describe('ManageEstimateComponent', () => {
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
       expect(component.currentIndustry.type).toEqual(expected);
-      expect(component.allowedLaborUnits.length).toBe(1);
+      expect(component.allowedLaborUnits.length).toBe(4);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
     });
 
@@ -2162,7 +2159,7 @@ describe('ManageEstimateComponent', () => {
       component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
 
       expect(component.currentIndustry.type).toEqual(expected);
-      expect(component.allowedLaborUnits.length).toBe(1);
+      expect(component.allowedLaborUnits.length).toBe(4);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
 
@@ -2255,17 +2252,6 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
-  });
-
-  describe('NECA', () => {
-    it('should set isNECAFeatureFlag', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureNECALabor$ = of(true);
-      stateServiceStub.isUkLicense$ = of(false);
-      initComponent();
-
-      expect(component.isNECAFeatureFlag).toBeTruthy();
-    });
   });
 
   describe('MCAA', () => {

@@ -8,18 +8,18 @@ describe('ProjectDetailsAddressesComponent', () => {
   let fixture: ComponentFixture<ProjectDetailsAddressesComponent>;
 
   const mockAddress = {
-    address: 'address',
-    addressLine2: 'address-line-2',
+    address1: 'address',
+    address2: 'address-line-2',
     city: 'city',
     country: 'country',
-    state: 'state',
+    stateProvince: 'state',
     postalCode: 'postal-code'
   } as AddressResponse;
 
   beforeEach(async () => {
 
     await TestBed.configureTestingModule({
-      imports: [        
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
