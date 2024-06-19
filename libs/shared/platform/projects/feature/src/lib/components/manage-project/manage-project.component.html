@@ -149,7 +149,8 @@
                     #projectAddress
                     id="project"
                     [loadedAddress]="loadedAddress"
-                    [isRequired]="false">
+                    (civicAddressChanged)="onAddressChange($event)"
+                    [isRequired]="isAddressFormRequired">
                   </mep-civic-address>
                 </div>
                 </div>

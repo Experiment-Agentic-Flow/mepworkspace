@@ -11,7 +11,9 @@
     "uploadingFile": {
       "message": "Step 1 of 2, Uploading the file",
       "delete": "Delete"
-    }
+    },
+    "percentComplete": "{{percent}}% complete",
+    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes"
   },
   "columns": {
     "description": {
@@ -39,5 +41,10 @@
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",
     "customLibrary": "Custom Library"
+  },
+  "trimbleContentExplorer":{
+    "searchResults": {
+      "noResultsText": "No results found"
+    }
   }
 }

@@ -74,6 +74,7 @@ export interface AddFamilyInformationData
     IsEquipment: boolean;
     JBoxType: string;
     Manufacturer: string;
+    FamilyCategoryName : string;
 }
 
 export interface ServiceType {
