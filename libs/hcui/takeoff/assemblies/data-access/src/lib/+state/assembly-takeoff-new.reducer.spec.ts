@@ -1386,6 +1386,7 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
             unitPrice: 0,
             priceQuantity: 1,
             totalQuantity: 0,
+            measureType: ItemMeasureType.Count,
             calculationBase: CalculationBaseType.Count,
             quantity: 1,
             itemId: '161718',
@@ -1395,6 +1396,7 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems).toEqual([
         <any>{
           calculationBase: CalculationBaseType.Count,
+          measureType: ItemMeasureType.Count,
           quantity: 1,
           itemId: '161718',
           frequency: 1,
@@ -1440,7 +1442,7 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
             unitPrice: 0,
             priceQuantity: 7,
             totalQuantity: 0,
-            calculationBase: CalculationBaseType.Length,
+            measureType: ItemMeasureType.Length,
             quantity: 8,
             itemId: '161718',
           }
@@ -1449,6 +1451,7 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
       expect(result.assemblyItems).toEqual([
         <any>{
           calculationBase: CalculationBaseType.Length,
+          measureType: ItemMeasureType.Length,
           quantity: 8,
           itemId: '161718',
           frequency: 1,

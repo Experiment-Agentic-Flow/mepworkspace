@@ -335,6 +335,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     //Set the calculation base if CT_AssemblyItemsEnhancements is enabled
     if (state.isCTAssemblyItemsEnhancementsEnabled) {
+      action.item.calculationBase = getCalculationBase(action.item);
       alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
     } else {
       alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
@@ -352,9 +353,9 @@ export const assemblyTakeoffReducer = createReducer(
     let totalQuantity = 0;
     
     if (state.isCTAssemblyItemsEnhancementsEnabled) {
-      //Set the calculation base if CT_AssemblyItemsEnhancements is enabled, calculation base cannot be Absolute when adding a new item 
-      const calculationBase = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
-      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, calculationBase, assemblyItem.frequency);
+      //If the calculation base is count, use the assembly count, otherwise use the assembly length
+      const measurementCount = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measurementCount, assemblyItem.frequency);
     } else {
       const measureType = assemblyItem.measureType === ItemMeasureType.Count ? state.assemblyCount : state.assemblyLength;
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measureType, assemblyItem.frequency);
@@ -376,6 +377,7 @@ export const assemblyTakeoffReducer = createReducer(
 
     //Set the calculation base if CT_AssemblyItemsEnhancements is enabled
     if (state.isCTAssemblyItemsEnhancementsEnabled) {
+      action.item.calculationBase = getCalculationBase(action.item);
       alignCalculationBase(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
     } else {
       alignItemMeasureType(action.item, state.assemblyType, state.annotationGroupId, state.isExistingAssembly, state.isRecommendedAssembly);
@@ -388,8 +390,9 @@ export const assemblyTakeoffReducer = createReducer(
     let totalQuantity = 0;
 
     if (state.isCTAssemblyItemsEnhancementsEnabled) {
-      const calculationBase = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
-      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, calculationBase, assemblyItem.frequency);
+      //If the calculation base is count, use the assembly count, otherwise use the assembly length
+      const measurementCount = assemblyItem.calculationBase === CalculationBaseType.Count ? state.assemblyCount : state.assemblyLength;
+      totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measurementCount, assemblyItem.frequency);
     } else {
       const measureType = assemblyItem.measureType === ItemMeasureType.Count ? state.assemblyCount : state.assemblyLength;
       totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(assemblyItem.quantity, measureType, assemblyItem.frequency);
@@ -464,4 +467,19 @@ const alignCalculationBase = (item: AssemblyItem, assemblyType: AssemblyType, an
       item.calculationBase = CalculationBaseType.Length;
     }
   }
+};
+
+const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
+  //Fallback to Count
+  let calculationBase = CalculationBaseType.Count;
+
+  if (assemblyItem.calculationBase) {
+    calculationBase = assemblyItem.calculationBase;
+  } else {
+    if (assemblyItem.measureType === ItemMeasureType.Length) {
+      calculationBase = CalculationBaseType.Length;
+    }
+  }
+
+  return calculationBase;
 };
