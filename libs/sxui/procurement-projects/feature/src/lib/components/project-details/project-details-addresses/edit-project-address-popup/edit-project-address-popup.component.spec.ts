@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditProjectAddressPopupComponent } from './edit-project-address-popup.component';
-import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressFields, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { StateService } from '@hcworkspace/shared/platform/projects/feature';
 import { MockService } from 'ng-mocks';
@@ -14,23 +14,21 @@ describe('EditProjectAddressPopupComponent', () => {
   let stateService: StateService;
 
   const mockAddress = {
-    address: {
-      address1: 'address1',
-      address2: 'address2',
-      city: 'city',
-      country: 'country',
-      stateProvince: 'stateProvince',
-      postalCode: 'postal-code',
-    },
-  } as AddressResponse;
+    address1: 'address1',
+    address2: 'address2',
+    city: 'city',
+    country: 'country',
+    stateProvince: 'stateProvince',
+    postalCode: 'postal-code',
+  } as AddressFields;
 
   const addressRequest = {
-    address1: mockAddress.address.address1,
-    address2: mockAddress.address.address2,
-    city: mockAddress.address.city,
-    stateProvince: mockAddress.address.stateProvince,
-    postalCode: mockAddress.address.postalCode,
-    country: mockAddress.address.country,
+    address1: mockAddress.address1,
+    address2: mockAddress.address2,
+    city: mockAddress.city,
+    stateProvince: mockAddress.stateProvince,
+    postalCode: mockAddress.postalCode,
+    country: mockAddress.country,
   };
 
   beforeEach(async () => {
@@ -75,7 +73,7 @@ describe('EditProjectAddressPopupComponent', () => {
   it('should set loadedAddress on input property changes', () => {
     component.ngOnChanges({
       addressResponse: {
-        currentValue: mockAddress.address,
+        currentValue: mockAddress,
         isFirstChange: () => true,
         firstChange: true,
         previousValue: null,
@@ -107,7 +105,7 @@ describe('EditProjectAddressPopupComponent', () => {
 
     (component as any).updateAddress();
 
-    expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', mockAddress.address, 'test');
+    expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', mockAddress, 'test');
   });
 
   it('should emit closePopup emitter', () => {
