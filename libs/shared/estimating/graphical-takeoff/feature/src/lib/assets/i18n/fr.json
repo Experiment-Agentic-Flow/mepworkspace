@@ -28,5 +28,8 @@
   "projectsWithoutConnect": {
     "title": "Ajouter une image",
     "addImageWithoutConnectMessage": "Afin d'ajouter des images au dessin, vous devez associer ce travail à un projet Trimble Connect."
+  },
+  "saveOverlayModal": {
+    "title": "Superpositions enregistrées"
   }
 }
