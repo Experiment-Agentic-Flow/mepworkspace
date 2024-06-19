@@ -6,8 +6,10 @@ export interface CalculateAssemblyPriceLaborRequest {
   assemblyCount?: number;
   assemblyContents: [
     {
-      assemblyProperties: {
-        calculationBase: CalculationBaseType,
+      assemblyProperties?: {
+        itemFrequency: number; 
+        itemQuantity: number;
+        calculationBase: CalculationBaseType;
       },
       discountMultiplier: number;
       quantity: number;
