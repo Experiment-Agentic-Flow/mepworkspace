@@ -52,7 +52,7 @@ export class AssemblyLibrarySearchService {
       map((response) => {
         const searchResponse: AssemblyLibrarySearchResponse =
         {
-          totalItems: response ? response.itemCount : 0,
+          totalItems: response ? response.totalItems : 0,
           items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
         };
 

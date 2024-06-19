@@ -41,7 +41,7 @@
     .header-dropdown {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      margin-bottom: 10px;
     }
     h2 {
       font-size: $font-size-16;
@@ -58,6 +58,23 @@
     }
     .message p {
       margin: 0;
+    }
+
+    .quantity-fields-container {
+      height: calc(100vh - 460px);
+      .quantity-fields-header {
+        height: 64px;
+        padding: 2px 4px 2px 0px;
+        margin-bottom: 8px;
+        .quantity-fields {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding-right: 5px;
+          height: 21px;
+          letter-spacing: 0.0015em;
+        }
+      }
     }
   }
 }

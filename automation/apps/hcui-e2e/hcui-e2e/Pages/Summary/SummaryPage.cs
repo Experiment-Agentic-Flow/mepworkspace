@@ -58,11 +58,13 @@ namespace hcui_e2e.Pages.Summary
     private By _byTotalPrice = By.CssSelector("[data-test-field='priceTotal']");
     private By _byTotalPriceWithGrouping = By.CssSelector(".dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content");
     private By _byUnitPrice = By.CssSelector("[data-test-field='unitPrice']");
+    private By _byUpdateNetPriceIcon = By.CssSelector("[data-test-field='netPrice']> div > div.col-auto.mr-2");
     private By _byWBSGroupHeader = By.CssSelector("#summaryGrid #summaryWbsGrouping");
     private By byInputGridCellDiscountMultiplier = By.CssSelector("[aria-colindex=\"15\"] .dx-texteditor-input");
     private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
     private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
     private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
+    private By _byGetSupplierPricesButton = By.Id("summary-get-supplier-prices");
 
     #endregion By locators
 
@@ -152,6 +154,8 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
 
+    public bool IsGetSupplierPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetSupplierPricesButton, Times.THREE_SECONDS);
+
     public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
 
     public bool IsColumnGroupingVisible() => ActionsHelper.IsElementVisible(_byColumnGrouping);
@@ -181,6 +185,8 @@ namespace hcui_e2e.Pages.Summary
     public bool IsShowOnlyRowsWithNotificationEnabled() => ActionsHelper.IsElementEnabled(_byShowOnlyRowsWithNotification, Times.TEN_SECONDS);
 
     public bool IsSupplierFilterInvisible() => ActionsHelper.IsElementInvisible(_bySupplierGroupHeader);
+
+    public void IsUpdateNetPriceIconVisible() => ActionsHelper.IsElementVisible(_byUpdateNetPriceIcon);
 
     public bool IsWBSFilterInvisible() => ActionsHelper.IsElementInvisible(_byWBSGroupHeader);
 
@@ -295,7 +301,6 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
-
     #endregion Methods
   }
 }

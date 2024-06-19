@@ -19,11 +19,13 @@ import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
   FamilyInformationItem,
+  connectorDescription,
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -182,6 +184,10 @@ export class CableTrayFamilyInformation implements OnInit {
     const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
+    this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
+  }
+
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -346,7 +352,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    this.getModifiedProjectParameters();
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -443,23 +449,12 @@ export class CableTrayFamilyInformation implements OnInit {
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
+    item.familyCategoryName = data.FamilyCategoryName;
 
     if (data.Material != null && data.Material != undefined) {
       item.material = data.Material;
     }
     item.panelCircuitChecked = data.PanelCircuitChecked;
-  }
-
-  private getModifiedProjectParameters(): void {
-    if (Array.isArray(this.item.parameters)) {
-      this.item.parameters = { parameters: [] };
-    }
-    if (this.isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
-    this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = editFamilyItem.pushParameters;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 }
