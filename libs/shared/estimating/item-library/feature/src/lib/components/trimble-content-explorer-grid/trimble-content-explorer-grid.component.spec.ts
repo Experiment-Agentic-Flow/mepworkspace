@@ -6,14 +6,22 @@ import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
+  let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
 
   beforeEach(async () => {
+    trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
+      getColumns(): any {
+        return [{ caption: 'caption', dataField: 'dataField' }];
+      },
+    });
+
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -23,12 +31,16 @@ describe('TrimbleContentExplorerGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        FormsModule
+        FormsModule,
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
+        {
+          provide: TrimbleContentExplorerGridColumnDefinition,
+          useValue: trimbleContentExplorerGridColumnDefinition,
+        },
       ],
     }).compileComponents();
 
@@ -277,6 +289,49 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(grid.gridOptions.allowColumnReordering).toBeTruthy();
     });
+
+    it('should add TrimbleContentExplorerGridColumns in the right order', () => {
+      const expectedColumns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'customLabor' },
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborUnit' },
+      ];
+      const columns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'priceQuantity' },
+      ];
+      const trimbleContentExplorerGridColumns = [
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'customLabor' },
+        { dataField: 'laborUnit' },
+      ];
+      jest
+        .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
+        .mockReturnValue(trimbleContentExplorerGridColumns);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.columns.forEach((column, index) => {
+        expect(column.dataField).toEqual(expectedColumns[index].dataField);
+      });
+    });
   });
 
   describe('onContentReady', () => {
@@ -386,4 +441,3 @@ describe('TrimbleContentExplorerGridComponent', () => {
     }));
   });
 });
-

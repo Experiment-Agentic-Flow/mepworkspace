@@ -1,7 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { ISearchResultsPanelComponent, PageChangeParams, ResultsComponentConfig, SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  ISearchResultsPanelComponent,
+  PageChangeParams,
+  ResultsComponentConfig,
+  SharedContentUnifiedSearchUiModule,
+} from '@hcworkspace/shared/content/unified-search/ui';
+import {
+  MEPColumnOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -9,6 +19,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, take } from 'rxjs';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -19,10 +30,11 @@ import { BehaviorSubject, filter, take } from 'rxjs';
     SharedUserInterfaceMepGridModule,
     DxDataGridModule,
     TranslocoModule,
-    TranslocoLocaleModule
+    TranslocoLocaleModule,
   ],
   templateUrl: './trimble-content-explorer-grid.component.html',
   styleUrl: './trimble-content-explorer-grid.component.scss',
+  providers: [TrimbleContentExplorerGridColumnDefinition],
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -47,10 +59,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   enableMultiSelect = false;
   selectedItems = [];
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(
+    private translocoService: TranslocoService,
+    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition
+  ) {}
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+    this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -160,5 +176,32 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
     }
+  }
+
+  private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
+
+    columns.splice(
+      columns.findIndex((column) => column.dataField === 'unitPrice') + 1,
+      0,
+      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'discountMultiplier')
+    );
+    columns.splice(
+      columns.findIndex((column) => column.dataField === 'discountMultiplier') + 1,
+      0,
+      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'netPrice')
+    );
+    columns.splice(
+      columns.findIndex((column) => column.dataField === 'laborHours') + 1,
+      0,
+      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'customLabor')
+    );
+    columns.splice(
+      columns.findIndex((column) => column.dataField === 'priceQuantity') + 1,
+      0,
+      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'laborUnit')
+    );
+
+    return columns;
   }
 }
