@@ -828,13 +828,15 @@ describe('ProjectsEffects', () => {
   describe('loadAddress$', () => {
     it('should load the address and dispatch the loadAddressSucess action', () => {
       const mockAddress = {
-        uuid: 'uuid',
-        address1: 'address',
-        address2: 'addressLine2',
-        city: 'city',
-        country: 'country',
-        postalCode: 'postalCode',
-        stateProvince: 'state',
+        address: {
+          uuid: 'uuid',
+          address1: 'address',
+          address2: 'addressLine2',
+          city: 'city',
+          country: 'country',
+          postalCode: 'postalCode',
+          stateProvince: 'state',
+        },
       } as AddressResponse;
       const service = TestBed.inject(ProfilesService);
       service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(of(mockAddress));

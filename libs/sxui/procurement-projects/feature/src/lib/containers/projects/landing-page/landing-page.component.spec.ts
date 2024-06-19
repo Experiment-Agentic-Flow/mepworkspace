@@ -26,148 +26,144 @@ describe('LandingPageComponent', () => {
   let mockBom1: BomModel;
   let mockBoms: Paginated<BomModel>;
 
-  beforeEach(
-    waitForAsync(() => {
-      mockBom1 = {
-        id: '1',
-        name: 'test BOM',
-        description: 'Description of the test BOM',
-        applicationName: 'MEP',
-        createDate: new Date(),
-        createdBy: 'John',
-        lastUpdatedDate: new Date(),
-        projectId: 'id',
-      } as BomModel;
+  beforeEach(waitForAsync(() => {
+    mockBom1 = {
+      id: '1',
+      name: 'test BOM',
+      description: 'Description of the test BOM',
+      applicationName: 'MEP',
+      createDate: new Date(),
+      createdBy: 'John',
+      lastUpdatedDate: new Date(),
+      projectId: 'id',
+    } as BomModel;
 
-      mockBoms = {
-        itemCount: 1,
-        items: [
-          mockBom1
-      ] as BomModel[],
-        pageNumber: 1,
-        pageSize: 1,
-        totalItems: 1,
-        totalPages: 1
-      } as Paginated<BomModel>;
+    mockBoms = {
+      itemCount: 1,
+      items: [mockBom1] as BomModel[],
+      pageNumber: 1,
+      pageSize: 1,
+      totalItems: 1,
+      totalPages: 1,
+    } as Paginated<BomModel>;
 
-      currentProject = {
-        id: 'test123',
-        name: 'test project',
-        description: 'test description',
-        license: { id: 'licenseId' },
-        createdOn: '9/01/2022',
-        createdBy: { firstName: '', lastName: '' },
-        address: { text: 'Ionescu Crum street no.5', geometry: undefined },
-        startDate: '15/01/2022',
-        endDate: '30/01/2022',
-        procurement: {
-          estimator: 'estimator',
-          projectManager: 'projectManager',
-          internalProjectId: 'internalProjectId',
-          accountProjectId: 'accountProjectId',
-          suppliers: [],
-          erpJobCode: 'erpJobCode'
-        },
-      };
+    currentProject = {
+      id: 'test123',
+      name: 'test project',
+      description: 'test description',
+      license: { id: 'licenseId' },
+      createdOn: '9/01/2022',
+      createdBy: { firstName: '', lastName: '' },
+      address: { text: 'Ionescu Crum street no.5', geometry: undefined },
+      startDate: '15/01/2022',
+      endDate: '30/01/2022',
+      procurement: {
+        estimator: 'estimator',
+        projectManager: 'projectManager',
+        internalProjectId: 'internalProjectId',
+        accountProjectId: 'accountProjectId',
+        suppliers: [],
+        erpJobCode: 'erpJobCode',
+      },
+    };
 
-      mockOrderSummary1 = {
-        id: 'id-1',
-        number: 'number-1',
-        supplier: 'supplier-1',
-        projectId: 'projectId-1',
-        projectName: 'projectName-1',
-        bomId: 'bomId-1',
-        bomName: 'bomName-1',
-        requiredByDate: new Date(),
-        lastModifiedDate: new Date(),
-        totalCost: 1,
-        totalQuantity: 1,
-        status: { value: OrderStatusEnum.Draft }
-      } as OrderSummaryResponse;
+    mockOrderSummary1 = {
+      id: 'id-1',
+      number: 'number-1',
+      supplier: 'supplier-1',
+      projectId: 'projectId-1',
+      projectName: 'projectName-1',
+      bomId: 'bomId-1',
+      bomName: 'bomName-1',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 1,
+      totalQuantity: 1,
+      status: { value: OrderStatusEnum.Draft },
+    } as OrderSummaryResponse;
 
-      mockOrderSummary2 = {
-        id: 'id-2',
-        number: 'number-2',
-        supplier: 'supplier-2',
-        projectId: 'projectId-2',
-        projectName: 'projectName-2',
-        bomId: 'bomId-2',
-        bomName: 'bomName-2',
-        requiredByDate: new Date(),
-        lastModifiedDate: new Date(),
-        totalCost: 2,
-        totalQuantity: 2,
-        status: { value: OrderStatusEnum.Draft }
-      } as OrderSummaryResponse;
+    mockOrderSummary2 = {
+      id: 'id-2',
+      number: 'number-2',
+      supplier: 'supplier-2',
+      projectId: 'projectId-2',
+      projectName: 'projectName-2',
+      bomId: 'bomId-2',
+      bomName: 'bomName-2',
+      requiredByDate: new Date(),
+      lastModifiedDate: new Date(),
+      totalCost: 2,
+      totalQuantity: 2,
+      status: { value: OrderStatusEnum.Draft },
+    } as OrderSummaryResponse;
 
-      mockOrderSummaries = {
-        items: [mockOrderSummary1, mockOrderSummary2],
-        itemCount: 2,
-        totalPages: 1,
-        totalItems: 2,
-        pageNumber: 1,
-        pageSize: 2
-      } as ProcurementPage<OrderSummaryResponse>;
+    mockOrderSummaries = {
+      items: [mockOrderSummary1, mockOrderSummary2],
+      itemCount: 2,
+      totalPages: 1,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 2,
+    } as ProcurementPage<OrderSummaryResponse>;
 
-      const projectsFacadeStub = MockService(SxuiProjectsFacade, {
-        get selectedProject$() {
-          return <any>of();
-        },
-        boms$: EMPTY,
-        selectProject() {},
-      });
+    const projectsFacadeStub = MockService(SxuiProjectsFacade, {
+      get selectedProject$() {
+        return <any>of();
+      },
+      boms$: EMPTY,
+      selectProject() {},
+    });
 
-      const translocoServiceStub: TranslocoService = <any>{
-        translate() {},
-        config: {
-          availableLangs: ['en-GB', 'en-US'],
-          defaultLang: 'en-US',
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
 
-      const stateServiceStub = MockService(StateService, {
-        orderSummaries$: EMPTY,
-        address$: EMPTY,
-        loadOrderSummaries() {},
-        loadAddress() {},
-      });
+    const stateServiceStub = MockService(StateService, {
+      orderSummaries$: EMPTY,
+      address$: EMPTY,
+      loadOrderSummaries() {},
+      loadAddress() {},
+    });
 
-      const ordersFacadeStub = MockService(OrdersFacade, {
-        ordersBreadcrumbs$: EMPTY,
-      });
+    const ordersFacadeStub = MockService(OrdersFacade, {
+      ordersBreadcrumbs$: EMPTY,
+    });
 
-      TestBed.configureTestingModule({
-        imports: [
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-          TranslocoLocaleModule
-        ],
-        declarations: [
-          LandingPageComponent,
-          MockComponent(ProjectDetailsComponent),
-          MockComponent(ManageProcurementProjectComponent),
-        ],
-        providers: [
-          {
-            BomsService,
-            provide: SxuiProjectsFacade,
-            useFactory: () => projectsFacadeStub,
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
           },
-          { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
-        ],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      }).compileComponents();
-    })
-  );
+        }),
+        TranslocoLocaleModule,
+      ],
+      declarations: [
+        LandingPageComponent,
+        MockComponent(ProjectDetailsComponent),
+        MockComponent(ManageProcurementProjectComponent),
+      ],
+      providers: [
+        {
+          BomsService,
+          provide: SxuiProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+  }));
 
   const mockTranslateObject = (translationKey, translationValue) => {
     const transloco = TestBed.inject(TranslocoService);
@@ -210,12 +206,14 @@ describe('LandingPageComponent', () => {
 
     it('should populate the addressResponse with the infromation from state', () => {
       const addressMock = {
-        address: 'address',
-        city: 'city',
-        country: 'country',
-        state: 'state',
-        postalCode: 'postalCode',
-        stateProvince: 'stateProvince'
+        address: {
+          address: 'address',
+          city: 'city',
+          country: 'country',
+          state: 'state',
+          postalCode: 'postalCode',
+          stateProvince: 'stateProvince',
+        },
       } as AddressResponse;
 
       const fixture = TestBed.createComponent(LandingPageComponent);
@@ -377,7 +375,7 @@ describe('LandingPageComponent', () => {
           internalProjectId: '',
           accountProjectId: '',
           suppliers: [],
-          erpJobCode: ''
+          erpJobCode: '',
         },
       };
 
