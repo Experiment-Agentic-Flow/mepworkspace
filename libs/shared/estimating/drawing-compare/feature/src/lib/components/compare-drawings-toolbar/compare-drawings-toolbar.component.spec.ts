@@ -232,11 +232,9 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('manualAlignButton', () => {
-    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, result: boolean}[] = [
-      { isInManualAlignMode: false, isInRealignMode: true, result: false },
-      { isInManualAlignMode: false, isInRealignMode: false, result: true },
-      { isInManualAlignMode: true, isInRealignMode: false, result: false },
-      { isInManualAlignMode: true, isInRealignMode: true, result: false },
+    const testCases: { isInManualAlignMode: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, result: true },
+      { isInManualAlignMode: true, result: false },
     ];
 
     testCases.forEach((testCase) => {
@@ -244,7 +242,6 @@ describe('CompareDrawingsToolbarComponent', () => {
         const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
         const component = fixture.componentInstance;
         component.isInManualAlignMode = testCase.isInManualAlignMode;
-        component.isInRealignMode = testCase.isInRealignMode;
 
         fixture.detectChanges();
 
