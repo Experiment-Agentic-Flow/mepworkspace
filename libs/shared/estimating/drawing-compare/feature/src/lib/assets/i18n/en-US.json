@@ -9,7 +9,8 @@
   "savedOverlays": {
     "title": "Saved Overlays",
     "view": "View",
-    "name": "Name"
+    "name": "Name",
+    "realign": "Realign"
   },
   "overlaySettings": {
     "title": "Overlay Settings",
@@ -51,6 +52,6 @@
     "manualAlignAgainButton": "Manual Align Again",
     "nextButton": "Next",
     "finishButton": "Finish",
-    "versusAbbreviation": "vs."  
+    "versusAbbreviation": "vs."
   }
 }
