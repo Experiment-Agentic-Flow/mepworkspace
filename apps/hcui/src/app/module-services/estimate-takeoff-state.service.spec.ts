@@ -7,7 +7,6 @@ import {
   Region,
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -38,7 +37,6 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
 
 describe('EstimateTakeoffStateService', () => {
-  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let annotationsFacadeStub: AnnotationsFacade;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
 
@@ -175,10 +173,6 @@ describe('EstimateTakeoffStateService', () => {
       },
     };
 
-    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
-    spyOnAllFunctions(SplitWindowDrawingFacade);
-    splitWindowDrawingFacade.isWindowDrawingDetached$ = of(false);
-
     TestBed.configureTestingModule({
       providers: [
         EstimateTakeoffStateService,
@@ -235,7 +229,6 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
         },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
-        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => MockService(ItemLibrarySearchConfigFactory) },
       ],
     });
