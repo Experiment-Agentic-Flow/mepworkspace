@@ -485,6 +485,9 @@
       "@hcworkspace/shared/estimating/item-library/feature": [
         "libs/shared/estimating/item-library/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/util": [
+        "libs/shared/estimating/item-library/util/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/item-library/tokens": ["libs/shared/estimating/item-library/tokens.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"

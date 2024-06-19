@@ -33,6 +33,7 @@ export interface IFamilyInformationItem extends Item {
   isUpgradeFieldFabBend: string;
   takeUp: string;
   extraField: string
+  familyCategoryName : string;
 }
 
 //#region Data Project Params

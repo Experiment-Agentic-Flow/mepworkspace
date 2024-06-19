@@ -3,4 +3,5 @@ export interface UploadFile {
     file: File;
     progressValue: number;
     estimatedTimeRemaining: number;
+    uploadStartTime: number;
 }
