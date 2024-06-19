@@ -32,7 +32,8 @@ export interface IFamilyInformationItem extends Item {
   pdfLocation: string;
   isUpgradeFieldFabBend: string;
   takeUp: string;
-  extraField: string
+  extraField: string;
+  familyCategoryName : string;
 }
 
 //#region Data Project Params

@@ -515,7 +515,8 @@ describe('AddFamilyInformation', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      familyCategoryName: '',
     };
 
     // Act
