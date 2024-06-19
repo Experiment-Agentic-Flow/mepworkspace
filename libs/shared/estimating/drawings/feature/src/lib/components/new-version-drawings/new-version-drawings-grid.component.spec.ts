@@ -52,7 +52,7 @@ describe('NewVersionDrawingsGridComponent', () => {
     },
     keyExpr: 'id',
     selection: {
-      mode: 'single',
+      mode: 'none',
       showRowSelector : true,
     },
     scrolling: {
@@ -112,32 +112,6 @@ describe('NewVersionDrawingsGridComponent', () => {
 
       expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
     });
-
-    it('should set the datasource to the current Active Drawings minus the selected drawings that are being compared', () => {
-      createComponent();
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      component.selectedDrawings = [<any>
-        { id: '1' }, 
-        { id: '4' }
-      ];
-      drawingsFacade.currentActiveDrawings$ = of(<any>[
-        { id: '1', isDigitalDrawing: true, hasAnnotations: false },
-        { id: '2', isDigitalDrawing: false, hasAnnotations: false },
-        { id: '3', isDigitalDrawing: true, hasAnnotations: true },
-        { id: '4', isDigitalDrawing: true, hasAnnotations: false },
-        { id: '5', isDigitalDrawing: false, hasAnnotations: false },
-        { id: '6', isDigitalDrawing: true, hasAnnotations: false }
-
-      ]);
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(component.gridOptions.dataSource).toEqual([
-        { id: '6', isDigitalDrawing: true, hasAnnotations: false }
-      ]);
-    });
-
   });
  
 });

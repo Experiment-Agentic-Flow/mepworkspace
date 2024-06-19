@@ -8,7 +8,8 @@
     [width]="'385px'"
     [dragEnabled]="false"
     [shading]="true"
-    [showTitle]="false"
+    [showTitle]="true"
+    [title] = "d('scaleDetectedMsg')"
     [hideOnOutsideClick]="false"
     [showCloseButton]="false"
     [(visible)]="visible"
@@ -20,10 +21,10 @@
     <div *dxTemplate="let data of 'content'">
       <p>{{ d('popUpContent') }}</p>
       <div class="dialog-buttons">
-        <button id="cancelButton" class="theme-button-secondary" (click)="onScaleChangeCancelled()">
+        <button id="cancelButton" class="theme-button-secondary scaleModalButton" (click)="onScaleChangeCancelled()">
           {{ d('cancelButton') }}
         </button>
-        <button id="okButton" class="theme-button-primary" (click)="onScaleChangeOk()">
+        <button id="okButton" class="theme-button-primary scaleModalButton" (click)="onScaleChangeOk()">
           {{ d('okButton') }}
         </button>
       </div>

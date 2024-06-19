@@ -39,10 +39,10 @@ export class EditProjectAddressPopupComponent implements OnChanges {
     if (changes?.addressResponse?.currentValue) {
       const address = changes.addressResponse.currentValue;
       this.loadedAddress = {
-        address1: address.address,
-        address2: address.addressLine2,
+        address1: address.address1,
+        address2: address.address2,
         city: address.city,
-        stateProvince: address.state,
+        stateProvince: address.stateProvince,
         postalCode: address.postalCode,
         country: address.country,
       };
@@ -61,17 +61,17 @@ export class EditProjectAddressPopupComponent implements OnChanges {
       const addressRequest = this.getAddressFromForm(civicAddressForm);
 
       if (this.addressUuid) {
-        this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+        this.projectsFacade.updateAddress(this.addressUuid, addressRequest, this.selectedProject.id);
       }
     }
   }
 
   private getAddressFromForm(civicAddressForm: FormGroup) {
     return {
-      address: civicAddressForm.value.address1,
-      addressLine2: civicAddressForm.value.address2,
+      address1: civicAddressForm.value.address1,
+      address2: civicAddressForm.value.address2,
       city: civicAddressForm.value.city,
-      state: civicAddressForm.value.stateProvince,
+      stateProvince: civicAddressForm.value.stateProvince,
       country: civicAddressForm.value.country,
       postalCode: civicAddressForm.value.postalCode,
     } as AddressRequest;

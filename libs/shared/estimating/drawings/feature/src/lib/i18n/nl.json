@@ -64,8 +64,8 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "geselecteerde tekeningen",
-    "drawingsOfSelected": "<strong>{{ count }} van {{ of }}</strong> geselecteerde tekeningen",
+    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
+    "drawingsOfLinked": "<strong>{{ count }} van {{ of }}</strong> tekeningen gelinkt",
     "currentVersionsColumnLabel": "Huidige versies",
     "searchPlaceholder": "Zoeken",
     "copyAnnotationsButton": "Kopieer annotaties naar nieuwe versies",
@@ -73,7 +73,8 @@
     "continue": "Doorgaan",
     "selectNewVersions": "Selecteer nieuwe versies",
     "linkedDrawingsHeader": "Gelinkte tekeningen",
-    "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven."
+    "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
+    "link": "Linken"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",

@@ -108,21 +108,24 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [Then(@"the estimator validates the linked length annotation is present on resulting compare to drawing")]
     public void ThenTheEstimatorValidatesTheLinkedLengthAnnotationIsPresentOnResultingCompareToDrawing()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsSelect = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsDeselect = { xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelect);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
       _assertHelper.LengthAnnotationAssertHelper(_expected3SegmentLengthData);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDeselect);
     }
 
     [Then(@"the estimator validates the saved overlay is created")]
     public void ThenTheEstimatorValidatesTheSavedOverlayIsCreated()
     {
+      _waitHelper.PowerNap("medium");
       _drawingComparePage.ClickCanvasDrawingCompareButton();
-      _drawingComparePage.ClickViewSavedOverlayButton();
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
       Assert.Equal("Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay", _drawingComparePage.ReturnTextSavedOverlayWarningText());
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());

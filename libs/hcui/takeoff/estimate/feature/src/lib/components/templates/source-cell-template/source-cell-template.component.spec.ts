@@ -107,5 +107,18 @@ describe('SourceCellTemplateComponent', () => {
 
       expect(catalog).toEqual(Catalog.TopazComponent);
     });
+
+    it("should return CustomLibrary when catalog is ItemLibrary", () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+        catalog: Catalog.ItemLibrary,
+      });
+
+      expect(catalog).toEqual('CustomLibrary');
+    });
   });
 });

@@ -24,16 +24,6 @@ export const SaveFamilyInformationInXml = createAction(
 
 export const SaveFamilyInformationInXmlSuccess = createAction(
   AddFamilyInformationActionsNames.SaveFamilyInformationInXmlSuccess(),
-  props<{ response: AddFamilyInformationReturnCodes }>()
-);
-
-export const SaveJunctionBoxFamilyInformationInXml = createAction(
-  AddFamilyInformationActionsNames.SaveJunctionBoxFamilyInformationInXml(),
-  props<{ item: IFamilyInformationItem }>()
-);
-
-export const SaveJunctionBoxFamilyInformationInXmlSuccess = createAction(
-  AddFamilyInformationActionsNames.SaveJunctionBoxFamilyInformationInXmlSuccess(),
   props<{ response: string }>()
 );
 

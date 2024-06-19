@@ -640,7 +640,8 @@
     "CustomAssembly": "Custom Assembly",
     "AssemblyLibrary": "Assembly Library",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assemblies"
+    "EstimateAssembly": "Estimate Assemblies",
+    "CustomLibrary": "Custom Library"
   },
   "takeoff": {
     "countBased": "Count Based",
@@ -1336,13 +1337,6 @@
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
     "estimateWBS": "Work Breakdown"
-  },
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Press Next button when ready to place second node and then place second node",
-      "nextButton": "Next",
-      "cancelButton": "Cancel"
-    }
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",

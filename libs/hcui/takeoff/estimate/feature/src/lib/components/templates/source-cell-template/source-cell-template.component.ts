@@ -36,7 +36,11 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
       return 'EstimateItems';
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
-    } else {
+    }
+    else if (lineItem.catalog === Catalog.ItemLibrary) {
+      return 'CustomLibrary';
+    }
+    else {
       return lineItem.catalog;
     }
   }
