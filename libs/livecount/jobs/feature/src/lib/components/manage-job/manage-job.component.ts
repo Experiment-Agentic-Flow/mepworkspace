@@ -4,7 +4,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { isValidName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
+import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
 import { take, takeWhile } from 'rxjs';
@@ -167,30 +167,31 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
-    this.validateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
-    this.validateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onNameChanged() {
-    this.validateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   private storeSelectedIndustry() {
     localStorage.setItem('lastIndustrySelected', JSON.stringify(this.currentIndustry));
   }
 
-  private validateNameAndSetError() {
-    //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
+  private validateInvalidCharactersInEstimateName() {
+    //invalid characters are not accepted in project name, in Connect.
+    //If a new estimate is created in a new project with the same name, invalid characters are also not accepted in the estimate name.
     const jobNameControl = this.jobForm?.controls.name;
     const invalid =
       !!this.selectedProject &&
       this.selectedProject == this.createNewProjectOption &&
-      !isValidName(jobNameControl.value.toString());
+      hasInvalidCharactersInName(jobNameControl.value.toString());
 
     if (invalid) {
       jobNameControl.setErrors({ invalidCharactersInName: invalid });

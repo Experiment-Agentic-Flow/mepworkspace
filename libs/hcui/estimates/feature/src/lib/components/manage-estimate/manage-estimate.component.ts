@@ -16,7 +16,7 @@ import {
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { isValidName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
+import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
@@ -305,7 +305,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return this.isOnSubmit && estimateName.invalid && estimateName.errors;
   }
 
-  public get showErrorForInvalidEstimateNameWhitespace() {
+  public get showErrorForWhitespaceInvalidEstimateName() {
     return this.isEstimateNameInvalid() && this.estimateForm?.controls.estimateName.errors?.whitespace;
   }
 
@@ -513,13 +513,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
-    this.validateEstimateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
-    this.validateEstimateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
@@ -548,7 +548,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onEstimateNameChanged() {
-    this.validateEstimateNameAndSetError();
+    this.validateInvalidCharactersInEstimateName();
   }
 
   private getTreeListForCurrentIndustry() {
@@ -591,13 +591,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.storeSelectedIndustry();
   }
 
-  private validateEstimateNameAndSetError() {
-    //invalid characters are not accepted in project name, in Connect. So, we are not allowing them in estimate name as well, when new project created also.
+  private validateInvalidCharactersInEstimateName() {
+    //invalid characters are not accepted in project name, in Connect.
+    //If a new estimate is created in a new project with the same name, invalid characters are also not accepted in the estimate name.
     const estimateNameControl = this.estimateForm?.controls.estimateName;
     const invalid =
       this.isProjectRequired &&
       !!this.selectedProject?.isCreateNewProjectOption &&
-      !isValidName(estimateNameControl.value);
+      hasInvalidCharactersInName(estimateNameControl.value);
     if (invalid) {
       estimateNameControl.setErrors({ invalidCharactersInName: invalid });
     }

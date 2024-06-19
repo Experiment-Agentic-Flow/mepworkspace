@@ -1657,7 +1657,7 @@ describe('ManageEstimateComponent', () => {
       expect(component.estimateViewModel.workBreakdownTreeList).toEqual(undefined);
     });
 
-    describe('get() showErrorForInvalidEstimateNameWhitespace', () => {
+    describe('get() showErrorForWhitespaceInvalidEstimateName', () => {
       using
         .cases([''], [' '], [null], [undefined])
         .it(
@@ -1672,7 +1672,7 @@ describe('ManageEstimateComponent', () => {
 
             expect(component.estimateForm.controls.estimateName.errors).toBeDefined();
             expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
-            expect(component.showErrorForInvalidEstimateNameWhitespace).toBe(true);
+            expect(component.showErrorForWhitespaceInvalidEstimateName).toBe(true);
           }
         );
 
@@ -1688,7 +1688,7 @@ describe('ManageEstimateComponent', () => {
 
             expect(estimateNameControl.errors).toBeDefined();
             expect(component.estimateForm.controls.estimateName.errors.whitespace).toBeDefined();
-            expect(component.showErrorForInvalidEstimateNameWhitespace).toBeFalsy();
+            expect(component.showErrorForWhitespaceInvalidEstimateName).toBeFalsy();
           }
         );
 
@@ -1697,7 +1697,7 @@ describe('ManageEstimateComponent', () => {
 
         component.estimateForm.controls.estimateName.setErrors({ required: true });
 
-        expect(component.showErrorForInvalidEstimateNameWhitespace).toBeFalsy();
+        expect(component.showErrorForWhitespaceInvalidEstimateName).toBeFalsy();
       });
     });
 
@@ -2590,7 +2590,7 @@ describe('ManageEstimateComponent', () => {
     });
   });
 
-  describe('  ', () => {
+  describe('onCreateNewProjectOptionClicked', () => {
     it('should set the selected project to undefined, update the value of the select project to the create new project option', () => {
       initComponent();
 
@@ -2632,7 +2632,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('onEstimateNameChanged', () => {
-    describe('- validateEstimateNameAndSetError', () => {
+    describe('- validateInvalidCharactersInEstimateName', () => {
       [null, undefined, { someError: true }].forEach((previousError) => {
         [
           { isProjectRequired: true, selectedProject: { isCreateNewProjectOption: true }, estimateName: 'valid name' },
@@ -2653,7 +2653,7 @@ describe('ManageEstimateComponent', () => {
         ].forEach((testData) => {
           it(`should not call 'setErrors' on estimateName when: "isProjectRequired" = ${testData.isProjectRequired},
         "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-        "isValidName" = ${testData.estimateName}
+        "estimateName" = ${testData.estimateName}
         and doesn't exist previous error with key 'invalidCharactersInName'`, () => {
             initComponent();
 
@@ -2685,7 +2685,7 @@ describe('ManageEstimateComponent', () => {
       ].forEach((testData) => {
         it(`should call 'setErrors' on estimateName when: "isProjectRequired" = ${testData.isProjectRequired},
         "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-        "isValidName" = ${testData.estimateName}
+        "estimateName" = ${testData.estimateName}
         and exists previous error with key 'invalidCharactersInName'`, () => {
           initComponent();
 

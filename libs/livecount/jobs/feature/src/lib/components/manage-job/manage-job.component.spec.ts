@@ -361,7 +361,7 @@ describe('ManageJobComponent', () => {
   });
 
   describe('onNameChanged', () => {
-    describe('- validateNameAndSetError', () => {
+    describe('- validateInvalidCharactersInEstimateName', () => {
       [null, undefined, { someError: true }].forEach((previousError) => {
         [
           { selectedProject: { isCreateNewProjectOption: true }, name: 'valid name' },
@@ -371,7 +371,7 @@ describe('ManageJobComponent', () => {
         ].forEach((testData) => {
           it(`should not call 'setErrors' on name control when:
             "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-            "isValidName" = ${testData.name}
+            "jobName" = ${testData.name}
             and doesn't exist previous error with key 'invalidCharactersInName'`, () => {
             const component = createComponent();
 
@@ -396,7 +396,7 @@ describe('ManageJobComponent', () => {
       ].forEach((testData) => {
         it(`should call 'setErrors' on name control when:
         "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-        "isValidName" = ${testData.name}
+        "jobName" = ${testData.name}
         and exists previous error with key 'invalidCharactersInName'`, () => {
           const component = createComponent();
 
