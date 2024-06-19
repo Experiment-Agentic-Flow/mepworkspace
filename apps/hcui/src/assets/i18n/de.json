@@ -625,7 +625,8 @@
     "CustomAssembly": "Benutzerdefinierte Baugruppe",
     "AssemblyLibrary": "Baugruppenbibliothek",
     "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assembly"
+    "EstimateAssembly": "Estimate Assembly",
+    "CustomLibrary": "Custom Library"
   },
   "takeoff": {
     "countBased": "Anzahl",
@@ -1312,13 +1313,6 @@
     "contacts": "Kontakte",
     "attachments": "Dokumentenmanager",
     "projects": "Projekte"
-  },
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Drücken Sie die Taste Weiter, wenn Sie bereit sind, den zweiten Knoten zu platzieren, und platzieren Sie dann den zweiten Knoten",
-      "nextButton": "Weiter",
-      "cancelButton": "Abbrechen"
-    }
   },
   "invalidLicense": {
     "title": "[Uh-oh. No license was found.]",

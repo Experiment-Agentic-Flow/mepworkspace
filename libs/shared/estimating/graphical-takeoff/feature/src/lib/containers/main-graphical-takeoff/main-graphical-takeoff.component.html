@@ -347,10 +347,16 @@
   </dx-popup>
 
   <mep-snackbar
-    *ngIf="snackbarService.linkedViewNextConfig"
+    *ngIf="snackbarService.linkedViewFirstConfig"
+    (snackbarCancel)="onLinkedViewCancelled()"
+    [config]="snackbarService.linkedViewFirstConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkedViewSecondConfig"
     (snackbarOk)="onLinkedViewNextBtnClicked()"
     (snackbarCancel)="onLinkedViewCancelled()"
-    [config]="snackbarService.linkedViewNextConfig"
+    [config]="snackbarService.linkedViewSecondConfig"
   ></mep-snackbar>
 
   <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
