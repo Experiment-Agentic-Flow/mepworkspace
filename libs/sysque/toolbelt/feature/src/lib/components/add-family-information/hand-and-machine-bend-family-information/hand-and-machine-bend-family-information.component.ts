@@ -211,9 +211,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    this.dataGrid.sizeRangeItems.forEach(element => {
-      $event.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
-    });
+    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeVMToHandAndMachineBendString(this.dataGrid.sizeRangeItems, this.item.offsetType);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
@@ -223,7 +221,6 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   }
 
   public doneClick(): void {
-  
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -240,7 +237,6 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } 
     }
-
   }
 
   //#region alert
@@ -257,7 +253,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
 
   public onAlertCloseButtonClick(): void {
     this.addFamilyInformationFacade.windowResize(this.withoutAlertHeight);
-    this.warningMessage = ''
+    this.warningMessage = '';
   }
 
   //#endregion
@@ -279,31 +275,25 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;
-    if (this.isAddDefaultItem()) {
-      item.fittingType = data.FittingType;
-    }
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = !data.Length ? item.length : data.Length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-    if (data.Material != null && data.Material != undefined) {
-      item.material = data.Material;
-    }
+    item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     if (this.isAddDefaultItem()) {
       item.isEquipment = data.IsEquipment;
       item.offsetType = data.OffsetType;
+      item.fittingType = data.FittingType;
     }
   }
 }
