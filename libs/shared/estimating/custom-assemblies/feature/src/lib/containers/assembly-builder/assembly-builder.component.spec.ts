@@ -591,7 +591,7 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-
+      component.assemblyName = "Dummy name"
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -608,7 +608,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, assemblyItems);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith("Dummy name", assemblyItems);
     });
 
     it('should not call saveAssembly with INVALID pending data', async () => {
@@ -980,7 +980,68 @@ describe('AssemblyBuilderComponent', () => {
       });
     }));
   });
+  describe('set of tooltipKeys', () => {
+    it('should return disabledSaveButtonAbsoluteTooltip when allAssemblyItemsAbsolute is true', () => {
+      const assemblyItem =
+        {
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Absolute,
+        } as AssemblyItemUi;
 
+      const assemblyItems = new Array(20).fill({}).map(() => ({ ...assemblyItem }));
+      component.assemblyItems = assemblyItems
+      component.assemblyName = 'Test ';
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined }]);
+    });
+
+    it('should return disabledSaveButtonTooltip when assemblyItems is empty or assemblyName is empty or only contains whitespace', () => {
+      component.assemblyItems = [];
+      component.assemblyName = '';
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonTooltip', value: undefined }]);
+    });
+
+    it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
+      component.assemblyName = 'Test ';
+      const assemblyItem =
+        {
+          id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+          labor: 1, price: 3, size: '1/2',
+          itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi;
+      component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries[0].key).toEqual('disabledSaveButtonLimitTooltip');
+      expect(component.saveButtonTooltipEntries[0].value).toEqual({ limit: 100 });
+    });
+
+    it('should return disabledSaveButtonDefaultTooltip when no other conditions are met', () => {
+      component.assemblyItems = [{
+        id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+        labor: 1, price: 3, size: '1/2',
+        itemDescription: 'description', calculationBase: CalculationBaseType.Count,
+      } as AssemblyItemUi];
+      component.assemblyName = 'test';
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonDefaultTooltip', value: undefined }]);
+    });
+
+    it('should return disabledSaveButtonDefaultTooltip when all condition are meet', () => {
+      const assemblyItem = {
+        id: '1', quantity: 2, source: ItemSourceType.Topaz, sourceId: '23',
+        labor: 1, price: 3, size: '1/2',
+        itemDescription: 'description', calculationBase: CalculationBaseType.Absolute,
+      } as AssemblyItemUi;
+      component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
+      component.assemblyName = '   ';
+      component.onValidateAssembly(true);
+      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
+      { key: 'disabledSaveButtonTooltip', value: undefined }, { key: 'disabledSaveButtonLimitTooltip', value: { limit: 100 } }]);
+
+    });
+  });
   it('should set isSpinnerVisible from assembliesFacade.isSpinnerVisible$', () => {
     initComponent();
     component.isSpinnerVisible$ = of(false);
