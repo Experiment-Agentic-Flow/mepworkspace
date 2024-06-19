@@ -144,11 +144,11 @@ describe('Projects Actions', () => {
   });
 
   it('should return createAddress action', () => {
-    expect(fromProjects.createAddress({ createAddressRequest: undefined }).type).toEqual('[Projects] Create Address');
+    expect(fromProjects.createAddress({ createAddressRequest: undefined, projectId: 'test' }).type).toEqual('[Projects] Create Address');
   });
 
   it('should return createAddressSuccess action', () => {
-    expect(fromProjects.createAddressSuccess({ uuid: 'uuid' }).type).toEqual('[Projects] Create Address Success');
+    expect(fromProjects.createAddressSuccess({ addressId: 'uuid' }).type).toEqual('[Projects] Create Address Success');
   });
 
   it('should return createAddressFailure action', () => {
@@ -158,7 +158,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return loadAddress action', () => {
-    expect(fromProjects.loadAddress({ uuid: 'uuid' }).type).toEqual('[Projects] Load Address');
+    expect(fromProjects.loadAddress({ addressId: 'uuid' }).type).toEqual('[Projects] Load Address');
   });
 
   it('should return loadAddressSuccess action', () => {
@@ -172,13 +172,13 @@ describe('Projects Actions', () => {
   });
 
   it('should return updateAddress action', () => {
-    expect(fromProjects.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined }).type).toEqual(
+    expect(fromProjects.updateAddress({ uuid: 'uuid', updateAddressRequest: undefined, projectId: 'testId' }).type).toEqual(
       '[Projects] Update Address'
     );
   });
 
   it('should return updateAddressSuccess action', () => {
-    expect(fromProjects.updateAddressSuccess({ uuid: 'uuid' }).type).toEqual('[Projects] Update Address Success');
+    expect(fromProjects.updateAddressSuccess({ addressId: 'uuid' }).type).toEqual('[Projects] Update Address Success');
   });
 
   it('should return updateAddressFailure action', () => {

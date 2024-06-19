@@ -759,6 +759,7 @@ describe('CategoryScopeFacade', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
+      familyCategoryName: '',
       leadOutLength: ''
     };
 

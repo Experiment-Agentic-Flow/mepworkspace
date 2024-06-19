@@ -139,7 +139,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     isUpgradeFieldFabBend: '',
     takeUp: '',
     extraField: '',
-    leadOutLength: ''
+    familyCategoryName: '',
+      leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),
@@ -391,6 +392,51 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(component.projectParameters).toEqual(paramSizeList);
   });
 
+  it('should initialize component properties correctly is parameter size is empty', () => {
+    // Arrange
+    const paramSizeList: ParamSize[] = [
+      {
+        id: '1x2',
+        value: '2',
+      },
+      {
+        id: '2x3',
+        value: '3',
+      },
+      {
+        id: '3x4',
+        value: '4',
+      },
+    ];
+    const param: Param = {
+      name: 'paramNew',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: paramSizeList,
+      isPushOption: true,
+      index: 0,
+    };  
+
+    item.sizeRange = '';
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue([{"updatedProjectParameters":[param],"name": "dummyName"}]);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+   
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any,messageService, mockLocalStorageService);
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+  
+    expect(component.isContainSizes).toBe(false);
+  });
+
   it('should remove the storage event listener on ngOnDestroy', () => {
     const param: Param = {
       name: 'param1',
@@ -413,4 +459,5 @@ describe('AssignProjectParameterValuesComponent', () => {
 
     expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
+  
 });

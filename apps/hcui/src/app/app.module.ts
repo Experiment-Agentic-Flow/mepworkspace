@@ -499,7 +499,7 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
   ],
   imports: [
     AppEndpointModule,
@@ -619,5 +619,5 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

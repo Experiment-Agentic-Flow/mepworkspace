@@ -67,6 +67,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   PROJECT_DESCRIPTION_MAX_LENGTH = 1024;
   tabs = [];
   isAddressActive: boolean = false;
+  isAddressFormRequired: boolean = false;
 
   constructor(
     private projectsFacade: ProjectsFacade,
@@ -112,16 +113,26 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   onCreateEvent() {
+    let civicAddressForm = this.civicAddressComponent?.civicAddressForm;
+
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isProjectAddressVisible) {
+    if (this.isProjectAddressVisible && (civicAddressForm?.valid && this.isAddressFormRequired)) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       this.onCreateWithAddress();
     } else {
       //the below code from this if block is used on the MEPEstimation project to create only project
       this.onCreateWithoutAddress();
     }
+  }
+
+  onAddressChange(event: {updatedCivicAddress: CivicAddress}): void {
+    const {updatedCivicAddress} = event
+
+    this.isAddressFormRequired = Object.values(updatedCivicAddress).some(value => {
+      return value !== null && typeof value === 'string' && value.trim() !== "";
+    });
   }
 
   onTabChange(event: any) {
@@ -136,17 +147,25 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
     if (civicAddressForm.valid && this.projectForm.valid) {
       const newAddress = this.getAddressFromForm(civicAddressForm);
-
       this.projectsFacade.createAddress(newAddress);
 
+      this.projectsFacade.isCreateProjectSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
+        this.projectsFacade.updateAddress(this.addressUuid, newAddress, response.payload.id);
+      });
+
+      this.projectsFacade.isCreateProjectFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
+        this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
+        this.closePopUp();
+        this.showSpinner = false;
+      });
+
       this.projectsFacade.isCreatedAddressSuccess$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((response) => {
-        this.addressUuid = response.uuid;
+        this.addressUuid = response.addressId;
         this.createProject(this.addressUuid);
       });
 
       this.projectsFacade.isCreatedAddressFailure$.pipe(take(1), takeUntil(this.unsubscribe)).subscribe((_) => {
         this.toastService.error(`${this.translocoService.translate('projects.createProjectFailed')}`);
-        this.closePopUp();
         this.showSpinner = false;
       });
     } else {
@@ -184,7 +203,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
       const addressRequest = this.getAddressFromForm(civicAddressForm);
 
       if (this.addressUuid) {
-        this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+        this.projectsFacade.updateAddress(this.addressUuid, addressRequest, this.selectedProject.id);
         this.updateProject(this.addressUuid);
       } else {
         this.projectsFacade.createAddress(addressRequest);
@@ -192,7 +211,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
         this.projectsFacade.isCreatedAddressSuccess$
           .pipe(take(1), takeUntil(this.unsubscribe))
           .subscribe((response) => {
-            this.addressUuid = response.uuid;
+            this.addressUuid = response.addressId;
             this.updateProject(this.addressUuid);
           });
 
@@ -387,10 +406,10 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private getAddressFromForm(civicAddressForm: FormGroup) {
     return {
-      address: civicAddressForm.value.address1 ?? '',
-      addressLine2: civicAddressForm.value.address2 ?? '',
+      address1: civicAddressForm.value.address1 ?? '',
+      address2: civicAddressForm.value.address2 ?? '',
       city: civicAddressForm.value.city ?? '',
-      state: civicAddressForm.value.stateProvince ?? '',
+      stateProvince: civicAddressForm.value.stateProvince ?? '',
       country: civicAddressForm.value.country ?? '',
       postalCode: civicAddressForm.value.postalCode ?? '',
     } as AddressRequest;
@@ -399,11 +418,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   private loadAddressInformation() {
     this.projectsFacade.address$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
       let civicAddress = {
-        address1: response?.address,
-        address2: response?.addressLine2,
+        address1: response?.address1,
+        address2: response?.address2,
         city: response?.city,
         country: response?.country,
-        stateProvince: response?.state,
+        stateProvince: response?.stateProvince,
         postalCode: response?.postalCode,
       } as CivicAddress;
 
