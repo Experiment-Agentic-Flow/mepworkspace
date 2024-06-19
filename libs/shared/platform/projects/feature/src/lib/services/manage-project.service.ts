@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel } from '@hcworkspace/shared/platform/projects/model';
-import { isValidName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
+import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 
 @Injectable({
   providedIn: 'root',
@@ -57,6 +57,6 @@ export class ManageProjectService {
   }
 
   private projectNameValidator(control: AbstractControl) {
-    return isValidName(control?.value?.toString() || '') ? null : { invalidProjectName: true };
+    return hasInvalidCharactersInName(control?.value?.toString() || '') ? { invalidProjectName: true } : null;
   }
 }

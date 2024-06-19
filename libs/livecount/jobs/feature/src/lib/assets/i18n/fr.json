@@ -92,7 +92,7 @@
       "save": "Enregistrer",
       "create": "Créer",
       "industry": "Secteur",
-      "invalidCharactersInName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
+      "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
     },
     "industry": {
       "mechanical": "CVS",

@@ -92,7 +92,7 @@
     "save": "Save",
     "create": "Create",
     "industry": "Industry",
-    "invalidCharactersInName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
+    "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
   },
   "industry": {
     "mechanical": "Mechanical",
