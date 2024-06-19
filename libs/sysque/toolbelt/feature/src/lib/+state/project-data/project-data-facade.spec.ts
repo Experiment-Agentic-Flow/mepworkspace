@@ -335,6 +335,7 @@ describe('ProjectDataFacade', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
+      familyCategoryName: '',
       leadOutLength: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
