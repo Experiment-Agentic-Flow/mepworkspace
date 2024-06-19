@@ -42,6 +42,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public processFittings = false;
   public selectedItem: ToolItem;
   public selectionExist = false;
+  public isReportingDialog = false;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
@@ -155,6 +156,9 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.OBJECT_UNITE_DIALOG,
       GlobalConstants.SPECIFICATION_SETTINGS_DIALOG,
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
+      GlobalConstants.CONDUIT_REPORT_DIALOG,
+      GlobalConstants.CABLETRAY_REPORT_DIALOG,
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
     ];
     if (this.isItemDisabled(item)) {
       return;
@@ -171,6 +175,14 @@ export class ElectricalToolbeltComponent implements OnInit {
       return;
     }
 
+    if(item.itemName === 'Reporting')
+      {
+        this.isReportingDialog=true;
+      }
+      else
+      {
+        this.isReportingDialog=false;
+      }
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
