@@ -1,6 +1,6 @@
-import { Component, Input } from "@angular/core";
-import { ProcurementProject } from "@hcworkspace/sxui/procurement-projects/model";
-import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
+import { Component, Input } from '@angular/core';
+import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-sxui-project-details-addresses',
@@ -8,7 +8,6 @@ import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
   styleUrls: ['./project-details-addresses.component.scss'],
 })
 export class ProjectDetailsAddressesComponent {
-
   @Input() projectDetails: ProcurementProject;
   @Input() addressResponse: AddressResponse;
 
