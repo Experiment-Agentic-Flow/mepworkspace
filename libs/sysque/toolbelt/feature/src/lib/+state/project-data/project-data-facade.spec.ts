@@ -327,7 +327,7 @@ describe('ProjectDataFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',

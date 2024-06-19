@@ -66,12 +66,12 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return convertSysqueSizeRangeItemsVMToFieldFab(data);
   }
 
-  public convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offSetType: string): SysqueSizeRangeItemsVM[] {
-    return convertHandAndMachineBendStringToSysqueSizeRangeVM(data, offSetType);
+  public convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[] {
+    return convertHandAndMachineBendStringToSysqueSizeRangeVM(data, offsetType);
   }
 
-  public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offSetType: string): HandAndMachineBendSizeRangeVM {
-    return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offSetType);
+  public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
+    return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offsetType);
   }
 
   public convertFeetToMm(feet: number): number {
