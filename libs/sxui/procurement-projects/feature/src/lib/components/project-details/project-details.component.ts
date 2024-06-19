@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
-import { AddressFields, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
+import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { SlicePipe } from '@angular/common';
