@@ -25,8 +25,7 @@ describe('CreateCustomItemPanelComponent', () => {
 
   beforeEach(() => {
     const stateServiceStub = {
-      currencySymbol$: of('USD'),
-      featureDevEditAssemblyAfterTO$: of(false)
+      currencySymbol$: of('USD')
     };
     TestBed.configureTestingModule({
       imports: [
@@ -70,24 +69,6 @@ describe('CreateCustomItemPanelComponent', () => {
 
   it('should set the translated panel title', () => {
     initComponent();
-    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.customItemTitle');
-  });
-
-  it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
-    let stateService = TestBed.inject(StateService);
-    stateService.featureDevEditAssemblyAfterTO$ = of(true);
-    initComponent();
-
-    const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
-    expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
-  });
-
-  it('should return set the translated panel title with featureDevEditAssemblyAfterTO true', () => {
-    let stateService = TestBed.inject(StateService);
-    stateService.featureDevEditAssemblyAfterTO$ = of(true);
-    initComponent();
-
     const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
   });
