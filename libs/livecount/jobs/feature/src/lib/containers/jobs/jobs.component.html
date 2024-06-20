@@ -1,4 +1,5 @@
-<div id="jobsContainer">
+<div id="jobsContainer" *transloco="let t">
+  <h2 class="title"> {{t('mepEstimates.allEstimates') }}</h2>
   <mep-estimate-grid
     [dataSource]="allEstimates"
     [gridOptions]="gridOptions"

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route, RouterModule } from '@angular/router';
+import { ActivatedRoute, Route, RouterModule } from '@angular/router';
 import {
   ESTIMATES_FEATURE_KEY,
   EstimatesEffects,
@@ -75,7 +75,7 @@ export const jobsRoutes: Route[] = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    },
+    },    
   ],
 })
 export class LivecountJobsFeatureModule {}
