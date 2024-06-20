@@ -417,16 +417,18 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private loadAddressInformation() {
     this.projectsFacade.address$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-      const { address } = response;
-      let civicAddress = {
-        address1: address?.address1,
-        address2: address?.address2,
-        city: address?.city,
-        country: address?.country,
-        stateProvince: address?.stateProvince,
-        postalCode: address?.postalCode,
-      } as CivicAddress;
-      this.loadedAddress = civicAddress;
+      if(response?.address) {
+        const { address } = response;
+        let civicAddress = {
+          address1: address?.address1,
+          address2: address?.address2,
+          city: address?.city,
+          country: address?.country,
+          stateProvince: address?.stateProvince,
+          postalCode: address?.postalCode,
+        } as CivicAddress;
+        this.loadedAddress = civicAddress;
+      }
     });
   }
 
