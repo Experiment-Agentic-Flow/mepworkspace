@@ -367,9 +367,7 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    this.dataGrid.sizeRangeItems.forEach(element => {
-      $event.find(x => x.id === element.id) ? element.isChecked = 1 : element.isChecked = 0;
-    });
+    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     this.item.sizeRange = this.addFamilyInformationFacade.convertConduitSysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
     );
@@ -465,30 +463,24 @@ export class ConduitFamilyInformation implements OnInit {
     item.partType = data.PartType;
     if (this.isAddDefaultItem()) {
       item.fittingType = data.FittingType;
+      item.isEquipment = data.IsEquipment;
     }
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = !data.Length ? item.length : data.Length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-    if (data.Material != null && data.Material != undefined) {
-      item.material = data.Material;
-    }
+    item.material = data.Material ?? item.material;
     item.familyCategoryName = data.FamilyCategoryName;
     item.panelCircuitChecked = data.PanelCircuitChecked;
-    if (this.isAddDefaultItem()) {
-      item.isEquipment = data.IsEquipment;
-    }
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 

@@ -70,7 +70,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -142,7 +142,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     isEditViewSettings: false;
     isHanger: string;
     isSysQueConnectOn: false;
-    offSetType: string;
+    offsetType: string;
     bendType: string;
     defaultFor: string;
     position: string;
@@ -337,7 +337,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
