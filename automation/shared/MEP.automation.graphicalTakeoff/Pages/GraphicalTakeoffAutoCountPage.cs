@@ -125,13 +125,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickOnReturnedSecondarySearchResult(int index)
     {
-      try
+      if (index == 0)
       {
-        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        ActionsHelper.SafeClick(_bySecondarySearchFirstResultCount);
       }
-      catch (StaleElementReferenceException)
+      else
       {
-        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        try
+        {
+          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        }
+        catch (StaleElementReferenceException)
+        {
+          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        }
       }
     }
 
@@ -151,8 +158,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickToExpandPrimarySearchResultPanel()
     {
-      ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
-      _actions.MoveByOffset(25, 0).Click().Build().Perform();
+      ActionsHelper.SafeClickWithOffset(_byDeleteAutoCountButton, 25, 0);
     }
 
     public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);

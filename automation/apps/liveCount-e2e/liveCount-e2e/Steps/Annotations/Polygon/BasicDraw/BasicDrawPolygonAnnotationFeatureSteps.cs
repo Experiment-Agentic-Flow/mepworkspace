@@ -111,7 +111,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicPolygonAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicPolygonAnnotation()
