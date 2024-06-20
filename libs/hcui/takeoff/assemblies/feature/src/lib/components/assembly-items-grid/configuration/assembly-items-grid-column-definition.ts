@@ -6,11 +6,25 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
+type GetAllowedBaseValues = () => CalculationBaseType[];
+
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
+    console.log('AssemblyItemsGridDefinition constructor');
+  }
+
+  // The calculation base dropdown will show the following values by default
+  private defaultCalculationsBaseDropdownValues = [CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute];
+
+  // This property can be overriden to show different values in the calculation base dropdown
+  private allowedBaseValuesCallback : GetAllowedBaseValues = null;
+
+  public registerAllowedBaseValuesCalback(allowedBaseValuesCallback: GetAllowedBaseValues) {
+    this.allowedBaseValuesCallback = allowedBaseValuesCallback;
+  }
 
   itemDescription = createColumnOptions({
     alignment: 'left',
@@ -155,17 +169,18 @@ export class AssemblyItemsGridDefinition {
   }
 
   baseNewCalculateDisplayValue(lineItem) {
+    // TODO - use backwards compatible approach
     const calculationBase = lineItem.calculationBase;
-    if (calculationBase === CalculationBaseType.Length) {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+    if (calculationBase === CalculationBaseType.Count) {
+      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
     } else if (calculationBase === CalculationBaseType.Absolute) {
       return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute');
     } else {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
+      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
     }
   }
 
-  getBaseValues = () => {
+  getBaseValues() {
     return [
       {
         baseKey: ItemMeasureType.Count,
@@ -178,20 +193,41 @@ export class AssemblyItemsGridDefinition {
     ];
   };
 
-  getBaseNewValues = () => {
-    return [
-      {
+  getBaseNewValues() {
+    let shownBaseValues : {
+      baseKey: CalculationBaseType,
+      baseTranslation: string,
+    }[] = [];
+
+    let baseValues = this.allowedBaseValuesCallback ? this.allowedBaseValuesCallback() : this.defaultCalculationsBaseDropdownValues;
+    if (this.allowedBaseValuesCallback) {
+      baseValues = this.allowedBaseValuesCallback();
+    }
+
+    if (baseValues.includes(CalculationBaseType.Count)) {
+      shownBaseValues.push({
         baseKey: CalculationBaseType.Count,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
-      },
-      {
+      }) 
+    }
+    if (baseValues.includes(CalculationBaseType.Length)) {
+      shownBaseValues.push({
         baseKey: CalculationBaseType.Length,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
-      },
-      {
+      }) 
+    }
+    if (baseValues.includes(CalculationBaseType.Absolute)) {
+      shownBaseValues.push({
         baseKey: CalculationBaseType.Absolute,
         baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
-      },
-    ];
-  };
+      }) 
+    }
+
+    //console.log('allowedBaseValuesCallback: ', this.allowedBaseValuesCallback);
+    //console.log('baseValues: ', baseValues);
+
+
+    return shownBaseValues;
+  }; 
 }
+
