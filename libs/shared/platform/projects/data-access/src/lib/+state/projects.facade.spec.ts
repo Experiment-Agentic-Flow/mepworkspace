@@ -232,7 +232,7 @@ describe('ProjectsFacade', () => {
     it('should return address', () => {
       const mockAddress = {
         address: {
-          address: 'address',
+          address1: 'address',
           city: 'city',
           country: 'country',
           postalCode: 'postalCode',
