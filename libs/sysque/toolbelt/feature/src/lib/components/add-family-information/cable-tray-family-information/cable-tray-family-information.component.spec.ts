@@ -13,7 +13,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
 
-describe('AddFamilyInformation', () => {
+describe('CableTrayFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
   let fixture: ComponentFixture<CableTrayFamilyInformation>;
   let addFamilyInformationFacade: any;
@@ -34,7 +34,7 @@ describe('AddFamilyInformation', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -70,7 +70,6 @@ describe('AddFamilyInformation', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -439,6 +438,7 @@ describe('AddFamilyInformation', () => {
   it('should open line graphics dialog when item clicked is "Define Line Graphics"', () => {
     // Arrange
     jest.spyOn(component, 'openLineGraphicsDialog');
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['pattern1', 'pattern2']));
 
     // Act
     component.handleContextMenuItem(GlobalConstants.LineGraphicsMenuItem);
@@ -493,7 +493,6 @@ describe('AddFamilyInformation', () => {
       manufacturer: '',
       sizeRange: '1x2,2x3,3x4',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

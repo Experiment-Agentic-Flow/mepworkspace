@@ -505,7 +505,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       shape: 'Round',
       lengthTooltip: '5',
       serviceType: 'Type2',
-      serviceColor: 'Red',
+      serviceTypeColor: 'Red',
       leadLength: '3',
       bendRadius: '1',
       descriptionInstance: 'testDescription',
@@ -698,6 +698,6 @@ describe('ManageModeSrcPanelFrameComponent', () => {
 
     component.storageEventListener(testEvent);
 
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1", event: "event" });
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

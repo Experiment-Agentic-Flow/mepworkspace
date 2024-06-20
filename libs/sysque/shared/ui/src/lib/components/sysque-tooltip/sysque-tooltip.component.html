@@ -21,7 +21,7 @@
                 </div>
               </div>
               <div *ngIf="getHtmlContent(item).templateName === 'color'">
-                <div [style.background-color]="item.value" style="height: 15px; width: 15px; border-radius: 50%;"></div>
+                <div [style.background-color]="'rgb(' + item.value + ')'" style="height: 15px; width: 15px; border-radius: 50%;"></div>
               </div>
             </div>
           </div>
