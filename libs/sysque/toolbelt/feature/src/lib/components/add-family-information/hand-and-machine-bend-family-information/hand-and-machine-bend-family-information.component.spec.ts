@@ -9,6 +9,8 @@ import { IFamilyInformationItem } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
+import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { of } from 'rxjs';
 
 
 describe('HandAndMachineBendFamilyInformationComponent', () => {
@@ -210,4 +212,32 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     component.onSizeRangeSelectedItems([{ id: 1 }]);
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }]);
   });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+    component.doneClick();
+    expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+  });
+
+  it('should handle success response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
+    expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
+  });
+
+  it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationSaveResponse',
+      newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
+    });
+    component.handleStorageEvent(event);
+    expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
+    expect(component.alertType).toBe(AlertType.Warning);
+    expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
+  });
+
 });
