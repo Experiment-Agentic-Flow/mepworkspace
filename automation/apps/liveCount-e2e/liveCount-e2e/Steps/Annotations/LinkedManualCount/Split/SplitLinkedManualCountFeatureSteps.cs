@@ -132,7 +132,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Split
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords1);
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
       _waitHelper.PowerNap("large");
     }
   }

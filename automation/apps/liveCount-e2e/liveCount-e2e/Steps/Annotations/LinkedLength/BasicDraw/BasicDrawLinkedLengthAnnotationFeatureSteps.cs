@@ -176,7 +176,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicLinkedLengthAnnotation(xyPointCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]

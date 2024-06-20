@@ -103,7 +103,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       int[] xyCoordsMerge = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _waitHelper.PowerNap("large");
-      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeUnlinkedManualCountAnnotation(85, 85, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
     }
@@ -130,7 +130,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyCoordsCount, "UnlinkedLength", xyCoordsLength);
       _waitHelper.PowerNap("large");
-      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeUnlinkedManualCountAnnotation(85, 85, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
@@ -146,7 +146,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyCoords1Draw, "UnlinkedManualCount", xyCoords2Draw);
-      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeUnlinkedManualCountAnnotation(85, 85, xyCoordsMerge);
     }
 
     private void DrawTwoUnlinkedAnnotationGroups(string annotationType1, int[] xyCoords1, string annotationType2, int[] xyCoords2)
