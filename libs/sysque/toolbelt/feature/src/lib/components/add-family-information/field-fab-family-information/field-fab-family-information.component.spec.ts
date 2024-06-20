@@ -13,7 +13,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 
-describe('AddFamilyInformationForImage', () => {
+describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
   let fixture: ComponentFixture<FieldFabFamilyInformation>;
   let addFamilyInformationFacade: any;
@@ -34,7 +34,7 @@ describe('AddFamilyInformationForImage', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -70,7 +70,6 @@ describe('AddFamilyInformationForImage', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -348,6 +347,7 @@ describe('AddFamilyInformationForImage', () => {
   it('should open line graphics dialog when item clicked is "Define Line Graphics"', () => {
     // Arrange
     jest.spyOn(component, 'openLineGraphicsDialog');
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['pattern1', 'pattern2']));
 
     // Act
     component.handleContextMenuItem(GlobalConstants.LineGraphicsMenuItem);
@@ -401,7 +401,6 @@ describe('AddFamilyInformationForImage', () => {
       manufacturer: '',
       sizeRange: '1x2,2x3,3x4',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

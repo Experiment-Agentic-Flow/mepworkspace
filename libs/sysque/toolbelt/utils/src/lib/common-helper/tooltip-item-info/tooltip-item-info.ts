@@ -38,13 +38,13 @@ export class TooltipItemInfo {
       { header: 'Bend Radii', value: item.bendRadius, valueAsArray: this.arrangeSizesTooltip(item.bendRadius) },
       { header: 'Lead Length', value: item.leadLength, valueAsArray: this.arrangeSizesTooltip(item.leadLength) }
     );
-    this.getServiceTypeTooltips(item.serviceType, item.serviceColor);
+    this.getServiceTypeTooltips(item.serviceType, item.serviceTypeColor);
   }
 
   getTooltipForCableTrayOrConduit(item: Item): void{
     this.getPrimaryTooltipsForElectrical(item);
     this.tooltipItems.push({ header: 'Sizes', value: item.sizeRange, valueAsArray: this.arrangeSizesTooltip(item.sizeRange) });
-    this.getServiceTypeTooltips(item.serviceType, item.serviceColor);
+    this.getServiceTypeTooltips(item.serviceType, item.serviceTypeColor);
   }
 
   //#endregion

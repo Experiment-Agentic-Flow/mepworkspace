@@ -80,7 +80,6 @@ describe('AddFamilyProjectDataInfo', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',

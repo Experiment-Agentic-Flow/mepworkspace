@@ -34,7 +34,7 @@ describe('ConduitFamilyInformationComponent', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -70,7 +70,6 @@ describe('ConduitFamilyInformationComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -506,6 +505,7 @@ describe('ConduitFamilyInformationComponent', () => {
   it('should open line graphics dialog when item clicked is "Define Line Graphics"', () => {
     // Arrange
     jest.spyOn(component, 'openLineGraphicsDialog');
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['pattern1', 'pattern2']));
 
     // Act
     component.handleContextMenuItem(GlobalConstants.LineGraphicsMenuItem);
@@ -560,7 +560,6 @@ describe('ConduitFamilyInformationComponent', () => {
       manufacturer: '',
       sizeRange: '1x2,2x3,3x4',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

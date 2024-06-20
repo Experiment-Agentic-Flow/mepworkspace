@@ -28,7 +28,7 @@ export interface Item {
   manufacturer: string;
   sizeRange: string;
   serviceType: string;
-  serviceColor: string;
+  serviceTypeColor: string;
   bendRadius: string;
   leadLength: string;
   angle: string;

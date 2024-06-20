@@ -155,7 +155,7 @@ describe('ElectricalSettingsFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
+      serviceTypeColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

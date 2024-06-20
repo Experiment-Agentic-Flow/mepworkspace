@@ -42,7 +42,7 @@ describe('AddFittingPopupComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',

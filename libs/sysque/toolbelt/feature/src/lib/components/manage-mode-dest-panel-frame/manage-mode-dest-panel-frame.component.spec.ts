@@ -41,7 +41,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -91,7 +91,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -1455,6 +1455,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
 
     component.storageEventListener(testEvent);
 
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1", event: "event" });
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });
