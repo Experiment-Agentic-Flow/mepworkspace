@@ -108,7 +108,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _waitHelper.PowerNap("large");
-      MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeLinkedManualCountAnnotation(85, 85, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
     }
 
@@ -121,7 +121,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       int[] deselectCoords = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
 
       _waitHelper.PowerNap("large");
-      MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeLinkedManualCountAnnotation(85, 85, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
@@ -155,7 +155,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawTwoLinkedAnnotationGroups("Count", xyPointCoords1, "Length", xyPointCoords2);
       _waitHelper.PowerNap("large");
-      MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeLinkedManualCountAnnotation(85, 85, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
@@ -182,7 +182,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      MergeLinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
+      MergeLinkedManualCountAnnotation(85, 85, xyCoordsMerge);
     }
 
     private void DrawTwoLinkedAnnotationGroups(string annotationType1, PointCoords[] xyPointCoords1, string annotationType2, PointCoords[] xyPointCoords2)

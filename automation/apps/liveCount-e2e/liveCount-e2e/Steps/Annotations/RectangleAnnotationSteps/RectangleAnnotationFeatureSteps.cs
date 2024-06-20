@@ -176,7 +176,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      PointCoords[] xyPointCoords = { new(85, 85) };
+      PointCoords[] xyPointCoords = { new(85, 90) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 

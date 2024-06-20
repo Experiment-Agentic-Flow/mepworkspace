@@ -45,11 +45,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-
+    
     #endregion Private Variables
 
     #region Constructor
@@ -58,6 +59,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     (
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasSetupHelper canvasSetupHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -69,8 +71,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _expectedLinkState = common[13];
       _defaultStyleData = common[15];
@@ -101,6 +105,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawBasicLinkedManualCountAnnotation();
     }
 
@@ -136,7 +141,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
         new(200, 85),
         new(250, 85)
       };
-
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
