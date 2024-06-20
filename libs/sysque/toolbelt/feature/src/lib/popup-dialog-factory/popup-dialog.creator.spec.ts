@@ -29,6 +29,7 @@ import {
   ImportSystemsDialogCreator,
   DuplicateSystemCategoryDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
+  FittingPrioritizationDialogCreator,
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -37,6 +38,7 @@ import { ImportSystemsComponent } from '../components/import-systems/import-syst
 import { CableTrayFamilyInformation } from '../components/add-family-information/cable-tray-family-information/cable-tray-family-information.component';
 import { ConduitFamilyInformation } from '../components/add-family-information/conduit-family-information/conduit-family-information.component';
 import { JunctionBoxFamilyInformation } from '../components/add-family-information/junction-box-family-information/junction-box-family-information.component';
+import { FittingPrioritizationComponent } from '../components/fitting-prioritization/fitting-prioritization.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -60,6 +62,7 @@ describe('PopupDialogCreator', () => {
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
+  let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -83,6 +86,7 @@ describe('PopupDialogCreator', () => {
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
+    fittingPrioritizationDialogCreator = new FittingPrioritizationDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -196,5 +200,11 @@ describe('PopupDialogCreator', () => {
     importSystemsDialogCreator.createDialog(sysquePopupConfig);
 
     expect(sysquePopupConfig.component).toEqual(ImportSystemsComponent);
+  });
+
+  it('should create an instance of Fitting Prioritization Dialog', () => {
+    fittingPrioritizationDialogCreator.createDialog(sysquePopupConfig);
+
+    expect(sysquePopupConfig.component).toEqual(FittingPrioritizationComponent);
   });
 });

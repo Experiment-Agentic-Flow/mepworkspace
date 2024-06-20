@@ -29,6 +29,11 @@ export interface IFamilyInformationItem extends Item {
   addedWireLength: string;
   isEquipment: boolean;
   jBoxType: string;
+  pdfLocation: string;
+  isUpgradeFieldFabBend: string;
+  takeUp: string;
+  extraField: string
+  familyCategoryName : string;
 }
 
 //#region Data Project Params
@@ -47,12 +52,26 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
-  index : number
+  index: number
 }
 
 export interface ParamSize {
   id: string
   value: string
+}
+
+export class FieldFabConduitSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  leadLength?: string
+  takeUp?: string
+
+  constructor(sizeRange: string, bendRadius: string, leadLength: string, takeUp: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.leadLength = leadLength
+    this.takeUp = takeUp
+  }
 }
 
 //#endregion

@@ -50,7 +50,6 @@ export class ProjectDataComponent implements OnInit {
   public ngOnInit(): void {
     this.componentTitle = GlobalConstants.PROJECT_DATA_DIALOG;
     window.addEventListener('storage', this.storageEventListener.bind(this));
-
     this.editFamilyItem = this.facade.getFamilyInformationResponse();
     this.resetData();
     this.updateLocalParams();
@@ -143,12 +142,11 @@ export class ProjectDataComponent implements OnInit {
     this.isParameterDropDownOpen = false;
   }
 
+  /**
+   * Fetches the Revit parameters for the current category and updates the local storage.
+   */
   public fetchRevitParameters(): void {
-    if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
-      this.getCategoryForElectricalTypeItems();
-    } else {
-      this.getCategoryForAddDefaultItems();
-    }
+    this.currentCategory=this.facade.getFamilyInformationResponse().familyCategoryName;
     this.facade.updateLocalStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY, this.currentCategory);
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
@@ -247,7 +245,7 @@ export class ProjectDataComponent implements OnInit {
    */
   public isPushValueChecked(projectParameter: Param): boolean {
     const result = this.editFamilyItem.pushParameters?.split(',').filter((x) => x == projectParameter.name);
-    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0]!="" && result.length > 0) {
+    if (this.editFamilyItem.pushParameters != '' && result != undefined && result[0] != '' && result.length > 0) {
       return true;
     } else {
       return false;
@@ -424,47 +422,28 @@ export class ProjectDataComponent implements OnInit {
     this.facade.sendPopupRoutingAction(GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG);
   }
 
+  /**
+   * Returns the CSS class name for a given row based on the index and project parameter.
+   * @param index - The index of the row.
+   * @param projectParameter - The project parameter.
+   * @returns The CSS class name for the row.
+   */
+  public getClassForRow(index: number, projectParameter: Param): string {
+    const check = this.isPushValueChecked(projectParameter);
+    if (index % 2 !== 0 && check) {
+      return GlobalConstants.ODD_BACKGROUND_SELECTED;
+    } else if (index % 2 !== 0 && !check) {
+      return GlobalConstants.ODD_BACKGROUND_UNSELECTED;
+    } else if (index % 2 === 0 && check) {
+      return GlobalConstants.EVEN_BACKGROUND_SELECTED;
+    } else {
+      return GlobalConstants.EVEN_BACKGROUND_UNSELECTED;
+    }
+  }
+
   //#end region
 
   //#region Private methods
-
-  /**
-   * Gets the category for electrical type items based on the shape of the item.
-   */
-  private getCategoryForElectricalTypeItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case GlobalConstants.LadderCableTray:
-      case GlobalConstants.WireMeshCableTray:
-      case GlobalConstants.ChannelCableTray:
-      case GlobalConstants.BusWay:
-      case GlobalConstants.WireWay:
-        this.currentCategory = GlobalConstants.CableTray;
-        break;
-      case GlobalConstants.Conduits:
-      case GlobalConstants.FieldFabConduit:
-        this.currentCategory = GlobalConstants.Conduits;
-        break;
-    }
-  }
-
-  /**
-   * Gets the category for adding default items based on the shape of the item.
-   */
-  private getCategoryForAddDefaultItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case GlobalConstants.LadderCableTray:
-      case GlobalConstants.WireMeshCableTray:
-      case GlobalConstants.ChannelCableTray:
-      case GlobalConstants.BusWay:
-      case GlobalConstants.WireWay:
-        this.currentCategory = GlobalConstants.CableTrayFittings;
-        break;
-      case GlobalConstants.Conduits:
-      case GlobalConstants.FieldFabConduit:
-        this.currentCategory = GlobalConstants.ConduitFittings;
-        break;
-    }
-  }
 
   /**
    * Updates the project parameter value at the specified index with the provided event data.
@@ -524,7 +503,6 @@ export class ProjectDataComponent implements OnInit {
    */
   private updateLocalParams(): void {
     const result = this.facade.getProjectParametersFromStorage();
-
     if (
       result['name'] != '' &&
       result['name'] != undefined &&
@@ -564,7 +542,7 @@ export class ProjectDataComponent implements OnInit {
    * @param projectParameter - The project parameter.
    * @param itemIndex - The index of the item.
    */
-  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number) {
+  private updatePushParametersIfPushIsFalse(projectParameter: Param, itemIndex: number): void {
     this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters
       .split(',')
       .filter((x) => x !== projectParameter.name)
@@ -581,11 +559,15 @@ export class ProjectDataComponent implements OnInit {
    * @param itemIndex - The index of the item.
    * @param projectParameter - The project parameter.
    */
-  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param) {
+  private updatePushParametersIfPushIsTrue(itemIndex: number, projectParameter: Param): void {
     if (this.projectParameterList[itemIndex].name === '') {
       this.projectParameterList[itemIndex].value = '-';
     }
-    this.editFamilyItem.pushParameters = this.editFamilyItem.pushParameters + ',' + projectParameter.name;
+    if (this.editFamilyItem.pushParameters === '') {
+      this.editFamilyItem.pushParameters = projectParameter.name;
+    } else {
+      this.editFamilyItem.pushParameters += ',' + projectParameter.name;
+    }
     this.projectParameterList[itemIndex].isPushOption = true;
   }
 

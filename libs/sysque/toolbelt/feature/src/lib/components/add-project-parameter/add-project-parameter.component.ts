@@ -16,6 +16,7 @@ import { ProjectParameterDataItems } from '@hcworkspace/sysque/toolbelt/feature'
 import { ProjectDataParamInfo } from '../../models/add-project-data-params-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { ProjectDataReturnCodes } from '../../models/project-data-return-codes';
 
 @Component({
   selector: 'sysque-add-project-parameter',
@@ -45,7 +46,7 @@ export class AddProjectParameterComponent implements OnInit {
   public selectedParameterCategory: string = '';
   public selectedParameterGroup: string = '';
   public selectedParameterGrouping: string = '';
-  public selectedCategory: string = '';
+  public selectedParameterCategories: string[] = [];
   public isProjectParameter: boolean = true;
   public projectParameterInfo: ProjectParameterInfo;
 
@@ -196,28 +197,53 @@ export class AddProjectParameterComponent implements OnInit {
   /**
    * Sets the default values for the new project parameter.
    */
-  private setDefaultProjectParameterValues() {
+  private setDefaultProjectParameterValues(): void {
     this.projectParameterInfo.isShared = true;
     this.projectParameterInfo.grouping = GlobalConstants.IdentityData;
     this.projectParameterInfo.parameterGroup = GlobalConstants.IdentityData;
     this.projectParameterInfo.parameterCategory = this.parameterCategories[0];
-    this.projectParameterInfo.categorySet = this.selectedCategory;
-    this.projectParameterInfo.projectParameterName = '';
+    this.projectParameterInfo.categorySet = this.selectedParameterCategories[0];
   }
+
   /**
    * Updates the added items in the new project parameter information.
    * @param addedItems - An array of items to be added.
    */
-  private updateAddedItems(addedItems: any[]): void {
-    this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet + ',' + addedItems;
+  private updateAddedItems(addedParameterCategories: string[]): void {
+    if (addedParameterCategories.length > 1) {
+      this.projectParameterInfo.categorySet = '';
+      addedParameterCategories.forEach(item => {
+        if (this.projectParameterInfo.categorySet === '') {
+          this.projectParameterInfo.categorySet = item;
+        } else {
+          this.projectParameterInfo.categorySet += ',' + item;
+        }
+      });
+    } else if (this.projectParameterInfo.categorySet === '') {
+      this.projectParameterInfo.categorySet += addedParameterCategories[0];
+    } else {
+      this.projectParameterInfo.categorySet += ',' + addedParameterCategories[0];
+    }
   }
 
   /**
    * Updates the removed items in the new project parameter information.
    * @param removedItems - An array of items to be removed.
    */
-  private updateRemovedItems(removedItems: any[]): void {
-    this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet.replace(removedItems + ',', '');
+  private updateRemovedItems(removedParameterCategories: string[]): void {
+    if (removedParameterCategories.length > 1) {
+      removedParameterCategories.forEach(item => {
+        this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
+          .split(',')
+          .filter(x => x !== item)
+          .join(',');
+      });
+    } else {
+      this.projectParameterInfo.categorySet = this.projectParameterInfo.categorySet
+        .split(',')
+        .filter(x => x !== removedParameterCategories[0])
+        .join(',');
+    }
   }
 
   /**
@@ -232,7 +258,7 @@ export class AddProjectParameterComponent implements OnInit {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_NAME_ERROR;
       return this.getWarningInfo(AlertType.Warning);
     }
-    if (this.projectParameterInfo.categorySet === undefined || this.projectParameterInfo.categorySet.length === 0) {
+    if (this.projectParameterInfo.categorySet === undefined || this.projectParameterInfo.categorySet === '') {
       this.warningMessage = GlobalConstants.ADD_PARAMETER_CATEGORIES_ERROR;
       return this.getWarningInfo(AlertType.Warning);
     }
@@ -254,22 +280,22 @@ export class AddProjectParameterComponent implements OnInit {
     ) {
       const data = JSON.parse(event.newValue);
       switch (data.response) {
-        case 5:
+        case ProjectDataReturnCodes.ProjectParamCreated:
           this.getWarningInfo(AlertType.Success);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_SUCCESSFULLY;
 
           break;
-        case 6:
+        case ProjectDataReturnCodes.ProjectParamAlreadyExists:
           this.getWarningInfo(AlertType.Warning);
           this.warningMessage = GlobalConstants.ADD_PROJECT_PARAMETER_ERROR;
 
           break;
-        case 7:
+        case ProjectDataReturnCodes.SharedParamCreated:
           this.getWarningInfo(AlertType.Success);
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_SUCCESSFULLY;
 
           break;
-        case 8:
+        case ProjectDataReturnCodes.SharedParamAlreadyExists:
           this.warningMessage = GlobalConstants.ADD_SHARED_PARAMETER_ERROR;
           this.getWarningInfo(AlertType.Warning);
           break;
@@ -292,7 +318,7 @@ export class AddProjectParameterComponent implements OnInit {
     if (alertType === AlertType.Success) {
       const element = document.getElementById('parameterNameText') as HTMLInputElement;
       element.value = '';
-      this.setDefaultProjectParameterValues();
+      this.projectParameterInfo.projectParameterName = '';
     }
 
     return false;
@@ -304,9 +330,9 @@ export class AddProjectParameterComponent implements OnInit {
   private getGroupings(): void {
     this.builtInGroupParameters$ = this.facade.getBuiltInGroupParameters();
     this.builtInGroupParametersSubscription = this.builtInGroupParameters$.subscribe((data) => {
-      this.groupings = data.map((item) => item.paramValue).sort();
+      this.groupings = data.map(item => item.paramValue).sort();
       this.selectedParameterGrouping =
-        this.groupings.findIndex((x) => x == GlobalConstants.IdentityData) >= 0 ? GlobalConstants.IdentityData : '-1';
+        this.groupings.findIndex(x => x == GlobalConstants.IdentityData) >= 0 ? GlobalConstants.IdentityData : '-1';
     });
   }
 
@@ -316,9 +342,9 @@ export class AddProjectParameterComponent implements OnInit {
   private getParameterGroups(): void {
     this.definitionGroupParameters$ = this.facade.getDefinitionGroupParameters();
     this.definitionGroupParametersSubscription = this.definitionGroupParameters$.subscribe((data) => {
-      this.parameterGroups = data.map((item) => item.paramValue).sort();
+      this.parameterGroups = data.map(item => item.paramValue).sort();
       this.selectedParameterGroup =
-        this.parameterGroups.findIndex((x) => x == GlobalConstants.IdentityData) >= 0
+        this.parameterGroups.findIndex(x => x == GlobalConstants.IdentityData) >= 0
           ? GlobalConstants.IdentityData
           : '-1';
     });
@@ -331,7 +357,7 @@ export class AddProjectParameterComponent implements OnInit {
     this.addProjectParametersFromJson$ = this.facade.initializeAddProjectParametersFromJson();
     this.projectParametersFromJsonSubscription = this.addProjectParametersFromJson$.subscribe((data) => {
       this.parameterData = data;
-      this.parameterData.forEach((item) => {
+      this.parameterData.forEach(item => {
         this.disciplines = item.projectParameterDataItems.discipline;
       });
     });
@@ -342,10 +368,11 @@ export class AddProjectParameterComponent implements OnInit {
    * Sets the selected category and subscribes to the paramCategories$ observable to update the categories.
    */
   private getParamCategories(): void {
-    this.selectedCategory = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
-    this.paramCategories$ = this.facade.getParamCategories(this.selectedCategory);
+    const currentParameterCategory = this.facade.getStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY) as string;
+    this.selectedParameterCategories.push(currentParameterCategory);
+    this.paramCategories$ = this.facade.getParamCategories(currentParameterCategory);
     this.paramCategoriesSubscription = this.paramCategories$.subscribe((data) => {
-      this.categories = data.map((item) => item.name);
+      this.categories = data.map(item => item.name);
     });
   }
 

@@ -14,7 +14,8 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
-  selectToiBuilderPropertiesModalVisible: boolean = false;
+  mapQuantitiesModalVisible: boolean = false;
+  isSelectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -27,6 +28,7 @@ export class AddModelsComponent {
   };
   selectedItemTypes: string[] = [];
   selectedProperties: string[] = [];
+  selectedToiBuilderProperties: string[] = [];
   constructor(private modelsFacade: ModelsFacade) {}
 
   toggleAddModelModal() {
@@ -36,6 +38,21 @@ export class AddModelsComponent {
 
   toggleSelectItemTypesModal() {
     this.isSelectItemTypesModalVisible = !this.isSelectItemTypesModalVisible;
+    this.close.emit();
+  }
+
+  toggleSelectPropertiesModal() {
+    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
+    this.close.emit();
+  }
+
+  toggleSelectToiBuilderPropertiesModal() {
+    this.isSelectToiBuilderPropertiesModalVisible = !this.isSelectToiBuilderPropertiesModalVisible;
+    this.close.emit();
+  }
+
+  toggleMapQuantitiesModal() {
+    this.mapQuantitiesModalVisible = !this.mapQuantitiesModalVisible;
     this.close.emit();
   }
 
@@ -54,8 +71,26 @@ export class AddModelsComponent {
     this.selectedModelDetails = selectedModelDetails;
   }
 
-  addModel(selectedToiBuilderProperties: string[]) {
+  continueToAddProperties(selectedItemTypes: string[]) {
     this.toggleSelectItemTypesModal();
+    this.toggleSelectPropertiesModal();
+    this.selectedItemTypes = selectedItemTypes;
+  }
+
+  continueToMapQuantities(selectedProperties: string[]) {
+    this.selectedProperties = selectedProperties;
+    this.toggleSelectPropertiesModal();
+    this.toggleMapQuantitiesModal();
+  }
+
+  continueToAddToiBuilderProperties() {
+    this.toggleMapQuantitiesModal();
+    this.toggleSelectToiBuilderPropertiesModal();
+  }
+
+  addModel(selectedToiBuilderProperties: string[]) {
+    this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+    this.toggleSelectToiBuilderPropertiesModal();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -75,6 +110,7 @@ export class AddModelsComponent {
                 estimateId: this.selectedModelDetails.selectedEstimateId,
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
+                groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
                 modelProperties: this.selectedProperties,
               };
@@ -86,24 +122,5 @@ export class AddModelsComponent {
       .catch((error) => {
         console.log(error);
       });
-  }
-
-  continueToAddProperties(selectedItemTypes: string[]) {
-    this.toggleSelectItemTypesModal();
-    this.toggleSelectPropertiesModal();
-    this.selectedItemTypes = selectedItemTypes;
-  }
-  toggleSelectPropertiesModal() {
-    this.isSelectPropertiesModalVisible = !this.isSelectPropertiesModalVisible;
-    this.close.emit();
-  }
-  toggleSelectToiBuilderPropertiesModal() {
-    this.selectToiBuilderPropertiesModalVisible = !this.selectToiBuilderPropertiesModalVisible;
-    this.close.emit();
-  }
-  continueToAddToiBuilderProperties(selectedProperties: string[]) {
-    this.selectedProperties = selectedProperties;
-    this.toggleSelectPropertiesModal();
-    this.toggleSelectToiBuilderPropertiesModal();
   }
 }

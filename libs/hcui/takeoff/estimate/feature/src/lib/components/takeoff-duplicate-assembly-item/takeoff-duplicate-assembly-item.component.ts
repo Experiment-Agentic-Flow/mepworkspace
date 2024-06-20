@@ -160,7 +160,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
             assembly.assemblyCount = assembly.quantity;
             assembly.assemblyType = AssemblyType.Count;
             assembly.children.forEach((item) => {
-              item.measureType = ItemMeasureType.Count; //TODOSS - set also calculationBase? how to handle this case?
+              item.assemblyProperties.calculationBase = CalculationBaseType.Count; 
             });
           }
           return assembly;

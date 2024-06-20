@@ -46,7 +46,9 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
-    private By _byWorkBreakdown = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byPhase = By.CssSelector("[data-test-field=\"workBreakdown3\"]");
+    private By _bySystem = By.CssSelector("[data-test-field=\"workBreakdown2\"]");
 
     #endregion By elements
 
@@ -76,7 +78,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickScrollBar(int index) => ActionsHelper.Click(_byScrollBar, index: index);
 
-    public void ClickWbsCell() => ActionsHelper.Click(_byWorkBreakdown);
+    public void ClickWbsCell() => ActionsHelper.Click(_byArea);
 
     public void EnterCountInCountQuantityTextbox(string data)
     {
@@ -142,7 +144,9 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
 
-    public string ReturnTextForWorkBreakdown(int index) => ActionsHelper.ReturnText(_byWorkBreakdown, index: index);
+    public string ReturnTextForArea(int index) => ActionsHelper.ReturnText(_byArea, index: index);
+    public string ReturnTextForPhase(int index) => ActionsHelper.ReturnText(_byPhase, index: index);
+    public string ReturnTextForSystem(int index) => ActionsHelper.ReturnText(_bySystem, index: index);
 
     public void SelectWbs(string wbs)
     {
@@ -155,7 +159,7 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.Click(_byFreeSpace);
     }
 
-    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilElementTextIsEqual(_byGreenToastMessage, toastmessage);
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
 
     public void WaitForCatalogNumberHeaderToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumberHeader);
 

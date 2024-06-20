@@ -1,7 +1,7 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
 .add-parameter-container {
-  background: #f3f3f3;
+  background: #fff;
   border-radius: 7px;
   overflow: hidden;
   flex-direction: column;
@@ -145,13 +145,14 @@
 
   .b-inner-container {
     align-self: stretch;
-    height: 85px;
     padding: 24px;
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
     display: inline-flex;
     margin-top: -5px;
+    background: $col_background_gray;
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   }
 
   .sysque-alert {
@@ -177,7 +178,7 @@
     justify-content: center;
     align-items: center;
     display: inline-flex;
-    height: 28px;
+    height: 30px;
     width: 286px;
   }
 

@@ -43,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private static AutoCountProperties _originalRotation50ConfidenceDrawnCount;
     private static AutoCountProperties _originalRotationPrimaryUncountedSearchResults;
     private static AutoCountProperties _returnedCountWorkspace;
+    private static AutoCountProperties _updatedSearchArea;
     private static List<AutoCountProperties> data = JsonConvert.DeserializeObject<List<AutoCountProperties>>(File.ReadAllText(@"TestData/AutoCount/AutoCountProperties.json"));
     private AutoCountProperties rotationOption = data[6];
 
@@ -62,16 +63,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     private ToasterSnackBarMessaging toasterMessaging = message[1];
 
     #endregion Toast Snackbar Data
-
-    #region Automated TakeoffData
-
-    private AutoCountProperties DuplexGFCI = data[8];
-    private AutoCountProperties DuplexStandard = data[9];
-    private AutoCountProperties DuplexWeatherproofGFCI = data[10];
-    private AutoCountProperties QuadruplexStandard = data[11];
-    private AutoCountProperties SingleplexStandard = data[12];
-
-    #endregion Automated TakeoffData
 
     #region Private Variables
 
@@ -129,6 +120,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _customRotationPrimaryUncountedSearchResults = data[27];
       _ninetyRotationPrimaryUncountedSearchResults = data[26];
       _originalRotationPrimaryUncountedSearchResults = data[25];
+      _updatedSearchArea = data[28];
     }
 
     #endregion Constructor
@@ -181,8 +173,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
       CreatePrimaryAutoCount(
         _customRotation80Confidence.primaryAutoCountSearchName,
-        rotationOption.customRotation,
         sliderConfidence.eightyPercent,
+        rotationOption.customRotation,
         sliderInterval.fortyFiveDegrees
         );
     }
@@ -194,7 +186,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _expectedDrawnCount = _ninetyRotation70ConfidenceDrawnCount;
       _expectedUncountedSearchResults = _ninetyRotationPrimaryUncountedSearchResults;
 
-      CreatePrimaryAutoCount(_ninetyRotation70Confidence.primaryAutoCountSearchName, rotationOption.ninetyDegreeRotation, sliderConfidence.seventyPercent);
+      CreatePrimaryAutoCount(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
     }
 
     [When(@"the estimator creates a primary Auto Count with original rotation")]
@@ -204,7 +196,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _expectedDrawnCount = _originalRotation50ConfidenceDrawnCount;
       _expectedUncountedSearchResults = _originalRotationPrimaryUncountedSearchResults;
 
-      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
+      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
     }
 
     [When(@"the estimator creates a primary Auto Count with original rotation in a polygon workspace")]
@@ -219,18 +211,46 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       CreateWorkspaceForAutoCountSearch("RectangularWorkspace");
     }
 
+    [When(@"the estimator re-runs the existing primary search with original rotation with new parameters")]
+    public void WhenTheEstimatorRe_RunsTheExistingPrimarySearchWithOriginalRotationWithNewParameters()
+    {
+      _expectedAutoCountData = _ninetyRotation70Confidence;
+
+      CreatePrimaryAutoCount(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
+      _graphicalTakeoffAutoCountHelper.ReRunSearchWithNewParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+    }
+
+    [When(@"the estimator redefines the search area for primary auto count with ninety degree rotation")]
+    public void WhenTheEstimatorRedefinesTheSearchAreaForPrimaryAutoCountWithNinetyDegreeRotation()
+    {
+      _expectedAutoCountData = _updatedSearchArea;
+
+      int[] searchArea1 = { 510, 459, 558, 543 };
+      int[] searchArea2 = { 565, 560, 595, 590 };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _graphicalTakeoffAutoCountHelper.LaunchPrimaryAutoCountSearch();
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea1);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickEditSearchAreaButton();
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(searchArea2);
+      _graphicalTakeoffAutoCountHelper.SetAutoCountSearchParameters(_ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+    }
+
     private void CreatePrimaryAutoCount(
       string searchNameAutoCount,
-      string rotationOption,
       int confidenceSliderValue,
+      string rotationOption,
       int intervalSliderValue = 0
       )
     {
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       RunPrimaryAutoCountSearch(
        searchNameAutoCount,
-       rotationOption,
        confidenceSliderValue,
+       rotationOption,
        intervalSliderValue
        );
     }
@@ -258,7 +278,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
-      RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, rotationOption.originalRotation, sliderConfidence.fiftyPercent);
+      RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
     }
 
     private void DrawPrimaryAutoCountResults(int index)
@@ -284,10 +304,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("medium");
     }
 
-    private void RunPrimaryAutoCountSearch(
+    private void RunPrimaryAutoCountSearch
+      (
       string searchNameAutoCount,
-      string rotationOption,
       int confidenceSliderValue,
+      string rotationOption,
       int intervalSliderValue = 0
       )
     {
@@ -297,8 +318,8 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
         (
         primarySearchxyCoords,
         searchNameAutoCount,
-        rotationOption,
         confidenceSliderValue,
+        rotationOption,
         intervalSliderValue
         );
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
