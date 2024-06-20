@@ -531,8 +531,9 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       });
       fixture.detectChanges();
 
-      expect(component.duplicateItem.children[0].assemblyProperties.calculationBase).toEqual(CalculationBaseType.Length);
-      expect(component.duplicateItem.children[1].assemblyProperties.calculationBase).toEqual(CalculationBaseType.Count);
+      component.duplicateItem.children.forEach((item) => {
+        expect(item.assemblyProperties.calculationBase).toEqual(CalculationBaseType.Count);
+      });
       expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
       expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);
     });
