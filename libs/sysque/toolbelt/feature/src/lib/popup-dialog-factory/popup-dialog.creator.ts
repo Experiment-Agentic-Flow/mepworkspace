@@ -29,6 +29,7 @@ import { AssignProjectDialog } from './dialogs/assign-project-dialog';
 import { JunctionBoxFamilyInformationDialog } from './dialogs/junction-box-family-information-dialog';
 import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-dialog';
 import { FittingPrioritizationDialog } from './dialogs/fitting-prioritization-dialog';
+import { HandAndMachineBendFamilyInformationDialog } from './dialogs/hand-and-machine-bend-family-information-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -164,6 +165,13 @@ export class JunctionBoxFamilyInformationDialogCreator extends PopupDialogCreato
 export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new FieldFabFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
+//Create an instance for Hand and Machine Bend Family Information with diagram Dialog
+export class HandAndMachineBendFamilyInformationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new HandAndMachineBendFamilyInformationDialog().create(sysquePopupConfig);
   }
 }
 
