@@ -37,6 +37,16 @@ namespace hcui_e2e.Pages.Closeout
       List<string> TotalGeneralExpense = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalGeneralexpenseafterAdjustment);
       return TotalGeneralExpense[3];
     }
+    public string ReturnTotalRentalEquipmentAfterAdjustment()
+    {
+      List<string> TotalRentalEquipment = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalGeneralexpenseafterAdjustment);
+      return TotalRentalEquipment[2];
+    }
+    public string ReturnTotalSubcontractorsAfterAdjustment()
+    {
+      List<string> TotalSubcontractors = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalGeneralexpenseafterAdjustment);
+      return TotalSubcontractors[4];
+    }
     #endregion methods
   }
 }
