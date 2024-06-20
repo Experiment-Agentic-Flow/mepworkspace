@@ -4,7 +4,21 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors, applyChangesForLineGraphics } from "../../../../../utils/src/lib/family-information.utils";
+import {
+  convertCableTrayStringToSysqueSizeRangeVM,
+  convertCableTraySysqueSizeRangeVMToString,
+  convertConduitStringToSysqueSizeRangeVM,
+  convertConduitSysqueSizeRangeVMToString,
+  convertFeetToMm,
+  convertFieldFabStringToSysqueSizeRangeVM,
+  convertHandAndMachineBendStringToSysqueSizeRangeVM,
+  convertSysqueSizeRangeItemsVMToFieldFab,
+  convertSysqueSizeRangeVMToHandAndMachineBendString,
+  getCableTrayConnectors,
+  getConduitConnectors,
+  getJunctionBoxConnectors,
+  applyChangesForLineGraphics,
+} from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";

@@ -14,8 +14,6 @@ import { IHTMLContent, ITooltip } from './sysque-tooltip-types';
 export class SysqueTooltipComponent {
   @Input() tooltipData: ITooltip;
 
-  constructor() {}
-
   public hasColor(tooltipItem: TooltipItem): boolean {
     return tooltipItem.header === 'Service Color' && tooltipItem.value !== '';
   }
