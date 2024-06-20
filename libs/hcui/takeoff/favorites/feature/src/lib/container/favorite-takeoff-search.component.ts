@@ -22,8 +22,6 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
   showLibraryItemPanel = false;
   showAssemblyPanel = false;
 
-  private isFavoritesNewUXEnabled: boolean;
-
   constructor(
     private coreTakeoffFacade: CoreTakeoffFacade,
     private libraryTakeoffFacade: LibraryTakeoffFacade,
@@ -40,10 +38,6 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
       this.showAssemblyPanel = false;
       this.showLibraryItemPanel = false;
     });
-
-    this.stateService.isFavoritesNewUXEnabled$
-      .pipe(takeUntil(this.destroyed$))
-      .subscribe((isFavoritesNewUXEnabled) => (this.isFavoritesNewUXEnabled = isFavoritesNewUXEnabled));
   }
 
   ngOnDestroy() {
@@ -52,7 +46,7 @@ export class FavoriteTakeoffSearchComponent implements OnInit, OnDestroy {
 
   onTakeoffClicked(e) {
     const selectedItem = e.item;
-    const itemId = this.isFavoritesNewUXEnabled ? selectedItem.sourceIdentifier : selectedItem.sourceId;
+    const itemId = selectedItem.sourceIdentifier;
     const catalog = selectedItem.source;
 
     switch (catalog) {
