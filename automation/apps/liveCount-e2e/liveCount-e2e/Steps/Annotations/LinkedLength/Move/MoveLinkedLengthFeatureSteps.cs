@@ -67,11 +67,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Move
     [Then(@"the estimator validates the updated lengths for both groups")]
     public void ThenTheEstimatorValidatesTheUpdatedLengthsForBothGroups()
     {
+
       PointCoords[] xyPointCoords = { new(85, 85) };
-      PointCoords[] xyPointCoords1 = { new(200, 85) };
+      PointCoords[] xyPointCoords1 = { new(300, 200) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _assertHelper.MovedLinkedLengthAssertHelper(_expectedMoveLinkedLengthData1);
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
       _assertHelper.MovedLinkedLengthAssertHelper(_expectedMoveLinkedLengthData2);
     }
@@ -86,8 +88,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Move
 
     private void BoxInAndMoveLinkedLengthGroups()
     {
-      RectangleCoords xyRecCoords = new(150, 85, 150, 200);
-      RectangleCoords xyRecCoords1 = new(250, 85, 250, 200);
+
+      RectangleCoords xyRecCoords = new(130, 65, 215, 115);
+      RectangleCoords xyRecCoords1 = new(150, 85, 250, 200);
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");

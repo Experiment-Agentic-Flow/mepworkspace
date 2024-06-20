@@ -23545,7 +23545,7 @@ export const systemSpecification= {
                 TakeUp: "6,8,11",
                 id: "24235026928858411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC 90 Stub Machine Bend MPTxMPT",
@@ -23574,7 +23574,7 @@ export const systemSpecification= {
                 TakeUp: "7.5,9,11,14,14.25,16.125,21.5,24.25,28.25,32.5",
                 id: "24235027928858411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             transition: {
@@ -23759,7 +23759,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225278928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Four Point Saddle Machine Bend MPTxMPT",
@@ -23788,7 +23788,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225279928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Hand Bend MPTxMPT",
@@ -23817,7 +23817,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225280928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Machine Bend MPTxMPT",
@@ -23846,7 +23846,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225281928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Hand Bend MPTxMPT",
@@ -23875,7 +23875,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24231617928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Machine Bend MPTxMPT",
@@ -23904,7 +23904,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24231618928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -23934,7 +23934,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               }
             ],
             junctionBoxTee: {
@@ -24457,7 +24457,7 @@ export const systemSpecification= {
                 TakeUp: "5,6,8",
                 id: "242350241038758411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Stub 90 Machine Bend CExCE",
@@ -24486,7 +24486,7 @@ export const systemSpecification= {
                 TakeUp: "7,8.875,10.75,13.125,13.875,15.375,21.5,24,27.75,32.25",
                 id: "242350251038758411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             transition: [],
@@ -24569,7 +24569,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252741038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Four Point Saddle Machine Bend PExPE",
@@ -24598,7 +24598,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252751038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -24627,7 +24627,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Machine Bend PExPE",
@@ -24656,7 +24656,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252771038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Hand Bend PExPE",
@@ -24685,7 +24685,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242316151038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Machine Bend PExPE",
@@ -24714,7 +24714,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242316161038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               }
             ]
           },
@@ -25178,7 +25178,7 @@ export const systemSpecification= {
                 TakeUp: "5,6,8",
                 id: "242350241038758411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Stub 90 Machine Bend CExCE",
@@ -25207,7 +25207,7 @@ export const systemSpecification= {
                 TakeUp: "7,8.875,10.75,13.125,13.875,15.375,21.5,24,27.75,32.25",
                 id: "242350251038758411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             union: {
@@ -25290,7 +25290,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252741038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Four Point Saddle Machine Bend PExPE",
@@ -25319,7 +25319,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252751038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -25348,7 +25348,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Machine Bend PExPE",
@@ -25377,7 +25377,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252771038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Hand Bend PExPE",
@@ -25406,7 +25406,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242316151038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Machine Bend PExPE",
@@ -25435,7 +25435,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242316161038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               }
             ]
           },
@@ -25958,7 +25958,7 @@ export const systemSpecification= {
                 TakeUp: "6,8,11",
                 id: "24235026928858411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC 90 Stub Machine Bend MPTxMPT",
@@ -25987,7 +25987,7 @@ export const systemSpecification= {
                 TakeUp: "7.5,9,11,14,14.25,16.125,21.5,24.25,28.25,32.5",
                 id: "24235027928858411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               },
               {
                 name: "Allied EG GS True Color Black EMT Conduit Bend PExPE",
@@ -26197,7 +26197,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225278928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Four Point Saddle Machine Bend MPTxMPT",
@@ -26226,7 +26226,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225279928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Hand Bend MPTxMPT",
@@ -26255,7 +26255,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225280928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Machine Bend MPTxMPT",
@@ -26284,7 +26284,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225281928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Hand Bend MPTxMPT",
@@ -26313,7 +26313,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24231617928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Machine Bend MPTxMPT",
@@ -26342,7 +26342,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24231618928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               },
               {
                 name: "Appleton Galv-CS 4000US EMT Connector SS",
@@ -30072,7 +30072,7 @@ export const systemSpecification= {
                 TakeUp: "5,6,8",
                 id: "242350241038758411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Stub 90 Machine Bend CExCE",
@@ -30101,7 +30101,7 @@ export const systemSpecification= {
                 TakeUp: "7,8.875,10.75,13.125,13.875,15.375,21.5,24,27.75,32.25",
                 id: "242350251038758411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             union: {
@@ -30184,7 +30184,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252741038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Four Point Saddle Machine Bend PExPE",
@@ -30213,7 +30213,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252751038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -30242,7 +30242,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Machine Bend PExPE",
@@ -30271,7 +30271,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252771038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Hand Bend PExPE",
@@ -30300,7 +30300,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242316151038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Machine Bend PExPE",
@@ -30329,7 +30329,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242316161038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               },
               {
                 name: "Appleton Galv-CS 4000US EMT Connector SS",
@@ -30815,7 +30815,7 @@ export const systemSpecification= {
                 TakeUp: "5,6,8",
                 id: "242350241038758411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Stub 90 Machine Bend CExCE",
@@ -30844,7 +30844,7 @@ export const systemSpecification= {
                 TakeUp: "7,8.875,10.75,13.125,13.875,15.375,21.5,24,27.75,32.25",
                 id: "242350251038758411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             union: {
@@ -30927,7 +30927,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252741038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Four Point Saddle Machine Bend PExPE",
@@ -30956,7 +30956,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252751038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -30985,7 +30985,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Machine Bend PExPE",
@@ -31014,7 +31014,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252771038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Hand Bend PExPE",
@@ -31043,7 +31043,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242316151038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Machine Bend PExPE",
@@ -31072,7 +31072,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242316161038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               }
             ]
           },
@@ -32287,7 +32287,7 @@ export const systemSpecification= {
                 TakeUp: "5,6,8",
                 id: "242350241038758411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Stub 90 Machine Bend CExCE",
@@ -32316,7 +32316,7 @@ export const systemSpecification= {
                 TakeUp: "7,8.875,10.75,13.125,13.875,15.375,21.5,24,27.75,32.25",
                 id: "242350251038758411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               }
             ],
             union: {
@@ -32451,7 +32451,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252741038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Four Point Saddle Machine Bend PExPE",
@@ -32480,7 +32480,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252751038770311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Hand Bend PExPE",
@@ -32509,7 +32509,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242252761038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Three Point Saddle Machine Bend PExPE",
@@ -32538,7 +32538,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242252771038770311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Hand Bend PExPE",
@@ -32567,7 +32567,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "242316151038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl EMT Two Point Saddle Machine Bend PExPE",
@@ -32596,7 +32596,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,2.875,3.25,4.1825,5.5,5.75,6.15,5.77,6.56,8.5",
                 id: "242316161038770311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               }
             ]
           },
@@ -34126,7 +34126,7 @@ export const systemSpecification= {
                 TakeUp: "6,8,11",
                 id: "24235026928858411",
                 isClearence: "false",
-                OffSetType: "stub Hand Bend"
+                OffsetType: "stub Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC 90 Stub Machine Bend MPTxMPT",
@@ -34155,7 +34155,7 @@ export const systemSpecification= {
                 TakeUp: "7.5,9,11,14,14.25,16.125,21.5,24.25,28.25,32.5",
                 id: "24235027928858411",
                 isClearence: "false",
-                OffSetType: "stub Machine Bend"
+                OffsetType: "stub Machine Bend"
               },
               {
                 name: "Allied EG Galv Steel GRC 45 Elbow MPTxMPT",
@@ -34340,7 +34340,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225278928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Hand Bend"
+                OffsetType: "Four Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Four Point Saddle Machine Bend MPTxMPT",
@@ -34369,7 +34369,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225279928870311",
                 isClearence: "false",
-                OffSetType: "Four Point Saddle Machine Bend"
+                OffsetType: "Four Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Hand Bend MPTxMPT",
@@ -34398,7 +34398,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24225280928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Hand Bend"
+                OffsetType: "Three Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Three Point Saddle Machine Bend MPTxMPT",
@@ -34427,7 +34427,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24225281928870311",
                 isClearence: "false",
-                OffSetType: "Three Point Saddle Machine Bend"
+                OffsetType: "Three Point Saddle Machine Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Hand Bend MPTxMPT",
@@ -34456,7 +34456,7 @@ export const systemSpecification= {
                 TakeUp: "0,0,0",
                 id: "24231617928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Hand Bend"
+                OffsetType: "Two Point Saddle Hand Bend"
               },
               {
                 name: "GENEL Galv-Stl RMC Two Point Saddle Machine Bend MPTxMPT",
@@ -34485,7 +34485,7 @@ export const systemSpecification= {
                 TakeUp: "2.5,3,3.4375,4.5,5.8125,6.25,6.15,6,7,8.75",
                 id: "24231618928870311",
                 isClearence: "false",
-                OffSetType: "Two Point Saddle Machine Bend"
+                OffsetType: "Two Point Saddle Machine Bend"
               }
             ],
             junctionBoxTee: {

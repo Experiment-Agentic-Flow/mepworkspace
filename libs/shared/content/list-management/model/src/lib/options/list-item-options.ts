@@ -13,9 +13,6 @@ export interface ListItemOptions {
   /** Allow the user to create new list items */
   isCreateItemEnabled: Signal<boolean>;
 
-  //** Allow the user to import items */
-  isImportItemsEnabled: Signal<boolean>;
-
   /** Search configuration for when adding items to a list. */
   searchConfigs?: any[]; // Need to create model lib for unified search to expose configuration models
 

@@ -11,6 +11,7 @@ import { EMPTY, of } from 'rxjs';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('AddTakeoffItemDetailsComponent', () => {
   let component: AddTakeoffItemDetailsComponent;
@@ -70,7 +71,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let emitterSpy = spyOn(component.descriptionChanged, 'emit');
 
     let desc = 'new Desc';
-    component.onDescriptionChange({ target: { value: desc } });
+    component.onDescriptionChange(desc);
     expect(descSpy).toHaveBeenCalledOnceWith(desc);
     expect(emitterSpy).toHaveBeenCalledOnceWith(desc);
   });
@@ -95,9 +96,25 @@ describe('AddTakeoffItemDetailsComponent', () => {
     let component = fixture.componentInstance;
     component.takeoffItemForm = new FormGroup({});
 
+    component.isAddTakeoffElement = false;
+    fixture.detectChanges();
+    
+    expect(clearItemDetailsSpy).toHaveBeenCalled();
+  });
+
+
+  it('should not clear item details', () => {
+    let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    let clearItemDetailsSpy = spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
+
+    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
+    let component = fixture.componentInstance;
+    component.takeoffItemForm = new FormGroup({});
+
+    component.isAddTakeoffElement = true;
     fixture.detectChanges();
 
-    expect(clearItemDetailsSpy).toHaveBeenCalled();
+    expect(clearItemDetailsSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should disable item type control when atleast one quantity has been resolved', () => {
@@ -124,6 +141,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
+    expect(component.isAddTakeoffElement).toBeFalsy();
     quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
     quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({
       count: undefined,
@@ -187,4 +205,34 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(nameValidator).toEqual({ whitespace: true });
   });
+
+  it('should set the takeoff element details', () => {
+    
+    let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    let updateParentIdSpy = spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
+    let itemTypeUpdatedSpy = spyOn(quantityTakeoffItemDetailsFacade, 'itemTypeUpdated');
+    let emitterSpy = spyOn(component.itemTypeChanged, 'emit')
+    const quantityTakeoffItem = {
+      id: 'qti-id',
+      itemDescription: 'QTI Description',
+      count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
+      itemType: 'Wall'
+    } as QuantityTakeoffItem;
+    let itemTypes = [
+      {id : 'Wall',name:'abc'},
+      {id : 'qti-id1',name:'def'}
+    ]
+    component.itemTypes = itemTypes;
+
+    component.isAddTakeoffElement = true;
+    component.setTakeoffElementDetails(quantityTakeoffItem);
+    
+    expect(component.itemDetailsForm.controls.description.setValue('description (2)'));
+    expect(component.itemDetailsForm.controls.itemType.setValue('wall'));
+    expect(component.itemDetailsForm.controls.itemType.disabled);
+    expect(updateParentIdSpy).toHaveBeenCalledOnceWith(quantityTakeoffItem.id);
+    expect(itemTypeUpdatedSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
+    expect(emitterSpy).toHaveBeenCalledOnceWith(QuantityTakeoffItemType.wall);
+  });
+
 });

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ImportItemsComponent } from './import-items.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { MockModule, MockService } from 'ng-mocks';
 import {
@@ -109,9 +109,9 @@ describe('ImportItemsComponent', () => {
       expect(fileUploader.visible).toBeFalsy();
     });
 
-    it('should emit upload file event when choose file from file uploader', () => {
+    it('should emit start file import event when choose file from file uploader', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'uploadFile');
+      jest.spyOn(importItemsFacade, 'startImport');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
@@ -121,24 +121,24 @@ describe('ImportItemsComponent', () => {
       });
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
-      expect(importItemsFacade.uploadFile).toHaveBeenCalledWith(file);
+      expect(importItemsFacade.startImport).toHaveBeenCalledWith(file);
     });
 
-    it('should not emit upload event when file uploader value changed without choosing file', () => {
+    it('should not emit start import event when file uploader value changed without choosing file', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'uploadFile');
+      jest.spyOn(importItemsFacade, 'startImport');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
 
       fileUploader.onValueChanged.emit({ value: [] } as any);
 
-      expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(importItemsFacade.startImport).not.toHaveBeenCalled();
     });
 
-    it('should not emit uploadFile event when file uploader value has not a valid format', () => {
+    it('should not emit start import event when file uploader value has not a valid format', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      jest.spyOn(importItemsFacade, 'uploadFile');
+      jest.spyOn(importItemsFacade, 'startImport');
       const fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
@@ -146,7 +146,7 @@ describe('ImportItemsComponent', () => {
       const file = new File([''], 'test.txt');
       fileUploader.onValueChanged.emit({ value: [file] } as any);
 
-      expect(importItemsFacade.uploadFile).not.toHaveBeenCalled();
+      expect(importItemsFacade.startImport).not.toHaveBeenCalled();
     });
   });
 
@@ -184,7 +184,13 @@ describe('ImportItemsComponent', () => {
   describe('Uploading File Area', () => {
     it('should show progress bar when file is uploading', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 0 });
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       initComponent();
 
@@ -195,7 +201,13 @@ describe('ImportItemsComponent', () => {
 
     it('should show selected file name', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 0 });
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       initComponent();
 
@@ -205,7 +217,13 @@ describe('ImportItemsComponent', () => {
     });
 
     it('should emit event when cancel the selected file upload', () => {
-      const selectedFile = { id: '1', file: new File([''], 'test.json'), progressValue: 0 };
+      const selectedFile = {
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of(selectedFile);
       jest.spyOn(importItemsFacade, 'fileUploadCancelled');
@@ -223,7 +241,13 @@ describe('ImportItemsComponent', () => {
       let progressBarComponent: DxProgressBarComponent;
       beforeEach(() => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({ id: '1', file: new File([''], 'test.json'), progressValue: 50 });
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 50,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+        });
 
         initComponent();
 
@@ -251,6 +275,57 @@ describe('ImportItemsComponent', () => {
       it('should set show status to false', () => {
         expect(progressBarComponent.showStatus).toBeFalsy();
       });
+    });
+  });
+
+  describe('Progress Time Remaining', () => {
+    it('should show estimated time remaining when file is uploading', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 50,
+        estimatedTimeRemaining: 1,
+        uploadStartTime: new Date().getTime(),
+      });
+
+      initComponent();
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        4,
+        'itemLibrary.importItems.percentComplete',
+        {
+          percent: 50,
+        },
+        'en'
+      );
+    });
+
+    it('should show estimated time remaining as 0 when file upload is completed', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+      importItemsFacade.selectedFile$ = of({
+        id: '1',
+        file: new File([''], 'test.json'),
+        progressValue: 100,
+        estimatedTimeRemaining: 200,
+        uploadStartTime: new Date().getTime(),
+      });
+
+      initComponent();
+
+      expect(translocoService.translate).toHaveBeenNthCalledWith(
+        5,
+        'itemLibrary.importItems.estimatedTimeRemaining',
+        {
+          estimatedTime: 200,
+        },
+        'en'
+      );
     });
   });
 
