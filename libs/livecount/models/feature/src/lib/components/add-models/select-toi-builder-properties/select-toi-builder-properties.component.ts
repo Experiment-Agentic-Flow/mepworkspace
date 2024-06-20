@@ -14,7 +14,8 @@ export class SelectToiBuilderPropertiesComponent {
   @Input() selectedProperties: string[];
   description: string;
   warningMessage: string;
-  properties: string[];
+  properties: { id: string; value: string}[];
+  selectedToiBuilderProperties: string[] = [];
 
   constructor(private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.description`);
@@ -22,16 +23,19 @@ export class SelectToiBuilderPropertiesComponent {
   }
   ngOnInit() {
     this.properties = this.selectedProperties.map((property) => {
-      return property.split(',')[0];
+      return { id: property, value: property.split(',')[0]};
     });
-    
   }
   cancel() {
     this.close.emit();
   }
 
   continueToAddModel() {
-    this.continue.emit();
+    this.continue.emit(this.selectedToiBuilderProperties);
   }
-  
+
+  onTagRemoval(tagId: string) {
+    this.selectedToiBuilderProperties = this.selectedToiBuilderProperties.filter((item) => item !== tagId);
+  }
+
 }

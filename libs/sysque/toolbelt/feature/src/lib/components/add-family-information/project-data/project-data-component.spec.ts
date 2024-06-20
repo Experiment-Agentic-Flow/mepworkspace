@@ -51,7 +51,7 @@ describe('ProjectDataComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -86,7 +86,9 @@ describe('ProjectDataComponent', () => {
     pdfLocation: '',
     isUpgradeFieldFabBend: '',
     takeUp: '',
-    extraField: ''
+    extraField: '',
+    familyCategoryName: '',
+     leadOutLength: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -197,7 +199,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -232,7 +234,9 @@ describe('ProjectDataComponent', () => {
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      familyCategoryName: '',
+       leadOutLength: ''
     };
 
     component.editFamilyItem.parameters = paramList;
@@ -310,7 +314,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -1601,7 +1605,7 @@ describe('ProjectDataComponent', () => {
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
     jest.spyOn(mockFacade, 'readParametersFromDocument').mockReturnValue(of(revitParamList));
     component.editFamilyItem.itemType = 'ElectricalTypeItems';
-    component.editFamilyItem.shape = 'Conduits';
+    component.editFamilyItem.shape = 'Conduit';
     component.editFamilyItem.parameters = paramList;
     // Act
     component.fetchRevitParameters();

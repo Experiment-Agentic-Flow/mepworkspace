@@ -17,7 +17,7 @@
           [sourceListToCompare]="data.existingOverlays$"
           [ignoreInitialItemName]="true"
         />
-        <div *ngIf="overlayName?.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
+        <div *ngIf="overlayName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
           {{ t('saveOverlayUniqueName') }}
       </div>
       </div>
@@ -36,7 +36,7 @@
         type="submit"
         class="btn btn-primary modalButton"
         (click)="data.primaryCallback(data)"
-        [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName?.errors"
+        [disabled]="!data.submitButtonIsEnabled(data.input) || overlayName.errors"
       >
         {{ t('saveButton') }}
       </button>

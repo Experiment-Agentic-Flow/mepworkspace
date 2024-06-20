@@ -1,0 +1,11 @@
+﻿{
+  "manageTypicals": {
+    "createNewTypicals": "Créer un typique",
+    "create": "Créer",
+    "cancel": "Annuler",
+    "closeButtonTooltip": "Fermer"
+  },
+  "workBreakdown": {
+    "workBreakdownQuantity": "Subdivision et quantité"
+  }
+}
