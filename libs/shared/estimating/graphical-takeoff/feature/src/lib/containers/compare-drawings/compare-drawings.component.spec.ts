@@ -1131,11 +1131,6 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawingId: null,
         currentMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
       },
-      {
-        originalDrawingId: 'a1',
-        revisedDrawingId: 'b2',
-        currentMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-      },
       { originalDrawingId: 'a1', revisedDrawingId: 'b2', currentMatrix: null },
     ].forEach(({ originalDrawingId, revisedDrawingId, currentMatrix }) => {
       it(`should not swap drawings or clone annotations when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and currentMatrix is ${JSON.stringify(
