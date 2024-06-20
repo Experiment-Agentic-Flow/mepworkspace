@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Inject, Injector, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -6,11 +6,24 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { JobsGridConfig } from './configuration/jobs-grid-config';
+import { GridConfig } from './configuration/grid-config';
+import { ActivatedRoute } from '@angular/router';
+import { AllJobsGridConfig } from './configuration/all-jobs-grid-config';
+import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
+import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token';
 
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
-  styleUrls: ['./jobs.component.scss'],
+  styleUrls: ['./jobs.component.scss'],  
+  //providers: [GRID_CONFIG_TOKEN]
+  providers: [
+    {
+      provide: GRID_CONFIG_TOKEN,
+      useFactory: gridConfigFactory,
+      deps: [ActivatedRoute]
+    },
+  ],
 })
 export class JobsComponent {
   projectId: string;
@@ -22,8 +35,8 @@ export class JobsComponent {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
 
-  constructor(private jobsGridConfig: JobsGridConfig, private stateService: StateService) {
-    this.gridOptions = this.jobsGridConfig.options;
+  constructor(@Inject(GRID_CONFIG_TOKEN) private gridConfig: GridConfig, private stateService: StateService) {
+    this.gridOptions = this.gridConfig.options;
 
     this.stateService.allEstimates$
       .pipe(

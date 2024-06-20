@@ -24,10 +24,14 @@ export class MenuHomeConfig {
 
         const menuTopItems: Menu[] = [];
 
+        if (isStandaloneBrowserApp) {//TODO: add FF check
+          menuTopItems.push(this.menuDefinition.allJobs());          
+        }
+
         if (isStandaloneBrowserApp && isProjectsFeatureEnabled) {
           menuTopItems.push(this.menuDefinition.projects());
           menuTopItems.push(this.menuDefinition.separator());
-        }
+        }        
 
         const menuBottomItems: Menu[] = [];
         menuBottomItems.push(this.menuDefinition.settings());

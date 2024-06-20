@@ -26,6 +26,8 @@ export class MenuProjectsConfig {
         const menuTopItems: Menu[] = [];
 
         if (isStandaloneBrowserApp) {
+          menuTopItems.push(this.menuDefinition.allJobs()); //TODO: check FF
+
           if (isProjectsFeatureEnabled) {
             menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
