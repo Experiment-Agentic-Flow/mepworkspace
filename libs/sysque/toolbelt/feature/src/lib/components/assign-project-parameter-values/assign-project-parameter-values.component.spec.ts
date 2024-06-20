@@ -103,7 +103,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -138,7 +138,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     isUpgradeFieldFabBend: '',
     takeUp: '',
     extraField: '',
-    familyCategoryName: ''
+    familyCategoryName: '',
+      leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),

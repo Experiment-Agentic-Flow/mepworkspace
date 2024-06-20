@@ -59,7 +59,7 @@ describe('ManageModeComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',

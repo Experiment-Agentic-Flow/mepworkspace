@@ -533,7 +533,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       isEditViewSettings: false,
       isHanger: 'testIsHanger',
       isSysQueConnectOn: false,
-      offSetType: 'testOffsetType',
+      offsetType: 'testoffsetType',
       bendType: 'testBendType',
       defaultFor: 'testDefaultFor',
       position: 'testPosition',

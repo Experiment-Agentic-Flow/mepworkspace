@@ -387,12 +387,8 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach((element) => {
-      selectedSizeRangeData.find(x => x.id === element.id) ? (element.isChecked = 1) : (element.isChecked = 0);
-    });
-    const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(
-      this.dataGrid.sizeRangeItems
-    );
+    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
     this.item.leadLength = fieldFabSizeRange?.leadLength;
@@ -495,26 +491,20 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.partType = data.PartType;
     if (this.isAddDefaultItem()) {
       item.fittingType = data.FittingType;
+      item.isEquipment = data.IsEquipment;
     }
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
-    item.length = !data.Length ? item.length : data.Length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-    if (data.Material != null && data.Material != undefined) {
-      item.material = data.Material;
-    }
+    item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
-    if (this.isAddDefaultItem()) {
-      item.isEquipment = data.IsEquipment;
-    }
   }
 
   // #region Line Graphics

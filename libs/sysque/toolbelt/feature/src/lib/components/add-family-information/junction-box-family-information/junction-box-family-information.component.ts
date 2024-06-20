@@ -260,9 +260,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
     item.partType = data.PartType;
     item.fittingType = data.FittingType;
     item.isClearence = data.IsClearance;
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.isEquipment = data.IsEquipment;
     item.connectorCount = data.ConnectorCount;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;

@@ -55,7 +55,7 @@ describe('CableTrayFamilyInformation', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -513,7 +513,7 @@ describe('CableTrayFamilyInformation', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -547,6 +547,7 @@ describe('CableTrayFamilyInformation', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
+      leadOutLength: ''
     };
 
     // Act
