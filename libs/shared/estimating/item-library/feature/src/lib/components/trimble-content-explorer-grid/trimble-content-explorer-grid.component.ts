@@ -1,7 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { ISearchResultsPanelComponent, PageChangeParams, ResultsComponentConfig, SharedContentUnifiedSearchUiModule } from '@hcworkspace/shared/content/unified-search/ui';
-import { MEPGridComponent, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  ISearchResultsPanelComponent,
+  PageChangeParams,
+  ResultsComponentConfig,
+  SharedContentUnifiedSearchUiModule,
+} from '@hcworkspace/shared/content/unified-search/ui';
+import {
+  MEPColumnOptions,
+  MEPGridComponent,
+  MEPGridOptions,
+  SharedUserInterfaceMepGridModule,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -9,6 +19,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, take } from 'rxjs';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -19,10 +30,11 @@ import { BehaviorSubject, filter, take } from 'rxjs';
     SharedUserInterfaceMepGridModule,
     DxDataGridModule,
     TranslocoModule,
-    TranslocoLocaleModule
+    TranslocoLocaleModule,
   ],
   templateUrl: './trimble-content-explorer-grid.component.html',
   styleUrl: './trimble-content-explorer-grid.component.scss',
+  providers: [TrimbleContentExplorerGridColumnDefinition],
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
@@ -42,15 +54,22 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
+  private readonly UNIT_PRICE_COLUMN = 'unitPrice';
+  private readonly LABOR_HOURS_COLUMN = 'laborHours';
+  private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(
+    private translocoService: TranslocoService,
+    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition
+  ) {}
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+    this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -159,6 +178,48 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
+    }
+  }
+
+  private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
+
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.UNIT_PRICE_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.discountMultiplier.dataField
+      )
+    );
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.trimbleContentExplorerGridColumnDefinition.discountMultiplier.dataField,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.netPrice.dataField
+      )
+    );
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.LABOR_HOURS_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.customLabor.dataField
+      )
+    );
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.PRICE_QUANTITY_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.laborUnit.dataField
+      )
+    );
+
+    return columns;
+  }
+
+  private insertColumnAfterGivenIndex(columns: MEPColumnOptions[], dataField: string, column: MEPColumnOptions) {
+    const index = columns.findIndex((column) => column.dataField === dataField);
+    if (index !== -1 && column) {
+      columns.splice(index + 1, 0, column);
     }
   }
 }
