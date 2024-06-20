@@ -24,3 +24,7 @@
 ::ng-deep .dx-list-item.dx-state.hover {
     width: -webkit-fill-available;
 }
+
+::ng-deep .dx-placeholder::before {
+  padding: 4px 9px 8px;
+}

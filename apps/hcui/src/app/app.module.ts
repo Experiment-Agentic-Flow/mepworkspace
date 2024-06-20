@@ -11,8 +11,6 @@ import {
   CloseoutStateService as CloseoutStateServiceInterface,
   HcuiCloseoutFeatureModule,
 } from '@hcworkspace/hcui/closeout/feature';
-import { HcuiContentProviderBuildingDataDataAccessModule } from '@hcworkspace/hcui/content-provider/building-data/data-access';
-import { HcuiContentProviderBuildingDataFeatureModule } from '@hcworkspace/hcui/content-provider/building-data/feature';
 import {
   StateService as ContentProvidersMyContentDataAccessStateServiceInterface,
   HcuiContentProviderItemLibraryDataAccessModule,
@@ -77,6 +75,7 @@ import {
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
 import {
+  HttpInterceptService,
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -247,7 +246,6 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { itemManagerFeatureConfig } from './module-configs/item-manager-feature.config';
@@ -329,10 +327,10 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { WbsStateApiService } from './module-services/wbs-state.service';
-import { HttpinterceptService } from './services/httpintercept.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -399,7 +397,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     provideTranslocoLocale(),
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: HttpinterceptService,
+      useClass: HttpInterceptService,
       multi: true,
     },
     {
@@ -501,7 +499,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
   ],
   imports: [
     AppEndpointModule,
@@ -521,8 +519,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiItemManagerFeatureModule.forRoot(itemManagerFeatureConfig),
     SharedContentProviderTopazDiscoveryDataAccessModule,
     HcuiContentProviderItemLibraryDataAccessModule.forRoot(myContentDataAccessConfig),
-    HcuiContentProviderBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
-    HcuiContentProviderBuildingDataFeatureModule,
     HcuiContentProviderItemLibraryFeatureModule,
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
@@ -618,9 +614,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
     ReportsComponent,
+    ManageTypicalsComponent,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

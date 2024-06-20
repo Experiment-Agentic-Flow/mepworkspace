@@ -27,11 +27,8 @@ export const recalculateAssemblyType = (items: AssemblyItem[]): AssemblyType => 
 };
 
 export const recalculateAssemblyTypeCalculationBase = (items: AssemblyItem[]): AssemblyType => {
-  let countEnabled = false;
-  let lengthEnabled = false;
-
-  countEnabled = items.some((item) => item.calculationBase === CalculationBaseType.Count);
-  lengthEnabled = items.some((item) => item.calculationBase === CalculationBaseType.Length);
+  const countEnabled = items.some((item) => item.calculationBase === CalculationBaseType.Count);
+  const lengthEnabled = items.some((item) => item.calculationBase === CalculationBaseType.Length);
 
   if (countEnabled && lengthEnabled) {
     return AssemblyType.LengthAndCount;

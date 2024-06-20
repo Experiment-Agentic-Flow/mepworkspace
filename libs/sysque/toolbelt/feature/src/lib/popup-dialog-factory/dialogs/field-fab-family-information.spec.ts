@@ -29,11 +29,11 @@ describe('AddFamilyInformationForImageDialog', () => {
     });
 
     it('should set width to 1210', () => {
-      expect(config.width).toBe(1210);
+      expect(config.width).toBe(1280);
     });
 
     it('should set height to 915', () => {
-      expect(config.height).toBe(915);
+      expect(config.height).toBe(815);
     });
 
     it('should set componentTitle to an empty string', () => {

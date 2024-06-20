@@ -14,8 +14,22 @@
     "cancel": "Abbrechen",
     "save": "Speichern"
   },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Navigieren Sie zu der Zeichnung und dem Bereich, in dem Sie den zweiten Knoten platzieren möchten. Wenn Sie fertig sind, drücken Sie die Schaltfläche Weiter und platzieren Sie den zweiten Knoten.",
+      "nextButton": "Weiter",
+      "cancelButton": "Abbrechen"
+    },
+    "firstStepInstructions": {
+      "content": "Platzieren Sie den ersten Knoten auf der Zeichnung.",
+      "cancelButton": "Abbrechen"
+    }    
+  },
   "projectsWithoutConnect": {
     "title": "[Add Image]",
     "addImageWithoutConnectMessage": "[In order to add images to the drawing you need to associate this job with a Trimble Connect project.]"
+  },
+  "saveOverlayModal": {
+    "title": "Gespeicherte Überlagerungen"
   }
 }

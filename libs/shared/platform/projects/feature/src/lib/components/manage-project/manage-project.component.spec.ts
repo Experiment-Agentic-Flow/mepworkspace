@@ -42,6 +42,8 @@ describe('ManageProjectComponent', () => {
       selectedProject$: of(<any>{ id: 'test' }),
       isCreatedAddressSuccess$: EMPTY,
       isCreatedAddressFailure$: EMPTY,
+      isCreateProjectSuccess$: EMPTY,
+      isCreateProjectFailure$: EMPTY,
       selectedProjectId$: EMPTY,
     });
     spyOnAllFunctions(projectsFacade);
@@ -262,8 +264,8 @@ describe('ManageProjectComponent', () => {
         it('should load the address information when the isProjectAddressVisible flag is true', () => {
           projectsFacade.selectedProject$ = of(<any>{ id: 'test' });
           const address = {
-            address: 'address',
-            addressLine2: 'address2',
+            address1: 'address',
+            address2: 'address2',
             city: 'city',
             country: 'country',
           } as AddressResponse;
@@ -456,6 +458,7 @@ describe('ManageProjectComponent', () => {
   describe('onUpdateEvent', () => {
     it('should update the address with the information from addressForm', () => {
       createComponent();
+      component.selectedProject.id = 'id'
       component.addressUuid = 'address-id';
       component.isProjectAddressVisible = true;
       component.civicAddressComponent = {
@@ -466,7 +469,7 @@ describe('ManageProjectComponent', () => {
             address2: 'address2',
             city: 'city',
             country: 'country',
-            stateProvince: 'state',
+            stateProvince: 'stateProvince',
             postalCode: 'postalCode',
           },
         },
@@ -475,14 +478,14 @@ describe('ManageProjectComponent', () => {
       component.onUpdateEvent();
 
       const expected = {
-        address: 'address1',
-        addressLine2: 'address2',
+        address1: 'address1',
+        address2: 'address2',
         city: 'city',
         country: 'country',
-        state: 'state',
+        stateProvince: 'stateProvince',
         postalCode: 'postalCode',
       } as AddressRequest;
-      expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', expected);
+      expect(projectsFacade.updateAddress).toHaveBeenCalledWith('address-id', expected, 'id');
     });
 
     it('should change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
@@ -500,7 +503,7 @@ describe('ManageProjectComponent', () => {
       projectForm = <any>{ valid: false };
       createComponent();
       component.isProjectAddressVisible = true;
-      component.civicAddressComponent = { civicAddressForm: <any>{ valid: true } } as any;
+      component.civicAddressComponent = { civicAddressForm: <any>{ valid: true} } as any;
 
       component.onUpdateEvent();
 
@@ -540,6 +543,19 @@ describe('ManageProjectComponent', () => {
       component.emailInput = <any>{
         reset() {},
       };
+      component.civicAddressComponent = {
+        civicAddressForm: <any>{
+          valid: true,
+          value: {
+            address1: '',
+            address2: '',
+            city: '',
+            country: '',
+            stateProvince: '',
+            postalCode: '',
+          },
+        },
+      } as any;
 
       const getProjectSpy = spyOn(manageProjectService, 'getProjectFromForm').and.returnValue(mockProject);
       const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
@@ -801,6 +817,19 @@ describe('ManageProjectComponent', () => {
         spyOn(component, 'closePopUp');
 
         component.onCreateEvent();
+        component.civicAddressComponent = {
+          civicAddressForm: <any>{
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as any;
 
         expect(component.isFormSubmitted).toEqual(true);
       });
@@ -814,6 +843,7 @@ describe('ManageProjectComponent', () => {
 
         component.onCreateEvent();
 
+
         expect(component.isFormSubmitted).toEqual(false);
         expect(component.showSpinner).toEqual(false);
         expect(component.closePopUp).toHaveBeenCalledWith({ createdProjectId: 'selected-project-id' });
@@ -821,22 +851,24 @@ describe('ManageProjectComponent', () => {
     });
 
     describe('with address', () => {
-      it('should change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
+      it('should not change tab to civicAddressForm when it is invalid and projectForm is valid', () => {
         createComponent();
         component.isProjectAddressVisible = true;
         component.civicAddressComponent = { civicAddressForm: <any>{ valid: false } } as any;
+        component.isAddressFormRequired = true;
 
         component.onCreateEvent();
 
-        expect(component.selectedTab).toEqual(1);
-        expect(component.showSpinner).toEqual(false);
+        expect(component.selectedTab).toEqual(undefined);
+        expect(component.showSpinner).toEqual(true);
       });
 
       it('should change tab to projectForm when it is invalid and civicAddressForm is valid', () => {
         projectForm = <any>{ valid: false };
         createComponent();
         component.isProjectAddressVisible = true;
-        component.civicAddressComponent = { civicAddressForm: <any>{ valid: true } } as any;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = { civicAddressForm: <any>{ valid: true} } as any;
 
         component.onCreateEvent();
 
@@ -852,6 +884,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = 'address-id';
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -860,25 +893,112 @@ describe('ManageProjectComponent', () => {
               address2: 'address2',
               city: 'city',
               country: 'country',
-              stateProvince: 'state',
+              stateProvince: 'stateProvince',
               postalCode: 'postalCode',
             },
           },
         } as any;
-        projectsFacade.isCreatedAddressSuccess$ = of({ uuid: 'address-uuid' } as any);
+        projectsFacade.isCreatedAddressSuccess$ = of({ addressId: 'address-id' } as any);
         fixture.detectChanges();
 
         component.onCreateEvent();
 
-        expect(component.addressUuid).toEqual('address-uuid');
+        expect(component.addressUuid).toEqual('address-id');
         expect(projectsFacade.createAddress).toHaveBeenCalledWith({
-          address: 'address1',
-          addressLine2: 'address2',
+          address1: 'address1',
+          address2: 'address2',
           city: 'city',
           country: 'country',
-          state: 'state',
+          stateProvince: 'stateProvince',
           postalCode: 'postalCode',
         } as AddressRequest);
+      });
+
+      it('should update address when create project success', () => {
+        let isCreateProjectSuccess: Subject<any>;
+        projectForm = <any>{ valid: true, value: { name: 'Project name' } };
+        createComponent();
+
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: <any>{
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as any;
+
+        const expectedAddress = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        isCreateProjectSuccess  = new Subject();
+
+        projectsFacade.isCreateProjectSuccess$ = isCreateProjectSuccess.asObservable();
+        spyOn(projectsFacade.isCreateProjectSuccess$, 'pipe').and.returnValue(of({ payload: {id: '123456'} }));
+
+        isCreateProjectSuccess.next(true);
+
+        fixture.detectChanges();
+
+        component.onCreateEvent();
+
+        expect(projectsFacade.updateAddress).toHaveBeenCalledWith(undefined, expectedAddress, '123456');
+      });
+
+      it('should not update address when create project failed', () => {
+        projectForm = <any>{ valid: true };
+        createComponent();
+
+        component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
+        component.civicAddressComponent = {
+          civicAddressForm: <any>{
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as any;
+
+        const expected = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        const isCreateProjectFailure = new Subject<any>();
+
+        projectsFacade.isCreateProjectFailure$ = isCreateProjectFailure.asObservable();
+        spyOn(projectsFacade.isCreateProjectFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
+        const closePopupSpy = spyOn(component, 'closePopUp')
+
+        isCreateProjectFailure.next(true);
+
+        component.onCreateEvent();
+
+        expect(component.showSpinner).toEqual(false);
+        expect(closePopupSpy).toHaveBeenCalled();
       });
 
       it('should not create project and address when createAddress operation failed', () => {
@@ -886,6 +1006,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = 'address-id';
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -894,18 +1015,18 @@ describe('ManageProjectComponent', () => {
               address2: 'address2',
               city: 'city',
               country: 'country',
-              stateProvince: 'state',
+              stateProvince: 'stateProvince',
               postalCode: 'postalCode',
             },
           },
         } as any;
 
         const expected = {
-          address: 'address1',
-          addressLine2: 'address2',
+          address1: 'address1',
+          address2: 'address2',
           city: 'city',
           country: 'country',
-          state: 'state',
+          stateProvince: 'stateProvince',
           postalCode: 'postalCode',
         } as AddressRequest;
 
@@ -913,7 +1034,6 @@ describe('ManageProjectComponent', () => {
 
         projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
         spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').and.returnValue(of({ errorMessage: 'error' }));
-        const closePopUpSpy = spyOn(component, 'closePopUp');
 
         isCreatedAddressFailure.next(true);
 
@@ -921,7 +1041,6 @@ describe('ManageProjectComponent', () => {
 
         expect(component.addressUuid).toEqual('address-id');
         expect(projectsFacade.createAddress).toHaveBeenCalledWith(expected);
-        expect(closePopUpSpy).toHaveBeenCalled();
       });
 
       it('should create an address when the projects does not have one', () => {
@@ -931,6 +1050,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = undefined;
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -939,25 +1059,25 @@ describe('ManageProjectComponent', () => {
               address2: 'address2',
               city: 'city',
               country: 'country',
-              stateProvince: 'state',
+              stateProvince: 'stateProvince',
               postalCode: 'postalCode',
             },
           },
         } as any;
 
         const expected = {
-          address: 'address1',
-          addressLine2: 'address2',
+          address1: 'address1',
+          address2: 'address2',
           city: 'city',
           country: 'country',
-          state: 'state',
+          stateProvince: 'stateProvince',
           postalCode: 'postalCode',
         } as AddressRequest;
 
         isCreatedAddressSuccess = new Subject();
 
         projectsFacade.isCreatedAddressSuccess$ = isCreatedAddressSuccess.asObservable();
-        spyOn(projectsFacade.isCreatedAddressSuccess$, 'pipe').and.returnValue(of({ uuid: 'address-uuid' }));
+        spyOn(projectsFacade.isCreatedAddressSuccess$, 'pipe').and.returnValue(of({ addressId: 'address-uuid' }));
 
         isCreatedAddressSuccess.next(true);
         fixture.detectChanges();
@@ -975,6 +1095,7 @@ describe('ManageProjectComponent', () => {
         createComponent();
         component.addressUuid = undefined;
         component.isProjectAddressVisible = true;
+        component.isAddressFormRequired = true;
         component.civicAddressComponent = {
           civicAddressForm: <any>{
             valid: true,
@@ -983,18 +1104,18 @@ describe('ManageProjectComponent', () => {
               address2: 'address2',
               city: 'city',
               country: 'country',
-              stateProvince: 'state',
+              stateProvince: 'stateProvince',
               postalCode: 'postalCode',
             },
           },
         } as any;
 
         const expected = {
-          address: 'address1',
-          addressLine2: 'address2',
+          address1: 'address1',
+          address2: 'address2',
           city: 'city',
           country: 'country',
-          state: 'state',
+          stateProvince: 'stateProvince',
           postalCode: 'postalCode',
         } as AddressRequest;
 
@@ -1013,6 +1134,25 @@ describe('ManageProjectComponent', () => {
         expect(closePopUpSpy).toHaveBeenCalled();
       });
     });
+  });
+
+  describe('onAddressChange', () => {
+    it('should set isAddressFormRequired to true, if any address field was changed',() => {
+      createComponent();
+      const changedAddress = {
+        updatedCivicAddress: {
+          country: "",
+          address1: "test",
+          address2: "",
+          city: "",
+          stateProvince: null,
+          postalCode: ""
+        }
+      }
+
+      component.onAddressChange(changedAddress)
+      expect(component.isAddressFormRequired).toBeTruthy()
+    })
   });
 
   describe('onTabChange()', () => {
@@ -1048,10 +1188,10 @@ describe('ManageProjectComponent', () => {
 
       const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
 
-      expect(civicAddressFormValue.address).toEqual('address1');
-      expect(civicAddressFormValue.addressLine2).toEqual('address2');
+      expect(civicAddressFormValue.address1).toEqual('address1');
+      expect(civicAddressFormValue.address2).toEqual('address2');
       expect(civicAddressFormValue.city).toEqual('city');
-      expect(civicAddressFormValue.state).toEqual('state');
+      expect(civicAddressFormValue.stateProvince).toEqual('state');
       expect(civicAddressFormValue.country).toEqual('country');
       expect(civicAddressFormValue.postalCode).toEqual('postalCode');
     });
@@ -1076,10 +1216,10 @@ describe('ManageProjectComponent', () => {
 
         const civicAddressFormValue = component['getAddressFromForm'](component.civicAddressComponent.civicAddressForm);
 
-        expect(civicAddressFormValue.address).toEqual('');
-        expect(civicAddressFormValue.addressLine2).toEqual('');
+        expect(civicAddressFormValue.address1).toEqual('');
+        expect(civicAddressFormValue.address2).toEqual('');
         expect(civicAddressFormValue.city).toEqual('');
-        expect(civicAddressFormValue.state).toEqual('');
+        expect(civicAddressFormValue.stateProvince).toEqual('');
         expect(civicAddressFormValue.country).toEqual('');
         expect(civicAddressFormValue.postalCode).toEqual('');
       });

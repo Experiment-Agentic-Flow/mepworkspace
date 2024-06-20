@@ -7,6 +7,12 @@
   background-color: $col_white;
 }
 
+:host ::ng-deep .mep-toolbar .dx-toolbar-items-container {
+  #importItemsContainer {
+    width: fit-content;
+  }
+}
+
 :host ::ng-deep #contentListTree {
   font-size: $font-size-14;
 

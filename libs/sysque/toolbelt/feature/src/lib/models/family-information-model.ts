@@ -74,6 +74,7 @@ export interface AddFamilyInformationData
     IsEquipment: boolean;
     JBoxType: string;
     Manufacturer: string;
+    FamilyCategoryName : string;
 }
 
 export interface ServiceType {
@@ -89,8 +90,7 @@ export enum AddFamilyInformationReturnCodes {
     NameAlreadyExistsInSystem = 4,
     NameAlreadyExistsInRevit = 5,
     FamilyAlreadyAddedInSystem = 6,
-    UpdateFamilies = 7
-
+    PdfDoesNotExist = 7
 }
 
 //Conectors data structure

@@ -19,6 +19,7 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { Router } from '@angular/router';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -141,6 +142,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       priceUnit: {},
       workBreakdownExtendedColumns: [],
     };
+    const router: Router = {
+      navigate: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -168,6 +172,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -298,7 +303,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-      
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
@@ -1551,6 +1556,50 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.showTypicals.emit).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+    });
+
+    it('should call openTypicalsMenu() on the audit trail typicals button click', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const typicalsSpy = spyOn(component, 'openTypicalsMenu');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(typicalsSpy).toHaveBeenCalled();
+    });
+
+    it('should call router.navigate when "openTypicalsMenu()" is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
+
+       const router = TestBed.inject(Router);
+       const routerSpy = spyOn(router, 'navigate');
+
+      component.openTypicalsMenu();
+
+      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
     });
   });
 

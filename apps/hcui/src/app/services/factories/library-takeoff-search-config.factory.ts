@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { BuildingDataSearchConfigFactory } from '@hcworkspace/hcui/content-provider/building-data/feature';
-import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
@@ -21,8 +19,6 @@ export class LibraryTakeoffSearchConfigFactory {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private buildingDataSearchConfigFactory: BuildingDataSearchConfigFactory,
-    private itemLibrarySearchConfigFactoryOld: ItemLibrarySearchConfigFactoryOld,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {}
@@ -34,65 +30,42 @@ export class LibraryTakeoffSearchConfigFactory {
         map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
       this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureDevTopazDiscoveryNAMech$,
-      this.licenseFacade.featureItemLibraryNew$,
     ]).pipe(
-      switchMap(
-        ([
-          { industry, laborUnits },
-          isUKLicense,
-          isTopazDiscoveryNAMechEnabled,
-          isItemLibraryNewEnabled,
-        ]) => {
-          const configs: Observable<ContentSearchProviderConfig>[] = [];
-          if (isUKLicense) {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalUK,
-                  LaborUnits.TrimbleLabor
-                )
-              );
-            }
-            if (industry === DiscriminatorIndustry.Mechanical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.MechanicalUK,
-                  LaborUnits.TrimbleLabor
-                )
-              );
-            }
-          } else {
-            if (industry === DiscriminatorIndustry.Electrical) {
-              configs.push(
-                this.topazComponentSearchConfigFactory.getSearchConfig(
-                  TopazComponentProvider.ElectricalNA,
-                  laborUnits
-                )
-              );
-            } else {
-              if (isTopazDiscoveryNAMechEnabled) {
-                configs.push(
-                  this.topazComponentSearchConfigFactory.getSearchConfig(
-                    TopazComponentProvider.MechanicalNA,
-                    laborUnits
-                  )
-                );
-              } else {
-                configs.push(this.buildingDataSearchConfigFactory.getSearchConfig());
-              }
-            }
+      switchMap(([{ industry, laborUnits }, isUKLicense]) => {
+        const configs: Observable<ContentSearchProviderConfig>[] = [];
+        if (isUKLicense) {
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(
+                TopazComponentProvider.ElectricalUK,
+                LaborUnits.TrimbleLabor
+              )
+            );
           }
-
-          if (isItemLibraryNewEnabled) {
-            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
-          } else {
-            configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
+          if (industry === DiscriminatorIndustry.Mechanical) {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(
+                TopazComponentProvider.MechanicalUK,
+                LaborUnits.TrimbleLabor
+              )
+            );
           }
-
-          return forkJoin(configs);
+        } else {
+          if (industry === DiscriminatorIndustry.Electrical) {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA, laborUnits)
+            );
+          } else {
+            configs.push(
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA, laborUnits)
+            );
+          }
         }
-      )
+
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
+
+        return forkJoin(configs);
+      })
     );
 
     return this.searchProviderConfigs$;

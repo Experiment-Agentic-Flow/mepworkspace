@@ -3,24 +3,6 @@
 #selectPropertiesContainer {
   height: calc(100vh - 265px);
 
-  #selectPropertiesDescription {
-    font-size: $font-size-14;
-    margin: 18px 0px;
-  }
-
-  .properties-label {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: 0.0015em;
-    text-align: left;
-    color: #464b52;
-    display: block;
-    padding-left: 15px;
-    text-indent: -15px;
-  }
-
   .buttons-section {
     display: flex;
     justify-content: flex-end;
@@ -53,37 +35,22 @@
     }
   }
 
-  .file-item-checkbox {
-    accent-color: #217cbb;
-    width: 16px;
-    height: 16px;
-  }
-
-  .file-item-label {
-    font-size: $font-size-14;
-    display: flex;
-    align-items: center;
-    gap: $spacing-04;
-    border-bottom: 1px solid $col_neutral_gray_2;
-    padding: 14px;
-    margin: 0;
-  }
-
   #selectPropertiesDescription {
     padding-left: 20px;
-    font-family: 'Open Sans', sans-serif;
+    font-family: $sans-serif;
     font-size: $font-size-14;
     font-weight: 400;
     line-height: 21px;
     letter-spacing: 0.0015em;
     text-align: left;
+    margin: 18px 0px;
   }
 
   #properties-container {
     height: calc(100vh - 400px);
     padding-left: 20px;
 
-    label{
+    label {
       margin-bottom: 0px;
     }
   }
@@ -96,24 +63,44 @@
     width: 38%;
   }
 
-  .properties-checkbox {
-    width: 13px;
-    height: 13px;
-    padding: 0;
-    margin: 0;
-    vertical-align: bottom;
-    position: relative;
-    top: -2px;
-    *overflow: hidden;
-    margin-right: 4px;
+  ::ng-deep .dx-item.dx-list-item {
+    &.dx-state-hover {
+      background-color: transparent !important;
+    }
+    &.dx-state-focused {
+      background-color: transparent !important;
+    }
+    &.dx-state-active{
+      background-color: transparent !important;
+    }
   }
 
-  ::ng-deep .dx-item.dx-list-item.dx-state-focused {
-    background-color: transparent;
-  }
-
-  ::ng-deep .dx-list-item-content{
+  ::ng-deep .dx-list-item-content {
     padding: 7px 0px;
   }
 
+  .propertyTooltip {
+    position: relative;
+    display: inline-block;
+    text-align: center;
+    padding-left: 18px;
+    border-radius: 5px;
+    .tooltiptext {
+      font-weight: 700;
+      font-size: 10px;
+      background-color: #cbcdd6;
+      color: black;
+      border: 1px solid #ccc;
+      border-radius: 2px;
+      text-align: center;
+      padding: 0px 2px;
+      margin-left: 10px;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    &:hover .tooltiptext {
+      opacity: 1;
+    }
+  }
 }
