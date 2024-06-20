@@ -115,23 +115,24 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Split
     [When(@"the estimator splits two points from a five point linked manual counted point group")]
     public void WhenTheEstimatorSplitsTwoPointsFromAFivePointLinkedManualCountedPointGroup()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(150, 85),
+        new(200, 85),
+        new(250, 85)
       };
+
       int[] xyCoords1 = {
         xy65CanvasCoordinates.xCoord, xy65CanvasCoordinates.yCoord,
         xy115CanvasCoordinates.xCoord, xy115CanvasCoordinates.yCoord,
       };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords1);
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
       _waitHelper.PowerNap("large");
     }
   }
