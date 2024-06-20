@@ -1200,39 +1200,41 @@ describe('GraphicalTakeoffComponent', () => {
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: false,
-      };
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: false
+      } as DrawingCompareConfig
+
       spyOn(component, 'onToggleSpinner');
 
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.isInRealignMode).toBe(false);
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(false);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
 
-    it('should activate drawing compare mode and set isInRealignMode to true', () => {
+    it('should activate drawing compare mode and set realignMode to true', () => {
       const navigationFacade = TestBed.inject(NavigationFacade);
       spyOn(navigationFacade, 'setIsSidebarShown');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: true,
-      };
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: true
+      } as DrawingCompareConfig
+
       spyOn(component, 'onToggleSpinner');
 
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.isInRealignMode ).toBe(true);
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -1249,7 +1251,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.isInRealignMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);

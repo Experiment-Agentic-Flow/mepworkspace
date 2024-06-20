@@ -3739,11 +3739,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       const expected = {
         originalDrawing: component.activeDrawing,
         revisedDrawing: component.revisedDrawingForCompare,
+        realignMode: false,
       };
 
       component.compareDrawings();
 
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith({config: expected, realignMode: false});
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
     });
 
     [
@@ -3794,12 +3795,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       const expected = {
         originalDrawing: drawing1,
         revisedDrawing: drawing2,
+        realignMode: true,
       };
 
       component.allDrawings = [drawing1, drawing2, drawing3]
       component.realignDrawings(overlay);
 
-      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith({config: expected, realignMode: true});
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
     });
   });
 

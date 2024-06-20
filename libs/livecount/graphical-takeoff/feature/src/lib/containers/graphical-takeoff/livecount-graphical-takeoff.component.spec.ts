@@ -133,35 +133,35 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('onActivateDrawingCompareMode()', () => {
     it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: false,
-      };
-      spyOn(component, 'onToggleSpinner');
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: false
+      } as DrawingCompareConfig
 
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      spyOn(component, 'onToggleSpinner');
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.isInRealignMode).toBe(false);
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(false);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
 
-    it('should activate drawing compare mode and set isInRealignMode to true', () => {
-      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: true,
-      };
-      spyOn(component, 'onToggleSpinner');
+    it('should activate drawing compare mode and set realignMode to true', () => {
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: true
+      } as DrawingCompareConfig
 
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      spyOn(component, 'onToggleSpinner');
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.isInRealignMode ).toBe(true);
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -174,7 +174,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component.onDeactivateDrawingCompareMode(null);
 
       expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.isInRealignMode).toBe(false);
       expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);

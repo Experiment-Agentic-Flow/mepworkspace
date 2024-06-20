@@ -33,7 +33,6 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit {
   selectedEstimateLineItemId$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   isSpinnerVisible = false;
   isDrawingCompareMode = false;
-  isInRealignMode = false;
   drawingCompareConfig: DrawingCompareConfig;
   isPrimaryDrawingDisabled = false;
 
@@ -182,17 +181,15 @@ export class SplitPrimaryDrawingComponent implements AfterViewInit {
     });
   }
 
-  onActivateDrawingCompareMode(event: {config: DrawingCompareConfig, realignMode: boolean}): void {
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.isSpinnerVisible = true;
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = event.config;
-    this.isInRealignMode = event.realignMode;
+    this.drawingCompareConfig = config;
     this.primaryDrawingFacade.toggleTakeoff(true);
   }
 
   onDeactivateDrawingCompareMode(): void {
     this.isDrawingCompareMode = false;
-    this.isInRealignMode = false;
     this.drawingCompareConfig = undefined;
     this.isSpinnerVisible = false;
     this.primaryDrawingFacade.toggleTakeoff(false);

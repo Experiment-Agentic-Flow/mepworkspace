@@ -435,6 +435,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawing: {
           pngPath: 'revised',
         } as any,
+        realignMode: false,
       };
 
       component.ngOnInit();
@@ -443,13 +444,14 @@ describe('CompareDrawingsComponent', () => {
       expect(manualAlignSpy).not.toHaveBeenCalled();
     });
 
-    it('should set realign matrix and activate manual align mode if isInRealignMode is true', fakeAsync(() => {
+    it('should set realign matrix and activate manual align mode if realignMode is true', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const autoAlignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
       const manualAlignSpy = spyOn(component, 'onActivateManualAlignMode');
       const drawingCompareConfig = <any>{
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
+        realignMode: true,
       };
 
       const resultMatrix = {
@@ -462,7 +464,7 @@ describe('CompareDrawingsComponent', () => {
       };
 
       spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
-      component.isInRealignMode = true;
+      component.drawingCompareConfig = drawingCompareConfig;
       component.ngOnInit();
 
       fixture.whenStable().then(() => {

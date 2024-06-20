@@ -19,7 +19,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();
   drawingCompareConfig: DrawingCompareConfig;
   isDrawingCompareMode = false;
-  isInRealignMode = false;
   isSpinnerVisible: boolean;
 
   constructor(
@@ -69,17 +68,15 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
-  onActivateDrawingCompareMode(event: {config: DrawingCompareConfig, realignMode: boolean}): void {
+  onActivateDrawingCompareMode(config: DrawingCompareConfig): void {
     this.onToggleSpinner(true);
     this.isDrawingCompareMode = true;
-    this.drawingCompareConfig = event.config;
-    this.isInRealignMode = event.realignMode;
+    this.drawingCompareConfig = config;
     this.navigationFacade.setIsSidebarShown(false);
   }
 
   onDeactivateDrawingCompareMode(event: { success?: boolean; message: string }): void {
     this.isDrawingCompareMode = false;
-    this.isInRealignMode = false;
     this.drawingCompareConfig = undefined;
     this.navigationFacade.setIsSidebarShown(true);
 
