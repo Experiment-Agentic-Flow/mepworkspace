@@ -89,15 +89,15 @@ export const toolGroupsData = [{
             itemIcon: 'Trade=Shared Trade Button Icons, Icon=Reporting, Size=Small, Enabled=True64w.png',
             items: [
                 {
-                    itemName:'PanelCircuit Information Report',
+                    itemName:'Panel/Circuit Information',
                     itemIcon: 'report-panel-circuit-info_32x32.png'
                 },
                 {
-                    itemName:'Conduit Information Report',    
+                    itemName:'Conduit Information',    
                     itemIcon: 'report-conduit-info_32x32.png'
                 },
                 {
-                    itemName:'CableTray Information Report',
+                    itemName:'Cable Tray Information',
                     itemIcon: 'cable-tray-info_32x32.png'
                 }
             ]
