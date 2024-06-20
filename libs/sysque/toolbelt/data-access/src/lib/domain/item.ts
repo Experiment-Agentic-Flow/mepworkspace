@@ -55,7 +55,7 @@ export interface Item {
   isEditViewSettings: boolean;
   isHanger: string;
   isSysQueConnectOn: boolean;
-  offSetType: string;
+  offsetType: string;
   bendType: string;
   imageDescriptionType: ImageDescriptionType;
   itemPath: string;

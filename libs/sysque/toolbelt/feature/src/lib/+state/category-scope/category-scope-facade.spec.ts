@@ -118,7 +118,7 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       specId: '',
       defaultFor: '',
@@ -181,7 +181,7 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       specId: '',
       defaultFor: '',
@@ -210,7 +210,7 @@ describe('CategoryScopeFacade', () => {
       isSysQueConnectOn: false,
       shape: 'Conduit',
       isHanger: '',
-      offSetType: 'Test Offset Type',
+      offsetType: 'Test Offset Type',
       fittingType: 'MultiPort',
       descriptionInstance: '',
       descriptionType: '',
@@ -306,7 +306,7 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: '',
+      offsetType: '',
       specId: '',
       defaultFor: '',
       position: '',
@@ -367,7 +367,7 @@ describe('CategoryScopeFacade', () => {
       rodDiameter: '',
       noOverride: false,
       isHanger: '',
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       specId: '',
       defaultFor: '',
@@ -428,7 +428,7 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       specId: '',
       defaultFor: '',
@@ -511,7 +511,7 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -662,6 +662,27 @@ describe('CategoryScopeFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
 
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1080,
+      height: 915,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
+
   it('getAddFamilyInformationDialogType', () => {
     // Arrange
     const item: IFamilyInformationItem = {
@@ -705,7 +726,7 @@ describe('CategoryScopeFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -737,7 +758,8 @@ describe('CategoryScopeFacade', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
-      familyCategoryName: ''
+      familyCategoryName: '',
+      leadOutLength: ''
     };
 
     jest.spyOn(storeMock, 'dispatch');

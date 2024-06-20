@@ -350,11 +350,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach((element) => {
-      const selectedSizeRangeItem = selectedSizeRangeData.find(x => x.id === element.id);
-      element.isChecked = selectedSizeRangeItem ? 1 : 0;
-    });
+    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
     );
@@ -468,26 +464,21 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.isAddDefaultItem()) {
       item.fittingType = data.FittingType;
     }
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
     item.serviceTypeColor = data.ServiceTypeColor;
     item.lineWeight = data.LineWeight;
     item.linePattern = data.LinePattern;
-    item.length = !data.Length ? item.length : data.Length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
     item.familyCategoryName = data.FamilyCategoryName;
-
-    if (data.Material != null && data.Material != undefined) {
-      item.material = data.Material;
-    }
+    item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }

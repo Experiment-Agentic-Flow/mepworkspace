@@ -55,7 +55,7 @@ describe('FieldFabFamilyInformation', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -421,7 +421,7 @@ describe('FieldFabFamilyInformation', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -454,7 +454,8 @@ describe('FieldFabFamilyInformation', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
-      familyCategoryName: ''
+      familyCategoryName: '',
+      leadOutLength: ''
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

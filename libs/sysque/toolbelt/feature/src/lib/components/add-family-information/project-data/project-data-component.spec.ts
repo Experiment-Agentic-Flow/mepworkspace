@@ -51,7 +51,7 @@ describe('ProjectDataComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -86,7 +86,8 @@ describe('ProjectDataComponent', () => {
     isUpgradeFieldFabBend: '',
     takeUp: '',
     extraField: '',
-    familyCategoryName: ''
+    familyCategoryName: '',
+     leadOutLength: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -197,7 +198,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -232,7 +233,8 @@ describe('ProjectDataComponent', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
-      familyCategoryName: ''
+      familyCategoryName: '',
+       leadOutLength: ''
     };
 
     component.editFamilyItem.parameters = paramList;
@@ -310,7 +312,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',

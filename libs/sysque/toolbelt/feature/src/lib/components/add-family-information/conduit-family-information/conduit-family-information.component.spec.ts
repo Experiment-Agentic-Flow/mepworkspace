@@ -55,7 +55,7 @@ describe('ConduitFamilyInformationComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -75,7 +75,7 @@ describe('ConduitFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    pushParameters: 'param1,param2,param3',
+    pushParameters: 'param1,param2,param3'
   } as IFamilyInformationItem;
 
   const response = {
@@ -580,7 +580,7 @@ describe('ConduitFamilyInformationComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -614,6 +614,7 @@ describe('ConduitFamilyInformationComponent', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
+      leadOutLength: ''
     };
 
     // Act
