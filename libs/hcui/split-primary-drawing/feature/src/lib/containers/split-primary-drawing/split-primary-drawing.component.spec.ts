@@ -872,33 +872,35 @@ describe('SplitPrimaryDrawingComponent', () => {
   describe('onActivateDrawingCompareMode', () => {
     it('should set the drawing config, set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
-      const drawingConfig = {originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: false,
-      };
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: false
+      } as DrawingCompareConfig
+
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toEqual(false);
       expect(component.isSpinnerVisible).toEqual(true);
       expect(component.isDrawingCompareMode).toEqual(true);
-      expect(component.isInRealignMode).toBe(false);
       expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
 
-    it('should activate drawing compare mode and set isInRealignMode to true', () => {
+    it('should activate drawing compare mode and set realignMode to true', () => {
       initComponent();
-      const drawingConfig = {originalDrawing: { id: 'test1' }, revisedDrawing: { id: 'test2' }} as DrawingCompareConfig
-      const drawingsEvent = {
-          config: drawingConfig,
-          realignMode: true,
-      };
-      component.onActivateDrawingCompareMode(drawingsEvent);
+      const drawingConfig = {
+        originalDrawing: { id: 'test1' },
+        revisedDrawing: { id: 'test2' },
+        realignMode: true
+      } as DrawingCompareConfig
+
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toEqual(true);
       expect(component.isSpinnerVisible).toEqual(true);
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.isInRealignMode).toBe(true);
       expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });
@@ -911,7 +913,6 @@ describe('SplitPrimaryDrawingComponent', () => {
       expect(component.drawingCompareConfig).toEqual(undefined);
       expect(component.isSpinnerVisible).toEqual(false);
       expect(component.isDrawingCompareMode).toEqual(false);
-      expect(component.isInRealignMode).toEqual(false);
       expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(false);
     });
   });

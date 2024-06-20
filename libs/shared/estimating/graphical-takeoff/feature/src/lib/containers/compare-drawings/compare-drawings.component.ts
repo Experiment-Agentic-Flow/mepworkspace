@@ -30,7 +30,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @Output() toggleSpinner = new EventEmitter<boolean>();
 
   @Input() drawingCompareConfig: DrawingCompareConfig;
-  @Input() isInRealignMode: boolean;
 
   activeCommand: CanvasCommand = null;
   estimateId = null;
@@ -84,7 +83,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.snackbarService.hideAllSnackbars();
 
-    if (this.isInRealignMode) {
+    if (this.drawingCompareConfig?.realignMode) {
       this.isInManualAlignMode = true;
       const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
       this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)

@@ -808,7 +808,7 @@ export class CanvasManager {
         this.setTextureSize(dimensionToUse);
       }
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.drawingLoadedCallback);
+      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.resetViewportCallback);
 
       //Set the viewport to fit the larger of the two images
       if (revisedImage.width > originalImage.width) {
