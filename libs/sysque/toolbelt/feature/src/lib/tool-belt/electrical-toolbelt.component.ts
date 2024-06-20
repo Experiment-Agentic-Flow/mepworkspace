@@ -175,14 +175,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       return;
     }
 
-    if(item.itemName === 'Reporting')
-      {
-        this.isReportingDialog=true;
-      }
-      else
-      {
-        this.isReportingDialog=false;
-      }
+    this.isReportingDialog = item.itemName === 'Reporting';
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
