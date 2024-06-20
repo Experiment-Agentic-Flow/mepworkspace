@@ -22,7 +22,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      isTopazDiscoveryNaMechEnabled$: isTopazDiscoveryNaMechEnabledSubject.asObservable(),
     };
 
     const columnDefinitionsStub = {
