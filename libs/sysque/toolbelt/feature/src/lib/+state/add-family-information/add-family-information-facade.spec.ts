@@ -14,7 +14,6 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { of } from 'rxjs';
-import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
 import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 
 describe('AddFamilyInformationFacade', () => {
