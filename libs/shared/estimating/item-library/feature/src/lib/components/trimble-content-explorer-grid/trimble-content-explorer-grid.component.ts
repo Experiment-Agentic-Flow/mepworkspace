@@ -54,6 +54,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
+  private readonly UNIT_PRICE_COLUMN = 'unitPrice';
+  private readonly LABOR_HOURS_COLUMN = 'laborHours';
+  private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
@@ -180,27 +183,42 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private addTrimbleContentExplorerGridColumns(columns: MEPColumnOptions[]): MEPColumnOptions[] {
     const trimbleContentExplorerGridColumns = this.trimbleContentExplorerGridColumnDefinition.getColumns();
 
-    columns.splice(
-      columns.findIndex((column) => column.dataField === 'unitPrice') + 1,
-      0,
-      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'discountMultiplier')
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.UNIT_PRICE_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.discountMultiplier.dataField
+      )
     );
-    columns.splice(
-      columns.findIndex((column) => column.dataField === 'discountMultiplier') + 1,
-      0,
-      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'netPrice')
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.trimbleContentExplorerGridColumnDefinition.discountMultiplier.dataField,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.netPrice.dataField
+      )
     );
-    columns.splice(
-      columns.findIndex((column) => column.dataField === 'laborHours') + 1,
-      0,
-      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'customLabor')
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.LABOR_HOURS_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.customLabor.dataField
+      )
     );
-    columns.splice(
-      columns.findIndex((column) => column.dataField === 'priceQuantity') + 1,
-      0,
-      trimbleContentExplorerGridColumns.find((column) => column.dataField === 'laborUnit')
+    this.insertColumnAfterGivenIndex(
+      columns,
+      this.PRICE_QUANTITY_COLUMN,
+      trimbleContentExplorerGridColumns.find(
+        (column) => column.dataField === this.trimbleContentExplorerGridColumnDefinition.laborUnit.dataField
+      )
     );
 
     return columns;
+  }
+
+  private insertColumnAfterGivenIndex(columns: MEPColumnOptions[], dataField: string, column: MEPColumnOptions) {
+    const index = columns.findIndex((column) => column.dataField === dataField);
+    if (index !== -1 && column) {
+      columns.splice(index + 1, 0, column);
+    }
   }
 }

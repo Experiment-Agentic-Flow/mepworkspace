@@ -93,7 +93,7 @@
     "Size": "2xDx1\/2",
     "ItemType": "item type",
     "Manufacturer": "manufacturer",
-    "Source": "Item Library",
+    "Source": "Custom Library",
     "Area": "Area 1"
   },
   // Used in CommonHelper to takeoff a Length based Trade Service from Favorites

@@ -7,7 +7,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffPanelFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItemType, QuantityTakeoffItem} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -79,7 +79,11 @@ describe('TakeoffPanelComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
+          langs: { en: {
+            'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement': 'Add Takeoff Element',
+            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.panelHeader': 'New Takeoff Item',
+            'quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff':'Add Takeoff'
+          } },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
@@ -298,4 +302,23 @@ describe('TakeoffPanelComponent', () => {
       expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     });
   });
+
+  it('should display takeoff element text for header and buttton', () => {
+    const fixture = TestBed.createComponent(TakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isAddTakeoffElement = true;
+    expect(component.headerTitle).toBe('Add Takeoff Element');
+    expect(component.buttonText).toBe('Add Takeoff Element');
+  });
+
+  it('should display default takeoff text for header and button', () => {
+    const fixture = TestBed.createComponent(TakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.isAddTakeoffElement = false;
+    expect(component.headerTitle).toBe('New Takeoff Item');
+    expect(component.buttonText).toBe('Add Takeoff');
+  });
+
 });
