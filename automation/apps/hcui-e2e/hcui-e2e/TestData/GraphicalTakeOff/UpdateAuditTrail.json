@@ -185,7 +185,7 @@
     "TotalPrice": "56.10",
     "TotalLabor": "1.000",
     "Origin": "Manual",
-    "Source": "Item Library",
+    "Source": "Custom Library",
     "Measure": "C"
   },
   //Length based item library item updates in Audit Trail for graphical
@@ -212,7 +212,7 @@
     "TotalPrice": "845.94",
     "TotalLabor": "15.080",
     "Origin": "Manual",
-    "Source": "Item Library",
+    "Source": "Custom Library",
     "Measure": "L"
   },
   //Count based trade service item from favourites updates in Audit Trail for graphical
