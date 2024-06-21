@@ -68,7 +68,8 @@ export const assemblyTakeoffReducer = createReducer(
       let totalQuantity = item.totalQuantity ?? 0;
 
       if (state.isCTAssemblyItemsEnhancementsEnabled) {
-        if (item.calculationBase === CalculationBaseType.Count) {
+        const calculationBase = getCalculationBase(item);
+        if (calculationBase === CalculationBaseType.Count) {
           if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
             totalQuantity = (item.quantity * action.assembly.count) / item.frequency;
           } else {
@@ -76,7 +77,7 @@ export const assemblyTakeoffReducer = createReducer(
           }
         }
 
-        if (item.calculationBase === CalculationBaseType.Length) {
+        if (calculationBase === CalculationBaseType.Length) {
           if (typeof action.assembly.length === 'number' && !Number.isNaN(action.assembly.length)) {
             totalQuantity = (item.quantity * action.assembly.length) / item.frequency;
           } else {
@@ -84,9 +85,17 @@ export const assemblyTakeoffReducer = createReducer(
           }
         }
 
-        if (item.calculationBase === CalculationBaseType.Absolute) {
+        if (calculationBase === CalculationBaseType.Absolute) {
           totalQuantity = item.quantity;
         }
+
+        return {
+          ...item,
+          calculationBase: calculationBase,
+          totalQuantity: totalQuantity,
+          priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+          laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        };
       } else {
         if (item.measureType === ItemMeasureType.Count) {
           if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
@@ -103,14 +112,14 @@ export const assemblyTakeoffReducer = createReducer(
             totalQuantity = 0;
           }
         }
-      }
 
-      return {
-        ...item,
-        totalQuantity: totalQuantity,
-        priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
-        laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
-      };
+        return {
+          ...item,
+          totalQuantity: totalQuantity,
+          priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+          laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        };
+      }
     }),
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => ({

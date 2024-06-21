@@ -52,7 +52,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   isInEditMode = false;
   isInLinkingMode = false;
   isLinked = false;
-  allowedCalculationBaseValues: CalculationBaseType[] = [CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute];
 
   featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
   featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
@@ -82,8 +81,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
       this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
     });
-
-    this.columnDefinitions.registerAllowedBaseValuesCalback(this.getAllowedCalculationBaseValues.bind(this));
   }
 
   ngOnInit() {
@@ -146,17 +143,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     if (this.featureAssemblyItemsEnhancements && this.measureIsNotEditable()) { // Otherwise the user can change the calculation base to any value
       if (assemblyType === AssemblyType.Count) {      
-        this.allowedCalculationBaseValues = [CalculationBaseType.Count, CalculationBaseType.Absolute];
+        this.columnDefinitions.setAllowedBaseValuesToCountAndAbsolute();
       } else if (assemblyType === AssemblyType.Length) {
-        this.allowedCalculationBaseValues = [CalculationBaseType.Length, CalculationBaseType.Absolute];
+        this.columnDefinitions.setAllowedBaseValuesToCountAndAbsolute();
       } else if (assemblyType === AssemblyType.LengthAndCount) {
-        this.allowedCalculationBaseValues = [CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute];
+        this.columnDefinitions.setAllowedBaseValuesToDefault();
       }
     }
-  }
-
-  getAllowedCalculationBaseValues() {
-    return this.allowedCalculationBaseValues;
   }
 
   initFromAssemblyItems(items: AssemblyItem[]) {
