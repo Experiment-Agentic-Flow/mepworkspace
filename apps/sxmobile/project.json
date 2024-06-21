@@ -137,7 +137,7 @@
         "karmaConfig": "apps/sxmobile/karma.conf.js",
         "styles": [],
         "scripts": [],
-        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxui/src/assets"]
+        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"]
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile"]
     },
