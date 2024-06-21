@@ -99,10 +99,10 @@ const routes: Routes = [
   {
     path: ROUTE_PATHS.ALL_JOBS,    
     children: [...jobsRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard], //FeatureFlagGuard
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
     data: {
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
-    //  featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
+      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
       menuType: menuType.home,
       menuItemIds: ['menuAllJobs'],      
       showAllJobs: true,
