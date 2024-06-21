@@ -8,6 +8,9 @@
 /out-tsc
 .npmrc
 
+#devextreme license
+devextreme-license.ts
+
 # dependencies
 **/node_modules
 
