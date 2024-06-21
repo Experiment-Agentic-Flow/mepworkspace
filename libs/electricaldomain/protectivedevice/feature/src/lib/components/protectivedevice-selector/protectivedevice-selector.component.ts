@@ -9,7 +9,7 @@ import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { FilterOption, FilterOptions, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { DeviceData, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { DeviceData, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice, getFilteredResponse } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -44,6 +44,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   categoryFilterOpts: FilterOptions<string> | undefined;
   selectedCategoryOpts: Array<string> | undefined;
+  selectedCategoryOptsCount: string | undefined;
 
   manufacturerFilterOpts: FilterOptions<string> | undefined;
   selectedManufacturerOpts: Array<string> | undefined;
@@ -58,6 +59,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectedProtectionOpts: Array<string> | undefined;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
+    this.selectedCategoryOptsCount = '';
     let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
     setupTransloco(translocoService, lang);
     this.initialize();
@@ -156,7 +158,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     else {
       responseOpts.forEach(opt => {
         let isSelected = selectedOpts.includes(opt.value);
-        filterOpts.options.push({ displayValue: opt.value, isSelected: isSelected, value: opt.value, count: opt.count})
+        filterOpts.options.push({ displayValue: opt.value, isSelected: isSelected, value: opt.value, count: opt.count })
       }
       );
     }
@@ -201,10 +203,15 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     switch (this.action) {
       case PdSelectorAction.ModifyCategoryFilter:
         this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
+        if (this.selectedCategoryOptsCount !== undefined && this.selectedCategoryOpts.length !== 0) {
+          this.selectedCategoryOptsCount = '(' + this.selectedCategoryOpts.length.toString() + ' ' + 'Selected)';
+        } else {
+          this.selectedCategoryOptsCount = '';
+        }
         break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.selectedManufacturerOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedManufacturerOpts.length === 0){
+        if (this.selectedManufacturerOpts.length === 0) {
           this.selectedFamilyOpts = new Array<string>();
           this.selectedTypeOpts = new Array<string>();
           this.selectedProtectionOpts = new Array<string>();
@@ -212,14 +219,14 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         break;
       case PdSelectorAction.ModifyFamilyFilter:
         this.selectedFamilyOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedFamilyOpts.length === 0){
+        if (this.selectedFamilyOpts.length === 0) {
           this.selectedTypeOpts = new Array<string>();
           this.selectedProtectionOpts = new Array<string>();
         }
         break;
       case PdSelectorAction.ModifyTypeFilter:
         this.selectedTypeOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedTypeOpts.length === 0){
+        if (this.selectedTypeOpts.length === 0) {
           this.selectedProtectionOpts = new Array<string>();
         }
         break;

@@ -12,5 +12,8 @@
         "title": "Page not found",
         "message": "Unfortunately the page you are looking for cannot be found.",
         "messageContact": "Please contact Trimble system admin."
+    },
+    "filter": {
+        "clearFilter": "Clear Filter"
     }
 }
