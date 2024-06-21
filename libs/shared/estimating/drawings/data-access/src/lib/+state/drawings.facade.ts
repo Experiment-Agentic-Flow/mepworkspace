@@ -147,7 +147,6 @@ export class DrawingsFacade {
         estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
-        runAutoDetection: false,
         scaleId: NOT_SET_SCALE_ID,
       });
     });

@@ -78,15 +78,16 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Undo
     [When(@"the estimator draws a five point linked manual count annotation on default layer with default style and remains in active draw")]
     public void WhenTheEstimatorDrawsAFivePointLinkedManualCountAnnotationOnDefaultLayerWithDefaultStyleAndRemainsInActiveDraw()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(150, 85),
+        new(200, 85),
+        new(250, 85)
       };
+
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
     }
   }
 }

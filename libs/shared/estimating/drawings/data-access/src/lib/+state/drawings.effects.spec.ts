@@ -36,6 +36,7 @@ import {
   DeleteDrawingOverlayError,
   DeleteDrawingOverlaySuccess,
   DeleteDrawings,
+  DeleteDrawingsError,
   DeleteDrawingsSuccess,
   DeleteDrawingSuccess,
   DrawingCreated,
@@ -43,8 +44,6 @@ import {
   DrawingsLoadError,
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,  
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -56,6 +55,8 @@ import {
   EditDrawingScaleSuccess,
   EditDrawingStatus,
   EditDrawingStatusError,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
@@ -68,6 +69,9 @@ import {
   LowPriorityRefreshDrawings,
   NextDrawing,
   NextDrawingSuccess,
+  OrchestrateCopyAnnotationsToNewDrawing,
+  OrchestrateCopyAnnotationsToNewDrawingError,
+  OrchestrateCopyAnnotationsToNewDrawingSuccess,
   PreviousDrawing,
   PreviousDrawingSuccess,
   RefreshDrawings,
@@ -99,10 +103,6 @@ import {
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
-  DeleteDrawingsError,
-  OrchestrateCopyAnnotationsToNewDrawing,
-  OrchestrateCopyAnnotationsToNewDrawingSuccess,
-  OrchestrateCopyAnnotationsToNewDrawingError,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -535,7 +535,6 @@ describe('DrawingsEffects', () => {
         estimateId: 'estimate-id',
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
-        runAutoDetection: false,
         scaleId: 'scale-id',
       };
 
@@ -558,7 +557,6 @@ describe('DrawingsEffects', () => {
         estimateId: 'estimate-id',
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
-        runAutoDetection: false,
         scaleId: 'scale-id',
       };
 
@@ -1194,11 +1192,11 @@ describe('DrawingsEffects', () => {
 
   describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch OrchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
-      actions$ = hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }) });
+      actions$ = hot('a', {
+        a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+      });
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
-      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
-        of("Result")
-      );
+      const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
 
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -1209,7 +1207,9 @@ describe('DrawingsEffects', () => {
     });
 
     it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch OrchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
-      actions$ = hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }) });
+      actions$ = hot('a', {
+        a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+      });
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
         throwError('Error')
@@ -1222,7 +1222,6 @@ describe('DrawingsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
-
 
   describe('swapDrawings$', () => {
     it('should call swapDrawings and dispatch SwapDrawingsSuccess() and LoadDrawings() actions when service result is valid', () => {
