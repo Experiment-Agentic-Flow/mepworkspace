@@ -17,10 +17,12 @@
                         <div style="margin-bottom:20px;">
                             <label class="common-content-area-section-header-text">{{t('pd.selector.filters')}}</label>
                         </div>
-                        <mep-electricaldomain-selector-filter [header]="t('pd.selector.category')"
+                        <mep-electricaldomain-selector-filter
+                            [header]="t('pd.selector.category') + ' ' + selectedCategoryOptsCount"
                             filterId="CategoryFilter" [filterOptions]=categoryFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
                         </mep-electricaldomain-selector-filter>
+
                         <mep-electricaldomain-selector-filter [header]="t('pd.selector.manufacturer')"
                             filterId="ManufacturerFilter" [filterOptions]=manufacturerFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyManufacturerFilter)">
