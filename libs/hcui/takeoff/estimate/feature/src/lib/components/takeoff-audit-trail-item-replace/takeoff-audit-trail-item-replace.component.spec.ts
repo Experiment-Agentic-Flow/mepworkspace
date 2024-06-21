@@ -65,7 +65,6 @@ describe('TakeoffReplaceItemComponent', () => {
       ]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
-      featureSaveEditedAssembly$: of(false),
       isFavoritesNewUXEnabled$: of(false),
     });
 

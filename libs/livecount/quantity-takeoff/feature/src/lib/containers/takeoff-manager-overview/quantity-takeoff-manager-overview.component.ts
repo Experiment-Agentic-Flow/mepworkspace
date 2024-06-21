@@ -10,6 +10,7 @@ import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/qua
 import { StateService } from '../../application-services/state.service';
 import config from 'devextreme/core/config';
 import { ActivatedRoute, Router, ParamMap } from '@angular/router';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
@@ -21,6 +22,8 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
 
   filter: FilterOptions;
   isAddTakeoffItemSliderOpened = false;
+  isTakeoffElementButtonClick = false;
+  selectedRow: QuantityTakeoffItem;
   @Output() on3DViewerToggleChange: EventEmitter<boolean> = new EventEmitter();
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
@@ -82,7 +85,12 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.takeoffItemGrid.mepGrid?.dxGrid?.instance.option('toolbar.items', toolbarItems);
   }
 
-  onAddTakeoffButtonClick() {
+  onAddTakeoffButtonClick(event: { isTakeoffElementButtonClick?: boolean }) {
+    if (event?.isTakeoffElementButtonClick) {
+      this.isTakeoffElementButtonClick = event.isTakeoffElementButtonClick;
+    } else {
+      this.isTakeoffElementButtonClick = false;
+    }
     this.quantityTakeoffFacade.onAddQuantityTakeoffButtonClick();
   }
 
@@ -90,14 +98,16 @@ export class TakeoffManagerOverviewComponent implements OnInit, AfterViewInit {
     this.quantityTakeoffFacade.commitQuantityTakeoff();
   }
 
-  onTakeoffPanelClose() {}
-
   on3DViewToggleClick(event: boolean) {
     this.on3DViewerToggleChange.emit(event);
   }
 
   selectedTakeoffIdFromGrid(id: string) {
     this.takeoffIdToSelect.emit(id);
+  }
+
+  selectedRowFromGrid(takeoffItem: QuantityTakeoffItem) {
+    this.selectedRow = takeoffItem;
   }
 
   updateHiddenColumnInfo(event: { hiddenColumnInfo?: string[] }) {

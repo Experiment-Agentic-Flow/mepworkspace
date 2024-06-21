@@ -45,7 +45,6 @@ export abstract class StateService {
   abstract showVerticalLength$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract userId$: Observable<string>;
-  abstract featureDrawingVersioningEnabled$: Observable<boolean>;
   abstract featureDrawingVersioningSagaEnabled$: Observable<boolean>;
 
   abstract canDeleteLinkedAnnotations();
@@ -65,7 +64,7 @@ export abstract class StateService {
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
-  abstract swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
+  abstract swapDrawings(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;

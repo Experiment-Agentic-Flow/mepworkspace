@@ -3,8 +3,8 @@
  */
 
 import { Injectable } from "@angular/core";
-import { Annotation, AnnotationSettingsTagTextLabel, TagsState } from "../../../../feature/src/lib/models/annotation-settings";
-import { GlobalConstants } from "../../../../feature/src/lib/constants/global-constants";
+import { Annotation, AnnotationSettingsTagTextLabel, TagsState } from "../../../../../feature/src/lib/models/annotation-settings";
+import { GlobalConstants } from "../../../../../feature/src/lib/constants/global-constants";
 
 @Injectable({
     providedIn: 'root'
