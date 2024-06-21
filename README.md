@@ -12,6 +12,14 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 1. Login to artifactory [artifactory](https://artifactory.trimble.tools/)
 2. Access you profile [artifactory_user_profile](https://artifactory.trimble.tools/ui/admin/artifactory/user_profile). There you can find the API Key.
 
+## DevExtreme license
+
+Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key. To generate the `devextreme-license.ts` file on Windows, run [devextreme.license.config.ps1](devextreme.license.config.ps1).
+
+Before running it, make sure you have your DevExtreme license key. You can find it in the [Download my product](https://www.devexpress.com/ClientCenter/DownloadManager/) section. If you don't have a license and you're developing with DevExtreme components, please contact your manager to get one.
+
+If the license [is not validated](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#How_to_Obtain_and_Validate_Your_License_Key) or it is not valid a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed in the console.
+
 ## Helpful Links
 
 NgRx site: [https://ngrx.io/](https://ngrx.io/)
