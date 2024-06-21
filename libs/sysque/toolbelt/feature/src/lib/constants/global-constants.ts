@@ -41,6 +41,9 @@ export class GlobalConstants {
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
   public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
+  public static CONDUIT_REPORT_DIALOG = 'Conduit Information';
+  public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
+  public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
