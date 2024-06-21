@@ -17,6 +17,7 @@ if ($fileExists) {
     }
 }
 
+# Save the licence key 
 $licenceKey = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureLicenceKey))
 $content = "export const licenseKey = '$licenceKey';"
 
