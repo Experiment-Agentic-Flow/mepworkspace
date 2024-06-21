@@ -19,11 +19,14 @@ import {
   AddFamilyInformationData,
   AddFamilyInformationReturnCodes,
   FamilyInformationItem,
+  connectorDescription,
 } from '../../../models/family-information-model';
 import { GlobalConstants } from '../../../constants/global-constants';
 
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { IFamilyInformationItem } from '../add-family-information-types';
+import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
+import { LineGraphicsDialogConfig } from '../line-graphics';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -31,6 +34,9 @@ import { IFamilyInformationItem } from '../add-family-information-types';
   styleUrls: ['./cable-tray-family-information.component.scss'],
 })
 export class CableTrayFamilyInformation implements OnInit {
+
+  //#region Public members
+
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -63,9 +69,23 @@ export class CableTrayFamilyInformation implements OnInit {
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
   public item: IFamilyInformationItem;
+  public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
+  public isLineGraphicsDialogOpen = false;
+  public isProjectDataBtnDisabled: boolean = false;
+  public menuItems = [
+    { label: GlobalConstants.AddServiceMenuItem, disabled: false, imageSrc: 'assets/img/Add-Black.png' },
+    { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
+    { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
+  ];
+
+  //#endregion
+
+  //#region Private members
+
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  public isProjectDataBtnDisabled: boolean = false;
+
+  //#endregion
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -79,7 +99,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   //#region data initialization
@@ -148,7 +168,7 @@ export class CableTrayFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -179,15 +199,19 @@ export class CableTrayFamilyInformation implements OnInit {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
     const connectors = this.addFamilyInformationFacade.getCableTrayConnectors();
     const connectorsCount = this.item.connectorCount;
+    this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
+  }
+
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map(x => x.connector),
+        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -213,7 +237,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true,
+      hasOptionButton: true
     };
   }
 
@@ -224,7 +248,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: this.item.isWall,
       labelForEnabled: GlobalConstants.ON,
       labelForDisabled: GlobalConstants.OFF,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
   }
 
@@ -246,7 +270,7 @@ export class CableTrayFamilyInformation implements OnInit {
       enabled: this.item.isHanger === GlobalConstants.TRUE,
       labelForEnabled: GlobalConstants.YES,
       labelForDisabled: GlobalConstants.NO,
-      hasOptionButton: false,
+      hasOptionButton: false
     };
     this.isSupportDisciplineVisible = this.item.isHanger === GlobalConstants.TRUE;
   }
@@ -295,7 +319,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -326,11 +350,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
-    const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach((element) => {
-      const selectedSizeRangeItem = selectedSizeRangeData.find((x) => x.id === element.id);
-      element.isChecked = selectedSizeRangeItem ? 1 : 0;
-    });
+    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
     this.item.sizeRange = this.addFamilyInformationFacade.convertCableTraySysqueSizeRangeVMToString(
       this.dataGrid.sizeRangeItems
     );
@@ -346,7 +366,7 @@ export class CableTrayFamilyInformation implements OnInit {
     if (!this.validateInput()) {
       return;
     }
-    this.getModifiedProjectParameters();
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -389,6 +409,22 @@ export class CableTrayFamilyInformation implements OnInit {
     this.isProjectDataBtnDisabled = button.enabled;
   }
 
+  /**
+   * Handles the context menu item click
+   * @param item - the item that was clicked
+   */
+  public handleContextMenuItem(item: string): void {
+    switch (item) {
+      case GlobalConstants.AddServiceMenuItem:
+        break;
+      case GlobalConstants.RemoveServiceMenuItem:
+        break;
+      case GlobalConstants.LineGraphicsMenuItem:
+        this.openLineGraphicsDialog();
+        break;
+    }
+  }
+
   //#region alert
   private showAlert(message: string, alertType: AlertType): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
@@ -428,38 +464,60 @@ export class CableTrayFamilyInformation implements OnInit {
     if (this.isAddDefaultItem()) {
       item.fittingType = data.FittingType;
     }
-    if (data.Angle != null && data.Angle != undefined) {
-      item.angle = data.Angle;
-    }
+    item.angle = data.Angle ?? item.angle;
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
-    item.serviceTypeColor = data.ServiceTypeColor;
-    item.lineWeight = data.LineWeight;
-    item.linePattern = data.LinePattern;
-    item.length = !data.Length ? item.length : data.Length;
+    item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
     item.diameter = data.Diameter;
     item.height = data.Height;
     item.width = data.Width;
-
-    if (data.Material != null && data.Material != undefined) {
-      item.material = data.Material;
-    }
+    item.familyCategoryName = data.FamilyCategoryName;
+    item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
-  private getModifiedProjectParameters(): void {
-    if (Array.isArray(this.item.parameters)) {
-      this.item.parameters = { parameters: [] };
-    }
-    if (this.isProjectDataBtnDisabled) {
-      this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
-    }
-    const result = this.addFamilyInformationFacade.getUpdatedProjectParameters();
-    this.item.parameters = result['updatedProjectParameters'];
-    const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    this.item.pushParameters = editFamilyItem.pushParameters;
+  // #region Line Graphics
+
+  /**
+   * Opens the line graphics dialog
+   */
+  public openLineGraphicsDialog(): void {
+    // Get patterns from facade
+    let patterns;
+    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
+
+    // Set dialog config
+    this.lineGraphicsDialogConfig = {
+      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+      patterns: patterns,
+      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+      apply: () => this.applyChanges(),
+      close: () => this.closeLineGraphicsDialog()
+    };
+
+    // Open dialog
+    this.isLineGraphicsDialogOpen = true;
+  }
+
+  /**
+   * Updates the line graphics info with the changes made in the dialog
+   */
+  public applyChanges(): void {
+    // Apply line graphics changes
+    this.item = this.addFamilyInformationFacade.applyChangesForLineGraphics(this.item, this.lineGraphicsDialogConfig);
+
+    this.closeLineGraphicsDialog();
+  }
+
+  /**
+   * Closes the line graphics dialog
+   */
+  public closeLineGraphicsDialog(): void {
+    this.isLineGraphicsDialogOpen = false;
   }
 }

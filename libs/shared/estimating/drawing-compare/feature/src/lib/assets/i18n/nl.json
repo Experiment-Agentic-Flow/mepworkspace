@@ -42,7 +42,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Zoeken",
     "saveOverlayButton": "Overlay bewaren",
-    "copyAllAnnotationsButton": "Kopieer alle annotaties",
     "copyAnnotationsToNewVersionButton": "Kopieer annotaties naar nieuwe versie",
     "cancelButton": "Annuleren",
     "exitButton": "Verlaten",

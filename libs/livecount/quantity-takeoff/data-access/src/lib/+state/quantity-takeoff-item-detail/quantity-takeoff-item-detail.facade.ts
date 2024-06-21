@@ -33,4 +33,8 @@ export class QuantityTakeoffItemDetailsFacade {
   updateReferenceId(referenceId: string, instanceId: string) {
     this.store.dispatch(quantityTakeoffItemDetailsAction.updateQuantityTakeoffItemFileIds({ referenceId, instanceId }));
   }
+
+  updateParentId(parentId: string) {
+    this.store.dispatch(quantityTakeoffItemDetailsAction.updateParentId({ parentId }));
+  }
 }

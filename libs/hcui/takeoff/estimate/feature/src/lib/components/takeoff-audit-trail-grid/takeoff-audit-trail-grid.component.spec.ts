@@ -19,6 +19,7 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { Router } from '@angular/router';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -92,9 +93,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get selectedEstimate$() {
         return of();
       },
-      get featureDevEditAssemblyAfterTO$() {
-        return of(false);
-      },
       get isUnlinkedSuccessfully$() {
         return of(false);
       },
@@ -141,6 +139,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       priceUnit: {},
       workBreakdownExtendedColumns: [],
     };
+    const router: Router = {
+      navigate: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -166,8 +167,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
+        { provide: Router, useFactory: () => router },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -298,7 +299,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, 'estimateWbsTrees$').and.returnValue(of(estimateWbsTrees));
-      
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
@@ -641,189 +642,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
       expect(startDeleteTakeoffSpy).toHaveBeenCalledWith(expectedDeleteItem);
-    });
-  });
-
-  describe('edit audit trail assembly button', () => {
-    it('should be visible while isEditAssemblyAfterTOEnabled is true', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(true));
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
-
-      expect(isVisible).toBeTruthy();
-    });
-
-    it('should NOT be visible while isEditAssemblyAfterTOEnabled is false', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
-        },
-      });
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
-        },
-      };
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(false));
-      fixture.detectChanges();
-
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      const isVisible = item.visible;
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
-
-      expect(isVisible).toBeFalsy();
-    });
-
-    it('should disable the edit button if no rows have been selected', async () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let disableEditButton = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-
-      expect(disableEditButton).toEqual(true);
-    });
-
-    it('should disable the edit button if the selected row is not an assembly', async () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let disableEditButton = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
-
-      let tooltip = '';
-      item.tooltipText$.subscribe((text) => (tooltip = text));
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: false }] });
-
-      expect(disableEditButton).toEqual(true);
-      expect(tooltip).toEqual('estimateTakeoffFeature.disabledEditAssemblyButtonTooltip');
-    });
-
-    it('should enable the edit button if the selected row is an assembly', async () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      let disableEditButton = true;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      item.disableItem$.subscribe((disabled) => (disableEditButton = disabled));
-
-      let tooltip = '';
-      item.tooltipText$.subscribe((text) => (tooltip = text));
-
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', isAssembly: true }] });
-
-      expect(disableEditButton).toEqual(false);
-      expect(tooltip).toEqual('estimateTakeoffFeature.editAssemblyButtonTooltip');
-    });
-
-    it('should emit the selected rows when the editButton is clicked and the assembly is editable', () => {
-      const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
-      spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(
-        of(<any>[
-          {
-            assemblyProperties: {
-              itemFrequency: 5,
-            },
-          },
-        ])
-      );
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: mockData,
-        },
-      });
-      component.isEditAssemblyAfterTOEnabled = true;
-
-      fixture.detectChanges();
-
-      component.mepGrid.dxGrid = <any>{
-        instance: {
-          getSelectedRowsData() {
-            return <any>[{ id: '1', quantity: 10 }];
-          },
-        },
-      };
-
-      component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
-
-      expect(component.editSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 } as any);
-    });
-
-    [{ assemblyProperites: {} }, { assemblyProperites: null }, {}, null].forEach((testCase) => {
-      it('should show the unable to edit popup and not emit the selected rows when the editButton is clicked and the assembly is not editable', () => {
-        const assemblyTakeoffServiceSpy = TestBed.inject(AssemblyTakeoffService);
-        spyOn(assemblyTakeoffServiceSpy, 'getAssemblyContents').and.returnValue(of(<any>[testCase]));
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
-        const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-        component.dataSource = new DataSource({
-          store: {
-            type: 'array',
-            key: 'id',
-            data: mockData,
-          },
-        });
-
-        component.isEditAssemblyAfterTOEnabled = true;
-
-        fixture.detectChanges();
-
-        component.mepGrid.dxGrid = <any>{
-          instance: {
-            getSelectedRowsData() {
-              return <any>[{ id: '1', quantity: 10 }];
-            },
-          },
-        };
-
-        component.editSelectedRowClicked.emit = jasmine.createSpy('emit');
-        const emits = [];
-        component.showCannotEditAssemblyMessage$.subscribe((action) => emits.push(action));
-
-        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
-        item.itemClicked(undefined);
-
-        expect(component.editSelectedRowClicked.emit).not.toHaveBeenCalled();
-        expect(emits[emits.length - 1]).toEqual(true);
-      });
     });
   });
 
@@ -1552,6 +1370,50 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.showTypicals.emit).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
     });
+
+    it('should call openTypicalsMenu() on the audit trail typicals button click', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
+        },
+      };
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+      fixture.detectChanges();
+
+      const typicalsSpy = spyOn(component, 'openTypicalsMenu');
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(typicalsSpy).toHaveBeenCalled();
+    });
+
+    it('should call router.navigate when "openTypicalsMenu()" is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
+
+       const router = TestBed.inject(Router);
+       const routerSpy = spyOn(router, 'navigate');
+
+      component.openTypicalsMenu();
+
+      expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
+    });
   });
 
   describe('openAttachmentsPanel', () => {
@@ -1971,19 +1833,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(selectedItemIdSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  [true, false].forEach((testcase) => {
-    it('should set isEditAssemblyAfterTOEnabled with featureDevEditAssemblyAfterTO value', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureDevEditAssemblyAfterTO$').and.returnValue(of(testcase));
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.isEditAssemblyAfterTOEnabled).toEqual(testcase);
     });
   });
 
@@ -2789,5 +2638,68 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(component.refreshGrid).toHaveBeenCalled();
     expect(onToggleSpinnerSpy).toHaveBeenCalled();
+  });
+
+  describe('can editAssembly', () => {
+    it('should call assemblySelectedForEdit (or not, depending on data) when itemClicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+
+      fixture.detectChanges();
+
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');  
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+
+      let assemblyProperties = { itemFrequency: 0}
+      assemblyTakeoffFacade.assemblySelectedForEdit = jasmine.createSpy('assemblySelectedForEdit');
+      assemblyTakeoffService.getAssemblyContents = () => of([{ assemblyProperties: assemblyProperties} as EstimateLineItem]);
+
+      toolbarItem.itemClicked({});
+      expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
+
+      assemblyProperties.itemFrequency = 1;      
+      toolbarItem.itemClicked({});
+      expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();      
+    });
+
+    it('should enable editAssembly if grid row selected and isAssembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }],
+        },
+      });
+      component.isAlive = true;
+      fixture.detectChanges();
+
+      let buttonIsDisabled = false;
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');  
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeTruthy();
+
+      buttonIsDisabled = false;
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{isAssembly: false}] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeTruthy();
+
+      buttonIsDisabled = true;
+      toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{isAssembly: true}] });
+      fixture.detectChanges();
+      expect(buttonIsDisabled).toBeFalsy();
+    });
   });
 });

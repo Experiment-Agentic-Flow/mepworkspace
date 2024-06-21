@@ -43,7 +43,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Search",
     "saveOverlayButton": "Save Overlay",
-    "copyAllAnnotationsButton": "Copy All Annotations",
     "copyAnnotationsToNewVersionButton": "Copy Annotations to New Version",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
