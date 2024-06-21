@@ -7,12 +7,11 @@ describe('LineGraphicsComponent', () => {
 
   beforeEach(() => {
     mockConfig = {
-      color: 'red',
+      color: '240,28,28',
       patterns: ['solid', 'dashed'],
       currentPattern: 'solid',
       lineWeight: 1,
       apply: jest.fn(),
-      discard: jest.fn(),
       close: jest.fn(),
     };
 
@@ -23,7 +22,7 @@ describe('LineGraphicsComponent', () => {
   it('should initialize with correct values', () => {
     component.ngOnInit();
 
-    expect(component.currentColor).toBe('red');
+    expect(component.currentColor).toBe('#f01c1c');
     expect(component.patterns).toEqual(['solid', 'dashed']);
     expect(component.currentPattern).toBe('solid');
     expect(component.currentLineWeight).toBe(1);
@@ -36,13 +35,13 @@ describe('LineGraphicsComponent', () => {
   });
 
   it('should apply changes correctly', () => {
-    component.currentColor = 'blue';
+    component.currentColor = '#f01c1c';
     component.currentPattern = 'dashed';
     component.currentLineWeight = 2;
 
     component.applyChanges();
 
-    expect(mockConfig.color).toBe('blue');
+    expect(mockConfig.color).toBe('240,28,28');
     expect(mockConfig.currentPattern).toBe('dashed');
     expect(mockConfig.lineWeight).toBe(2);
     expect(mockConfig.apply).toHaveBeenCalled();
@@ -55,11 +54,10 @@ describe('LineGraphicsComponent', () => {
 
     component.discardChanges();
 
-    expect(component.currentColor).toBe('red');
+    expect(component.currentColor).toBe('#f01c1c');
     expect(component.patterns).toEqual(['solid', 'dashed']);
     expect(component.currentPattern).toBe('solid');
     expect(component.currentLineWeight).toBe(1);
-    expect(mockConfig.discard).toHaveBeenCalled();
   });
 
   it('should close dialog correctly', () => {

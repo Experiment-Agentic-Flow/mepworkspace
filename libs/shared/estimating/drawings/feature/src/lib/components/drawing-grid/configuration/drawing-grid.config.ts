@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 
@@ -11,13 +10,8 @@ import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 })
 export class DrawingGridConfig {
   options: MEPGridOptions;
-  useDrawingVersioning = false;
 
-  constructor(private columnDefinitions: DrawingGridColumnDefinition, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureFlagData$.subscribe((data) => {
-      this.useDrawingVersioning = data.TruEst_LC_DrawingVersioning;
-    });
-
+  constructor(private columnDefinitions: DrawingGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -44,23 +38,19 @@ export class DrawingGridConfig {
       blank1,
     } = this.columnDefinitions;
 
-    if (this.useDrawingVersioning) {
-      return [
-        highlighter,
-        selection,
-        thumbnailPath,
-        name,
-        versionText,
-        hasAnnotations,
-        hasAIDetections,
-        status,
-        scale,
-        uploaded,
-        showHidePreviousVersions,
-        blank1,
-      ];
-    } else {
-      return [selection, thumbnailPath, name, hasAnnotations, hasAIDetections, status, scale, uploaded];
-    }
+    return [
+      highlighter,
+      selection,
+      thumbnailPath,
+      name,
+      versionText,
+      hasAnnotations,
+      hasAIDetections,
+      status,
+      scale,
+      uploaded,
+      showHidePreviousVersions,
+      blank1,
+    ];
   }
 }

@@ -104,7 +104,7 @@ describe('FeatureFlagsEffects', () => {
 
   describe('loadFeatureFlagsByGroups$', () => {
     it('should get feature flags for every group and combine them (flag is on if provided by at least one group)', () => {
-      const regionResponse = ['TruEst_UKLicense', 'TruEst_DEV_NECALabor', 'TruEst_LineItemAttachments'];
+      const regionResponse = ['TruEst_UKLicense', 'TruEst_LineItemAttachments'];
       const customerIdResponse = ['TruEst_UKLicense', 'SX_DEV_CreateBOM', 'TruEst_HVAC'];
       const expectedResponse = {
         TruEst_UKLicense: true,

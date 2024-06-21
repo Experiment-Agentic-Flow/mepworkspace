@@ -80,7 +80,6 @@ describe('AddFamilyProjectDataInfo', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -103,10 +102,11 @@ describe('AddFamilyProjectDataInfo', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
+    leadOutLength: ''
   };
   const param: Param = {
     name: 'param1',

@@ -9,7 +9,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
-import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
   selector: 'mep-add-takeoff-item-details',
@@ -23,6 +23,10 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @Input() showBusy = false;
   @Input() isOpen: boolean;
   @Input() isFormSubmitted: boolean;
+  @Input() isAddTakeoffElement: boolean;
+  @Input('selectedTakeoffItem') set setDetails(takeoffItem: QuantityTakeoffItem) {
+    this.setTakeoffElementDetails(takeoffItem);
+  }
 
   descriptionChanged = new EventEmitter<string>();
   itemTypeChanged = new EventEmitter<string>();
@@ -60,27 +64,25 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     });
     this.takeoffItemForm.addControl(this.formControlName, this.itemDetailsForm, this.withoutEmit);
 
-    // Clear previous item details
-    this.quantityTakeoffItemDetailsFacade.clearItemDetails();
+    if (!this.isAddTakeoffElement) {
+      // Clear previous item details
+      this.quantityTakeoffItemDetailsFacade.clearItemDetails();
+    }
 
     this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.itemDetailsForm.controls.itemType.enabled) {
-        this.itemDetailsForm.controls.itemType.disable();
-      }
+      this.disableItemType();
     });
 
     this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((takeoffQuantities) => {
-      const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
-        (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-      );
-      if (quantitiesWithAnnotation.length === 0) {
-        if (this.itemDetailsForm.controls.itemType.disabled) {
-          this.itemDetailsForm.controls.itemType.enable();
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((takeoffQuantities) => {
+        const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
+          (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+        );
+        if (quantitiesWithAnnotation.length === 0 && !this.isAddTakeoffElement) {
+          this.enableItemType();
         }
-      }
-    });
+      });
   }
 
   ngOnDestroy() {
@@ -95,8 +97,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
     return this.itemDetailsForm.get('itemType') || null;
   }
 
-  onDescriptionChange(event) {
-    let description = event.target.value;
+  onDescriptionChange(description: string) {
     this.quantityTakeoffItemDetailsFacade.descriptionUpdated(description);
     this.descriptionChanged.emit(description);
   }
@@ -109,5 +110,39 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
     return isWhitespace ? { whitespace: true } : null;
+  }
+
+  setTakeoffElementDetails(takeoffItem: QuantityTakeoffItem) {
+    if (this.isAddTakeoffElement && takeoffItem) {
+      this.setDescription(takeoffItem);
+      this.setItemType(takeoffItem);
+      this.quantityTakeoffItemDetailsFacade.updateParentId(takeoffItem.id);
+    }
+  }
+
+  private setDescription(takeoffItem: QuantityTakeoffItem) {
+    let count = +takeoffItem?.count?.value + 1 || 1;
+    let description = takeoffItem.itemDescription + ' (' + count + ')';
+    this.itemDetailsForm.controls.description.setValue(description);
+    this.onDescriptionChange(description);
+  }
+
+  private setItemType(takeoffItem: QuantityTakeoffItem) {
+    let itemType = this.itemTypes.find((type) => type.id === takeoffItem.itemType).id;
+    this.itemDetailsForm.controls.itemType.setValue(itemType);
+    this.onItemTypeChange(itemType);
+    this.disableItemType();
+  }
+
+  private disableItemType() {
+    if (this.itemDetailsForm.controls.itemType.enabled) {
+      this.itemDetailsForm.controls.itemType.disable();
+    }
+  }
+
+  private enableItemType() {
+    if (this.itemDetailsForm.controls.itemType.disabled) {
+      this.itemDetailsForm.controls.itemType.enable();
+    }
   }
 }

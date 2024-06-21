@@ -39,6 +39,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         instanceId: 'instanceId',
+        parentId: 'parentId'
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -84,6 +85,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         instanceId: 'instanceId',
+        parentId: 'parentId'
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -123,6 +125,7 @@ describe('Takeoff Selectors', () => {
         itemType: featureState.quantityTakeoffItemDetails.itemType,
         referenceId: featureState.quantityTakeoffItemDetails.referenceId,
         instanceId: featureState.quantityTakeoffItemDetails.instanceId,
+        parentId: featureState.quantityTakeoffItemDetails.parentId,
         ...featureState.quantityTakeoffItemQuantities,
         estimateId: undefined,
         origin: undefined
@@ -138,6 +141,7 @@ describe('Takeoff Selectors', () => {
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
         instanceId: 'instanceId',
+        parentId: 'parentId'
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {

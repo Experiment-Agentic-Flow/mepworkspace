@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+import { GlobalConstants } from '../../../../../feature/src/lib/constants/global-constants';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { MenuItems, SubMenuItems } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items';
 
@@ -111,11 +111,11 @@ export class RightClickMenuUpdater {
       this.createTakeOffItems(item);
       this.addTakeOffMenuItems(GlobalConstants.TakeOff);
       if (
-        item.offSetType !== null &&
-        item.offSetType !== '' &&
+        item.offsetType !== null &&
+        item.offsetType !== '' &&
         item.fittingType == GlobalConstants.MultiPort &&
-        !item.offSetType.includes(GlobalConstants.TwoPointSaddle) &&
-        !item.offSetType.includes(GlobalConstants.Kick90)
+        !item.offsetType.includes(GlobalConstants.TwoPointSaddle) &&
+        !item.offsetType.includes(GlobalConstants.Kick90)
       ) {
         this.createTakeOffItems(item);
         this.addTakeOffMenuItems(GlobalConstants.TakeOffCutIn);
@@ -152,12 +152,12 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle =
-      item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub =
-      item.offSetType !== null &&
+    const isOffsetTypeSaddle =
+      item.offsetType !== null && item.offsetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffsetTypeStub =
+      item.offsetType !== null &&
       item.shape !== GlobalConstants.ConduitCategory &&
-      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+      item.offsetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
@@ -171,7 +171,7 @@ export class RightClickMenuUpdater {
           this.menuItems.push({ text: GlobalConstants.EditMenu }, { text: GlobalConstants.DeleteMenu });
         }
 
-        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
+        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffsetTypeSaddle && !isOffsetTypeStub) {
           switch (item.isDefault) {
             case true:
               this.menuItems.push({ text: GlobalConstants.RemoveDefaultMenu });
@@ -248,12 +248,12 @@ export class RightClickMenuUpdater {
       item.fittingType === GlobalConstants.LadderCableTrayTee ||
       item.fittingType === GlobalConstants.ChannelCableTrayTee;
     const isBendTypeValid = item.bendType === null || item.bendType === '';
-    const isOffSetTypeSaddle =
-      item.offSetType !== null && item.offSetType.toLowerCase().includes(GlobalConstants.Saddle);
-    const isOffSetTypeStub =
-      item.offSetType !== null &&
+    const isOffsetTypeSaddle =
+      item.offsetType !== null && item.offsetType.toLowerCase().includes(GlobalConstants.Saddle);
+    const isOffsetTypeStub =
+      item.offsetType !== null &&
       item.shape !== GlobalConstants.ConduitCategory &&
-      item.offSetType.toLowerCase().includes(GlobalConstants.Stub);
+      item.offsetType.toLowerCase().includes(GlobalConstants.Stub);
 
     switch (item.isDisabled) {
       case true:
@@ -265,7 +265,7 @@ export class RightClickMenuUpdater {
           { text: GlobalConstants.DeleteMenu },
           { text: GlobalConstants.DisableMenu }
         );
-        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffSetTypeSaddle && !isOffSetTypeStub) {
+        if (!(isFittingTypeTee && !isBendTypeValid) && !isOffsetTypeSaddle && !isOffsetTypeStub) {
           switch (item.isDefault) {
             case true:
               this.menuItems.push({ text: GlobalConstants.RemoveDefaultMenu });
