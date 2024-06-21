@@ -68,7 +68,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
-  isEditAssemblyAfterTOEnabled = false;
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
@@ -205,7 +204,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             }
           });
         },
-        visible: this.isEditAssemblyAfterTOEnabled,
+        visible: true,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -381,10 +380,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
-    });
-
-    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
-      this.isEditAssemblyAfterTOEnabled = enabled;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])

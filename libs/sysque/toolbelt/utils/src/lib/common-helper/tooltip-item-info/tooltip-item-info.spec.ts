@@ -5,7 +5,7 @@
 import { TooltipItem } from "libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item";
 import { TooltipItemInfo } from "./tooltip-item-info";
 import { Item } from "libs/sysque/toolbelt/data-access/src/lib/domain/item";
-import { ImageDescriptionType } from "../../../../../shared/ui/src/lib/enums/image-description-type";
+import { ImageDescriptionType } from "../../../../../../shared/ui/src/lib/enums/image-description-type";
 
 describe('TooltipItemInfo', () => {
   let tooltipItemInfo: TooltipItemInfo;
@@ -33,7 +33,7 @@ describe('TooltipItemInfo', () => {
       bendRadius: '5, 10, 15',
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
-      serviceColor: 'ServiceColor',
+      serviceTypeColor: 'ServiceColor',
       descriptionInstance: "",
       descriptionType: "",
       id: "",
@@ -67,7 +67,7 @@ describe('TooltipItemInfo', () => {
       isEditViewSettings: false,
       isHanger: "",
       isSysQueConnectOn: false,
-      offSetType: "",
+      offsetType: "",
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -97,7 +97,7 @@ describe('TooltipItemInfo', () => {
       bendRadius: '5, 10, 15',
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
-      serviceColor: 'ServiceColor',
+      serviceTypeColor: 'ServiceColor',
       descriptionInstance: "",
       descriptionType: "",
       id: "",
@@ -131,7 +131,7 @@ describe('TooltipItemInfo', () => {
       isEditViewSettings: false,
       isHanger: "",
       isSysQueConnectOn: false,
-      offSetType: "",
+      offsetType: "",
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -161,7 +161,7 @@ describe('TooltipItemInfo', () => {
       bendRadius: '5, 10, 15',
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
-      serviceColor: 'ServiceColor',
+      serviceTypeColor: 'ServiceColor',
       descriptionInstance: "",
       descriptionType: "",
       id: "",
@@ -195,7 +195,7 @@ describe('TooltipItemInfo', () => {
       isEditViewSettings: false,
       isHanger: "",
       isSysQueConnectOn: false,
-      offSetType: "",
+      offsetType: "",
       bendType: "",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -225,7 +225,7 @@ describe('TooltipItemInfo', () => {
       bendRadius: '5, 10, 15',
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
-      serviceColor: 'ServiceColor',
+      serviceTypeColor: 'ServiceColor',
       descriptionInstance: "",
       descriptionType: "",
       id: "",
@@ -259,7 +259,7 @@ describe('TooltipItemInfo', () => {
       isEditViewSettings: false,
       isHanger: "",
       isSysQueConnectOn: false,
-      offSetType: "",
+      offsetType: "",
       bendType: "BendType",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
@@ -286,7 +286,7 @@ describe('TooltipItemInfo', () => {
       bendRadius: '5, 10, 15',
       leadLength: '5, 10, 15',
       serviceType: 'ServiceType',
-      serviceColor: 'ServiceColor',
+      serviceTypeColor: 'ServiceColor',
       descriptionInstance: "",
       descriptionType: "",
       id: "",
@@ -320,7 +320,7 @@ describe('TooltipItemInfo', () => {
       isEditViewSettings: false,
       isHanger: "",
       isSysQueConnectOn: false,
-      offSetType: "",
+      offsetType: "",
       bendType: "BendType",
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',

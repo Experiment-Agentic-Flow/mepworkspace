@@ -14,8 +14,6 @@ import {
   DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingRotation,
@@ -24,6 +22,8 @@ import {
   EditDrawingScaleError,
   EditDrawingStatus,
   EditDrawingStatusError,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
@@ -108,7 +108,6 @@ describe('Drawings Reducer', () => {
         estimateId: 'estimate-id',
         documentId: 'document-id',
         connectFileId: 'connect-file-id',
-        runAutoDetection: false,
         scaleId: 'scale-id',
       };
       const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', documentToConvert));
@@ -1070,10 +1069,9 @@ describe('Drawings Reducer', () => {
     it('should set isDrawingSwapComplete and isDrawingSwapError to false', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
-      const newOriginalName = 'origname_OLD';
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, newOriginalName, transformMatrix);
+      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, transformMatrix);
 
       const result: DrawingsState = drawingsReducer(state, action);
 
