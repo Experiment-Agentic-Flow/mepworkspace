@@ -14,7 +14,15 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 
 ## DevExtreme license
 
-Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key and validate it with the config function in the code.
+Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key and validate it using the `config` function in the application entry point.
+
+Sample code for validation:
+```ts
+import config from 'devextreme/core/config'; 
+import { licenseKey } from './devextreme-license'; 
+ 
+config({ licenseKey });
+```
 
 To generate the `devextreme-license.ts` file on Windows, run [devextreme.license.config.ps1](devextreme.license.config.ps1).
 
@@ -42,7 +50,7 @@ Setting up a new application - adding it in the monorepo, creating the build pla
 
 When starting a Monorepo project from scratch, follow the steps in the Bitbucket URL above.
 
-If you are going to use DevExtreme components make sure you add the [validation](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#How_to_Obtain_and_Validate_Your_License_Key) in your application entry point.
+If you are going to use DevExtreme components make sure you add the validation in your application entry point.
 
 Once that is complete, create a pull request to get it merged into the Bitbucket. The Monorepo team will review all items going into the Monorepo.
 
