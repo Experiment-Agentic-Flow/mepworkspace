@@ -116,7 +116,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       updateScaleInformation$: of({ success: false }),
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
-      isTypicalsEnabled$: of(),
+      isTypicalsEnabled$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -208,12 +208,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
 
-    component.ngOnInit();
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
 
     expect(component.isTypicalsEnabled).toBeTruthy();
   });
@@ -534,6 +533,60 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
       expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
+    });
+
+    it('should allow selection on multiple columns when isTypicalsEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+    });
+
+    it('should not allow selection on multiple columns when isTypicalsEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).not.toBeDefined();
+      expect(mepGrid.gridOptions.selection.selectAllMode).not.toBeDefined();
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeFalsy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).not.toBeDefined();
     });
 
     it('should display the PriceQuantity and LaborQuantity columns', () => {
@@ -1497,33 +1550,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be visible while isTypicalsEnabled is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
     });
 
     it('should NOT be visible while isTypicalsEnabled is false', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(false);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
     });

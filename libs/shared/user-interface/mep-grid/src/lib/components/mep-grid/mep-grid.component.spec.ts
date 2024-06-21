@@ -210,7 +210,7 @@ describe('MEPGridComponent', () => {
       spyOnProperty(rowService, 'isRowValid', 'get').and.returnValue(newRowValidSignal);
       spyOnProperty(rowService, 'isRowDirty', 'get').and.returnValue(newRowHasChangesSignal);
       const { fixture, component } = initComponent(false);
-      
+
       const emitSpy = spyOn(component.gridApiReady, 'emit');
       fixture.detectChanges();
       const api = emitSpy.calls.mostRecent().args[0];
@@ -1212,7 +1212,7 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Row Selector', () => {
-    it('should show the row selector column when grid have single selection and showRowSelector enabled', () => {
+    it('should show the row selector column when grid does not have checkbox mode selection and showRowSelector enabled', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [
@@ -1222,7 +1222,7 @@ describe('MEPGridComponent', () => {
         ],
         selection: {
           showRowSelector: true,
-          mode: 'single',
+          showCheckBoxesMode: 'none'
         },
         toolbarOptions: { showColumnGrouping: false },
         filterRow: {},
@@ -1230,6 +1230,26 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
+    });
+
+    it('should not show the row selector column when grid have checkbox mode selection and showRowSelector enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          showCheckBoxesMode: 'always'
+        },
+        toolbarOptions: { showColumnGrouping: false },
+        filterRow: {},
+      };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.gridOptions.columns[0].dataField).not.toEqual(rowSelectorColumn.dataField);
     });
 
     it('should deselect the currently selected row when clicked', () => {

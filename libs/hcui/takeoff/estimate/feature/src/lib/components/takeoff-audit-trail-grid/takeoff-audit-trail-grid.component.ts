@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -127,10 +127,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.stateStoring.type = 'localStorage';
 
     if(this.isTypicalsEnabled) {
-      this.gridOptions.selection.selectAllMode = 'page';
-      this.gridOptions.selection.mode = 'multiple';
-      this.gridOptions.selection.allowSelectAll = true;
-      this.gridOptions.selection.showCheckBoxesMode = 'none';
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'none'
+      });
     }
     this.gridOptions.selection.showRowSelector = true;
 
