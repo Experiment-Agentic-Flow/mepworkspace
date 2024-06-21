@@ -108,4 +108,21 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       );
     });
   });
+
+  describe('parentIdUpdate', () => {
+    it('should dispatch a parentIdUpdate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+      subject.updateParentId('parentId');
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(
+        QuantityTakeoffItemDetailsAction.updateParentId({
+          parentId: 'parentId',
+        })
+      );
+    });
+  });
 });

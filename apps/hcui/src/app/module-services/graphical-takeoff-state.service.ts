@@ -46,7 +46,6 @@ export class GraphicalTakeoffStateService extends StateService {
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
-  featureDevEditAssemblyAfterTO$: Observable<boolean>;
   isLineItemReplaced$ = this.estimateTakeoffFacade.isLineItemReplaced$;
 
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
@@ -77,7 +76,6 @@ export class GraphicalTakeoffStateService extends StateService {
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.isPrimaryDrawingDetached$ = this.splitWindowDrawingFacade.isWindowDrawingDetached$;
     this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
-    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
   }
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {

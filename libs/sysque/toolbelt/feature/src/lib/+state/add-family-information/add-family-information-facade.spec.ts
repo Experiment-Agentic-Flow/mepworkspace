@@ -9,7 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
@@ -69,7 +69,6 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-
   it('should call convertFieldFabStringToSysqueSizeRangeVM of utils when convertFieldFabStringToSysqueSizeRangeVM is called', () => {
     const spy = jest.spyOn(facade, 'convertFieldFabStringToSysqueSizeRangeVM');
 
@@ -85,6 +84,23 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should call convertHandAndMachineBendStringToSysqueSizeRangeVM of utils when convertHandAndMachineBendStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertHandAndMachineBendStringToSysqueSizeRangeVM');
+
+    facade.convertHandAndMachineBendStringToSysqueSizeRangeVM({} as HandAndMachineBendSizeRangeVM, 'test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertSysqueSizeRangeItconvertSysqueSizeRangeVMToHandAndMachineBendStringemsVMToFieldFab of utils when convertSysqueSizeRangeVMToHandAndMachineBendString is called', () => {
+    const spy = jest.spyOn(facade, 'convertSysqueSizeRangeVMToHandAndMachineBendString');
+
+    facade.convertSysqueSizeRangeVMToHandAndMachineBendString([], 'test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
 
   it('should call convertFeetToMm of utils when convertFeetToMm is called', () => {
     const spy = jest.spyOn(facade, 'convertFeetToMm');

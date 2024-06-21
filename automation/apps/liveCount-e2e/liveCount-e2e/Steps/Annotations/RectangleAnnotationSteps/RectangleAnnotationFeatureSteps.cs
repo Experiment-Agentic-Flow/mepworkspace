@@ -176,14 +176,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      PointCoords[] xyPointCoords = { new(85, 90) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
     [When(@"the estimator deletes the annotation via context menu")]
     public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
     }
 
     [When(@"the estimator deletes the annotation via delete key")]
@@ -214,7 +214,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicRectangleAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator moves the annotation to a new location, leaves and returns to the canvas")]

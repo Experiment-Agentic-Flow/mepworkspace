@@ -82,8 +82,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  featureSaveEditedAssembly$: Observable<boolean>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
@@ -220,10 +218,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(
-      map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO)
-    );
-    this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
 
     this.userName$ = this.mepAuthenticateFacade.userName$;

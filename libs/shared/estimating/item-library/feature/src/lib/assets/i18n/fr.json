@@ -41,5 +41,16 @@
   "itemLibraryToolbar": {
     "trimbleLibrary": "Bibliothèque Trimble",
     "customLibrary": "Bibliothèque personnalisée"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "Aucun résultat trouvé"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "customLabor": "Main d'œuvre personnalisée (Hrs)",
+      "laborUnit": "Unité de travail"
+    }
   }
 }
