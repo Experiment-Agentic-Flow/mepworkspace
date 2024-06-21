@@ -52,11 +52,11 @@ export class JobsComponent  {
         )
       )
       .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
-        this.projectId = selectedProjectId;
+        this.projectId = this.showAllJobs? null : selectedProjectId;
         
         this.allEstimates = estimates;
         
-        if (hasProjectsFeatureOnLC && !this.showAllJobs) {
+        if (hasProjectsFeatureOnLC && this.projectId) {
           if (this.projectId === NO_PROJECT) {
             this.allEstimates = estimates.filter((e: EstimateInfo) => !e.projectId);
           } else {
