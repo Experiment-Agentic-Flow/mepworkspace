@@ -347,12 +347,26 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     }
 
     if (this.featureAssemblyItemsEnhancements) {
-      const baselineCalculationBase = this.getCalculationBase(assemblyItem);
-      const sameTypeItems = allItems.filter(item => {
-        const currentCalculationBase = this.getCalculationBase(item);
-        return currentCalculationBase === baselineCalculationBase;      
-      });
-      return sameTypeItems.length === 1 && this.measureIsNotEditable();
+      if (this.measureIsNotEditable()) {
+        // We should not allow the user to remove the last Count or Length item
+        const baselineCalculationBase = this.getCalculationBase(assemblyItem); // TODOSS - verify if this is still required since we handle it when the assembly is loaded
+        if (baselineCalculationBase === CalculationBaseType.Count || baselineCalculationBase === CalculationBaseType.Length) {
+          let sameTypeItems = 0;
+          for (let item of allItems) {
+            const currentCalculationBase = this.getCalculationBase(item); // TODOSS - verify if this is still required since we handle it when the assembly is loaded
+            if (currentCalculationBase === baselineCalculationBase) {
+              sameTypeItems++;
+            }
+            if (sameTypeItems > 1) {
+              break;
+            }
+          }
+          if (sameTypeItems < 2) {
+            return true;
+          }
+        }
+      }
+      return false;
     } else {  
       const sameTypeItems = allItems.filter(item => item.measureType === assemblyItem.measureType);
       return sameTypeItems.length === 1 && this.measureIsNotEditable();
