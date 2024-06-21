@@ -66,6 +66,7 @@ export class GlobalConstants {
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
+  public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -287,6 +288,7 @@ export class GlobalConstants {
   public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
   public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
   public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
+  public static LINE_GRAPHICS_FAILED = "Failed to save line graphics info";
 
   // css classes keys
   public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
@@ -462,6 +464,7 @@ export class GlobalConstants {
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
   public static ReorderFittings = 'ReorderFittings';
+  public static GetPatterns = 'GetPatterns';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -543,6 +546,9 @@ export class GlobalConstants {
   public static DisableMenu = 'Disable';
   public static BuildingLayoutCategory = 'BuildingLayout';
   public static FieldFabConduitCategory = 'FieldFabConduit';
+  public static AddServiceMenuItem = 'Add Service';
+  public static RemoveServiceMenuItem = 'Remove Service';
+  public static LineGraphicsMenuItem = 'Define Line Graphics';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
