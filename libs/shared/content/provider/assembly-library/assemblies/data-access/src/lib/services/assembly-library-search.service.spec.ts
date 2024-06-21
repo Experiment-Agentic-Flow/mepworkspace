@@ -74,7 +74,7 @@ describe('AssemblyLibrarySearchService', () => {
             listId: 'listid',
           },
         ],
-        itemCount: 53,
+        totalItems: 53
       };
 
       const expectedResult = {

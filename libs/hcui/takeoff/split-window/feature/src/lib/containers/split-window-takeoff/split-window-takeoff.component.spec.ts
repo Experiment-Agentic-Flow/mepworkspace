@@ -42,6 +42,8 @@ describe('SplitWindowTakeoffComponent', () => {
 
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
+    stateService.userId$ = EMPTY;
+    stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
     stateService.userId$ = EMPTY;
     stateService.currentAnnotationLinkedQty$ = EMPTY;

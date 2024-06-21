@@ -13,3 +13,7 @@ export interface AddModelDetails {
     itemTypes: string[];
     modelProperties: string[];
   }
+  export interface QuantityField {
+    id: string;
+    name: string;
+  }

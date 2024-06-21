@@ -41,5 +41,16 @@
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",
     "customLibrary": "Custom Library"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "No results found"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price (£)",
+      "customLabor": "Custom Labour (Hrs)",
+      "laborUnit": "Labour Unit"
+    }
   }
 }

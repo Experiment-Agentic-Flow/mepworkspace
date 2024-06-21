@@ -2,17 +2,23 @@
   <dx-speed-dial-action [elementAttr]="{ class: 'switchView' }" [icon]="imageURL" (onClick)="floatingButtonClicked()">
   </dx-speed-dial-action>
   <mep-quantity-takeoff-item-grid
-    (addTakeoff)="onAddTakeoffButtonClick()"
+    (addTakeoff)="onAddTakeoffButtonClick($event)"
     (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"
+    (selectedTakeoffRow)="selectedRowFromGrid($event)"
     (viewHiddenColumnInfo)="updateHiddenColumnInfo($event)"
   ></mep-quantity-takeoff-item-grid>
   <mep-quantity-takeoff-panel
     *ngIf="quantityTakeoffFacade.quantityTakeoffPanelOpened$ | async"
     id="addTakeoffItem"
-    [title]="t('addTakeoff')"
-    (takeoffPanelClosed)="onTakeoffPanelClose()"
+    [title]="isTakeoffElementButtonClick ? t('addTakeoffElement.addTakeoffElement') : t('addTakeoff')"
+    [isAddTakeoffElement]="isTakeoffElementButtonClick"
+    [selectedTakeoffItem]="selectedRow"
     (takeoffCommitted)="onTakeoffPanelAddTakeoff()"
   >
   </mep-quantity-takeoff-panel>
-  <mep-manage-view [gridState]="currentGridState$ | async" [groupInfo] ="groupInfo" [hiddenColumnsInfo]="hiddenColumnsInfo" ></mep-manage-view>
+  <mep-manage-view
+    [gridState]="currentGridState$ | async"
+    [groupInfo]="groupInfo"
+    [hiddenColumnsInfo]="hiddenColumnsInfo"
+  ></mep-manage-view>
 </div>
