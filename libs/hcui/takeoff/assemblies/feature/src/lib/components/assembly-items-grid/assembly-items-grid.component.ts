@@ -145,7 +145,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       if (assemblyType === AssemblyType.Count) {      
         this.columnDefinitions.setAllowedBaseValuesToCountAndAbsolute();
       } else if (assemblyType === AssemblyType.Length) {
-        this.columnDefinitions.setAllowedBaseValuesToCountAndAbsolute();
+        this.columnDefinitions.setAllowedBaseValuesToLengthAndAbsolute();
       } else if (assemblyType === AssemblyType.LengthAndCount) {
         this.columnDefinitions.setAllowedBaseValuesToDefault();
       }
