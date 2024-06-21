@@ -4,11 +4,11 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertKickHandAndMachineBendStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
@@ -71,6 +71,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
     return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offsetType);
+  }
+
+  public convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+    return convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data);
+  }
+
+  public convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+    return convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data);
   }
 
   public convertFeetToMm(feet: number): number {

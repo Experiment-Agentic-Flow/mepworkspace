@@ -3,9 +3,9 @@
  */
 
 import { connectorDescription } from 'libs/sysque/toolbelt/feature/src/lib/models/family-information-model';
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertMmToFeet, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from './family-information.utils';
+import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertKickHandAndMachineBendStringToSysqueSizeRangeVM, convertMmToFeet, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 
 describe('Family Information Utils', () => {
 
@@ -182,6 +182,25 @@ describe('Family Information Utils', () => {
     ];
     const expectedOutput = new HandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '4,4*', '5,5*');
     expect(convertSysqueSizeRangeVMToHandAndMachineBendString(input, 'stub machine bend')).toEqual(expectedOutput);
+  });
+
+  it('should convert a KickHandAndMachineBendSizeRangeVM to SysqueSizeRangeVM array for stub', () => {
+    const input = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
+    const expectedOutput: SysqueSizeRangeItemsVM[] = [
+      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
+      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+    ];
+
+    expect(convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert a SysqueSizeRangeVM array to a KickHandAndMachineBendSizeRangeVM for stub', () => {
+    const input: SysqueSizeRangeItemsVM[] = [
+      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
+      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+    ];
+    const expectedOutput = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
+    expect(convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input)).toEqual(expectedOutput);
   });
 
   it('should return junctionBox connectors', () => {

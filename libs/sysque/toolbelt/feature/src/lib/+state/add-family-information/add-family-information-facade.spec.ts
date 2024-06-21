@@ -9,7 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
@@ -100,7 +100,22 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+  
+  it('should call convertKickHandAndMachineBendStringToSysqueSizeRangeVM of utils when convertKickHandAndMachineBendStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertKickHandAndMachineBendStringToSysqueSizeRangeVM');
 
+    facade.convertKickHandAndMachineBendStringToSysqueSizeRangeVM({} as KickHandAndMachineBendSizeRangeVM);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString of utils when convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString is called', () => {
+    const spy = jest.spyOn(facade, 'convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString');
+
+    facade.convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString([]);
+
+    expect(spy).toHaveBeenCalled();
+  });
 
   it('should call convertFeetToMm of utils when convertFeetToMm is called', () => {
     const spy = jest.spyOn(facade, 'convertFeetToMm');
