@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -23,7 +24,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void CreateNewPrimaryAutoCountSearchAreaWithParameters
     (
-      int[] xyCoords,
+      RectangleCoords xyRectCoords,
       string searchNameAutoCount,
       int confidenceSliderValue,
       string rotationOption,
@@ -31,7 +32,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       )
     {
       LaunchPrimaryAutoCountSearch();
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRectCoords);
       SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }

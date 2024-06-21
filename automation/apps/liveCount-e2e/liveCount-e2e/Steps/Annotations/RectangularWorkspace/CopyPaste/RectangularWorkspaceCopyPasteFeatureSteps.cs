@@ -172,11 +172,11 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     [When(@"the estimator copy and pastes the rectangle annotation on a different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnDifferentDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");
     }
 
@@ -184,8 +184,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CopyPaste
     [When(@"the estimator copy and pastes the rectangle annotation on the same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheRectangularWorkspaceOnSameDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
     }
 
     [When(@"the estimator selects the workspace at pasted location")]
