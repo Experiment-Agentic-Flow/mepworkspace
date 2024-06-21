@@ -32,6 +32,7 @@ import {
   FittingPrioritizationDialogCreator,
   FieldFabFamilyInformationDialogCreator,
   HandAndMachineBendFamilyInformationDialogCreator,
+  KickHandAndMachineBendFamilyInformationDialogCreator
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -43,6 +44,7 @@ import { JunctionBoxFamilyInformation } from '../components/add-family-informati
 import { FittingPrioritizationComponent } from '../components/fitting-prioritization/fitting-prioritization.component';
 import { FieldFabFamilyInformation } from '../components/add-family-information/field-fab-family-information/field-fab-family-information.component';
 import { HandAndMachineBendFamilyInformation } from '../components/add-family-information/hand-and-machine-bend-family-information/hand-and-machine-bend-family-information.component';
+import { KickHandAndMachineBendFamilyInformation } from '../components/add-family-information/kick-hand-and-machine-bend-family-information/kick-hand-and-machine-bend-family-information.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -65,6 +67,7 @@ describe('PopupDialogCreator', () => {
   let junctionBoxFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
   let fieldFabFamilyInformationDialogCreator: FieldFabFamilyInformationDialogCreator;
   let handAndMachineBendFamilyInformationDialogCreator: HandAndMachineBendFamilyInformationDialogCreator;
+  let kickHandAndMachineBendFamilyInformationDialogCreator: KickHandAndMachineBendFamilyInformationDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
@@ -91,6 +94,7 @@ describe('PopupDialogCreator', () => {
     junctionBoxFamilyInformationDialogCreator = new JunctionBoxFamilyInformationDialogCreator();
     fieldFabFamilyInformationDialogCreator = new FieldFabFamilyInformationDialogCreator();
     handAndMachineBendFamilyInformationDialogCreator = new HandAndMachineBendFamilyInformationDialogCreator();
+    kickHandAndMachineBendFamilyInformationDialogCreator = new KickHandAndMachineBendFamilyInformationDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
@@ -200,6 +204,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of Hand And Machine Bend Family Information Dialog', () => {
     handAndMachineBendFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(HandAndMachineBendFamilyInformation);
+  });
+
+  it('should create an instance of Kick Hand And Machine Bend Family Information Dialog', () => {
+    kickHandAndMachineBendFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(KickHandAndMachineBendFamilyInformation);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

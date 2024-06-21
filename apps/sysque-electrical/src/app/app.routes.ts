@@ -29,6 +29,7 @@ import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feat
 import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
 import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization/fitting-prioritization.component';
 import { HandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information';
+import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
 
 export const appRoutes: Route[] = [
   {
@@ -265,6 +266,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information'
       ).then((m) => m.HandAndMachineBendFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/kick-hand-and-machine-bend-family-information-dialog',
+    component: KickHandAndMachineBendFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information'
+      ).then((m) => m.KickHandAndMachineBendFamilyInformationModule),
     canActivate: [AuthGuard],
   },
   {

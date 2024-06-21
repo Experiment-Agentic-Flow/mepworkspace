@@ -91,4 +91,18 @@ export class HandAndMachineBendSizeRangeVM {
   }
 }
 
+export class KickHandAndMachineBendSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  minimumStubLength?: string
+  deduct?: string
+
+  constructor(sizeRange: string, bendRadius: string, minimumStubLength: string, deduct: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.minimumStubLength = minimumStubLength
+    this.deduct = deduct
+  }
+}
+
 //#endregion

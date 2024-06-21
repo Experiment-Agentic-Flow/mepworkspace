@@ -3,7 +3,7 @@
  */
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 
 //#region CableTray
@@ -325,7 +325,7 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
 
   input.forEach(item => {
     const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
-    sizeRanges.push(item.isChecked ?  sizeRange : `${sizeRange}*`);
+    sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
 
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
 
@@ -349,6 +349,59 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
   );
 }
 
+//#endregion
+
+//#region KickHandAndMachineBend
+
+export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+  if (!input.sizeRange || !input.bendRadius || !input.minimumStubLength || !input.deduct) {
+    return [];
+  }
+
+  const sizeRanges = input.sizeRange?.split(',');
+  const bendRadii = input.bendRadius?.split(',');
+  const minimumStubLengths = input.minimumStubLength?.split(',');
+  const deducts = input.deduct.split(',');
+
+  const sysqueSizeRangeItems: SysqueSizeRangeItemsVM[] = sizeRanges.map((sizeRange, index) => {
+    const [diameter1, diameter2] = sizeRange.replace('*', '').split('x').map(Number);
+    const isChecked = sizeRange.endsWith('*') || bendRadii[index].endsWith('*') || minimumStubLengths[index].endsWith('*') || deducts[index].endsWith('*') ? 0 : 1;
+
+    const item: SysqueSizeRangeItemsVM = {
+      id: index,
+      isChecked,
+      Diameter1: diameter1,
+      Diameter2: diameter2,
+      'Bend Radius': parseFloat(bendRadii[index].replace('*', '')),
+      'Minimum Stub Length': parseFloat(minimumStubLengths[index].replace('*', '')),
+      'Deduct': parseFloat(deducts[index].replace('*', ''))
+    };
+    return item;
+  });
+  return sysqueSizeRangeItems;
+}
+
+export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+  const sizeRanges: string[] = [];
+  const bendRadii: string[] = [];
+  const minimumStubLengths: string[] = [];
+  const deducts: string[] = [];
+
+  input.forEach(item => {
+    const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
+    sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
+    bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
+    minimumStubLengths.push(item.isChecked ? `${item['Minimum Stub Length']}` : `${item['Minimum Stub Length']}*`);
+    deducts.push(item.isChecked ? `${item['Deduct']}` : `${item['Deduct']}*`);
+  });
+
+  return new KickHandAndMachineBendSizeRangeVM(
+    sizeRanges.join(','),
+    bendRadii.join(','),
+    minimumStubLengths.join(','),
+    deducts.join(',')
+  );
+}
 //#endregion
 
 export function convertFeetToMm(feet: number): number {
