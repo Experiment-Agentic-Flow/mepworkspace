@@ -1,6 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
-import { Annotation, AnnotationSettingsTagTextLabel, TagsState } from '../../../../feature/src/lib/models/annotation-settings';
-import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+import { Annotation, AnnotationSettingsTagTextLabel, TagsState } from '../../../../../feature/src/lib/models/annotation-settings';
+import { GlobalConstants } from '../../../../../feature/src/lib/constants/global-constants';
 import { AnnotationSettingsLabelsManager, addText, loadCableTrayLabels, loadConduitSettingsLabels, onLoadImage } from './annotation-settings-labels-manager';
 
 describe('AnnotationSettingsLabelsManager', () => {

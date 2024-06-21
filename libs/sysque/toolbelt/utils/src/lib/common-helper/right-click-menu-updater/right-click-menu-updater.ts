@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
+import { GlobalConstants } from '../../../../../feature/src/lib/constants/global-constants';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { MenuItems, SubMenuItems } from 'libs/sysque/toolbelt/feature/src/lib/models/menu-items';
 
