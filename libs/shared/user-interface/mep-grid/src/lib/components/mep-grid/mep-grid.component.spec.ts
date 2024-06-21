@@ -1212,7 +1212,7 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Row Selector', () => {
-    it('should show the row selector column when grid does not have checkbox mode selection and showRowSelector enabled', () => {
+    it('should show the row selector column when grid does not have checkbox mode selection and showRowSelector is enabled', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [
@@ -1232,7 +1232,7 @@ describe('MEPGridComponent', () => {
       expect(fixture.componentInstance.gridOptions.columns[0].dataField).toEqual(rowSelectorColumn.dataField);
     });
 
-    it('should not show the row selector column when grid have checkbox mode selection and showRowSelector enabled', () => {
+    it('should not show the row selector column when grid have checkbox mode selection and showRowSelector is enabled', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [
