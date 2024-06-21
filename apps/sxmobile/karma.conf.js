@@ -5,7 +5,7 @@ const { join } = require('path');
 const getBaseKarmaConfig = require('../../karma.conf');
 
 module.exports = function (config) {
-  const baseConfig = getBaseKarmaConfig('sxui');
+  const baseConfig = getBaseKarmaConfig('sxmobile');
   config.set({
     ...baseConfig,
     coverageReporter: {
