@@ -1,13 +1,25 @@
+# Creates the devextreme-license.ts file for DevExtreme license validation
+
 # Prompt user for DevExtreme license key
-$licenseKey = Read-Host -Prompt "Enter your DevExtreme license key" -AsSecureString
+$secureLicenceKey = Read-Host 'Enter your DevExtreme license key (DevExpress Download Manager -> DevExtreme Subscription)' -AsSecureString
+# File name
+$file = 'devextreme-license.ts'
 
-# Define the content of the TypeScript file
-$content = "export const licenseKey = '$licenseKey';"
+# Write a message if the file already exists
+$fileExists = Test-Path -Path $file -PathType Leaf
+if ($fileExists) {
+    Write-Host "File already created: " $file
+    $replace = Read-Host "Do you want to change the file? [y/n]"
+    if ($replace -eq "n") {
+        # No changes.
+        Write-Host "Exit. No changes."
+        return
+    }
+}
 
-# Specify the path to the TypeScript file
-$filePath = "devextreme-license.ts"
+$licenceKey = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureLicenceKey))
+$content = "export const licenseKey = '$licenceKey';"
 
-# Write the content to the file
-Set-Content -Path $filePath -Value $content
+Set-Content -Path $file -Value $content
 
 Write-Host "File 'devextreme-license.ts' has been created with the provided license key."

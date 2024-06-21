@@ -16,9 +16,9 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 
 Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key. To generate the `devextreme-license.ts` file on Windows, run [devextreme.license.config.ps1](devextreme.license.config.ps1).
 
-Before running it, make sure you have your DevExtreme license key. You can find it in the [Download my product](https://www.devexpress.com/ClientCenter/DownloadManager/) section. If you don't have a license and you're developing with DevExtreme components, please contact your manager to get one.
+Before running it, make sure you have your DevExtreme license key. You can find it at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
 
-If the license [is not validated](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#How_to_Obtain_and_Validate_Your_License_Key) or it is not valid a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed in the console.
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed.
 
 ## Helpful Links
 
