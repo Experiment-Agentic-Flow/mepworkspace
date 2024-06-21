@@ -183,7 +183,7 @@ export const initialFeatureData: FeatureToggleData = {
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
-  TruEst_DEV_EditAssemblyAfterTO: false,
+  TruEst_DEV_EditAssemblyAfterTO: true,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
