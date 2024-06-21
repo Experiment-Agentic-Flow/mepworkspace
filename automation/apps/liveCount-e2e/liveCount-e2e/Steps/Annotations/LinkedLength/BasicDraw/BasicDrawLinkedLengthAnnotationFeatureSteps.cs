@@ -22,9 +22,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     #region Canvas Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Canvas Coordinates Data
@@ -142,6 +139,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       Draw1SegmentLinkedLengthDefaultStylelayer();
+      _waitHelper.PowerNap("medium");
     }
 
     [When(@"the estimator draws a one segment linked length annotation on custom layer with custom style")]
@@ -172,28 +170,31 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator locks the linked length annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedLengthAnnotationViaTheContextMenu()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 200)
       };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawBasicLinkedLengthAnnotation(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]
     public void WhenTheEstimatorSelectsTheAnnotationDrawnWithPolarMode()
     {
-      int[] xyCoords = { 245, 85 };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
+      PointCoords[] xyPointCoords = { new(245, 85) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
     private void Draw1SegmentLinkedLengthCustomStylelayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 200)
       };
+    
       _expected1SegmentLengthData = _oneSegmentImperial;
       _expectedStyleData = _customStyleData;
 
@@ -204,15 +205,16 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       }
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyCoords);
+      DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 
     private void Draw1SegmentLinkedLengthDefaultStylelayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 200)
       };
+     
       _expected1SegmentLengthData = _oneSegmentImperial;
       _expectedStyleData = _defaultStyleData;
 
@@ -222,16 +224,16 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expectedStyleData = _defaultStyleData;
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyCoords);
+      DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 
     private void Draw3SegmentLinkedLengthCustomStylelayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(200, 85),
+        new(250, 85)
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -245,16 +247,17 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyCoords);
+      DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 
     private void Draw3SegmentLinkedLengthDefaultStylelayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(200, 85),
+        new(250, 85)
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -267,12 +270,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       }
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      DrawBasicLinkedLengthAnnotation(xyCoords);
+      DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 
-    private void DrawBasicLinkedLengthAnnotation(int[] xyCoords)
+    private void DrawBasicLinkedLengthAnnotation(PointCoords[] xyPointCoords)
     {
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

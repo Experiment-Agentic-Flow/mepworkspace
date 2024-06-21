@@ -63,7 +63,7 @@
     "ItemType": "4\" Octagon Steel Plaster Ring",
     "Manufacturer": "ABB Steel City",
     "Source": "Trade Service",
-    "Area": " Area 1"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USMech",
@@ -73,7 +73,7 @@
     "ItemType": "Elbow",
     "Manufacturer": "Enfield",
     "Source": "Trade Service",
-    "Area": " Area 1"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USElec",
@@ -84,7 +84,7 @@
     "Manufacturer": "",
     "Source": "Trimble Assemblies",
     "MeasureType": "Count Based",
-    "Area": " Area 1"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USElec",
@@ -93,8 +93,8 @@
     "Size": "2xDx1\/2",
     "ItemType": "item type",
     "Manufacturer": "manufacturer",
-    "Source": "Item Library",
-    "Area": " Area 1"
+    "Source": "Custom Library",
+    "Area": "Area 1"
   },
   // Used in CommonHelper to takeoff a Length based Trade Service from Favorites
   {
@@ -107,7 +107,7 @@
     "Manufacturer": "",
     "Source": "Trade Service",
     "MeasureType": "Length Based",
-    "Area": " Area 1"
+    "Area": "Area 1"
   },
   // NA Elec L&C Assembly
   {
@@ -132,7 +132,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "196.05",
-    "Area": " Area 1"
+    "Area": "Area 1"
   },
   // Takeoff a Trimble Recommended list from drill down
   {
@@ -153,6 +153,6 @@
     "Size": "1/2",
     "Source": "Trade Service",
     "TotalPrice": "0.00",
-    "Area": " Area 1"
+    "Area": "Area 1"
   }
 ]

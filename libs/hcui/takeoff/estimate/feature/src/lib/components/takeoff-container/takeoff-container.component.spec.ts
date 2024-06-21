@@ -39,7 +39,6 @@ describe('TakeoffContainerComponent', () => {
       selectedEstimate$: of({} as Estimate),
       isAssembliesTakeoffEnabled$: EMPTY,
       featureRecommendedTakeoff$: EMPTY,
-      featureSaveEditedAssembly$: EMPTY,
     });
 
     coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
@@ -139,30 +138,22 @@ describe('TakeoffContainerComponent', () => {
         });
       });
 
-      [
-        { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: false },
-        { isAssembliesTakeoffEnabled: false, featureSaveEditedAssembly: true },
-        { isAssembliesTakeoffEnabled: true, featureSaveEditedAssembly: false },
-      ].forEach((testCase) => {
-        it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
-          stateService.selectedEstimate$ = of({} as Estimate);
-          stateService.isAssembliesTakeoffEnabled$ = of(testCase.isAssembliesTakeoffEnabled);
-          stateService.featureSaveEditedAssembly$ = of(testCase.featureSaveEditedAssembly);
-          createComponent();
+      it('should emit false when the conditions for showing EstimateAssembliesTakeoff are not met', () => {
+        stateService.selectedEstimate$ = of({} as Estimate);
+        stateService.isAssembliesTakeoffEnabled$ = of(false);
+        createComponent();
 
-          const emits = [];
-          component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
+        const emits = [];
+        component.showEstimateAssembliesTakeoff$.subscribe((result) => emits.push(result));
 
-          expect(emits.length).toEqual(1);
-          expect(emits[0]).toBeFalsy();
-        });
+        expect(emits.length).toEqual(1);
+        expect(emits[0]).toBeFalsy();
       });
 
       it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', () => {
         const testSelectedEstimate = { id: '1' } as Estimate;
         stateService.selectedEstimate$ = of(testSelectedEstimate);
         stateService.isAssembliesTakeoffEnabled$ = of(true);
-        stateService.featureSaveEditedAssembly$ = of(true);
         createComponent();
 
         const emits = [];

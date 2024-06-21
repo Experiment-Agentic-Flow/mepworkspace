@@ -20,7 +20,7 @@ describe('ItemLibraryToolbarComponent', () => {
   beforeEach(async () => {
     stateService = MockService(StateService);
     stateService.featureTopazUserPricing$ = new Subject<boolean>();
-
+    stateService.isUkLicenseFlag$ = new Subject<boolean>();
     await TestBed.configureTestingModule({
       imports: [
         CommonModule,
@@ -32,7 +32,7 @@ describe('ItemLibraryToolbarComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-        }),        
+        }),
         DxToolbarModule,
         AngularSvgIconModule.forRoot(),
         HttpClientTestingModule,
@@ -78,6 +78,13 @@ describe('ItemLibraryToolbarComponent', () => {
     it('should set activeToolbarItem to CustomLibrary if featureTopazUserPricing is false', () => {
       (stateService.featureTopazUserPricing$ as Subject<boolean>).next(false);
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
+    });
+
+    [true, false].forEach((isUkLicense) => {
+      it(`should set isUkLicense from stateService.isUkLicenseFlag$ on ${isUkLicense}`, () => {
+        (stateService.isUkLicenseFlag$ as Subject<boolean>).next(isUkLicense);
+        expect(component.isUkLicense).toEqual(isUkLicense);
+      });
     });
   });
 

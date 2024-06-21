@@ -7,7 +7,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CompareDrawingsToolbarComponent } from './compare-drawings-toolbar.component';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('CompareDrawingsToolbarComponent', () => {
   let component: CompareDrawingsToolbarComponent;
@@ -16,10 +15,6 @@ describe('CompareDrawingsToolbarComponent', () => {
   let annotationsFacade = MockService(AnnotationsFacade, {
     isAutoAlignComplete$: of(false),
   });
-
-  let licenseFacadeStub = {
-    featureFlagData$: of({TruEst_LC_DrawingVersioning: true})
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -36,7 +31,6 @@ describe('CompareDrawingsToolbarComponent', () => {
       declarations: [CompareDrawingsToolbarComponent],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -322,29 +316,16 @@ describe('CompareDrawingsToolbarComponent', () => {
   });
 
   describe('copyAllAnnotationsButton', () => {
-    it('should show the copy new annotations to new version text if feature flag for drawing versioning is enabled', () => {
+    it('should show the copy new annotations to new version text', () => {
       const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
       const component = fixture.componentInstance;
       component.isInManualAlignMode = false;
       component.canCopyAllAnnotations = true;
-      component.featureDrawingVersioningEnabled$ = of(true);
 
       fixture.detectChanges();
 
       const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
       expect(element.nativeElement.textContent.trim()).toEqual('sharedDrawingCompareFeature.compareDrawingsToolbar.copyAnnotationsToNewVersionButton');
-    });
-
-    it('should show the copy all annotations text if feature flag for drawing versioning is not enabled', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
-      component.canCopyAllAnnotations = true;
-      component.featureDrawingVersioningEnabled$ = of(false);
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
-      expect(element.nativeElement.textContent.trim()).toEqual('sharedDrawingCompareFeature.compareDrawingsToolbar.copyAllAnnotationsButton');
     });
   });
 

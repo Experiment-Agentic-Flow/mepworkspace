@@ -4640,12 +4640,12 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('mep-split-primary-drawing router-outlet', () => {
-    it('should have router-outlet with name=mep-split-primary-drawing', () => {
+  describe('mep-split-window-drawing router-outlet', () => {
+    it('should have router-outlet with name=mep-split-window-drawing', () => {
       createComponent();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toBeTruthy();
+      expect(compiled.querySelector('router-outlet[name="mep-split-window-drawing"]')).toBeTruthy();
     });
   });
 

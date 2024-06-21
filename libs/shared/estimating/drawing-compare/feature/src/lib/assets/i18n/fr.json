@@ -42,7 +42,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Rechercher",
     "saveOverlayButton": "Enregistrer une superposition",
-    "copyAllAnnotationsButton": "Copier toutes les annotations",
     "copyAnnotationsToNewVersionButton": "Copier les annotations vers la nouvelle version",
     "cancelButton": "Annuler",
     "exitButton": "Quitter",

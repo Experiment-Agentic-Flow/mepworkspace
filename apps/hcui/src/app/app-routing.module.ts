@@ -1,4 +1,3 @@
-
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -57,6 +56,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
+import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -333,6 +333,11 @@ const appRoutes: Routes = [
     },
   },
   {
+    path: 'takeoff-typicals',
+    component: ManageTypicalsComponent,
+    outlet: 'aux',
+  },
+  {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
@@ -387,7 +392,7 @@ const appRoutes: Routes = [
   {
     path: 'split-window-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
+      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiSplitWindowFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: {
@@ -418,7 +423,7 @@ const appRoutes: Routes = [
   {
     path: 'primary-drawing',
     loadChildren: () =>
-      import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
+      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiSplitDrawingFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -565,16 +570,16 @@ const appRoutes: Routes = [
   },
   {
     path: 'mycontent/companywbs',
-    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then(mod => mod.companyWbsRoutes),
+    loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.companyWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
     path: 'estimatewbs',
     loadChildren: () => import('@hcworkspace/hcui/wbs/feature').then((mod) => mod.estimateWbsRoutes),
     data: {
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
   {
@@ -588,7 +593,7 @@ const appRoutes: Routes = [
         useDefaultRedirect: false,
       },
       menuType: 'Estimates',
-      breadcrumb: { skip: true }
+      breadcrumb: { skip: true },
     },
   },
 ];
@@ -599,4 +604,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
