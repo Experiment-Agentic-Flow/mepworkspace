@@ -18,9 +18,9 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TakeoffAssembliesFeatureStateServiceInterface as StateService} from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -56,7 +56,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   featureAssemblyItemsEnhancements = false;
 
   constructor(
-    private licenseFacade: LicenseFacade,
+    private stateService: StateService,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -69,8 +69,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.isInLinkingMode = takeoff.isLinked;
     });
 
-    this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
-      this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureAssemblyItemsEnhancements => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
       this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
     });
   }
