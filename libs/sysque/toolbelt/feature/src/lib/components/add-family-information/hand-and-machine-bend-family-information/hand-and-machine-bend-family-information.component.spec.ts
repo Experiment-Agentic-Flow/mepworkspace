@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { IFamilyInformationItem } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
@@ -76,7 +75,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: ''
-  } as IFamilyInformationItem;
+  };
 
   const response = {
     Data: {
