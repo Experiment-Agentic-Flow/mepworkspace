@@ -6,26 +6,47 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
-type GetAllowedBaseValues = () => CalculationBaseType[];
-
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
-  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {
-    console.log('AssemblyItemsGridDefinition constructor');
+  constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
+
+  private countCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Count,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
+  };
+  private lengthCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Length,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+  };
+  private absoluteCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Absolute,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
+  };
+
+  private allowedCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+
+  setAllowedBaseValuesToDefault() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
   }
 
-  // The calculation base dropdown will show the following values by default
-  private defaultCalculationsBaseDropdownValues = [CalculationBaseType.Count, CalculationBaseType.Length, CalculationBaseType.Absolute];
-
-  // This property can be overriden to show different values in the calculation base dropdown
-  private allowedBaseValuesCallback : GetAllowedBaseValues = null;
-
-  public registerAllowedBaseValuesCalback(allowedBaseValuesCallback: GetAllowedBaseValues) {
-    this.allowedBaseValuesCallback = allowedBaseValuesCallback;
+  setAllowedBaseValuesToCountAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
   }
 
+  setAllowedBaseValuesToLengthAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+    
   itemDescription = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
@@ -162,25 +183,25 @@ export class AssemblyItemsGridDefinition {
       maximumFractionDigits,
     });
 
-  baseCalculateDisplayValue(lineItem) {
+  baseCalculateDisplayValue(lineItem) { // to be removed when CT_AssemblyItemsEnhancements is removed
     return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
       ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
       : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
   }
 
   baseNewCalculateDisplayValue(lineItem) {
-    // TODO - use backwards compatible approach
+    // TODOSS - use backwards compatible approach - check if this is already handled somewhere else
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
+      return this.countCalculationBaseEntry.baseTranslation;
     } else if (calculationBase === CalculationBaseType.Absolute) {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute');
+      return this.absoluteCalculationBaseEntry.baseTranslation;
     } else {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+      return this.lengthCalculationBaseEntry.baseTranslation;
     }
   }
 
-  getBaseValues() {
+  getBaseValues = () => { // to be removed when CT_AssemblyItemsEnhancements is removed
     return [
       {
         baseKey: ItemMeasureType.Count,
@@ -193,41 +214,8 @@ export class AssemblyItemsGridDefinition {
     ];
   };
 
-  getBaseNewValues() {
-    let shownBaseValues : {
-      baseKey: CalculationBaseType,
-      baseTranslation: string,
-    }[] = [];
-
-    let baseValues = this.allowedBaseValuesCallback ? this.allowedBaseValuesCallback() : this.defaultCalculationsBaseDropdownValues;
-    if (this.allowedBaseValuesCallback) {
-      baseValues = this.allowedBaseValuesCallback();
-    }
-
-    if (baseValues.includes(CalculationBaseType.Count)) {
-      shownBaseValues.push({
-        baseKey: CalculationBaseType.Count,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
-      }) 
-    }
-    if (baseValues.includes(CalculationBaseType.Length)) {
-      shownBaseValues.push({
-        baseKey: CalculationBaseType.Length,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
-      }) 
-    }
-    if (baseValues.includes(CalculationBaseType.Absolute)) {
-      shownBaseValues.push({
-        baseKey: CalculationBaseType.Absolute,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
-      }) 
-    }
-
-    //console.log('allowedBaseValuesCallback: ', this.allowedBaseValuesCallback);
-    //console.log('baseValues: ', baseValues);
-
-
-    return shownBaseValues;
-  }; 
+  getBaseNewValues = () => {
+    return this.allowedCalculationBaseValues;
+  };
 }
 
