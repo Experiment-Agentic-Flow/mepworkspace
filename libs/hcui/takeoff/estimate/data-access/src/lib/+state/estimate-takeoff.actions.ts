@@ -140,10 +140,6 @@ export const replaceEstimateLineItem = createAction(
 
 export const replaceEstimateLineItemSuccess = createAction('[EstimateTakeoff] Replace Estimate Line Item Success');
 
-export const selectAnnotationByEstimateLineItemId = createAction(
-  '[EstimateTakeoff] Select Annotation By Estimate Line Item Id',
-  props<{ selectedLineItemId: string }>()
-);
 
 export const linkAnnotation = createAction(
   '[EstimateTakeoff] Link Annotation',
@@ -155,13 +151,6 @@ export const toggleTakeoff = createAction(
   props<{ toggleTakeoff: boolean }>()
 );
 
-export const setIsPrimaryDrawingDisabled = createAction('[EstimateTakeoff] Set Is Primary Drawing Disabled',
-  props<{ isPrimaryDrawingDisabled: boolean }>()
-);
-
-export const setIsPrimaryDrawingLoaded = createAction(
-  '[EstimateTakeoff] Set Is Primary Drawing Loaded', (payload: { isPrimaryDrawingLoaded: boolean }) => ({ payload })
-);
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -196,11 +185,8 @@ const estimateTakeoffActions = union({
   updateLineItemQuantities,
   editAssembly,
   editAssemblySuccess,
-  selectAnnotationByEstimateLineItemId,
   linkAnnotation,
-  toggleTakeoff,
-  setIsPrimaryDrawingDisabled,
-  setIsPrimaryDrawingLoaded
+  toggleTakeoff,    
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

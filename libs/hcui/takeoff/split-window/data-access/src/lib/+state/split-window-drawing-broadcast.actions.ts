@@ -1,0 +1,150 @@
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  AnnotationGroupType,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, props } from '@ngrx/store';
+
+export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
+
+export const broadcastLinkAnnotation = createAction(
+  '[Split Window Drawing Broadcast] Link Annotation',
+  (payload: { selectedLineItemId: string; itemDescription: string; lineItemType: AnnotationGroupType }) => ({ payload })
+);
+
+export const broadcastLinkLineItemAnnotation = createAction(
+  '[Split Window Drawing Broadcast] Link LineItem Annotation',
+  (payload: {
+    linkItem: {
+      annotationGroupId: string;
+      count: number;
+      estimateId: string;
+      estimateLineItemId: string;
+      length: number;
+      itemDescription: string;
+      annotationSourceName: string;
+    };
+  }) => ({ payload })
+);
+
+export const broadcastLinkLineItemAnnotationFailed = createAction(
+  '[Split Window Drawing Broadcast] Link LineItem Annotation Failed'
+);
+
+export const broadcastUnlinkAnnotationFailed = createAction(
+  '[Split Window Drawing Broadcast] Unlink Annotation Failed'
+);
+
+export const broadcastUpdateScale = createAction(
+  '[Split Window Drawing Broadcast] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
+
+export const broadcastSetActiveTakeoff = createAction(
+  '[Split Window Drawing Broadcast] Set Active Takeoff',
+  (payload: {
+    estimateLineItemId: string;
+    measureType: ItemMeasureType;
+    itemDescription: string;
+    isAssembly: boolean;
+    mode: TakeoffMode;
+  }) => ({ payload })
+);
+
+export const broadcastChangeMeasureType = createAction(
+  '[Split Window Drawing Broadcast] Change Measure Type',
+  (payload: { measureType: ItemMeasureType }) => ({ payload })
+);
+
+export const broadcastStartDeleteTakeoff = createAction(
+  '[Split Window Drawing Broadcast] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
+);
+
+export const broadcastDeleteTakeoffFailed = createAction(
+  '[Split Window Drawing Broadcast] Delete Takeoff Failed',
+  (payload: { annotationGroupId: string }) => ({ payload })
+);
+
+export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
+  '[Split Window Drawing Broadcast] Finish Takeoff From Split Takeoff'
+);
+
+export const broadcastCommitTakeoffFromSplitDrawing = createAction(
+  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing'
+);
+
+export const broadcastCancelTakeoffFromSplitDrawing = createAction(
+  '[Split Window Drawing Broadcast] Cancel Takeoff From Split Drawing'
+);
+
+export const broadcastSelectAnnotationByEstimateLineItemId = createAction(
+  '[Split Window Drawing Broadcast] Select Annotation By Estimate Line Item Id',
+  (payload: { selectedLineItemId: string }) => ({ payload })
+);
+
+export const broadcastSetCurrentAnnotationGroup = createAction(
+  '[Split Window Drawing Broadcast] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
+);
+
+export const broadcastCountCleared = createAction('[Split Window Drawing Broadcast Takeoff Measure] Count Cleared');
+
+export const broadcastLengthCleared = createAction('[Split Window Drawing Broadcast Takeoff Measure] Length Cleared');
+
+export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Window Drawing Broadcast] Update Line Item By Changing Annotation Group',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
+
+export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Line Item Annotation Group Success'
+);
+
+export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
+  '[Split Window Drawing Broadcast] Update Line Item Annotation Group Failure'
+);
+
+export const broadcastCancelLinkAnnotation = createAction('[Split Window Drawing Broadcast] Cancel Link Annotation');
+
+export const broadcastToggleTakeoffOnDrawingCompare = createAction(
+  '[Split Window Drawing Broadcast] Toggle Takeoff on Drawing Compare',
+  (payload: { toggleTakeoff: boolean }) => ({ payload })
+);
+
+export const broadcastTakeoffSuccess = createAction(
+  '[Split Window Drawing Broadcast] Takeoff Success',
+  props<{ description: string }>()
+);
+
+export const broadcastTakeoffThroughSagaSuccess = createAction(
+  '[Split Window Drawing Broadcast] Takeoff Through Saga Success',
+  props<{ itemDescription: string }>()
+);
+
+export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Takeoff Through Saga With Automatic Fittings Success',
+  props<{ itemDescription: string; numberOfFittings: number }>()
+);
+
+export const broadcastTakeoffFailure = createAction('[Split Window Drawing Broadcast] Takeoff Commit Failure');
+
+export const broadcastSaveAnnotationGroups = createAction(
+  '[Split Window Drawing Broadcast] Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const broadcastSetIsWindowDrawingDisabled = createAction(
+  '[Split Window Drawing Broadcast] Set Is Window Drawing Disabled',
+  props<{ isWindowDrawingDisabled: boolean }>()
+);
+
+export const broadcastSetIsWindowDrawingLoaded = createAction(
+  '[Split Window Drawing Broadcast] Set Is Window Drawing Loaded',
+  props<{ isWindowDrawingLoaded: boolean }>()
+);
