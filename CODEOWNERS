@@ -37,6 +37,7 @@ apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
 apps/livecount/                                     @@PinkPanther
 apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
+apps/sxmobile/                                      @@Softserve
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 
