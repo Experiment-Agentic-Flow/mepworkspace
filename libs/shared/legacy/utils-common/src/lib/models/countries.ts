@@ -1,10 +1,10 @@
 export const Countries = [
   {
     "name": "Canada",
-    "abbreviation": "CAN"
+    "abbreviation": "CA"
   },
   {
     "name": "United States",
-    "abbreviation": "USA"
+    "abbreviation": "US"
   }
 ]

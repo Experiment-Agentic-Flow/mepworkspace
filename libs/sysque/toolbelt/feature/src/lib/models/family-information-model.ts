@@ -12,7 +12,7 @@ export class InputData {
     itemPath: string;
     length: string;
     fittingType: string;
-    offSetType: string;
+    offsetType: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
@@ -24,7 +24,7 @@ export class InputData {
         this.itemPath = item.itemPath;
         this.length = item.length;
         this.fittingType = item.fittingType;
-        this.offSetType = item.offSetType;
+        this.offsetType = item.offsetType;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -75,6 +75,7 @@ export interface AddFamilyInformationData
     JBoxType: string;
     Manufacturer: string;
     FamilyCategoryName : string;
+    OffsetType: string;
 }
 
 export interface ServiceType {
