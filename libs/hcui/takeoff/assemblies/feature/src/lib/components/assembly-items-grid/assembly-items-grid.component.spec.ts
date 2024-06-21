@@ -12,6 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { TakeoffAssembliesFeatureStateServiceInterface as StateService } from '../../application-services/state.service';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -55,9 +56,9 @@ describe('AssemblyItemsGridComponent', () => {
     activeTakeoff$: of({} as any),
   });
 
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of({ CT_AssemblyItemsEnhancements: false }),
-  };
+  const stateServiceStub = MockService(StateService, {
+    featureAssemblyItemsEnhancements$: of(false),
+  });
 
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -91,6 +92,7 @@ describe('AssemblyItemsGridComponent', () => {
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
+        { provide: StateService, useFactory: () => stateServiceStub },  
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
@@ -355,27 +357,9 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should set grid columns', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(false);
     TestBed.inject(AssemblyItemsFacade);
-    let licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: true } as any);
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toBeTruthy();
-    expect(component.gridOptions.columns.length).toBe(6);
-    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
-    expect(component.gridOptions.columns[1].dataField).toEqual('size');
-    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
-    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
-    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
-    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
-  });
-
-  it('should set grid columns - enhancements ff enabled', () => {
-    TestBed.inject(AssemblyItemsFacade);
-    let licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: false } as any);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -385,6 +369,23 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('size');
     expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
+    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
+  });
+
+  it('should set grid columns - enhancements ff enabled', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(true);
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toBeTruthy();
+    expect(component.gridOptions.columns.length).toBe(6);
+    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
+    expect(component.gridOptions.columns[1].dataField).toEqual('size');
+    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
     expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
     expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
     expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
@@ -580,8 +581,8 @@ describe('AssemblyItemsGridComponent', () => {
       spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
       TestBed.inject(AssemblyItemsFacade);
 
-      let licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ CT_AssemblyItemsEnhancements: true } as any);
+      let stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
       
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;

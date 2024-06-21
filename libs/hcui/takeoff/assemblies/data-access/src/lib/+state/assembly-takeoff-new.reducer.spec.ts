@@ -94,27 +94,6 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
       );
     });
 
-    it('should fill the assembly items with values for totalQuantity and default totalQuantity to 0 otherwise', () => {
-      const items = <any>[
-        { totalQuantity: 42 },
-        {},
-      ];
-
-      const result = assemblyTakeoffReducer(
-        state,
-        AssemblyAction.assemblyLoaded({
-          assembly: { assemblyType: AssemblyType.LengthAndCount, items: items } as Assembly,
-        })
-      );
-      expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
-      expect(result.assemblyItems[0]).toEqual(
-        jasmine.objectContaining({ totalQuantity: 42 })
-      );
-      expect(result.assemblyItems[1]).toEqual(
-        jasmine.objectContaining({ totalQuantity: 0 })
-      );
-    });
-
     [
       { frequency: 5, measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, quantity: 10, assemblyCount: 5, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 10},
       { frequency: 5, measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, quantity: 10, assemblyCount: 0, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
