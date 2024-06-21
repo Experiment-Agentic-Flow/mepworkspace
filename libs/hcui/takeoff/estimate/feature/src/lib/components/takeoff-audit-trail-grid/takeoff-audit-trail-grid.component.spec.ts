@@ -535,7 +535,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
 
-    it('should allow selection on multiple columns when isTypicalsEnabled is true', () => {
+    it('should allow selection on multiple rows when isTypicalsEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(true);
 
@@ -562,7 +562,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
     });
 
-    it('should not allow selection on multiple columns when isTypicalsEnabled is false', () => {
+    it('should not allow selection on multiple rows when isTypicalsEnabled is false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(false);
 
