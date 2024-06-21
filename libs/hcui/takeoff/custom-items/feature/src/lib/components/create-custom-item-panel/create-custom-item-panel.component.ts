@@ -1,8 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -22,10 +21,6 @@ export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.currency$ = this.takeoffStateService.currencySymbol$;
-  }
-
-  get titleKey$(): Observable<string> {
-    return this.takeoffStateService.featureDevEditAssemblyAfterTO$.pipe(map((value: boolean) => value ? 'takeoffCustomItemsFeature.customItem.createAndTakeoffTitle' : 'takeoffCustomItemsFeature.customItem.customItemTitle'));
   }
   
   onTakeoffCommitted() {
