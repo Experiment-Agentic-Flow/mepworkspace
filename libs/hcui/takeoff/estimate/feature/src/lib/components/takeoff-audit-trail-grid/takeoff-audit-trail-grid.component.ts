@@ -30,7 +30,6 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import $ from 'jquery';
-import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
@@ -97,6 +96,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffService: AssemblyTakeoffService,
     private router: Router
   ) {
+    this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
+      this.isTypicalsEnabled = enabled;
+    });
+
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
@@ -119,9 +122,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.scrolling.mode = 'virtual';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
-    this.gridOptions.selection.showRowSelector = true;
+
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
+
+    if(this.isTypicalsEnabled) {
+      this.gridOptions.selection.selectAllMode = 'page';
+      this.gridOptions.selection.mode = 'multiple';
+      this.gridOptions.selection.allowSelectAll = true;
+      this.gridOptions.selection.showCheckBoxesMode = 'none';
+    }
+    this.gridOptions.selection.showRowSelector = true;
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
@@ -372,10 +383,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
       this.isEditAssemblyAfterTOEnabled = enabled;
-    });
-
-    this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
-      this.isTypicalsEnabled = enabled;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
