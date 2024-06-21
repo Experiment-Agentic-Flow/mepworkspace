@@ -1,24 +1,77 @@
 {
   "name": "sxmobile",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "projectType": "application",
-  "prefix": "app",
   "sourceRoot": "apps/sxmobile/src",
+  "projectType": "application",
+  "prefix": "mep",
   "tags": [],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:application",
-      "outputs": ["{options.outputPath}"],
+      "executor": "@angular-devkit/build-angular:browser",
       "options": {
         "outputPath": "dist/apps/sxmobile",
         "index": "apps/sxmobile/src/index.html",
-        "browser": "apps/sxmobile/src/main.ts",
-        "polyfills": ["zone.js"],
+        "main": "apps/sxmobile/src/main.ts",
+        "polyfills": "apps/sxmobile/src/polyfills.ts",
         "tsConfig": "apps/sxmobile/tsconfig.app.json",
-        "inlineStyleLanguage": "scss",
-        "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"],
-        "styles": ["apps/sxmobile/src/styles.scss"],
-        "scripts": []
+        "assets": [
+          "apps/sxmobile/src/favicon.ico",
+          "apps/sxmobile/src/assets",
+          "apps/sxmobile/src/index",
+          {
+            "glob": "**/*",
+            "input": "assets/estimation",
+            "output": "/assets/estimation"
+          },
+          {
+            "glob": "**/*",
+            "input": "assets/shared",
+            "output": "/assets/shared"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+            "output": "/assets"
+          },
+          {
+            "glob": "**/*",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+            "output": "/assets"
+          },
+          {
+            "glob": "pdf.worker.js",
+            "input": "node_modules/ngx-extended-pdf-viewer/assets",
+            "output": "/assets/"
+          }
+        ],
+        "styles": [
+          "node_modules/bootstrap/dist/css/bootstrap.min.css",
+          "node_modules/devextreme/dist/css/dx.common.css",
+          "node_modules/devextreme/dist/css/dx.light.css",
+          "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
+          "node_modules/@ng-select/ng-select/themes/default.theme.css",
+          "apps/sxmobile/src/styles.scss"
+        ],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/sxmobile/src/styles"]
+        },
+        "scripts": [],
+        "vendorChunk": true,
+        "extractLicenses": false,
+        "buildOptimizer": false,
+        "sourceMap": true,
+        "optimization": false,
+        "namedChunks": true
       },
       "configurations": {
         "dev": {
@@ -100,6 +153,7 @@
           "buildOptimizer": true
         }
       },
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
