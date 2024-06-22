@@ -7,7 +7,7 @@ import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { GridConfig } from './configuration/grid-config';
 import { ActivatedRoute } from '@angular/router';
-import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token';
+import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token'; 
 import { combineLatest } from 'rxjs';
 
 @Component({
