@@ -23,3 +23,7 @@ export const ROUTE_PATHS = {
   QUANTITY_TAKEOFF: 'quantity-takeoff',
   QUANTITY_TAKEOFF_3D_MODEL: 'quantity-takeoff/:modelId',
 };
+
+export const FeatureFlags = {
+  LC_AllJobsPage: "LC_AllJobsPage",
+}

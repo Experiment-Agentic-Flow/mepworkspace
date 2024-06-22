@@ -6,30 +6,21 @@ import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/est
 import { AllJobsGridConfig } from './all-jobs-grid-config';
 
 
-export function createInjectionToken<T>(
-  desc: string,
-  factory: () => T,  
-): InjectionToken<T> & Provider {
-  const token = new InjectionToken<T>(
-    desc,    
-  );
-  const provider: Provider = {
-    provide: token,
-    useFactory: factory,
-  };
-  return Object.assign(token, provider);
-}
-
-// export class GridConfigToken {
-//   static readonly TOKEN = new InjectionToken<GridConfig>('GridConfigToken');
-
-//   static factory(route: ActivatedRoute, columnDefinitions: EstimateGridColumnDefinition): GridConfig {
-//     const showAllJobs = route.firstChild.snapshot.data['showAllJobs'] || false;
-//     return showAllJobs ? new AllJobsGridConfig(columnDefinitions) : new JobsGridConfig(columnDefinitions);
-//   }
+// export function createInjectionToken<T>(
+//   desc: string,
+//   factory: () => T,  
+// ): InjectionToken<T> & Provider {
+//   const token = new InjectionToken<T>(
+//     desc,    
+//   );
+//   const provider: Provider = {
+//     provide: token,
+//     useFactory: factory,
+//   };
+//   return Object.assign(token, provider);
 // }
 
-export const GRID_CONFIG_TOKEN = new InjectionToken<GridConfig>('GridConfigToken');
+
 
 // export const GRID_CONFIG_TOKEN = createInjectionToken<GridConfig>('GridConfigToken', () => {
 //   const injector = inject(Injector);
@@ -50,6 +41,7 @@ export const GRID_CONFIG_TOKEN = new InjectionToken<GridConfig>('GridConfigToken
 //   },
 // });
 
+export const GRID_CONFIG_TOKEN = new InjectionToken<GridConfig>('GridConfigToken');
 export function gridConfigFactory(route: ActivatedRoute): GridConfig {
   const injector = inject(Injector);
   const showAllJobs = route.snapshot.data['showAllJobs'] || false;
