@@ -43,6 +43,7 @@ import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOption
       name?: string;
       discriminator?: string;
       description?: string;
+      /** @deprecated Use {@link connectionType} and {@link specificPhase} instead. */
       phase?: Phase;
       connectionType?: ElectricalConnectionType;
       specificPhase?: SpecificPhase;
