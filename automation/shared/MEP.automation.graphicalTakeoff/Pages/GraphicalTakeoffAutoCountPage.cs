@@ -20,9 +20,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
+    private By _byAddMissedSymbolsToggle = By.Id("toggle");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
+    private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.Id("createSearchConfidence");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
@@ -45,6 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
+    private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
@@ -63,6 +67,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
       double scale = (newEnd - newStart) / (originalEnd - originalStart);
       return newStart + ((value - originalStart) * scale);
     }
+
+    public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
+
+    public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
@@ -95,6 +103,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton, index: 1);
+
+    public void ClickDrawAndContinueButton() => ActionsHelper.Click(_byClickDrawAndContinueButton, index: 1);
 
     public void ClickEditSearchAreaButton() => ActionsHelper.Click(_byEditSearchAreaButton);
 
@@ -217,6 +227,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public string ReturnTextResultsModalUncountedSearchResults() => ActionsHelper.ReturnText(_byResultsModalUncountedSearchResults);
+
+    public string ReturnTextReviewOnDrawingUncountedResults() => ActionsHelper.ReturnText(_byReviewOnDrawingUncountedResults);
 
     public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
