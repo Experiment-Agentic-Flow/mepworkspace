@@ -51,8 +51,6 @@ export abstract class StateService {
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
-  abstract isPrimaryDrawingDetached$: Observable<boolean>;
-  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
@@ -73,7 +71,6 @@ export abstract class StateService {
     estimateId: string;
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract combinePrimaryDrawing();
+  abstract disconnectTakeoffHub(estimateId: string, userId: string);  
   abstract isTypicalsEnabled$: Observable<boolean>;
 }
