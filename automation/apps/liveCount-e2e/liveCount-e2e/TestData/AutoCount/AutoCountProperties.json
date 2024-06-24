@@ -177,7 +177,7 @@
     // 28
     // Scenario : Updated Search Area
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "9/9"
+    "primaryAutoCountSearchCount": "10/10"
   },
   {
     // 29
@@ -196,8 +196,8 @@
     "primaryAutoCountSearchCount": "120 of 120"
   },
   {
-    //31
-    // Scenario : Review on Drawing Result Drawn - Annotation Properties
+    //32
+    // Scenario : Delete Placed Point to update returned count
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
     "primaryAutoCountSearchCount": "8/127"
   }
