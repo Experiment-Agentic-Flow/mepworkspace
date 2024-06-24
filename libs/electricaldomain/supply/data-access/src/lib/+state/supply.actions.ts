@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, Phase, PhaseConductorSizingMode, TnEarthingSettings, TtEarthingSettings, SystemEarthing, VoltageDropSettings, FaultLevels, TnEarthingSettingsOptions, TnFaultLevelRequest, FaultLevelsResponse, ElectricalConnectionType, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, ViewSupply } from './supply.models';
 
 // Action that was purposely created when in need of doing nothing.
@@ -22,11 +22,11 @@ export const update3PhaseVoltage = createAction('[Update 3p voltage]', props<{vo
 export const update3PhaseVoltageSuccess = createAction('[Calculation/GetThreePhaseNominalVoltage}] Upd Success', props<{voltage: number}>());
 export const update3PhaseVoltageFailure = createAction('[Calculation/GetThreePhaseNominalVoltage}] Upd Failure', props<{error: any}>());
 
-export const updateTnFaultLevels = createAction('[Update Tn FaultLevels]', props<{phase: Phase}>());
+export const updateTnFaultLevels = createAction('[Update Tn FaultLevels]', props<{phaseCount: number}>());
 export const updateTnFaultLevelsSuccess = createAction('[Calculation/CalculateTnFaultLevels}] Upd Success', props<{tbFaultLevels: TnEarthingSettings}>());
 export const updateTnFaultLevelsFailure = createAction('[Calculation/CalculateTnFaultLevels}] Upd Failure', props<{error: any}>());
 
-export const updateTtFaultLevels = createAction('[Update Tt FaultLevels]', props<{phase: Phase}>());
+export const updateTtFaultLevels = createAction('[Update Tt FaultLevels]', props<{phase: number}>());
 export const updateTtFaultLevelsSuccess = createAction('[Calculation/CalculateTtFaultLevels}] Upd Success', props<{tbFaultLevels: TtEarthingSettings}>());
 export const updateTtFaultLevelsFailure = createAction('[Calculation/CalculateTtFaultLevels}] Upd Failure', props<{error: any}>());
 
@@ -44,6 +44,8 @@ export const getFaultLevelsSuccess = createAction('Get Fault Levels Upd Success'
 export const getFaultLevelsFailure = createAction('Get Fault Levels Upd Failure', props<{error: any}>());
 
 export const setPhase = createAction('[Set phase]', props<{phase: Phase}>());
+export const setConnectionType = createAction('[Set Supply Connection Type]', props<{connectionType: ElectricalConnectionType}>());
+export const setSpecificPhase = createAction('[Set Supply Specific phase]', props<{specificPhase: SpecificPhase}>());
 export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());
 export const set3PhaseVoltage = createAction('[Set 3 phase voltage]', props<{voltage: number}>());
 export const set1PhaseVoltage = createAction('[Set 1 phase voltage]', props<{voltage: number}>());
@@ -71,4 +73,3 @@ export const calcFaultLevelByTnSupplyFailure = createAction('[Calculation/tnfaul
 
 export const setSupplyName = createAction('[Set supply name]', props<{supplyName: string}>());
 export const setSupplyDesc = createAction('[Set supply desc]', props<{supplyDesc: string}>());
-
