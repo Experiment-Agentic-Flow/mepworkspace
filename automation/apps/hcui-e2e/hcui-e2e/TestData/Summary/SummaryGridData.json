@@ -766,5 +766,25 @@
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
+  },
+  // *********************** Count based Trade Service Item after Supplier Priced ***********************
+  {
+    "ItemType": "Flex / AC-90 / MC Connector",
+    "CatalogNumber": "SG38",
+    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "Size": "3/8\"",
+    "Manufacturer": "Arlington Industries",
+    "Supplier": "Trimble Dev Testing - Distributor 1", // this may be changed when new account is configured
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "69.48",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "69.48",
+    "Labor": "6.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "6.95",
+    "TotalLabor": "0.600",
+    "Notification": "Net Price set by Supplier Pricing"
   }
 ]
