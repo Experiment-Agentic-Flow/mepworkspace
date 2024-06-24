@@ -411,14 +411,20 @@ describe(ModelsEffects.name, () => {
         items: [
           {
             idx: 0,
-            name: 'pset',
+            name: 'Trimble Connect Identity Data',
             props: [
               {
-                name: 'prop1',
-                type: 'lengthMeasure',
+                name: 'Family Name',
+                type: 'string',
                 format: 'date-time',
                 nullable: false,
               },
+              {
+                name: 'Family Type',
+                type: 'string',
+                format: 'date-time',
+                nullable: false,
+              }
             ],
           },
         ],
@@ -432,7 +438,11 @@ describe(ModelsEffects.name, () => {
         a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
       const expected = hot('-a-|', {
-        a: ModelsActions.modelPropertiesLoaded({ properties: ['prop1,pset'] }),
+        a: ModelsActions.modelPropertiesLoaded({ properties: [
+          { id: 'Family Name,Trimble Connect Identity Data', name: 'Family Name', setName: 'Trimble Connect Identity Data', type: 'string' }, 
+          { id: 'Family Type,Trimble Connect Identity Data', name: 'Family Type', setName: 'Trimble Connect Identity Data', type: 'string' }
+        ]
+      }),
       });
       expect(effects.loadModelProperties$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);

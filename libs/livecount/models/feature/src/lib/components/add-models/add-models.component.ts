@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -27,9 +27,9 @@ export class AddModelsComponent {
     selectedCustomerId: string;
   };
   selectedItemTypes: string[] = [];
-  selectedProperties: string[] = [];
+  selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
-  constructor(private modelsFacade: ModelsFacade) {}
+  constructor(private modelsFacade: ModelsFacade) { }
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
@@ -77,7 +77,7 @@ export class AddModelsComponent {
     this.selectedItemTypes = selectedItemTypes;
   }
 
-  continueToMapQuantities(selectedProperties: string[]) {
+  continueToMapQuantities(selectedProperties: PropertyInfo[]) {
     this.selectedProperties = selectedProperties;
     this.toggleSelectPropertiesModal();
     this.toggleMapQuantitiesModal();
@@ -112,7 +112,7 @@ export class AddModelsComponent {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
-                modelProperties: this.selectedProperties,
+                modelProperties: this.selectedProperties.map((property) => property.id),
               };
               this.modelsFacade.addModel(model);
             };

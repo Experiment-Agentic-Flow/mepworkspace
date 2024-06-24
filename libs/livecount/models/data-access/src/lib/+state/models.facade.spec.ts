@@ -200,7 +200,7 @@ describe('ModelsFacade', () => {
 
   describe('model3DProperties$', () => {
     it('should fetch the model3DProperties from state', () => {
-      const expectedModelProperties = ['property1', 'property2'];
+      const expectedModelProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);
       const subject = TestBed.inject(ModelsFacade);
