@@ -1,0 +1,27 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
+
+/**
+ * `EstimateTakeoffApiService`
+ * Implements the EstimateTakeoffApi interface that provides access to estimate takeoff related state and operations
+ *
+ */
+@Injectable({
+  providedIn: 'root',
+})
+export class EstimateTakeoffApiService implements EstimateTakeoffApi {
+  readonly linkAnnotation$: Observable<{
+    selectedLineItemId: string;
+    itemDescription: string;
+    lineItemType: AnnotationGroupType;
+  }>;
+  readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
+
+  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
+    this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
+    this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
+  }
+}
