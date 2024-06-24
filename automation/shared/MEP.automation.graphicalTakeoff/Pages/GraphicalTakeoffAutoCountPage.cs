@@ -27,7 +27,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
-    private By _byConfidenceSlider = By.Id("createSearchConfidence");
+    private By _byConfidenceSlider = By.XPath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-widget dx-slider-handle']");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
@@ -244,14 +244,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
     {
-      int sliderWidth = 314;
-      int max = sliderWidth / 2;
-      int min = -sliderWidth / 2;
+      ActionsHelper.Click(locatorToClickOn);
+      for (int i = 0; i < 82; i++)
+      {
+        _actions.SendKeys(Keys.Left);
+      }
+      _actions.Perform();
 
-      int targetX = (int)ConvertRange(1, 100, min, max, confidencePercent);
-
-      ActionsHelper.MoveToElement(locatorToClickOn);
-      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
+      for (int i = 0; i < confidencePercent - 1; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
     }
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")

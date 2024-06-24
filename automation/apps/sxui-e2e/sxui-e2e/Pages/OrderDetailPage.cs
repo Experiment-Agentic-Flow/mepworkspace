@@ -99,7 +99,7 @@ namespace sxui_e2e.Pages
 
     public void ClickSaveButton() => ActionsHelper.Click(_byButtonSave);
 
-    public void ClickSendOrderButton() => ActionsHelper.Click(_byButtonSend);
+    public void ClickSendOrderButton() => ActionsHelper.Click(_byButtonConfirmation);
 
     public void EnterBillingAddress1(string address1)
     {
