@@ -4,7 +4,7 @@
 
 import {
   BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority,
-  SelectionOptions, CorePhase,
+  SelectionOptions,
   ElectricalConnectionType,
   SpecificPhase
 } from "../../../../../common/data-access/src/lib/common.models";
@@ -48,7 +48,6 @@ export interface Diversity {
 
 export interface Circuit {
   ways?: number;
-  phase?: CorePhase;
   specificPhase?: SpecificPhase;
   circuitId?: string;
   id?: string;
