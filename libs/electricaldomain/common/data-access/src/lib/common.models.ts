@@ -304,7 +304,7 @@ export interface OptionsWrapper<TModel, TOptions>{
 
 export interface TnFaultLevelRequest{
     tnEarthingSettings: TnEarthingSettings | null;
-    phase: Phase;
+    phase: number;
     phaseNominalVoltage: number;
 }
 
