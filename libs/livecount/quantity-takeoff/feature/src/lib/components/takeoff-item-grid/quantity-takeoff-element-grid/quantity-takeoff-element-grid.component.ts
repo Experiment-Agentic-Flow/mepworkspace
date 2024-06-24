@@ -8,7 +8,7 @@ import {
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 
@@ -43,6 +43,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit(): void {
     this.setUpGridOptions();
+
+    this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
+      if (row && row[0]) {
+        if (row[0].parentId == null) {
+          this.elementGrid.dxGrid?.instance?.deselectAll();
+        }
+      }
+    });
   }
 
   ngAfterViewInit(): void {
@@ -79,7 +87,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.paging = {
       pageSize: 50,
       enabled: true,
-    }
+    };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
