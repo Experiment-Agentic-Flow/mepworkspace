@@ -101,6 +101,8 @@ export class CableFacade {
   metallicConduitCpcOpts$ = this.store.pipe(select(CableSelectors.metallicConduitCpcOptions));
   metallicTrunkingCpc$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpc));
   metallicTrunkingCpcOpts$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpcOptions));
+  connectionType$ = this.store.pipe(select(CableSelectors.connectionType));
+  connectionTypeOptions$ = this.store.pipe(select(CableSelectors.connectionTypeOptions));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {

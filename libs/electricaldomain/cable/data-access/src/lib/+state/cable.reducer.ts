@@ -326,6 +326,18 @@ on(CableActions.setPhase, (state, { phase }) => ({...state,
     }
   })),
 
+  on(CableActions.setConnectionType, (state, { connectionType }) => ({
+    ...state,
+    cableEntity:
+    {
+      ...state.cableEntity,
+      currentState:
+      {
+        ...state.cableEntity?.currentState, connectionType: connectionType
+      }
+    }
+  })),
+
   on(CableActions.setConnectionType, (state, { connectionType }) => (
     {
       ...state,
