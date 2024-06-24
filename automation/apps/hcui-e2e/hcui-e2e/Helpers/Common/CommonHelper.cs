@@ -100,7 +100,6 @@ namespace hcui_e2e.Helpers.Common
     private int listIndex = 0;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
 
-
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
       CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -120,7 +119,7 @@ namespace hcui_e2e.Helpers.Common
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
-      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage,EstimateWBSHelper estimateWbsHelper
+      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -626,10 +625,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
@@ -1145,8 +1144,8 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
-
     }
+
     public string GenerateRandomValue()
     {
       Random random = new Random();
@@ -1155,6 +1154,7 @@ namespace hcui_e2e.Helpers.Common
       return new string(Enumerable.Repeat(chars, length)
         .Select(s => s[random.Next(s.Length)]).ToArray());
     }
+
     public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
     {
       SelectMenuFromMyContent("Work Breakdown");
