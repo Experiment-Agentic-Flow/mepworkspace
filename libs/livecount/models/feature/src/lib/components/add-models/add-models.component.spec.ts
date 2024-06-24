@@ -171,7 +171,7 @@ describe('AddModelsComponent', () => {
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
     component.isSelectToiBuilderPropertiesModalVisible = false;
-    component.continueToMapQuantities(['Class,Tekla Common', 'Weight,Tekla Quantity']);
+    component.continueToMapQuantities([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}]);
     expect(component.mapQuantitiesModalVisible).toBeTrue();
     expect(component.close.emit).toHaveBeenCalled();
   });
