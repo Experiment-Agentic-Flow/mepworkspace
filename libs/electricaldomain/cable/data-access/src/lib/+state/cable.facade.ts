@@ -156,6 +156,7 @@ export class CableFacade {
     this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
   }
 
+ //** @deprecated #Remove  */
   updatePhase(phase: Phase): void {
     this.store.dispatch(CableActions.setPhase({ phase }));
   }
