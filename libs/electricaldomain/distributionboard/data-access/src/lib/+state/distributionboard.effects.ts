@@ -103,8 +103,8 @@ export class DistributionBoardEffects {
 
   callDbActionsUpdateDbOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributionBoardActions.setDiversityMode,
-        DistributionBoardActions.setPhase, DistributionBoardActions.setNoOfWays),
+      ofType(DistributionBoardActions.setDiversityMode, DistributionBoardActions.setPhase,
+        DistributionBoardActions.setConnectionType, DistributionBoardActions.setNoOfWays),
       withLatestFrom(this.facade$.projectId$),
       withLatestFrom(this.facade$.dbId$),
       withLatestFrom(this.facade$.distributionBoard$),

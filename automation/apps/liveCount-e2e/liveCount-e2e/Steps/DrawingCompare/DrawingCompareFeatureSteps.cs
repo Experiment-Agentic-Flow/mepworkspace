@@ -145,12 +145,12 @@ namespace liveCount_e2e.Steps.DrawingCompare
 
     private void PerformDrawingCompareWithAlignmentLinkedAnnotation(string alignmentOption)
     {
-      int[] xyCoords = {
-          xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-          xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-          xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-          xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        };
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(200, 85),
+        new(250, 85)
+      };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
       _expectedStyleData = _defaultStyleData;
@@ -162,7 +162,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       }
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
     }
