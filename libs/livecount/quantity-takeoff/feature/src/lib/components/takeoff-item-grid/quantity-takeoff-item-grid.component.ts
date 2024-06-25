@@ -140,7 +140,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.selectedRow = row[0];
         this.selectedRows.next([row[0]]);
         this.fetchTakeoffItemDetails();
-        if (row[0].parentId != null) {
+        if (row[0].parentId !== null) {
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       }

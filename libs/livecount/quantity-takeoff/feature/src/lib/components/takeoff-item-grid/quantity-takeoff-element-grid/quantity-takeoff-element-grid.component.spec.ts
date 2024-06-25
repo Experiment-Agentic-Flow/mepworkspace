@@ -30,6 +30,13 @@ describe('TakeoffElementGridComponent', () => {
     rowSelected: () => {
       return of(undefined);
     },
+    selectedRowItem$: of({
+      id: '1',
+      itemDescription: 'item',
+      itemType: QuantityTakeoffItemType.other,
+      estimateId: '1',
+      origin: OriginType.manual,
+    }),
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -84,6 +91,7 @@ describe('TakeoffElementGridComponent', () => {
 
   function createComponent() {
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
     stateService = TestBed.inject(StateService);
     const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
     takeoffItemGridColumnDefinition['itemDescription'] = createColumnOptions({
@@ -130,6 +138,7 @@ describe('TakeoffElementGridComponent', () => {
         columnOption: jasmine.createSpy('columnOption'),
         refresh: jasmine.createSpy('refresh'),
         state: jasmine.createSpy('state'),
+        deselectAll: jasmine.createSpy('deselectAll'),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -156,7 +165,6 @@ describe('TakeoffElementGridComponent', () => {
       pageSize: 50,
       searchText: '',
     } as any;
-
   }
 
   it('should create', () => {
@@ -252,7 +260,7 @@ describe('TakeoffElementGridComponent', () => {
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-      
+
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
       expect(spy).toHaveBeenCalledWith(undefined);
@@ -284,6 +292,42 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234'} },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith('');
+    });
+  });
+
+  describe('deSelecting the rows', () => {
+    it('should clear the Takeoff Element selection if the user has clicked Takeoff Item', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: null,
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not clear the Takeoff Element selection if the user has clicked Takeoff Element itself', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '2',
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
     });
   });
 });

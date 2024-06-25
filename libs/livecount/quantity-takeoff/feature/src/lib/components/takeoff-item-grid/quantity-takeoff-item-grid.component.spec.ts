@@ -197,6 +197,7 @@ describe('TakeoffItemGridComponent', () => {
           beginCustomLoading: jasmine.createSpy('beginCustomLoading'),
           endCustomLoading: jasmine.createSpy('endCustomLoading'),
         }),
+        deselectAll: jasmine.createSpy('deselectAll'),
         columnOption: jasmine.createSpy('columnOption').and.returnValue({
           columns: [
             {
@@ -1118,7 +1119,7 @@ describe('TakeoffItemGridComponent', () => {
       ]);
       expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
-    
+
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
@@ -1238,7 +1239,6 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  
   it('On selecting Takeoff Item Row, the selected row must be emitted', () => {
     createComponent();
     const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
@@ -1308,6 +1308,42 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
+    });
+  });
+
+  describe('deSelecting the rows', () => {
+    it('should not clear the Takeoff Item selection if the user has clicked Takeoff Item itself', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: null,
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
+    });
+
+    it('should clear the Takeoff Item selection if the user has clicked Takeoff Element', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '2',
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
     });
   });
 });
