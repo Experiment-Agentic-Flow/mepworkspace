@@ -37,5 +37,10 @@
     "catalogNumber": "Katalognummer",
     "priceUnit": "Preis Einheit",
     "laborQuantity": "Arbeit Einheit"
+  },
+  "trimbleContentExplorer":{
+    "searchResults": {
+      "noResultsText": "Keine Ergebnisse gefunden"
+    }
   }
 }

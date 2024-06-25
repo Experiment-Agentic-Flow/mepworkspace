@@ -16,7 +16,8 @@ import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/compon
 import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
 import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
-
+import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 
 const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', component: FieldFabFamilyInformation }];
 
@@ -34,8 +35,11 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
     SysquePdfLocationModule,
     DxButtonModule, 
     DxTabPanelModule,
-    SysqueAlertModule, 
-    RouterModule.forChild(routes)],
+    SysqueAlertModule,
+    LineGraphicsModule,
+    SysqueContextMenuModule,
+    RouterModule.forChild(routes)
+  ],
   exports: [FieldFabFamilyInformation],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

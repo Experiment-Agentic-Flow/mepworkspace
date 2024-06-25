@@ -146,11 +146,7 @@ export class ProjectDataComponent implements OnInit {
    * Fetches the Revit parameters for the current category and updates the local storage.
    */
   public fetchRevitParameters(): void {
-    if (this.editFamilyItem.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS) {
-      this.getCategoryForElectricalTypeItems();
-    } else {
-      this.getCategoryForAddDefaultItems();
-    }
+    this.currentCategory=this.facade.getFamilyInformationResponse().familyCategoryName;
     this.facade.updateLocalStorage(GlobalConstants.PROJECT_DATA_CURRENT_CATEGORY, this.currentCategory);
     this.params$ = this.facade.readParametersFromDocument(this.currentCategory);
 
@@ -448,44 +444,6 @@ export class ProjectDataComponent implements OnInit {
   //#end region
 
   //#region Private methods
-
-  /**
-   * Gets the category for electrical type items based on the shape of the item.
-   */
-  private getCategoryForElectricalTypeItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case GlobalConstants.LadderCableTray:
-      case GlobalConstants.WireMeshCableTray:
-      case GlobalConstants.ChannelCableTray:
-      case GlobalConstants.BusWay:
-      case GlobalConstants.WireWay:
-        this.currentCategory = GlobalConstants.CableTray;
-        break;
-      case GlobalConstants.Conduits:
-      case GlobalConstants.FieldFabConduit:
-        this.currentCategory = GlobalConstants.Conduits;
-        break;
-    }
-  }
-
-  /**
-   * Gets the category for adding default items based on the shape of the item.
-   */
-  private getCategoryForAddDefaultItems(): void {
-    switch (this.editFamilyItem.shape) {
-      case GlobalConstants.LadderCableTray:
-      case GlobalConstants.WireMeshCableTray:
-      case GlobalConstants.ChannelCableTray:
-      case GlobalConstants.BusWay:
-      case GlobalConstants.WireWay:
-        this.currentCategory = GlobalConstants.CableTrayFittings;
-        break;
-      case GlobalConstants.Conduits:
-      case GlobalConstants.FieldFabConduit:
-        this.currentCategory = GlobalConstants.ConduitFittings;
-        break;
-    }
-  }
 
   /**
    * Updates the project parameter value at the specified index with the provided event data.
