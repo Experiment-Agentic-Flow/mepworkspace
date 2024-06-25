@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from './device.component';
+import { RouterModule } from '@angular/router';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
@@ -10,6 +11,7 @@ describe('DeviceComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DeviceComponent,
+        RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })

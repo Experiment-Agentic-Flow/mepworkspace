@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
-import { FilterOption, FilterOptions, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { FilterOption, FilterOptions, NavigationServiceAction, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
@@ -58,19 +58,16 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   protectionFilterOpts: FilterOptions<string> | undefined;
   selectedProtectionOpts: Array<string> | undefined;
 
-  lang: string;
-
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
-    this.lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
-    setupTransloco(translocoService, this.lang);
-
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
+    setupTransloco(translocoService, lang);
+    
     this.initialize();
 
     this.action = PdSelectorAction.Initialization;
 
-    navigationService.cancelWasChosen = false;
-    navigationService.selectWasChosen = false;
+    this.navigationService.action = NavigationServiceAction.Cancel;
   }
 
   ngOnInit(): void {
@@ -259,7 +256,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   select(selectionDevice: SelectionDevice): void {
-    this.navigationService.selectWasChosen = true;
+    this.navigationService.action = NavigationServiceAction.Select;
 
     if (selectionDevice.deviceData.id !== null) {
       this.navigationService.deviceDataId = selectionDevice.deviceData.id;
@@ -267,7 +264,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
 
-    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: { lang: this.lang } });
+    this.router.navigate([this.navigationService.deviceCallerPath]);
   }
 
   isCancelButtonVisible(): boolean {
@@ -275,7 +272,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.navigationService.cancelWasChosen = true;
-    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: { lang: this.lang } });
+    this.router.navigate([this.navigationService.deviceCallerPath]);
   }
 }

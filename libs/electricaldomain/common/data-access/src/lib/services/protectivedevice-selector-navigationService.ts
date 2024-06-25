@@ -1,30 +1,23 @@
 import { Injectable } from '@angular/core';
-import { DeviceDataId } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProtectivedeviceSelectorNavigationService {
   deviceCallerPath: string;
-  idPrefix: string;
+  deviceType: CircuitProtectionDeviceType | undefined;
 
   deviceDataId: DeviceDataId | undefined;
   isAutoRating: boolean | undefined;
   rating: number | undefined;
 
-  cancelWasChosen: boolean;
-  selectWasChosen: boolean;
+  action: NavigationServiceAction;
   selectionDetailsRetrieved: boolean;
 
   constructor() {
     this.deviceCallerPath = "";
-    this.idPrefix = "";
-    this.cancelWasChosen = false;
-    this.selectWasChosen = false;
+    this.action = NavigationServiceAction.NoAction;
     this.selectionDetailsRetrieved = false;
-  }
-
-  selectionWasMadeForOcpd(): boolean {
-    return this.selectWasChosen && this.idPrefix.toLowerCase() === "ocpd";
   }
 }

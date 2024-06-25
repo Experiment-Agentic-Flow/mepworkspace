@@ -249,31 +249,3 @@ export const phaseToString = (phase: CorePhase): string => {
   }
 }
 
-/**
- * Gets the query parameters from a url.
- * @param url the url.
- * @param baseUrl the base of the url.
- * @returns The query parameters of the url.
- */
-export const getQueryParams = (url: string | null, baseUrl: string = 'http://example.com'): { [key: string]: string } => {
-  if (url == null) {
-    return {};
-  }
-
-  let urlObject: URL;
-
-  try {
-    urlObject = new URL(url);
-  } catch (e) {
-    urlObject = new URL(url, baseUrl);
-  }
-
-  const params = new URLSearchParams(urlObject.search);
-  const queryParams: { [key: string]: string } = {};
-
-  params.forEach((value, key) => {
-    queryParams[key] = value;
-  });
-
-  return queryParams;
-}

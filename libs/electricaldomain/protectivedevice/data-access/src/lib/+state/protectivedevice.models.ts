@@ -1,4 +1,4 @@
-import { DeviceDataId, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
