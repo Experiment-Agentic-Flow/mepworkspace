@@ -45,6 +45,12 @@
   "trimbleContentExplorer": {
     "searchResults": {
       "noResultsText": "No results found"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price ($)",
+      "customLabor": "Custom Labor (Hrs)",
+      "laborUnit": "Labor Unit"
     }
   }
 }

@@ -14,7 +14,6 @@ export interface IFamilyInformationItem extends Item {
   partType: string
   isWall: boolean
   connectorCount: number
-  serviceTypeColor: string
   lineWeight: string
   linePattern: string
   length: string;
@@ -32,8 +31,9 @@ export interface IFamilyInformationItem extends Item {
   pdfLocation: string;
   isUpgradeFieldFabBend: string;
   takeUp: string;
-  extraField: string
+  extraField: string;
   familyCategoryName : string;
+  leadOutLength: string;
 }
 
 //#region Data Project Params
@@ -70,6 +70,22 @@ export class FieldFabConduitSizeRangeVM {
     this.sizeRange = sizeRange
     this.bendRadius = bendRadius
     this.leadLength = leadLength
+    this.takeUp = takeUp
+  }
+}
+
+export class HandAndMachineBendSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  leadLength?: string
+  leadOutLength?: string
+  takeUp?: string
+
+  constructor(sizeRange: string, bendRadius: string, leadLength: string, leadOutLength: string, takeUp: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.leadLength = leadLength
+    this.leadOutLength = leadOutLength
     this.takeUp = takeUp
   }
 }

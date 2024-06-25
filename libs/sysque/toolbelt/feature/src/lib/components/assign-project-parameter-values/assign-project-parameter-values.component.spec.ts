@@ -82,7 +82,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     manufacturer: '',
     sizeRange: '1x2,2x3,3x4',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -103,7 +103,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -118,7 +118,6 @@ describe('AssignProjectParameterValuesComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -139,7 +138,8 @@ describe('AssignProjectParameterValuesComponent', () => {
     isUpgradeFieldFabBend: '',
     takeUp: '',
     extraField: '',
-    familyCategoryName: ''
+    familyCategoryName: '',
+      leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),
