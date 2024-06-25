@@ -6,7 +6,7 @@ import {
   Model3D,
   add3DModelTakeoffItemsInput,
 } from '@hcworkspace/livecount/models/model';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import {
   LibraryResponse,
@@ -33,10 +33,10 @@ export class ModelsService {
     @Inject(TRIMBLE_MODEL_API_URI) private trimbleModelsBaseURI: string
   ) {}
 
-  loadModels(estimateId: string, projectId: string): Observable<ListPSetsResponse> {
-    return this.httpClient.get<ListPSetsResponse>(
-      `${this.models3DConfig.psetsURI}libs/${projectId}/defs/${estimateId}/psets`
-    );
+  loadModels(estimateId: string): Observable<Model3D[]> {
+    let params = new HttpParams();
+    params = params.append('estimateId', estimateId);
+    return this.httpClient.get<Model3D[]>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/`, { params });
   }
 
   createLibrary(projectId: string, customerId: string): Observable<TC.ServiceResponse<LibraryResponse>> {
@@ -182,10 +182,14 @@ export class ModelsService {
       referenceId: model3D.connectFileId,
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
-      fileName: model3D.name,
+      name: model3D.name,
       groupProperties: model3D.groupProperties,
       itemTypes: model3D.itemTypes,
       modelProperties: model3D.modelProperties,
+      thumbnailPath: model3D.thumbnailPath,
+      createdDate: model3D.createdDate,
+      id: model3D.id,
+      status: model3D.status,
     };
     return model3DInput;
   }
