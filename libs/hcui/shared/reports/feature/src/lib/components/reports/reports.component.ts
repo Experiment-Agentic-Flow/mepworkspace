@@ -53,7 +53,7 @@ export class ReportsComponent implements OnInit {
 
   parametersValue: IPaginatedReportParameter[] = [
     { name: 'EstimateId', value: '7d3c3106-3b2d-4179-96e7-5527b45f0825' },
-    { name: 'AccessToken', value: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjEiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL3N0YWdlLmlkLnRyaW1ibGVjbG91ZC5jb20iLCJleHAiOjE3MTkzMDExMDcsIm5iZiI6MTcxOTI5NzUwNywiaWF0IjoxNzE5Mjk3NTA3LCJqdGkiOiIzZTdmODdhNTY5ZWQ0NTc2OTMzZWZjMjg4YjgxY2M4MiIsImp3dF92ZXIiOjIsInN1YiI6ImNlYzRlMmYxLWVjM2EtNGU2ZC1iMTQ2LTU1YTc4NWRhODM1YiIsImlkZW50aXR5X3R5cGUiOiJ1c2VyIiwiYW1yIjpbImZlZGVyYXRlZCIsIm9rdGFfdHJpbWJsZSIsIm1mYSJdLCJhdXRoX3RpbWUiOjE3MTkyOTc0OTgsImF6cCI6IjI5YTFlMTdmLWRkNjYtNDBmNC04NGZlLTBjZDRiOWFlZDFhYiIsImFjY291bnRfaWQiOiJ0cmltYmxlLXBsYWNlaG9sZGVyLW9mLWVtcGxveWVlcyIsImF1ZCI6WyIyOWExZTE3Zi1kZDY2LTQwZjQtODRmZS0wY2Q0YjlhZWQxYWIiXSwic2NvcGUiOiJtZXBfaGN1aV9sb2NhbCIsImRhdGFfcmVnaW9uIjoidXMifQ.rzym1fkW_vH34p_ZgJXrLxJkevV-3vv13eY6uNksnsaGWryHXwh-G2mkIlY2YO1k2DDHFzNu963zEMA6wyhcKT-KQ_o6mDIW639ILJK6RdXkPwiBScO23jIcm-vXyd5UiduTLeBk7bNOxA9F2kYxXTHmiae_-CA1cUenX7P4hUuzfrMm5_m4eymVlM_TcdALGGq3AgjlVXGXDnsl9C0NpZ_gOdPvMyd46g68NaSs27R_72CYVMDiF_npkirmpiutAS9w4NBtRDM7EjNV53XNZ_t1_tfObZOW4s-tMrTeLItV9vjDCFQhAqVmh_nNEW8xlWd5a8nlZ_sOHQly4NoR1A' }, 
+    { name: 'AccessToken', value: 'eyJ...' }, 
     { name: 'EstimateName', value: 'Estimate 1' },   
   ];
 
