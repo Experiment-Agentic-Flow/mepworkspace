@@ -115,7 +115,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           if (this.drawingCompareMode === DrawingCompareMode.auto) {
             this.snackbarService.toggleAutoAlignSuccess(true);
           } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-            this.snackbarService.toggleManualAlignSuccess(true);
+            this.drawingCompareConfig?.realignMode
+              ? this.snackbarService.toggleRealignSuccess(true)
+              : this.snackbarService.toggleManualAlignSuccess(true);
           }
         }
       });

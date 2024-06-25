@@ -358,6 +358,7 @@ describe('CompareDrawingsComponent', () => {
         const drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
+          realignMode: false,
         };
 
         annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
@@ -367,6 +368,30 @@ describe('CompareDrawingsComponent', () => {
         component.ngOnInit();
 
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalledWith(true);
+      });
+
+      it('should display a snackbar for realign success', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+        const returnedMatrix = {};
+
+        const drawingCompareConfig = <any>{
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+          realignMode: true,
+        };
+
+        spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+        component.drawingCompareMode = DrawingCompareMode.manual;
+
+        component.ngOnInit();
+
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).toHaveBeenCalledWith(true);
+        expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalledWith(true);
       });
 
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
@@ -389,6 +414,7 @@ describe('CompareDrawingsComponent', () => {
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalled();
       });
     });
 
@@ -413,6 +439,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
       expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
+      expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalled();
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
