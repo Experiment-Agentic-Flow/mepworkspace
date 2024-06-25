@@ -20,11 +20,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
+    private By _byAddMissedSymbolsToggle = By.Id("toggle");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
+    private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
-    private By _byConfidenceSlider = By.Id("createSearchConfidence");
+    private By _byConfidenceSlider = By.XPath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-widget dx-slider-handle']");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
@@ -45,6 +48,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
+    private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
     private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
@@ -63,6 +67,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
       double scale = (newEnd - newStart) / (originalEnd - originalStart);
       return newStart + ((value - originalStart) * scale);
     }
+
+    public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
+
+    public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
@@ -95,6 +103,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton, index: 1);
+
+    public void ClickDrawAndContinueButton() => ActionsHelper.Click(_byClickDrawAndContinueButton, index: 1);
 
     public void ClickEditSearchAreaButton() => ActionsHelper.Click(_byEditSearchAreaButton);
 
@@ -218,6 +228,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextResultsModalUncountedSearchResults() => ActionsHelper.ReturnText(_byResultsModalUncountedSearchResults);
 
+    public string ReturnTextReviewOnDrawingUncountedResults() => ActionsHelper.ReturnText(_byReviewOnDrawingUncountedResults);
+
     public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
     public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount)
@@ -232,14 +244,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
     {
-      int sliderWidth = 314;
-      int max = sliderWidth / 2;
-      int min = -sliderWidth / 2;
+      ActionsHelper.Click(locatorToClickOn);
+      for (int i = 0; i < 82; i++)
+      {
+        _actions.SendKeys(Keys.Left);
+      }
+      _actions.Perform();
 
-      int targetX = (int)ConvertRange(1, 100, min, max, confidencePercent);
-
-      ActionsHelper.MoveToElement(locatorToClickOn);
-      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
+      for (int i = 0; i < confidencePercent - 1; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
     }
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")

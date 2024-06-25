@@ -21,5 +21,5 @@ export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoa
 export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);
 
 export const circuits = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.circuits);
-
-
+export const connectionType = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.connectionType);
+export const connectionTypeOpts = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.connectionType);

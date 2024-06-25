@@ -51,4 +51,12 @@ Scenario: Create and Draw primary Auto Count with custom rotation
   When the estimator redefines the search area for primary auto count with ninety degree rotation
   Then the estimator validates the returned primary search result count
 
+  @CreateDrawPrimaryAutoCount @ReviewOnDrawing
+  Scenario: Review Primary Search Results on Drawing and add missing results
+  Given the estimator for LcSelenium has logged in
+  When the estimator deselects search results via review on drawing
+  And the estimator adds missing results via review on drawing
+  Then the estimator validates the count of draw results by Review On Drawing
+  And the estimator deletes a point and validates count on auto count side panel
+
   
