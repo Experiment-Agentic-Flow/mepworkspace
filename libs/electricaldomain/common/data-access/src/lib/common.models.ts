@@ -446,3 +446,15 @@ export interface DeviceDataId {
     // Protection.
     protection: string | null;
 }
+
+// Navigation service actions.
+export enum NavigationServiceAction {
+    // No action.
+    NoAction,
+
+    // The cancel action.
+    Cancel,
+
+    // The select action.
+    Select
+}

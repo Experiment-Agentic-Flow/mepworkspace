@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
 
@@ -26,7 +26,7 @@ import { loader } from '../transloco.scope';
 })
 export class DeviceComponent {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
-  @Input({ required: true }) idPrefix: string = "<SPECIFYIDPREFIX>";
+  @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
 
@@ -35,7 +35,6 @@ export class DeviceComponent {
   projectId: string;
   ownerId: string;
   locationId: string;
-  lang: string;
 
   constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
@@ -43,8 +42,6 @@ export class DeviceComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
-
-    this.lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
 
     this.isDeviceAdded = true;
   }
@@ -121,7 +118,11 @@ export class DeviceComponent {
 
   changeDevice(): void {
     this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
-    this.navigationService.idPrefix = this.idPrefix;
-    this.router.navigate(['/pd/selector'], { queryParams: { lang: this.lang } });
+    this.navigationService.deviceType = this.deviceType;
+    this.router.navigate(['/pd/selector']);
+  }
+
+  getIdPrefix(): string {
+    return CircuitProtectionDeviceType[this.deviceType].toLowerCase();
   }
 }
