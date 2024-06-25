@@ -30,7 +30,7 @@ describe('ProjectDataComponent', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -51,7 +51,7 @@ describe('ProjectDataComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -64,7 +64,6 @@ describe('ProjectDataComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -87,7 +86,8 @@ describe('ProjectDataComponent', () => {
     isUpgradeFieldFabBend: '',
     takeUp: '',
     extraField: '',
-    familyCategoryName: ''
+    familyCategoryName: '',
+     leadOutLength: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -177,7 +177,7 @@ describe('ProjectDataComponent', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
+      serviceTypeColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -198,7 +198,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
@@ -211,7 +211,6 @@ describe('ProjectDataComponent', () => {
       partType: '',
       isWall: false,
       connectorCount: 0,
-      serviceTypeColor: '',
       lineWeight: '',
       linePattern: '',
       length: '',
@@ -234,7 +233,8 @@ describe('ProjectDataComponent', () => {
       isUpgradeFieldFabBend: '',
       takeUp: '',
       extraField: '',
-      familyCategoryName: ''
+      familyCategoryName: '',
+       leadOutLength: ''
     };
 
     component.editFamilyItem.parameters = paramList;
@@ -312,7 +312,7 @@ describe('ProjectDataComponent', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',

@@ -251,7 +251,7 @@ export class SupplyEffects {
 
   callSupplyActionsUpdate3PhaseVoltageWhen3PhaseOrUpdateSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SupplyActions.setPhase, SupplyActions.set1PhaseVoltage),
+      ofType(SupplyActions.setConnectionType, SupplyActions.setSpecificPhase, SupplyActions.set1PhaseVoltage),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
@@ -402,19 +402,19 @@ export class SupplyEffects {
     )
   );
 
-  getTnEarthingSettingOption$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SupplyActions.fetchTnEarthingSettingsOptions),
-      switchMap((action) => {
-        return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
-          map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
-            SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
-          ),
-          catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
-        );
-      })
-    )
-  );
+   getTnEarthingSettingOption$ = createEffect(() =>
+     this.actions$.pipe(
+       ofType(SupplyActions.fetchTnEarthingSettingsOptions),
+       switchMap((action) => {
+         return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
+           map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
+             SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
+           ),
+           catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
+         );
+       })
+     )
+   );
 
   calcFaultLevelByTnSupplySystem$ = createEffect(() =>
     this.actions$.pipe(

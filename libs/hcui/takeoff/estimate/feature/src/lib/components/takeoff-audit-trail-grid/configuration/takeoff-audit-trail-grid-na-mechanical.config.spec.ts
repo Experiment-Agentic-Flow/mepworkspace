@@ -22,7 +22,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(),
-      featureDevEditAssemblyAfterTO$: of(true)
     };
 
     const columnDefinitionsStub = {
@@ -143,50 +142,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
-    config.isEditAssemblyAfterTOEnabled = true;
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);
   });
-  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical with false isEditAssemblyAfterTOEnabled', () => {
-    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate');
-    const expectedSourceFilterValues: CatalogTranslated[] = [
-      {
-        key: Catalog.BuildingData,
-        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
-      },
-      {
-        key: Catalog.Custom,
-        translation: translocoService.translate(`source.${Catalog.Custom}`)
-      },
-      {
-        key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
-      },
-      {
-        key: Catalog.UpcCode,
-        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
-      },
-      {
-        key: Catalog.EstimateAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.CustomAssembly}`),
-      },
-      {
-        key: Catalog.TopazComponent,
-        translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
-      },
-    ];
-
-    const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
-    config.isEditAssemblyAfterTOEnabled = false;
-    const result = config.getSourceFilterValues();
-
-    expect(result).toEqual(expectedSourceFilterValues);
-  });
-
 });
