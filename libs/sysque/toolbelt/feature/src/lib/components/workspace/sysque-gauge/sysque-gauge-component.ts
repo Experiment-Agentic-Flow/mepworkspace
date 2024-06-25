@@ -14,7 +14,7 @@ export class SysqueGaugeComponent {
   public componentTitle: string = 'Rotational Insertion';
 
   public updateRotationValue(event: any): void {
-   this.rotationValue = event.value;     
+    this.rotationValue = event.value;
   }
 
   public onGaugeClick(event: MouseEvent): void {
@@ -44,7 +44,7 @@ export class SysqueGaugeComponent {
 
   public onInputChange(e: any): void {
     this.rotationValue = parseInt(e.event.target.value.slice(0, -1));
-    if(this.rotationValue>360){
+    if (this.rotationValue > 360) {
       this.rotationValue = 360;
     }
   }
