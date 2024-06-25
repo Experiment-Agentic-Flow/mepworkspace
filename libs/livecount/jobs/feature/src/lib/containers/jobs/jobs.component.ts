@@ -7,23 +7,22 @@ import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { GridConfig } from './configuration/grid-config';
 import { ActivatedRoute } from '@angular/router';
-import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token'; 
+import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token';
 import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
   styleUrls: ['./jobs.component.scss'],
-  //providers: [GRID_CONFIG_TOKEN]
   providers: [
     {
       provide: GRID_CONFIG_TOKEN,
       useFactory: gridConfigFactory,
-      deps: [ActivatedRoute],
+      deps: [ActivatedRoute]
     },
   ],
 })
-export class JobsComponent  {
+export class JobsComponent {
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
@@ -36,7 +35,7 @@ export class JobsComponent  {
 
   constructor(
     @Inject(GRID_CONFIG_TOKEN) private gridConfig: GridConfig,
-    private stateService: StateService,    
+    private stateService: StateService,
     private activatedRoute: ActivatedRoute
   ) {
     this.gridOptions = this.gridConfig.options;
@@ -52,10 +51,10 @@ export class JobsComponent  {
         )
       )
       .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
-        this.projectId = this.showAllJobs? null : selectedProjectId;
-        
+        this.projectId = this.showAllJobs ? null : selectedProjectId; //TODO: reset the selected project id when switching between all jobs and project jobs.
+
         this.allEstimates = estimates;
-        
+
         if (hasProjectsFeatureOnLC && this.projectId) {
           if (this.projectId === NO_PROJECT) {
             this.allEstimates = estimates.filter((e: EstimateInfo) => !e.projectId);
@@ -67,7 +66,6 @@ export class JobsComponent  {
         this.hideCopyEstimateButton = !ffData.LC_DebugTools;
       });
   }
-  
 
   onCreateEstimate() {
     this.isCreateJobPopUpVisible = true;
