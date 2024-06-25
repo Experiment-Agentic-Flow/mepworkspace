@@ -23,3 +23,5 @@ export const voltageDrop  = createSelector(getLoadState, (state: LoadState) => s
 export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePowerOptions);
 export const supplySecondaryV1Actual = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop?.supplySecondaryV1Actual);
 export const voltageDropLimitPercentage = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop?.limitPercentage);
+export const connectionType = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.connectionType);
+export const connectionTypeOpts = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.connectionType);
