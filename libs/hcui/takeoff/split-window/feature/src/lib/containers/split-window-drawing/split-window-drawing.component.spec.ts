@@ -901,7 +901,7 @@ describe('SplitWindowDrawingComponent', () => {
       expect(component.drawingCompareConfig.realignMode).toEqual(true);
       expect(component.isSpinnerVisible).toEqual(true);
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(splitPrimaryDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
+      expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
