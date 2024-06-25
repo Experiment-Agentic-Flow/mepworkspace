@@ -260,7 +260,7 @@
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
       "@hcworkspace/shared/application-settings/tokens": ["libs/shared/application-settings/tokens.ts"],
       "@hcworkspace/shared/application/error/feature": ["libs/shared/application/error/feature/src/index.ts"],
-      "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],      
+      "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
@@ -655,6 +655,7 @@
       "@hcworkspace/takeoff/orchestrator/data-access": ["libs/hcui/takeoff/orchestrator/data-access/src/index.ts"],
       "@hcworkspace/takeoff/shared/ui": ["libs/hcui/takeoff/shared/ui/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+      "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],
       "electricaldomain/common/components/page-not-found": [
         "libs/electricaldomain/common/components/page-not-found/src/index.ts"
@@ -663,8 +664,9 @@
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
-      "flat": ["node_modules/flat/index.js"],      
-      "jszip": ["node_modules/jszip/dist/jszip.min.js"]
+      "flat": ["node_modules/flat/index.js"],
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
