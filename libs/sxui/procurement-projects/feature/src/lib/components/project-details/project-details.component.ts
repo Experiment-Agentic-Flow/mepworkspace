@@ -2,14 +2,14 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Subject } from 'rxjs';
-import { FormBuilder, FormGroup } from "@angular/forms";
-import { SlicePipe } from "@angular/common";
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { SlicePipe } from '@angular/common';
 
 @Component({
   selector: 'mep-project-details',
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
-  providers: [SlicePipe]
+  providers: [SlicePipe],
 })
 export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() projectDetails: ProcurementProject;
@@ -21,13 +21,11 @@ export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   projectDateForm: FormGroup;
   showMore: boolean = true;
 
-  constructor(private formBuilder: FormBuilder,
-              private slicePipe: SlicePipe) {
+  constructor(private formBuilder: FormBuilder, private slicePipe: SlicePipe) {
     this.createProjectForm();
   }
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.projectDetails?.currentValue && this.startDateControl && this.completionDateControl) {

@@ -266,14 +266,11 @@ namespace hcui_e2e.Helpers.Summary
       {
         try
         {
-          _waitHelper.PowerNap("large");
-          if (index < summaryGridDataList.Count)
-          {
-            _summaryPage.ClickSupplierTextBox(index);
-            _waitHelper.PowerNap("large");
-            _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
-            _waitHelper.PowerNap("large");
-          }
+          _summaryPage.IsGetSupplierPricesButtonEnabled();
+          _summaryPage.ClickSupplierTextBox(index);
+          _summaryPage.IsGetSupplierPricesButtonEnabled();
+          _summaryPage.EnterDataInSupplierTextbox("Supplier" + index, 1);
+          _summaryPage.IsGetSupplierPricesButtonEnabled();
         }
         catch (ArgumentOutOfRangeException ex)
         {
@@ -281,7 +278,7 @@ namespace hcui_e2e.Helpers.Summary
         }
         catch (Exception ex)
         {
-          Console.WriteLine("An error occurred: " + ex.Message);
+          Console.WriteLine($"An error occurred: {ex.Message}");
         }
       }
     }

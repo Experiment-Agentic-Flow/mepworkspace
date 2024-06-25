@@ -13,7 +13,7 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 
-describe('AddFamilyInformationForImage', () => {
+describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
   let fixture: ComponentFixture<FieldFabFamilyInformation>;
   let addFamilyInformationFacade: any;
@@ -34,7 +34,7 @@ describe('AddFamilyInformationForImage', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -55,7 +55,7 @@ describe('AddFamilyInformationForImage', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -70,7 +70,6 @@ describe('AddFamilyInformationForImage', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -113,7 +112,9 @@ describe('AddFamilyInformationForImage', () => {
       openPdfFile: jest.fn(),
       getPdfLocationPath: jest.fn(),
       windowResize: jest.fn(),
-      sendClosePopupAction: jest.fn()
+      sendClosePopupAction: jest.fn(),
+      getPatterns: jest.fn(),
+      applyChangesForLineGraphics: jest.fn(),
     };
 
     TestBed.configureTestingModule({
@@ -268,13 +269,18 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
     });
@@ -284,7 +290,7 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
@@ -295,7 +301,7 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle IdError response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
@@ -306,7 +312,7 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
     });
@@ -317,7 +323,7 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit),
     });
@@ -328,7 +334,7 @@ describe('AddFamilyInformationForImage', () => {
   });
 
   it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
-    const event = new StorageEvent('storage', {
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
@@ -338,4 +344,167 @@ describe('AddFamilyInformationForImage', () => {
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 
+  it('should open line graphics dialog when item clicked is "Define Line Graphics"', () => {
+    // Arrange
+    jest.spyOn(component, 'openLineGraphicsDialog');
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(['pattern1', 'pattern2']));
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.LineGraphicsMenuItem);
+
+    // Assert
+    expect(component.openLineGraphicsDialog).toHaveBeenCalled();
+  });
+
+  it('should open line graphics dialog when item clicked is "Add Service"', () => {
+    // Arrange
+    //TODO: Add test for Add Service
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.AddServiceMenuItem);
+
+    // Assert
+  });
+
+  it('should open line graphics dialog when item clicked is "Remove Service"', () => {
+    // Arrange
+    //TODO: Add test for Remove Service
+
+    // Act
+    component.handleContextMenuItem(GlobalConstants.RemoveServiceMenuItem);
+
+    // Assert
+  });
+
+  //#region Line Graphics
+
+  it('should open line graphics dialog', () => {
+    // Arrange
+    const patterns = ['pattern1', 'pattern2'];
+    component.item = {
+      serviceTypeColor: '#ffffff',
+      linePattern: 'pattern1',
+      lineWeight: '2',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      displayPosition: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      name: 'dummyName',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '1x2,2x3,3x4',
+      serviceType: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      defaultFor: '',
+      position: '',
+      specId: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      systemName: '',
+      isFromEdit: false,
+      isFromDuplicate: false,
+      electricalType: '',
+      isClearence: false,
+      partType: '',
+      isWall: false,
+      connectorCount: 0,
+      length: '',
+      serviceTypes: [],
+      supportDiscipline: '',
+      pushParameters: '',
+      parameters: undefined,
+      csvName: '',
+      centerRadius: '',
+      height: '',
+      material: '',
+      panelCircuitChecked: false,
+      totalBendRun: '',
+      addedWireLength: '',
+      isEquipment: false,
+      jBoxType: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: '',
+      takeUp: '',
+      extraField: '',
+      familyCategoryName: '',
+      leadOutLength: ''
+    };
+
+    jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));
+
+    // Act
+    component.openLineGraphicsDialog();
+
+    // Assert
+    expect(component.isLineGraphicsDialogOpen).toBeTruthy();
+    expect(component.lineGraphicsDialogConfig).toEqual({
+      color: '#ffffff',
+      patterns: patterns,
+      currentPattern: 'pattern1',
+      lineWeight: 2,
+      apply: expect.any(Function),
+      close: expect.any(Function)
+    });
+  });
+
+  it('should apply line graphics changes', () => {
+    // Arrange
+    const updatedItem = {
+      linePattern: 'pattern1',
+      lineWeight: '2',
+      serviceTypeColor: '#ffffff',
+    } as IFamilyInformationItem;
+    component.lineGraphicsDialogConfig = {
+      color: '#ffffff',
+      patterns: ['pattern1', 'pattern2'],
+      currentPattern: 'pattern1',
+      lineWeight: 2,
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+    component.item.linePattern = 'pattern2';
+    component.item.lineWeight = '3';
+    component.item.serviceTypeColor = '#000000';
+
+    jest.spyOn(addFamilyInformationFacade, 'applyChangesForLineGraphics').mockReturnValue(updatedItem);
+
+    // Act
+    component.applyChanges();
+
+    // Assert
+    expect(component.item.linePattern).toBe('pattern1');
+    expect(component.item.lineWeight).toBe('2');
+    expect(component.item.serviceTypeColor).toBe('#ffffff');
+    expect(component.isLineGraphicsDialogOpen).toBeFalsy();
+  });
+
+  //#endregion
 });

@@ -12,93 +12,109 @@
             <div class="panel-l4"></div>
           </div>
           <div class="left-container">
-            <div class="label-item">{{title}}</div>
+            <div class="label-item">{{ title }}</div>
             <div class="image-and-properties-container">
               <div class="image-container">
                 <img [src]="image" alt="item image" class="image" />
               </div>
-              <sysque-properties-list class="properties-list-container"
+              <sysque-properties-list
+                class="properties-list-container"
                 [propertiesListItems]="propertiesListItems"
-                (valueChanged)="onPropertiesValueChanged($event)">
+                (valueChanged)="onPropertiesValueChanged($event)"
+              >
               </sysque-properties-list>
             </div>
             <div class="service-type-container">
               <div *ngIf="isLengthVisible">
                 <sysque-number-box-options-line
-                  [numberBoxItems]="lengthItems" 
+                  [numberBoxItems]="lengthItems"
                   [showSpinButtons]="lengthSpinButtons"
-                  (valueChanged)="onLengthValueChanged($event)">
+                  (valueChanged)="onLengthValueChanged($event)"
+                >
                 </sysque-number-box-options-line>
               </div>
               <div *ngIf="isServiceTypeVisible">
-                <sysque-dropdown-service-type 
-                  [data]="serviceTypeData" 
+                <sysque-dropdown-service-type
+                  [data]="serviceTypeData"
                   [serviceTypeName]="serviceTypeName"
                   [placeholder]="serviceTypePlaceholder"
-                  (valueChanged)="onServiceTypeValueChanges($event)">
+                  (valueChanged)="onServiceTypeValueChanges($event)"
+                  (openContextMenu)="contextMenu.contextMenuVisibility($event)">
                 </sysque-dropdown-service-type>
+                <sysque-context-menu
+                  #contextMenu
+                  target="#modus-button"
+                  (contextMenuItemSelected)="handleContextMenuItem($event)"
+                  [menuItems]="menuItems"
+                ></sysque-context-menu>
+                <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
               </div>
             </div>
             <div class="angle-container">
               <div *ngIf="isAngleVisible">
                 <sysque-number-box-options-line
-                  [numberBoxItems]="angleItems" 
+                  [numberBoxItems]="angleItems"
                   [showSpinButtons]="angleSpinButtons"
-                  (valueChanged)="onAngleValueChanged($event)">
+                  (valueChanged)="onAngleValueChanged($event)"
+                >
                 </sysque-number-box-options-line>
               </div>
-              <modus-button *ngIf="isLineGraphicsButtonVisible" class="position-relative" (click)="openLineGraphicsDialog()">Open Line Graphics</modus-button>
-              <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
             </div>
             <div class="connectors-container">
               <div *ngIf="areConnectorsVisible">
-                <sysque-dropdown-connectors 
-                  [title]="connectorsTitle" 
+                <sysque-dropdown-connectors
+                  [title]="connectorsTitle"
                   [connectors]="connectorsItems"
-                  (valueChanged)="onConnectorValueChanged($event)">
+                  (valueChanged)="onConnectorValueChanged($event)"
+                >
                 </sysque-dropdown-connectors>
               </div>
               <div *ngIf="isHangerVisible">
-                <sysque-switch-button 
-                  [buttonInfo]="hangerButtonInfo"
-                  (switchClicked)="onHangerSwitchClicked($event)">
+                <sysque-switch-button [buttonInfo]="hangerButtonInfo" (switchClicked)="onHangerSwitchClicked($event)">
                 </sysque-switch-button>
               </div>
             </div>
             <div class="support-discipline-container">
               <div *ngIf="isSupportDisciplineVisible">
-                <sysque-text-area-description 
+                <sysque-text-area-description
                   [label]="supportDisciplineLabel"
                   [description]="supportDiscipline"
                   [height]="30"
-                  (valueChanged)="onSupportDisciplineValueChanged($event)">
+                  (valueChanged)="onSupportDisciplineValueChanged($event)"
+                >
                 </sysque-text-area-description>
               </div>
             </div>
             <div class="instance-description-container">
-              <sysque-text-area-description 
+              <sysque-text-area-description
                 [label]="instanceDescriptionLabel"
                 [description]="instanceDescription"
-                (valueChanged)="onInstanceDescriptionValueChanged($event)">
+                (valueChanged)="onInstanceDescriptionValueChanged($event)"
+              >
               </sysque-text-area-description>
             </div>
             <div class="type-description-container">
-              <sysque-text-area-description 
+              <sysque-text-area-description
                 [label]="typeDescriptionLabel"
                 [description]="typeDescription"
-                (valueChanged)="onTypeDescriptionValueChanged($event)">
+                (valueChanged)="onTypeDescriptionValueChanged($event)"
+              >
               </sysque-text-area-description>
             </div>
             <div class="panel-circuit-project-data-container">
               <div *ngIf="isPanelCircuitVisible">
-                <sysque-switch-button 
+                <sysque-switch-button
                   [buttonInfo]="panelCircuitButtonInfo"
-                  (switchClicked)="onPanelCircuitClicked($event)">
+                  (switchClicked)="onPanelCircuitClicked($event)"
+                >
                 </sysque-switch-button>
               </div>
               <div class="project-data-container">
-                <sysque-switch-button 
-                  [buttonInfo]="projectDataButtonInfo">
+                <sysque-switch-button
+                  [buttonInfo]="projectDataButtonInfo"
+                  (switchClicked)="onProjectDataSwitchClicked($event)"
+                  (optionButtonClicked)="onProjectDataButtonClicked()"
+                >
                 </sysque-switch-button>
               </div>
             </div>
@@ -111,9 +127,11 @@
             <div class="panel-l4"></div>
           </div>
           <div class="right-container">
-            <sysque-datagrid-size-range #sizeGrid 
+            <sysque-datagrid-size-range
+              #sizeGrid
               [dataGrid]="dataGrid"
-              (selectedItems)="onSizeRangeSelectedItems($event)">
+              (selectedItems)="onSizeRangeSelectedItems($event)"
+            >
             </sysque-datagrid-size-range>
           </div>
         </div>
@@ -121,21 +139,17 @@
     </div>
   </div>
   <div class="sysque-alert">
-    <sysque-alert 
-      [showAlertName]="true" 
-      [alertType]="alertType" 
-      [message]="warningMessage" 
+    <sysque-alert
+      [showAlertName]="true"
+      [alertType]="alertType"
+      [message]="warningMessage"
       [isDissmisible]="true"
       *ngIf="warningMessage"
-      (closeButtonClicked)="onAlertCloseButtonClick()">
+      (closeButtonClicked)="onAlertCloseButtonClick()"
+    >
     </sysque-alert>
   </div>
   <div class="action-container">
-        <dx-button 
-          id="apply-button" 
-          class="done" 
-          (onClick)="doneClick()" 
-          text="Done">
-        </dx-button>
+    <dx-button id="apply-button" class="done" (onClick)="doneClick()" text="Done"> </dx-button>
   </div>
 </div>

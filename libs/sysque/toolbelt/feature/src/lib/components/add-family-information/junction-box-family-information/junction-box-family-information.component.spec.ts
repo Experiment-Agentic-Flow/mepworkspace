@@ -4,13 +4,14 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { JunctionBoxFamilyInformation } from './junction-box-family-information.component';
-import { IFamilyInformationItem } from '../add-family-information-types';
-import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
-import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from  "../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
-import { AlertType } from "../../../../../../../shared/ui/src/lib/enums/alert-types";
+import { IFamilyInformationItem, Param } from '../add-family-information-types';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
+import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 
 describe('JunctionBoxFamilyInformationComponent', () => {
   let component: JunctionBoxFamilyInformation;
@@ -33,7 +34,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -54,7 +55,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -69,13 +70,12 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
     serviceTypes: [],
     supportDiscipline: '',
-    jBoxType: ''
+    jBoxType: '',
   } as IFamilyInformationItem;
 
   const response = {
@@ -92,13 +92,13 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       ServiceTypeColor: '',
       LineWeight: '',
       LinePattern: '',
-      Length: ''
+      Length: '',
     },
     ReturnCode: 0,
-    DialogType: 6
+    DialogType: 6,
   };
 
-  beforeEach((() => {
+  beforeEach(() => {
     const addFamilyInformationFacadeMock = {
       registerControllers: jest.fn(),
       getFamilyInformationItem: jest.fn().mockReturnValue(item),
@@ -107,19 +107,21 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       saveFamilyInformationInXml: jest.fn(),
       updateItem: jest.fn(),
       windowResize: jest.fn(),
-      sendClosePopupAction: jest.fn()
+      sendClosePopupAction: jest.fn(),
+      updateLocalStorage: jest.fn(),
+      getUpdatedProjectParameters: jest.fn(),
+      onClickedToOpenProjectData: jest.fn(),
+      getEditFamilyInformationItem: jest.fn(),
     };
 
     TestBed.configureTestingModule({
       declarations: [JunctionBoxFamilyInformation],
-      providers: [
-        { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }
-      ]
+      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
-  }));
-  
+  });
+
   beforeEach(() => {
     fixture = TestBed.createComponent(JunctionBoxFamilyInformation);
     component = fixture.componentInstance;
@@ -145,10 +147,10 @@ describe('JunctionBoxFamilyInformationComponent', () => {
         ServiceTypeColor: '',
         LineWeight: '',
         LinePattern: '',
-        Length: ''
+        Length: '',
       },
       ReturnCode: 1,
-      DialogType: 0
+      DialogType: 0,
     });
     component.ngOnInit();
     expect(component.alertType).toBe(AlertType.Warning);
@@ -170,12 +172,12 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   });
 
   it('should call onAdditionalWireLengthValueChanged when onAdditionalWireLengthValueChanged is called', () => {
-    component.onAdditionalWireLengthValueChanged({ value: '10' , label: 'C1'});
+    component.onAdditionalWireLengthValueChanged({ value: '10', label: 'C1' });
     expect(component.item.addedWireLength).toEqual('10');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
-    component.item.connectors = 'test x test'
+    component.item.connectors = 'test x test';
     component.onConnectorValueChanged({ value: 'value', label: 'C2', index: 1 });
     expect(component.item.connectors).toEqual('test x value');
   });
@@ -197,8 +199,29 @@ describe('JunctionBoxFamilyInformationComponent', () => {
 
   it('should handle success response from saveFamilyInformationInXml', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+    jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
+    const param: Param = {
+      name: 'param1',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: [],
+      isPushOption: true,
+      index: 0,
+    };
+    item.pushParameters = 'param1,param2,param3';
+    const mockSpy = jest
+      .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
+      .mockReturnValue({ updatedProjectParameters: [param] });
+    const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
     component.doneClick();
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -244,4 +267,28 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
   });
 
+  it('should open the project data dialog when onProjectDataButtonClicked is called', () => {
+    // Arrange
+    const onClickedToOpenProjectDataSpy = jest.spyOn(addFamilyInformationFacade, 'onClickedToOpenProjectData');
+
+    // Act
+    component.onProjectDataButtonClicked();
+
+    // Assert
+    expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
+  });
+  
+  it('should disable project data button', () => {
+    const button: SysqueSwitchButtonVM = {
+      title: 'Project Data',
+      enabled: true,
+      labelForEnabled: 'Enabled',
+      labelForDisabled: 'Disabled',
+      hasOptionButton: true,
+    };
+
+    component.onProjectDataSwitchClicked(button);
+
+    expect(component.isProjectDataBtnDisabled).toBe(true);
+  });
 });
