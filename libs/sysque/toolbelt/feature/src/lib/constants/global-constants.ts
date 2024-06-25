@@ -44,6 +44,7 @@ export class GlobalConstants {
   public static CONDUIT_REPORT_DIALOG = 'Conduit Information';
   public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
   public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
+  public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -817,4 +818,5 @@ export const dialogMap = new Map<string, string>([
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
   ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
+  ['sysque-gauge-dialog', GlobalConstants.SYSQUE_GAUGE_DIALOG],
 ]);
