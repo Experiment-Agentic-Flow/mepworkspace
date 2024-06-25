@@ -4,7 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
 import { Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
-import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectricalConnectionType, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class DistributionBoardFacade {
@@ -23,6 +23,8 @@ export class DistributionBoardFacade {
   diversity$ = this.store.pipe(select(DistributionBoardSelectors.diversity));
   diversityOptions$ = this.store.pipe(select(DistributionBoardSelectors.diversityOptions));
   circuits$ = this.store.pipe(select(DistributionBoardSelectors.circuits));
+  connectionType$ = this.store.pipe(select(DistributionBoardSelectors.connectionType))
+  connectionTypeOptions$ = this.store.pipe(select(DistributionBoardSelectors.connectionTypeOpts));
 
   getDbOptions(projectId: string, dbId: string): void {
     this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));
@@ -32,8 +34,16 @@ export class DistributionBoardFacade {
     this.store.dispatch(DistributionBoardActions.applyDbChanges({projectId, dbId, distributionBoard}));
   }
 
+  /**
+   * @deprecated #Remove this method.
+   * @param phase 
+   */
   updatePhase(phase: Phase) : void {
     this.store.dispatch(DistributionBoardActions.setPhase({phase}));
+  }
+
+  updateConnectionType(connectionType: ElectricalConnectionType){
+    this.store.dispatch(DistributionBoardActions.setConnectionType({connectionType}));
   }
 
   updateNoOfWays(noOfWays: number) : void {
