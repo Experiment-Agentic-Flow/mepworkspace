@@ -6,6 +6,7 @@ import {
   BooleanOptions,
   EarthFaultDisconnectionTime,
   EarthFaultDisconnectionTimeOptions,
+  ElectricalConnectionType,
   NumberOptions,
   Phase,
   Regulation,
@@ -28,6 +29,7 @@ export interface ViewLoad {
   discriminator?: string;
   description?: string;
   phase?: Phase;
+  connectionType?: ElectricalConnectionType;
   hasNeutral?: boolean;
   loadType?: LoadType;
   loading?: Loading;
@@ -39,6 +41,7 @@ export interface ViewLoad {
 
 export interface LoadOptions {
   phase?: SelectionOptions<Phase>;
+  connectionType?: SelectionOptions<ElectricalConnectionType>;
   loadType?: LoadTypeOptions;
   loading?: LoadingOptions;
   disconnection?: EarthFaultDisconnectionTimeOptions;

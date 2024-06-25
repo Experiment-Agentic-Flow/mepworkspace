@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -38,8 +37,6 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
-  isPrimaryDrawingDetached$: Observable<boolean>;
-  isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
@@ -110,7 +107,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {
     super();
@@ -237,8 +233,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
-    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
@@ -278,10 +272,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
-  combinePrimaryDrawing() {
-    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
   }
 
   ngOnDestroy() {
