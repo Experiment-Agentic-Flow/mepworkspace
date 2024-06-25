@@ -51,6 +51,8 @@ describe('AssemblyTakeoffService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.featureAssemblyItemsEnhancements$ = of(false);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;
@@ -62,6 +64,7 @@ describe('AssemblyTakeoffService', () => {
             measureType: null,
             priceQuantity: 0,
             laborQuantity: 0,
+            assemblyProperties: undefined,
             totalQuantity: 1,
           },
         ])

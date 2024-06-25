@@ -1,9 +1,8 @@
-import { ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -13,6 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { TakeoffAssembliesFeatureStateServiceInterface as StateService } from '../../application-services/state.service';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -56,9 +56,9 @@ describe('AssemblyItemsGridComponent', () => {
     activeTakeoff$: of({} as any),
   });
 
-  const licenseFacadeStub = <any>{
-    featureFlagData$: of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: false }),
-  };
+  const stateServiceStub = MockService(StateService, {
+    featureAssemblyItemsEnhancements$: of(false),
+  });
 
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -92,7 +92,7 @@ describe('AssemblyItemsGridComponent', () => {
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },  
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
@@ -162,7 +162,7 @@ describe('AssemblyItemsGridComponent', () => {
           getVisibleColumns: () => {
             return [{ name: 'measureType' }];
           },
-          columnOption: () => {},
+          refresh: () => {},
         },
         dataSource: [],
       };
@@ -178,6 +178,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       expect(assemblyItemsFacade.itemDeleted).toHaveBeenCalledWith('1234');
       expect(emits[0]).toEqual(true);
+      flush();
     }));
 
     it('should not deleteRow if confirmation dialog is cancelled', fakeAsync(() => {
@@ -223,7 +224,7 @@ describe('AssemblyItemsGridComponent', () => {
           getVisibleColumns: () => {
             return [{ name: 'measureType' }];
           },
-          columnOption: () => {},
+          refresh: () => {},
         },
         dataSource: [{ id: '1' }, { id: '2' }],
       };
@@ -252,7 +253,7 @@ describe('AssemblyItemsGridComponent', () => {
           getVisibleColumns: () => {
             return [{ name: 'measureType' }];
           },
-          columnOption: () => {},
+          refresh: () => {},
         },
         dataSource: [],
       };
@@ -278,7 +279,7 @@ describe('AssemblyItemsGridComponent', () => {
           getVisibleColumns: () => {
             return [{ name: 'measureType' }];
           },
-          columnOption: () => {},
+          refresh: () => {},
         },
         dataSource: [],
       };
@@ -338,7 +339,7 @@ describe('AssemblyItemsGridComponent', () => {
           getVisibleColumns: () => {
             return [{ name: 'measureType' }];
           },
-          columnOption: () => {},
+          refresh: () => {},
         },
         dataSource: [],
       };
@@ -356,27 +357,9 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should set grid columns', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(false);
     TestBed.inject(AssemblyItemsFacade);
-    let licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: true } as any);
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toBeTruthy();
-    expect(component.gridOptions.columns.length).toBe(6);
-    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
-    expect(component.gridOptions.columns[1].dataField).toEqual('size');
-    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
-    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
-    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
-    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
-  });
-
-  it('should set grid columns - enhancements ff enabled', () => {
-    TestBed.inject(AssemblyItemsFacade);
-    let licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ TruEst_DEV_EditAssemblyAfterTO: false, CT_AssemblyItemsEnhancements: false } as any);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -386,6 +369,23 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('size');
     expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
+    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
+  });
+
+  it('should set grid columns - enhancements ff enabled', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(true);
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toBeTruthy();
+    expect(component.gridOptions.columns.length).toBe(6);
+    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
+    expect(component.gridOptions.columns[1].dataField).toEqual('size');
+    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
     expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
     expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
     expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
@@ -465,119 +465,6 @@ describe('AssemblyItemsGridComponent', () => {
         laborValues: {},
       },
     ]);
-  });
-
-  [AssemblyType.Count, AssemblyType.LengthAndCount].forEach((assemblyType) => {
-    it('should disable editing for `base` column when annotation has been started', async () => {
-      const takeoffSubject = new BehaviorSubject({} as any);
-      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-
-      assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
-      assemblyTypeSubject.next(assemblyType);
-
-      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-      await fixture.whenRenderingDone();
-
-      const dxGridMock = {
-        instance: {
-          getVisibleColumns: () => {
-            return [{ name: 'measureType' }];
-          },
-          columnOption: jasmine.createSpy('columnOption'),
-        },
-      };
-
-      component.mepGrid.dxGrid = dxGridMock as any;
-
-      component.isLinked = false;
-      takeoffSubject.next({ isLinked: true});
-
-      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-        'measureType',
-        'allowEditing',
-        false,
-      ]);
-
-      expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)).toEqual([
-        'measureType',
-        'cssClass',
-        'read-only-cell',
-      ]);
-    });
-  });
-
-  it('should not disable editing for `base` column without an annotation', async () => {
-    const takeoffSubject = new BehaviorSubject({} as any);
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-
-    TestBed.inject(AssemblyItemsFacade);
-    TestBed.inject(AssemblyFacade);
-    TestBed.inject(LicenseFacade);
-
-    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
-    assemblyTypeSubject.next(AssemblyType.Count);
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-    await fixture.whenRenderingDone();
-
-    const dxGridMock = {
-      instance: {
-        getVisibleColumns: () => {
-          return [{ name: 'measureType' }];
-        },
-        columnOption: jasmine.createSpy('columnOption'),
-      },
-    };
-
-    component.mepGrid.dxGrid = dxGridMock as any;
-
-    component.isLinked = true;
-    takeoffSubject.next({ isLinked: false});
-
-    expect((component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)).toEqual([
-      'measureType',
-      'allowEditing',
-      true,
-    ]);
-  });
-
-  it('should not disable editing for `base` column when column does not exist', async () => {
-    const takeoffSubject = new BehaviorSubject({} as any);
-    const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-    coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
-
-    TestBed.inject(AssemblyItemsFacade);
-    TestBed.inject(AssemblyFacade);
-    TestBed.inject(LicenseFacade);
-
-    assemblyItemsSubject.next(<any>[{ id: '1' }, { id: '2' }]);
-    assemblyTypeSubject.next(AssemblyType.Count);
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    const component = fixture.componentInstance;
-
-    fixture.detectChanges();
-    await fixture.whenRenderingDone();
-
-    const dxGridMock = {
-      instance: {
-        getVisibleColumns: () => [],
-        columnOption: jasmine.createSpy('columnOption'),
-      },
-    };
-
-    component.mepGrid.dxGrid = dxGridMock as any;
-
-    component.isLinked = false;
-    takeoffSubject.next({ isLinked: true});
-
-    expect(component.mepGrid.dxGrid.instance.columnOption as jasmine.Spy).not.toHaveBeenCalled();
   });
 
   it('should disable delete item button in the toolbar when annotation has been started', () => {
@@ -694,8 +581,8 @@ describe('AssemblyItemsGridComponent', () => {
       spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
       TestBed.inject(AssemblyItemsFacade);
 
-      let licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of({ CT_AssemblyItemsEnhancements: true } as any);
+      let stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
       
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -911,33 +798,7 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   describe('initFromAssemblyItems', () => {
-    it('should initFromAssemblyItems with feature off', () => {
-      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      spyOn(component, 'hasSingleMeasureTypeItem');
-
-      component.featureDisableEditorOnCertainCells = false;
-      component.initFromAssemblyItems([]);
-
-      expect(component.hasSingleMeasureTypeItem).not.toHaveBeenCalled();
-    });
-
-    it('should initFromAssemblyItems with feature off and undefined items', () => {
-      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      spyOn(component, 'hasSingleMeasureTypeItem');
-
-      component.featureDisableEditorOnCertainCells = false;
-      component.initFromAssemblyItems(undefined);
-
-      expect(component.hasSingleMeasureTypeItem).not.toHaveBeenCalled();
-    });
-
-    it('should initFromAssemblyItems with feature on', () => {
+    it('should initFromAssemblyItems', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -953,7 +814,6 @@ describe('AssemblyItemsGridComponent', () => {
       component.mepGrid.dxGrid = dxGridMock as any;
       component.items = [];
 
-      component.featureDisableEditorOnCertainCells = true;
       component.initFromAssemblyItems([{ itemId: '123', measureType: ItemMeasureType.Count } as AssemblyItem]);
 
       expect(component.hasSingleMeasureTypeItem).toHaveBeenCalled();
@@ -1034,22 +894,16 @@ describe('AssemblyItemsGridComponent', () => {
       component.takeoffHasLengthMeasureType = false;
       component.hasAllCountItems = true;
 
-      component.featureDisableEditorOnCertainCells = false;
-      expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
-
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isInLinkingMode = false;
       component.isLinked = false;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = false;
       component.isInLinkingMode = false;
       component.isLinked = true;
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(false);
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isInLinkingMode = false;
       component.isLinked = true;
@@ -1066,7 +920,6 @@ describe('AssemblyItemsGridComponent', () => {
       component.takeoffHasLengthMeasureType = false;
       component.hasAllCountItems = true;
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = false;
       component.isLinked = false;
       component.isInLinkingMode = true;
@@ -1080,7 +933,6 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isLinked = true;
 
@@ -1096,7 +948,6 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isLinked = true;
 
@@ -1113,7 +964,6 @@ describe('AssemblyItemsGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featureDisableEditorOnCertainCells = true;
       component.isInEditMode = true;
       component.isLinked = true;
 
@@ -1160,22 +1010,11 @@ describe('AssemblyItemsGridComponent', () => {
       expect(result).toBe('assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty');
     });
 
-    it('should test getItemDeleteTooltip for single diff based selected row without feature', () => {
+    it('should test getItemDeleteTooltip for single diff based selected row', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featurePreventDeletingRequiredItem = false;
-      const result = component.getItemDeleteTooltipKey(items[1], items);
-      expect(result).toBe('assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip');
-    });
-
-    it('should test getItemDeleteTooltip for single diff based selected row with feature', () => {
-      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isLinked = true;
       component.isInLinkingMode = true;
@@ -1210,12 +1049,11 @@ describe('AssemblyItemsGridComponent', () => {
       expect(result).toBe(false);
     });
 
-    it('should test getItemDeleteIsDisabled for single diff based selected row with feature', () => {
+    it('should test getItemDeleteIsDisabled for single diff based selected row', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isLinked = true;
       component.isInLinkingMode = true;
@@ -1224,12 +1062,11 @@ describe('AssemblyItemsGridComponent', () => {
       expect(result).toBe(true);
     });
 
-    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but isInEditMode is false ', () => {
+    it('should test getItemDeleteIsDisabled for single diff based selected row but isInEditMode is false ', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = false;
       component.isLinked = true;
       component.isInLinkingMode = true;
@@ -1238,12 +1075,11 @@ describe('AssemblyItemsGridComponent', () => {
       expect(result).toBe(true);
     });
 
-    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but isTakeoffMeasureReadOnly is false ', () => {
+    it('should test getItemDeleteIsDisabled for single diff based selected row but isTakeoffMeasureReadOnly is false ', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isLinked = false;
       component.isInLinkingMode = true;
@@ -1252,12 +1088,11 @@ describe('AssemblyItemsGridComponent', () => {
       expect(result).toBe(true);
     });
 
-    it('should test getItemDeleteIsDisabled for single diff based selected row with feature but isInLinkingMode is false ', () => {
+    it('should test getItemDeleteIsDisabled for single diff based selected row but isInLinkingMode is false ', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.featurePreventDeletingRequiredItem = true;
       component.isInEditMode = true;
       component.isLinked = false;
       component.isInLinkingMode = false;

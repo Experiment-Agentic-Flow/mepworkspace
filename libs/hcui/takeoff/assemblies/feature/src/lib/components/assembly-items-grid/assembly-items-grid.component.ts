@@ -18,15 +18,15 @@ import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TakeoffAssembliesFeatureStateServiceInterface as StateService} from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
   styleUrls: ['./assembly-items-grid.component.scss'],
-  providers: [LicenseFacade, AssemblyItemsFacade, AssemblyFacade]
+  providers: [AssemblyItemsFacade, AssemblyFacade]
 })
 export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -53,13 +53,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   isInLinkingMode = false;
   isLinked = false;
 
-  featureDisableEditorOnCertainCells = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
-  featurePreventDeletingRequiredItem = false;  // remove this when TruEst_DEV_EditAssemblyAfterTO no longer needed
-
   featureAssemblyItemsEnhancements = false;
 
   constructor(
-    private licenseFacade: LicenseFacade,
+    private stateService: StateService,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -72,13 +69,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.isInLinkingMode = takeoff.isLinked;
     });
 
-    this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureFlagData => {
-      this.featureDisableEditorOnCertainCells = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-      this.featurePreventDeletingRequiredItem = featureFlagData.TruEst_DEV_EditAssemblyAfterTO;
-
-      //Retrive and set the value of the feature flag within the state
-      //so it will be accesible across the application
-      this.featureAssemblyItemsEnhancements = featureFlagData.CT_AssemblyItemsEnhancements;
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureAssemblyItemsEnhancements => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
       this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(this.featureAssemblyItemsEnhancements);
     });
   }
@@ -110,14 +102,17 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
 
     combineLatest([
-      this.assemblyItemsFacade.assemblyItems$,
-      this.assemblyFacade.assemblyType$,
+      this.assemblyItemsFacade.assemblyItems$, 
+      this.assemblyFacade.assemblyType$, 
       this.coreTakeoffFacade.activeTakeoff$,
     ]).pipe(
       takeUntil(this.unsubscribe$))
-      .subscribe(([items, assemblyType, activeTakeoff]) => {
-        this.initReadOnly(activeTakeoff.isLinked);
-
+      .subscribe(([
+        items, 
+        assemblyType, 
+        activeTakeoff,
+      ]) => {
+        this.isLinked = activeTakeoff.isLinked;
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
 
