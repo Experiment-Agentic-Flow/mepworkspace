@@ -15,18 +15,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Split
   [Binding]
   internal class SplitLinkedManualCountFeatureSteps
   {
-    #region Canvas Coordinates
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy115CanvasCoordinates = coordinates[33];
-    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy65CanvasCoordinates = coordinates[32];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Canvas Coordinates
 
     #region Common Annotation Data
 
@@ -89,22 +77,22 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Split
     [Then(@"the estimator validates the linked and unlinked point groups created by split")]
     public void ThenTheEstimatorValidatesTheLinkedAndUnlinkedPointGroupsCreatedBySplit()
     {
-      int[] xyCoordsLinked = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoordsLinked = {
+        new(85, 85),
       };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsLinked);
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsLinked);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_defaultStyleLayer);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.CanvasAnnotationLinkStateHelper(_linked);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _assertHelper.ManualCountTotalCountAssertHelper(_expectedLinkedCount);
 
-      int[] xyCoordsUnlinked = {
-        xy250CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoordsUnlinked = {
+        new(250, 85),
       };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsUnlinked);
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsUnlinked);
       _assertHelper.CanvasStylePropertiesAssertHelperNoLine(_defaultStyleLayer);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.CanvasAnnotationLinkStateHelper(_unLinked);
@@ -123,14 +111,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Split
         new(250, 85)
       };
 
-      int[] xyCoords1 = {
-        xy65CanvasCoordinates.xCoord, xy65CanvasCoordinates.yCoord,
-        xy115CanvasCoordinates.xCoord, xy115CanvasCoordinates.yCoord,
-      };
+      RectangleCoords xyRecCoords = new(65, 65, 115, 115);
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords1);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
       _waitHelper.PowerNap("large");
