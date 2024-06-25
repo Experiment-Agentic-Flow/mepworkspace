@@ -9,14 +9,27 @@ import { Component } from '@angular/core';
   templateUrl: './sysque-gauge-component.html',
   styleUrl: './sysque-gauge-component.scss',
 })
+/**
+ * Represents a Sysque Gauge component.
+ */
 export class SysqueGaugeComponent {
   public rotationValue = 0;
   public componentTitle: string = 'Rotational Insertion';
 
+  /**
+   * Updates the rotation value of the gauge component.
+   * @param event - The event object containing the new rotation value.
+   */
   public updateRotationValue(event: any): void {
     this.rotationValue = event.value;
   }
 
+  /**
+   * Handles the click event on the gauge element.
+   * Calculates the angle of the click position relative to the gauge element
+   * and updates the rotation value accordingly.
+   * @param event - The click event.
+   */
   public onGaugeClick(event: MouseEvent): void {
     // Get the gauge element reference
     const gaugeElement = event.currentTarget as HTMLElement;
@@ -42,6 +55,10 @@ export class SysqueGaugeComponent {
     this.rotationValue = Math.round(angle);
   }
 
+  /**
+   * Handles the input change event.
+   * @param e - The input change event object.
+   */
   public onInputChange(e: any): void {
     this.rotationValue = parseInt(e.event.target.value.slice(0, -1));
     if (this.rotationValue > 360) {
