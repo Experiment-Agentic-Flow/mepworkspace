@@ -7,5 +7,8 @@
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Subdivision et quantité"
+  },
+  "typicalItems": {
+    "items": "Articles"
   }
 }
