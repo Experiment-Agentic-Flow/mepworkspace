@@ -1,0 +1,13 @@
+<div id="itemsSection">
+  <mep-accordion
+    id="itemsAccordion"
+    [heading]="'typicals.typicalItems.items' | transloco"
+    [storageKey]="itemsStorageKey"
+  >
+    <ng-template #sectionContents>
+      <div class="items-container">
+        <p>items</p>
+      </div>
+    </ng-template>
+  </mep-accordion>
+</div>
