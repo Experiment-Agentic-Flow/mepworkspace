@@ -20,13 +20,16 @@ export enum StatusType {
 export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];
 
 export interface add3DModelTakeoffItemsInput {
+  id: string;
   instanceId: string;
   referenceId: string;
   modelVersionId: string;
   estimateId: string;
-  fileName: string;
-  //After actual implementation of functionalities these fields should not be null
-  groupProperties:string[];
-  itemTypes :string[];
-  modelProperties:string[];
+  name: string;
+  groupProperties: string[];
+  itemTypes: string[];
+  modelProperties: string[];
+  thumbnailPath: string;
+  createdDate: string;
+  status: string;
 }

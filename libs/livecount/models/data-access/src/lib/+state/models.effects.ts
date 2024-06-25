@@ -13,14 +13,9 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.loadModels),
       switchMap((_action) => {
-        return this.modelsService.loadModels(_action.psetParams.estimateId, _action.psetParams.projectId).pipe(
-          map((result) => {
+        return this.modelsService.loadModels(_action.psetParams.estimateId).pipe(
+          map((models) => {
             let models: Model3D[] = [];
-            let psets = result.items;
-            if (psets.length === 0) return ModelsActions.createDefinition({ psetParams: _action.psetParams });
-            psets.forEach((pset) => {
-              models.push(pset.props as Model3D);
-            });
             return ModelsActions.modelsLoaded({ models });
           }),
           catchError((error) => {
@@ -78,29 +73,29 @@ export class ModelsEffects {
     )
   );
 
-  addModel$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ModelsActions.addModel),
-      concatMap((_action) => {
-        return this.modelsService.addOrUpdateModel(_action.model).pipe(
-          map((model) => {
-            return ModelsActions.addModelSuccess({ model: _action.model });
-          }),
-          catchError((error) => {
-            if (error.status === 404) {
-              let psetParams: PsetParams = {
-                estimateId: _action.model.estimateId,
-                projectId: _action.model.projectId,
-                customerId: _action.model.customerId,
-              };
-              return of(ModelsActions.createLibrary({ psetParams }));
-            }
-            return of(ModelsActions.addModelError(error));
-          })
-        );
-      })
-    )
-  );
+  // addModel$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(ModelsActions.addModel),
+  //     concatMap((_action) => {
+  //       return this.modelsService.addOrUpdateModel(_action.model).pipe(
+  //         map((model) => {
+  //           return ModelsActions.addModelSuccess({ model: _action.model });
+  //         }),
+  //         catchError((error) => {
+  //           if (error.status === 404) {
+  //             let psetParams: PsetParams = {
+  //               estimateId: _action.model.estimateId,
+  //               projectId: _action.model.projectId,
+  //               customerId: _action.model.customerId,
+  //             };
+  //             return of(ModelsActions.createLibrary({ psetParams }));
+  //           }
+  //           return of(ModelsActions.addModelError(error));
+  //         })
+  //       );
+  //     })
+  //   )
+  // );
 
   updateModel$ = createEffect(() =>
     this.actions$.pipe(
@@ -137,7 +132,7 @@ export class ModelsEffects {
 
   add3DModelTakeoffItems = createEffect(() =>
     this.actions$.pipe(
-      ofType(ModelsActions.addModelSuccess),
+      ofType(ModelsActions.addModel),
       concatMap((_action) => {
         return this.modelsService.add3DModelTakeoffItems(_action.model).pipe(
           map((isSuccess) => {

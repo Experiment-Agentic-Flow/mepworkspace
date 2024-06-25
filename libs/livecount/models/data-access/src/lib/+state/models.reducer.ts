@@ -72,7 +72,7 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     psetDefinitionCreated: true,
   })),
-  on(ModelsActions.addModelSuccess, (state, action) => ({
+  on(ModelsActions.addModel, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: undefined,
     model3DTakeoffItemsAdding: true,
