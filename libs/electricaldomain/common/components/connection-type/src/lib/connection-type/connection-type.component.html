@@ -1,1 +1,14 @@
-<p>connection-type works!</p>
+<div class="common-chips-container-section">
+    <label class="common-content-area-section-header-text">Connection Type</label>
+    <mat-chip-list class="common-chips-section" *ngIf="connectionTypeOptions !== null">
+        <mat-chip id="cntype_{{cntypeOpt.value}}" class="common-chip" 
+                  *ngFor="let cntypeOpt of connectionTypeOptions" 
+                  [editable]="false" 
+                  [disabled]="!cntypeOpt.available"
+                  disableRipple="true" 
+                  [highlighted]="cntypeOpt.value === connectionType" 
+                  (click)="onClickConnectionType(cntypeOpt?.value)">
+            {{cntypeOpt.displayValue}}
+        </mat-chip>
+    </mat-chip-list>
+</div>
