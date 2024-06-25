@@ -145,6 +145,30 @@ const reducer = createReducer(
     }
   })),
 
+  on(SupplyActions.setConnectionType, (state, { connectionType }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, connectionType: connectionType
+      }
+    }
+  })),
+
+  on(SupplyActions.setSpecificPhase, (state, { specificPhase }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, specificPhase: specificPhase
+      }
+    }
+  })),
+
   on(SupplyActions.setFrequency, (state, { frequency }) => ({
     ...state,
     supplyEntity:

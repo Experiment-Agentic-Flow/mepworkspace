@@ -66,4 +66,16 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.instanceId).toEqual(instanceId);
     });
   });
+
+  describe('existingTakeoffParentId', () => {
+    it('should update parentId', () => {
+      const parentId = 'parentId';
+      const result = quantityTakeoffItemDetailReducer(
+        state,
+        quantityTakeoffItemDetailAction.updateParentId({ parentId })
+      );
+
+      expect(result.parentId).toEqual(parentId);
+    });
+  });
 });
