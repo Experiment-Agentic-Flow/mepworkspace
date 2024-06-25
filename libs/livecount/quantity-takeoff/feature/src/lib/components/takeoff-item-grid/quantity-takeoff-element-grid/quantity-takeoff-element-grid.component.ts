@@ -46,7 +46,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       if (row && row[0]) {
-        if (row[0].parentId == null) {
+        if (row[0].parentId === null) {
           this.elementGrid.dxGrid?.instance?.deselectAll();
         }
       }
