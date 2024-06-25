@@ -51,7 +51,7 @@ export class JobsComponent {
         )
       )
       .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
-        this.projectId = this.showAllJobs ? null : selectedProjectId; //TODO: reset the selected project id when switching between all jobs and project jobs.
+        this.projectId = this.showAllJobs ? null : selectedProjectId; //TODO: remove this line and reset the selected project id when switching between all jobs and project jobs.
 
         this.allEstimates = estimates;
 

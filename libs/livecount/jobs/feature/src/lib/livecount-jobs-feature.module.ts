@@ -75,7 +75,7 @@ export const jobsRoutes: Route[] = [
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    },    
+    },
   ],
 })
 export class LivecountJobsFeatureModule {}

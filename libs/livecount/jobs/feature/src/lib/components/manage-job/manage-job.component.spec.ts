@@ -11,11 +11,11 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { version } from 'os';
+import { projectId } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
@@ -318,6 +318,42 @@ describe('ManageJobComponent', () => {
       const result = component.whitespaceValidator(control as AbstractControl);
 
       expect(result).toEqual(null);
+    });
+  });
+
+  describe('isNoProjectSelected', () => {
+    [null, undefined, '', NO_PROJECT].forEach((projectId) => {
+      it('should return true if selected project is create new project option', () => {
+        stateService.hasProjectsFeatureOnLC$ = of(true);
+        const component = createComponent();
+        component.projectId = projectId;
+
+        component.ngOnInit();
+
+        expect(component.isNoProjectSelected).toBe(true);
+      });
+    });
+
+    it('should return false if selected project is not create new project option', () => {
+      stateService.hasProjectsFeatureOnLC$ = of(true);
+      const component = createComponent();
+      component.projectId = 'test';
+
+      component.ngOnInit();
+
+      expect(component.isNoProjectSelected).toBe(false);
+    });
+
+    [null, undefined, '', NO_PROJECT, 'test'].forEach((projectId) => {
+      it('should return false if projects feature is disabled', () => {
+        stateService.hasProjectsFeatureOnLC$ = of(false);
+        const component = createComponent();
+        component.projectId = projectId;
+
+        component.ngOnInit();
+
+        expect(component.isNoProjectSelected).toBe(false);
+      });
     });
   });
 });
