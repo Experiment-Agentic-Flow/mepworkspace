@@ -42,6 +42,9 @@ export interface SpacingOptions {
     rangeOptions: NumberOptions;
 }
 
+/**
+ * @deprecated Phase has been deprecated. Use ElectricalConnectionType and/or SpecificPhase.
+**/
 export enum Phase {
     SingleA = 1,
     SingleB = 2,
@@ -49,11 +52,26 @@ export enum Phase {
     Three = 4,
 }
 
+/**
+ * @deprecated CorePhase has been deprecated. Use ConnectionType and/or SpecificPhase.
+**/
 export enum CorePhase{
     L1 = 0,
     L2 = 1,
     L3 = 2,
     L123 = 3,
+}
+
+export enum SpecificPhase {
+    SingleA = 1,
+    SingleB = 2,
+    SingleC = 3,
+}
+
+export enum ElectricalConnectionType {
+    AcThreePhase,
+    AcThreePhaseNeutral,
+    AcSinglePhaseNeutral,
 }
 
 export const availableLanguages = ['en','nl'];
@@ -286,7 +304,7 @@ export interface OptionsWrapper<TModel, TOptions>{
 
 export interface TnFaultLevelRequest{
     tnEarthingSettings: TnEarthingSettings | null;
-    phase: Phase;
+    phase: number;
     phaseNominalVoltage: number;
 }
 

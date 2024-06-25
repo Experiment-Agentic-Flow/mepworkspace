@@ -1,0 +1,84 @@
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, props } from '@ngrx/store';
+
+export const splitWindowDrawing = createAction('[Split Window Drawing] Split Window Drawing');
+
+export const combineWindowDrawing = createAction('[Split Window Drawing] Combine Window Drawing');
+
+export const setIsWindowDrawingDetached = createAction('[Split Window Drawing] Set Is Window Drawing Detached');
+
+export const linkLineItemAnnotation = createAction(
+  '[Split Window Drawing] Link LineItem Annotation',
+  (payload: {
+    linkItem: {
+      annotationGroupId: string;
+      count: number;
+      estimateId: string;
+      estimateLineItemId: string;
+      length: number;
+      itemDescription: string;
+      annotationSourceName: string;
+    };
+  }) => ({ payload })
+);
+
+export const linkLineItemAnnotationCompleted = createAction(
+  '[Split Window Drawing] Link LineItem Annotation Completed'
+);
+
+export const updateScale = createAction(
+  '[Split Window Drawing] Update Scale',
+  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
+);
+
+export const startDeleteTakeoff = createAction(
+  '[Split Window Drawing] Start DeleteTakeoff',
+  (payload: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) => ({ payload })
+);
+
+export const deleteTakeoffCompleted = createAction('[Split Window Drawing] Delete Takeoff Completed');
+
+export const setCurrentAnnotationGroup = createAction(
+  '[Split Window Drawing] Set Current Annotation',
+  (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
+);
+
+export const commitTakeoff = createAction('[Split Window Drawing] Commit Takeoff');
+
+export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
+
+export const updateLineItemByChangingAnnotationGroup = createAction(
+  '[Split Window Drawing] Update Line Item By Changing Annotation Group',
+  (payload: {
+    itemIds: string[];
+    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) => ({ payload })
+);
+
+export const cancelLinkAnnotation = createAction('[Split Window Drawing] Cancel Link Annotation');
+
+export const toggleTakeoffOnDrawingCompare = createAction(
+  '[Split Window Drawing] Toggle Takeoff on Drawing Compare',
+  (payload: { toggleTakeoff: boolean }) => ({ payload })
+);
+
+export const saveAnnotationGroups = createAction(
+  '[Split Window Drawing] Save Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const setIsWindowDrawingLoaded = createAction(
+  '[Split Window Drawing] Set Is Window Drawing Loaded',
+  props<{ isWindowDrawingLoaded: boolean }>()
+);
+
+export const setIsWindowDrawingDisabled = createAction(
+  '[Split Window Drawing] Set Is Window Drawing Disabled',
+  props<{ isWindowDrawingDisabled: boolean }>()
+);
+
+export const selectAnnotationByEstimateLineItemId = createAction(
+  '[Split Window Drawing] Select Annotation By Estimate Line Item Id',
+  props<{ selectedLineItemId: string }>()
+);
+
