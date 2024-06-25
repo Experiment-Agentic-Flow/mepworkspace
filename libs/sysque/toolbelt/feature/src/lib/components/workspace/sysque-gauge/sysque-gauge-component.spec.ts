@@ -36,7 +36,7 @@ describe('SysqueGaugeComponent', () => {
     component.onInputChange(event);
     expect(component.rotationValue).toEqual(45);
   });
-  
+
   it('should clamp the rotation value to 360 on input change', () => {
     const event = { event: { target: { value: '500°' } } };
     component.onInputChange(event);
