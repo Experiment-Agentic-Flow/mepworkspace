@@ -55,6 +55,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       subject.startImport$.subscribe((result) => emits.push(result));
 
@@ -118,6 +119,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const emits = [];
@@ -150,6 +152,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const emits = [];
@@ -176,6 +179,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const blockBlobClient = {
@@ -212,6 +216,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -240,6 +245,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -265,6 +271,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
@@ -293,6 +300,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));

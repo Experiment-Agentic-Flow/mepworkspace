@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ImportItemsFacade, UploadFile } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, UploadFile, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-import-items',
@@ -12,11 +12,17 @@ export class ImportItemsComponent {
   @Output() popupClosed: EventEmitter<boolean> = new EventEmitter();
 
   selectedFile: UploadFile;
+  importStatus: ImportItemsStatus;
   invalidFileFormat = false;
 
   constructor(private importItemFacade: ImportItemsFacade) {
+
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
       this.selectedFile = file;
+    });
+
+    this.importItemFacade.importStatus$.pipe(takeUntilDestroyed()).subscribe((status) => {
+      this.importStatus = status;
     });
   }
 
@@ -36,5 +42,9 @@ export class ImportItemsComponent {
 
   cancelFileUpload() {
     this.importItemFacade.fileUploadCancelled();
+  }
+
+  get FileUploadImportStatusMessageKey() {
+    return this.importStatus === ImportItemsStatus.fileUploadCompleted ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading';
   }
 }
