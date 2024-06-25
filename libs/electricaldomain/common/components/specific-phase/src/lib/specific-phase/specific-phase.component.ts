@@ -1,11 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatChipsModule } from '@angular/material/chips';
+import { SelectionOption, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-  selector: 'lib-specific-phase',
+  selector: 'mep-electricaldomain-specific-phase',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatChipsModule],
   templateUrl: './specific-phase.component.html',
   styleUrl: './specific-phase.component.scss',
 })
-export class SpecificPhaseComponent {}
+export class SpecificPhaseComponent {
+  @Input({ required: true }) specificPhase!: SpecificPhase;
+  @Input({ required: true }) specificPhaseOptions!: Array<SelectionOption<SpecificPhase>>;
+
+  @Output() outSpecificPhase: EventEmitter<SpecificPhase> = new EventEmitter<SpecificPhase>();
+
+  onClickSpecificPhase(specificPhase: SpecificPhase): void {
+    this.outSpecificPhase.emit(specificPhase);
+  }
+}

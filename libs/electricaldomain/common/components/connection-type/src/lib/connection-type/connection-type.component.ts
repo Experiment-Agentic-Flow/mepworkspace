@@ -1,11 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatChipsModule } from '@angular/material/chips';
+import { ElectricalConnectionType, SelectionOption } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
-  selector: 'lib-connection-type',
+  selector: 'mep-electricaldomain-connection-type',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatChipsModule],
   templateUrl: './connection-type.component.html',
   styleUrl: './connection-type.component.scss',
 })
-export class ConnectionTypeComponent {}
+export class ConnectionTypeComponent {
+
+  @Input({ required: true }) connectionType!: ElectricalConnectionType;
+  @Input({ required: true }) connectionTypeOptions!: Array<SelectionOption<ElectricalConnectionType>>;
+
+  @Output() outConnectionType: EventEmitter<ElectricalConnectionType> = new EventEmitter<ElectricalConnectionType>();
+
+  onClickConnectionType(connectionType: ElectricalConnectionType): void {
+    this.outConnectionType.emit(connectionType);
+  }
+}
