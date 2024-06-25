@@ -96,6 +96,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
+    // TODOSS - remove AssemblyComponent and consolidate the LengthCountAssemblyComponent type (pick better name)
+    // All ifs should be handled in assemblyLibrarySearchService
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
     const mappedItems = assemblyComponents.map(
@@ -105,12 +107,11 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           itemDescription: component.productName,
           itemType: component.productClass,
           manufacturerName: component.manufacturerName,
-          assemblyItemCalculationBase: component.calculationType,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.getMeasureType(component),
+          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
@@ -118,6 +119,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           laborValues: component.labor?.laborValues,
           catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
+          assemblyItemCalculationBase: component.calculationType,
         }
     )
     return mappedItems;
@@ -153,7 +155,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private getMeasureType(component): string {
-    return component.calculationType && component.calculationType.toLowerCase() === ItemMeasureType.Length 
-    ? ItemMeasureType.Length : ItemMeasureType.Count;
+    const measureType = component.measureType ?? component.calculationType;
+    return measureType ? measureType.toLowerCase() : 'count';
   }
 }
