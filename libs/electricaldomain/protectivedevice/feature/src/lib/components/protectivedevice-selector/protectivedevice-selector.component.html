@@ -22,7 +22,6 @@
                             filterId="CategoryFilter" [filterOptions]=categoryFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
                         </mep-electricaldomain-selector-filter>
-
                         <mep-electricaldomain-selector-filter [header]="t('pd.selector.manufacturer')"
                             filterId="ManufacturerFilter" [filterOptions]=manufacturerFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyManufacturerFilter)">
