@@ -24,10 +24,10 @@ module.exports = {
     coverageDirectory: '<rootDir>/../../../../testreports/electricaldomain-protectivedevice-data-access/coverage',
     coverageThreshold: {
       global: {
-        branches: 0,
-        functions: 0,
-        lines: 0,
-        statements: 0
+        branches: 1,
+        functions: 1,
+        lines: 1,
+        statements: 1
       }
     },
     moduleNameMapper: {

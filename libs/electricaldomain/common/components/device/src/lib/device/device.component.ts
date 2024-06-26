@@ -123,6 +123,6 @@ export class DeviceComponent {
   }
 
   getIdPrefix(): string {
-    return CircuitProtectionDeviceType[this.deviceType].toLowerCase();
+    return CircuitProtectionDeviceType[this.deviceType];
   }
 }
