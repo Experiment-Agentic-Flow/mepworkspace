@@ -11,6 +11,5 @@ export class SysQueGaugeDialog implements PopupDialog {
     sysquePopupConfig.component = SysqueGaugeComponent;
     sysquePopupConfig.height = 450;
     sysquePopupConfig.width = 290;
-    sysquePopupConfig.componentTitle = 'Rotational Insertion';
   }
 }

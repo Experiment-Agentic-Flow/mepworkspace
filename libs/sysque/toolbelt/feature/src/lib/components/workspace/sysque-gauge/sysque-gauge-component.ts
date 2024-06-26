@@ -14,7 +14,6 @@ import { Component } from '@angular/core';
  */
 export class SysqueGaugeComponent {
   public rotationValue = 0;
-  public componentTitle: string = 'Rotational Insertion';
 
   /**
    * Updates the rotation value of the gauge component.
