@@ -18,6 +18,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
 @@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com
 @@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com gabriel_buleandra@trimble.com
+@@@@@SoftServe               taras_lukhymenko@trimble.com, andrii_ovchar@trimble.com
 
 CODEOWNERS               @@OwnersGroup
 *               		 @@OwnersGroup
@@ -37,6 +38,7 @@ apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
 apps/livecount/                                     @@PinkPanther
 apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
+apps/sxmobile/                                      @@SoftServe
 apps/sysque-electrical-e2e/                         @@SysQue
 apps/sysque-electrical/                             @@SysQue
 
@@ -53,6 +55,7 @@ libs/hangers/        		                        @@Pulsar
 libs/data-models/                                   @@EstimationMepGroup
 libs/ecui/                                          @@Twine
 libs/sxui/                                          @@Blaze
+libs/sxmobile/                                      @@Softserve
 libs/sysque/                                        @@SysQue
 
 libs/electricaldomain/                              @@Rocket
