@@ -74,7 +74,8 @@
     "selectNewVersions": "Selecteer nieuwe versies",
     "linkedDrawingsHeader": "Gelinkte tekeningen",
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
-    "link": "Linken"
+    "link": "Linken",
+    "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",

@@ -52,7 +52,7 @@ describe('NewVersionDrawingsGridComponent', () => {
     },
     keyExpr: 'id',
     selection: {
-      mode: 'none',
+      mode: 'single',
       showRowSelector : true,
     },
     scrolling: {
