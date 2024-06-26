@@ -99,7 +99,7 @@ export class LoadEffects {
 
   callLoadActionsUpdateLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.setLoadTypeId, LoadActions.setLoadPhase, LoadActions.setUseGlobalLimit),
+      ofType(LoadActions.setLoadTypeId, LoadActions.setLoadPhase, LoadActions.setConnectionType, LoadActions.setUseGlobalLimit),
       withLatestFrom(this.loadFacade$.fetchedProjectId$),
       withLatestFrom(this.loadFacade$.fetchedLoadId$),
       withLatestFrom(this.loadFacade$.fetchedLoad$),

@@ -41,7 +41,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -91,7 +91,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -1442,5 +1442,19 @@ describe('ManageModeDestPanelFrameComponent', () => {
     jest.spyOn(component, 'validatePasteScenario').mockReturnValue(false);
     component.onContextMenuItemClick(event);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.state.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(testEvent);
+
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

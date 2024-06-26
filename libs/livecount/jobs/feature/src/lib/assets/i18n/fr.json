@@ -91,7 +91,8 @@
       "deleteEstimateError": "Échec de la suppression de l'emploi",
       "save": "Enregistrer",
       "create": "Créer",
-      "industry": "Secteur"
+      "industry": "Secteur",
+      "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
     },
     "industry": {
       "mechanical": "CVS",
@@ -102,4 +103,4 @@
     "selectProject": "Sélectionnez le projet",
     "createNewProject": "Créer un nouveau projet",
     "changeAssociatedProject": "Modifier le projet associé"
-  }  
+  }

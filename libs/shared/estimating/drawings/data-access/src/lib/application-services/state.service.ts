@@ -8,6 +8,5 @@ export abstract class StateService {
   abstract isNoDrawingRequired$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
   abstract enableAutomateTakeoff$: Observable<boolean>;
-  abstract featureDrawingVersioningEnabled$: Observable<boolean>;
   abstract loadAnnotationsForDrawing(drawingId: string): Observable<Object>;
 }

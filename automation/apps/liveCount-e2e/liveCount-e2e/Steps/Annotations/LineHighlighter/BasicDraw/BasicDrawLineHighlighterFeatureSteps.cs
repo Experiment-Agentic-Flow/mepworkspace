@@ -97,17 +97,22 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawLineHighlighter();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawLineHighlighter()
     {
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(300, 85)
+        };
+
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
       };
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("LineHighlighter", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }
