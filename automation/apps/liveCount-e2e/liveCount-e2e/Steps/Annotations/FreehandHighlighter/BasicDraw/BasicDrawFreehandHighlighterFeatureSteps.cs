@@ -110,12 +110,9 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
 
     private void DrawFreehandHighlighterAnnotation()
     {
-      int[] xyCoords =
-      {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord
-      };
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("FreehandHighlighter", "ClickAndDrag", xyCoords);
+      RectangleCoords xyRectangleCoords = new(85, 85, 85, 300);
+
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("FreehandHighlighter", xyRectangleCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }

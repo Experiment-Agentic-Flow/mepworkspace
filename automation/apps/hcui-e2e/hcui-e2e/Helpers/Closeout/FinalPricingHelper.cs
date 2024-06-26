@@ -27,6 +27,22 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(addGeneralExpensesAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       _projectHelper.DeleteAllProjects();
     }
+    public void RentalEquipmentAdjustment(CloseoutLineItemData addRentalEquipmentAdjustmentData)
+    {
+      _waitHelper.PowerNap("medium");
+      Assert.Equal(addRentalEquipmentAdjustmentData.Cost, _finalPricingPage.ReturnTotalRentalEquipmentAfterAdjustment());
+      Assert.Equal(addRentalEquipmentAdjustmentData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      Assert.Equal(addRentalEquipmentAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      _projectHelper.DeleteAllProjects();
+    }
+    public void SubcontractorsAdjustment(CloseoutLineItemData addSubcontractorsAdjustmentData)
+    {
+      _waitHelper.PowerNap("medium");
+      Assert.Equal(addSubcontractorsAdjustmentData.Cost, _finalPricingPage.ReturnTotalSubcontractorsAfterAdjustment());
+      Assert.Equal(addSubcontractorsAdjustmentData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      Assert.Equal(addSubcontractorsAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
 

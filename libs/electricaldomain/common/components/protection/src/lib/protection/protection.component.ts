@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
-import { Ocpd } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, Ocpd } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
 
@@ -23,4 +23,5 @@ import { loader } from '../transloco.scope';
 })
 export class ProtectionComponent {
   @Input({ required: true }) ocpd!: Ocpd;
+  CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 }
