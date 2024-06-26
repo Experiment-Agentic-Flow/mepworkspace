@@ -1,9 +1,7 @@
 <div class="selector-container" *ngIf="showSelectorFilter()">
     <ng-container *transloco="let t">
         <modus-accordion class="selector-accordion">
-            <modus-accordion-item expanded [headerText]=header class="selector-accordion">
-                <modus-button [id]="filterId + 'ClearFilter'" class="clear-filter-button" button-style="borderless"
-                    (click)="clearFilter()">{{t('common.filter.clearFilter')}}</modus-button>
+            <modus-accordion-item expanded [headerText]="headerText()"  class="selector-accordion"> 
                 <mat-list [id]="filterId" role="list" class="selector-list">
                     <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
                         style="display: block;">
@@ -12,6 +10,8 @@
                             (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>
                     </mat-list-item>
                 </mat-list>
+                <modus-button [id]="filterId + 'ClearFilter'" class="clear-filter-button" button-style="outline" size="small"
+                    (click)="clearFilter()">{{t('common.filter.clearFilter')}}</modus-button>
             </modus-accordion-item>
         </modus-accordion>
     </ng-container>

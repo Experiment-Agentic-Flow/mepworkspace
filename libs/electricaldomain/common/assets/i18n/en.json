@@ -14,6 +14,7 @@
         "messageContact": "Please contact Trimble system admin."
     },
     "filter": {
-        "clearFilter": "Clear Filter"
+        "clearFilter": "Clear Filter",
+        "selected": "selected"
     }
 }

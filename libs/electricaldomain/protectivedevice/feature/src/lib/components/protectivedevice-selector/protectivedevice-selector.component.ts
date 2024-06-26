@@ -44,7 +44,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   categoryFilterOpts: FilterOptions<string> | undefined;
   selectedCategoryOpts: Array<string> | undefined;
-  selectedCategoryOptsCount: string | undefined;
 
   manufacturerFilterOpts: FilterOptions<string> | undefined;
   selectedManufacturerOpts: Array<string> | undefined;
@@ -59,7 +58,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   selectedProtectionOpts: Array<string> | undefined;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
-    this.selectedCategoryOptsCount = '';
     let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
     setupTransloco(translocoService, lang);
     this.initialize();
@@ -203,11 +201,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     switch (this.action) {
       case PdSelectorAction.ModifyCategoryFilter:
         this.selectedCategoryOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedCategoryOptsCount !== undefined && this.selectedCategoryOpts.length !== 0) {
-          this.selectedCategoryOptsCount = '(' + this.selectedCategoryOpts.length.toString() + ' ' + 'Selected)';
-        } else {
-          this.selectedCategoryOptsCount = '';
-        }
         break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.selectedManufacturerOpts = this.updateSelectedOptions(filterOpts);

@@ -56,6 +56,23 @@ describe('SelectorFilterComponent', () => {
     expect(component.filterOptions.options[1].value).toBe("2nd option");
   });
 
+  it('should update headerText correctly based on selected options', () => {
+    component.header = 'Test Header';
+
+    // No options selected initially
+    component.filterOptions.options[0].isSelected = false;
+    component.filterOptions.options[1].isSelected = false;
+    expect(component.headerText()).toEqual('Test Header');
+
+    // Select one option
+    component.filterOptions.options[0].isSelected = true;
+    expect(component.headerText()).toEqual('Test Header (1 selected)');
+
+    // Select two options
+    component.filterOptions.options[1].isSelected = true;
+    expect(component.headerText()).toEqual('Test Header (2 selected)');
+  });
+
   it('should clearFilter', () => {
     component.filterOptions.options[0].isSelected = true;
     component.clearFilter();
