@@ -10,6 +10,7 @@ import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
@@ -41,7 +42,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed),
         map((action) => {
           this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
-          return SharedGraphicalActions.restoreAnnotationGroupInCanvas({
+          return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
             groupId: action.payload.annotationGroupId,
           });
         })
