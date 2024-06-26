@@ -99,9 +99,9 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.selectedEstimate$
-    .pipe(takeWhile(() => this.alive))
-    .subscribe((estimate) => {
-      this.selectedEstimate = estimate;
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((estimate) => {
+        this.selectedEstimate = estimate;
     });
 
     this.isBusy$ = this.closeoutFacade.isBusy$;

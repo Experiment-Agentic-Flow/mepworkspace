@@ -81,3 +81,6 @@ export const metallicTrunkingCpc = createSelector(getCableState, (state: CableSt
 export const metallicTrunkingCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.metallicTrunking);
 export const metallicConduitCpc = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cpc?.metallicConduit);
 export const metallicConduitCpcOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cpc?.metallicConduit);
+
+export const connectionType = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.connectionType);
+export const connectionTypeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.connectionType);

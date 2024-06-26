@@ -36,7 +36,7 @@ const routes: Routes = [
     path: 'dialog/duplicate-system-dialog',
     component: SysqueSystemCategoryOptionsComponent,
     data: { isCreateDialog: false, isSystemOperation: false, isDuplicateOperation: true },
-  }
+  },
 ];
 
 @NgModule({
@@ -51,6 +51,6 @@ const routes: Routes = [
     RouterModule.forChild(routes),
   ],
   exports: [SysqueSystemCategoryOptionsComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SysqueSystemCategoryOptionsModule {}

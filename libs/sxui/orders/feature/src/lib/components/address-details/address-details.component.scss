@@ -1,0 +1,201 @@
+@use '@angular/material' as mat;
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.address-details-wrapper {
+  row-gap: 16px;
+  column-gap: 16px;
+  display: flex;
+  align-content: space-between;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+
+  .left-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 40%;
+    row-gap: 16px;
+
+    .delivery-details {
+      min-height: 355px;
+    }
+  }
+
+  .right-wrapper {
+    width: 60%;
+  }
+
+  .address-card {
+
+    &-inner {
+      border: 1px solid $col_neutral_gray_2;
+      padding: 16px;
+
+      .header-text {
+        font-size: $font-size-16;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 24px;
+        letter-spacing: 0.15px;
+      }
+
+      .delivery-method-required-date-wrapper {
+        margin-top: 23px;
+        display: flex;
+
+        .delivery-method-wrapper {
+          width: 40%;
+
+          ::ng-deep {
+            .address-details-radio-button {
+              &:first-child {
+                .mdc-radio {
+                  padding-left: 4px !important;
+                }
+              }
+            }
+          }
+        }
+
+        .required-date-wrapper {
+          width: 60%;
+        }
+      }
+
+      .delivery-method-label,
+      .required-date-label,
+      .supplier-email-label,
+      .internal-notes-label,
+      .gl-code-label{
+        padding-bottom: 7px;
+      }
+
+      .internal-notes-label {
+        margin-top: 20px;
+      }
+
+      .supplier-email-wrapper {
+        margin-top: 23px;
+      }
+
+      .notes-wrapper {
+        .add-note-button {
+          margin-top: 8px;
+          color: $col_trimble_blue;
+          background-color: rgba($col_trimble_blue, 0.18);
+          border-radius: 4px;
+          border: 0;
+          width: 93px;
+          height: 24px;
+          padding: 4px 8px;
+          font-size: $font-size-12;
+          font-weight: 600;
+          line-height: 16px;
+          letter-spacing: 0.0025em;
+          text-align: left;
+        }
+        .show-note-button {
+          background-color: transparent;
+          width: 100px;
+        }
+
+        .internal-notes-value {
+          height: 67px;
+          font-size: 12px;
+        }
+      }
+
+      .gl-code-wrapper {
+        margin-top: 23px;
+        margin-bottom: 12px;
+      }
+
+      .job-code-vendor-code-wrapper {
+        display: flex;
+        .pair {
+          padding-right: 48px;
+
+          #vendorCodeLabel,
+          #erpJobCodeLabel {
+            font-size: $font-size-small;
+            font-weight: $font-weight-bold;
+            line-height: 18px;
+            color: $col_gray_6;
+          }
+          #erpJobCode,
+          #vendorCode {
+            font-size: $font-size-regular;
+            font-weight: $font-weight-bold;
+            line-height: 24px;
+          }
+        }
+      }
+
+
+
+      .billing-address, .shipping-address {
+        .radio-button-wrapper {
+          margin-left: 14px;
+
+          ::ng-deep .dx-radiobutton {
+            padding-top: 8px;
+          }
+
+          .addresses-item-type {
+            margin: 0 16px 0 8px;
+            display: inline-block;
+            margin-top: 5px;
+            padding: 0 5px;
+            height: 14px;
+            color: $col_black;
+            border-radius: 3px;
+            background-color: $col_gray_1;
+            font-size: 10px;
+            font-weight: $font-weight-bold;
+            line-height: 14px;
+            text-align: center;
+          }
+
+          .edit-address {
+            font-size: $font-size-12;
+            font-style: normal;
+            font-weight: 600;
+            line-height: 16px;
+            color: $col_blue_light_1;
+            cursor: pointer;
+          }
+        }
+
+        .add-address-button {
+          margin: 16px 0 24px 24px;
+          padding: 4px 16px;
+          color: $col_black;
+          border-color: $col_black;
+          height: 24px;
+          border-radius: 4px;
+        }
+
+        .same-address {
+          margin: 13px 0 8px 0;
+
+          #sameAddressCheckbox {
+            margin-right: 8px;
+          }
+        }
+      }
+    }
+
+  }
+}
+
+:host ::ng-deep {
+  .dx-radiobutton-icon-checked .dx-radiobutton-icon-dot {
+    border-width: 2px;
+  }
+
+  .dx-radiobutton-icon {
+    width: 12px;
+    height: 12px;
+  }
+}

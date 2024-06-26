@@ -55,15 +55,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
           name: 'Work Breakdown',
         },
       ]);
-    },
-    getWorkBreakdownTreeIdColors() {
-      return of([
-        <any>{
-          treeId: 'id1',
-          color: 'yellow',
-        },
-      ]);
-    },
+    }   
   };
 
   beforeEach(() => {

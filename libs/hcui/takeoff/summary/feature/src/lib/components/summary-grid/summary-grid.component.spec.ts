@@ -83,10 +83,7 @@ describe('SummaryGridComponent', () => {
       isProcurementEnabled$: EMPTY,
       isPublishItemsForDistributorPricingSuccess$: EMPTY,
       isPublishItemsForDistributorPricingFailure$: EMPTY,
-      getWorkBreakdownTreeIdColors() {
-        return of([]);
-      },
-      publishItemsForDistributorPricing() {},
+      publishItemsForDistributorPricing: () => {},
     });
 
     const summaryFacadeStub = MockService(SummaryFacade, {
@@ -1447,18 +1444,12 @@ describe('SummaryGridComponent', () => {
         <WorkBreakdownTree>{
           id: testCase.id,
           name: testCase.name,
-        },
-      ];
-      const treeIdColors = [
-        {
-          treeId: testCase.id,
           color: testCase.color,
         },
       ];
 
       const stateService = TestBed.inject(StateService);
       stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
-      spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
       fixture.detectChanges();
 
@@ -1468,7 +1459,7 @@ describe('SummaryGridComponent', () => {
     })
   );
 
-  it('should set the tree color foreach estimateWbsTrees$ on ngOnInit()', () => {
+  it('should set the workBreakdownTrees property from stateService.estimateWbsTrees$ on ngOnInit()', () => {
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
 
@@ -1476,11 +1467,6 @@ describe('SummaryGridComponent', () => {
       <WorkBreakdownTree>{
         id: 'id1',
         name: 'Work Breakdown',
-      },
-    ];
-    const treeIdColors = [
-      {
-        treeId: 'id1',
         color: 'red',
       },
     ];
@@ -1495,7 +1481,6 @@ describe('SummaryGridComponent', () => {
 
     const stateService = TestBed.inject(StateService);
     stateService.estimateWbsTrees$ = of(estimateWbsTreeList);
-    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
     fixture.detectChanges();
 

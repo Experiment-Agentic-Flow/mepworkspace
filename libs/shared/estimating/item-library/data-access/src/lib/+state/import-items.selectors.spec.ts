@@ -26,7 +26,13 @@ describe('Import Item Selectors', () => {
 
   describe('getSelectedFile', () => {
     it('should return the selected file', () => {
-      const selectedFile = { id: 'id-1', file: new File([''], 'filename'), progressValue: 0 };
+      const selectedFile = {
+        id: 'id-1',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      };
       featureState.selectedFile = selectedFile;
       const result = getSelectedFile(storeState);
 

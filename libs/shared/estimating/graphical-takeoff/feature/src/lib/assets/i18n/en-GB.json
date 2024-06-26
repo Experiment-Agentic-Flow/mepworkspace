@@ -14,8 +14,22 @@
     "cancel": "Cancel",
     "save": "Save"
   },
+  "linkedView": {
+    "secondStepInstructions": {
+      "content": "Navigate to the drawing and area where you would like to place the second node. When ready, press the Next button and then place the second node.",
+      "nextButton": "Next",
+      "cancelButton": "Cancel"
+    },
+    "firstStepInstructions": {
+      "content": "Place the first node on the drawing.",
+      "cancelButton": "Cancel"
+    }
+  },
   "projectsWithoutConnect": {
     "title": "Add Image",
     "addImageWithoutConnectMessage": "In order to add images to the drawing you need to associate this job with a Trimble Connect project."
+  },
+  "saveOverlayModal": {
+    "title": "Save Overlay"   
   }
 }

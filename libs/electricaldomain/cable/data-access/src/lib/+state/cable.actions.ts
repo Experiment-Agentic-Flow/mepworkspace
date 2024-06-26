@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
 import { CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableLength, CableType, ConduitTrunkingMaterial, Cpc, EuroClass, GenericCpcConductor, GroupingArrangement,
     InstallationMethod, ReducedNeutral, SeparateCpcConductor, ViewCable} from './cable.models';
 
@@ -14,6 +14,9 @@ export const updateCableOptionsFailure = createAction('[Update Cable Options] Fa
 export const applyCableChanges = createAction('[Apply Cable Changes]', props<{projectId: string, cableId: string, cable: ViewCable}>());
 export const applyCableChangesSuccess = createAction('[Apply Cable Changes] Success', props<{applyResponse: ApplyResponse}>());
 export const applyCableChangesFailure = createAction('[Apply Cable Changes] Failure', props<{error: any}>());
+export const emitCableTriggeredEvents = createAction('[Emit Cable Triggered Events]', props<{eventIds: string[]}>());
+export const emitCableTriggeredEventsSuccess = createAction('[Emit Cable Triggered Events] Success');
+export const emitCableTriggeredEventsFailure = createAction('[Emit Cable Triggered Events] Failure');
 
 export const getCableEuroClassificationOptions = createAction('[Get Cable Euro Classification Options]', props<{euroClass: EuroClass}>());
 export const getCableEuroClassificationOptionsSuccess = createAction('[Get Cable Euro Classification Options] Success', props<{cableEuroClassificationOptions: CableEuroClassificationOptions}>());
@@ -47,7 +50,10 @@ export const setSoilThermalResistivity = createAction('[Set Soil Thermal Resisti
 export const setOverrideCs = createAction('[Set Override Cs]', props<{overrideCs: number}>());
 export const setShouldOverrideCs = createAction('[Set Should Override Cs]', props<{ shouldOverrideCs: boolean }>());
 export const setConfiguration = createAction('[Set Configuration]', props<{ configuration: CableConfig }>());
+
+/** @deprecated Action will be removed use {@link setConnectionType} instead */
 export const setPhase = createAction('[Set Cable Phase]', props<{ phase: Phase }>());
+export const setConnectionType = createAction('[Set Cable Connection Type]', props<{connectionType: ElectricalConnectionType}>());
 export const setDistance = createAction('[Set Distance]', props<{distance: number}>());
 export const setOverrideCi = createAction('[Set Override Ci]', props<{overrideCi: number}>());
 export const setShouldOverrideCi = createAction('[Set Should Override Ci]', props<{shouldOverrideCi: boolean}>());

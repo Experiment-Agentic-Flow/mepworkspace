@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import cloneDeep from 'lodash/cloneDeep';
 import { Guid } from 'guid-typescript';
@@ -88,22 +88,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    const wbsTreeList$ = this.wbsStateService.estimateWbsTreeList$.pipe(
-      switchMap((estimateWbsTreeList) => {
-        const wbsTreeList = cloneDeep(estimateWbsTreeList);
-        return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
-          map((data) => {
-            wbsTreeList.forEach((wbsTree) => {
-              wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
-            });
-            return wbsTreeList;
-          })
-        );
-      }),
-      take(1)
-    );
-
-    combineLatest([this.wbsFacade.wbsNodes$, wbsTreeList$, this.wbsFacade.customerForestId$])
+    combineLatest([this.wbsFacade.wbsNodes$, this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerForestId$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([customerWbsNodes, wbsTreeList, customerForestId]) => {
         this.customerForestId = customerForestId;

@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
+using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
@@ -29,10 +30,11 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private Spinners _spinner;
     private string _scenarioRegionIndustry;
     private string quantity = "10";
+    private ContentSearchPage _contentSearchPage;
 
     public Favorites_TakeoffSteps(
       AssertHelper assertHelper,
-      CommonHelper commonHelper, Spinners spinners,
+      CommonHelper commonHelper, ContentSearchPage contentSearchPage, Spinners spinners,
       FavoritesHelper favoritesHelper,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper,
       ScenarioContext scenarioContext
@@ -40,6 +42,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
+      _contentSearchPage = contentSearchPage;
       _favoritesHelper = favoritesHelper;
       _itemLibraryHelper = itemLibraryHelper;
       _projectHelper = projectHelper;
@@ -85,7 +88,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the Trimble Recommended list item is displayed in the audit trail")]
     public void ThenTheTrimbleRecommendedListItemIsDisplayedInTheAuditTrail()
     {
-      _assertHelper.VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(_scenarioRegionIndustry, estimateLineItems[12], 0);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[12], 0, false, "", false);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

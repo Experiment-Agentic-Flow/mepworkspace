@@ -9,6 +9,7 @@ import { SharedUserInterfaceAutoSelectModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import {
@@ -33,35 +34,36 @@ import { featureScopeFactory } from './transloco.scope';
 @NgModule({
   imports: [
     CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    NgSelectModule,
-    DxPopupModule,
-    DxSliderModule,
-    DxRangeSliderModule,
-    DxTooltipModule,
     DxAccordionModule,
-    DxScrollViewModule,
     DxListModule,
-    SharedUserInterfaceMepSliderPanelModule,
-    TranslocoModule,
+    DxPopupModule,
+    DxRangeSliderModule,
+    DxScrollViewModule,
+    DxSliderModule,
+    DxTooltipModule,
+    FormsModule,
+    HcuiSharedLegacyUiModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    SharedLayersFeatureModule,
     SharedLegacyUiModule,
     SharedStylesFeatureModule,
-    SharedLayersFeatureModule,
-    HcuiSharedLegacyUiModule,
     SharedUserInterfaceAutoSelectModule,
-    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepSnackbarModule,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceToggleButtonModule,
+    TranslocoModule,
   ],
   declarations: [
     AutoCountContainerComponent,
-    AutoCountSidePanelComponent,
-    AutoCountSearchPopupComponent,
-    AutoCountReviewInGridComponent,
-    AutocountResultMatchesComponent,
-    AutocountRepeatSearchComponent,
-    AutocountReviewOnDrawingBottomPanelComponent,
     AutocountDrawComponent,
+    AutocountRepeatSearchComponent,
+    AutocountResultMatchesComponent,
+    AutoCountReviewInGridComponent,
+    AutocountReviewOnDrawingBottomPanelComponent,
+    AutoCountSearchPopupComponent,
+    AutoCountSidePanelComponent,
   ],
   exports: [AutoCountContainerComponent],
   providers: [

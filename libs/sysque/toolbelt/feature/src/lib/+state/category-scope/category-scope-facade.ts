@@ -6,8 +6,8 @@ import { Injectable } from '@angular/core';
 import { ICategoryScopeFacade } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { BehaviorSubject } from 'rxjs';
-import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater';
-import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper//tooltip-item-info';
+import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater/right-click-menu-updater';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -152,6 +152,26 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
+        case AddFamilyInformationTypeDialog.FieldFabDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height,
+            })
+          );
+          break;
+        case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height,
+            })
+          );
+          break;
       default:
         break;
     }

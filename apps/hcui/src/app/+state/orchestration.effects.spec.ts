@@ -2,10 +2,6 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import {
-  BuildingDataSearchService,
-  UpdateFittingItemLaborViewModel,
-} from '@hcworkspace/hcui/content-provider/building-data/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
@@ -57,12 +53,6 @@ describe('Orchestration effects', () => {
       },
     });
 
-    const buildingDataSearchServiceStub = MockService(BuildingDataSearchService, {
-      getFittingItemsLaborByLaborUnits(laborUnits: any, fittingItems: UpdateFittingItemLaborViewModel[]) {
-        return EMPTY;
-      },
-    });
-
     const toastServiceStub = MockService(ToastService);
 
     const wbsFacadeStub: WbsFacade = <any>{
@@ -89,7 +79,6 @@ describe('Orchestration effects', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
@@ -308,200 +297,6 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  describe('Changing Labor Units', () => {
-    it('should update existing estimate line items labor for US Mechanical estimate', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
-      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
-        .and.returnValue(of(true));
-      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
-      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
-        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
-        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) })
-      );
-    });
-
-    it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
-      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
-        .and.returnValue(of(false));
-      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
-      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
-        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
-        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.laborUnitsUpdateError')
-        .and.returnValue('Failed to update labor units');
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('(ab)', {
-          a: EstimateActions.revertEditedEstimateLaborUnits({
-            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
-    });
-
-    it('should not change labor value if no line items available for an estimate', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(of(undefined));
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) })
-      );
-    });
-
-    it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
-      spyOn(estimateLineItemSummaryService, 'applyEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData, labor: 5 }])
-        .and.returnValue(throwError('error'));
-      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
-      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
-        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
-        .and.returnValue(of([{ id: '1', size: 'size-1', laborHours: 5 }]));
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.laborUnitsUpdateError')
-        .and.returnValue('Failed to update labor units');
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('(ab)', {
-          a: EstimateActions.revertEditedEstimateLaborUnits({
-            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
-    });
-
-    it('should revert changed labor units for estimate if error occured while getting fitting items labor by labor units', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(of([{ itemId: '1', sizeString: 'size-1', catalog: Catalog.BuildingData }]));
-      const buildingDataSearchService = TestBed.inject(BuildingDataSearchService);
-      spyOn(buildingDataSearchService, 'getFittingItemsLaborByLaborUnits')
-        .withArgs(LaborUnits.MCAALabor, [{ id: '1', size: 'size-1' }])
-        .and.returnValue(throwError('error'));
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.laborUnitsUpdateError')
-        .and.returnValue('Failed to update labor units');
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('(ab)', {
-          a: EstimateActions.revertEditedEstimateLaborUnits({
-            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
-    });
-
-    it('should revert changed labor units for estimate if error occured while getting estimate line items for estimate', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-      spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
-        .withArgs('testid', [Catalog.BuildingData])
-        .and.returnValue(throwError('error'));
-
-      actions$ = hot('a', {
-        a: EstimateActions.changeLaborUnits({
-          estimate: <any>{ id: 'testid', laborUnits: LaborUnits.MCAALabor },
-          oldLaborUnits: LaborUnits.TrimbleLabor,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.laborUnitsUpdateError')
-        .and.returnValue('Failed to update labor units');
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('(ab)', {
-          a: EstimateActions.revertEditedEstimateLaborUnits({
-            estimate: <any>{ id: 'testid', laborUnits: LaborUnits.TrimbleLabor },
-          }),
-          b: EstimateActions.changeLaborSavingStatus({ change: false }),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to update labor units');
-    });
   });
 
   describe('updateEstimate$', () => {

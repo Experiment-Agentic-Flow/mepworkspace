@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, ViewChild} from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
@@ -18,6 +18,8 @@ export class SelectModelPropertiesComponent {
   properties: { id: string; name: string; setName: string }[];
   private unsubscribe$ = new Subject<void>();
   selectedProperties: string[] = [];
+  disableProperty: boolean;
+  readonly maxProperties = 40;
 
   constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.selectProperties.description`);
@@ -44,11 +46,12 @@ export class SelectModelPropertiesComponent {
     this.continue.emit(this.selectedProperties);
   }
 
-  propertyChanged(property, event) {
-    if (event.target.checked && this.selectedProperties.findIndex((item) => item == property) === -1) {
-      this.selectedProperties.push(property);
+  propertyChanged(propertyId: string, event) {
+    if (event.target.checked && !this.selectedProperties.includes(propertyId)) {
+      this.selectedProperties.push(propertyId);
     } else {
-      this.selectedProperties = this.selectedProperties.filter((item) => item != property);
+      this.selectedProperties = this.selectedProperties.filter((item) => item != propertyId);
     }
+    this.disableProperty = (this.selectedProperties.length >= this.maxProperties);
   }
 }

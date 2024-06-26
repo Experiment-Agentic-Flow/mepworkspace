@@ -14,7 +14,9 @@
   "emailQuoteToSupplier": "Email quote to supplier",
   "contactEmail": "E-mail du contact",
   "contactEmailPlaceholder": "Entrez l'adresse ou les adresses mails",
+  "supplierEmail": "Supplier Email",
   "deliveryDetails": "Détails de livraison",
+  "codeDetails": "Code Details",
   "deliveryMethod": "Delivery Method",
   "delivery": "Delivery",
   "deliveryPlaceholder": "Select delivery method",
@@ -26,7 +28,15 @@
   "cancel": "Annuler",
   "shippingAddress": "Adresse de livraison",
   "billingAddress": "Adresse de facturation",
+  "editAddress": "Edit address",
+  "shipping": "Shipping",
+  "billing": "Billing",
   "internalNotes": "Notes internes",
+  "notesToSupplier": "Notes to Supplier",
+  "addNote": "Add note",
+  "hideNote": "Hide note",
+  "showNote": "Show note",
+  "addAddress": "Add Address",
   "save": "Enregistrer",
   "applyChanges": {
     "applyChangesBtnLabel": "Apply Changes to BOM",
@@ -108,6 +118,7 @@
   "orderItems": {
     "orderTitle": "Articles de la commande",
     "quoteTitle": "Items in Quote",
+    "addressDetails": "Address Details",
     "orderSubtitle": "Le fournisseur a modifié la commande que vous avez passée.",
     "quoteSubtitle": "The supplier has changes to your requested quote.",
     "sendToERP": "Sync to ERP",
@@ -181,7 +192,9 @@
     "priceOfItemsWarning": "The price of items is 0. Please remove these items.",
     "enterErpJobCodeOnProjectPage": "Enter ERP Job Code on the Projects page",
     "enterVendorCode": "Enter Vendor Code on the MySupplier page",
-    "saveChanges": "Save Changes"
+    "saveChanges": "Save Changes",
+    "moveItems": "Move items to New Order",
+    "deleteItems": "Delete items"
   },
   "orderSelection": {
     "orderNavigationLabel": "{{selectedIndex}} de {{count}} commandes",
@@ -248,6 +261,7 @@
   "erpVendorCode": "ERP Vendor Code",
   "erpJobCode": "ERP Job Code",
   "sameAddress": "Same address as billing",
+  "sameShippingAddress": "Same as Shipping Address",
   "orderDetailsTab": "ORDER DETAILS",
   "quoteDetailsTab": "Quote Details",
   "deliveryDetailsTab": "DELIVERY DETAILS",

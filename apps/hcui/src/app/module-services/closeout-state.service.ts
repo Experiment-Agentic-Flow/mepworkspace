@@ -4,7 +4,6 @@ import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, EstimateInfo, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -26,7 +25,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     private estimateExportFacade: EstimateExportFacade,
     private estimateFacade: HcuiEstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private wbsFacade: WbsFacade,
     private drawingsFacade: DrawingsFacade
   ) {
     super();
@@ -42,9 +40,5 @@ export class CloseoutStateApiService extends CloseoutStateService {
 
   exportEstimate(selectedEstimate: Estimate) {
     this.estimateExportFacade.exportEstimate(selectedEstimate);
-  }
-
-  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
-    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 }
