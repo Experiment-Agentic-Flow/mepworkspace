@@ -39,6 +39,8 @@ export class DeviceComponent {
   ownerId: string;
   locationId: string;
 
+  CircuitProtectionDeviceType = CircuitProtectionDeviceType;
+
   constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
 
@@ -124,9 +126,5 @@ export class DeviceComponent {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector']);
-  }
-
-  getIdPrefix(): string {
-    return CircuitProtectionDeviceType[this.deviceType].toLowerCase();
   }
 }

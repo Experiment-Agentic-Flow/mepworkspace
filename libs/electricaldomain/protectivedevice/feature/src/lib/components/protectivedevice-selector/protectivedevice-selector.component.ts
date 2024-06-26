@@ -127,14 +127,13 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     deviceDataItems.forEach(deviceDataItem => {
       let selectionDeviceRatings = new Array<number>;
-      // isAutoRating is true when the value "-1" is used for the rating.
+      // Auto Rating is true when the value "-1" is used for the rating.
       selectionDeviceRatings.push(-1);
       selectionDeviceRatings = selectionDeviceRatings.concat(deviceDataItem.ratings!);
 
       let selectionDevice = {
         deviceData: deviceDataItem,
-        isAutoRating: true,
-        // isAutoRating is true when the value "-1" is used for the rating.
+        // Auto Rating is true when the value "-1" is used for the rating.
         rating: -1,
         ratings: selectionDeviceRatings
       };
