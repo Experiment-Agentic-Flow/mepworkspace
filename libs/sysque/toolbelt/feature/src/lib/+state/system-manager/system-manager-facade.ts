@@ -12,7 +12,7 @@ import {
   GetVisibleInvisibleSystems,
   onSystemManagerItemClickAction,
 } from './system-manager-actions';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { selectExportReturnCodes, selectFileName, selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ISystemManagerFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
