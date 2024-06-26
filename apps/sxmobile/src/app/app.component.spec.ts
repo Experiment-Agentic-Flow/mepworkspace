@@ -3,7 +3,6 @@ import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { MockService } from "ng-mocks";
-import { EMPTY } from "rxjs";
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -15,8 +14,6 @@ describe('AppComponent', () => {
           provide: MepAuthenticateFacade,
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
-              isLogRocketEnabled$: EMPTY,
-              sessionToken$: EMPTY,
               logout: () => true,
             }),
         },
@@ -35,5 +32,14 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app.title).toEqual('sxmobile');
+  });
+
+  it('should call logout', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    app.logout();
+    expect(logoutSpy).toHaveBeenCalled();
   });
 });
