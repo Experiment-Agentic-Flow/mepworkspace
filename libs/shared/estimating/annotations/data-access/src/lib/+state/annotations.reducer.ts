@@ -11,7 +11,6 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -161,10 +160,7 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action:
-    | AnnotationActionsUnion
-    | AnnotationBroadcastActions.AnnotationBroadcastActionsUnion
-    | AnnotationCommands.AnnotationCommandsUnion
+  action: AnnotationActionsUnion | AnnotationCommands.AnnotationCommandsUnion
 ): AnnotationsState {
   switch (action.type) {
     case AnnotationCommands.setCurrentAnnotationGroup.type:
