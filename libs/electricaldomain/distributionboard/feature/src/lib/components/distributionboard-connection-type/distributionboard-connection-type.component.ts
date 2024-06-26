@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { ConnectionTypeComponent } from 'connection-type';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  selector: 'hcworkspace-distributionboard-connection-type',
+  selector: 'mep-db-connection-type',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, ConnectionTypeComponent],
   templateUrl: './distributionboard-connection-type.component.html',
   styleUrl: './distributionboard-connection-type.component.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
