@@ -573,7 +573,7 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
-          measureType: 'measure-type-1', 
+          measureType: 'measure-type-1',
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -605,7 +605,7 @@ describe('Discovery Item Mapper', () => {
           measureType: 'measure-type-1',
           size: 'component-name-1',
           priceQuantity: 100,
-          unitPrice: 1000, 
+          unitPrice: 1000,
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -627,7 +627,7 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
-          measureType: 'measure-type-1', 
+          measureType: 'measure-type-1',
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -657,7 +657,7 @@ describe('Discovery Item Mapper', () => {
           measureType: 'measure-type-1',
           size: 'component-name-1',
           priceQuantity: 10,
-          unitPrice: undefined, 
+          unitPrice: undefined,
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -682,7 +682,7 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
-          measureType: 'measure-type-1', 
+          measureType: 'measure-type-1',
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -719,7 +719,7 @@ describe('Discovery Item Mapper', () => {
           manufacturerName: 'manufacturer-name-1',
         },
         attributes: {
-          measureType: 'measure-type-1', 
+          measureType: 'measure-type-1',
           material: 'material-1',
           finish: 'finish-1',
           color: 'color-1',
@@ -817,7 +817,7 @@ describe('Discovery Item Mapper', () => {
           componentGroup: '',
           product: {} as any,
         },
-        {} as LengthCountAssemblyComponent, 
+        {} as LengthCountAssemblyComponent,
         false
       );
 
@@ -834,7 +834,7 @@ describe('Discovery Item Mapper', () => {
         componentId: '517185',
         componentName: 'Topaz Item',
         references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
-        attributes: { material: 'Metal' , measureType:"Count"} as DiscoveryAttributes,
+        attributes: { material: 'Metal', measureType: "Count" } as DiscoveryAttributes,
         componentGroup: 'topaz group',
         product: {
           name: 'topaz item name',
@@ -899,7 +899,7 @@ describe('Discovery Item Mapper', () => {
         componentId: '517185',
         componentName: 'Topaz Item',
         references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
-        attributes: { material: 'Metal' , measureType:"Count"} as DiscoveryAttributes,
+        attributes: { material: 'Metal', measureType: "Count" } as DiscoveryAttributes,
         componentGroup: 'topaz group',
         product: {
           name: 'topaz item name',
@@ -938,7 +938,7 @@ describe('Discovery Item Mapper', () => {
         componentGroup: 'topaz group',
         productClass: 'topaz item class',
         productType: 'topaz item type',
-        measureType:"Count",
+        measureType: "Count",
         productLine: 'topaz item line',
         material: 'Metal',
         manufacturerName: 'topaz item manufacturer name',
