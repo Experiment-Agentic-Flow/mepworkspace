@@ -11,6 +11,7 @@ import { NavigationServiceAction, Ocpd, Regulation } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
+import { DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
@@ -81,5 +82,12 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     }
 
     return false;
+  }
+
+  lvOcpdUseCase(): DeviceUseCase{
+    return {
+      voltageLevel: VoltageLevel.LowVoltage,
+      deviceType: DeviceType.Ocpd
+    }
   }
 }
