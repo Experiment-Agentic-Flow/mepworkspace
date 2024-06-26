@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FilterOption, FilterOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../transloco.scope';
@@ -31,12 +31,23 @@ export class SelectorFilterComponent<T> {
   //Approach to emit the whole FilterOptions list taken to make the implementation simple at this stage.
   //This can be made more efficient by only emitting the updated filter option rather than the whole list. 
   @Output() filterUpdated: EventEmitter<FilterOptions<T>> = new EventEmitter<FilterOptions<T>>();
+  constructor(private translocoService: TranslocoService) {};
 
   clearFilter(): void {
     this.filterOptions.options.forEach(option => {
       option.isSelected = false;
     });
     this.filterUpdated.emit(this.filterOptions);
+  }
+
+  headerText(): string {
+    let selectedOptionsCount = this.filterOptions.options.filter(opt => opt.isSelected).length;
+    if (this.filterOptions.options.find(option => option.isSelected == true) !== undefined) {
+      return this.header + ' (' + selectedOptionsCount + ' ' + this.translocoService.translate("common.filter.selected") + ')';
+      
+    } else {
+      return this.header;
+    }
   }
 
   showSelectorFilter(): boolean {

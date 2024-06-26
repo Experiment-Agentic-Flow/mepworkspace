@@ -18,7 +18,7 @@
                             <label class="common-content-area-section-header-text">{{t('pd.selector.filters')}}</label>
                         </div>
                         <mep-electricaldomain-selector-filter
-                            [header]="t('pd.selector.category') + ' ' + selectedCategoryOptsCount"
+                            [header]="t('pd.selector.category')"
                             filterId="CategoryFilter" [filterOptions]=categoryFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
                         </mep-electricaldomain-selector-filter>

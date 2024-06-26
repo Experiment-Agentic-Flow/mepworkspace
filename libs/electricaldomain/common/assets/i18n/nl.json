@@ -14,6 +14,7 @@
         "messageContact": "Wilt u aub contact opnemen met Trimble beheerder."
     },
     "filter": {
-        "clearFilter": "Filter Wissen"
+        "clearFilter": "Filter Wissen",
+        "selected": "geselecteerd"
     }
 }
