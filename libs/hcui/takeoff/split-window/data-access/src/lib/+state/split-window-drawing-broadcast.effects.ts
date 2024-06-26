@@ -46,7 +46,7 @@ export class SplitWindowDrawingBroadcastEffects {
         ofType(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed),
         map(() => {
           this.toastService.error(
-            this.translocoService.translate('splitWindowDrawingDataAccess.linkAnnotation.failedLink')
+            this.translocoService.translate('takeoffSplitWindowDataAccess.linkAnnotation.failedLink')
           );
         })
       ),
@@ -59,7 +59,7 @@ export class SplitWindowDrawingBroadcastEffects {
         ofType(SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed),
         map(() => {
           this.toastService.error(
-            this.translocoService.translate('splitWindowDrawingDataAccess.unlinkAnnotation.failedUnlink')
+            this.translocoService.translate('takeoffSplitWindowDataAccess.unlinkAnnotation.failedUnlink')
           );
         })
       ),
@@ -145,7 +145,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map(() => {
           this.toastService.success(
             this.translocoService.translate(
-              'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+              'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
             )
           );
         })
@@ -160,7 +160,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map(() => {
           this.toastService.error(
             this.translocoService.translate(
-              'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
+              'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure'
             )
           );
         })
@@ -214,7 +214,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) => {
           const itemDescription = action.description;
           this.toastService.success(
-            this.translocoService.translate('splitWindowDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+            this.translocoService.translate('takeoffSplitWindowDataAccess.takeoff.takeoffSuccess', { itemDescription })
           );
         })
       ),
@@ -228,7 +228,7 @@ export class SplitWindowDrawingBroadcastEffects {
         map((action) => {
           const itemDescription = action.itemDescription;
           this.toastService.success(
-            this.translocoService.translate('splitWindowDrawingDataAccess.takeoff.takeoffSuccess', { itemDescription })
+            this.translocoService.translate('takeoffSplitWindowDataAccess.takeoff.takeoffSuccess', { itemDescription })
           );
         })
       ),
@@ -244,7 +244,7 @@ export class SplitWindowDrawingBroadcastEffects {
           const numberOfFittings = action.numberOfFittings;
           this.toastService.success(
             this.translocoService.translate(
-              'splitWindowDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
+              'takeoffSplitWindowDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess',
               {
                 itemDescription,
                 numberOfFittings,
@@ -262,7 +262,7 @@ export class SplitWindowDrawingBroadcastEffects {
         ofType(SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure),
         map(() => {
           this.toastService.error(
-            this.translocoService.translate('splitWindowDrawingDataAccess.takeoff.takeoffFailure')
+            this.translocoService.translate('takeoffSplitWindowDataAccess.takeoff.takeoffFailure')
           );
         })
       ),
