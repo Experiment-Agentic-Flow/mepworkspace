@@ -7,7 +7,6 @@ import {
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
-  addOrRemoveReadOnlyCSS,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -199,7 +198,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.hasAllLengthItems = hasAllLengthItems;
     }
 
-    if (needRefresh && this.mepGrid) {
+    if (needRefresh && this.mepGrid?.dxGrid?.instance) {
       this.mepGrid.dxGrid.instance.refresh();
     }
     
