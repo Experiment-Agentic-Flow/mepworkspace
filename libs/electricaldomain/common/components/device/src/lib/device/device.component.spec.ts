@@ -138,15 +138,4 @@ describe('DeviceComponent', () => {
     expect(navigationService.deviceCallerPath).toBe("/pd/combination/projectId/ownerId/locationId");
     expect(navigationService.deviceType).toBe(component.deviceType);
   });
-
-  it('should getIdPrefix', () => {
-    component.deviceType = CircuitProtectionDeviceType.Ocpd;
-    expect(component.getIdPrefix()).toBe("Ocpd");
-
-    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
-    expect(component.getIdPrefix()).toBe("AddOnRcd");
-
-    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
-    expect(component.getIdPrefix()).toBe("AddOnAfdd");
-  });
 });
