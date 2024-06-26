@@ -22,6 +22,7 @@ import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
 import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
@@ -97,7 +98,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   restoreAnnotationGroupInCanvas$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
+        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas, SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas),
         withLatestFrom(this.annotationsFacade.annotationGroups$),
         map(([action, annotationGroups]) => {
           const group = annotationGroups.find((group) => group.id === action.groupId);
@@ -297,7 +298,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         }
       });
   }
-  
+
   private drawResultsToReviewOnDrawing() {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
