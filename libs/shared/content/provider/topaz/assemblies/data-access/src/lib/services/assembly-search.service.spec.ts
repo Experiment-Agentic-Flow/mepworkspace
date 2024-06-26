@@ -277,7 +277,7 @@ describe('AssemblySearchService', () => {
             productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
             manufacturerName: 'ERICO',
-             measureType: 'Count',
+            measureType: 'Count',
             pricing: {
               provider: 'traser',
               list: 172.62,
@@ -306,7 +306,7 @@ describe('AssemblySearchService', () => {
             productClass: 'Metal Framing Channel',
             productType: 'Solid Channel',
             manufacturerName: 'B-Line',
-             measureType: 'Length',
+            measureType: 'Length',
             material: 'Steel',
             pricing: {
               provider: 'traser',
@@ -336,7 +336,7 @@ describe('AssemblySearchService', () => {
             productClass: 'Anchors',
             productType: 'Wedge Anchor',
             manufacturerName: 'Powers Fasteners',
-             measureType: 'Count',
+            measureType: 'Count',
             material: 'Steel',
             pricing: {
               provider: 'traser',
