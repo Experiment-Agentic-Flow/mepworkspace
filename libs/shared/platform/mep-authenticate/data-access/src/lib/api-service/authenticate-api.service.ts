@@ -12,8 +12,8 @@ import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 @Injectable({
   providedIn: 'root',
 })
-export class AuthenticateApiService extends AuthenticateApi {
+export class AuthenticateApiService implements AuthenticateApi {
 
-  constructor(private store: Store) { super() }
+  constructor(private store: Store) { }
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
 }
