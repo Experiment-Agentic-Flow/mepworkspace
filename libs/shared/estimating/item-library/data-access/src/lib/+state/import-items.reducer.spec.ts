@@ -4,6 +4,7 @@ import * as ImportItemsActions from './import-items.actions';
 import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
 import cloneDeep from 'lodash/cloneDeep';
+import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -113,7 +114,7 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(0);
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
-      expect(result.selectedFile.importStatus).toEqual('fileUploadCompleted');
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
     });
   });
 

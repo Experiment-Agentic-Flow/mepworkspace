@@ -76,11 +76,11 @@ describe('ImportItemsEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        eventName: ImportItemsStatus.fileUploadCompleted,
+        importStatus: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
       },
     ].forEach((input) => {
-      it(`should start hub, handle ${input.eventName} event`, () => {
+      it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {
           hubName: importItemsSignalrBaseConfig.hubName,
           url: importItemsSignalrBaseConfig.url,
@@ -89,8 +89,8 @@ describe('ImportItemsEffects', () => {
           on: jest.fn(),
         };
         signalRHub.on.mockImplementation((eventName) => {
-          if (eventName === input.eventName) {
-            return of(input.action);
+          if (eventName === 'statusUpdated') {
+            return of(input.importStatus);
           }
           return EMPTY;
         });
