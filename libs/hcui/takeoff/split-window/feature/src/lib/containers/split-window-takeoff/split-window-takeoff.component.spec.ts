@@ -18,6 +18,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EMPTY, Subject, of } from 'rxjs';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -28,7 +29,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
-
+  let authenticateApi : AuthenticateApi;
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffErrorSubject = new Subject<void>();
 
@@ -42,12 +43,14 @@ describe('SplitWindowTakeoffComponent', () => {
 
     stateService = MockService(PrimaryDrawingStateService);
     spyOnAllFunctions(stateService);
-    stateService.userId$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
     stateService.selectedEstimateId$ = EMPTY;
-    stateService.userId$ = EMPTY;
     stateService.currentAnnotationLinkedQty$ = EMPTY;
     stateService.isPrimaryDrawingDetachable$ = EMPTY;
+
+    authenticateApi = MockService(AuthenticateApi);
+    spyOnAllFunctions(authenticateApi);
+    authenticateApi.userId$ = EMPTY;
 
     estimateTakeoffApi = MockService(EstimateTakeoffApi);
     estimateTakeoffApi.linkAnnotation$ = EMPTY;
@@ -80,6 +83,7 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: stateService },
         { provide: EstimateTakeoffApi, useValue: estimateTakeoffApi },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -103,7 +107,7 @@ describe('SplitWindowTakeoffComponent', () => {
   describe('ngOnInit', () => {
     it('should call createTakeoffHubConnection estimate id and user id', () => {
       stateService.selectedEstimateId$ = of('selectEstimateId');
-      stateService.userId$ = of('userId');
+      authenticateApi.userId$ = of('userId');
 
       component.ngOnInit();
 
