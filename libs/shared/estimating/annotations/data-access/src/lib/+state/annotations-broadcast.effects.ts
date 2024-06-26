@@ -1,20 +1,18 @@
 import { Injectable } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import {  map } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
-import * as AnnotationActions from './annotations.actions';
 import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { map } from 'rxjs/operators';
+import * as AnnotationActions from './annotations.actions';
 
 @Injectable()
 export class AnnotationsBroadcastEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
-    private toastService: MepToastService,
+    private toastService: MepToastService
   ) {}
-
 
   broadcastDeleteTakeoffSuccess$ = createEffect(
     () =>
