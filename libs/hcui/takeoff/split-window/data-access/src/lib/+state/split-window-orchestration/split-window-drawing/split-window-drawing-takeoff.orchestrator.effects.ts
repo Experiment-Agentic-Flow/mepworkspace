@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 
@@ -19,7 +19,7 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
       map((action) => {
-        return AnnotationsActions.setCurrentAnnotationGroup(action.payload.currentAnnotation);
+        return AnnotationCommands.setCurrentAnnotationGroup(action.payload.currentAnnotation);
       })
     )
   );

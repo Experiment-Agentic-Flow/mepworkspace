@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
@@ -51,7 +51,7 @@ export class SplitWindowDeleteOrchestratorEffects {
 
   broadcastDeleteTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
+      ofType(AnnotationCommands.broadcastDeleteTakeoffSuccess),
       map(() => {
         return SplitWindowDrawingActions.deleteTakeoffCompleted();
       })
@@ -68,7 +68,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(action.deleteInformation.annotationGroupId)
+            AnnotationCommands.broadcastDeleteTakeoffSuccess(action.deleteInformation.annotationGroupId)
           );
         })
       ),

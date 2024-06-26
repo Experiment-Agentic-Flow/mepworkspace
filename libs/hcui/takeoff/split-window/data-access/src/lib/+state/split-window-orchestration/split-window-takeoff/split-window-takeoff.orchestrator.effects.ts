@@ -1,16 +1,15 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationsBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowTakeOffOrchestratorEffects {
@@ -25,10 +24,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(
-          this.splitWindowDrawingFacade.isWindowDrawingDetached$,
-          this.coreTakeoffFacade.takeoffStarted$
-        ),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$, this.coreTakeoffFacade.takeoffStarted$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _, takeoffStarted]) => {
           this.broadcastService.publish(
@@ -177,13 +173,11 @@ export class SplitWindowTakeOffOrchestratorEffects {
   saveAnnotationGroupBySagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+        ofType(AnnotationCommands.saveAnnotationGroupBySagaSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          this.broadcastService.publish(
-            AnnotationsBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
-          );
+          this.broadcastService.publish(AnnotationCommands.broadcastSaveAnnotationGroupBySagaSuccess(action.payload));
         })
       ),
     { dispatch: false }

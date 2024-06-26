@@ -3,7 +3,7 @@ import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
  * in order to keep the state in sync between main application and split window drawing module
@@ -33,7 +33,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationCommands.saveAnnotationGroups(action.payload);
       })
     )
   );

@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 import * as AnnotationActions from './annotations.actions';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class AnnotationsBroadcastEffects {
@@ -18,7 +19,7 @@ export class AnnotationsBroadcastEffects {
   broadcastDeleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess),
+        ofType(AnnotationCommands.broadcastDeleteTakeoffSuccess),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
@@ -31,7 +32,7 @@ export class AnnotationsBroadcastEffects {
   broadcastedLinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationBroadcastActions.broadcastLinkAnnotationSuccess),
+        ofType(AnnotationCommands.broadcastLinkAnnotationSuccess),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
@@ -44,7 +45,7 @@ export class AnnotationsBroadcastEffects {
   broadcastedUnlinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess),
+        ofType(AnnotationCommands.broadcastUnlinkAnnotationSuccess),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink')
