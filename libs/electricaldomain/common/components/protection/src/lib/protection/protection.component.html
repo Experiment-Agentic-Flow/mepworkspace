@@ -1,5 +1,6 @@
 <ng-container *transloco="let t">
-    <mep-electricaldomain-device header="{{t('common.protection.overcurrentProtectiveDevice')}}" idPrefix="ocpd"
-        [isDeviceMandatory]=ocpd.isOcpdMandatory [device]=ocpd.protectiveDevice>
+    <mep-electricaldomain-device header="{{t('common.protection.overcurrentProtectiveDevice')}}"
+        [deviceType]=CircuitProtectionDeviceType.Ocpd [isDeviceMandatory]=ocpd.isOcpdMandatory
+        [device]=ocpd.protectiveDevice>
     </mep-electricaldomain-device>
 </ng-container>
