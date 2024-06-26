@@ -18,7 +18,6 @@
         [width]="150"
         [height]="30"
         [value]="selectedShape"
-        (valueChanged)="onShapeChanged($event)"
       ></sysque-select-box>
 
       <sysque-select-box
@@ -59,17 +58,17 @@
           </div>
         </div>
       </dx-list>
-
-      <sysque-text-button [button]="addButtonValues"></sysque-text-button>
     </div>
+  </div>
 
+  <div class="alert-container">
     <sysque-alert
-      [showAlertName]="true"
-      [alertType]="alertType"
-      [message]="warningMessage"
-      [isDissmisible]="true"
-      (closeButtonClicked)="onDismissClick()"
-      *ngIf="showWarning"
+    [showAlertName]="true"
+    [alertType]="alertType"
+    [message]="warningMessage"
+    [isDissmisible]="true"
+    (closeButtonClicked)="onDismissClick()"
+    *ngIf="showWarning"
     ></sysque-alert>
   </div>
 

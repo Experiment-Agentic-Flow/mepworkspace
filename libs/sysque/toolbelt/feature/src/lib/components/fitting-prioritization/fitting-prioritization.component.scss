@@ -12,11 +12,11 @@
 }
 
 .container-with-alert{
-  height: 700px;
+  height: 570px;
 }
 
 .container-without-alert{
-  height: 640px;
+  height: 550px;
 }
 
 .system-container {
@@ -74,6 +74,11 @@
   background-color: rgba(0, 0, 0, 0.02);
 }
 
+.alert-container {
+  width: 100%;
+  padding: 20px 60px 10px 10px;
+}
+
 .bottom-container {
   display: flex;
   align-items: flex-start;
@@ -124,7 +129,8 @@
 
 ::ng-deep .dx-list {
   position: relative;
-  height: 700px;
+  width: 414px;
+  height: 450px;
 }
 
 ::ng-deep .dx-menu {
@@ -133,10 +139,6 @@
 
 ::ng-deep .dx-list-item {
   border-top: 0px !important;
-}
-
-::ng-deep .dx-item .dx-list-item {
-  width: 600px;
 }
 
 ::ng-deep .dx-scrollable-wrapper {
@@ -174,7 +176,7 @@
 }
 
 ::ng-deep .dx-state-hover {
-  background-color: transparent !important;
+  background-color: none !important;
 }
 
 ::ng-deep .info-container[_ngcontent-ng-c3948021397] .dx-list-item-selected {
@@ -209,44 +211,12 @@
   height: 40px;
 }
 
-//#endregion
-
-//#region sysque-alert
-
-.sysque-alert {
-  width: 100%;
-  padding: 20px;
-  padding-top: 0px;
-  padding-bottom: 0px;
-  margin-bottom: 20px;
-  margin-top: 5px;
+::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-hover {
+  background-color: transparent !important;
 }
 
-::ng-deep .sysque-alert-content {
-  margin-top: 10px;
-}
-
-::ng-deep .sysque-alert-text {
-  font-family: $primary-font;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-left: 10px;
-  margin-top: 20px;
-  margin-left: -44px;
-}
-
-::ng-deep .alert-name {
-  margin-top: -16px !important;
-}
-
-::ng-deep .msg-single {
-  height: 68px !important;
-}
-
-::ng-deep sysque-alert {
-  width: 100%;
-  margin-top: 15px;
+::ng-deep .dx-list-item-after-bag.dx-list-reorder-handle-container {
+  width: 0px;
 }
 
 //#endregion
