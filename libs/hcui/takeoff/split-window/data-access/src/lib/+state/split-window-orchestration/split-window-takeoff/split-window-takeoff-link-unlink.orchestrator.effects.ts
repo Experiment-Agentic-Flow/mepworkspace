@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
@@ -61,7 +61,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+          const bcAction = AnnotationCommands.broadcastLinkAnnotationSuccess(
             action.linkInformation.estimateLineItemId,
             action.linkInformation.annotationGroupId,
             action.linkInformation.itemDescription
@@ -99,7 +99,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([
+            AnnotationCommands.broadcastUnlinkAnnotationSuccess([
               { takeoffId: action.unlinkInformation.estimateLineItemId },
             ])
           );

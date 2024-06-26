@@ -8,6 +8,7 @@ import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-ac
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class TakeoffWorkflowsOrchestrationEffects {
@@ -50,7 +51,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
           EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
-          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup)
+          AnnotationCommands.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup)
         ];
       })
     )
@@ -58,7 +59,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
 
   saveAnnotationGroupBySagaSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+      ofType(AnnotationCommands.saveAnnotationGroupBySagaSuccess),
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
       filter(([_, isLineItemCreated]) => isLineItemCreated),
       map(() => {

@@ -23,6 +23,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -264,7 +265,7 @@ export class AnnotationsEffects {
 
   saveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.saveAnnotationGroups),
+      ofType(AnnotationActions.saveAnnotationGroups, AnnotationCommands.saveAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       concatMap(([action, userId, userName]) => {
         // Known issue: if the payload includes pending annotation groups they will be sent to the server instead of
@@ -567,6 +568,15 @@ export class AnnotationsEffects {
             }
           })
         );
+      })
+    )
+  );
+
+  cloneAndUnlinkAnnotationsSuccess = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
+      map(() => {
+        return AnnotationCommands.cloneAndUnlinkAnnotationsSuccess();
       })
     )
   );
