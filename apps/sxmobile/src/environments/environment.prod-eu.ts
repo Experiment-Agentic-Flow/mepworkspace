@@ -1,5 +1,34 @@
 import { IEnvironment } from './ienvironment';
+import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 export const environment: IEnvironment = {
+  applicationHome: 'projects',
+  applicationId: 'sxmobile',
+  applicationName: 'SupplierXchange Mobile',
+  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
+  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  clientIdQ: '&client_id=',
+  consumerKey: '',
+  featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
+  licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
+  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
+  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
+  loggerURI: '',
+  logoutUrl: 'https://id.trimble.com/oauth/logout',
+  productId: '',
   production: true,
+  redirectUrl: '',
+  region: 'EU',
+  showToasts: false,
+  termsCommonTag: 'MEP-COMMON',
+  tpaasUrl: '',
+  type: 'prod',
+  features: {
+    showBreadcrumbs: false,
+    useLicenseV4: LicenseV4Using.Off,
+    isProjectAddressVisible: true,
+    showDistributorStock: true,
+    showCurrencySymbol: true,
+    showRelationsAdditionalColumns: true,
+  },
 };
