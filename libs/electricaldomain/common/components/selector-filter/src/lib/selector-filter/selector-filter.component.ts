@@ -34,10 +34,12 @@ export class SelectorFilterComponent<T> {
   constructor(private translocoService: TranslocoService) {};
 
   clearFilter(): void {
-    this.filterOptions.options.forEach(option => {
-      option.isSelected = false;
-    });
-    this.filterUpdated.emit(this.filterOptions);
+    if (this.filterOptions.options.find(option => option.isSelected) !== undefined) {
+      this.filterOptions.options.forEach(option => {
+        option.isSelected = false;
+      });
+      this.filterUpdated.emit(this.filterOptions);
+    }
   }
 
   headerText(): string {
