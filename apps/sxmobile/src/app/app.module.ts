@@ -5,12 +5,8 @@ import { AppComponent } from './app.component';
 import { AppRoutingModule } from "./app-routing.module";
 import { CommonModule } from "@angular/common";
 import { HTTP_INTERCEPTORS, HttpClientModule } from "@angular/common/http";
-import { SharedMepLicenseFeatureModule } from "@hcworkspace/shared/platform/mep-license/feature";
 import { provideTransloco, TranslocoModule } from "@ngneat/transloco";
 import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import {
-  SharedApplicationLoginOrchestrationDataAccessModule, StateService as SharedLoginOrchestrationStateServiceInterface
-} from "@hcworkspace/shared/application/login-orchestration/data-access";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from "@hcworkspace/shared/platform/tokens";
 import * as env from '../environments/environment';
@@ -19,34 +15,10 @@ import {
   MepAuthenticateEffects, SharedMepAuthenticateDataAccessModule
 } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
-import { StateService as AppSettingsStateServiceInterface } from "@hcworkspace/shared/application-settings/feature";
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import {
-  SharedApplicationSettingsDataAccessModule,
-  StateService as AppSettingsDataAccessStateServiceInterface
-} from "@hcworkspace/shared/application-settings/data-access";
-import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { EffectsModule } from "@ngrx/effects";
 import { StoreModule } from "@ngrx/store";
-import { metaReducers, reducers } from './+state/app.reducer';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
-import { SharedMepLicenseDataAccessModule } from "@hcworkspace/shared/platform/mep-license/data-access";
-import { mepLicenseConfig } from "./module-configs/mep-license.config";
-import { applicationSettingsConfig } from "./module-configs/application-settings.config";
-import { SharedFeatureFlagsDataAccessModule } from "@hcworkspace/shared/feature-flags/data-access";
-import { featureFlagsConfig } from "./module-configs/feature-flags.config";
-import { SharedLegacyLoggerModule } from "@hcworkspace/shared/legacy/logger";
-import { loggerConfig } from './module-configs/logger.config';
-import {
-  SharedUserInterfaceMepNavigationBreadcrumbsModule
-} from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
-import {
-  SharedApplicationNavigationFeatureModule
-} from "@hcworkspace/shared/application/navigation/feature";
-import { SharedApplicationNavigationDataAccessModule } from "@hcworkspace/shared/application/navigation/data-access";
-import { navigationConfig } from "../../../sxui/src/app/module-configs/navigation.config";
 
 @NgModule({
   declarations: [AppComponent],
@@ -57,29 +29,11 @@ import { navigationConfig } from "../../../sxui/src/app/module-configs/navigatio
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], {}),
-    StoreModule.forRoot(reducers, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
-      },
-    }),
+    StoreModule.forRoot({}, {}),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-    SharedMepLicenseFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedApplicationLoginOrchestrationDataAccessModule,
-    SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedMepLicenseFeatureModule,
-    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
-    SharedApplicationNavigationFeatureModule,
-    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
   ],
   providers: [
     {
@@ -104,10 +58,6 @@ import { navigationConfig } from "../../../sxui/src/app/module-configs/navigatio
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })
