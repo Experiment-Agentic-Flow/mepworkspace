@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatChipsModule } from '@angular/material/chips';
 import { SelectionOption, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -9,6 +9,7 @@ import { SelectionOption, SpecificPhase } from 'libs/electricaldomain/common/dat
   imports: [CommonModule, MatChipsModule],
   templateUrl: './specific-phase.component.html',
   styleUrl: './specific-phase.component.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SpecificPhaseComponent {
   @Input({ required: true }) specificPhase!: SpecificPhase;
