@@ -9,10 +9,9 @@
 
         <div class="common-nav-content-area" style="width:100%">
             <div class="common-item-content-area">
-                <div class="common-content-area"
-                    *ngIf="{getCombinationResponse: getCombinationResponse$ | async} as response">
-                    <div *ngIf="showPdc(response.getCombinationResponse)">
-                        <mep-electricaldomain-protection [ocpd]=response.getCombinationResponse!.ocpd!>
+                <div class="common-content-area" *ngIf="{ocpd: ocpd$ | async} as response">
+                    <div *ngIf="showPdc(response.ocpd)">
+                        <mep-electricaldomain-protection [ocpd]=response.ocpd!>
                         </mep-electricaldomain-protection>
                     </div>
                 </div>

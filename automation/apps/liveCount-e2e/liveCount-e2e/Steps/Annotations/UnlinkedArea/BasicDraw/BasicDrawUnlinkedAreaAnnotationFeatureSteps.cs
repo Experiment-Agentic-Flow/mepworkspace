@@ -14,14 +14,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
   [Binding]
   internal class BasicDrawUnlinkedAreaAnnotationFeatureSteps
   {
-    #region Canvas Coordinates Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Canvas Coordinates Data
 
     #region Common Annotation Data
 
@@ -137,11 +129,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
 
     private void DrawCustomUnlinkedArea()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 85),
+        new(200, 250),
+        new(85, 250)
       };
 
       _expectedAreaData = _imperialAreaData;
@@ -155,17 +147,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     private void DrawDefaultUnlinkedArea()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 85),
+        new(200, 250),
+        new(85, 250)
       };
 
       _expectedAreaData = _imperialAreaData;
@@ -177,7 +169,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
         _expectedStyleData = _defaultStyleData;
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedArea", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }

@@ -16,5 +16,8 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone"
     }
+  },
+  "typicalItems": {
+    "items": "Articles"
   }
 }

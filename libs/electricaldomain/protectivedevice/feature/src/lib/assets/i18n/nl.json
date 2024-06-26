@@ -1,5 +1,6 @@
 {
     "general":{
+        "cancel": "Annuleren",
         "select": "Selecteer",
         "showMore": "Meer tonen",
         "countShow": "Tonen {{current}} van {{total}}",

@@ -505,7 +505,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       shape: 'Round',
       lengthTooltip: '5',
       serviceType: 'Type2',
-      serviceColor: 'Red',
+      serviceTypeColor: 'Red',
       leadLength: '3',
       bendRadius: '1',
       descriptionInstance: 'testDescription',
@@ -685,5 +685,19 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test1');
+  });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.state.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(testEvent);
+
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });
