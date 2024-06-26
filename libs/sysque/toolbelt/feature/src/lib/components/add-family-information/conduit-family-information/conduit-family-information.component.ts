@@ -32,6 +32,8 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
   styleUrls: ['./conduit-family-information.component.scss'],
 })
 export class ConduitFamilyInformation implements OnInit {
+  //#region Public members
+
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -63,15 +65,24 @@ export class ConduitFamilyInformation implements OnInit {
   public isPanelCircuitVisible: boolean = false;
   public panelCircuitButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
-  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
-  public isLineGraphicsButtonVisible = false;
+  public menuItems = [
+    { label: GlobalConstants.AddServiceMenuItem, disabled: false, imageSrc: 'assets/img/Add-Black.png' },
+    { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
+    { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
+  ];
+
+  //#endregion
+
+  //#region Private members
+
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled: boolean = false;
+
+  //#endregion
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
@@ -86,7 +97,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
     /**
@@ -182,7 +193,7 @@ export class ConduitFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -223,8 +234,8 @@ export class ConduitFamilyInformation implements OnInit {
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map((x) => x.connector),
-        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map(x => x.connector),
+        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -384,6 +395,10 @@ export class ConduitFamilyInformation implements OnInit {
     }
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+
+    // Set the line graphics success flag to true to update items in dockable/add fitting windows
+    localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
+    localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -419,6 +434,22 @@ export class ConduitFamilyInformation implements OnInit {
       return false;
     }
     return true;
+  }
+
+  /**
+   * Handles the context menu item click
+   * @param item - the item that was clicked
+   */
+  public handleContextMenuItem(item: string): void {
+    switch (item) {
+      case GlobalConstants.AddServiceMenuItem:
+        break;
+      case GlobalConstants.RemoveServiceMenuItem:
+        break;
+      case GlobalConstants.LineGraphicsMenuItem:
+        this.openLineGraphicsDialog();
+        break;
+    }
   }
 
   //#region alert
@@ -469,9 +500,6 @@ export class ConduitFamilyInformation implements OnInit {
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
-    item.serviceTypeColor = data.ServiceTypeColor;
-    item.lineWeight = data.LineWeight;
-    item.linePattern = data.LinePattern;
     item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
@@ -485,28 +513,42 @@ export class ConduitFamilyInformation implements OnInit {
   }
 
   // #region Line Graphics
+
+  /**
+   * Opens the line graphics dialog
+   */
   public openLineGraphicsDialog(): void {
-    const patterns = ['Solid', 'Dashed', 'Dotted'];
+    // Get patterns from facade
+    let patterns;
+    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
+
+    // Set dialog config
     this.lineGraphicsDialogConfig = {
-      color: '#ff6600',
-      patterns,
-      currentPattern: patterns[0],
-      lineWeight: 10,
+      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
+      patterns: patterns,
+      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
+      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
-      discard: () => this.discardChanges(),
-      close: () => this.closeLineGraphicsDialog(),
+      close: () => this.closeLineGraphicsDialog()
     };
+
+    // Open dialog
     this.isLineGraphicsDialogOpen = true;
   }
 
+  /**
+   * Updates the line graphics info with the changes made in the dialog
+   */
   public applyChanges(): void {
+    // Apply line graphics changes
+    this.item = this.addFamilyInformationFacade.applyChangesForLineGraphics(this.item, this.lineGraphicsDialogConfig);
+
     this.closeLineGraphicsDialog();
   }
 
-  public discardChanges(): void {
-    console.log('Discarded changes');
-  }
-
+  /**
+   * Closes the line graphics dialog
+   */
   public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
   }

@@ -828,13 +828,15 @@ describe('ProjectsEffects', () => {
   describe('loadAddress$', () => {
     it('should load the address and dispatch the loadAddressSucess action', () => {
       const mockAddress = {
-        uuid: 'uuid',
-        address1: 'address',
-        address2: 'addressLine2',
-        city: 'city',
-        country: 'country',
-        postalCode: 'postalCode',
-        stateProvince: 'state',
+        address: {
+          uuid: 'uuid',
+          address1: 'address',
+          address2: 'addressLine2',
+          city: 'city',
+          country: 'country',
+          postalCode: 'postalCode',
+          stateProvince: 'state',
+        },
       } as AddressResponse;
       const service = TestBed.inject(ProfilesService);
       service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(of(mockAddress));
@@ -861,7 +863,7 @@ describe('ProjectsEffects', () => {
   });
 
   describe('updateAddress$', () => {
-    it('should update the address and dispatch the updateAddressSucess action', () => {
+    it('should update the address and dispatch the updateAddressSuccess action', () => {
       const mockAddress = {
         address1: 'address1',
         address2: 'address2',
@@ -873,8 +875,8 @@ describe('ProjectsEffects', () => {
       } as AddressRequest;
 
       const response = {
-        status: 202,
-        statusText: 'Accepted',
+        status: 200,
+        statusText: 'OK',
         ok: true,
         type: HttpEventType.Response,
         body: {
@@ -895,7 +897,7 @@ describe('ProjectsEffects', () => {
       expect(result).toEqual(ProjectsActions.updateAddressSuccess({ addressId: 'address-id' }));
     });
 
-    it('should dispatch updateAddressError action when status code is not 202', () => {
+    it('should dispatch updateAddressError action when status code is not 200', () => {
       const response = {
         status: 400,
         statusText: 'Bad Request',

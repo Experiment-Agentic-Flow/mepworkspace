@@ -1,0 +1,39 @@
+import { TestBed } from '@angular/core/testing';
+
+import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
+import { MockService } from 'ng-mocks';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { of } from 'rxjs';
+import { EstimateTakeoffApiService } from './estimate-takeoff-api.service';
+
+describe('EstimateTakeoffApiService', () => {
+  let estimateTakeoffFacade: EstimateTakeoffFacade;
+
+  beforeEach(() => {
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
+      linkAnnotation$: of({
+        selectedLineItemId: '1',
+        itemDescription: 'test',
+        lineItemType: AnnotationGroupType.areaTakeoff,
+      }),
+      toggleTakeoff$: of({ toggleTakeoff: true }),
+    });
+    TestBed.configureTestingModule({
+      providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
+    });
+  });
+
+  describe('linkAnnotation$', () => {
+    it('should return the selected line item id, item description and line item type', () => {
+      const api = TestBed.inject(EstimateTakeoffApiService);
+      expect(api.linkAnnotation$).toBe(estimateTakeoffFacade.linkAnnotation$);
+    });
+  });
+
+  describe('toggleTakeoff$', () => {
+    it('should return the toggle takeoff status', () => {
+      const api = TestBed.inject(EstimateTakeoffApiService);
+      expect(api.toggleTakeoff$).toBe(estimateTakeoffFacade.toggleTakeoff$);
+    });
+  });
+});
