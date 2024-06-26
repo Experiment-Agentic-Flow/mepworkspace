@@ -59,9 +59,12 @@ export class ImportItemsEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onUploadFileCompleted$ = hub.on(ImportItemsStatus.fileUploadCompleted).pipe(
-          map(() => {
-            return ImportItemsActions.fileUploadCompleted();
+        const onUploadFileCompleted$ = hub.on('statusUpdated').pipe(
+          map((status) => {
+            switch (status) {
+              case ImportItemsStatus.fileUploadCompleted:
+                return ImportItemsActions.fileUploadCompleted();
+            }
           })
         );
 
@@ -107,7 +110,10 @@ export class ImportItemsEffects {
             blockSize: 10 * 1024 * 1024, // 10MB
             onProgress: (progress) => {
               this.store.dispatch(
-                ImportItemsActions.fileUploadProgressChanged({ loadedBytes: progress.loadedBytes, bytesTotal: selectedFile.file.size })
+                ImportItemsActions.fileUploadProgressChanged({
+                  loadedBytes: progress.loadedBytes,
+                  bytesTotal: selectedFile.file.size,
+                })
               );
             },
           });
