@@ -191,8 +191,9 @@ describe('ImportItemsComponent', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
-        importStatus: undefined,
+        importStatus: ImportItemsStatus.awaitingFileUpload,
       });
+      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
 
       initComponent();
 
