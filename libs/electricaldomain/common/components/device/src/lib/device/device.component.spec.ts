@@ -1,23 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { DeviceComponent } from './device.component';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
+  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DeviceComponent,
+        RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })
-      ]
+        }),
+      ],
+      providers: [ProtectivedeviceSelectorNavigationService]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DeviceComponent);
     component = fixture.componentInstance;
+    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
     fixture.detectChanges();
   });
 
@@ -120,5 +126,16 @@ describe('DeviceComponent', () => {
     component.device.isAutoRating = true;
     getDeviceName = component.getDeviceName();
     expect(getDeviceName).toBe("common.device.auto");
+  });
+
+  it('should changeDevice', () => {
+    component.deviceType = CircuitProtectionDeviceType.Ocpd;
+    component.projectId = "projectId";
+    component.ownerId = "ownerId";
+    component.locationId = "locationId";
+
+    component.changeDevice();
+    expect(navigationService.deviceCallerPath).toBe("/pd/combination/projectId/ownerId/locationId");
+    expect(navigationService.deviceType).toBe(component.deviceType);
   });
 });

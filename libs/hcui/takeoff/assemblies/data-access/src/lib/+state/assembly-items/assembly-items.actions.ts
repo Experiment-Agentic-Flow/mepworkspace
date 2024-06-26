@@ -1,4 +1,4 @@
-import { ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItem } from "@hcworkspace/hcui/takeoff/assemblies/model";
 import { createAction, props } from "@ngrx/store";
 
@@ -37,7 +37,17 @@ export const assemblyLibraryItemAdded = createAction(
     props<{ assemblyItemId: string; measureType: ItemMeasureType }>()
   );
 
+  export const assemblyItemCalculationBaseChanged = createAction(
+    '[Assembly Takeoff] Assembly Item Calculation Base Changed',
+    props<{ assemblyItemId: string; calculationBase: CalculationBaseType }>()
+  );
+
   export const assemblyItemDetailsLoaded = createAction(
     '[Assembly Takeoff] Assembly Item Details Loaded',
     props<{ item: AssemblyItem }>()
+  );
+
+  export const assemblyItemsEnhancementsLoaded = createAction(
+    '[Assembly Takeoff] Assembly Item Enhancements Loaded',
+    props<{ assemblyItemsEnhancementsEnabled: boolean }>()
   );

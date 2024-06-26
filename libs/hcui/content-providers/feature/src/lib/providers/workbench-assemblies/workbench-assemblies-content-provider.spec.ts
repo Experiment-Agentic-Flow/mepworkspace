@@ -4,8 +4,8 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyComponent, AssemblyDetail, LaborValues, LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
@@ -187,6 +187,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           <any>{
             itemDescription: 'Test1',
             itemId: '99',
+            calculationType: CalculationBaseType.Count,
           },
         ],
       };
@@ -247,6 +248,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           {
             componentId: 'component-id',
             componentGroup: undefined,
+            calculationBase: 'Count',
             productClass: 'component-type',
             productName: 'component-name',
             productLine: undefined,
@@ -302,6 +304,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productName: 'component-name',
             productLine: undefined,
             productType: 'undefined',
+            calculationType: 'Count',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
             catalogNumber: 'component-catalog-number',
@@ -317,10 +320,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
         ],
       };
 
-      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
-      const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
