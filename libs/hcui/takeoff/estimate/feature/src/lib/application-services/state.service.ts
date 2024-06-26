@@ -48,20 +48,14 @@ export abstract class StateService {
   }>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  abstract featureSaveEditedAssembly$: Observable<boolean>;
   abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
-  abstract isPrimaryDrawingDetached$: Observable<boolean>;
-  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract featureRecommendedTakeoff$: Observable<boolean>;
 
-  abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
   abstract createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup);
@@ -77,7 +71,6 @@ export abstract class StateService {
     estimateId: string;
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);
-  abstract combinePrimaryDrawing();
+  abstract disconnectTakeoffHub(estimateId: string, userId: string);  
   abstract isTypicalsEnabled$: Observable<boolean>;
 }

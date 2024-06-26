@@ -33,7 +33,8 @@ import { ProjectParameterDataItems } from '../../models/add-project-parameter-it
 import { ParamCategory } from '../../models/add-project-parameter-category';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { AddProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
+import { AddProjectDataReceiveController } from '../../receive-controllers/add-project-parameter.receive-controller';
 describe('ProjectDataFacade', () => {
   let facade: ProjectDataFacade;
   let store: MockStore<ProjectDataState>;
@@ -67,7 +68,7 @@ describe('ProjectDataFacade', () => {
         {
           provide: ReceiveMessageHandler,
           useValue: {
-            registerController: jest.fn(() => new AssignProjectDataReceiveController(localStorageService)),
+            registerController: jest.fn(() => new AddProjectDataReceiveController(localStorageService)),
           },
         },
         { provide: ProjectDataService, useValue: projectDataServiceMock },
@@ -303,7 +304,6 @@ describe('ProjectDataFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -326,10 +326,16 @@ describe('ProjectDataFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
+      pdfLocation: '',
+      isUpgradeFieldFabBend: '',
+      takeUp: '',
+      extraField: '',
+      familyCategoryName: '',
+      leadOutLength: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 
@@ -340,8 +346,8 @@ describe('ProjectDataFacade', () => {
   });
 
   it('should call addProjectParameter method of projectDataService', () => {
-    const addProjectParameterInfo: AddProjectParameterInfo = {
-      name: '',
+    const projectParameterInfo: ProjectParameterInfo = {
+      projectParameterName: '',
       categorySet: '',
       parameterCategory: '',
       parameterGroup: '',
@@ -350,8 +356,8 @@ describe('ProjectDataFacade', () => {
     };
     jest.spyOn(projectDataServiceMock, 'addProjectParameter');
   
-    facade.addProjectParameter(addProjectParameterInfo);
+    facade.addProjectParameter(projectParameterInfo);
   
-    expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(addProjectParameterInfo);
+    expect(projectDataServiceMock.addProjectParameter).toHaveBeenCalledWith(projectParameterInfo);
   });
 });

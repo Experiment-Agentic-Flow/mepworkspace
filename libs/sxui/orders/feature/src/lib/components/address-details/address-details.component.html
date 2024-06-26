@@ -1,0 +1,216 @@
+<div class="address-details-wrapper" *transloco="let t; read: 'orders'" [formGroup]="addressForm">
+  <div class="left-wrapper">
+    <div class="address-card">
+      <div class="address-card-inner delivery-details">
+        <div id="deliveryDetailsHeader" class="header-text">{{ t('deliveryDetails') }}</div>
+
+        <div class="delivery-method-required-date-wrapper">
+          <div class="delivery-method-wrapper">
+            <div class="delivery-method-label">{{ t('deliveryMethod') }}</div>
+            <dx-radio-group layout="horizontal" formControlName="deliveryMethod" [dataSource]="deliveryMethods"></dx-radio-group>
+          </div>
+          <div class="required-date-wrapper">
+            <div
+              class="theme-input-label margin-bottom-8 required-date-label"
+              data-test-label="required-date"
+              [class.theme-input-required-asterisk]="isRequiredByDateMissing()"
+            >
+              {{ t('needByDate') }}
+            </div>
+            <dx-date-box
+              id="requiredByDate"
+              [inputAttr]="{id: 'inputRequiredByDate'}"
+              type="date"
+              name="requiredByDate"
+              formControlName="requiredByDate"
+              placeholder="{{ t('datePlaceholder') }}"
+              [useMaskBehavior]="true"
+              displayFormat="{{ t('dateDisplayFormat') }}"
+              pickerType="calendar"
+              applyValueMode="useButtons"
+              [min]="today"
+              cancelButtonText="{{ t('cancel') }}"
+              [showClearButton]="true"
+              class="height custom-border-theme"
+            >
+            </dx-date-box>
+            <label
+              *ngIf="addressForm.get('requiredByDate')?.errors?.required && (isSendSubmitted || isSyncSubmitted || isSaveSubmitted)"
+              class="theme-input-error-message"
+              data-test-error="required-date"
+            >
+              {{ t('requiredByDateWarning') }}
+            </label>
+            <label *ngIf="requiredByDateIsNotInFuture()"
+                   class="theme-input-error-message" data-test-error="required-future-date">
+              {{ t('requiredByDateFutureDateWarning') }}
+            </label>
+          </div>
+        </div>
+
+        <div class="supplier-email-wrapper">
+          <div
+            class="theme-input-label margin-bottom-8 supplier-email-label"
+            data-test-label="contact-email"
+            [class.theme-input-required-asterisk]="contactEmailHasValue()"
+          >
+            {{ t('supplierEmail') }}
+          </div>
+
+          <mep-contact-select
+            class="contact-select"
+            [contacts$]="allContacts$"
+            [allowMultipleSelection]="true"
+            placeholder="{{ t('contactEmailPlaceholder') }}"
+            [selectedContacts]="orderContacts$ | async"
+            (selectedContactsChange)="onSelectedContactsChange($event)"
+            [showCreateContactButton]="false"
+          ></mep-contact-select>
+        </div>
+
+        <div class="notes-wrapper">
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button"
+                  *ngIf="!order.internalNotes && !internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
+            <i class="ticons ticons-add small-icon"></i>
+            <span>{{t('addNote')}}</span>
+          </button>
+
+          <div class="fx-layout-column" *ngIf="internalNotesVisible">
+            <div class="fx-layout-align-space-between-center">
+              <div class="theme-input-label margin-bottom-10 internal-notes-label">{{ t('notesToSupplier') }}</div>
+              <div class="theme-input-label margin-top-8 internal-notes-label">
+                {{ addressForm.get('internalNotes')?.value?.length || 0 }} / {{ INTERNAL_NOTES_MAX_LENGTH }}</div>
+              </div>
+
+              <textarea
+                [id]="order.isDigital ? 'customInternalNotes': 'internalNotes'"
+                class="theme-input internal-notes-value"
+                name="internalNotes"
+                formControlName="internalNotes"
+                maxlength="500"
+              ></textarea>
+          </div>
+
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button"
+                  *ngIf="internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
+            <i class="ticons ticons-eye_visibility_off small-icon"></i>
+            <span>{{t('hideNote')}}</span>
+          </button>
+
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-note-button show-note-button"
+                  *ngIf="order.internalNotes && !internalNotesVisible"
+                  (click)="changeInternalNotesVisibility()">
+            <i class="ticons ticons-eye_visibility small-icon"></i>
+            <span>{{t('showNote')}}</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+    <div class="address-card">
+      <div class="address-card-inner code-details">
+        <div id="codeDetailsHeader" class="header-text">{{ t('codeDetails') }}</div>
+
+        <div class="gl-code-wrapper">
+          <div class="pair-label gl-code-label"
+               id="glCodeLabel"
+               data-test-label="gl-code"
+               [class.theme-input-required-asterisk]="glCodeControl?.errors?.required && isSyncSubmitted">
+            {{ t('glCode') }}
+          </div>
+          <div class="pair-value">
+            <input id="glCode" class="theme-input" name="glCode" formControlName="glCode"/>
+            <div *ngIf="glCodeControl?.errors?.required && isSyncSubmitted"
+                 class="theme-input-error-message"
+                 data-test-error="gl-code">
+              {{ t('orderItems.requiredWarning') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="job-code-vendor-code-wrapper">
+          <div class="pair">
+            <label class="pair-label"
+                   id="erpJobCodeLabel"
+                   data-test-label="erp-job-code">
+              {{ t('erpJobCode') }}
+            </label>
+            <div class="pair-value">
+            <span id="erpJobCode">
+              {{ getValue(erpJobCode) }}
+            </span>
+            </div>
+          </div>
+          <div class="pair">
+            <label class="pair-label"
+                   id="vendorCodeLabel"
+                   data-test-label="vendor-code">
+              {{ t('erpVendorCode') }}
+            </label>
+            <div class="pair-value">
+            <span id="vendorCode">
+              {{ getValue(vendorCode) }}
+            </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="right-wrapper">
+    <div class="address-card">
+      <div class="address-card-inner">
+        <div class="shipping-address">
+          <div id="shippingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isShippingAddressMissing()">{{ t('shippingAddress') }}</div>
+          <dx-radio-group formControlName="shippingAddress" [dataSource]="['project', 'shipping']" class="radio-button-wrapper" *ngIf="getFullAddress('delivery')">
+            <div *dxTemplate="let address of 'item'">
+              <span>{{ getAddress('delivery') }}</span>
+              <span class="addresses-item-type">
+                  {{ t(address) }}
+                </span>
+              <span class="edit-address">
+                  {{ t('editAddress') }}
+              </span>
+            </div>
+          </dx-radio-group>
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-address-button">
+            <i class="ticons ticons-add small-icon"></i>
+            <span>{{t('addAddress')}}</span>
+          </button>
+        </div>
+        <div class="billing-address">
+          <div id="billingAddressHeader" class="header-text" [class.theme-input-required-asterisk]="isBillingAddressMissing()">{{ t('billingAddress') }}</div>
+          <div class="fx-layout-row margin-top-10 same-address">
+            <dx-check-box class="margin-right-10"
+                          [attr.data-test-checkbox]="'same-address'"
+                          id="sameAddressCheckbox"
+                          name="sameAddress"
+                          (onValueChanged)="onSameAddressCheckChange($event)"
+                          [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+                          [value]="isChecked"
+            ></dx-check-box>
+            <div class="theme-input-label">{{ t('sameShippingAddress') }}</div>
+          </div>
+          <dx-radio-group formControlName="billingAddress" [dataSource]="['project', 'billing']" class="radio-button-wrapper" *ngIf="getFullAddress('billing')">
+            <div *dxTemplate="let address of 'item'">
+              <span>{{ getAddress('billing') }}</span>
+              <span class="addresses-item-type">
+                  {{ t(address) }}
+                </span>
+              <span class="edit-address">
+                  {{ t('editAddress') }}
+              </span>
+            </div>
+          </dx-radio-group>
+          <button class="theme-button-primary-outline trimble-icon-anchor d-flex align-items-center justify-center add-address-button">
+            <i class="ticons ticons-add small-icon"></i>
+            <span>{{t('addAddress')}}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

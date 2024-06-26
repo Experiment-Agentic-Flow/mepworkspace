@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadEntity, Loading, ViewLoad } from './load.models';
 
 // export const initLoad = createAction('[Load Page] Init');
@@ -14,6 +14,9 @@ export const updateLoadOptionsFailure = createAction('[Update Load Options] Fail
 export const applyLoadChanges = createAction('[Apply Load Changes]', props<{ projectId: string, loadId: string, load: ViewLoad }>());
 export const applyLoadChangesSuccess = createAction('[Apply Load Changes] Success', props<{ applyResponse: ApplyResponse }>());
 export const applyLoadChangesFailure = createAction('[Apply Load Changes] Failure', props<{ error: any }>());
+export const emitLoadTriggeredEvents = createAction('[Emit Load Triggered Events]', props<{eventIds: string[]}>());
+export const emitLoadTriggeredEventsSuccess = createAction('[Emit Load Triggered Events] Success');
+export const emitLoadTriggeredEventsFailure = createAction('[Emit Load Triggered Events] Failure');
 
 export const setLoadTypeId = createAction('[Set Load Type Id]', props<{ id: number }>());
 export const setLoadTypeIsDomesticLighting = createAction('[Set Load Type IsDomesticLighting]', props<{ isDomesticLighting: boolean }>());
@@ -30,8 +33,9 @@ export const setPowerFactor = createAction('[Set Load Power Factor]', props<{ po
 export const setThirdHarmonic = createAction('[Set Load Third Harmonic]', props<{ thirdHarmonic: number }>());
 export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
 export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
+/**@deprecated #Remove this action use {@link setConnectionType}*/
 export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());
-
+export const setConnectionType = createAction('[Set Load Connection Type]', props<{connectionType: ElectricalConnectionType}>());
 export const getIs30mARcdRequired = createAction('[Get Is 30 mA Rcd Required]');
 export const getIs30mARcdRequiredSuccess = createAction('Get Is 30 mA Rcd Required Success', props<{ is30mARcdRequired: boolean | null | undefined }>());
 export const getIs30mARcdRequiredFailure = createAction('Get Is 30 mA Rcd Required Failure', props<{ error: any }>());

@@ -81,16 +81,6 @@ export class MenuDefinition {
     };
   }
 
-  itemLibrary(): Menu {
-    return {
-      id: 'menuItemLibrary',
-      text: this.translocoService.translate('leftNavigation.itemLibrary'),
-      link: '/mycontent/item-library-old',
-      icon: 'icon-submenu.svg',
-      items: [],
-    };
-  }
-
   favorites(): Menu {
     return {
       id: 'menuFavorites',
@@ -121,9 +111,9 @@ export class MenuDefinition {
     };
   }
 
-  newItemLibrary(): Menu {
+  itemLibrary(): Menu {
     return {
-      id: 'menuNewItemLibrary',
+      id: 'menuItemLibrary',
       text: this.translocoService.translate('leftNavigation.itemLibrary'),
       link: '/mycontent/item-library',
       icon: 'icon-submenu.svg',

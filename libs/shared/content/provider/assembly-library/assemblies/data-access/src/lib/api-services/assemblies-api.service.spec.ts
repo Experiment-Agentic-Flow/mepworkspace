@@ -5,13 +5,14 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { AssembliesApiService } from './assemblies-api.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('AssembliesApiService', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     const licenseFacadeStub = MockService(LicenseFacade, {
-      featureDevAssemblyItemsEnhancements$: of(false)
+      featureAssemblyItemsEnhancements$: of(false)
     });
     TestBed.configureTestingModule({
       providers: [
@@ -27,13 +28,13 @@ describe('AssembliesApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('featureDevAssemblyItemsEnhancements$', () => {
+  describe('featureAssemblyItemsEnhancements$', () => {
     it('should provide the feature flag from license facade', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevAssemblyItemsEnhancements$ = of(true);
+      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
       const subject = TestBed.inject(AssembliesApiService);
 
-      subject.featureDevAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });
+      subject.featureAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });     
     });
   });
 });

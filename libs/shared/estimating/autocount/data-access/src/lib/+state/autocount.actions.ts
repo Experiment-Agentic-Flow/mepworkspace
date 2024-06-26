@@ -3,6 +3,7 @@ import {
   Count,
   MatchSelection,
   PatternSearchArea,
+  PendingMissedSymbolsData,
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
@@ -14,6 +15,7 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { createAction, props } from '@ngrx/store';
+import { AddMatchesRequest } from '../services/autocount.service';
 
 export const toggleListingResults = createAction('[Autocount] Toggle Auto Count Results List');
 export const closeContext = createAction('[Autocount] Close Context');
@@ -40,6 +42,8 @@ export const loadSearchesSuccess = createAction(
   (payload: { drawingUrl: string; searchResults: SearchResult[] }) => payload
 );
 export const loadSearchesFailure = createAction('[Autocount] Load Searches Failure', props<{ error: any }>());
+
+export const reloadSearches = createAction('[Autocount] Reload Searches');
 
 export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
   template,
@@ -191,6 +195,28 @@ export const updateSubSearchSuccess = createAction(
 export const updateSubSearchFailure = createAction('[AutoCount] Update SubSearch Failure', props<{ error: any }>());
 
 export const reviewOnDrawing = createAction('[AutoCount] Review On Drawing');
+
+export const toggleAddingMissedSymbols = createAction('[AutoCount] Toggle Adding Missed Symbols');
+
+export const pendingMissedSymbolsChanged = createAction(
+  '[AutoCount] Missed Symbols Changed',
+  (missedSymbols: PendingMissedSymbolsData['missedSymbols']) => ({ missedSymbols })
+);
+
+export const commitPendingMissedSymbols = createAction(
+  '[AutoCount] Commit Pending Missed Symbols',
+  (pendingMissedSymbols: PendingMissedSymbolsData, addMatchesRequest: AddMatchesRequest) => ({
+    pendingMissedSymbols,
+    addMatchesRequest,
+  })
+);
+
+export const commitPendingMissedSymbolsSuccess = createAction('[AutoCount] Commit Pending Missed Symbols Success');
+
+export const commitPendingMissedSymbolsFailure = createAction(
+  '[AutoCount] Commit Pending Missed Symbols Failure',
+  (error: any) => ({ error })
+);
 
 export const drawResults = createAction(
   '[AutoCount] Draw Results',

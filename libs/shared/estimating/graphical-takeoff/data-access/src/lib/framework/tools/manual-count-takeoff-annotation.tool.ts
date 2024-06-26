@@ -46,7 +46,7 @@ export class ManualCountTakeoffAnnotationTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.e.button !== 0 || ActiveMode.mode.name === MODES.pan) {
+    if (event.e.button !== 0) {
       return;
     }
 

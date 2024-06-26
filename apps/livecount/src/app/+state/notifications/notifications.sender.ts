@@ -34,10 +34,10 @@ export class NotificationsSender implements OnDestroy {
       return;
     }
 
-    this.annotationsFacade.annotationQtyOrLinkChanged$
+    this.graphicalTakeoffApi.takeoffQtyOrLinkChanged$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(({ changedAnnotationGroupIds }) => {
-        this.getTakeoffData(changedAnnotationGroupIds)
+      .subscribe(({ takeoffIds }) => {
+        this.getTakeoffData(takeoffIds)
           .pipe(filter((data) => Boolean(data)))
           .subscribe((data) => {
             sendMessageCallback({
@@ -80,30 +80,12 @@ export class NotificationsSender implements OnDestroy {
       });
   }
 
-  private getTakeoffData(groupIds: string[]) {
-    const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
-      ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
-      : null;
+  private getTakeoffData(takeoffIds: string[]) {
     return combineLatest([this.annotationsFacade.annotationGroups$, this.drawingsFacade.activeDrawingScale$]).pipe(
       take(1),
       map(([annotationGroups, activeDrawingScale]) => {
-        const takeoffIds = annotationGroups
-          .filter(
-            (group) =>
-              groupIds.includes(group.id) &&
-              group.estimateLineItemId &&
-              (!group.multiPageId || group.multiPageId !== newMultiPageId)
-          )
-          .map((group) => group.estimateLineItemId);
         if (takeoffIds.length < 1) {
           return;
-        }
-
-        const nextTakeoffId = this.graphicalTakeoffApi.nextTakeoff?.takeoffId;
-        // only clear next takeoff if it is the one being saved because
-        // other takeoffs may be modified during linking with estimating
-        if (takeoffIds.includes(nextTakeoffId)) {
-          this.graphicalTakeoffApi.clearNextTakeoff();
         }
 
         const uom = activeDrawingScale.drawingUoM.abbreviation;

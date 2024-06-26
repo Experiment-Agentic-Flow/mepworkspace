@@ -22,9 +22,8 @@
       margin-left: 16px;
 
       .order-field-value {
-        font-size: $font-size-14;
-        font-weight: $font-weight-semi-bold;
-        font-family: 'system-ui';
+        font-size: $font-size-12;
+        font-weight: $font-weight-bold;
       }
 
       ::ng-deep .order-status-select {
@@ -85,8 +84,11 @@
     }
 
     .pair-wrapper {
-      border-bottom: 1px solid $col_neutral_gray_1;
       min-height: 70px;
+    }
+
+    .pair-wrapper-border {
+      border-bottom: 1px solid $col_neutral_gray_1;
     }
 
     #internalNotesWrapper, #contactEmailWrapper {
@@ -181,7 +183,15 @@
 }
 
 .last-edit-container {
+  display: flex;
   margin-left : auto;
+
+  .last-edit-more-btn-wrapper {
+    margin-left: 35px;
+    position: relative;
+    top: 3px;
+    right: 30px;
+  }
 }
 
 mep-show-more {

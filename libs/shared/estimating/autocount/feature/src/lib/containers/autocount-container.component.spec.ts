@@ -18,7 +18,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TOOLS } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTool, TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MiscFabricGroupType, TOOL_ID } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import {
   FeatureSnackbarConfig,
@@ -54,6 +54,7 @@ describe('AutoCountContainerComponent', () => {
       selectedSearch$: EMPTY,
       isCountedUpdated$: EMPTY,
     });
+    spyOnAllFunctions(autocountFacade);
 
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroups$: EMPTY,
@@ -426,6 +427,7 @@ describe('AutoCountContainerComponent', () => {
         );
       });
     });
+
     describe('on NotifyingAutomatedFound', () => {
       it('should not cancel the active tool', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({
@@ -445,6 +447,19 @@ describe('AutoCountContainerComponent', () => {
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
       });
     });
+
+    describe('on AddingMissedSymbols', () => {
+      it('should activate the missed symbols tool', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        createComponent();
+        sharedGraphicalTakeoffApi.activateAutoCountMissedSymbolsTool = jasmine.createSpy('activateAutoCountTool');
+
+        activeContext$.next({ type: AutocountContextType.AddingMissedSymbols, radius: 47 });
+
+        expect(sharedGraphicalTakeoffApi.activateAutoCountMissedSymbolsTool).toHaveBeenCalled();
+      });
+    });
   });
 
   describe('handleAutoCountToolCancelled', () => {
@@ -452,7 +467,6 @@ describe('AutoCountContainerComponent', () => {
       autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
       const activeToolSubject = new Subject<CanvasTool>();
       spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
-      spyOn(autocountFacade, 'closeContext');
 
       createComponent();
       activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
@@ -468,7 +482,6 @@ describe('AutoCountContainerComponent', () => {
       });
       const activeToolSubject = new Subject<CanvasTool>();
       spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
-      spyOn(autocountFacade, 'closeContext');
 
       createComponent();
       activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
@@ -477,18 +490,46 @@ describe('AutoCountContainerComponent', () => {
       expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
 
-    it('should cancel auto count context when not drawing search even if autocount tool cancelled', () => {
+    it('should not cancel auto count context when not drawing search even if autocount tool cancelled', () => {
       // This scenario should be possible if the tool was cancelled as a result of the drawing context being
       // closed. In this case we shouldn't close whatever context is active.
 
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ListingResults });
       const activeToolSubject = new Subject<CanvasTool>();
       spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
-      spyOn(autocountFacade, 'closeContext');
 
       createComponent();
       activeToolSubject.next({ source: TOOL_ID.autoCountSearch } as CanvasTool);
       activeToolSubject.next({ source: undefined } as CanvasTool);
+
+      expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('handleMissedSymbolsToolCancelled', () => {
+    it('should toggle adding missed symbols off if missed symbols tool cancelled', () => {
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
+
+      createComponent();
+      activeToolSubject.next({ name: MiscFabricGroupType.autocountMissedSymbol } as CanvasTool);
+      activeToolSubject.next({ name: undefined } as CanvasTool);
+
+      expect(autocountFacade.toggleAddingMissedSymbols).toHaveBeenCalled();
+    });
+
+    it('should not toggle adding missed symbols if not already on even if missed symbols tool cancelled', () => {
+      // This scenario should be possible if the tool was cancelled as a result of the drawing context being
+      // closed. In this case we shouldn't close whatever context is active.
+
+      autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
+      const activeToolSubject = new Subject<CanvasTool>();
+      spyOnProperty(sharedGraphicalTakeoffApi, 'activeTool$').and.returnValue(activeToolSubject);
+
+      createComponent();
+      activeToolSubject.next({ name: MiscFabricGroupType.autocountMissedSymbol } as CanvasTool);
+      activeToolSubject.next({ name: undefined } as CanvasTool);
 
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
     });
@@ -567,7 +608,6 @@ describe('AutoCountContainerComponent', () => {
       sharedGraphicalTakeoffApi.resetActiveTool = jasmine.createSpy('resetActiveTool');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
-      autocountFacade.inReviewOnDrawing$ = of(false);
 
       component.onShowAutoCountSearchResult(searchResult);
 
@@ -1033,7 +1073,7 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('onAutoTakeoffReviewOpened()', () => {
-    it('should set inReviewOnDrawing to true', () => {
+    it('should toggle listing results', () => {
       createComponent();
       autocountFacade.toggleListingResults = jasmine.createSpy('toggleListingResults');
 

@@ -386,6 +386,20 @@ const reducer = createReducer(
     }
   })),
 
+  on(DistributionBoardActions.setConnectionType, (state, { connectionType }) => (
+    {
+      ...state,
+      distributionBoardEntity: {
+        ...state.distributionBoardEntity,
+        currentState: {
+          ...state.distributionBoardEntity?.currentState,
+          connectionType: connectionType
+        }
+
+      }
+    }
+  )),
+
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 
 );

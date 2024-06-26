@@ -35,10 +35,26 @@
 
         <div class="last-edit-container" id="lastEdit">
           <mep-grid-last-edit [lastModifiedDate]="order.lastModified" [modifiedBy]="order.modifiedBy"></mep-grid-last-edit>
+          <div class="last-edit-more-btn-wrapper">
+            <button
+              id="lastEditMoreBtn"
+              type="menu"
+              [matMenuTriggerFor]="actionsMenu"
+              class="theme-input-icon ticons ticons-more_vert action-icon">
+            </button>
+            <mat-menu #actionsMenu>
+              <button id="refreshPricesBtn" mat-menu-item>
+                <span id="refreshPricesText" class="menu-item-text">{{ t('deleteOrderTooltip')}}</span>
+              </button>
+              <button id="copyBtn" mat-menu-item>
+                <span id="copyText" class="menu-item-text">{{ t('downloadOrder')}}</span>
+              </button>
+            </mat-menu>
+          </div>
         </div>
 
       </div>
-      <div class="pair-wrapper" id="orderDetailsPairWrapper">
+      <div class="pair-wrapper" id="orderDetailsPairWrapper" [ngClass]="{'pair-wrapper-border': isSubmitted || isOrdered}">
         <div class="pair">
           <div class="pair-label" id="idLabel" data-test-label="purchase-order-number">{{ t('id') }}</div>
           <div class="pair-value" id="purchaseOrderNumber">{{ getValue(order.number) }}</div>
@@ -59,122 +75,126 @@
           <div class="pair-label" id="accountLabel" data-test-label="account-label">{{ t('account') }}</div>
           <div class="pair-value" id="accountNo">{{ getValue(order.accountNumber) }}</div>
         </div>
-        <div class="pair" #vendorCodeTooltipTarget>
-          <div class="pair-label"
-               id="vendorCodeLabel"
-               data-test-label="vendor-code"
-               [class.theme-input-required-asterisk]="!vendorCode && isSyncSubmitted">
-            {{ t('erpVendorCode') }}
-          </div>
-          <div class="pair-value">
+        <ng-container *ngIf="isSubmitted || isOrdered">
+          <div class="pair" #vendorCodeTooltipTarget>
+            <div class="pair-label"
+                 id="vendorCodeLabel"
+                 data-test-label="vendor-code"
+                 [class.theme-input-required-asterisk]="!vendorCode && isSyncSubmitted">
+              {{ t('erpVendorCode') }}
+            </div>
+            <div class="pair-value">
             <span id="vendorCode">
               {{ getValue(vendorCode) }}
             </span>
-            <dx-tooltip *ngIf="!vendorCode" [target]="vendorCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-              {{ t('orderItems.enterVendorCode') }}
-            </dx-tooltip>
-            <div *ngIf="!vendorCode && isSyncSubmitted"
-                class="theme-input-error-message"
-                data-test-error="vendor-code">
-              {{ t('orderItems.requiredWarning') }}
+              <dx-tooltip *ngIf="!vendorCode" [target]="vendorCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.enterVendorCode') }}
+              </dx-tooltip>
+              <div *ngIf="!vendorCode && isSyncSubmitted"
+                   class="theme-input-error-message"
+                   data-test-error="vendor-code">
+                {{ t('orderItems.requiredWarning') }}
+              </div>
             </div>
           </div>
-        </div>
-        <div class="pair" #erpJobCodeTooltipTarget>
-          <div class="pair-label"
-               id="erpJobCodeLabel"
-               data-test-label="erp-job-code"
-               [class.theme-input-required-asterisk]="!erpJobCode && isSyncSubmitted">
-            {{ t('erpJobCode') }}
-          </div>
-          <div class="pair-value">
+          <div class="pair" #erpJobCodeTooltipTarget>
+            <div class="pair-label"
+                 id="erpJobCodeLabel"
+                 data-test-label="erp-job-code"
+                 [class.theme-input-required-asterisk]="!erpJobCode && isSyncSubmitted">
+              {{ t('erpJobCode') }}
+            </div>
+            <div class="pair-value">
             <span id="erpJobCode">
               {{ getValue(erpJobCode) }}
             </span>
-            <dx-tooltip *ngIf="!erpJobCode" [target]="erpJobCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-              {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
-            </dx-tooltip>
-            <div *ngIf="!erpJobCode && isSyncSubmitted"
-                class="theme-input-error-message"
-                data-test-error="erp-job-code">
-              {{ t('orderItems.requiredWarning') }}
+              <dx-tooltip *ngIf="!erpJobCode" [target]="erpJobCodeTooltipTarget" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+                {{ t('orderItems.enterErpJobCodeOnProjectPage') }}
+              </dx-tooltip>
+              <div *ngIf="!erpJobCode && isSyncSubmitted"
+                   class="theme-input-error-message"
+                   data-test-error="erp-job-code">
+                {{ t('orderItems.requiredWarning') }}
+              </div>
             </div>
           </div>
-        </div>
-        <div class="pair" (mouseenter)="changeGlCodeVisible(false)">
-          <div class="pair-label"
-               id="glCodeLabel"
-               data-test-label="gl-code"
-               [class.theme-input-required-asterisk]="orderForm.get('glCode').errors?.required && isSyncSubmitted">
-            {{ t('glCode') }}
-          </div>
-          <div class="pair-value">
+          <div class="pair" (mouseenter)="changeGlCodeVisible(false)">
+            <div class="pair-label"
+                 id="glCodeLabel"
+                 data-test-label="gl-code"
+                 [class.theme-input-required-asterisk]="orderForm.get('glCode').errors?.required && isSyncSubmitted">
+              {{ t('glCode') }}
+            </div>
+            <div class="pair-value">
             <span *ngIf="glCodeVisible" id="glCodeTextValue">
               {{ getValue(order.erpSync?.glCode) }}
             </span>
-            <input *ngIf="!glCodeVisible" id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="orderWasSync" />
-            <div *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
-                class="theme-input-error-message"
-                data-test-error="gl-code">
-              {{ t('orderItems.requiredWarning') }}
+              <input *ngIf="!glCodeVisible" id="glCode" class="theme-input" name="glCode" formControlName="glCode" [attr.disabled]="orderWasSync" />
+              <div *ngIf="orderForm.get('glCode').errors?.required && isSyncSubmitted"
+                   class="theme-input-error-message"
+                   data-test-error="gl-code">
+                {{ t('orderItems.requiredWarning') }}
+              </div>
+            </div>
+          </div>
+          <div class="pair" id="internalNotesWrapper">
+            <div class="pair-label" id="internalNotesLabel" data-test-label="internal-notes">{{ t('internalNotes') }}</div>
+            <div class="pair-value" id="internalNotes">
+              {{ getInternalNotes() }}
+              <ng-container *ngIf="showMoreVisible()">
+                <mep-show-more [showMore]="showMore" (click)="showMoreClick()"></mep-show-more>
+              </ng-container>
+            </div>
+          </div>
+          <div class="pair" id="contactEmailWrapper">
+            <div class="pair-label" id="contactEmailLabel" data-test-label="contact-emails">{{ t('contactEmail') }}</div>
+            <div class="pair-value" id="contactEmail">{{ getContactEmails() }}</div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <ng-container *ngIf="isSubmitted || isOrdered">
+      <div class="delivery-details">
+        <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
+          <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>
+          <div>
+            <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
+                 [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"
+                 (click)="deliveryDetailsVisible = !deliveryDetailsVisible"
+            >
+          </div>
+        </div>
+        <div class="pair-wrapper" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
+          <div class="pair" id="shippingAddress">
+            <div class="pair-label" id="shippingAddressLabel">{{ t('shippingAddress') }}</div>
+            <div class="pair-value" id="shippingAddressValue">
+              <ng-container>
+                {{ getAddress('delivery') }}
+              </ng-container>
+            </div>
+          </div>
+          <div class="pair" id="billingAddress">
+            <div class="pair-label" id="billingAddressLabel">{{ t('billingAddress') }}</div>
+            <div class="pair-value" id="billingAddressValue">
+              <ng-container>
+                {{ getAddress('billing') }}
+              </ng-container>
+            </div>
+          </div>
+          <div class="pair" id="needByDate">
+            <div class="pair-label" id="needByDateLabel" data-test-label="required-date">{{ t('needByDate') }}</div>
+            <div class="pair-value" id="requiredByDate">
+              {{ getRequiredByDate(order.requiredByDate) }}
+            </div>
+          </div>
+          <div class="pair" id="deliveryMethod">
+            <div class="pair-label" id="deliveryMethodLabel" data-test-label="delivery-method">{{ t('deliveryMethod') }}</div>
+            <div class="pair-value" id="deliveryMethodValue">
+              {{ getValue(order.deliveryMethod) }}
             </div>
           </div>
         </div>
-        <div class="pair" id="internalNotesWrapper">
-          <div class="pair-label" id="internalNotesLabel" data-test-label="internal-notes">{{ t('internalNotes') }}</div>
-          <div class="pair-value" id="internalNotes">
-            {{ getInternalNotes() }}
-            <ng-container *ngIf="showMoreVisible()">
-              <mep-show-more [showMore]="showMore" (click)="showMoreClick()"></mep-show-more>
-            </ng-container>
-          </div>
-        </div>
-        <div class="pair" id="contactEmailWrapper">
-          <div class="pair-label" id="contactEmailLabel" data-test-label="contact-emails">{{ t('contactEmail') }}</div>
-          <div class="pair-value" id="contactEmail">{{ getContactEmails() }}</div>
-        </div>
       </div>
-    </div>
-    <div class="delivery-details">
-      <div class="delivery-details-heading fx-layout-align-space-between-center" [ngClass]="{'delivery-details-heading-padding': deliveryDetailsVisible}">
-        <div id="deliveryDetailsHeader">{{ t('deliveryDetails') }}</div>
-        <div>
-          <img src="assets/icons/chevron-filled.svg" id="deliveryDetailsArrow"
-               [ngClass]="deliveryDetailsVisible ? 'delivery-details-arrow-down' : 'delivery-details-arrow-up'"
-               (click)="deliveryDetailsVisible = !deliveryDetailsVisible"
-          >
-        </div>
-      </div>
-      <div class="pair-wrapper" id="deliveryDetailsPairWrapper" *ngIf="deliveryDetailsVisible">
-        <div class="pair" id="shippingAddress">
-          <div class="pair-label" id="shippingAddressLabel">{{ t('shippingAddress') }}</div>
-          <div class="pair-value" id="shippingAddressValue">
-            <ng-container>
-              {{ getAddress('delivery') }}
-            </ng-container>
-          </div>
-        </div>
-        <div class="pair" id="billingAddress">
-          <div class="pair-label" id="billingAddressLabel">{{ t('billingAddress') }}</div>
-          <div class="pair-value" id="billingAddressValue">
-            <ng-container>
-              {{ getAddress('billing') }}
-            </ng-container>
-          </div>
-        </div>
-        <div class="pair" id="needByDate">
-          <div class="pair-label" id="needByDateLabel" data-test-label="required-date">{{ t('needByDate') }}</div>
-          <div class="pair-value" id="requiredByDate">
-            {{ getRequiredByDate(order.requiredByDate) }}
-          </div>
-        </div>
-        <div class="pair" id="deliveryMethod">
-          <div class="pair-label" id="deliveryMethodLabel" data-test-label="delivery-method">{{ t('deliveryMethod') }}</div>
-          <div class="pair-value" id="deliveryMethodValue">
-            {{ getValue(order.deliveryMethod) }}
-          </div>
-        </div>
-      </div>
-    </div>
+    </ng-container>
   </div>
 </ng-container>

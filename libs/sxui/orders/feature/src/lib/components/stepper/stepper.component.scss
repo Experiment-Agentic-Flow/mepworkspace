@@ -1,0 +1,55 @@
+@import 'trimbleThemes/core/colors.scss';
+@import 'trimbleThemes/theme.scss';
+
+.stepper-wrapper {
+
+  display: flex;
+  align-items: center;
+
+  .tab-circle {
+    background-color: $col_neutral_gray_0;
+    color: $col_neutral_gray_8;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    padding: 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 8px;
+  }
+
+  .tab-wrapper {
+    display: flex;
+    cursor: pointer;
+
+    &-active {
+      cursor: default;
+
+      .tab-circle {
+        background-color: $col_blue_light;
+        color: $col_neutral_white;
+        cursor: default;
+      }
+
+      .text {
+        color: $col_blue_light;
+        cursor: default;
+      }
+    }
+
+    .text {
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  .horizontal-splitter {
+    width: 64px;
+    height: 1px;
+    background-color: $col_neutral_gray_2;
+    display: inline-block;
+    margin: 0 20px;
+  }
+
+}

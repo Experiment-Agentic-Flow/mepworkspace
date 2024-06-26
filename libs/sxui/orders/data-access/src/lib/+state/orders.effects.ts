@@ -2,13 +2,14 @@ import { OrderLineResponse, OrderSummaryResponse, Paginated, ProcurementPage } f
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take, concatMap } from 'rxjs/operators';
+import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take, concatMap, filter } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
 import { TranslocoService } from '@ngneat/transloco';
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
 import { StateService } from '../application-services/state.service';
 import { SyncOrderService } from '../services/sync-order.service';
+import { ContentProcurementSignalrReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';
 
 @Injectable()
 export class OrdersEffects {
@@ -81,24 +82,29 @@ export class OrdersEffects {
   );
 
   deleteOrder$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(OrdersActions.deleteOrder),
-      switchMap((action) => {
-        return this.orderService.deleteOrder(action.id).pipe(
-          map((response) => {
-            if (response.status === 204) {
-              return OrdersActions.deleteOrderSuccess({ id: action.id });
-            } else {
-              return OrdersActions.deleteOrderFailure();
-            }
-          }),
-          catchError(() => {
-            return of(OrdersActions.deleteOrderFailure());
-          })
-        );
-      })
+  this.actions$.pipe(
+    ofType(OrdersActions.deleteOrder),
+    switchMap((action) =>
+      this.signalRService.signalRConnected$.pipe(
+        filter((signalRConnected: boolean) => signalRConnected),
+        switchMap(() =>
+          this.orderService.deleteOrder(action.id).pipe(
+            map((response) => {
+              if (response.status === 204) {
+                return OrdersActions.deleteOrderSuccess({ id: action.id });
+              } else {
+                return OrdersActions.deleteOrderFailure();
+              }
+            }),
+            catchError(() => {
+              return of(OrdersActions.deleteOrderFailure());
+            })
+          )
+        )
+      )
     )
-  );
+  )
+);
 
   deleteOrderLine$ = createEffect(() =>
     this.actions$.pipe(
@@ -271,6 +277,7 @@ export class OrdersEffects {
     private syncOrderService: SyncOrderService,
     private stateService: StateService,
     protected translocoService: TranslocoService,
+    private signalRService: ContentProcurementSignalrReceiverService,
     private ordersFacade: OrdersFacade
   ) {}
 }

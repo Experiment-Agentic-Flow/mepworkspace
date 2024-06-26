@@ -35,7 +35,6 @@ import { concatMap, filter, map, startWith, switchMap, take, takeUntil, withLate
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import $ from 'jquery';
 import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
-import cloneDeep from 'lodash/cloneDeep';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -54,7 +53,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
@@ -230,18 +228,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
 
     this.stateService.estimateWbsTrees$
-      .pipe(
-        switchMap((estimateWbsTreeList) => {
-          const wbsTreeList = cloneDeep(estimateWbsTreeList);
-          return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
-            map((data) => {
-              wbsTreeList.forEach((wbsTree) => {
-                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
-              });
-              return wbsTreeList;
-            })
-          );
-        }),
+      .pipe(       
         takeUntil(this.unsubscribe$)
       )
       .subscribe((wbsTreeList) => {

@@ -1,15 +1,16 @@
 {
   "saveOverlayModal": {
-    "title": "Overlay bewaren",    
+    "title": "Overlay bewaren",
     "name": "Naam",
     "cancelButton": "Annuleren",
-    "saveButton": "Opslaan",    
+    "saveButton": "Opslaan",
     "saveOverlayUniqueName": "Voer een unieke naam in"
   },
   "savedOverlays": {
     "title": "Opgeslagen overlays",
     "view": "Weergave",
-    "name": "Naam"
+    "name": "Naam",
+    "realign": "Opnieuw uitlijnen"
   },
   "overlaySettings": {
     "title": "Overlay instellingen",
@@ -41,7 +42,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Zoeken",
     "saveOverlayButton": "Overlay bewaren",
-    "copyAllAnnotationsButton": "Kopieer alle annotaties",
     "copyAnnotationsToNewVersionButton": "Kopieer annotaties naar nieuwe versie",
     "cancelButton": "Annuleren",
     "exitButton": "Verlaten",
@@ -50,7 +50,8 @@
     "manualAlignAgainButton": "Opnieuw handmatig uitlijnen",
     "nextButton": "Volgende",
     "finishButton": "Voltooien",
-    "versusAbbreviation": "vs."  
+    "finishRealignButton": "Tekeningen opnieuw uitlijnen",
+    "versusAbbreviation": "vs."
   }
 }
 

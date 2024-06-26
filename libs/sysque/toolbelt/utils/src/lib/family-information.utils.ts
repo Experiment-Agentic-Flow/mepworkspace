@@ -3,7 +3,10 @@
  */
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -190,6 +193,73 @@ export function getConduitConnectors(): connectorDescription[] {
   ] as connectorDescription[];
 }
 
+//#endregion
+
+//#region FieldFab
+
+export function convertFieldFabStringToSysqueSizeRangeVM(input: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[] {
+  if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.takeUp) {
+    return [];
+  }
+
+  const sizeRanges = input.sizeRange?.split(',');
+  const bendRadii = input.bendRadius?.split(',');
+  const leadLengths = input.leadLength?.split(',');
+  const takeUps = input.takeUp?.split(',');
+
+  const result: SysqueSizeRangeItemsVM[] = [];
+
+  for (let i = 0; i < sizeRanges.length; i++) {
+    const diameter = parseFloat(sizeRanges[i].replace('*', '')) || 0;
+    const bendRadius = parseFloat(bendRadii[i].replace('*', '')) || 0;
+    const leadLength = parseFloat(leadLengths[i].replace('*', '')) || 0;
+    const takeUp = parseFloat(takeUps[i].replace('*', '')) || 0;
+
+    const isChecked = sizeRanges[i].includes('*') ? 0 : 1;
+
+    result.push({
+      id: i,
+      isChecked: isChecked,
+      'Diameter': diameter,
+      'Bend Radius': bendRadius,
+      'Lead Length': leadLength,
+      'Take Up': takeUp
+    });
+  }
+
+  return result;
+}
+
+export function convertSysqueSizeRangeItemsVMToFieldFab(input: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM {
+  const sizeRanges: string[] = [];
+  const bendRadii: string[] = [];
+  const leadLengths: string[] = [];
+  const takeUps: string[] = [];
+
+  input.forEach(item => {
+    const diameter = item['Diameter'];
+    const bendRadius = item['Bend Radius'];
+    const leadLength = item['Lead Length'];
+    const takeUp = item['Take Up'];
+    const isChecked = item.isChecked;
+
+    sizeRanges.push(isChecked ? `${diameter}` : `${diameter}*`);
+    bendRadii.push(isChecked ? `${bendRadius}` : `${bendRadius}*`);
+    leadLengths.push(isChecked ? `${leadLength}` : `${leadLength}*`);
+    takeUps.push(isChecked ? `${takeUp}` : `${takeUp}*`);
+  });
+
+  return new FieldFabConduitSizeRangeVM(
+    sizeRanges.join(','),
+    bendRadii.join(','),
+    leadLengths.join(','),
+    takeUps.join(',')
+  );
+}
+//#endregion
+
+//#region JunctionBox
+
 export function getJunctionBoxConnectors(): connectorDescription[] {
   return [{
     connector: 'Knockout Male',
@@ -202,4 +272,107 @@ export function getJunctionBoxConnectors(): connectorDescription[] {
     notation: 109
   }];
 
+}
+
+//#endregion
+
+//#region HandAndMachineBend
+
+export function convertHandAndMachineBendStringToSysqueSizeRangeVM(input: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[] {
+  if (!input.sizeRange || !input.bendRadius || !input.leadLength || !input.leadOutLength || !input.takeUp) {
+    return [];
+  }
+
+  const isSaddle = offsetType.toLowerCase() !== "stub machine bend";
+  const sizeRanges = input.sizeRange?.split(',');
+  const bendRadii = input.bendRadius?.split(',');
+  const leadLengths = input.leadLength?.split(',');
+  const leadOutLengths = input.leadOutLength?.split(',');
+  const takeUps = input.takeUp.split(',');
+
+  const sysqueSizeRangeItems: SysqueSizeRangeItemsVM[] = sizeRanges.map((sizeRange, index) => {
+    const [diameter1, diameter2] = sizeRange.replace('*', '').split('x').map(Number);
+    const isChecked = sizeRange.endsWith('*') || bendRadii[index].endsWith('*') || leadLengths[index].endsWith('*') || leadOutLengths[index].endsWith('*') || takeUps[index].endsWith('*') ? 0 : 1;
+
+    const item: SysqueSizeRangeItemsVM = {
+      id: index,
+      isChecked,
+      Diameter1: diameter1,
+      Diameter2: diameter2,
+      'Bend Radius': parseFloat(bendRadii[index].replace('*', ''))
+    };
+
+    if (isSaddle) {
+      item['Lead Length'] = parseFloat(leadLengths[index].replace('*', ''));
+      item['Lead Out Length'] = parseFloat(leadOutLengths[index].replace('*', ''));
+      item['Take Up'] = parseFloat(takeUps[index].replace('*', ''));
+    } else {
+      item['Minimum Stub Length'] = parseFloat(leadLengths[index].replace('*', ''));
+      item['Maximum Tail Length'] = parseFloat(leadOutLengths[index].replace('*', ''));
+      item['Deduct'] = parseFloat(takeUps[index].replace('*', ''));
+    }
+
+    return item;
+  });
+
+  return sysqueSizeRangeItems;
+}
+
+export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
+  const sizeRanges: string[] = [];
+  const bendRadii: string[] = [];
+  const leadLengths: string[] = [];
+  const leadOutLengths: string[] = [];
+  const takeUps: string[] = [];
+
+  input.forEach(item => {
+    const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
+    sizeRanges.push(item.isChecked ?  sizeRange : `${sizeRange}*`);
+
+    bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
+
+    if (offsetType.toLowerCase() !== "stub machine bend") {
+      leadLengths.push(item.isChecked ? `${item['Lead Length']}` : `${item['Lead Length']}*`);
+      leadOutLengths.push(item.isChecked ? `${item['Lead Out Length']}` : `${item['Lead Out Length']}*`);
+      takeUps.push(item.isChecked ? `${item['Take Up']}` : `${item['Take Up']}*`);
+    } else {
+      leadLengths.push(item.isChecked ? `${item['Minimum Stub Length']}` : `${item['Minimum Stub Length']}*`);
+      leadOutLengths.push(item.isChecked ? `${item['Maximum Tail Length']}` : `${item['Maximum Tail Length']}*`);
+      takeUps.push(item.isChecked ? `${item['Deduct']}` : `${item['Deduct']}*`);
+    }
+  });
+
+  return new HandAndMachineBendSizeRangeVM(
+    sizeRanges.join(','),
+    bendRadii.join(','),
+    leadLengths.join(','),
+    leadOutLengths.join(','),
+    takeUps.join(',')
+  );
+}
+
+//#endregion
+
+export function convertFeetToMm(feet: number): number {
+  return feet * 304.8;
+}
+
+export function convertMmToFeet(mm: number): number {
+  return mm / 304.8;
+}
+
+/**
+ * Update the line graphics information for the item
+ * @param item - Family information item
+ * @param lineGraphicsDialogConfig - Line graphics dialog configuration
+ * @returns - Updated family information item
+ */
+export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
+  // Update the line graphics information for the item
+  item.linePattern = lineGraphicsDialogConfig.currentPattern;
+  item.lineWeight = lineGraphicsDialogConfig.lineWeight.toString();
+  item.serviceTypeColor = lineGraphicsDialogConfig.color;
+
+  // Return the updated family information item
+  return item;
 }

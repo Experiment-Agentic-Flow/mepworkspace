@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { Observable, of } from 'rxjs';
@@ -19,9 +19,12 @@ import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-acc
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class SupplyEffects {
+  private webViewService = inject(WebViewService);
+
   getSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.initializeSupply),
@@ -72,6 +75,34 @@ export class SupplyEffects {
           })
         );
       })
+    )
+  );
+
+  applySupplyChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.updateSupplySuccess),
+      switchMap(
+        action => {
+          return of(SupplyActions.emitSupplyTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+
+  emitSupplyTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.emitSupplyTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(SupplyActions.emitSupplyTriggeredEventsSuccess());
+        }
+      )
     )
   );
 
@@ -220,7 +251,7 @@ export class SupplyEffects {
 
   callSupplyActionsUpdate3PhaseVoltageWhen3PhaseOrUpdateSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SupplyActions.setPhase, SupplyActions.set1PhaseVoltage),
+      ofType(SupplyActions.setConnectionType, SupplyActions.setSpecificPhase, SupplyActions.set1PhaseVoltage),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
@@ -371,19 +402,19 @@ export class SupplyEffects {
     )
   );
 
-  getTnEarthingSettingOption$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SupplyActions.fetchTnEarthingSettingsOptions),
-      switchMap((action) => {
-        return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
-          map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
-            SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
-          ),
-          catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
-        );
-      })
-    )
-  );
+   getTnEarthingSettingOption$ = createEffect(() =>
+     this.actions$.pipe(
+       ofType(SupplyActions.fetchTnEarthingSettingsOptions),
+       switchMap((action) => {
+         return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
+           map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
+             SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
+           ),
+           catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
+         );
+       })
+     )
+   );
 
   calcFaultLevelByTnSupplySystem$ = createEffect(() =>
     this.actions$.pipe(

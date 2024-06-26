@@ -20,9 +20,13 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { DrawingCanvasSnackbarService, LinkedViewService, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  DrawingCanvasSnackbarService,
+  LinkedViewService,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -35,6 +39,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -78,7 +83,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   itemDescription: string;
   selectedAnnotationGroup: AnnotationGroup = null;
   disableGraphicalTakeoff = false;
-  autoTakeoffSnackbarBottom: string;
+  showBottomPanel$ = this.autocountFacade.activeContextRequiresCanvas$.pipe(
+    map((autocountContextRequiresCanvas) => {
+      return !autocountContextRequiresCanvas;
+    })
+  );
 
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -103,7 +112,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
-    this.closeAndOpenBottomPanelDuringReviewOnDrawing();
     this.closeAndOpenBottomPanelDuringLinkedView();
 
     //We need this code for the breadcrumb component. When you click on the name of an estimate in the breadcrumb, a navigation starts with the following path: /estimate-takeoff.
@@ -362,9 +370,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingInProgress$)
+        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingProgress$)
       )
-      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingInProgress]) => {
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress]) => {
         this.activeDrawing = selectedDrawing;
 
         this.isScaleSet = !!this.activeDrawing.scaleId && this.activeDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -373,7 +381,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && !linkingInProgress) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && linkingProgress === LinkedViewStep.notStarted) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -570,9 +578,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       case TakeoffBottomPanelType.AuditTrail:
         this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
         break;
-        case TakeoffBottomPanelType.Recommended:
-          this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
-          break;
+      case TakeoffBottomPanelType.Recommended:
+        this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
+        break;
     }
   }
 
@@ -588,7 +596,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
       this.isSplitDisabled = true;
-      this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, false);
     }
   }
 
@@ -604,23 +611,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
     this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
     this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
-    this.setAutocountSnackbarBottom(this.bottomPanelSplitSize, true);
   }
 
   onDragEnd(e: { sizes: number[] }) {
     this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
-    this.setAutocountSnackbarBottom(e.sizes[1], true);
-  }
-
-  setAutocountSnackbarBottom(value: number, convertFromPercentage: boolean) {
-    if (convertFromPercentage) {
-      //Move the snackbar closer to the top of the split bar dragger based on the percentage
-      const offset = value > 60 ? 45 : value > 50 ? 35 : value > 40 ? 25 : value > 30 ? 15 : 10;
-      this.autoTakeoffSnackbarBottom = `calc(${value}% - ${offset}px)`;
-    } else {
-      //Move the snackbar up 15px to allow for the split bar dragger
-      this.autoTakeoffSnackbarBottom = value + 20 + 'px';
-    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
@@ -683,23 +677,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private closeAndOpenBottomPanelDuringReviewOnDrawing() {
-    this.autocountFacade.inReviewOnDrawing$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isReviewOnDrawingInProgress) => {
-        if (isReviewOnDrawingInProgress) {
-          this.closeAndDisableBottomPanel();
-        } else {
-          this.openAndEnableBottomPanel();
-        }
-      });
-  }
-
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingInProgress$
+    this.linkedViewService.linkingProgress$
       ?.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((isLinkingViewInProgress) => {
-        if (isLinkingViewInProgress) {
+      .subscribe((linkingProgress) => {
+        if (linkingProgress !== LinkedViewStep.notStarted) {
           this.closeAndDisableBottomPanel();
         } else {
           this.openAndEnableBottomPanel();

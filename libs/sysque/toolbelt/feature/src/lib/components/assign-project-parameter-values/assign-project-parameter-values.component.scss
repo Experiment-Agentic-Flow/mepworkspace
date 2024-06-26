@@ -44,6 +44,7 @@
     align-items: flex-start;
     gap: 18px;
     display: flex;
+    padding-bottom: 5px;
   }
 
   .content-container {
@@ -76,7 +77,7 @@
     justify-content: flex-start;
     align-items: center;
     display: flex;
-    width: 25%;
+    margin-left: 50px;
   }
 
   .th-1-inner {
@@ -187,7 +188,7 @@
   .alert-c {
     align-self: stretch;
 
-    padding: 18px;
+    padding: 10px;
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
@@ -217,7 +218,14 @@
     align-items: center;
     gap: 8px;
     display: inline-flex;
+    background: $col_background_gray;
+    border-top: 1px solid var(--light-stroke-color-control-stroke-default, rgba(0, 0, 0, 0.06));
   }
+
+  .clickable {
+    pointer-events: none;
+  }
+  
 
   .apply {
     flex: 1 1 0;

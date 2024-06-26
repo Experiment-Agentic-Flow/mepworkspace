@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -41,16 +40,11 @@ describe('CloseoutStateService', () => {
       },
     };
 
-    const wbsFacadeStub = <WbsFacade>{
-      getTreeIdColors(treeIds: string[]) { },
-    };
-
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         EstimateExportFacade,
         provideMockStore(),
@@ -111,18 +105,6 @@ describe('CloseoutStateService', () => {
     subject.estimateWbsTreeList$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([tree]);
-  });
-
-  it('should call getTreeIdColors from wbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const exportSpy = spyOn(wbsFacade, 'getTreeIdColors');
-
-    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
-    const treeIds: string[] = ['1', '2'];
-
-    subject.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 
   it('should set allActiveDrawings$ to value of allActiveDrawings$ from the drawingsFacade', () => {

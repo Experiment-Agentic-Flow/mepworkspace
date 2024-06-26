@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject, TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of, throwError } from 'rxjs';
+import { BehaviorSubject, of, skip, throwError } from 'rxjs';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { HttpInterceptService } from './httpintercept.service';
 
@@ -13,19 +13,17 @@ describe('HttpInterceptService', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      providers: [
-        HttpInterceptService,
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
-      ],
+      providers: [HttpInterceptService, { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade }],
     });
   });
 
@@ -76,9 +74,9 @@ describe('HttpInterceptService', () => {
     const nextHandlerStub = { handle: () => {} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const fakeHeader = { 
-      delete() {}
-    }
+    const fakeHeader = {
+      delete() {},
+    };
 
     const fakeRequest = <any>{
       clone(request) {
@@ -177,33 +175,78 @@ describe('HttpInterceptService', () => {
     ]);
   });
 
-  it('should throwError', () => {
-    const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine
-      .createSpy('handle')
-      .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
+  describe('Authorization header', () => {
+    it('should add the Authorization header value if not already set', (done) => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+  
+      const token$ = new BehaviorSubject('old-token');
+      mepAuthenticateFacade.token$ = token$;
+  
+      mepAuthenticateFacade.token$.pipe(skip(1)).subscribe((token) => {
+        const fakeRequest = {
+          clone(request) {
+            return { ...request };
+          },
+          url: 'testURI',
+        } as any;
+  
+        const translation = TestBed.inject(TranslocoService);
+        const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+        activeLangSpyOn.and.returnValue('fr-CH');
+  
+        const nextHandlerStub = { handle: () => {} };
+        nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+  
+        const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
+        subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+          () => {},
+          () => {}
+        );
+  
+        expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+          {
+            setHeaders: {
+              Authorization: 'Bearer new-token',
+              'Accept-Language': 'fr-CH',
+            },
+          },
+        ]);
+        done();
+      });
+  
+      TestBed.inject(HttpInterceptService); // run constructor
+  
+      token$.next('new-token');
+    });
+    
+    it('should NOT replace an existing Authorization header value', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.token$ = of('new-auth-token');
 
-    const fakeRequest ={
-      clone(request) {
-        return { ...request };
-      },
-      url: 'testURI',
-      headers: {
-        has: (value) => value === 'skipIntercept',
-        delete() {},
-      },
-    } as any;
+      const nextHandlerStub = { handle: () => {} };
+      nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
-    const subject = TestBed.inject(HttpInterceptService);
-    subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
-      () => {},
-      () => {}
-    );
+      const fakeRequest = {
+        clone(request) {
+          return { ...request };
+        },
+        url: 'testURI',
+        headers: {
+          has: (headerName) => headerName === 'Authorization',
+          setHeaders: {},
+          delete() {},
+          get: () => 'Existing Bearer token',
+        },
+      } as any;
 
-    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
-      {
-        headers: undefined,
-      },
-    ]);
+      const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
+      subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
+        () => {},
+        () => {}
+      );
+
+      expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)[0]).toEqual(fakeRequest);
+      expect(fakeRequest.headers.get('Authorization')).toEqual('Existing Bearer token');
+    });
   });
 });

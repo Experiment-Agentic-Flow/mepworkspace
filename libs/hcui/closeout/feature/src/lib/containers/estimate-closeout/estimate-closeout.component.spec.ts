@@ -137,10 +137,6 @@ describe('EstimateCloseoutComponent', () => {
     const estimate = { id: 'id' } as Estimate;
     spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of(estimate));
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(
-      of({ estimateId: 'id' } as FinalPricingPayloadModel)
-    );
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

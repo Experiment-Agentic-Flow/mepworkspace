@@ -28,7 +28,7 @@ export interface Item {
   manufacturer: string;
   sizeRange: string;
   serviceType: string;
-  serviceColor: string;
+  serviceTypeColor: string;
   bendRadius: string;
   leadLength: string;
   angle: string;
@@ -55,7 +55,7 @@ export interface Item {
   isEditViewSettings: boolean;
   isHanger: string;
   isSysQueConnectOn: boolean;
-  offSetType: string;
+  offsetType: string;
   bendType: string;
   imageDescriptionType: ImageDescriptionType;
   itemPath: string;

@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.AuditTrail;
+using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
@@ -63,6 +64,8 @@ namespace hcui_e2e.Helpers.Common
     private GeneralExpensesPage _generalExpensesPage;
     private GeneralExpensesHelper _generalExpensesHelper;
     private RentalEquipmentPage _rentalEquipmentPage;
+    private RentalEquipmentHelper _rentalEquipmentHelper;
+    private SubContractorsHelper _subContractorsHelper; 
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -83,6 +86,7 @@ namespace hcui_e2e.Helpers.Common
     private UserSettingsHelper _userSettingsHelper;
     private WaitHelper _waitHelper;
     private WBSHelper _wbsHelper;
+    private EstimateWBSHelper _estimateWbsHelper;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
@@ -98,7 +102,8 @@ namespace hcui_e2e.Helpers.Common
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int listIndex = 0;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
-
+    private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
+    private List<CloseoutLineItemData> subcontractorDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -113,13 +118,15 @@ namespace hcui_e2e.Helpers.Common
       GeneralExpensesPage generalExpensesPage,
       GeneralExpensesHelper generalExpensesHelper,
       RentalEquipmentPage rentalEquipmentPage,
-      ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
+      RentalEquipmentHelper rentalEquipmentHelper,
+      SubContractorsHelper subContractorsHelper,
+    ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       FavoritesListsPage NewFavoritesListsPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
-     ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage
+      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage,EstimateWBSHelper estimateWbsHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -148,6 +155,8 @@ namespace hcui_e2e.Helpers.Common
       _newFavoritesListsPage = NewFavoritesListsPage;
       _projectHelper = projectHelper;
       _rentalEquipmentPage = rentalEquipmentPage;
+      _rentalEquipmentHelper = rentalEquipmentHelper;
+      _subContractorsHelper = subContractorsHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
@@ -155,6 +164,7 @@ namespace hcui_e2e.Helpers.Common
       _userSettingsHelper = userSettingsHelper;
       _waitHelper = waitHelper;
       _wbsHelper = wbsHelper;
+      _estimateWbsHelper = estimateWbsHelper;
     }
 
     public void CancelTakeoffContent(EstimateLineItemData content, string quantity, bool takeoffAssembly = false, string regionIndustry = "USElec")
@@ -191,6 +201,8 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillNECANormalTakeOffWithoutDrawings()
     {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -200,6 +212,8 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillNECADifficultTakeOffWithoutDrawings()
     {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -209,6 +223,8 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillNECAVeryDifficultTakeOffWithoutDrawings()
     {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -219,6 +235,8 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsTillMCAATakeOffWithoutDrawings()
     {
       _userSettingsHelper.UpdateMCAAToken();
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -228,6 +246,8 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillTakeOffWithDrawings()
     {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -237,6 +257,8 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsTillTakeOffWithoutDrawings()
     {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
       _projectHelper.NavigateToProjects();
       _projectHelper.CreateProject("ProjectTest");
       _estimatesPage.IsEstimatesPageVisible();
@@ -377,9 +399,9 @@ namespace hcui_e2e.Helpers.Common
             break;
         }
       }
-      if (content.WorkBreakdown != "")
+      if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.WorkBreakdown);
+        _wbsHelper.SetWBSTag(content.Area);
       }
     }
 
@@ -428,9 +450,9 @@ namespace hcui_e2e.Helpers.Common
             break;
         }
       }
-      if (content.WorkBreakdown != "")
+      if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.WorkBreakdown);
+        _wbsHelper.SetWBSTag(content.Area);
       }
     }
 
@@ -572,7 +594,10 @@ namespace hcui_e2e.Helpers.Common
       {
         _contentSearchPage.EnterDataInCountTextbox(quantity);
       }
-      _wbsHelper.SetWBSTag(content.WorkBreakdown);
+      if (!string.IsNullOrEmpty(content.Area))
+      {
+        _wbsHelper.SetWBSTag(content.Area);
+      }
       _contentSearchPage.ClickCommitButton();
     }
 
@@ -1128,7 +1153,36 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
-
+    }
+    public void CommonStepsToTakeoffCustomItemAndAddRentalEquipmentAndNavigateToFinalPricing()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddANewRentalEquipment(rentalEquipmentDataList[0]);
+      _waitHelper.PowerNap("small");
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+    }
+    public void CommonStepsToTakeoffCustomItemAndAddSubcontractorsAndNavigateToFinalPricing()
+    {
+      CommonStepsTillTakeOffWithoutDrawings();
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickSubContractorsLink();
+      _subContractorsHelper.AddSubContractorsGroup(subcontractorDataList[0]);
+      _subContractorsHelper.AddQuote(subcontractorDataList[0]);
+      _subContractorsHelper.EnterAndUseQuoteValues(subcontractorDataList[0]);
+      _waitHelper.PowerNap("small");
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
     public string GenerateRandomValue()
     {
@@ -1137,6 +1191,15 @@ namespace hcui_e2e.Helpers.Common
       int length = 6;
       return new string(Enumerable.Repeat(chars, length)
         .Select(s => s[random.Next(s.Length)]).ToArray());
+    }
+    public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
+    {
+      SelectMenuFromMyContent("Work Breakdown");
+      _estimateWbsHelper.AddWBSTag("Area 1");
+      _projectHelper.NavigateToProjects();
+      _projectHelper.CreateProject("ProjectTest");
+      _estimatesPage.IsEstimatesPageVisible();
+      _estimateHelper.CreateEstimate();
     }
   }
 }
