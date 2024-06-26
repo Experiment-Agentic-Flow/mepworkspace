@@ -166,7 +166,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         new(200, 85),
         new(200, 250),
         new(85, 250)
-      };
+        };
 
         _expectedAreaData = _imperialAreaData;
         _expectedStyleData = _customStyleData;

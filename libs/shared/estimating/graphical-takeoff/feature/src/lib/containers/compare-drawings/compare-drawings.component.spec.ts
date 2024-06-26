@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -581,12 +581,30 @@ describe('CompareDrawingsComponent', () => {
     });
   });
 
-  describe('onDeactivateManualAlignMode()', () => {
-    it('should reset manual alignment values', () => {
+  describe('onManualAlignCancel()', () => {
+    it('should call canvasManager cancel run', () => {
+      spyOn(canvasManager, 'cancelRun');
+
+      component.onManualAlignCancel();
+
+      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('cancelManualAlignMode()', () => {
+    it('should reset manual alignment values and call automaticallyAlignDrawings', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       spyOn(component.toggleSpinner, 'emit');
       spyOn(canvasManager, 'resetDrawingCompare');
       spyOn(component, 'automaticallyAlignDrawings');
+      spyOn(component, 'onCancelDrawingCompareMode');
+      const drawingConfig = {
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { name: 'def' },
+        realignMode: false,
+      } as DrawingCompareConfig
+
+      component.drawingCompareConfig = drawingConfig;
       component.drawingCompareMode = DrawingCompareMode.manual;
       component.isInManualAlignMode = true;
       component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
@@ -606,6 +624,42 @@ describe('CompareDrawingsComponent', () => {
       expect(component.isNextBtnDisabled).toBe(true);
       expect(component.manualAlignStep).toBeNull();
       expect(component.drawingCompareMode).toEqual(DrawingCompareMode.auto);
+      expect(component.onCancelDrawingCompareMode).not.toHaveBeenCalled();
+    });
+
+    it('should reset manual alignment values and call onCancelDrawingCompareMode if in realignMode', () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      spyOn(component.toggleSpinner, 'emit');
+      spyOn(canvasManager, 'resetDrawingCompare');
+      spyOn(component, 'automaticallyAlignDrawings');
+      spyOn(component, 'onCancelDrawingCompareMode');
+      const drawingConfig = {
+        originalDrawing: { name: 'abc' },
+        revisedDrawing: { name: 'def' },
+        realignMode: true,
+      } as DrawingCompareConfig
+
+      component.drawingCompareConfig = drawingConfig;
+      component.drawingCompareMode = DrawingCompareMode.manual;
+      component.isInManualAlignMode = true;
+      component.manualAlignStep1Annotations = <any>[{ id: '1234' }];
+      component.manualAlignStep2Annotations = <any>[{ id: '15678' }];
+      component.isNextBtnDisabled = false;
+      component.manualAlignStep = ManualAlignStep.step2;
+
+      component.cancelManualAlignMode();
+
+      expect(component.automaticallyAlignDrawings).not.toHaveBeenCalled();
+      expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
+      expect(component.snackbarService.hideAllSnackbars).toHaveBeenCalled();
+      expect(canvasManager.resetDrawingCompare).toHaveBeenCalled();
+      expect(component.manualAlignStep1Annotations).toEqual([]);
+      expect(component.manualAlignStep2Annotations).toEqual([]);
+      expect(component.isInManualAlignMode).toBe(false);
+      expect(component.isNextBtnDisabled).toBe(true);
+      expect(component.manualAlignStep).toBeNull();
+      expect(component.drawingCompareMode).not.toEqual(DrawingCompareMode.auto);
+      expect(component.onCancelDrawingCompareMode).toHaveBeenCalled();
     });
   });
 

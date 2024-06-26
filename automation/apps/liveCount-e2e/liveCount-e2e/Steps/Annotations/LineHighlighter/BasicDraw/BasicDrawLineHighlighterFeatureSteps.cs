@@ -102,12 +102,17 @@ namespace liveCount_e2e.Steps.Annotations.LineHighlighter.BasicDraw
 
     private void DrawLineHighlighter()
     {
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(300, 85)
+        };
+
       int[] xyCoords = {
         xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
         xy300CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord
       };
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("LineHighlighter", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("LineHighlighter", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }
